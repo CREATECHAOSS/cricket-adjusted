@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White-ball cricket, adjusted</title>
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/d3.min.js"></script>
+<script>window.DASH_SOURCES = {"bat": "../data/white-ball/wb_batting.json", "bowl": "../data/white-ball/wb_bowling.json", "batyears": "../data/white-ball/wb_bat_years.json", "bowlyears": "../data/white-ball/wb_bowl_years.json", "exp": "../data/white-ball/wb_exp_table.json", "levels": "../data/white-ball/wb_levels.json"};</script>
+<script src="../assets/dash.js"></script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/" aria-current="page">IPL, T20Is and ODIs</a>
+</nav>
+<main class="site-wrap">
+<div id="dash-root">
+<style>
+.wb{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.wb-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.wb-lede{font-size:var(--cds-font-size-body);line-height:1.6;margin:var(--cds-gap-sm) 0 0;max-width:62em}
+.wb-lede b{font-weight:var(--cds-font-weight-medium)}
+.wb-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.wb-h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.wb-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5;margin:0;max-width:62em}
+.wb-p{line-height:1.6;margin:0;max-width:62em}
+.wb-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
+.wb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.wb-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;position:sticky;top:0;z-index:3;background:var(--color-bg);padding:var(--cds-pad-sm) 0}
+.wb-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
+.wb-seg button{font:inherit;font-size:var(--cds-font-size-body);padding:6px 16px;border:0;background-color:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.wb-seg button+button{border-left:1px solid var(--color-border-line)}
+.wb-seg button[aria-pressed="true"]{background-color:var(--color-fg);color:var(--color-bg)}
+.wb-chart{position:relative;width:100%;min-height:260px}
+.wb-chart.wb-tall{min-height:420px}
+.wb-chart.wb-short{min-height:220px}
+.wb-chart svg{display:block;overflow:visible}
+.wb-chart .tick text,.wb-chart .wb-axlab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
+.wb-chart .domain,.wb-chart .tick line{stroke:var(--cds-chart-axis)}
+.wb-chart .wb-grid line{stroke:var(--cds-chart-grid)}
+.wb-chart .wb-grid .domain{display:none}
+.wb-lab{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);pointer-events:none}
+.wb-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);line-height:1.45;white-space:nowrap;z-index:2}
+.wb-tip strong{display:block;font-weight:var(--cds-font-weight-medium)}
+.wb-tip span{color:var(--cds-text-secondary)}
+.wb-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
+.wb-controls label{display:flex;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.wb-search{font:inherit;font-size:var(--cds-font-size-body);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:10em}
+.wb-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer;align-self:flex-start}
+.wb-wrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.wb-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.wb-table th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;cursor:pointer;user-select:none}
+.wb-table th.wb-num,.wb-table td.wb-num{text-align:right}
+.wb-table th[aria-sort="descending"]::after{content:" ▾"}
+.wb-table th[aria-sort="ascending"]::after{content:" ▴"}
+.wb-table td{padding:5px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.wb-table td.wb-hi{font-weight:var(--cds-font-weight-medium)}
+.wb-table td.wb-pos{color:var(--color-ok)}
+.wb-table td.wb-neg{color:var(--color-bad)}
+.wb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
+.wb-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.wb-details ul{line-height:1.6;padding-left:1.2em;max-width:62em}
+@media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
+</style>
+
+<div class="wb">
+  <header id="top">
+    <h1 class="wb-title">White-ball cricket, adjusted</h1>
+    <p class="wb-lede" data-read lang="en">
+      In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
+    </p>
+  </header>
+
+  <div class="wb-bar" id="format-bar">
+    <div class="wb-seg" role="group" aria-label="Format">
+      <button type="button" data-fmt="IPL" aria-pressed="true">IPL</button><button type="button" data-fmt="T20I" aria-pressed="false">T20Is</button><button type="button" data-fmt="ODI" aria-pressed="false">ODIs</button>
+    </div>
+    <span class="wb-note">Men's cricket. T20Is and ODIs between full members only.</span>
+  </div>
+
+  <section class="wb-sec" id="idea">
+    <h2 class="wb-h2">Runs Added: valuing every ball by what it does to the innings</h2>
+    <p class="wb-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
+    <p class="wb-p"><b>Match factor</b> (Kimber's idea) compares a player with everyone else in the same matches: strike rate or average divided by the others'. For bowlers it's the others' economy or average divided by theirs. 1.20 means 20% better than the rest of the field.</p>
+  </section>
+
+  <section class="wb-sec" id="batting">
+    <h2 class="wb-h2">Batting</h2>
+    <div class="wb-card" id="bat-table-card">
+      <h3 class="wb-h3">Batters, ranked by Runs Added</h3>
+      <div class="wb-controls"><input class="wb-search" id="b-q" type="search" placeholder="Search a player" aria-label="Search a batter"></div>
+      <div class="wb-wrap">
+        <table class="wb-table" id="bat-table" data-table="b" data-source="bat" data-row-key="fmt,player">
+          <thead><tr>
+            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
+            <th data-field="inns" class="wb-num">Inns</th><th data-field="runs" class="wb-num">Runs</th><th data-field="balls" class="wb-num">Balls</th>
+            <th data-field="sr" class="wb-num">SR</th><th data-field="avg" class="wb-num">Avg</th>
+            <th data-field="ra" class="wb-num" aria-sort="descending">Runs Added</th><th data-field="ra100" class="wb-num">Per 100 balls</th>
+            <th data-field="ra_pp" class="wb-num">Powerplay</th><th data-field="ra_mid" class="wb-num">Middle</th><th data-field="ra_death" class="wb-num">Death</th>
+            <th data-field="mf_sr" class="wb-num">Match factor SR</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
+          </tr></thead>
+          <tbody data-draw="b_rows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="wb-btn" data-more="b">Show all rows</button>
+      <button type="button" class="wb-btn" data-less="b" hidden>Show top 50</button>
+      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Qualification: 500+ balls in T20s, 1,500+ in ODIs.</p>
+    </div>
+
+    <div class="wb-card" id="bat-scatter-card">
+      <h3 class="wb-h3">Faster than the field, or harder to get out than the field?</h3>
+      <p class="wb-note">Each dot is a batter. Right means a higher average than everyone else in their matches; up means a higher strike rate. Dot size shows balls faced; labels mark the biggest Runs Added.</p>
+      <div class="wb-chart wb-tall dash-skeleton" id="bat-scatter" data-draw="bat_scatter" data-source="bat"></div>
+    </div>
+
+    <div class="wb-card" id="bat-trend-card">
+      <h3 class="wb-h3">One batter, season by season</h3>
+      <div class="wb-controls"><label>Batter <select class="dash-select" data-draw="bt_pick" data-source="bat" aria-label="Batter"></select></label></div>
+      <p class="wb-note">Runs Added per 100 balls each calendar year (120+ balls in T20s, 300+ in ODIs). Above the line is better than average.</p>
+      <div class="wb-chart dash-skeleton" id="bat-trend" data-draw="bt_chart" data-source="batyears"></div>
+    </div>
+  </section>
+
+  <section class="wb-sec" id="bowling">
+    <h2 class="wb-h2">Bowling</h2>
+    <div class="wb-card" id="bowl-table-card">
+      <h3 class="wb-h3">Bowlers, ranked by runs saved</h3>
+      <div class="wb-controls"><input class="wb-search" id="w-q" type="search" placeholder="Search a player" aria-label="Search a bowler"></div>
+      <div class="wb-wrap">
+        <table class="wb-table" id="bowl-table" data-table="w" data-source="bowl" data-row-key="fmt,player">
+          <thead><tr>
+            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
+            <th data-field="matches" class="wb-num">Mat</th><th data-field="balls" class="wb-num">Balls</th><th data-field="wkts" class="wb-num">Wkts</th>
+            <th data-field="econ" class="wb-num">Econ</th><th data-field="avg" class="wb-num">Avg</th>
+            <th data-field="rs" class="wb-num" aria-sort="descending">Runs saved</th><th data-field="rs100" class="wb-num">Per 100 balls</th>
+            <th data-field="rs_pp" class="wb-num">Powerplay</th><th data-field="rs_mid" class="wb-num">Middle</th><th data-field="rs_death" class="wb-num">Death</th>
+            <th data-field="mf_econ" class="wb-num">Match factor econ</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
+          </tr></thead>
+          <tbody data-draw="w_rows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="wb-btn" data-more="w">Show all rows</button>
+      <button type="button" class="wb-btn" data-less="w" hidden>Show top 50</button>
+      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Qualification: 480+ balls in T20s, 1,200+ in ODIs.</p>
+    </div>
+
+    <div class="wb-card" id="bowl-scatter-card">
+      <h3 class="wb-h3">Cheap, or a wicket-taker?</h3>
+      <p class="wb-note">Right means cheaper than everyone else in their matches (match factor on economy); up means wickets more cheaply than the field (match factor on average). Dot size shows balls bowled.</p>
+      <div class="wb-chart wb-tall dash-skeleton" id="bowl-scatter" data-draw="bowl_scatter" data-source="bowl"></div>
+    </div>
+
+    <div class="wb-card" id="bowl-trend-card">
+      <h3 class="wb-h3">One bowler, season by season</h3>
+      <div class="wb-controls"><label>Bowler <select class="dash-select" data-draw="wt_pick" data-source="bowl" aria-label="Bowler"></select></label></div>
+      <p class="wb-note">Runs saved per 100 balls each calendar year. Above the line is better than average.</p>
+      <div class="wb-chart dash-skeleton" id="bowl-trend" data-draw="wt_chart" data-source="bowlyears"></div>
+    </div>
+  </section>
+
+  <section class="wb-sec" id="baseline">
+    <h2 class="wb-h2">The baseline</h2>
+    <div class="wb-grid2">
+      <div class="wb-card" id="exp-card">
+        <h3 class="wb-h3">Runs a side expects to add from here</h3>
+        <p class="wb-note">By overs left (rows) and wickets down (columns), for an average match. The gap between two columns is what a wicket costs at that point.</p>
+        <div class="wb-chart wb-short dash-skeleton" id="exp-chart" data-draw="exp_chart" data-source="exp"></div>
+      </div>
+      <div class="wb-card" id="level-card">
+        <h3 class="wb-h3">First-innings run rate by year</h3>
+        <p class="wb-note">Why raw strike rates from different years don't compare. Every number on this page is measured against the scoring in that same match.</p>
+        <div class="wb-chart wb-short dash-skeleton" id="level-chart" data-draw="level_chart" data-source="levels"></div>
+      </div>
+    </div>
+  </section>
+
+  <details class="wb-details" id="method">
+    <summary>How this was built, and its limits</summary>
+    <ul>
+      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members, to early December 2026. ODI careers that started before 2002 are only partly here.</li>
+      <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
+      <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
+      <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>
+      <li><b>Run outs.</b> The cost goes to the batter who is out, and the bowler gets nothing for it. Wides and no-balls count against the bowler.</li>
+      <li>The model script and its inputs are in the GitHub repo (scripts/ and data/).</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.WB = {
+  fmt: 'IPL',
+  st: {b: {sort: 'ra', dir: -1, q: '', all: false}, w: {sort: 'rs', dir: -1, q: '', all: false}},
+  pick: {bt: {IPL: 'V Kohli', T20I: 'V Kohli', ODI: 'V Kohli'}, wt: {IPL: 'JJ Bumrah', T20I: 'JJ Bumrah', ODI: 'JJ Bumrah'}},
+  draws: ['l_fmt', 'l_bat', 'l_batv', 'l_bowl', 'l_bowlv', 'l_rate', 'l_ratev', 'b_rows', 'w_rows', 'bat_scatter', 'bowl_scatter', 'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'exp_chart', 'level_chart'],
+  names: {IPL: 'the IPL', T20I: 'T20Is', ODI: 'ODIs'},
+  enc: (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D'),
+  ready(el, g) {
+    if (g.status === 'ok') { el.classList.remove('dash-skeleton'); return true; }
+    if (g.status === 'loading') { el.replaceChildren(); return false; }
+    el.classList.remove('dash-skeleton');
+    el.textContent = g.status === 'error' ? "Couldn't load this data." : '—';
+    return false;
+  },
+  rows(id) { const g = dash.data(id); return g.status === 'ok' ? g.data.filter((r) => r.fmt === WB.fmt) : []; },
+  val(el, src, field, r, text) {
+    const s = document.createElement('span');
+    s.dataset.source = src; s.dataset.field = field;
+    s.dataset.where = 'fmt=' + WB.enc(r.fmt) + '&player=' + WB.enc(r.player);
+    s.textContent = text;
+    el.replaceChildren(s);
+  },
+  tip(el) { const t = document.createElement('div'); t.className = 'wb-tip'; t.hidden = true; el.append(t); return t; },
+  showTip(el, t, lines, x, y) {
+    t.replaceChildren();
+    lines.forEach((l, i) => { const e = document.createElement(i === 0 ? 'strong' : 'span'); e.textContent = l; t.append(e); if (i > 0) t.append(document.createElement('br')); });
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight, W = el.clientWidth;
+    let left = x + 12; if (left + w > W) left = Math.max(0, x - w - 12);
+    let top = y - h - 8; if (top < 0) top = y + 12;
+    t.style.left = left + 'px'; t.style.top = top + 'px';
+  },
+  marginFor(svg, labels) {
+    const t = svg.append('text').attr('class', 'wb-axlab');
+    let m = 0; labels.forEach((l) => { t.text(l); m = Math.max(m, t.node().getComputedTextLength()); });
+    t.remove(); return m;
+  },
+  fmtNum: (v, d) => v == null ? '—' : (+v).toFixed(d),
+  signed: (v, d) => v == null ? '—' : (v > 0 ? '+' : '') + (+v).toFixed(d)
+};
+// Format switcher
+document.querySelectorAll('[data-fmt]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    WB.fmt = btn.dataset.fmt;
+    document.querySelectorAll('[data-fmt]').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    WB.draws.forEach((n) => dash.draw(n));
+  });
+});
+</script>
+
+<script>
+// Lede
+(function () {
+  dash.draw('l_fmt', (el) => { el.textContent = WB.names[WB.fmt]; });
+  const top = (src, key, filt) => { const r = WB.rows(src).filter(filt || (() => true)); return r.slice().sort((a, b) => b[key] - a[key])[0]; };
+  const lede = (name, src, pick, field, fmt) => dash.draw(name, (el) => {
+    const g = dash.data(src);
+    if (!WB.ready(el, g)) return;
+    const r = pick();
+    if (!r) { el.textContent = '—'; return; }
+    WB.val(el, src, field, r, fmt ? fmt(r[field]) : String(r[field]));
+  });
+  const bat = () => top('bat', 'ra'), bowl = () => top('bowl', 'rs');
+  const rate = () => top('bat', 'ra100', (r) => r.balls >= (WB.fmt === 'ODI' ? 3000 : 1500));
+  lede('l_bat', 'bat', bat, 'player');
+  lede('l_batv', 'bat', bat, 'ra', (v) => (v > 0 ? '+' : '') + v.toFixed(1));
+  lede('l_bowl', 'bowl', bowl, 'player');
+  lede('l_bowlv', 'bowl', bowl, 'rs', (v) => (v > 0 ? '+' : '') + v.toFixed(1));
+  lede('l_rate', 'bat', rate, 'player');
+  lede('l_ratev', 'bat', rate, 'ra100', (v) => (v > 0 ? '+' : '') + v.toFixed(2));
+})();
+</script>
+
+<script>
+// Sortable tables, filtered to the chosen format
+(function () {
+  const COLS = {
+    b: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'inns', n: 1}, {k: 'runs', n: 1}, {k: 'balls', n: 1},
+      {k: 'sr', n: 1, d: 1}, {k: 'avg', n: 1, d: 1}, {k: 'ra', n: 1, d: 1, hi: 1, sign: 1}, {k: 'ra100', n: 1, d: 2, sign: 1},
+      {k: 'ra_pp', n: 1, d: 1, sign: 1}, {k: 'ra_mid', n: 1, d: 1, sign: 1}, {k: 'ra_death', n: 1, d: 1, sign: 1},
+      {k: 'mf_sr', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}],
+    w: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'matches', n: 1}, {k: 'balls', n: 1}, {k: 'wkts', n: 1},
+      {k: 'econ', n: 1, d: 2}, {k: 'avg', n: 1, d: 1}, {k: 'rs', n: 1, d: 1, hi: 1, sign: 1}, {k: 'rs100', n: 1, d: 2, sign: 1},
+      {k: 'rs_pp', n: 1, d: 1, sign: 1}, {k: 'rs_mid', n: 1, d: 1, sign: 1}, {k: 'rs_death', n: 1, d: 1, sign: 1},
+      {k: 'mf_econ', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}]
+  };
+  const SRC = {b: 'bat', w: 'bowl'};
+  const LOW_FIRST = {b: [], w: ['econ', 'avg']};
+  const msgRow = (n, text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = text; tr.append(td); return tr; };
+  Object.keys(COLS).forEach((id) => {
+    dash.draw(id + '_rows', (tb) => {
+      const g = dash.data(SRC[id]); const cols = COLS[id];
+      if (g.status !== 'ok') { tb.replaceChildren(msgRow(cols.length, g.status === 'loading' ? 'Loading…' : g.status === 'error' ? "Couldn't load this data." : '—')); return; }
+      const s = WB.st[id];
+      let rows = g.data.filter((r) => r.fmt === WB.fmt && (!s.q || r.player.toLowerCase().includes(s.q)));
+      rows.sort((a, b) => {
+        const x = a[s.sort], y = b[s.sort];
+        if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+        return (typeof x === 'string' ? x.localeCompare(y) : x - y) * s.dir;
+      });
+      if (!rows.length) { tb.replaceChildren(msgRow(cols.length, 'No players match.')); return; }
+      if (!s.all) rows = rows.slice(0, 50);
+      tb.replaceChildren(...rows.map((r, i) => {
+        const tr = document.createElement('tr');
+        tr.dataset.key = WB.enc(r.fmt) + ',' + WB.enc(r.player);
+        cols.forEach((c) => {
+          const td = document.createElement('td');
+          const v = c.rank ? i + 1 : r[c.k];
+          td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
+          if (c.n || c.rank) td.classList.add('wb-num');
+          if (c.hi) td.classList.add('wb-hi');
+          if (c.sign && typeof v === 'number') td.classList.add(v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : 'wb-zero');
+          tr.append(td);
+        });
+        return tr;
+      }));
+    });
+  });
+  document.querySelectorAll('table[data-table]').forEach((t) => {
+    const id = t.dataset.table;
+    t.querySelectorAll('th[data-field]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const s = WB.st[id]; const f = th.dataset.field;
+        if (s.sort === f) s.dir = -s.dir; else { s.sort = f; s.dir = ['player', 'team', 'span'].includes(f) || LOW_FIRST[id].includes(f) ? 1 : -1; }
+        t.querySelectorAll('th[data-field]').forEach((h) => h.removeAttribute('aria-sort'));
+        th.setAttribute('aria-sort', s.dir < 0 ? 'descending' : 'ascending');
+        dash.draw(id + '_rows');
+      });
+    });
+  });
+  document.querySelectorAll('[data-more],[data-less]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.more || btn.dataset.less; const all = !!btn.dataset.more;
+      WB.st[id].all = all;
+      document.querySelectorAll(`[data-more="${id}"]`).forEach((x) => { x.hidden = all; });
+      document.querySelectorAll(`[data-less="${id}"]`).forEach((x) => { x.hidden = !all; });
+      dash.draw(id + '_rows');
+    });
+  });
+  const on = (sel, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener('input', () => { fn(e); }));
+  on('#b-q', (e) => { WB.st.b.q = e.value.trim().toLowerCase(); dash.draw('b_rows'); });
+  on('#w-q', (e) => { WB.st.w.q = e.value.trim().toLowerCase(); dash.draw('w_rows'); });
+})();
+</script>
+
+<script>
+// Match-factor scatters
+window.WB.scatter = function (name, src, o) {
+  dash.draw(name, (el) => {
+    const g = dash.data(src);
+    if (!WB.ready(el, g)) return;
+    el.replaceChildren();
+    const rows = WB.rows(src).filter((r) => r[o.x] != null && r[o.y] != null);
+    if (!rows.length) { el.textContent = 'No players for this format.'; return; }
+    const W = el.clientWidth, H = Math.max(340, Math.min(520, W * 0.7));
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const m = {t: 12, r: 16, b: 40, l: WB.marginFor(svg, ['1.50']) + 30};
+    const pad = (e) => [e[0] - (e[1] - e[0]) * 0.06, e[1] + (e[1] - e[0]) * 0.06];
+    const xe = pad(d3.extent(rows.map((r) => r[o.x]).concat([1]))), ye = pad(d3.extent(rows.map((r) => r[o.y]).concat([1])));
+    const x = d3.scaleLinear().domain(xe).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain(ye).range([H - m.b, m.t]);
+    const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.balls)]).range([0, W < 500 ? 7 : 10]);
+    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('.2f')));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
+    svg.append('text').attr('class', 'wb-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(o.xlab);
+    svg.append('text').attr('class', 'wb-axlab').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.ylab);
+    svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1)).style('stroke', 'var(--cds-chart-reference)');
+    const dots = svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r[o.x])).attr('cy', (r) => y(r[o.y])).attr('r', (r) => Math.max(2, rr(r.balls)))
+      .style('fill', dash.colors[0]).attr('fill-opacity', 0.45).style('stroke', dash.colors[0]).attr('stroke-width', 1);
+    const labelled = rows.slice().sort((a, b) => b[o.rank] - a[o.rank]).slice(0, W < 500 ? 6 : 12);
+    const placed = svg.selectAll('text.wb-axlab').nodes().map((n) => n.getBBox());
+    const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const lg = svg.append('g');
+    labelled.forEach((r) => {
+      const cx = x(r[o.x]), cy = y(r[o.y]), rad = Math.max(2, rr(r.balls));
+      const tx = lg.append('text').attr('class', 'wb-lab').attr('y', cy + 4).text(r.player.split(' ').slice(-1)[0]);
+      let ok = false;
+      for (const [px, anchor] of [[cx + rad + 3, 'start'], [cx - rad - 3, 'end']]) {
+        tx.attr('x', px).attr('text-anchor', anchor);
+        const bb = tx.node().getBBox();
+        if (bb.x >= m.l && bb.x + bb.width <= W - m.r && !placed.some((p) => hit(p, bb))) { placed.push(bb); ok = true; break; }
+      }
+      if (!ok) tx.remove();
+    });
+    const t = WB.tip(el);
+    const del = d3.Delaunay.from(rows, (r) => x(r[o.x]), (r) => y(r[o.y]));
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px, py] = d3.pointer(ev);
+        const r = rows[del.find(px, py)];
+        dots.attr('fill-opacity', (d) => d === r ? 0.95 : 0.45);
+        WB.showTip(el, t, o.tip(r), x(r[o.x]), y(r[o.y]));
+      })
+      .on('pointerleave', () => { t.hidden = true; dots.attr('fill-opacity', 0.45); });
+  });
+};
+WB.scatter('bat_scatter', 'bat', {x: 'mf_avg', y: 'mf_sr', rank: 'ra', xlab: 'Match factor, average (harder to get out →)', ylab: 'Match factor, strike rate (faster →)',
+  aria: 'Scatter of batters: match factor on average against match factor on strike rate',
+  tip: (r) => [`${r.player} (${r.team})`, `Runs Added ${WB.signed(r.ra, 1)} · ${WB.signed(r.ra100, 2)} per 100 balls`,
+    `SR ${WB.fmtNum(r.sr, 1)} (×${WB.fmtNum(r.mf_sr, 2)} the field) · Avg ${WB.fmtNum(r.avg, 1)} (×${WB.fmtNum(r.mf_avg, 2)})`, `${r.runs} runs off ${r.balls} balls, ${r.span}`]});
+WB.scatter('bowl_scatter', 'bowl', {x: 'mf_econ', y: 'mf_avg', rank: 'rs', xlab: 'Match factor, economy (cheaper →)', ylab: 'Match factor, average (cheaper wickets →)',
+  aria: 'Scatter of bowlers: match factor on economy against match factor on average',
+  tip: (r) => [`${r.player} (${r.team})`, `Runs saved ${WB.signed(r.rs, 1)} · ${WB.signed(r.rs100, 2)} per 100 balls`,
+    `Econ ${WB.fmtNum(r.econ, 2)} (×${WB.fmtNum(r.mf_econ, 2)}) · Avg ${WB.fmtNum(r.avg, 1)} (×${WB.fmtNum(r.mf_avg, 2)})`, `${r.wkts} wkts in ${r.balls} balls, ${r.span}`]});
+</script>
+
+<script>
+// Season-by-season trends
+window.WB.trend = function (pickName, chartName, listSrc, yearSrc, key, o) {
+  dash.draw(pickName, (sel) => {
+    const names = WB.rows(listSrc).map((r) => r.player).sort((a, b) => a.localeCompare(b));
+    sel.replaceChildren(...names.map((n) => new Option(n, n)));
+    if (!names.includes(WB.pick[key][WB.fmt]) && names.length) WB.pick[key][WB.fmt] = WB.rows(listSrc).slice().sort((a, b) => b[o.rank] - a[o.rank])[0].player;
+    sel.value = WB.pick[key][WB.fmt];
+    sel.onchange = () => { WB.pick[key][WB.fmt] = sel.value; dash.draw(chartName); };
+  });
+  dash.draw(chartName, (el) => {
+    const g = dash.data(yearSrc);
+    if (!WB.ready(el, g)) return;
+    el.replaceChildren();
+    const who = WB.pick[key][WB.fmt];
+    const rows = g.data.filter((r) => r.fmt === WB.fmt && r.player === who).sort((a, b) => a.year - b.year);
+    if (!rows.length) { el.textContent = 'No qualifying season for this player.'; return; }
+    const W = el.clientWidth, H = 240;
+    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${o.label} by year for ${who}`);
+    const m = {t: 14, r: 16, b: 24, l: WB.marginFor(svg, ['-40']) + 10};
+    const yrs = d3.extent(rows, (r) => r.year);
+    const x = d3.scaleLinear().domain(yrs[0] === yrs[1] ? [yrs[0] - 1, yrs[1] + 1] : yrs).range([m.l + 6, W - m.r - 6]);
+    const ext = d3.extent(rows, (r) => r[o.field]);
+    const lim = Math.max(20, Math.abs(ext[0]), Math.abs(ext[1])) * 1.1;
+    const y = d3.scaleLinear().domain([-lim, lim]).nice().range([H - m.b, m.t]);
+    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(rows.length, Math.max(3, Math.floor(W / 60)))).tickFormat(d3.format('d')));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.year) - Math.min(14, (W - m.l - m.r) / (rows.length * 2.5))).attr('width', Math.min(28, (W - m.l - m.r) / (rows.length * 1.25)))
+      .attr('y', (r) => Math.min(y(0), y(r[o.field]))).attr('height', (r) => Math.abs(y(r[o.field]) - y(0)))
+      .style('fill', (r) => r[o.field] >= 0 ? dash.colors[0] : 'var(--cds-chart-status-critical)');
+    const t = WB.tip(el);
+    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+      .on('pointermove', (ev) => {
+        const [px] = d3.pointer(ev);
+        const r = rows.reduce((a, b) => Math.abs(x(b.year) - px) < Math.abs(x(a.year) - px) ? b : a);
+        WB.showTip(el, t, [`${who}, ${r.year}`, `${o.label} ${WB.signed(r[o.field], 1)} per 100 balls`, o.detail(r)], x(r.year), y(r[o.field]));
+      })
+      .on('pointerleave', () => { t.hidden = true; });
+  });
+};
+WB.trend('bt_pick', 'bt_chart', 'bat', 'batyears', 'bt', {field: 'ra100', label: 'Runs Added', rank: 'ra', detail: (r) => `${r.runs} runs off ${r.balls} balls`});
+WB.trend('wt_pick', 'wt_chart', 'bowl', 'bowlyears', 'wt', {field: 'rs100', label: 'Runs saved', rank: 'rs', detail: (r) => `${r.wkts} wkts in ${r.balls} balls`});
+</script>
+
+<script>
+// Baseline: run expectancy heatmap and scoring level by year
+dash.draw('exp_chart', (el) => {
+  const g = dash.data('exp');
+  if (!WB.ready(el, g)) return;
+  el.replaceChildren();
+  const rows = g.data.filter((r) => r.fmt === WB.fmt);
+  const overs = [...new Set(rows.map((r) => r.overs_left))].sort((a, b) => b - a);
+  const W = el.clientWidth;
+  const svg = d3.select(el).append('svg').attr('role', 'img').attr('aria-label', 'Expected runs still to come by overs left and wickets down');
+  const m = {t: 22, r: 4, b: 4, l: WB.marginFor(svg, ['50 overs']) + 8};
+  const cw = (W - m.l - m.r) / 10, ch = Math.max(16, Math.min(26, 260 / overs.length));
+  const H = m.t + m.b + ch * overs.length;
+  svg.attr('width', W).attr('height', H);
+  const c = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.exp_runs)]).range([0.06, 0.9]);
+  for (let w = 0; w < 10; w++) svg.append('text').attr('class', 'wb-axlab').attr('x', m.l + cw * w + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(w === 0 ? '0 down' : String(w));
+  overs.forEach((ov, j) => svg.append('text').attr('class', 'wb-axlab').attr('x', m.l - 6).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(ov + ' ov'));
+  const t = WB.tip(el);
+  rows.forEach((r) => {
+    const i = r.wkts_down, j = overs.indexOf(r.overs_left);
+    svg.append('rect').attr('x', m.l + cw * i + 1).attr('y', m.t + ch * j + 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 2)
+      .style('fill', dash.colors[0]).attr('fill-opacity', c(r.exp_runs))
+      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); WB.showTip(el, t, [`${r.overs_left} overs left, ${r.wkts_down} down`, `${r.exp_runs.toFixed(0)} more runs expected`], px, py); })
+      .on('pointerleave', () => { t.hidden = true; });
+    if (cw > 26) svg.append('text').attr('class', 'wb-lab').attr('x', m.l + cw * i + cw / 2).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'middle').text(r.exp_runs.toFixed(0));
+  });
+});
+dash.draw('level_chart', (el) => {
+  const g = dash.data('levels');
+  if (!WB.ready(el, g)) return;
+  el.replaceChildren();
+  const rows = g.data.filter((r) => r.fmt === WB.fmt).sort((a, b) => a.year - b.year);
+  const W = el.clientWidth, H = 220;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'First-innings run rate by year');
+  const m = {t: 10, r: 14, b: 24, l: WB.marginFor(svg, ['10.0']) + 10};
+  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.run_rate)).nice().range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('d')));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.run_rate)));
+  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.run_rate)).attr('r', 3).style('fill', dash.colors[0]);
+  const t = WB.tip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px] = d3.pointer(ev);
+      const r = rows.reduce((a, b) => Math.abs(x(b.year) - px) < Math.abs(x(a.year) - px) ? b : a);
+      WB.showTip(el, t, [String(r.year), `${r.run_rate.toFixed(2)} runs per over`, `${r.matches} matches`], x(r.year), y(r.run_rate));
+    })
+    .on('pointerleave', () => { t.hidden = true; });
+});
+</script>
+
+</div>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data to early December 2026.
+</footer>
+</main>
+</body>
+</html>
