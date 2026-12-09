@@ -73,6 +73,27 @@ tr.viz-selected > *, .viz-chip.viz-selected { background: color-mix(in srgb, var
 #test-conditions .tc-chart { max-width: 550px; margin-inline: auto; }
 #spotlight-search input, #career-controls input, .viz-map-search input { min-width: 0; width: min(195px, 48vw); }
 
+#test-geography { --geo-series-5: var(--color-warn); }
+#geo-trend-controls > .tc-controls + .tc-controls { margin-top: 8px; }
+#geo-host-level, #geo-trend-host { max-width: min(210px, 58vw); }
+.geo-chip { display: inline-flex; align-items: center; gap: 6px; }
+.geo-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--geo-ink, transparent); }
+.geo-chip[aria-pressed="false"] { color: var(--color-fg-muted); }
+.geo-chip[aria-pressed="false"]::before { background: none; border: 1px solid var(--cds-chart-reference); }
+.geo-chip[aria-pressed="true"] { border-color: var(--geo-ink); }
+.geo-player-key { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.geo-player-key .viz-selected { color: var(--color-fg); font-weight: 650; }
+.geo-dot { fill: var(--geo-ink, var(--series-1)); stroke: var(--geo-ink, var(--series-1)); stroke-width: 1.3px; }
+.geo-small { fill: var(--color-panel); }
+.viz-selected > .geo-dot, .geo-rank-row:hover > .geo-dot { stroke: var(--color-fg); }
+.geo-trend-line { fill: none; stroke: var(--geo-ink); stroke-width: 2px; stroke-linecap: round; }
+.tc-chart .geo-section-label { fill: var(--color-fg); font-weight: 650; }
+.tc-chart .geo-rank-value { fill: var(--color-fg); font-weight: 550; }
+.tc-chart .tc-axlab.geo-rank-count { font-size: 10px; }
+.tc-chart .geo-unavailable { fill: var(--geo-ink); }
+#geo-macro-chart:not(.dash-skeleton):not(:has(svg)),
+#geo-travel-chart:not(.dash-skeleton):not(:has(svg)) { min-height: 0; padding-block: 7px; }
+
 @media (max-width: 480px) {
   .tc .tc-card { padding: 12px; }
   .viz-percentiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 7px 12px; }
