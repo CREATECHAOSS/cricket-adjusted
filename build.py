@@ -1,5 +1,8 @@
 """Wrap the two dashboard pages into standalone HTML pages for GitHub Pages."""
-import json, re
+import json, re, hashlib
+
+def ver(path):
+    return hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]
 
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
@@ -26,10 +29,10 @@ def page(title, body, sources, which, repo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="stylesheet" href="../assets/site.css">
-<script src="../assets/d3.min.js"></script>
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)};</script>
-<script src="../assets/dash.js"></script>
+<script src="../assets/dash.js?v={ver("assets/dash.js")}"></script>
 </head>
 <body>
 {nav}
@@ -50,6 +53,6 @@ if __name__ == '__main__':
     w = open('src/white_ball_page_v2.html').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel'}
     W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
-    open('tests/index.html', 'w').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json' for k, v in T.items()}, 't', repo))
-    open('white-ball/index.html', 'w').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json', 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json', 'lazy': True}), 'w', repo))
+    open('tests/index.html', 'w').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
+    open('white-ball/index.html', 'w').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json?v=' + ver('data/white-ball/wb_ml_T20I.json'), 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json?v=' + ver('data/white-ball/wb_ml_ODI.json'), 'lazy': True}), 'w', repo))
     print('built')
