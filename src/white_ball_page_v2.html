@@ -54,6 +54,10 @@
     <p class="wb-lede" data-read lang="en">
       In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
     </p>
+    <nav class="chart-links" aria-label="Jump to charts">
+      <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
+      <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
+    </nav>
   </header>
 
   <div class="wb-bar" id="format-bar">
@@ -85,6 +89,41 @@
     <h2 class="wb-h2">Runs Added: valuing every ball by what it does to the innings</h2>
     <p class="wb-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
     <p class="wb-p"><b>Match factor</b> (Kimber's idea) compares a player with everyone else in the same matches: strike rate or average divided by the others'. For bowlers it's the others' economy or average divided by theirs. 1.20 means 20% better than the rest of the field.</p>
+  </section>
+
+  <section class="wb-sec chart-feature" id="phase-profiles">
+    <div class="chart-feature-header">
+      <h2>Player impact by innings phase</h2>
+      <div class="wb-controls chart-controls">
+        <label>Role <select class="dash-select" id="phase-role"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label>
+        <label>Player <select class="dash-select" id="phase-player" data-draw="phase_pick" disabled><option>Loading…</option></select></label>
+      </div>
+    </div>
+      <div class="advanced-grid chart-feature-grid">
+        <div class="chart-pane phase-pane">
+          <h3>Phase profile</h3>
+          <p class="wb-note">Runs per 100 balls. The dashed ring marks zero.</p>
+          <div class="advanced-chart dash-skeleton" data-draw="phase_profile"></div>
+        </div>
+        <div class="chart-pane waterfall-pane">
+          <h3>How the phases add up</h3>
+          <p class="wb-note">Each bar moves the running total up or down.</p>
+          <div class="advanced-chart dash-skeleton" data-draw="phase_waterfall"></div>
+        </div>
+      </div>
+  </section>
+
+  <section class="wb-sec chart-feature" id="team-matchups">
+    <div class="chart-feature-header">
+      <div>
+        <h2>Who played whom</h2>
+        <p class="wb-note">Select a team on the ring to see its opponents.</p>
+      </div>
+      <div class="wb-controls chart-controls">
+        <label>Highlight team <select class="dash-select" id="matchup-team" disabled><option>Loading…</option></select></label>
+      </div>
+    </div>
+    <div class="advanced-grid chart-feature-grid matchup-grid dash-skeleton" data-draw="matchup_chord"></div>
   </section>
 
   <section class="wb-sec" id="batting">
@@ -316,13 +355,18 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
     const bat = ML.bat.filter((r) => ok(r, c)), bowl = ML.bowl.filter((r) => ok(r, w));
     const d = DEF[fmt];
     const bMin = useF ? F.bMin : d.bMin, bRuns = useF ? F.bRuns : 0, wMin = useF ? F.wMin : d.wMin, wWk = useF ? F.wWk : 0, wMat = useF ? F.wMat : 0;
-    const out = {bat: [], bowl: [], batyears: [], bowlyears: [], nMatches: new Set(bat.map((r) => r[c.m])).size};
+    const matchIds = new Set(bat.map((r) => r[c.m]));
+    const matchPairs = d3.rollups(matchIds, (ids) => ids.length, (id) => {
+      const m = ML.M[id];
+      return [m[ML.mc.t1], m[ML.mc.t2]].sort((a, b) => a - b).join(',');
+    }).map(([key, count]) => [...key.split(',').map((i) => ML.teams[+i]), count]);
+    const out = {bat: [], bowl: [], batyears: [], bowlyears: [], matchPairs, nMatches: matchIds.size};
     sumBy(ML, bat, c, (r) => r[c.p], BF).forEach((a, p) => {
       if (a.balls < bMin || a.runs < bRuns || a.balls === 0) return;
       const sr = 100 * a.runs / a.balls, avg = a.outs ? a.runs / a.outs : null;
       out.bat.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
         sr: r1(sr), avg: avg == null ? null : r1(avg), ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
-        ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death),
+        ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         mf_sr: a.oF ? r2(sr / (100 * a.oR / a.oF)) : null, mf_avg: avg != null && a.oO ? r2(avg / (a.oR / a.oO)) : null});
     });
     sumBy(ML, bowl, w, (r) => r[w.p], WF).forEach((a, p) => {
@@ -330,7 +374,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
       const econ = 6 * a.conc / a.balls, avg = a.wkts ? a.conc / a.wkts : null;
       out.bowl.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
         econ: r2(econ), avg: avg == null ? null : r1(avg), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
-        rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death),
+        rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         mf_econ: a.oB ? r2((6 * a.oC / a.oB) / econ) : null, mf_avg: avg != null && a.oW ? r2((a.oC / a.oW) / avg) : null});
     });
     const yMinBalls = fmt === 'ODI' ? 300 : 120;
@@ -348,7 +392,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
   }
   // Same shape as dash.data: computed sets come from the filtered rows; the rest pass through.
   WB.get = function (id, base) {
-    if (!['bat', 'bowl', 'batyears', 'bowlyears'].includes(id)) return dash.data(id);
+    if (!['bat', 'bowl', 'batyears', 'bowlyears', 'matchPairs'].includes(id)) return dash.data(id);
     const g = ml();
     if (g.status !== 'ok') return {status: g.status, data: []};
     const key = WB.fmt + (base ? '|base' : '|' + JSON.stringify(F));
@@ -356,7 +400,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
     return {status: 'ok', data: cache[key][id], n: cache[key].nMatches};
   };
   const MODEL = ['l_fmt', 'l_bat', 'l_batv', 'l_bowl', 'l_bowlv', 'l_rate', 'l_ratev', 'b_rows', 'w_rows', 'bat_scatter', 'bowl_scatter',
-    'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'f_summary'];
+    'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'f_summary', 'phase_pick', 'phase_profile', 'phase_waterfall', 'matchup_chord'];
   WB.redraw = () => MODEL.forEach((n) => dash.draw(n));
 
   const opts = (sel, list, value, allLabel) => { sel.replaceChildren(new Option(allLabel, ''), ...list.map(([v, l]) => new Option(l, v))); sel.value = value; };
@@ -386,7 +430,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
   dash.draw('f_y1', yearSel('y1', false));
   dash.draw('f_summary', (el) => {
     const g = WB.get('bat');
-    if (g.status !== 'ok') { el.textContent = 'Loading match data…'; return; }
+    if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'Match data unavailable.' : 'Loading match data…'; return; }
     const unit = WB.fmt === 'IPL' ? 'IPL matches' : WB.fmt === 'T20I' ? 'T20Is' : 'ODIs';
     el.textContent = `${g.n} ${unit} match these filters: ${g.data.length} batters and ${WB.get('bowl').data.length} bowlers qualify.` + (WB.filtersOn() ? '' : ' No filters on.');
   });
@@ -670,4 +714,211 @@ dash.draw('level_chart', (el) => {
     })
     .on('pointerleave', () => { t.hidden = true; });
 });
+</script>
+
+<script>
+{
+  const phases = ['Powerplay', 'Middle', 'Death'];
+  const role = document.querySelector('#phase-role');
+  const player = document.querySelector('#phase-player');
+  const selectedPlayers = new Map();
+  const playerKey = () => `${WB.fmt}:${role.value}`;
+  const metric = () => role.value === 'bat' ? 'ra' : 'rs';
+  const unit = () => role.value === 'bat' ? 'Runs Added' : 'Runs saved';
+  const drawProfiles = () => ['phase_profile', 'phase_waterfall'].forEach((name) => dash.draw(name));
+  const impactColor = (v) => v < 0 ? 'var(--series-1)' : 'var(--color-ok)';
+
+  function showPlayers(el) {
+    const g = WB.get(role.value);
+    const rows = g.data.slice().sort((a, b) => a.player.localeCompare(b.player));
+    el.disabled = rows.length === 0;
+    if (!rows.length) {
+      const message = g.status === 'loading' ? 'Loading…' : g.status === 'error' ? 'Data unavailable' : 'No eligible players';
+      el.replaceChildren(new Option(message, ''));
+      return;
+    }
+    el.replaceChildren(...rows.map((r) => new Option(r.player, r.player)));
+    const previous = selectedPlayers.get(playerKey());
+    el.value = rows.some((r) => r.player === previous) ? previous : d3.greatest(rows, (r) => r[metric()]).player;
+  }
+  dash.draw('phase_pick', showPlayers);
+  role.addEventListener('change', () => { dash.draw('phase_pick'); drawProfiles(); });
+  player.addEventListener('change', () => { selectedPlayers.set(playerKey(), player.value); drawProfiles(); });
+
+  function withPlayer(draw) {
+    return (el) => {
+      const g = WB.get(role.value);
+      if (g.status === 'loading') el.classList.add('dash-skeleton');
+      if (!WB.ready(el, g)) return;
+      el.replaceChildren();
+      const row = g.data.find((r) => r.player === player.value);
+      if (row) draw(el, row);
+      else el.textContent = 'No players qualify under these filters.';
+    };
+  }
+
+  dash.draw('phase_profile', withPlayer((el, row) => {
+    const rates = ['pp', 'mid', 'death'].map((phase) => row[`${metric()}_${phase}`]);
+    const max = d3.max(rates.filter(Number.isFinite), Math.abs) || 0;
+    if (!rates.some(Number.isFinite)) { el.textContent = 'No phase has 60 balls for this player.'; return; }
+
+    const step = d3.tickStep(0, Math.max(5, max), 2);
+    const limit = Math.ceil(Math.max(5, max) / step) * step;
+    const radius = d3.scaleLinear().domain([-limit, limit]).range([13, 90]);
+    const arc = d3.arc();
+    const span = 2 * Math.PI / phases.length;
+    const aria = phases.map((phase, i) => `${phase}: ${rates[i] === null ? 'insufficient balls' : WB.signed(rates[i], 1)}`).join('. ');
+    const chart = d3.select(el);
+    const svg = chart.append('svg').attr('viewBox', '0 0 320 244').attr('role', 'img')
+      .attr('aria-label', `${row.player}, ${unit()} per 100 balls. ${aria}`);
+    const plot = svg.append('g').attr('transform', 'translate(160,118)');
+    [limit, limit / 2, 0, -limit / 2, -limit].forEach((tick, i) => {
+      plot.append('circle').attr('r', radius(tick)).attr('fill', i % 2 ? '#153a2f' : '#183f33')
+        .attr('stroke', '#ffffff29');
+    });
+    phases.forEach((label, i) => {
+      const value = rates[i];
+      const angle = i * span;
+      const segment = {startAngle: angle - span * 0.30, endAngle: angle + span * 0.30};
+      const point = (r) => [Math.sin(angle) * r, -Math.cos(angle) * r];
+      const [x, y] = point(radius(limit));
+      const [labelX, labelY] = point(107);
+      plot.append('text').attr('x', labelX).attr('y', labelY).attr('dy', '0.35em')
+        .attr('text-anchor', ['middle', 'start', 'end'][i]).text(label);
+      plot.append('line').attr('x2', x).attr('y2', y).attr('stroke', '#ffffff38');
+      if (!Number.isFinite(value)) return;
+      const tone = value < 0 ? 'var(--chart-loss)' : 'var(--chart-mint)';
+      plot.append('path').attr('fill', tone).attr('fill-opacity', 0.43)
+        .attr('d', arc({...segment, innerRadius: radius(Math.min(value, 0)), outerRadius: radius(Math.max(value, 0))}));
+      const [tipX, tipY] = point(radius(value)), [baseX, baseY] = point(radius(0));
+      plot.append('line').attr('x1', baseX).attr('y1', baseY).attr('x2', tipX).attr('y2', tipY).attr('stroke', tone).attr('stroke-width', 2);
+      plot.append('circle').attr('cx', tipX).attr('cy', tipY).attr('r', 4).attr('fill', tone);
+    });
+    plot.append('circle').attr('r', radius(0)).attr('fill', 'none').attr('stroke', '#d5eadc').attr('stroke-dasharray', '4 4');
+    plot.append('rect').attr('x', -3).attr('y', -12).attr('width', 6).attr('height', 24).attr('rx', 1).attr('fill', '#b5c8be');
+    svg.append('text').attr('x', 160).attr('y', 234).attr('text-anchor', 'middle').text(`−${limit} to +${limit} runs per 100 balls`);
+    const cells = chart.append('ul').attr('class', 'phase-rates').selectAll('li').data(phases).join('li');
+    cells.append('span').text((label) => label);
+    cells.append('strong').attr('data-tone', (_, i) => rates[i] > 0 ? 'gain' : rates[i] < 0 ? 'loss' : null)
+      .attr('title', (_, i) => rates[i] === null ? 'Fewer than 60 balls' : null).text((_, i) => WB.signed(rates[i], 1));
+  }));
+
+  dash.draw('phase_waterfall', withPlayer((el, row) => {
+    let total = 0;
+    const steps = row.phaseTotals.map((value, i) => {
+      const start = total;
+      total += value;
+      return {label: phases[i], value, start, end: total};
+    });
+    steps.push({label: 'Total', value: total, start: 0, end: total});
+
+    const width = 380, height = 226, left = 45, right = width - 12;
+    const x = d3.scaleBand().domain(steps.map((d) => d.label)).range([left, right]).padding(0.26);
+    const [min, max] = d3.extent([0, ...steps.map((d) => d.end)]);
+    const padding = Math.max(1, (max - min) * 0.17);
+    const y = d3.scaleLinear().domain([min - padding, max + padding]).nice().range([height - 34, 16]);
+    const chart = d3.select(el);
+    const headline = chart.append('div').attr('class', 'chart-total');
+    headline.append('strong').text(WB.signed(total, 1));
+    headline.append('span').text(unit());
+    const svg = chart.append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('role', 'img')
+      .attr('aria-label', `${row.player}, ${unit()}. ${steps.map((s) => `${s.label}: ${WB.signed(s.value, 1)}`).join('. ')}`);
+    const grid = svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(left - right).tickPadding(5));
+    grid.select('.domain').remove();
+    grid.selectAll('.tick line').attr('opacity', 0.5);
+    svg.append('line').attr('class', 'advanced-reference').attr('x1', left).attr('x2', right).attr('y1', y(0)).attr('y2', y(0));
+    steps.forEach((d, i) => {
+      const startX = x(d.label), top = y(Math.max(d.start, d.end)), bottom = y(Math.min(d.start, d.end));
+      const midX = startX + x.bandwidth() / 2;
+      if (i < phases.length - 1) {
+        svg.append('line').attr('class', 'advanced-gridline').attr('x1', startX + x.bandwidth())
+          .attr('x2', x(steps[i + 1].label)).attr('y1', y(d.end)).attr('y2', y(d.end));
+      }
+      svg.append('rect').attr('x', startX).attr('y', top).attr('width', x.bandwidth()).attr('height', Math.max(1, bottom - top))
+        .attr('rx', 3).attr('fill', d.label === 'Total' ? 'var(--color-fg)' : impactColor(d.value));
+      const below = d.value < 0 && bottom + 14 < height - 32;
+      svg.append('text').attr('class', 'advanced-value').attr('x', midX).attr('y', below ? bottom + 14 : top - 5)
+        .attr('text-anchor', 'middle').text(WB.signed(d.value, 1));
+      svg.append('text').attr('x', midX).attr('y', height - 12).attr('text-anchor', 'middle').text(d.label);
+    });
+  }));
+}
+
+{
+  const highlight = document.querySelector('#matchup-team');
+  const codes = {
+    'Chennai Super Kings': 'CSK', 'Deccan Chargers': 'DCH', 'Delhi Capitals': 'DC', 'Delhi Daredevils': 'DD',
+    'Gujarat Lions': 'GL', 'Gujarat Titans': 'GT', 'Kings XI Punjab': 'KXIP', 'Kochi Tuskers Kerala': 'KTK',
+    'Kolkata Knight Riders': 'KKR', 'Lucknow Super Giants': 'LSG', 'Mumbai Indians': 'MI', 'Pune Warriors': 'PWI',
+    'Punjab Kings': 'PBKS', 'Rajasthan Royals': 'RR', 'Rising Pune Supergiant': 'RPS', 'Rising Pune Supergiants': 'RPSG',
+    'Royal Challengers Bangalore': 'RCB', 'Royal Challengers Bengaluru': 'RCBG', 'Sunrisers Hyderabad': 'SRH',
+    'South Africa': 'SA', 'New Zealand': 'NZ', 'Sri Lanka': 'SL', 'West Indies': 'WI'
+  };
+  const selectedTeams = new Map();
+  highlight.addEventListener('change', () => { selectedTeams.set(WB.fmt, highlight.value); dash.draw('matchup_chord'); });
+
+  dash.draw('matchup_chord', (el) => {
+    const g = WB.get('matchPairs');
+    if (g.status === 'loading') el.classList.add('dash-skeleton');
+    const pairs = g.data.filter(([a, b]) => a && b && a !== b);
+    const teams = [...new Set(pairs.flatMap(([a, b]) => [a, b]))].sort();
+    const totals = new Map(teams.map((name) => [name, 0]));
+    pairs.forEach(([a, b, count]) => { totals.set(a, totals.get(a) + count); totals.set(b, totals.get(b) + count); });
+    const selected = selectedTeams.get(WB.fmt);
+    const active = selected === '' ? '' : teams.includes(selected) ? selected : d3.greatest(teams, (name) => totals.get(name)) || '';
+    highlight.replaceChildren(new Option('All teams', ''), ...teams.map((team) => new Option(team, team)));
+    highlight.value = active;
+    highlight.disabled = !teams.length;
+    if (!WB.ready(el, g)) return;
+    el.replaceChildren();
+    if (!teams.length) { el.textContent = 'No matches fit these filters.'; return; }
+
+    const index = new Map(teams.map((name, i) => [name, i]));
+    const matrix = teams.map(() => Array(teams.length).fill(0));
+    pairs.forEach(([a, b, count]) => { matrix[index.get(a)][index.get(b)] = matrix[index.get(b)][index.get(a)] = count; });
+    const chords = d3.chord().padAngle(0.035).sortSubgroups(d3.descending)(matrix);
+    const field = d3.select(el).append('div').attr('class', 'matchup-field');
+    const svg = field.append('svg').attr('class', 'matchup-svg').attr('viewBox', '0 0 420 405').attr('role', 'group')
+      .attr('aria-label', active ? `Matchups involving ${active}` : `Head-to-head matches among ${teams.length} teams`);
+    const plot = svg.append('g').attr('transform', 'translate(210,202)');
+    const indexActive = index.get(active);
+
+    const isLinked = (d) => d.source.index === indexActive || d.target.index === indexActive;
+    plot.append('g').selectAll('path').data([...chords].sort((a, b) => Number(isLinked(a)) - Number(isLinked(b))))
+      .join('path').attr('d', d3.ribbon().radius(142))
+      .attr('fill', (d) => isLinked(d) ? 'var(--chart-mint)' : '#8db2a4')
+      .attr('fill-opacity', (d) => isLinked(d) ? 0.69 : active ? 0.09 : 0.38)
+      .append('title').text((d) => `${teams[d.source.index]} vs ${teams[d.target.index]} · ${d.source.value} matches`);
+    const choose = (d, focus) => {
+      const team = teams[d.index];
+      selectedTeams.set(WB.fmt, team === active ? '' : team);
+      dash.draw('matchup_chord');
+      if (focus) el.querySelectorAll('.matchup-team')[d.index]?.focus();
+    };
+    const groups = plot.append('g').selectAll('g').data(chords.groups).join('g').attr('class', 'matchup-team')
+      .classed('is-active', (d) => d.index === indexActive).attr('tabindex', 0).attr('role', 'button')
+      .attr('aria-pressed', (d) => d.index === indexActive)
+      .attr('aria-label', (d) => `${teams[d.index]}, ${d.value} matches`)
+      .on('click', (_, d) => choose(d, false))
+      .on('keydown', (ev, d) => {
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
+        choose(d, true);
+      });
+    groups.append('path').attr('d', d3.arc().innerRadius(145).outerRadius(157)).attr('fill', (d) => d.index === indexActive ? 'var(--chart-mint)' : '#628879')
+      .append('title').text((d) => `${teams[d.index]} · ${d.value} matches`);
+    groups.append('text').attr('x', (d) => Math.sin((d.startAngle + d.endAngle) / 2) * 177)
+      .attr('y', (d) => -Math.cos((d.startAngle + d.endAngle) / 2) * 177).attr('dy', '0.35em').attr('text-anchor', 'middle')
+      .text((d) => codes[teams[d.index]] || teams[d.index].slice(0, 3).toUpperCase());
+
+    const ranked = pairs.filter(([a, b]) => !active || a === active || b === active).sort((a, b) => b[2] - a[2]);
+    const table = d3.select(el).append('div').attr('class', 'matchup-counts').append('table');
+    table.append('caption').text(active || 'Most-played matchups');
+    const header = table.append('thead').append('tr');
+    [active ? 'Opponent' : 'Matchup', 'Matches'].forEach((name) => header.append('th').attr('scope', 'col').text(name));
+    const rows = table.append('tbody').selectAll('tr').data(active ? ranked : ranked.slice(0, 8)).join('tr');
+    rows.append('th').attr('scope', 'row').text(([a, b]) => active ? (a === active ? b : a) : `${a} vs ${b}`);
+    rows.append('td').text((d) => d[2]);
+  });
+}
 </script>

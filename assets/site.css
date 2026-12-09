@@ -54,3 +54,115 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .card:hover { border-color: var(--series-1); }
 .card h2 { margin: 0 0 6px; font-size: var(--cds-font-size-heading); }
 .card p { margin: 0; color: var(--color-fg-muted); line-height: 1.55; }
+
+/* Cricket charts */
+.chart-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+.chart-links a {
+  display: inline-flex; gap: 10px; align-items: center; padding: 6px 11px; border: 1px solid var(--color-border-line);
+  border-radius: 999px; color: var(--color-fg); background: var(--color-panel); font-size: 13px; text-decoration: none;
+}
+.chart-links a:hover { border-color: var(--color-ok); color: var(--color-ok); }
+.dashboard-notice { background: var(--color-panel); border: 1px solid var(--color-warn); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
+.dashboard-notice p { margin: 0; }
+.dashboard-notice button { margin-top: 8px; padding: 6px 10px; cursor: pointer; }
+.wb-sec.chart-feature {
+  --chart-ink: #f0f7f0; --chart-muted: #b5c8be; --chart-field: #112d25;
+  --chart-mint: #93e1b5; --chart-loss: #ffc1a0; gap: 0; overflow: hidden;
+  border: 1px solid var(--color-border-line); border-radius: 16px; background: var(--color-panel);
+}
+.chart-feature-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 19px 22px; }
+.chart-feature-header h2 { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 400; font-size: clamp(21px, 2.4vw, 29px); line-height: 1.13; }
+.chart-feature-header .wb-note { margin-top: 6px; }
+.chart-controls { gap: 8px 14px; }
+.chart-controls .dash-select { padding-block: 6px; }
+.chart-controls label { min-width: 0; }
+.chart-feature-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--color-border-line); }
+.chart-pane { padding: 20px 22px 16px; align-self: stretch; }
+.chart-pane h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.phase-pane, .matchup-field { background: var(--chart-field); color: var(--chart-ink); }
+.phase-pane .wb-note, .phase-pane .advanced-chart { color: var(--chart-muted); }
+.phase-pane .advanced-chart text { fill: var(--chart-muted); }
+.phase-pane .advanced-chart .advanced-value { fill: var(--chart-ink); }
+.matchup-field { padding: 5px; align-self: stretch; display: grid; place-items: center; }
+.matchup-field .matchup-svg text { fill: var(--chart-muted); }
+.matchup-field .matchup-svg .matchup-team.is-active text { fill: var(--chart-mint); font-weight: 700; }
+.matchup-team { cursor: pointer; outline: none; }
+.matchup-team:focus-visible path { stroke: var(--chart-mint); stroke-width: 3; }
+.matchup-team:hover text { fill: var(--chart-ink); }
+.chart-total { display: flex; gap: 10px; align-items: baseline; padding: 4px 0 0; color: var(--color-fg-muted); font-size: 13px; }
+.chart-total strong { color: var(--color-fg); font-size: clamp(24px, 3vw, 34px); font-variant-numeric: tabular-nums; }
+.phase-rates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; text-align: center; }
+.phase-rates li { min-width: 0; font-size: 12px; border-right: 1px solid #ffffff29; }
+.phase-rates li:last-child { border: 0; }
+.phase-rates strong { display: block; color: var(--chart-ink); font-size: 17px; font-variant-numeric: tabular-nums; }
+.phase-rates strong[data-tone="gain"] { color: var(--chart-mint); }
+.phase-rates strong[data-tone="loss"] { color: var(--chart-loss); }
+.performance-card { border-radius: 14px; }
+.performance-card .tc-h3 { font-family: var(--font-anthropic-serif); font-size: 20px; font-weight: 400; }
+.average-controls { display: grid; gap: 8px; padding: 10px 0; }
+.average-modes, .average-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.average-modes label, .average-add label { display: grid; gap: 4px; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.average-add label { flex: 1 1 130px; min-width: 0; }
+.average-add input { width: 100%; min-width: 0; padding: 7px 8px; }
+.average-modes select { padding-block: 6px; }
+.average-add button {
+  min-height: 36px; border: 1px solid #173f32; border-radius: 8px; padding: 6px 12px;
+  background: #173f32; color: #f0f7f0; font: inherit; font-size: 13px; cursor: pointer;
+}
+.average-add button:hover:not(:disabled) { background: #245845; }
+.average-add button:disabled { opacity: 0.55; cursor: default; }
+.average-feedback:empty { display: none; }
+.average-chart-note { margin-bottom: 6px; }
+.comparison-chart th small { display: block; font-size: 11px; color: var(--color-fg-muted); }
+.average-remove {
+  display: inline-grid; place-items: center; min-width: 28px; min-height: 28px; margin-top: 3px;
+  border: 1px solid var(--color-border-line); border-radius: 6px; background: var(--color-bg);
+  color: var(--color-fg); font: inherit; font-size: 16px; line-height: 1; cursor: pointer;
+}
+.average-remove:hover { border-color: var(--series-1); color: var(--series-1); }
+.comparison-chart .average-unavailable { text-align: left; font-style: italic; }
+.comparison-score { display: block; text-align: center; font-size: 11px; font-weight: 650; margin-top: 4px; }
+.comparison-chart, .advanced-chart { min-height: 42px; color: var(--color-fg-muted); }
+.comparison-chart table, .matchup-counts table {
+  width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums;
+}
+.comparison-chart th, .comparison-chart td, .matchup-counts th, .matchup-counts td {
+  padding: 7px 4px; border-bottom: 1px solid var(--color-border-line); text-align: right;
+}
+.comparison-chart th:first-child, .matchup-counts th:first-child { text-align: left; }
+.comparison-chart th:nth-child(2) { width: 38%; text-align: center; }
+.comparison-chart th[scope="row"], .matchup-counts th[scope="row"] { color: var(--color-fg); font-weight: 500; }
+.comparison-track { display: block; position: relative; height: 10px; background: var(--cds-chart-grid); border-radius: 3px; }
+.comparison-actual { display: block; height: 100%; background: var(--color-ok); border-radius: inherit; }
+.comparison-index { position: absolute; }
+.comparison-index.below-baseline { background: var(--series-1); }
+.comparison-expected { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--color-fg); }
+.advanced-grid { align-items: start; }
+#phase-profiles, #team-matchups { scroll-margin-top: 108px; }
+#test-performance, #test-distribution { scroll-margin-top: 20px; }
+.advanced-grid > * { min-width: 0; }
+.advanced-grid .wb-note { margin: 4px 0 5px; }
+.advanced-grid.dash-skeleton { min-height: 180px; }
+.advanced-chart svg, .matchup-svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+.advanced-chart svg { max-width: 430px; }
+.phase-pane svg { max-width: 350px; }
+.matchup-svg { max-width: 445px; }
+.advanced-chart text, .matchup-svg text { fill: var(--color-fg-muted); font: 12px var(--font-anthropic-sans); }
+.advanced-chart text { font-size: 14px; }
+.advanced-chart .advanced-value { fill: var(--color-fg); font-weight: 600; }
+.advanced-gridline, .advanced-chart .tick line, .advanced-chart .domain { stroke: var(--cds-chart-axis); }
+.advanced-reference { stroke: var(--cds-chart-reference); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.matchup-counts caption { text-align: left; font-family: var(--font-anthropic-serif); font-size: 21px; padding: 6px 4px 11px; color: var(--color-fg); }
+.matchup-counts { max-height: 420px; overflow: auto; padding: 16px 22px; }
+.matchup-counts td { font-weight: 650; color: var(--color-ok); }
+@media (max-width: 730px) {
+  .chart-feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .chart-feature-header, .chart-pane, .matchup-counts { padding-inline: 14px; }
+  .chart-controls { width: 100%; }
+  .chart-controls label:last-child { flex: 1 1 200px; }
+  .chart-controls label:last-child select { min-width: 0; max-width: calc(100% - 65px); }
+}
+@media (max-width: 400px) {
+  .performance-card { padding-inline: 12px; }
+  .comparison-chart th:nth-child(2) { width: 29%; }
+}
