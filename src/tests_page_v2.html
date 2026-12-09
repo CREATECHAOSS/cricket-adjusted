@@ -55,6 +55,7 @@
       <a href="#era-movement">Era winners and losers <span aria-hidden="true">↓</span></a>
       <a href="#player-spotlight">Player explorer <span aria-hidden="true">↓</span></a>
       <a href="#career-compare">Career comparisons <span aria-hidden="true">↓</span></a>
+      <a href="#test-geography">Country and region <span aria-hidden="true">↓</span></a>
     </nav>
   </header>
 
@@ -141,6 +142,7 @@
         <label>Team <select class="dash-select" data-draw="f_team" aria-label="Team"></select></label>
         <label>Opposition <select class="dash-select" data-draw="f_opp" aria-label="Opposition"></select></label>
         <label>Venue <select class="dash-select" id="f-side" aria-label="Home, away or neutral"><option value="">Home or away</option><option value="0">Home</option><option value="1">Away</option><option value="2">Neutral</option></select></label>
+        <label>Host region <select class="dash-select" id="f-region"><option value="">Any region</option><option value="SENA">SENA</option><option value="Asia">Asia</option><option value="Caribbean">Caribbean</option><option value="Other">Other</option></select></label>
         <label>Played in <select class="dash-select" data-draw="f_country" aria-label="Host country"></select></label>
         <label>From <select class="dash-select" data-draw="f_y0" aria-label="From year"></select></label>
         <label>to <select class="dash-select" data-draw="f_y1" aria-label="To year"></select></label>
@@ -247,6 +249,39 @@
       <p class="tc-note">The band marks expectation at 100. Annual minimums are 300 balls faced and 600 bowled, with a three-dismissal or three-wicket prior. Rolling peaks pool three consecutive qualifying seasons. Career year starts at the first recorded appearance. Coverage is patchy before 2006.</p>
       <div class="tc-chart dash-skeleton" id="career-chart" data-draw="career_chart"></div>
     </div>
+
+    <section class="tc-sec" id="test-geography" aria-labelledby="geography-title">
+      <h2 class="tc-h2" id="geography-title">Test cricket by country and region</h2>
+      <div class="tc-card" aria-labelledby="geo-macro-title">
+        <h3 class="tc-h3" id="geo-macro-title">Where was scoring hardest?</h3>
+        <div class="tc-controls" id="geo-macro-controls">
+          <label>View <select class="dash-select" id="geo-macro-view"><option value="ranking">Host ranking</option><option value="trend">Five-year trends</option></select></label>
+          <label>Host grouping <select class="dash-select" id="geo-host-level"><option value="territory">Cricket territories</option><option value="physical">Physical countries and islands</option></select></label>
+        </div>
+        <div id="geo-trend-controls" hidden>
+          <div class="tc-controls" id="geo-region-chips" aria-label="Compare regions"></div>
+          <form class="tc-controls" id="geo-add-host">
+            <label>Compare a host <select class="dash-select" name="host" id="geo-trend-host" data-draw="geo_trend_controls"></select></label>
+            <button class="tc-btn" type="submit">Add</button>
+            <span class="tc-note" id="geo-trend-message" role="status"></span>
+          </form>
+          <div class="tc-controls" id="geo-host-chips" aria-label="Selected hosts"></div>
+        </div>
+        <p class="tc-note" data-draw="geo_macro_note"></p>
+        <div class="tc-chart dash-skeleton" id="geo-macro-chart" data-draw="geo_macro"></div>
+      </div>
+      <div class="tc-card" aria-labelledby="geo-player-title">
+        <h3 class="tc-h3" id="geo-player-title">How does this player travel?</h3>
+        <div class="tc-controls">
+          <label>Players <select class="dash-select" id="geo-player-view"><option value="spotlight">Spotlight player</option><option value="comparison">Career comparison</option></select></label>
+          <label>Scoring conditions <select class="dash-select" id="geo-difficulty"><option value="">All Tests</option><option value="hard">Hardest third</option><option value="easy">Easiest third</option></select></label>
+        </div>
+        <p class="tc-note">Host rows use cricket territories. The UAE is in Asia, and all 31 of Pakistan’s UAE Tests in the export are coded Neutral.</p>
+        <p class="tc-note" data-draw="geo_travel_note"></p>
+        <div class="tc-controls geo-player-key" id="geo-player-key" aria-label="Players in chart"></div>
+        <div class="tc-chart dash-skeleton" id="geo-travel-chart" data-draw="geo_travel"></div>
+      </div>
+    </section>
 
     <div class="tc-card" id="test-conditions">
       <h3 class="tc-h3">Who outperforms their peers when scoring is hardest?</h3>
@@ -365,7 +400,7 @@ window.TC = {
 // Filter engine for the ball-by-ball section: rebuilds the batter/bowler leaderboards and yearly rows
 // from one-row-per-player-per-Test data, so every number follows the filters.
 (function () {
-  const F = TC.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '',
+  const F = TC.F = {team: '', opp: '', side: '', country: '', region: '', y0: 0, y1: 9999, kind: '', series: '',
     bMin: 3000, wMinBalls: 3000, wMinWkts: 30};
   let ML = null, baseline, filtered, filteredKey;
   const ready = () => {
@@ -380,6 +415,7 @@ window.TC = {
     return 'ok';
   };
   TC.ml = () => (ready() === 'ok' ? ML : null);
+  TC.matchSide = (match, team, columns) => team === match[columns.t1] ? match[columns.side1] : match[columns.side2];
   // Does this player-match row pass the match filters? t = player's team, o = opposition
   const pass = TC.passesMatch = (row, c, useF) => {
     const f = useF ? F : null;
@@ -389,15 +425,16 @@ window.TC = {
     if (f.opp !== '' && row[c.o] !== +f.opp) return false;
     if (m[mc.year] < f.y0 || m[mc.year] > f.y1) return false;
     if (f.kind && m[mc.kind] !== f.kind) return false;
-    if (f.country && m[mc.country] !== f.country) return false;
+    if (f.region && TC.hostRegion(m, mc) !== f.region) return false;
+    if (f.country && TC.hostFilterValue(m, mc, f.country) !== f.country) return false;
     if (f.series && !String(m[mc.event]).toLowerCase().includes(f.series)) return false;
     if (f.side !== '') {
-      const side = row[c.t] === m[mc.t1] ? m[mc.side1] : m[mc.side2];
+      const side = TC.matchSide(m, row[c.t], mc);
       if (side !== +f.side) return false;
     }
     return true;
   };
-  TC.filtersOn = () => F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.kind || F.series ||
+  TC.filtersOn = () => F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.region || F.kind || F.series ||
     (ML && (F.y0 > ML.yMin || F.y1 < ML.yMax));
   function sumBy(rows, c, keyFn, fields) {
     const out = new Map();
@@ -462,7 +499,7 @@ window.TC = {
     return filtered;
   }
   TC.count = () => ready() === 'ok' ? model(false).nTests : 0;
-  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary']
+  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary', 'geo_macro', 'geo_macro_note', 'geo_travel', 'geo_travel_note']
     .forEach((n) => dash.draw(n));
 
   // Filter controls whose choices come from the data
@@ -475,9 +512,8 @@ window.TC = {
   dash.draw('f_opp', (sel) => { if (ready() !== 'ok') return; opts(sel, teamList(), F.opp, 'Any opposition'); sel.onchange = () => { F.opp = sel.value; TC.redrawModel(); }; });
   dash.draw('f_country', (sel) => {
     if (ready() !== 'ok') return;
-    const cs = [...new Set(ML.M.map((m) => m[ML.mc.country]))].filter((x) => x && x !== 'Other').sort();
-    opts(sel, cs.map((x) => [x, x]), F.country, 'Any country');
-    sel.onchange = () => { F.country = sel.value; TC.redrawModel(); };
+    TC.fillHostFilter(sel, ML, F);
+    sel.onchange = () => TC.setHostFilter(sel.value);
   });
   const yearSel = (key, first) => (sel) => {
     if (ready() !== 'ok') return;
@@ -497,6 +533,11 @@ window.TC = {
   });
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
   on('#f-side', 'change', (e) => { F.side = e.value; TC.redrawModel(); });
+  on('#f-region', 'change', (e) => {
+    F.region = e.value;
+    dash.draw('f_country');
+    TC.redrawModel();
+  });
   on('#f-kind', 'change', (e) => { F.kind = e.value; TC.redrawModel(); });
   let tmr = null;
   on('#f-series', 'input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { F.series = e.value.trim().toLowerCase(); TC.redrawModel(); }, 250); });
@@ -504,8 +545,8 @@ window.TC = {
   on('#xw-min', 'change', (e) => { F.wMinBalls = +e.value; TC.redrawModel(); });
   on('#xw-minw', 'change', (e) => { F.wMinWkts = +e.value; TC.redrawModel(); });
   on('#f-reset', 'click', () => {
-    Object.assign(F, {team: '', opp: '', side: '', country: '', y0: ML ? ML.yMin : 0, y1: ML ? ML.yMax : 9999, kind: '', series: ''});
-    document.querySelectorAll('#f-side, #f-kind').forEach((e) => { e.value = ''; });
+    Object.assign(F, {team: '', opp: '', side: '', country: '', region: '', y0: ML ? ML.yMin : 0, y1: ML ? ML.yMax : 9999, kind: '', series: ''});
+    document.querySelectorAll('#f-side, #f-kind, #f-region').forEach((e) => { e.value = ''; });
     document.querySelectorAll('#f-series').forEach((e) => { e.value = ''; });
     Object.assign(F, {bMin: 3000, wMinBalls: 3000, wMinWkts: 30});
     document.querySelector('#xb-min').value = '3000';
@@ -839,3 +880,4 @@ dash.draw('phase_chart', (el) => {
 </script>
 
 <script src="../assets/tests-viz.js"></script>
+<script src="../assets/tests-geography.js"></script>

@@ -98,7 +98,7 @@
   };
 
   const redrawSelection = ['spotlight', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter',
-    'bowl_scatter', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement'];
+    'bowl_scatter', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'geo_travel', 'geo_travel_note'];
   TC.selectionFor = (role) => selection?.role === role ? selection.player : null;
   TC.playerMark = (node, role, player) => {
     node.dataset.vizPlayer = canonicalName(player);
@@ -550,6 +550,8 @@
   function redrawCareer() {
     dash.draw('career_roster');
     dash.draw('career_chart');
+    dash.draw('geo_travel');
+    dash.draw('geo_travel_note');
   }
 
   function addCareer(role, player, replaceLast) {
@@ -749,6 +751,13 @@
     };
     return matchBands;
   }
+  TC.geographyCharts = {
+    chart, axes, line, axisText, conditionsThirds,
+    selected(comparing) {
+      const role = comparing ? career.elements.discipline.value : selection?.role;
+      return {role, players: comparing ? comparison[role] : selection ? [selection.player] : []};
+    }
+  };
 
   function conditionTotals(rows, fields) {
     return Object.fromEntries(fields.map((key) => [key, d3.sum(rows, (r) => r[key])]));
