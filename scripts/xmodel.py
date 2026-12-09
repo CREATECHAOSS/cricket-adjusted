@@ -217,3 +217,61 @@ print(gw[['team', 'tests', 'wkts', 'xw', 'avg', 'xavg', 'bowl_plus', 'wkts_plus'
 print(len(gw))
 print(gw.sort_values('match_factor', ascending=False)[['match_avg', 'match_factor', 'bowl_plus']].head(12).round(2).to_string())
 print(ph.round(1).to_string())
+
+# ---- match-level export for the filterable site: one row per player per Test ----
+import sys as _sys
+_sys.path.insert(0, '/home/claude/scripts')
+import venues
+mi = pd.read_csv(w + '/match_info.csv', dtype={'file': str}).fillna('')
+mi = mi[mi.fmt == 'Test'].set_index('file')
+used = sorted(F.mid.unique())
+mi = mi.reindex(used)
+mi['place'] = mi.city.where(mi.city != '', mi.venue)
+# bilateral if only two teams played under that event name in that season
+ev_teams = pd.concat([mi[['event', 'season', 'team1']].rename(columns={'team1': 't'}), mi[['event', 'season', 'team2']].rename(columns={'team2': 't'})])
+nteams = ev_teams.groupby(['event', 'season']).t.nunique()
+def kind(r):
+    k = venues.event_kind('Test', r.event)
+    if k == 'ICC event':
+        return k
+    return 'Bilateral' if r.event == '' or nteams.get((r.event, r.season), 2) <= 2 else 'Other tournament'
+mi['kind'] = [kind(r) for r in mi.itertuples()]
+players = sorted(set(F.batter) | set(F.bowler))
+pidx = {p: i for i, p in enumerate(players)}
+teams = sorted(set(F.bat_team) | set(F.bowl_team))
+tidx = {t: i for i, t in enumerate(teams)}
+midx = {m: i for i, m in enumerate(used)}
+match_rows = []
+for m in used:
+    r = mi.loc[m]
+    match_rows.append([r.date, int(str(r.date)[:4]), tidx.get(r.team1, -1), tidx.get(r.team2, -1), r.place, venues.CITY_COUNTRY.get(r.place, 'Other'),
+                       r.event, r.kind,
+                       {'home': 0, 'away': 1, 'neutral': 2}[venues.venue_side('Test', r.team1, r.team2, r.place)],
+                       {'home': 0, 'away': 1, 'neutral': 2}[venues.venue_side('Test', r.team2, r.team1, r.place)]])
+R3 = lambda s: s.round(3)
+bp = F.groupby(['batter', 'mid', 'bat_team', 'bowl_team']).agg(runs=('r_bat', 'sum'), outs=('s_out', 'sum'), balls=('faced', 'sum'),
+     xr=('xr', 'sum'), xo=('xo', 'sum'), xrc=('xr_cond', 'sum'), xoc=('xo_cond', 'sum'), xrb=('xr_base', 'sum'), xob=('xo_base', 'sum'),
+     top=('tl', lambda s: int((s == 0).sum())), dots=('r_bat', lambda s: int((s == 0).sum())), fours=('r_bat', lambda s: int((s == 4).sum())),
+     sixes=('r_bat', lambda s: int((s == 6).sum()))).reset_index()
+pmm = pm[['batter', 'mid', 'r', 'o', 'oR', 'oO']] if 'oR' in pm.columns else pm.assign(oR=pm.R - np.where(pm.top <= 7, pm.r, 0), oO=pm.O - np.where(pm.top <= 7, pm.o, 0))[['batter', 'mid', 'r', 'o', 'oR', 'oO']]
+bp = bp.merge(pmm, on=['batter', 'mid'], how='left').fillna({'r': 0, 'o': 0, 'oR': 0, 'oO': 0})
+bat_cols = ['p', 'm', 't', 'o', 'runs', 'outs', 'balls', 'xr', 'xo', 'xrc', 'xoc', 'xrb', 'xob', 'top', 'dots', 'fours', 'sixes', 'ir', 'io', 'oR', 'oO']
+bat_pm = [[pidx[r.batter], midx[r.mid], tidx[r.bat_team], tidx[r.bowl_team], int(r.runs), int(r.outs), int(r.balls), round(r.xr, 3), round(r.xo, 4),
+           round(r.xrc, 3), round(r.xoc, 4), round(r.xrb, 3), round(r.xob, 4), int(r.top), int(r.dots), int(r.fours), int(r.sixes),
+           int(r.r), int(r.o), int(r.oR), int(r.oO)] for r in bp.itertuples()]
+wb_ = F.groupby(['bowler', 'mid', 'bowl_team', 'bat_team']).agg(balls=('faced', 'sum'), wkts=('bw_wkt', 'sum'), xw=('xw', 'sum'),
+      top7=('bw_wkt', lambda s: 0)).reset_index()
+t7 = F[(F.bw_wkt == 1) & (F.tl == 0)].groupby(['bowler', 'mid']).size().rename('t7')
+cc = A2.groupby(['bowler', 'mid']).agg(conc=('conceded', 'sum'), xc=('xc', 'sum'))
+wb_ = wb_.join(t7, on=['bowler', 'mid']).join(cc, on=['bowler', 'mid']).fillna({'t7': 0, 'conc': 0, 'xc': 0})
+bmo = bm[['bowler', 'mid', 'oC', 'oW']]
+wb_ = wb_.merge(bmo, on=['bowler', 'mid'], how='left').fillna({'oC': 0, 'oW': 0})
+bowl_cols = ['p', 'm', 't', 'o', 'balls', 'wkts', 'xw', 'conc', 'xc', 't7', 'oC', 'oW']
+bowl_pm = [[pidx[r.bowler], midx[r.mid], tidx[r.bowl_team], tidx[r.bat_team], int(r.balls), int(r.wkts), round(r.xw, 4), int(r.conc), round(r.xc, 3),
+            int(r.t7), int(r.oC), int(r.oW)] for r in wb_.itertuples()]
+out = dict(meta=[dict(label='xmodel.py', value=code, type='code', lang='python')],
+           players=players, teams=teams,
+           match_cols=['date', 'year', 't1', 't2', 'place', 'country', 'event', 'kind', 'side1', 'side2'], matches=match_rows,
+           bat_cols=bat_cols, bat=bat_pm, bowl_cols=bowl_cols, bowl=bowl_pm)
+json.dump(out, open(w + '/tests_matchlevel.json', 'w'), separators=(',', ':'), allow_nan=False)
+print('matchlevel', len(bat_pm), len(bowl_pm), len(players))

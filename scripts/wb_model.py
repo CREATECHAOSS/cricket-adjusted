@@ -222,3 +222,78 @@ for fmt in ['IPL', 'T20I', 'ODI']:
     print('\n==', fmt, 'batters', (bt.fmt == fmt).sum(), 'bowlers', (bw.fmt == fmt).sum())
     print(bt[bt.fmt == fmt].head(12)[['player', 'team', 'span', 'runs', 'balls', 'sr', 'avg', 'ra', 'ra100', 'ra_pp', 'ra_mid', 'ra_death', 'mf_sr', 'mf_avg']].to_string())
     print(bw[bw.fmt == fmt].head(10)[['player', 'team', 'balls', 'wkts', 'econ', 'avg', 'rs', 'rs100', 'rs_pp', 'rs_mid', 'rs_death', 'mf_econ']].to_string())
+
+# ---- match-level export for the filterable site: one row per player per match ----
+import sys as _sys
+_sys.path.insert(0, '/home/claude/scripts')
+import venues
+mi = pd.read_csv(w + '/match_info.csv', dtype={'file': str}).fillna('')
+mi = mi[mi.fmt != 'Test'].copy()
+mi['mid'] = mi.fmt + ':' + mi.file
+mi = mi.set_index('mid')
+used = sorted(b.mid.unique())
+mi = mi.reindex(used)
+mi['place'] = mi.city.where(mi.city != '', mi.venue)
+evt = pd.concat([mi[['fmt', 'event', 'season', 'team1']].rename(columns={'team1': 't'}), mi[['fmt', 'event', 'season', 'team2']].rename(columns={'team2': 't'})])
+nteams = evt.groupby(['fmt', 'event', 'season']).t.nunique()
+def kind(r):
+    k = venues.event_kind(r.fmt, r.event)
+    if k in ('IPL', 'ICC event'):
+        return k
+    return 'Bilateral' if r.event == '' or nteams.get((r.fmt, r.event, r.season), 2) <= 2 else 'Other tournament'
+mi['kind'] = [kind(r) for r in mi.itertuples()]
+players = sorted(set(b.batter) | set(b.bowler) | set(b.non_striker))
+pidx = {p: i for i, p in enumerate(players)}
+teams = sorted(set(b.bat_team) | set(b.bowl_team))
+tidx = {t: i for i, t in enumerate(teams)}
+midx = {m: i for i, m in enumerate(used)}
+SIDE = {'home': 0, 'away': 1, 'neutral': 2}
+match_rows = [[r.fmt, r.date, int(str(r.date)[:4]), tidx.get(r.team1, -1), tidx.get(r.team2, -1), r.place,
+               venues.CITY_COUNTRY.get(r.place, 'Other'), r.event, r.kind, r.season,
+               SIDE[venues.venue_side(r.fmt, r.team1, r.team2, r.place)], SIDE[venues.venue_side(r.fmt, r.team2, r.team1, r.place)]]
+              for r in mi.loc[used].itertuples()]
+# batting: striker values + non-striker run-out penalties, per player-match-phase
+opp_of = b.groupby(['mid', 'bat_team']).bowl_team.first()
+sv = st.groupby(['batter', 'mid', 'bat_team', 'phase']).agg(v=('v', 'sum'), balls=('faced', 'sum'), runs=('r_bat', 'sum')).reset_index()
+nsv = b[b.v_ns != 0].groupby(['non_striker', 'mid', 'bat_team', 'phase']).v_ns.sum().reset_index().rename(columns={'non_striker': 'batter', 'v_ns': 'v'})
+sv = pd.concat([sv, nsv.assign(balls=0, runs=0)]).groupby(['batter', 'mid', 'bat_team', 'phase']).sum(numeric_only=True).reset_index()
+wide = sv.pivot_table(index=['batter', 'mid', 'bat_team'], columns='phase', values=['v', 'balls', 'runs'], aggfunc='sum', fill_value=0)
+wide.columns = [f'{a}_{c}' for a, c in wide.columns]
+wide = wide.reset_index()
+for ph in ['pp', 'mid', 'death']:
+    for a in ['v', 'balls', 'runs']:
+        if f'{a}_{ph}' not in wide:
+            wide[f'{a}_{ph}'] = 0
+ob = outs.groupby(['batter', 'mid']).size().rename('outs')
+wide = wide.join(ob, on=['batter', 'mid']).fillna({'outs': 0})
+# match factor others (both sides, every batter but this one)
+pmb = wide.assign(r=wide.runs_pp + wide.runs_mid + wide.runs_death, f=wide.balls_pp + wide.balls_mid + wide.balls_death)
+tot = pmb.groupby('mid').agg(R=('r', 'sum'), Fb=('f', 'sum'), O=('outs', 'sum'))
+pmb = pmb.join(tot, on='mid')
+bat_cols = ['p', 'm', 't', 'o', 'runs', 'balls', 'outs', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oR', 'oF', 'oO']
+bat_pm = [[pidx[r.batter], midx[r.mid], tidx[r.bat_team], tidx.get(opp_of.get((r.mid, r.bat_team)), -1), int(r.r), int(r.f), int(r.outs),
+           round(r.v_pp + r.v_mid + r.v_death, 3), round(r.v_pp, 3), int(r.balls_pp), round(r.v_mid, 3), int(r.balls_mid), round(r.v_death, 3),
+           int(r.balls_death), int(r.R - r.r), int(r.Fb - r.f), int(r.O - r.outs)] for r in pmb.itertuples()]
+# bowling
+bw2 = b.groupby(['bowler', 'mid', 'bowl_team', 'bat_team', 'phase']).agg(v=('v_bowl', 'sum'), balls=('legal', 'sum'), conc=('conc', 'sum'), wk=('bw', 'sum')).reset_index()
+ww = bw2.pivot_table(index=['bowler', 'mid', 'bowl_team', 'bat_team'], columns='phase', values=['v', 'balls', 'conc', 'wk'], aggfunc='sum', fill_value=0)
+ww.columns = [f'{a}_{c}' for a, c in ww.columns]
+ww = ww.reset_index()
+for ph in ['pp', 'mid', 'death']:
+    for a in ['v', 'balls', 'conc', 'wk']:
+        if f'{a}_{ph}' not in ww:
+            ww[f'{a}_{ph}'] = 0
+ww['c'] = ww.conc_pp + ww.conc_mid + ww.conc_death
+ww['lb'] = ww.balls_pp + ww.balls_mid + ww.balls_death
+ww['wk'] = ww.wk_pp + ww.wk_mid + ww.wk_death
+tw = ww.groupby('mid').agg(C=('c', 'sum'), LB=('lb', 'sum'), WK=('wk', 'sum'))
+ww = ww.join(tw, on='mid')
+bowl_cols = ['p', 'm', 't', 'o', 'balls', 'conc', 'wkts', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oC', 'oB', 'oW']
+bowl_pm = [[pidx[r.bowler], midx[r.mid], tidx[r.bowl_team], tidx[r.bat_team], int(r.lb), int(r.c), int(r.wk), round(r.v_pp + r.v_mid + r.v_death, 3),
+            round(r.v_pp, 3), int(r.balls_pp), round(r.v_mid, 3), int(r.balls_mid), round(r.v_death, 3), int(r.balls_death),
+            int(r.C - r.c), int(r.LB - r.lb), int(r.WK - r.wk)] for r in ww.itertuples()]
+out = dict(meta=[dict(label='wb_model.py', value=code, type='code', lang='python')], players=players, teams=teams,
+           match_cols=['fmt', 'date', 'year', 't1', 't2', 'place', 'country', 'event', 'kind', 'season', 'side1', 'side2'], matches=match_rows,
+           bat_cols=bat_cols, bat=bat_pm, bowl_cols=bowl_cols, bowl=bowl_pm)
+json.dump(out, open(w + '/wb_matchlevel.json', 'w'), separators=(',', ':'), allow_nan=False)
+print('matchlevel', len(bat_pm), len(bowl_pm), len(players), len(used))

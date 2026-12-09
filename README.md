@@ -7,6 +7,14 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 
 Data runs to early December 2026.
 
+## Filters
+
+Every table built from ball-by-ball data (Tests since 2001, and all IPL, T20I and ODI pages) can be filtered by team, opposition,
+home / away / neutral, host country, years, series type and series name, with minimum balls, runs, wickets or matches per table.
+Leaderboards, scatter charts and the season-by-season charts all recompute from one-row-per-player-per-match files
+(`data/tests/tests_matchlevel.json`, `data/white-ball/wb_ml_*.json`). The all-time era tables come from career totals,
+so they filter by team, era and minimums only.
+
 ## How it's built
 
 `scripts/` holds the Python that produced every file in `data/`:
@@ -18,6 +26,7 @@ Data runs to early December 2026.
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |
 | `xmodel.py` | `data/tests/x_*.json` |
 | `parse_wb.py`, `wb_model.py` | `data/white-ball/*.json` |
+| `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 
 Each JSON file is `{rows, meta}`; `meta` carries the script text that made it.
 
