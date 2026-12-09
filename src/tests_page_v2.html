@@ -53,6 +53,7 @@
     </p>
     <nav class="chart-links" aria-label="Jump to charts">
       <a href="#era-movement">Era winners and losers <span aria-hidden="true">↓</span></a>
+      <a href="#era-volume">All-time player map <span aria-hidden="true">↓</span></a>
       <a href="#player-spotlight">Player explorer <span aria-hidden="true">↓</span></a>
       <a href="#career-compare">Career comparisons <span aria-hidden="true">↓</span></a>
       <a href="#test-geography">Country and region <span aria-hidden="true">↓</span></a>
@@ -76,7 +77,22 @@
         <label>Players <select class="dash-select" id="era-mode"><option value="rise">Biggest risers</option><option value="fall">Biggest fallers</option><option value="legend">All-time legends</option></select></label>
       </div>
       <p class="tc-note">Open dots show raw averages. Filled dots show adjusted averages. A positive change means a better average for that discipline. The chart shares the table’s team, era and qualification filters. Legends are ranked by adjusted average.</p>
+      <p class="tc-note"><strong>Bold</strong> marks the spotlight player. If they qualify outside the current ranking, their row appears at the bottom.</p>
       <div class="tc-chart dash-skeleton" data-draw="era_movement"></div>
+    </div>
+
+    <div class="tc-card" id="era-volume">
+      <h3 class="tc-h3">Who stayed above their era’s par over a long career?</h3>
+      <p class="tc-note">Era index sets each player’s era par at 100. The chart shares the team, era and qualification filters in the batting or bowling table below.</p>
+      <form class="tc-controls" id="era-volume-controls">
+        <label>Discipline <select class="dash-select" name="discipline"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        <label id="era-volume-metric">Career volume <select class="dash-select" name="volume"><option value="inns">Innings</option><option value="runs">Runs</option></select></label>
+        <label>Find a player <input class="tc-search" name="player" list="era-volume-names" type="search" placeholder="Search by name" required></label>
+        <datalist id="era-volume-names"></datalist>
+        <button class="tc-btn" type="submit">Pin</button>
+        <p class="tc-note" id="era-volume-feedback" role="status"></p>
+      </form>
+      <div class="tc-chart dash-skeleton" data-draw="era_volume"></div>
     </div>
 
     <div class="tc-card" id="alltime-card">
@@ -134,6 +150,11 @@
 
   <section class="tc-sec" id="model">
     <h2 class="tc-h2">Expected runs and wickets, the closest thing to xG (2001–2026)</h2>
+    <aside class="viz-coverage" aria-label="Ball-by-ball coverage">
+      <strong>Ball-by-ball data covers 906 Tests from 2001–2026.</strong>
+      Coverage is much broader from 2006 and patchy in 2001–05. Pre-2001 legends aren’t included below, and careers that span the 1990s and 2000s, such as Tendulkar, Lara, Warne, McGrath and Muralitharan, are only partially covered.
+      <a href="#era-volume">Explore all-time careers</a>
+    </aside>
     <p class="tc-p">Without ball-tracking, "expected" means <b>what an average Test batter would have done on exactly the same balls</b>: same innings of the match, same age of the ball, same pitch in that same match, against the same bowlers. <b>xAvg</b> is that average batter's average. <b>Bat+</b> is a batter's average over their xAvg, ×100: 150 means 50% better than average in their circumstances. It splits into <b>Survival+</b> (dismissed less often than expected) and <b>Scoring+</b> (more runs per ball than expected). Bowlers get the mirror image: <b>xWkts</b> and <b>Bowl+</b>.</p>
     <p class="tc-p"><b>Match factor</b> is the simpler cousin that Jarrod Kimber uses: a batter's average divided by the average of every other top-7 batter in the same Tests (for bowlers, everyone else's bowling average in those Tests divided by theirs). 1.50 means 50% better than the others on the same pitches. Unlike Bat+ it doesn't correct for the bowlers faced, so a batter whose own team bowls well gets a lift.</p>
     <div class="tc-card tc-filters" id="model-filters">
@@ -246,7 +267,7 @@
       <datalist id="career-player-names"></datalist>
       <p class="tc-note" id="career-feedback" role="status"></p>
       <div class="tc-controls" data-draw="career_roster"></div>
-      <p class="tc-note">The band marks expectation at 100. Annual minimums are 300 balls faced and 600 bowled, with a three-dismissal or three-wicket prior. Rolling peaks pool three consecutive qualifying seasons. Career year starts at the first recorded appearance. Coverage is patchy before 2006.</p>
+      <p class="tc-note">Compare up to eight players. Hover a name or line, or focus a name with the keyboard, to isolate that player. The band marks expectation at 100. Annual minimums are 300 balls faced and 600 bowled, with a three-dismissal or three-wicket prior. Rolling peaks pool three consecutive qualifying seasons. Career year starts at the first recorded appearance.</p>
       <div class="tc-chart dash-skeleton" id="career-chart" data-draw="career_chart"></div>
     </div>
 
@@ -301,6 +322,7 @@
     <div class="tc-card" id="xbat-card">
       <h3 class="tc-h3">Batters: actual vs expected</h3>
       <div class="tc-controls"><input class="tc-search" id="xb-q" type="search" placeholder="Search a player" aria-label="Search a batter"></div>
+      <p class="tc-note" id="xb-search-note" role="status"></p>
       <div class="tc-wrap">
         <table class="tc-table" id="xbat-table" data-table="xb" data-source="xbat" data-row-key="player">
           <thead><tr>
@@ -321,6 +343,7 @@
     <div class="tc-card" id="xbowl-card">
       <h3 class="tc-h3">Bowlers: actual vs expected</h3>
       <div class="tc-controls"><input class="tc-search" id="xw-q" type="search" placeholder="Search a player" aria-label="Search a bowler"></div>
+      <p class="tc-note" id="xw-search-note" role="status"></p>
       <div class="tc-wrap">
         <table class="tc-table" id="xbowl-table" data-table="xw" data-source="xbowl" data-row-key="player">
           <thead><tr>
@@ -684,29 +707,29 @@ window.TC = {
   // Filters
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, () => { fn(e); }));
   on('#at-q', 'input', (e) => { TC.st.at.q = e.value.trim().toLowerCase(); dash.draw('at_rows'); TC.followTableSearch('at', TC.st.at.q); });
-  on('#at-min', 'change', (e) => { TC.st.at.min = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
-  on('#at-runs', 'change', (e) => { TC.st.at.minRuns = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
-  on('#at-dec', 'change', (e) => { TC.st.at.dec = e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
-  on('#at-active', 'change', (e) => { TC.st.at.active = e.checked; dash.draw('at_rows'); dash.draw('era_movement'); });
+  on('#at-min', 'change', (e) => { TC.st.at.min = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
+  on('#at-runs', 'change', (e) => { TC.st.at.minRuns = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
+  on('#at-dec', 'change', (e) => { TC.st.at.dec = e.value; dash.draw('at_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
+  on('#at-active', 'change', (e) => { TC.st.at.active = e.checked; dash.draw('at_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
   on('#xb-q', 'input', (e) => { TC.st.xb.q = e.value.trim().toLowerCase(); dash.draw('xb_rows'); TC.followTableSearch('xb', TC.st.xb.q); });
   on('#xw-q', 'input', (e) => { TC.st.xw.q = e.value.trim().toLowerCase(); dash.draw('xw_rows'); TC.followTableSearch('xw', TC.st.xw.q); });
   on('#ab-q', 'input', (e) => { TC.st.ab.q = e.value.trim().toLowerCase(); dash.draw('ab_rows'); TC.followTableSearch('ab', TC.st.ab.q); });
-  on('#ab-min', 'change', (e) => { TC.st.ab.min = +e.value; dash.draw('ab_rows'); dash.draw('era_movement'); });
-  on('#ab-dec', 'change', (e) => { TC.st.ab.dec = e.value; dash.draw('ab_rows'); dash.draw('era_movement'); });
+  on('#ab-min', 'change', (e) => { TC.st.ab.min = +e.value; dash.draw('ab_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
+  on('#ab-dec', 'change', (e) => { TC.st.ab.dec = e.value; dash.draw('ab_rows'); dash.draw('era_movement'); dash.draw('era_volume'); });
 
   dash.draw('at_team', (sel) => {
     const g = TC.get('alltime');
     const teams = g.status === 'ok' ? [...new Set(g.data.flatMap((r) => String(r.team).split('/')))].sort() : [];
     sel.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     sel.value = TC.st.at.team;
-    sel.onchange = () => { TC.st.at.team = sel.value; dash.draw('at_rows'); dash.draw('era_movement'); };
+    sel.onchange = () => { TC.st.at.team = sel.value; dash.draw('at_rows'); dash.draw('era_movement'); dash.draw('era_volume'); };
   });
   dash.draw('ab_team', (sel) => {
     const g = TC.get('alltimebowl');
     const teams = g.status === 'ok' ? [...new Set(g.data.flatMap((r) => String(r.team).split('/')))].sort() : [];
     sel.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     sel.value = TC.st.ab.team;
-    sel.onchange = () => { TC.st.ab.team = sel.value; dash.draw('ab_rows'); dash.draw('era_movement'); };
+    sel.onchange = () => { TC.st.ab.team = sel.value; dash.draw('ab_rows'); dash.draw('era_movement'); dash.draw('era_volume'); };
   });
 })();
 </script>
@@ -737,16 +760,15 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
     feedback.textContent = '';
     redraw();
   }));
-  player.addEventListener('input', () => { feedback.textContent = ''; });
+  player.addEventListener('input', () => { feedback.textContent = TC.coverageHint(player.value); });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = player.value.trim().toLowerCase();
     if (!query) { player.focus(); return; }
-    const exact = candidates.find((r) => r.player.toLowerCase() === query);
-    const matches = candidates.filter((r) => r.player.toLowerCase().includes(query));
-    const row = exact || (matches.length === 1 ? matches[0] : null);
+    const match = TC.findPlayer(candidates.map((r) => r.player), query);
+    const row = candidates.find((r) => r.player === match);
     if (!row) {
-      feedback.textContent = matches.length > 1 ? 'Choose a match from the suggestions.' : 'No eligible player matches that name.';
+      feedback.textContent = TC.coverageHint(query) || 'Choose a qualifying player from the suggestions.';
       return;
     }
     picks.add(row.player);
@@ -762,7 +784,7 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
   dash.draw(name, (el) => {
     const g = TC.get(source);
     candidates = g.data.filter((r) => [r.avg, r.xavg, r[rank]].every(Number.isFinite));
-    player.disabled = !candidates.length;
+    player.disabled = g.status !== 'ok';
     form.querySelector('button').disabled = player.disabled;
     const suggestions = candidates.map((r) => r.player).sort((a, b) => a.localeCompare(b));
     choices.replaceChildren(...suggestions.filter((p) => !picks.has(p)).map((p) => new Option(p, p)));
