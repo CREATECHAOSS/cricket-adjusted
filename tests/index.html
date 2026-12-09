@@ -218,6 +218,30 @@
       </div>
     </section>
 
+    <section class="tc-sec" id="allrounders">
+      <h2 class="tc-h2">All-rounders: Bat+ vs Bowl+</h2>
+      <div class="tc-card">
+        <div class="tc-controls">
+          <label>Min balls faced <input class="tc-search" id="ar-balls-bat" type="number" min="0" step="250" value="1000" aria-label="All-rounder minimum balls faced"></label>
+          <label>Min balls bowled <input class="tc-search" id="ar-balls-bowl" type="number" min="0" step="250" value="1000" aria-label="All-rounder minimum balls bowled"></label>
+        </div>
+        <p class="tc-note">Each player must meet both workload minimums within the current filters. Bubble size shows combined balls faced and bowled. Select a dot to open that player in Spotlight.</p>
+        <div class="tc-chart tc-tall" data-draw="allrounders_map"></div>
+      </div>
+    </section>
+
+    <section class="tc-sec" id="best-performances">
+      <h2 class="tc-h2">Greatest single-series and single-Test performances</h2>
+      <div class="tc-card">
+        <div class="tc-controls" id="performance-controls">
+          <label>Scope <select class="dash-select" id="performance-scope"><option value="series">Best Series</option><option value="match">Best Single Tests</option></select></label>
+          <label>Discipline <select class="dash-select" id="performance-role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        </div>
+        <p class="tc-note" data-draw="performance-note">Ranks performances within the global match filters. Select a bar to open the player in Spotlight.</p>
+        <div class="tc-chart" data-draw="best_performances"></div>
+      </div>
+    </section>
+
     <template id="average-controls">
       <div class="average-controls">
         <div class="average-modes">
@@ -543,7 +567,7 @@ window.TC = {
     return filtered;
   }
   TC.count = () => ready() === 'ok' ? model(false).nTests : 0;
-  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary', 'geo_macro', 'geo_macro_note', 'geo_travel', 'geo_travel_note']
+  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary', 'geo_macro', 'geo_macro_note', 'geo_travel', 'geo_travel_note', 'allrounders_map', 'best_performances']
     .forEach((n) => dash.draw(n));
 
   // Filter controls whose choices come from the data
@@ -924,6 +948,72 @@ dash.draw('phase_chart', (el) => {
 
 <script src="../assets/tests-viz.js?v=853130ce"></script>
 <script src="../assets/tests-geography.js?v=10d721d6"></script>
+
+<script>
+// Two player-level views built from the existing match-level rows.
+(() => {
+  const batMin = document.querySelector('#ar-balls-bat'), bowlMin = document.querySelector('#ar-balls-bowl');
+  const scope = document.querySelector('#performance-scope'), role = document.querySelector('#performance-role');
+  const surname = (name) => name.replace(/^(?:Sir\s+)?(?:[A-Z]{1,4}\.?\s+)+(?=\S)/, '');
+  const idx = (cols) => Object.fromEntries(cols.map((c,i) => [c,i]));
+  const safe = (x) => Number.isFinite(x) ? x : 0;
+  function sourceRows() {
+    const M = TC.ml(); if (!M) return null;
+    return {M, bat:M.bat, bowl:M.bowl, bc:M.bc, wc:M.wc, mc:M.mc};
+  }
+  function drawAllrounders(el) {
+    const S=sourceRows(); if(!S){el.textContent='Loading match data…';return;}
+    const {M,bat,bowl,bc,wc}=S, agg=new Map();
+    const acc=(p)=>{if(!agg.has(p))agg.set(p,{runs:0,outs:0,ballsBat:0,xr:0,xo:0,wkts:0,ballsBowl:0,xc:0,xw:0,conc:0});return agg.get(p)};
+    bat.forEach(r=>{if(!TC.passesMatch(r,bc,true))return;const a=acc(r[bc.p]);a.runs+=r[bc.runs];a.outs+=r[bc.outs];a.ballsBat+=r[bc.balls];a.xr+=r[bc.xr];a.xo+=r[bc.xo];});
+    bowl.forEach(r=>{if(!TC.passesMatch(r,wc,true))return;const a=acc(r[wc.p]);a.wkts+=r[wc.wkts];a.ballsBowl+=r[wc.balls];a.xc+=r[wc.xc];a.xw+=r[wc.xw];a.conc+=r[wc.conc];});
+    const rows=[...agg].map(([p,a])=>({player:M.players[p],...a,batPlus:100*(a.runs/a.outs)/(a.xr/a.xo),bowlPlus:100*(a.xc/a.xw)/(a.conc/a.wkts)}))
+      .filter(r=>r.ballsBat>=+batMin.value&&r.ballsBowl>=+bowlMin.value&&Number.isFinite(r.batPlus)&&Number.isFinite(r.bowlPlus));
+    el.replaceChildren(); if(!rows.length){el.textContent='No players meet both workload minimums under these filters.';return;}
+    const W=el.clientWidth,H=Math.max(360,Math.min(560,W*.68)),m={t:30,r:22,b:52,l:54};
+    const svg=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','All-rounders map: Bat+ against Bowl+');
+    const x=d3.scaleLinear().domain([d3.min(rows,r=>Math.min(80,r.batPlus,100))-8,d3.max(rows,r=>Math.max(120,r.batPlus,100))+8]).nice().range([m.l,W-m.r]);
+    const y=d3.scaleLinear().domain([d3.min(rows,r=>Math.min(80,r.bowlPlus,100))-8,d3.max(rows,r=>Math.max(120,r.bowlPlus,100))+8]).nice().range([H-m.b,m.t]);
+    svg.append('g').attr('class','tc-grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W-m.l-m.r)).tickFormat(''));
+    svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(6));
+    svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
+    svg.append('line').attr('x1',x(100)).attr('x2',x(100)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--cds-chart-reference)');
+    svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(100)).attr('y2',y(100)).attr('stroke','var(--cds-chart-reference)');
+    const qs=[['Batting all-rounders',x(82),y(115)],['True all-rounders',x(108),y(115)],['Below baseline',x(82),y(86)],['Bowling all-rounders',x(108),y(86)]];
+    svg.selectAll('.ar-quad').data(qs).join('text').attr('class','tc-axlab').attr('x',d=>d[1]).attr('y',d=>d[2]).attr('text-anchor','middle').attr('opacity',.55).text(d=>d[0]);
+    svg.append('text').attr('class','tc-axlab').attr('x',W/2).attr('y',H-8).attr('text-anchor','middle').text('Bat+');
+    svg.append('text').attr('class','tc-axlab').attr('transform',`translate(14,${H/2}) rotate(-90)`).attr('text-anchor','middle').text('Bowl+');
+    const rad=d3.scaleSqrt().domain(d3.extent(rows,r=>r.ballsBat+r.ballsBowl)).range([4,12]);
+    const dots=svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx',r=>x(r.batPlus)).attr('cy',r=>y(r.bowlPlus)).attr('r',r=>rad(r.ballsBat+r.ballsBowl)).attr('fill','var(--series-1)').attr('fill-opacity',.55).attr('stroke','var(--color-fg)');
+    const labels=rows.slice().sort((a,b)=>b.ballsBat+b.ballsBowl-a.ballsBat-a.ballsBowl).slice(0,W<500?6:12), placed=[];
+    const hit=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
+    const lg=svg.append('g'); labels.forEach(r=>{const cx=x(r.batPlus),cy=y(r.bowlPlus),rr=rad(r.ballsBat+r.ballsBowl),t=lg.append('text').attr('class','tc-lab').text(surname(r.player));let ok=false;
+      for(const [px,py,anchor] of [[cx+rr+4,cy+4,'start'],[cx-rr-4,cy+4,'end'],[cx,cy-rr-5,'middle'],[cx,cy+rr+14,'middle']]){t.attr('x',px).attr('y',py).attr('text-anchor',anchor);const b=t.node().getBBox(),db={x:cx-rr,y:cy-rr,width:2*rr,height:2*rr};const overlapsDots=rows.some(q=>q!==r&&hit(b,{x:x(q.batPlus)-rad(q.ballsBat+q.ballsBowl),y:y(q.bowlPlus)-rad(q.ballsBat+q.ballsBowl),width:2*rad(q.ballsBat+q.ballsBowl),height:2*rad(q.ballsBat+q.ballsBowl)}));if(b.x>=m.l&&b.x+b.width<W-m.r&&b.y>=m.t&&b.y+b.height<H-m.b&&!hit(b,db)&&!overlapsDots&&!placed.some(p=>hit(p,b))){placed.push(b);ok=true;break;}}if(!ok)t.remove();});
+    const tip=TC.tip(el),del=d3.Delaunay.from(rows,r=>x(r.batPlus),r=>y(r.bowlPlus));
+    svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent').on('pointermove',ev=>{const [px,py]=d3.pointer(ev),r=rows[del.find(px,py)];dots.attr('fill-opacity',d=>d===r?.95:.4);TC.showTip(el,tip,[r.player,`Bat+ ${r.batPlus.toFixed(1)} · ${r.runs} runs / ${r.ballsBat.toLocaleString()} balls`, `Bowl+ ${r.bowlPlus.toFixed(1)} · ${r.wkts} wickets / ${r.ballsBowl.toLocaleString()} balls`],x(r.batPlus),y(r.bowlPlus));}).on('click',ev=>{const [px,py]=d3.pointer(ev),r=rows[del.find(px,py)];TC.selectPlayer('bat',r.player);});
+  }
+  function drawPerformances(el) {
+    const S=sourceRows();if(!S){el.textContent='Loading match data…';return;}
+    const {M,bat,bowl,bc,wc,mc}=S,isBat=role.value==='bat',raw=isBat?bat:bowl,c=isBat?bc:wc,expKey=isBat?'xr':'xw',actualKey=isBat?'runs':'wkts',workKey=isBat?'balls':'balls';
+    const rows=raw.filter(r=>TC.passesMatch(r,c,true)).map(r=>{const m=M.M[r[c.m]];return {p:r[c.p],player:M.players[r[c.p]],mid:r[c.m],event:m[mc.event],date:m[mc.date],year:m[mc.year],t1:M.teams[m[mc.t1]],t2:M.teams[m[mc.t2]],opponent:M.teams[r[c.o]],place:m[mc.place],country:m[mc.country],actual:r[c[actualKey]],expected:r[c[expKey]],work:r[c[workKey]],difficulty:isBat?(r[c.oR]/Math.max(1,r[c.oO])):(r[c.oC]/Math.max(1,r[c.oW]))};});
+    const key=scope.value==='match'?(r=>r.p+'|'+r.mid):(r=>r.p+'|'+r.event), groups=d3.rollup(rows,rs=>{const a=rs[0],actual=d3.sum(rs,r=>r.actual),expected=d3.sum(rs,r=>r.expected);return {...a,actual,expected,work:d3.sum(rs,r=>r.work),delta:actual-expected,matches:new Set(rs.map(r=>r.mid)).size,opposition:[...new Set(rs.map(r=>r.opponent))].join(', '),host:[...new Set(rs.map(r=>r.country))].join(', '),place:[...new Set(rs.map(r=>r.place))].join(', '),event:a.event};},key);
+    let top=[...groups.values()].sort((a,b)=>b.delta-a.delta).slice(0,20);el.replaceChildren();if(!top.length){el.textContent='No performances match these filters.';return;}
+    const W=el.clientWidth,H=Math.max(410,top.length*23+58),m={t:12,r:28,b:34,l:Math.min(W*.43,210)},chart=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`Top ${scope.value==='match'?'single Tests':'series'} by ${role.options[role.selectedIndex].text}`);
+    const x=d3.scaleLinear().domain([Math.min(0,d3.min(top,r=>r.delta)),d3.max(top,r=>r.delta)*1.08||1]).range([m.l,W-m.r]),y=d3.scaleBand().domain(top.map((r,i)=>i)).range([m.t,H-m.b]).padding(.32);
+    chart.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5));chart.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--cds-chart-axis)');
+    const describe=(r)=>`${r.player} · ${scope.value==='match'?r.date:r.event}`;
+    const choose=(r)=>TC.selectPlayer(isBat?'bat':'bowl',r.player);
+    const groupsG=chart.append('g').selectAll('g').data(top).join('g').attr('transform',(r,i)=>`translate(0,${y(i)+y.bandwidth()/2})`).style('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',r=>describe(r)+`, ${r.delta.toFixed(1)} above expectation`).on('click',(_,r)=>choose(r)).on('keydown',(ev,r)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();choose(r);}});
+    groupsG.append('text').attr('class','tc-axlab').attr('x',m.l-8).attr('y',4).attr('text-anchor','end').text(r=>{const label=describe(r);return W<500&&label.length>28?label.slice(0,27)+'…':label;});
+    groupsG.append('line').attr('x1',x(0)).attr('x2',r=>x(r.delta)).attr('stroke','var(--cds-chart-grid)').attr('stroke-width',4);
+    groupsG.append('circle').attr('cx',r=>x(r.delta)).attr('r',5).attr('fill','var(--series-1)');
+    const tip=TC.tip(el);groupsG.on('pointerenter',(ev,r)=>TC.showTip(el,tip,[`${r.player} · ${scope.value==='match'?r.date:r.event}`,`${r.actual.toFixed(1)} ${isBat?'runs':'wickets'} vs ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`,`${r.work.toLocaleString()} balls · ${r.opponent} · ${r.place}, ${r.host}`,`Match difficulty: opposition average ${Number.isFinite(r.difficulty)?r.difficulty.toFixed(1):'—'}`],x(r.delta),y(top.indexOf(r))+y.bandwidth()/2));
+  }
+  dash.draw('allrounders_map',drawAllrounders);dash.draw('best_performances',drawPerformances);
+  [batMin,bowlMin].forEach(e=>e.addEventListener('change',()=>dash.draw('allrounders_map')));
+  [scope,role].forEach(e=>e.addEventListener('change',()=>dash.draw('best_performances')));
+})();
+</script>
 
 </div>
 <footer class="site-foot">
