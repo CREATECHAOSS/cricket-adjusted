@@ -31,14 +31,16 @@
 .wb-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
 .wb-controls label{display:flex;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .wb-search{font:inherit;font-size:var(--cds-font-size-body);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:10em}
+#f-series{width:min(27em,100%);min-width:min(18em,100%)}
 .wb-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer;align-self:flex-start}
-.wb-wrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
-.wb-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.wb-wrap{width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.wb-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
 .wb-table th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;cursor:pointer;user-select:none}
 .wb-table th.wb-num,.wb-table td.wb-num{text-align:right}
 .wb-table th[aria-sort="descending"]::after{content:" ▾"}
 .wb-table th[aria-sort="ascending"]::after{content:" ▴"}
 .wb-table td{padding:5px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.wb-table tbody tr[data-key]{cursor:pointer}
 .wb-table td.wb-hi{font-weight:var(--cds-font-weight-medium)}
 .wb-table td.wb-pos{color:var(--color-ok)}
 .wb-table td.wb-neg{color:var(--color-bad)}
@@ -46,6 +48,7 @@
 .wb-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
 .wb-details ul{line-height:1.6;padding-left:1.2em;max-width:62em}
 @media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
+@media(max-width:600px){#f-series{width:100%;min-width:0}}
 </style>
 
 <div class="wb">
@@ -272,6 +275,7 @@ window.WB = {
     let m = 0; labels.forEach((l) => { t.text(l); m = Math.max(m, t.node().getComputedTextLength()); });
     t.remove(); return m;
   },
+  surname: (name) => name.replace(/^(?:Sir\s+)?(?:[A-Z]{1,4}\.?\s+)+(?=\S)/, ''),
   fmtNum: (v, d) => v == null ? '—' : (+v).toFixed(d),
   signed: (v, d) => v == null ? '—' : (v > 0 ? '+' : '') + (+v).toFixed(d)
 };
@@ -525,6 +529,10 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
       }));
     });
   });
+  document.querySelectorAll('table[data-table]').forEach((t) => t.addEventListener('click', (ev) => {
+    const row = ev.target.closest('tbody tr[data-key]');
+    if (row) window.WB.selectPlayer?.(t.dataset.table === 'b' ? 'bat' : 'bowl', decodeURIComponent(row.dataset.key.split(',').slice(1).join(',')));
+  }));
   document.querySelectorAll('table[data-table]').forEach((t) => {
     const id = t.dataset.table;
     t.querySelectorAll('th[data-field]').forEach((th) => {
@@ -563,7 +571,7 @@ window.WB.scatter = function (name, src, o) {
     if (!rows.length) { el.textContent = 'No players for this format.'; return; }
     const W = el.clientWidth, H = Math.max(340, Math.min(520, W * 0.7));
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
-    const m = {t: 12, r: 16, b: 40, l: WB.marginFor(svg, ['1.50']) + 30};
+    const m = {t: 28, r: 24, b: 40, l: WB.marginFor(svg, ['1.50']) + 30};
     const pad = (e) => [e[0] - (e[1] - e[0]) * 0.06, e[1] + (e[1] - e[0]) * 0.06];
     const xe = pad(d3.extent(rows.map((r) => r[o.x]).concat([1]))), ye = pad(d3.extent(rows.map((r) => r[o.y]).concat([1])));
     const x = d3.scaleLinear().domain(xe).range([m.l, W - m.r]);
@@ -585,12 +593,14 @@ window.WB.scatter = function (name, src, o) {
     const lg = svg.append('g');
     labelled.forEach((r) => {
       const cx = x(r[o.x]), cy = y(r[o.y]), rad = Math.max(2, rr(r.balls));
-      const tx = lg.append('text').attr('class', 'wb-lab').attr('y', cy + 4).text(r.player.split(' ').slice(-1)[0]);
+      const tx = lg.append('text').attr('class', 'wb-lab').attr('y', cy + 4).text(WB.surname(r.player));
       let ok = false;
-      for (const [px, anchor] of [[cx + rad + 3, 'start'], [cx - rad - 3, 'end']]) {
-        tx.attr('x', px).attr('text-anchor', anchor);
+      const candidates = [[cx + rad + 4, cy + 4, 'start'], [cx - rad - 4, cy + 4, 'end'], [cx + rad + 4, cy-rad-3, 'start'], [cx-rad-4, cy-rad-3, 'end'], [cx+rad+4, cy+rad+12, 'start'], [cx-rad-4, cy+rad+12, 'end'], [cx,cy-rad-5,'middle'], [cx,cy+rad+15,'middle']];
+      for (const [px, py, anchor] of candidates) {
+        tx.attr('x', px).attr('y', py).attr('text-anchor', anchor);
         const bb = tx.node().getBBox();
-        if (bb.x >= m.l && bb.x + bb.width <= W - m.r && !placed.some((p) => hit(p, bb))) { placed.push(bb); ok = true; break; }
+        const db = {x:cx-rad-2,y:cy-rad-2,width:2*rad+4,height:2*rad+4};
+        if (bb.x >= m.l && bb.x + bb.width <= W - m.r && bb.y >= m.t && bb.y+bb.height<=H-m.b && !hit(db,bb) && !placed.some((p) => hit(p, bb))) { placed.push(bb); ok = true; break; }
       }
       if (!ok) tx.remove();
     });
@@ -603,6 +613,7 @@ window.WB.scatter = function (name, src, o) {
         dots.attr('fill-opacity', (d) => d === r ? 0.95 : 0.45);
         WB.showTip(el, t, o.tip(r), x(r[o.x]), y(r[o.y]));
       })
+      .on('click', (ev) => { const [px,py]=d3.pointer(ev); WB.selectPlayer?.(src, rows[del.find(px,py)].player); })
       .on('pointerleave', () => { t.hidden = true; dots.attr('fill-opacity', 0.45); });
   });
 };
@@ -635,9 +646,10 @@ window.WB.trend = function (pickName, chartName, listSrc, yearSrc, key, o) {
     if (!rows.length) { el.textContent = 'No qualifying season for this player.'; return; }
     const W = el.clientWidth, H = 240;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${o.label} by year for ${who}`);
-    const m = {t: 14, r: 16, b: 24, l: WB.marginFor(svg, ['-40']) + 10};
+    const m = {t: 14, r: 16, b: 34, l: WB.marginFor(svg, ['-40']) + 10};
     const yrs = d3.extent(rows, (r) => r.year);
-    const x = d3.scaleLinear().domain(yrs[0] === yrs[1] ? [yrs[0] - 1, yrs[1] + 1] : yrs).range([m.l + 6, W - m.r - 6]);
+    const span = yrs[1] - yrs[0] || 1;
+    const x = d3.scaleLinear().domain([yrs[0] - span * .04, yrs[1] + span * .04]).range([m.l + 18, W - m.r - 18]);
     const ext = d3.extent(rows, (r) => r[o.field]);
     const lim = Math.max(20, Math.abs(ext[0]), Math.abs(ext[1])) * 1.1;
     const y = d3.scaleLinear().domain([-lim, lim]).nice().range([H - m.b, m.t]);
@@ -726,6 +738,13 @@ dash.draw('level_chart', (el) => {
   const metric = () => role.value === 'bat' ? 'ra' : 'rs';
   const unit = () => role.value === 'bat' ? 'Runs Added' : 'Runs saved';
   const drawProfiles = () => ['phase_profile', 'phase_waterfall'].forEach((name) => dash.draw(name));
+  WB.selectPlayer = (nextRole, name) => {
+    role.value = nextRole; selectedPlayers.set(WB.fmt + ':' + nextRole, name);
+    WB.pick[nextRole === 'bat' ? 'bt' : 'wt'][WB.fmt] = name;
+    dash.draw('phase_pick'); drawProfiles();
+    const pick = nextRole === 'bat' ? 'bt_pick' : 'wt_pick', chart = nextRole === 'bat' ? 'bt_chart' : 'wt_chart';
+    dash.draw(pick); dash.draw(chart);
+  };
   const impactColor = (v) => v < 0 ? 'var(--series-1)' : 'var(--color-ok)';
 
   function showPlayers(el) {
@@ -907,8 +926,8 @@ dash.draw('level_chart', (el) => {
       });
     groups.append('path').attr('d', d3.arc().innerRadius(145).outerRadius(157)).attr('fill', (d) => d.index === indexActive ? 'var(--chart-mint)' : '#628879')
       .append('title').text((d) => `${teams[d.index]} · ${d.value} matches`);
-    groups.append('text').attr('x', (d) => Math.sin((d.startAngle + d.endAngle) / 2) * 177)
-      .attr('y', (d) => -Math.cos((d.startAngle + d.endAngle) / 2) * 177).attr('dy', '0.35em').attr('text-anchor', 'middle')
+    groups.append('text').attr('x', (d) => Math.sin((d.startAngle + d.endAngle) / 2) * (177 + (d.endAngle-d.startAngle < 0.13 ? (d.index % 2)*11 : 0)))
+      .attr('y', (d) => -Math.cos((d.startAngle + d.endAngle) / 2) * (177 + (d.endAngle-d.startAngle < 0.13 ? (d.index % 2)*11 : 0))).attr('dy', '0.35em').attr('text-anchor', 'middle')
       .text((d) => codes[teams[d.index]] || teams[d.index].slice(0, 3).toUpperCase());
 
     const ranked = pairs.filter(([a, b]) => !active || a === active || b === active).sort((a, b) => b[2] - a[2]);
