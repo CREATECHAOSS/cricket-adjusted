@@ -394,14 +394,19 @@
     }));
   }
 
-  function travelLegend(players, role) {
+  function travelLegend(players, role, comparing) {
     const list = d3.select('#geo-player-key');
-    list.selectAll('span').data(players).join('span').attr('class', 'geo-chip')
-      .style('--geo-ink', (_, i) => trendColors[i]).text((player) => player)
-      .each(function (player) { TC.playerMark(this, role, player); });
+    list.selectAll('button').data(players, (player) => player).join('button')
+      .attr('type', 'button').attr('class', 'tc-btn geo-chip')
+      .style('--geo-ink', (_, i) => TC.comparisonColors[i]).text((player) => player)
+      .each(function (player) {
+        TC.playerMark(this, role, player);
+        if (comparing) TC.comparisonMark(this, player);
+        else delete this.dataset.focusPlayer;
+      }).on('click', (_, player) => TC.selectPlayer(role, player));
   }
 
-  function drawTravel(el, groups, role, players) {
+  function drawTravel(el, groups, role, players, comparing) {
     const w = el.clientWidth, left = w < 490 ? 104 : 169, right = w - 48;
     const step = 12;
     const rowHeight = Math.max(32, 12 + step * players.length);
@@ -426,9 +431,10 @@
           if (!p.tests) return;
           const py = middle + (i - (points.length - 1) / 2) * step;
           const px = p.value === null ? w - 21 : x(p.value);
-          const color = trendColors[i];
+          const color = TC.comparisonColors[i];
           const mark = row.append('g').style('--geo-ink', color).attr('data-tests', p.tests).attr('data-rating', p.value);
           TC.playerMark(mark.node(), role, p.player);
+          if (comparing) TC.comparisonMark(mark.node(), p.player);
           const hitHeight = points.length === 1 ? rowHeight : step;
           const hitLeft = points.length === 1 ? 0 : left;
           mark.append('rect').attr('x', hitLeft).attr('y', py - hitHeight / 2)
@@ -444,6 +450,7 @@
       }
     }
     rowAxis(svg, x, [left, right], w, h, shortMetric[role] + ' (100 = expected)');
+    TC.refreshComparisonFocus();
   }
 
   for (const field of [travelView, difficulty]) {
@@ -461,14 +468,15 @@
   });
   dash.draw('geo_travel', (el) => {
     if (!TC.ready(el, TC.get('ml'))) return;
-    const {role, players} = selected(travelView.value === 'comparison');
-    travelLegend(players, role);
+    const comparing = travelView.value === 'comparison';
+    const {role, players} = selected(comparing);
+    travelLegend(players, role, comparing);
     if (!players.length) { showEmpty(el, 'Select a spotlight player or add players to the career comparison.'); return; }
     const groups = travelGroups(TC.ml(), role, players, difficulty.value);
     if (groups.every((group) => group.rows.every((row) => row.points.every((p) => !p.tests)))) {
       showEmpty(el, players.join(', ') + ' · No recorded Tests in this view and filter selection.');
       return;
     }
-    drawTravel(el, groups, role, players);
+    drawTravel(el, groups, role, players, comparing);
   });
 })();

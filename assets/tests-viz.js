@@ -16,18 +16,31 @@
     bowl: ['JJ Bumrah', 'DW Steyn', 'PJ Cummins', 'R Ashwin']
   };
   const comparison = {bat: [...defaults.bat], bowl: [...defaults.bowl]};
+  const comparisonLimit = 8;
+  const comparisonColors = d3.range(comparisonLimit).map((i) => 'var(--cmp-' + (i + 1) + ')');
+  const comparisonPatterns = [null, '7 3', '2 3', '10 4', '7 3 2 3', '12 3 2 3', '4 4', '10 4 2 4 2 4'];
+  const partialLabel = 'Partial career (2001+ only)';
   const spotlight = $('#spotlight-search');
   const career = $('#career-controls');
   let selection = {role: 'bat', player: 'JE Root'};
   const int = d3.format(',d');
   const one = d3.format('.1f');
   const two = d3.format('.2f');
-  const surname = (name) => name.replace(/^(?:[A-Z]{1,4}\.?\s+)+(?=\S)/, '');
+  const surname = (name) => name.replace(/^(?:Sir\s+)?(?:[A-Z]{1,4}\.?\s+)+(?=\S)/, '');
   const historicalNames = {
     'Mehidy Hasan Miraz': 'Mehedi Hasan Miraz', 'Noman Ali': 'Nauman Ali',
-    'INT Seales': 'JNT Seales', 'Taskin Anmed': 'Taskin Ahmed'
+    'INT Seales': 'JNT Seales', 'Taskin Anmed': 'Taskin Ahmed', 'M Muralidaran': 'M Muralitharan'
   };
   const canonicalName = (name) => historicalNames[name] || name;
+  const commonNames = {
+    bradman: 'DG Bradman', 'don bradman': 'DG Bradman', 'donald bradman': 'DG Bradman',
+    sobers: 'GS Sobers', 'garfield sobers': 'GS Sobers', 'garry sobers': 'GS Sobers',
+    marshall: 'MD Marshall', 'malcolm marshall': 'MD Marshall',
+    hadlee: 'Sir RJ Hadlee', 'richard hadlee': 'Sir RJ Hadlee', barnes: 'SF Barnes', 'sydney barnes': 'SF Barnes',
+    'sachin tendulkar': 'SR Tendulkar', 'brian lara': 'BC Lara', warne: 'SK Warne', 'shane warne': 'SK Warne',
+    'glenn mcgrath': 'GD McGrath', muralitharan: 'M Muralitharan', muralidaran: 'M Muralitharan',
+    'muttiah muralitharan': 'M Muralitharan'
+  };
   const cohort = (role) => TC.get(roles[role].source);
   const sample = (r, role) => int(r.balls) + ' balls · ' + int(r[roles[role].count]) + ' ' +
     roles[role].countLabel + ' · ' + int(r.tests) + ' Tests';
@@ -98,7 +111,7 @@
   };
 
   const redrawSelection = ['spotlight', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter',
-    'bowl_scatter', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'geo_travel', 'geo_travel_note'];
+    'bowl_scatter', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'era_volume', 'geo_travel', 'geo_travel_note'];
   TC.selectionFor = (role) => selection?.role === role ? selection.player : null;
   TC.playerMark = (node, role, player) => {
     node.dataset.vizPlayer = canonicalName(player);
@@ -106,6 +119,28 @@
     node.classList.toggle('viz-selected', TC.selectionFor(role) === node.dataset.vizPlayer);
   };
 
+  let hoveredSeries, focusedSeries;
+  const seriesNode = (node) => node?.closest?.('[data-focus-player]');
+  TC.comparisonColors = comparisonColors;
+  TC.comparisonMark = (node, player) => { node.dataset.focusPlayer = player; };
+  TC.refreshComparisonFocus = () => {
+    const active = [hoveredSeries, focusedSeries].find((node) => node?.isConnected)?.dataset.focusPlayer;
+    document.querySelectorAll('[data-focus-player]').forEach((node) => {
+      const matches = active && node.dataset.focusPlayer === active;
+      node.classList.toggle('viz-series-focused', Boolean(matches));
+      node.classList.toggle('viz-series-muted', Boolean(active && !matches));
+    });
+  };
+  for (const [eventName, incoming] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) {
+    document.addEventListener(eventName, (event) => {
+      const node = seriesNode(event.target), other = seriesNode(event.relatedTarget);
+      if (node === other) return;
+      const next = incoming ? node : other;
+      if (eventName.startsWith('pointer')) hoveredSeries = next;
+      else focusedSeries = next;
+      TC.refreshComparisonFocus();
+    });
+  }
   function updateSelection() {
     document.querySelectorAll('.viz-map-search').forEach((form) => {
       form.elements.player.value = '';
@@ -138,15 +173,45 @@
   };
 
   function findName(names, query) {
-    const text = query.trim().toLowerCase();
+    const text = query.trim().toLowerCase().replace(/\s+/g, ' ');
     if (!text) return null;
     const exact = names.find((name) => name.toLowerCase() === text);
+    if (exact) return exact;
+    const common = Object.hasOwn(commonNames, text) ? commonNames[text] : null;
+    if (common) return names.find((name) => canonicalName(name) === common) || null;
     const partial = names.filter((name) => name.toLowerCase().includes(text));
-    return exact || (partial.length === 1 ? partial[0] : null);
+    return partial.length === 1 ? partial[0] : null;
   }
+  TC.findPlayer = findName;
+
+  let historySources, history;
+  function historicalCareers() {
+    const sources = ['alltime', 'alltimebowl'].map((source) => TC.get(source).data);
+    if (!historySources || sources.some((source, i) => source !== historySources[i])) {
+      historySources = sources;
+      history = d3.rollup(sources.flat(),
+        (rows) => ({first: d3.min(rows, (r) => r.first), last: d3.max(rows, (r) => r.last)}),
+        (r) => canonicalName(r.player));
+    }
+    return history;
+  }
+  function partialCareer(player) {
+    const row = historicalCareers().get(player);
+    return row?.first < 2006 && row.last >= 2001;
+  }
+  TC.coverageHint = (query) => {
+    if (query.trim().length < 3) return '';
+    const records = historicalCareers();
+    const name = findName([...records.keys()], query);
+    const years = records.get(name);
+    return years?.last < 2001
+      ? name + ' (' + years.first + '–' + years.last + ') falls outside the 2001–2026 ball-by-ball window. Explore this career in the All-Time player map above.'
+      : '';
+  };
 
   TC.followTableSearch = (id, query) => {
     const sources = {at: 'alltime', ab: 'alltimebowl', xb: 'xbat', xw: 'xbowl'};
+    if (id === 'xb' || id === 'xw') $('#' + id + '-search-note').textContent = TC.coverageHint(query);
     const player = findName(TC.get(sources[id]).data.map((r) => r.player), query);
     if (player) TC.selectPlayer(id === 'at' || id === 'xb' ? 'bat' : 'bowl', player);
   };
@@ -158,16 +223,9 @@
     return {rank: Math.round(100 * (lower + 0.5 * tied) / peers.length), size: peers.length};
   };
 
-  function searchNames(role) {
-    return [...new Set([
-      ...TC.get(roles[role].years, true).data.map((r) => r.player),
-      ...TC.get(role === 'bat' ? 'alltime' : 'alltimebowl').data.map((r) => r.player)
-    ])].sort(d3.ascending);
-  }
-
   function refreshSpotlightNames() {
     const role = spotlight.elements.discipline.value;
-    d3.select('#test-player-names').selectAll('option').data(searchNames(role), (d) => d)
+    d3.select('#test-player-names').selectAll('option').data(careerNames(role), (d) => d)
       .join('option').attr('value', (d) => d);
   }
 
@@ -175,15 +233,18 @@
   spotlight.elements.discipline.addEventListener('change', () => {
     refreshSpotlightNames();
     const role = spotlight.elements.discipline.value;
-    const name = findName(searchNames(role), spotlight.elements.player.value);
+    const name = findName(careerNames(role), spotlight.elements.player.value);
     if (name) TC.selectPlayer(role, name);
+  });
+  spotlight.elements.player.addEventListener('input', () => {
+    $('#spotlight-feedback').textContent = TC.coverageHint(spotlight.elements.player.value);
   });
   spotlight.addEventListener('submit', (event) => {
     event.preventDefault();
     const role = spotlight.elements.discipline.value;
-    const player = findName(searchNames(role), spotlight.elements.player.value);
+    const player = findName(careerNames(role), spotlight.elements.player.value);
     if (player) TC.selectPlayer(role, player);
-    else $('#spotlight-feedback').textContent = 'Choose a player from the search suggestions.';
+    else $('#spotlight-feedback').textContent = TC.coverageHint(spotlight.elements.player.value) || 'Choose a player from the search suggestions.';
   });
   $('#spotlight-clear').addEventListener('click', () => {
     selection = null;
@@ -217,10 +278,11 @@
     const output = d3.select(el);
     add.disabled = !hasRecords;
     output.append('p').attr('class', 'viz-spotlight-name').text(player);
+    if (hasRecords && partialCareer(player)) output.append('span').attr('class', 'viz-coverage-badge').text(partialLabel);
     output.append('p').attr('class', 'tc-note').text(row
       ? row.team + ' · ' + row.span + ' · ' + sample(row, role)
       : hasRecords ? 'Ball-by-ball records are available. This player is outside the current qualifying cohort.'
-        : 'No ball-by-ball record for this player in the selected discipline.');
+        : TC.coverageHint(player) || 'No ball-by-ball record for this player in the selected discipline.');
     if (!row) return;
     const metrics = [[metric.key, metric.plus], [metric.x, metric.xLabel], [metric.y, metric.yLabel],
       ['match_factor', 'Match factor'], [metric.top, metric.topLabel]];
@@ -393,11 +455,16 @@
     axisText(svg, 'Performance index (100 = expected)', w / 2, h - 4);
   });
 
-  function labelsInside(svg, bounds) {
+  function labelsInside(svg, bounds, bubbles = []) {
     const layer = svg.append('g').attr('class', 'viz-callouts');
     const occupied = [];
     const overlaps = (a, b) => a.x < b.x + b.width + 4 && a.x + a.width + 4 > b.x &&
       a.y < b.y + b.height + 3 && a.y + a.height + 3 > b.y;
+    const touchesBubble = (box, bubble) => {
+      const dx = Math.max(box.x - bubble.x, 0, bubble.x - box.x - box.width);
+      const dy = Math.max(box.y - bubble.y, 0, bubble.y - box.y - box.height);
+      return Math.hypot(dx, dy) < bubble.r + 3;
+    };
     return (value, places, kind, from) => {
       const label = axisText(layer, value, 0, 0, 'start', 'viz-callout ' + kind);
       for (const [x, y, anchor = 'start'] of places) {
@@ -405,6 +472,7 @@
         const box = label.node().getBBox();
         if (box.x < bounds.left || box.x + box.width > bounds.right || box.y < bounds.top ||
             box.y + box.height > bounds.bottom || occupied.some((other) => overlaps(box, other))) continue;
+        if (from && bubbles.some((bubble) => touchesBubble(box, bubble))) continue;
         occupied.push(box);
         if (from) {
           const tx = Math.max(box.x, Math.min(box.x + box.width, from[0]));
@@ -421,11 +489,86 @@
   }
 
   function pointPlaces(px, py, radius) {
-    const step = radius + 6;
+    const step = radius + 7;
     return [[px + step, py + 4], [px - step, py + 4, 'end'], [px, py - step, 'middle'],
       [px, py + step + 9, 'middle'], [px + step + 8, py - step - 3], [px - step - 8, py - step - 3, 'end'],
-      [px + step + 10, py + step + 10], [px - step - 10, py + step + 10, 'end']];
+      [px + step + 10, py + step + 10], [px - step - 10, py + step + 10, 'end'],
+      [px + step + 21, py + 2], [px - step - 21, py + 2, 'end'],
+      [px, py - step - 19, 'middle'], [px, py + step + 24, 'middle']];
   }
+
+  const eraExplorer = $('#era-volume-controls');
+  const eraFeedback = $('#era-volume-feedback');
+  const volumeLabels = {inns: 'Innings', runs: 'Runs', wkts: 'Wickets'};
+  const historicalSource = (role) => role === 'bat' ? 'alltime' : 'alltimebowl';
+  const roleForEraExplorer = () => eraExplorer.elements.discipline.value;
+  eraExplorer.elements.discipline.addEventListener('change', () => {
+    $('#era-volume-metric').hidden = roleForEraExplorer() === 'bowl';
+    eraExplorer.elements.player.value = '';
+    eraFeedback.textContent = '';
+    dash.draw('era_volume');
+  });
+  eraExplorer.elements.volume.addEventListener('change', () => dash.draw('era_volume'));
+  eraExplorer.elements.player.addEventListener('input', () => { eraFeedback.textContent = ''; });
+  eraExplorer.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const role = roleForEraExplorer();
+    const query = eraExplorer.elements.player.value;
+    const player = findName(TC.get(historicalSource(role)).data.map((r) => r.player), query);
+    if (!player) { eraFeedback.textContent = 'Choose a player from the all-time suggestions for this discipline.'; return; }
+    eraExplorer.elements.player.value = player;
+    TC.selectPlayer(role, player);
+    const visible = TC.historicalPlayers(role).data.some((r) => r.player === player && Number.isFinite(r.era_index));
+    eraFeedback.textContent = visible ? player + ' pinned.' : player + ' is outside the historical filters for this view.';
+  });
+
+  dash.draw('era_volume', (el) => {
+    const role = roleForEraExplorer();
+    const historical = TC.historicalPlayers(role);
+    const allNames = [...new Set(TC.get(historicalSource(role)).data.map((r) => r.player))].sort(d3.ascending);
+    d3.select('#era-volume-names').selectAll('option').data(allNames, (name) => name)
+      .join('option').attr('value', (name) => name);
+    if (!TC.ready(el, historical)) return;
+    const key = role === 'bat' ? eraExplorer.elements.volume.value : 'wkts';
+    const rows = historical.data.filter((r) => Number.isFinite(r.era_index) && Number.isFinite(r[key]));
+    if (!rows.length) { el.textContent = 'No players qualify under these historical filters.'; return; }
+    const w = el.clientWidth, h = w < 480 ? 332 : 420, m = {t: 31, r: 25, b: 43, l: 40};
+    const maxIndex = d3.max(rows, (r) => r.era_index);
+    const x = d3.scaleLinear([0, Math.max(1, d3.max(rows, (r) => r[key]) * 1.05)], [m.l, w - m.r]).nice();
+    const y = d3.scaleLinear([Math.max(0, Math.min(90, d3.min(rows, (r) => r.era_index) - 8)),
+      Math.max(115, maxIndex * 1.08)], [h - m.b, m.t]).nice();
+    const svg = chart(el, h, 'All-time era index by career ' + volumeLabels[key].toLowerCase());
+    axes(svg, w, h, m, x, y, [volumeLabels[key], 'Era index'], int);
+    line(svg, m.l, y(100), w - m.r, y(100), 'viz-reference viz-diagonal');
+    const pinned = rows.find((r) => canonicalName(r.player) === TC.selectionFor(role));
+    const ordered = [...rows].sort((a, b) => Number(a === pinned) - Number(b === pinned));
+    const point = (r) => [x(r[key]), y(r.era_index)];
+    const radius = (r) => r === pinned ? 5.5 : 3.4;
+    const tip = TC.tip(el);
+    svg.append('g').selectAll('circle').data(ordered).join('circle')
+      .attr('class', 'viz-dot viz-' + role).attr('cx', (r) => point(r)[0]).attr('cy', (r) => point(r)[1])
+      .attr('r', radius).each(function (r) {
+        TC.playerMark(this, role, r.player);
+        const volume = role === 'bat' ? int(r.inns) + ' innings · ' + int(r.runs) + ' runs' : int(r.wkts) + ' wickets';
+        TC.chartTarget(d3.select(this), el, tip, () => [
+          r.player + ' · ' + r.team + ' · ' + r.span,
+          'Era index ' + one(r.era_index) + ' · era par ' + two(r.era_par),
+          'Raw average ' + two(r.avg) + ' · adjusted ' + two(r.adj_avg), volume + ' · ' + int(r.mat) + ' Tests'
+        ], () => point(r), () => TC.selectPlayer(role, r.player));
+      });
+    const bubbles = rows.map((r) => ({x: point(r)[0], y: point(r)[1], r: radius(r)}));
+    const label = labelsInside(svg, {left: m.l + 1, right: w - m.r - 1, top: m.t, bottom: h - m.b - 1}, bubbles);
+    const count = w < 480 ? 2 : 4;
+    const landmarks = [...rows].sort((a, b) => b.era_index - a.era_index).slice(0, count);
+    const mostVolume = [...rows].sort((a, b) => b[key] - a[key]).slice(0, count - 1);
+    for (const r of new Set([pinned, ...landmarks, ...mostVolume])) {
+      if (!r) continue;
+      const [px, py] = point(r);
+      const places = pointPlaces(px, py, radius(r));
+      if (r === pinned) places.push([m.l + 7, m.t + 16], [w - m.r - 7, m.t + 16, 'end']);
+      label(surname(r.player), places, r === pinned ? 'viz-lab-pinned' : 'viz-lab-player', [px, py]);
+    }
+  });
 
   function drawMap(el, role) {
     const data = cohort(role), metric = roles[role];
@@ -476,7 +619,8 @@
           metric.xLabel + ' ' + one(r[metric.x]) + ' · ' + metric.yLabel + ' ' + one(r[metric.y])
         ], () => [dotX(r), dotY(r)], () => TC.selectPlayer(role, r.player));
       });
-    const label = labelsInside(svg, {left: m.l + 3, right: w - m.r - 3, top: m.t + 2, bottom: h - m.b - 2});
+    const bubbles = rows.map((r) => ({x: dotX(r), y: dotY(r), r: radius(r.balls)}));
+    const label = labelsInside(svg, {left: m.l + 3, right: w - m.r - 3, top: m.t + 2, bottom: h - m.b - 2}, bubbles);
     const pointLabel = (r, priority) => {
       const px = dotX(r), py = dotY(r);
       const places = pointPlaces(px, py, radius(r.balls));
@@ -531,14 +675,14 @@
       event.preventDefault();
       const player = findName(cohort(role).data.map((r) => r.player), form.elements.player.value);
       if (!player) {
-        feedback.textContent = 'Choose a qualifying player from the suggestions.';
+        feedback.textContent = TC.coverageHint(form.elements.player.value) || 'Choose a qualifying player from the suggestions.';
         return;
       }
       TC.selectPlayer(role, player);
       form.elements.player.value = player;
       feedback.textContent = player + ' pinned.';
     });
-    form.elements.player.addEventListener('input', () => { feedback.textContent = ''; });
+    form.elements.player.addEventListener('input', () => { feedback.textContent = TC.coverageHint(form.elements.player.value); });
   }
   dash.draw('bat_scatter', (el) => drawMap(el, 'bat'));
   dash.draw('bowl_scatter', (el) => drawMap(el, 'bowl'));
@@ -559,8 +703,8 @@
     career.elements.discipline.value = role;
     let message = player + ' is already in the comparison.';
     if (!list.includes(player)) {
-      if (list.length === 4 && !replaceLast) return 'Remove a player to free one of the four places.';
-      const replaced = list.length === 4 ? list.pop() : null;
+      if (list.length === comparisonLimit && !replaceLast) return 'Remove a player to free one of the eight places.';
+      const replaced = list.length === comparisonLimit ? list.pop() : null;
       list.push(player);
       message = replaced ? player + ' replaced ' + replaced + ' in the comparison.' : player + ' added to the comparison.';
     }
@@ -573,11 +717,15 @@
     redrawCareer();
   });
   career.elements.view.addEventListener('change', () => dash.draw('career_chart'));
+  career.elements.player.addEventListener('input', () => {
+    $('#career-feedback').textContent = TC.coverageHint(career.elements.player.value);
+  });
   career.addEventListener('submit', (event) => {
     event.preventDefault();
     const role = career.elements.discipline.value;
     const player = findName(careerNames(role), career.elements.player.value);
-    $('#career-feedback').textContent = player ? addCareer(role, player, false) : 'Choose a player from the suggestions.';
+    $('#career-feedback').textContent = player ? addCareer(role, player, false)
+      : TC.coverageHint(career.elements.player.value) || 'Choose a player from the suggestions.';
     if (player && comparison[role].includes(player)) {
       career.elements.player.value = '';
       TC.selectPlayer(role, player);
@@ -608,12 +756,21 @@
     const roster = d3.select(el);
     const chips = roster.selectAll('.viz-chip').data(players, (d) => d).join((enter) => {
       const chip = enter.append('span').attr('class', 'viz-chip');
+      const swatch = chip.append('svg').attr('class', 'viz-chip-swatch').attr('width', 21).attr('height', 8)
+        .attr('aria-hidden', 'true');
+      line(swatch, 1, 4, 20, 4, 'viz-chip-stroke');
       chip.append('button').attr('type', 'button').attr('class', 'viz-player-button');
+      chip.append('span').attr('class', 'viz-coverage-badge').attr('hidden', '');
       chip.append('button').attr('type', 'button').attr('class', 'viz-chip-remove').text('×');
       return chip;
     });
-    chips.each(function (player) { TC.playerMark(this, role, player); })
-      .style('--viz-player-color', (_, i) => dash.colors[i]);
+    chips.each(function (player) {
+      TC.playerMark(this, role, player);
+      TC.comparisonMark(this, player);
+    }).style('--viz-player-color', (_, i) => comparisonColors[i]);
+    chips.select('line').attr('stroke-dasharray', (_, i) => comparisonPatterns[i]);
+    chips.select('.viz-coverage-badge').attr('hidden', (player) => partialCareer(player) ? null : '')
+      .text((player) => partialCareer(player) ? partialLabel : '');
     chips.select('.viz-player-button').text((d) => d).on('click', (_, player) => TC.selectPlayer(role, player));
     chips.select('.viz-chip-remove').attr('aria-label', (d) => 'Remove ' + d).on('click', (_, player) => {
       comparison[role] = players.filter((name) => name !== player);
@@ -621,6 +778,7 @@
       redrawCareer();
       career.elements.player.focus();
     });
+    TC.refreshComparisonFocus();
   });
 
   function yearlyIndex(row, role) {
@@ -700,21 +858,27 @@
     axes(svg, w, h, m, x, y, [unit, metric.plus], (tick) => Number.isInteger(tick) ? String(tick) : '');
     line(svg, m.l, y(100), w - m.r, y(100), 'viz-reference');
     const trend = d3.line().defined((d) => Number.isFinite(d.value)).x((d) => x(date(d))).y((d) => y(d.value));
+    const lines = svg.append('g'), dots = svg.append('g');
     const tip = TC.tip(el);
     series.forEach(({player, points}, i) => {
-      const color = dash.colors[i];
+      const color = comparisonColors[i];
       const observed = points.filter((d) => Number.isFinite(d.value));
       if (!observed.length) return;
-      svg.append('path').attr('class', 'viz-career-line').attr('data-player', player)
-        .attr('d', trend(points)).style('stroke', color).attr('stroke-dasharray', [null, '5 3', '2 3', '7 3 2 3'][i]);
-      const group = svg.append('g').style('--viz-dot-color', color);
+      const path = trend(points);
+      const seriesLine = lines.append('g').attr('data-series', player);
+      TC.comparisonMark(seriesLine.node(), player);
+      seriesLine.append('path').attr('class', 'viz-career-line').attr('data-player', player)
+        .attr('d', path).style('stroke', color).attr('stroke-dasharray', comparisonPatterns[i]);
+      seriesLine.append('path').attr('class', 'viz-career-hit').attr('d', path).attr('aria-hidden', 'true');
+      const group = dots.append('g').style('--viz-dot-color', color);
+      TC.comparisonMark(group.node(), player);
       group.selectAll('circle').data(observed).join('circle').attr('class', 'viz-dot viz-career-dot')
         .attr('cx', (d) => x(date(d))).attr('cy', (d) => y(d.value)).attr('r', player === TC.selectionFor(role) ? 4.4 : 3.2)
         .each(function (d) {
           TC.playerMark(this, role, player);
           const season = rolling ? (d.year - 2) + '–' + d.year : String(d.year);
           TC.chartTarget(d3.select(this), el, tip, () => [
-            player + ' · ' + season,
+            player + ' · ' + season + (partialCareer(player) ? ' · ' + partialLabel : ''),
             metric.plus + ' ' + one(d.value) + (isCalendar ? '' : ' · career year ' + d.axis),
             sample(d, role)
           ], () => [x(date(d)), y(d.value)], () => TC.selectPlayer(role, player));
@@ -731,6 +895,7 @@
     const missing = series.filter((d) => !d.points.some((p) => Number.isFinite(p.value)));
     if (missing.length) legend.append('p').attr('class', 'tc-note')
       .text('No qualifying data in this view: ' + missing.map((d) => d.player).join(', ') + '.');
+    TC.refreshComparisonFocus();
   });
 
   let matchBands;
