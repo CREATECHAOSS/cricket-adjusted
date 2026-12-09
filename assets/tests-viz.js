@@ -222,6 +222,10 @@
     const tied = peers.filter((r) => r[key] === value).length;
     return {rank: Math.round(100 * (lower + 0.5 * tied) / peers.length), size: peers.length};
   };
+  const ordinal = (n) => {
+    const tens = n % 100;
+    return n + (tens >= 11 && tens <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th'));
+  };
 
   function refreshSpotlightNames() {
     const role = spotlight.elements.discipline.value;
@@ -283,26 +287,34 @@
       ? row.team + ' · ' + row.span + ' · ' + sample(row, role)
       : hasRecords ? 'Ball-by-ball records are available. This player is outside the current qualifying cohort.'
         : TC.coverageHint(player) || 'No ball-by-ball record for this player in the selected discipline.');
-    if (role === 'bat') drawStyleSplit(output, battingStyles().get(player));
+    // KPI tiles on the left, the pace/spin breakdown on the right (stacked on narrow screens).
+    const body = output.append('div').attr('class', 'viz-spotlight-body');
+    if (row) {
+      const metrics = [[metric.key, metric.plus], [metric.x, metric.xLabel], [metric.y, metric.yLabel],
+        ['match_factor', 'Match factor'], [metric.top, metric.topLabel]];
+      const grid = body.append('dl').attr('class', 'viz-percentiles');
+      metrics.forEach(([key, label]) => {
+        const share = key === metric.top;
+        const tile = grid.append('div').classed('viz-share', share);
+        const value = row[key];
+        tile.append('dt').text(label);
+        const card = tile.append('dd');
+        if (!Number.isFinite(value)) { card.text('Unavailable'); return; }
+        const rank = percentile(peers, key, value);
+        const display = key === 'match_factor' ? two(value) + '×' : one(value) + (share ? '%' : '');
+        card.append('strong').text(display);
+        // A share is already a percentage, so a percentile bar beside it would contradict the headline.
+        if (!share) {
+          card.append('span').attr('class', 'viz-percentile-track').attr('aria-hidden', 'true')
+            .append('i').style('width', rank.rank + '%');
+        }
+        card.append('small').text(ordinal(rank.rank) + ' pct · ' + rank.size + ' players');
+      });
+    }
+    if (role === 'bat') drawStyleSplit(body, battingStyles().get(player));
     if (!row) return;
-    const metrics = [[metric.key, metric.plus], [metric.x, metric.xLabel], [metric.y, metric.yLabel],
-      ['match_factor', 'Match factor'], [metric.top, metric.topLabel]];
-    const grid = output.append('dl').attr('class', 'viz-percentiles');
-    metrics.forEach(([key, label]) => {
-      const tile = grid.append('div');
-      const value = row[key];
-      tile.append('dt').text(label);
-      const card = tile.append('dd');
-      if (!Number.isFinite(value)) { card.text('Unavailable'); return; }
-      const rank = percentile(peers, key, value);
-      const display = key === 'match_factor' ? two(value) + '×' : one(value) + (key === metric.top ? '%' : '');
-      card.append('strong').text(display);
-      card.append('span').attr('class', 'viz-percentile-track').attr('aria-hidden', 'true')
-        .append('i').style('width', rank.rank + '%');
-      card.append('small').text('Percentile ' + rank.rank + ' · ' + rank.size + ' players');
-    });
     output.append('p').attr('class', 'tc-note').text(
-      'Percentiles use the current qualifying cohort. Top-seven share describes role or opposition faced.');
+      'Percentiles (pct) use the current qualifying cohort. Top-seven share describes role or opposition faced.');
   });
 
   dash.draw('era_chart', (el) => {
@@ -535,7 +547,11 @@
     if (!rows.length) { el.textContent = 'No players qualify under these historical filters.'; return; }
     const w = el.clientWidth, h = w < 480 ? 332 : 420, m = {t: 31, r: 25, b: 43, l: 40};
     const maxIndex = d3.max(rows, (r) => r.era_index);
-    const x = d3.scaleLinear([0, Math.max(1, d3.max(rows, (r) => r[key]) * 1.05)], [m.l, w - m.r]).nice();
+    // Start the volume axis at the table's active qualifying minimum rather than 0, so there is no empty band.
+    const floor = role === 'bowl' ? TC.st.ab.min : key === 'inns' ? TC.st.at.min : TC.st.at.minRuns;
+    const lo = Math.max(0, floor || d3.min(rows, (r) => r[key]) || 0);
+    const x = d3.scaleLinear([lo, Math.max(lo + 1, d3.max(rows, (r) => r[key]) * 1.05)], [m.l + 8, w - m.r]).nice();
+    x.domain([lo, x.domain()[1]]);
     const y = d3.scaleLinear([Math.max(0, Math.min(90, d3.min(rows, (r) => r.era_index) - 8)),
       Math.max(115, maxIndex * 1.08)], [h - m.b, m.t]).nice();
     const svg = chart(el, h, 'All-time era index by career ' + volumeLabels[key].toLowerCase());
@@ -732,6 +748,7 @@
       [rating === null ? '—' : one(rating), int(balls),
         balls ? int(runs) + ' / ' + int(Math.round(xr)) : '—',
         balls ? int(outs) + ' / ' + one(xo) : '—'].forEach((value) => row.append('td').text(value));
+      if (rating !== null) row.select('td').classed('viz-pos', rating >= 100).classed('viz-neg', rating < 100);
     }
     const unknown = totals.unknown.balls;
     const balls = unknown + totals.pace.balls + totals.spin.balls;
@@ -751,8 +768,10 @@
       rows.push({player, x, y, pace: pace.balls, spin: spin.balls});
     }
     if (!rows.length) { el.textContent = 'No batters qualify under these filters.'; return; }
-    const w = el.clientWidth, narrow = w < 480, h = narrow ? 312 : 390;
+    const w = el.clientWidth, narrow = w < 480;
     const m = {t: 28, r: 20, b: 38, l: 41};
+    // Square plot: both axes share one domain, so the equal-Bat+ diagonal sits at 45°.
+    const h = Math.max(300, Math.min(620, w - m.l - m.r + m.t + m.b));
     const [lo, hi] = d3.extent([100, ...rows.flatMap((r) => [r.x, r.y])]);
     const pad = Math.max(6, (hi - lo) * .06);
     const x = d3.scaleLinear([Math.max(0, lo - pad), hi + pad], [m.l, w - m.r]).nice();
