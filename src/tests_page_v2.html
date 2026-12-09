@@ -49,6 +49,10 @@
     <p class="tc-lede" data-read lang="en">
       Adjusted for the era he played in, Bradman's average is still worth <b data-draw="l_brad" class="dash-skeleton">—</b>. Among batters with 50+ innings, the next best is <b data-draw="l_2name" class="dash-skeleton">—</b> at <b data-draw="l_2val" class="dash-skeleton">—</b>, and of batters active in 2025–26, <b data-draw="l_aname" class="dash-skeleton">—</b> rates highest at <b data-draw="l_aval" class="dash-skeleton">—</b>. Among players with 50+ Tests in the ball-by-ball data since 2001, <b data-draw="l_bname" class="dash-skeleton">—</b> has the best Bat+ (<b data-draw="l_bval" class="dash-skeleton">—</b>) and <b data-draw="l_wname" class="dash-skeleton">—</b> the best Bowl+ (<b data-draw="l_wval" class="dash-skeleton">—</b>). Among 200-wicket bowlers, <b data-draw="l_abname" class="dash-skeleton">—</b> has the best era-adjusted average, <b data-draw="l_abval" class="dash-skeleton">—</b>.
     </p>
+    <nav class="chart-links" aria-label="Jump to charts">
+      <a href="#test-performance">Actual and expected averages <span aria-hidden="true">↓</span></a>
+      <a href="#test-distribution">Bat+ and Bowl+ distribution <span aria-hidden="true">↓</span></a>
+    </nav>
   </header>
 
   <section class="tc-sec" id="alltime">
@@ -135,6 +139,40 @@
       <p class="tc-note">Home and away are relative to each player's own team. Expected figures stay those of the full model, so Bat+ against one opponent still means "against what an average batter would have done on those same balls".</p>
     </div>
 
+
+    <template id="average-controls">
+      <div class="average-controls">
+        <div class="average-modes">
+          <label>Players <select class="dash-select" name="cohort"><option value="rated">Top rated</option><option value="tested">Most Tests</option><option value="custom" disabled>My players</option></select></label>
+          <label>View <select class="dash-select" name="view"><option value="average">Average</option><option value="index">Model index</option></select></label>
+        </div>
+        <form class="average-add">
+          <label><span></span><input class="tc-search" type="text" name="player" inputmode="search" autocomplete="off"></label>
+          <datalist></datalist>
+          <button type="submit">Add player</button>
+        </form>
+        <p class="tc-note average-feedback" role="status"></p>
+      </div>
+    </template>
+
+    <div class="tc-grid2" id="test-performance">
+      <div class="tc-card performance-card" id="bat-average-card">
+        <h3 class="tc-h3" id="bat-average-title">Actual and expected batting averages</h3>
+        <p class="tc-note">Runs per dismissal. Higher averages are better.</p>
+        <div class="comparison-chart dash-skeleton" data-draw="bat_average"></div>
+      </div>
+      <div class="tc-card performance-card" id="bowl-average-card">
+        <h3 class="tc-h3" id="bowl-average-title">Actual and expected bowling averages</h3>
+        <p class="tc-note">Runs conceded per wicket. Lower averages are better.</p>
+        <div class="comparison-chart dash-skeleton" data-draw="bowl_average"></div>
+      </div>
+    </div>
+
+    <div class="tc-card performance-card" id="test-distribution">
+      <h3 class="tc-h3">How Bat+ and Bowl+ are distributed</h3>
+      <p class="tc-note">Wider shapes indicate more players near that score. Dots mark medians, and 100 is the model baseline.</p>
+      <div class="tc-chart tc-short dash-skeleton" data-draw="model_distribution"></div>
+    </div>
 
     <div class="tc-card" id="scatter-card">
       <h3 class="tc-h3">How batters beat expectation: by surviving, or by scoring</h3>
@@ -372,7 +410,7 @@ window.TC = {
     return {status: 'ok', data: cache[key][id]};
   };
   TC.count = () => (ready() === 'ok' ? (cache[JSON.stringify(F)] || (cache[JSON.stringify(F)] = build(true))).nTests : 0);
-  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_scatter', 'bowl_scatter', 'trend_pick', 'trend_chart', 'btrend_pick', 'btrend_chart', 'f_summary']
+  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'trend_pick', 'trend_chart', 'btrend_pick', 'btrend_chart', 'f_summary']
     .forEach((n) => dash.draw(n));
 
   // Filter controls whose choices come from the data
@@ -400,7 +438,8 @@ window.TC = {
   dash.draw('f_y0', yearSel('y0', true));
   dash.draw('f_y1', yearSel('y1', false));
   dash.draw('f_summary', (el) => {
-    if (ready() !== 'ok') { el.textContent = 'Loading match data…'; return; }
+    const status = ready();
+    if (status !== 'ok') { el.textContent = status === 'error' ? 'Match data unavailable.' : 'Loading match data…'; return; }
     const n = TC.count(), b = TC.get('xbat').data.length, w = TC.get('xbowl').data.length;
     el.textContent = `${n} Tests match these filters: ${b} batters and ${w} bowlers qualify.` + (TC.filtersOn() ? '' : ' No filters on.');
   });
@@ -594,6 +633,162 @@ dash.draw('era_chart', (el) => {
 </script>
 
 <script>
+{
+const template = document.querySelector('#average-controls');
+function drawAverageComparison(name, source, rank, indexLabel, role, cardId, title) {
+  const card = document.getElementById(cardId);
+  const controls = template.content.firstElementChild.cloneNode(true);
+  card.insertBefore(controls, card.querySelector('.comparison-chart'));
+  const cohort = controls.querySelector('[name="cohort"]');
+  const custom = cohort.querySelector('[value="custom"]');
+  const view = controls.querySelector('[name="view"]');
+  const form = controls.querySelector('form');
+  const player = form.elements.player;
+  const choices = form.querySelector('datalist');
+  const feedback = controls.querySelector('[role="status"]');
+  const picks = new Set();
+  let candidates = [];
+  view.options[1].textContent = `${indexLabel} vs 100`;
+  form.querySelector('label span').textContent = `Find a ${role}`;
+  player.placeholder = 'Search by name';
+  choices.id = `${cardId}-players`;
+  player.setAttribute('list', choices.id);
+  const redraw = () => dash.draw(name);
+  [cohort, view].forEach((select) => select.addEventListener('change', () => {
+    feedback.textContent = '';
+    redraw();
+  }));
+  player.addEventListener('input', () => { feedback.textContent = ''; });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = player.value.trim().toLowerCase();
+    if (!query) { player.focus(); return; }
+    const exact = candidates.find((r) => r.player.toLowerCase() === query);
+    const matches = candidates.filter((r) => r.player.toLowerCase().includes(query));
+    const row = exact || (matches.length === 1 ? matches[0] : null);
+    if (!row) {
+      feedback.textContent = matches.length > 1 ? 'Choose a match from the suggestions.' : 'No eligible player matches that name.';
+      return;
+    }
+    picks.add(row.player);
+    custom.disabled = false;
+    cohort.value = 'custom';
+    player.value = '';
+    redraw();
+    feedback.textContent = `${row.player} is in your comparison.`;
+    player.focus();
+  });
+
+  dash.draw(name, (el) => {
+    const g = TC.get(source);
+    candidates = g.data.filter((r) => [r.avg, r.xavg, r[rank]].every(Number.isFinite));
+    player.disabled = !candidates.length;
+    form.querySelector('button').disabled = player.disabled;
+    const suggestions = candidates.map((r) => r.player).sort((a, b) => a.localeCompare(b));
+    choices.replaceChildren(...suggestions.filter((p) => !picks.has(p)).map((p) => new Option(p, p)));
+    if (g.status === 'loading') el.classList.add('dash-skeleton');
+    if (!TC.ready(el, g)) return;
+    el.replaceChildren();
+
+    const comparing = cohort.value === 'custom', showingIndex = view.value === 'index';
+    const rating = cohort.value === 'tested' ? 'tests' : rank;
+    const available = new Map(candidates.map((r) => [r.player, r]));
+    const rows = comparing
+      ? [...picks].map((p) => available.get(p) || {player: p})
+      : candidates.slice().sort((a, b) => b[rating] - a[rating] || b[rank] - a[rank] || a.player.localeCompare(b.player)).slice(0, 8);
+    if (!rows.length) {
+      el.textContent = 'No players qualify under these filters.';
+      return;
+    }
+
+    const ceiling = Math.max(1, (d3.max(rows, (r) => Math.max(r.avg, r.xavg)) || 0) * 1.05);
+    const indexRange = Math.max(10, d3.max(rows, (r) => Math.abs(r[rank] - 100)) || 0);
+    const note = document.createElement('p');
+    note.className = 'tc-note average-chart-note';
+    note.textContent = showingIndex ? `Higher ${indexLabel} is better. The center line marks 100.` : 'Bars show actual averages. Markers show expected averages.';
+    el.append(note);
+    const table = d3.select(el).append('table').attr('aria-labelledby', title);
+    const header = table.append('thead').append('tr');
+    ['Player', showingIndex ? indexLabel : 'Average', 'Actual', 'Expected'].forEach((label) => header.append('th').attr('scope', 'col').text(label));
+    const body = table.append('tbody').selectAll('tr').data(rows).join('tr');
+    const names = body.append('th').attr('scope', 'row');
+    names.append('span').text((r) => r.player);
+    names.filter((r) => available.has(r.player)).append('small')
+      .text((r) => `${r.tests} ${r.tests === 1 ? 'Test' : 'Tests'} · ${r.balls.toLocaleString()} balls`);
+    if (comparing) {
+      names.append('button').attr('type', 'button').attr('class', 'average-remove').text('×')
+        .attr('aria-label', (r) => `Remove ${r.player}`).on('click', (_, r) => {
+          picks.delete(r.player);
+          if (!picks.size) { cohort.value = 'rated'; custom.disabled = true; }
+          redraw();
+          feedback.textContent = `${r.player} removed.`;
+          (player.disabled ? cohort : player).focus();
+        });
+    }
+    body.filter((r) => !available.has(r.player)).append('td').attr('colspan', 3).attr('class', 'average-unavailable')
+      .text('Unavailable with these filters');
+    const measured = body.filter((r) => available.has(r.player));
+    const plot = measured.append('td').attr('class', 'comparison-plot');
+    const track = plot.append('span').attr('class', 'comparison-track').attr('aria-hidden', 'true');
+    if (showingIndex) {
+      const offset = (r) => 50 * (r[rank] - 100) / indexRange;
+      plot.append('span').attr('class', 'comparison-score').text((r) => r[rank].toFixed(1));
+      track.append('span').attr('class', 'comparison-actual comparison-index').classed('below-baseline', (r) => r[rank] < 100)
+        .style('left', (r) => `${50 + Math.min(0, offset(r))}%`).style('width', (r) => `${Math.abs(offset(r))}%`);
+      track.append('span').attr('class', 'comparison-expected').style('left', '50%');
+    } else {
+      track.append('span').attr('class', 'comparison-actual').style('width', (r) => `${100 * r.avg / ceiling}%`);
+      track.append('span').attr('class', 'comparison-expected').style('left', (r) => `${100 * r.xavg / ceiling}%`);
+    }
+    ['avg', 'xavg'].forEach((key) => measured.append('td').text((r) => r[key].toFixed(2)));
+  });
+}
+drawAverageComparison('bat_average', 'xbat', 'bat_plus', 'Bat+', 'batter', 'bat-average-card', 'bat-average-title');
+drawAverageComparison('bowl_average', 'xbowl', 'bowl_plus', 'Bowl+', 'bowler', 'bowl-average-card', 'bowl-average-title');
+}
+
+dash.draw('model_distribution', (el) => {
+  const bat = TC.get('xbat'), bowl = TC.get('xbowl');
+  if (!TC.ready(el, bat)) return;
+  const groups = [
+    {label: 'Bat+', values: bat.data.map((r) => r.bat_plus).filter(Number.isFinite)},
+    {label: 'Bowl+', values: bowl.data.map((r) => r.bowl_plus).filter(Number.isFinite)}
+  ];
+  const values = groups.flatMap((g) => g.values);
+  el.replaceChildren();
+  if (!values.length) { el.textContent = 'No players qualify under these filters.'; return; }
+
+  const width = el.clientWidth, height = 200, left = 57, right = width - 16;
+  const bandwidth = Math.max(3, 1.06 * (d3.deviation(values) || 0) * values.length ** -0.2);
+  const x = d3.scaleLinear().domain([Math.min(100, Math.max(0, d3.min(values) - 3 * bandwidth)),
+    Math.max(100, d3.max(values) + 3 * bandwidth)]).nice().range([left, right]);
+  const samples = d3.range(81).map((i) => x.invert(left + (right - left) * i / 80));
+  const aria = groups.map(({label, values}) => values.length
+    ? `${label}, ${values.length} players, median ${d3.median(values).toFixed(1)}` : `${label}, no qualifying players`).join('. ');
+  const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img').attr('aria-label', aria);
+  svg.append('line').attr('class', 'advanced-reference').attr('x1', x(100)).attr('x2', x(100)).attr('y1', 8).attr('y2', 173);
+  groups.forEach(({label, values}, i) => {
+    const y = 52 + i * 79, color = dash.colors[i];
+    svg.append('text').attr('class', 'tc-axlab').attr('x', 0).attr('y', y - 2).text(label);
+    svg.append('text').attr('class', 'tc-axlab').attr('x', 0).attr('y', y + 15).text(`n = ${values.length}`);
+    svg.append('line').attr('class', 'advanced-gridline').attr('x1', left).attr('x2', right).attr('y1', y).attr('y2', y);
+    if (!values.length) return;
+    if (values.length >= 5) {
+      const density = samples.map((s) => [s, d3.mean(values, (v) => Math.exp(-0.5 * ((s - v) / bandwidth) ** 2))]);
+      const thickness = d3.scaleLinear().domain([0, d3.max(density, (d) => d[1])]).range([0, 28]);
+      svg.append('path').datum(density).attr('fill', color).attr('fill-opacity', 0.33).attr('stroke', color)
+        .attr('d', d3.area().curve(d3.curveBasis).x((d) => x(d[0])).y0((d) => y - thickness(d[1])).y1((d) => y + thickness(d[1])));
+    } else {
+      svg.selectAll(null).data(values).join('line').attr('stroke', color).attr('stroke-width', 2)
+        .attr('x1', x).attr('x2', x).attr('y1', y - 10).attr('y2', y + 10);
+    }
+    const median = d3.median(values);
+    svg.append('circle').attr('cx', x(median)).attr('cy', y).attr('r', 4).attr('fill', 'var(--color-fg)')
+      .append('title').text(`${label} median ${median.toFixed(1)}`);
+  });
+  svg.append('g').attr('transform', 'translate(0,173)').call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(width / 75))));
+});
+
 // Two-way scatters: batters (Survival+ vs Scoring+) and bowlers (Wkts+ vs Econ+)
 window.TC.scatter = function (name, src, o) {
   dash.draw(name, (el) => {

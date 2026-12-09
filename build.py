@@ -37,6 +37,10 @@ def page(title, body, sources, which, repo):
 <body>
 {nav}
 <main class="site-wrap">
+<div class="dashboard-notice" id="dashboard-notice" role="status" hidden>
+  <p id="dashboard-notice-text"></p>
+  <button id="dashboard-retry" type="button" hidden>Retry data downloads</button>
+</div>
 <div id="dash-root">
 {body}
 </div>
@@ -49,10 +53,10 @@ def page(title, body, sources, which, repo):
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
-    t = open('src/tests_page_v2.html').read()
-    w = open('src/white_ball_page_v2.html').read()
+    t = open('src/tests_page_v2.html', encoding='utf-8').read()
+    w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel'}
     W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
-    open('tests/index.html', 'w').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
-    open('white-ball/index.html', 'w').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json?v=' + ver('data/white-ball/wb_ml_T20I.json'), 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json?v=' + ver('data/white-ball/wb_ml_ODI.json'), 'lazy': True}), 'w', repo))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json?v=' + ver('data/white-ball/wb_ml_T20I.json'), 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json?v=' + ver('data/white-ball/wb_ml_ODI.json'), 'lazy': True}), 'w', repo))
     print('built')

@@ -7,6 +7,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 
 Data runs to early December 2026.
 
+## Local preview
+
+Run `python preview.py` from the project folder. It starts a local server and opens the site in your browser. Keep the terminal open while you use the preview. The dashboards fetch their datasets over HTTP.
+
 ## Filters
 
 Every table built from ball-by-ball data (Tests since 2001, and all IPL, T20I and ODI pages) can be filtered by team, opposition,

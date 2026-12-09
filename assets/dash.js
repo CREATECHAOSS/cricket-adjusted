@@ -7,16 +7,27 @@
   // A source is a URL, or {url, lazy: true} to fetch only when a drawing first asks for it.
   const urlOf = (id) => (typeof sources[id] === 'string' ? sources[id] : sources[id].url);
   const lazy = (id) => typeof sources[id] === 'object' && sources[id].lazy;
+  const localFile = location.protocol === 'file:';
   const asked = new Set();
-  Object.keys(sources).forEach((id) => { store[id] = {status: 'loading', data: []}; });
+  const failed = new Set();
+  Object.keys(sources).forEach((id) => { store[id] = {status: localFile ? 'error' : 'loading', data: []}; });
+  function showNotice() {
+    const notice = document.querySelector('#dashboard-notice');
+    if (!notice) return;
+    notice.hidden = !localFile && !failed.size;
+    notice.querySelector('p').textContent = localFile
+      ? 'To load the charts, run python preview.py in the project folder and use the browser tab it opens.'
+      : 'Some dashboard data could not load.';
+    notice.querySelector('button').hidden = localFile;
+  }
   function load(id) {
-    if (asked.has(id)) return;
+    if (localFile || asked.has(id)) return;
     asked.add(id);
     fetch(urlOf(id))
       .then((r) => { if (!r.ok) throw new Error(r.status + ' ' + urlOf(id)); return r.json(); })
       .then((j) => { store[id] = {status: 'ok', data: Array.isArray(j) ? j : (j.rows || j), meta: j.meta}; })
-      .catch((e) => { console.error(e); store[id] = {status: 'error', data: [], message: String(e)}; })
-      .then(runAll);
+      .catch((e) => { failed.add(id); console.error(e); store[id] = {status: 'error', data: [], message: String(e)}; })
+      .then(() => { showNotice(); runAll(); });
   }
   const draws = {};
   const order = [];
@@ -49,6 +60,14 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     started = true;
+    showNotice();
+    document.querySelector('#dashboard-retry')?.addEventListener('click', () => {
+      const retry = [...failed];
+      failed.clear();
+      retry.forEach((id) => { asked.delete(id); store[id] = {status: 'loading', data: []}; load(id); });
+      showNotice();
+      runAll();
+    });
     runAll();
     Object.keys(sources).forEach((id) => { if (!lazy(id)) load(id); });
     let w = window.innerWidth, t = null;
