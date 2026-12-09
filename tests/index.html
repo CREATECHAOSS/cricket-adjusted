@@ -21,6 +21,7 @@
   <button id="dashboard-retry" type="button" hidden>Retry data downloads</button>
 </div>
 <div id="dash-root">
+<link rel="stylesheet" href="../assets/tests-viz.css?v=d95ab155">
 <style>
 .tc{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .tc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -67,12 +68,14 @@
 <div class="tc">
   <header id="top">
     <h1 class="tc-title">Test cricket, adjusted</h1>
-    <p class="tc-lede" data-read lang="en">
-      Adjusted for the era he played in, Bradman's average is still worth <b data-draw="l_brad" class="dash-skeleton">—</b>. Among batters with 50+ innings, the next best is <b data-draw="l_2name" class="dash-skeleton">—</b> at <b data-draw="l_2val" class="dash-skeleton">—</b>, and of batters active in 2025–26, <b data-draw="l_aname" class="dash-skeleton">—</b> rates highest at <b data-draw="l_aval" class="dash-skeleton">—</b>. Among players with 50+ Tests in the ball-by-ball data since 2001, <b data-draw="l_bname" class="dash-skeleton">—</b> has the best Bat+ (<b data-draw="l_bval" class="dash-skeleton">—</b>) and <b data-draw="l_wname" class="dash-skeleton">—</b> the best Bowl+ (<b data-draw="l_wval" class="dash-skeleton">—</b>). Among 200-wicket bowlers, <b data-draw="l_abname" class="dash-skeleton">—</b> has the best era-adjusted average, <b data-draw="l_abval" class="dash-skeleton">—</b>.
+    <div class="viz-intro" data-draw="intro_state" role="status" aria-label="Loading Test cricket summary"><span class="dash-skeleton"></span><span class="dash-skeleton"></span><span class="dash-skeleton"></span></div>
+    <p class="tc-lede" data-read lang="en" hidden>
+      Adjusted for the era he played in, Bradman's average is still worth <b data-draw="l_brad"></b>. Among batters with 50+ innings, the next best is <b data-draw="l_2name"></b> at <b data-draw="l_2val"></b>, and of batters active in 2025–26, <b data-draw="l_aname"></b> rates highest at <b data-draw="l_aval"></b>. Among players with 50+ Tests in the ball-by-ball data since 2001, <b data-draw="l_bname"></b> has the best Bat+ (<b data-draw="l_bval"></b>) and <b data-draw="l_wname"></b> the best Bowl+ (<b data-draw="l_wval"></b>). Among 200-wicket bowlers, <b data-draw="l_abname"></b> has the best era-adjusted average, <b data-draw="l_abval"></b>.
     </p>
     <nav class="chart-links" aria-label="Jump to charts">
-      <a href="#test-performance">Actual and expected averages <span aria-hidden="true">↓</span></a>
-      <a href="#test-distribution">Bat+ and Bowl+ distribution <span aria-hidden="true">↓</span></a>
+      <a href="#era-movement">Era winners and losers <span aria-hidden="true">↓</span></a>
+      <a href="#player-spotlight">Player explorer <span aria-hidden="true">↓</span></a>
+      <a href="#career-compare">Career comparisons <span aria-hidden="true">↓</span></a>
     </nav>
   </header>
 
@@ -81,9 +84,19 @@
     <p class="tc-p">A 40 average meant more in the 1950s than in the 2000s. <b>Era par</b> is the runs per wicket in Tests (every batter, tail included) across the years a player batted, weighted by their innings. <b>Adjusted avg</b> rescales their average to the all-time par, so batters from different eras can be compared directly. <b>Era index</b> is their average over their era par, where 100 is an average Test player of the time.</p>
 
     <div class="tc-card" id="era-card">
-      <h3 class="tc-h3">Runs per wicket in Tests, by year</h3>
-      <p class="tc-note">Line: 5-year smoothed par used for the adjustment. Dots: single years. Batting got easier from the 1880s to the 1920s and has stayed close to 30 since.</p>
+      <h3 class="tc-h3">How the value of a wicket changed</h3>
+      <p class="tc-note">The line shows the five-year par used for era adjustment. Dots show individual years. The gaps mark years without Tests during the world wars.</p>
       <div class="tc-chart tc-short dash-skeleton" id="era-chart" data-draw="era_chart" data-source="era"></div>
+    </div>
+
+    <div class="tc-card" id="era-movement">
+      <h3 class="tc-h3">Whose average moves most after era adjustment?</h3>
+      <div class="tc-controls">
+        <label>Discipline <select class="dash-select" id="era-role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        <label>Players <select class="dash-select" id="era-mode"><option value="rise">Biggest risers</option><option value="fall">Biggest fallers</option><option value="legend">All-time legends</option></select></label>
+      </div>
+      <p class="tc-note">Open dots show raw averages. Filled dots show adjusted averages. A positive change means a better average for that discipline. The chart shares the table’s team, era and qualification filters. Legends are ranked by adjusted average.</p>
+      <div class="tc-chart dash-skeleton" data-draw="era_movement"></div>
     </div>
 
     <div class="tc-card" id="alltime-card">
@@ -144,7 +157,7 @@
     <p class="tc-p">Without ball-tracking, "expected" means <b>what an average Test batter would have done on exactly the same balls</b>: same innings of the match, same age of the ball, same pitch in that same match, against the same bowlers. <b>xAvg</b> is that average batter's average. <b>Bat+</b> is a batter's average over their xAvg, ×100: 150 means 50% better than average in their circumstances. It splits into <b>Survival+</b> (dismissed less often than expected) and <b>Scoring+</b> (more runs per ball than expected). Bowlers get the mirror image: <b>xWkts</b> and <b>Bowl+</b>.</p>
     <p class="tc-p"><b>Match factor</b> is the simpler cousin that Jarrod Kimber uses: a batter's average divided by the average of every other top-7 batter in the same Tests (for bowlers, everyone else's bowling average in those Tests divided by theirs). 1.50 means 50% better than the others on the same pitches. Unlike Bat+ it doesn't correct for the bowlers faced, so a batter whose own team bowls well gets a lift.</p>
     <div class="tc-card tc-filters" id="model-filters">
-      <h3 class="tc-h3">Filter everything in this section</h3>
+      <h3 class="tc-h3">Filter the ball-by-ball analysis</h3>
       <div class="tc-controls">
         <label>Team <select class="dash-select" data-draw="f_team" aria-label="Team"></select></label>
         <label>Opposition <select class="dash-select" data-draw="f_opp" aria-label="Opposition"></select></label>
@@ -156,10 +169,31 @@
         <input class="tc-search" id="f-series" type="search" placeholder="Series name, e.g. Ashes" aria-label="Series name">
         <button type="button" class="tc-btn" id="f-reset">Reset filters</button>
       </div>
+      <div class="tc-controls" aria-label="Player qualification">
+        <label>Min balls faced <select class="dash-select" id="xb-min" aria-label="Minimum balls faced"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label>
+        <label>Min balls bowled <select class="dash-select" id="xw-min" aria-label="Minimum balls bowled"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label>
+        <label>Min wickets <select class="dash-select" id="xw-minw" aria-label="Minimum wickets"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option><option value="100">100</option></select></label>
+      </div>
       <p class="tc-note" data-draw="f_summary">Loading match data…</p>
       <p class="tc-note">Home and away are relative to each player's own team. Expected figures stay those of the full model, so Bat+ against one opponent still means "against what an average batter would have done on those same balls".</p>
     </div>
 
+
+    <section class="tc-card" id="player-spotlight" aria-labelledby="spotlight-title">
+      <h3 class="tc-h3" id="spotlight-title">Player spotlight</h3>
+      <form class="tc-controls" id="spotlight-search">
+        <label>Find a player <input class="tc-search" name="player" list="test-player-names" type="search" placeholder="Search by name" required></label>
+        <label>Discipline <select class="dash-select" name="discipline"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        <button class="tc-btn" type="submit">Select player</button>
+        <button class="tc-btn" type="button" id="spotlight-clear">Clear</button>
+      </form>
+      <datalist id="test-player-names"></datalist>
+      <div data-draw="spotlight" class="dash-skeleton viz-spotlight-summary"></div>
+      <div class="tc-controls">
+        <button type="button" class="tc-btn" id="spotlight-add">Add to trajectory comparison</button>
+        <p class="tc-note" id="spotlight-feedback" role="status"></p>
+      </div>
+    </section>
 
     <template id="average-controls">
       <div class="average-controls">
@@ -191,20 +225,68 @@
 
     <div class="tc-card performance-card" id="test-distribution">
       <h3 class="tc-h3">How Bat+ and Bowl+ are distributed</h3>
-      <p class="tc-note">Wider shapes indicate more players near that score. Dots mark medians, and 100 is the model baseline.</p>
+      <p class="tc-note">One dot per qualifying player. Dot height separates neighbours. The shaded trace shows density, the short tick shows the median, and the vertical line marks 100.</p>
       <div class="tc-chart tc-short dash-skeleton" data-draw="model_distribution"></div>
     </div>
 
     <div class="tc-card" id="scatter-card">
       <h3 class="tc-h3">How batters beat expectation: by surviving, or by scoring</h3>
-      <p class="tc-note">Right means harder to dismiss than expected; up means faster scoring than expected. The dashed curves are Bat+ of 100, 130 and 160. Dot size shows balls faced. Batters above the minimum balls set on the table below (3,000 to start), mostly in the top 7.</p>
+      <p class="tc-note">Survival+ measures how hard a batter is to dismiss. Scoring+ measures runs per ball. Expectation is 100 on both axes. The curves connect equal Bat+ scores.</p>
+      <form class="tc-controls viz-map-search" data-map-role="bat">
+        <label>Find a batter <input class="tc-search" name="player" type="search" list="map-bat-players" placeholder="Search by name" required></label>
+        <datalist id="map-bat-players"></datalist>
+        <button class="tc-btn" type="submit">Pin</button>
+        <span class="tc-note" role="status"></span>
+      </form>
       <div class="tc-chart tc-tall dash-skeleton" id="bat-scatter" data-draw="bat_scatter" data-source="xbat"></div>
     </div>
 
+    <div class="tc-card" id="bowl-scatter-card">
+      <h3 class="tc-h3">How bowlers beat expectation: by taking wickets, or by drying up runs</h3>
+      <p class="tc-note">Wkts+ measures wicket-taking per ball. Econ+ rewards keeping runs down. Expectation is 100 on both axes. The curves connect equal Bowl+ scores.</p>
+      <form class="tc-controls viz-map-search" data-map-role="bowl">
+        <label>Find a bowler <input class="tc-search" name="player" type="search" list="map-bowl-players" placeholder="Search by name" required></label>
+        <datalist id="map-bowl-players"></datalist>
+        <button class="tc-btn" type="submit">Pin</button>
+        <span class="tc-note" role="status"></span>
+      </form>
+      <div class="tc-chart tc-tall dash-skeleton" id="bowl-scatter" data-draw="bowl_scatter" data-source="xbowl"></div>
+    </div>
+
+    <div class="tc-card" id="career-compare">
+      <h3 class="tc-h3">When did these players peak?</h3>
+      <form class="tc-controls" id="career-controls">
+        <label>Discipline <select class="dash-select" name="discipline"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        <label>View <select class="dash-select" name="view"><option value="calendar">Calendar year</option><option value="career">Career year</option><option value="rolling">Rolling peak (3 years)</option></select></label>
+        <label>Add a player <input class="tc-search" name="player" type="search" list="career-player-names" placeholder="Search by name"></label>
+        <button class="tc-btn" type="submit">Add</button>
+        <button class="tc-btn" type="button" id="career-reset">Restore defaults</button>
+      </form>
+      <datalist id="career-player-names"></datalist>
+      <p class="tc-note" id="career-feedback" role="status"></p>
+      <div class="tc-controls" data-draw="career_roster"></div>
+      <p class="tc-note">The band marks expectation at 100. Annual minimums are 300 balls faced and 600 bowled, with a three-dismissal or three-wicket prior. Rolling peaks pool three consecutive qualifying seasons. Career year starts at the first recorded appearance. Coverage is patchy before 2006.</p>
+      <div class="tc-chart dash-skeleton" id="career-chart" data-draw="career_chart"></div>
+    </div>
+
+    <div class="tc-card" id="test-conditions">
+      <h3 class="tc-h3">Who outperforms their peers when scoring is hardest?</h3>
+      <div class="tc-controls">
+        <label>Discipline <select class="dash-select" id="conditions-role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+      </div>
+      <p class="tc-note">A match factor of 1.00 is level with peers in the same Tests. Tests are sorted into thirds by modelled scoring conditions before filters apply. Each point needs five Tests and 300 balls faced or 600 bowled in both splits.</p>
+      <div class="tc-chart dash-skeleton" data-draw="conditions_chart"></div>
+      <p class="tc-note" data-draw="conditions_note"></p>
+    </div>
+
+    <div class="tc-card" id="phase-card">
+      <h3 class="tc-h3">The baseline: how hard each phase is for a top-7 batter</h3>
+      <p class="tc-note">Runs per dismissal for top-seven batters across all covered Tests. The model wraps innings overs at 80. The export has no separate bucket for delayed new balls.</p>
+      <div class="tc-chart tc-short dash-skeleton" id="phase-chart" data-draw="phase_chart" data-source="xphases"></div>
+    </div>
     <div class="tc-card" id="xbat-card">
       <h3 class="tc-h3">Batters: actual vs expected</h3>
-      <div class="tc-controls"><input class="tc-search" id="xb-q" type="search" placeholder="Search a player" aria-label="Search a batter">
-        <label>Min balls faced <select class="dash-select" id="xb-min" aria-label="Minimum balls faced"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label></div>
+      <div class="tc-controls"><input class="tc-search" id="xb-q" type="search" placeholder="Search a player" aria-label="Search a batter"></div>
       <div class="tc-wrap">
         <table class="tc-table" id="xbat-table" data-table="xb" data-source="xbat" data-row-key="player">
           <thead><tr>
@@ -222,18 +304,9 @@
       <p class="tc-note"><b>Runs vs avg</b>: runs added over an average batter across all their dismissals. <b>Pitches</b> and <b>Attacks</b>: how hard their conditions and the bowling they faced were (100 = typical, higher = tougher).</p>
     </div>
 
-    <div class="tc-card" id="trend-card">
-      <h3 class="tc-h3">One batter, year by year</h3>
-      <div class="tc-controls"><label>Batter <select class="dash-select" data-draw="trend_pick" data-source="xbat" aria-label="Batter"></select></label></div>
-      <p class="tc-note">Bat+ each calendar year (300+ balls), pulled slightly toward 100 so a short year can't run away. The line at 100 is an average Test batter.</p>
-      <div class="tc-chart dash-skeleton" id="trend-chart" data-draw="trend_chart" data-source="xyears"></div>
-    </div>
-
     <div class="tc-card" id="xbowl-card">
       <h3 class="tc-h3">Bowlers: actual vs expected</h3>
-      <div class="tc-controls"><input class="tc-search" id="xw-q" type="search" placeholder="Search a player" aria-label="Search a bowler">
-        <label>Min balls <select class="dash-select" id="xw-min" aria-label="Minimum balls bowled"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label>
-        <label>Min wickets <select class="dash-select" id="xw-minw" aria-label="Minimum wickets"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option><option value="100">100</option></select></label></div>
+      <div class="tc-controls"><input class="tc-search" id="xw-q" type="search" placeholder="Search a player" aria-label="Search a bowler"></div>
       <div class="tc-wrap">
         <table class="tc-table" id="xbowl-table" data-table="xw" data-source="xbowl" data-row-key="player">
           <thead><tr>
@@ -249,37 +322,18 @@
       </div>
       <button type="button" class="tc-btn" data-more="xw">Show all rows</button>
       <button type="button" class="tc-btn" data-less="xw" hidden>Show top 50</button>
-      <p class="tc-note">Expected figures are what an average bowler would have taken and conceded against the same batters, on the same pitches, at the same stage of the innings. Bowlers above the minimums set above (3,000 balls and 30 wickets to start). <b>Match avg</b> is what everyone else's wickets cost in their Tests.</p>
+      <p class="tc-note">Expected figures are what an average bowler would have taken and conceded against the same batters, on the same pitches, at the same stage of the innings. The opening qualification is 3,000 balls and 30 wickets. <b>Match avg</b> is what everyone else's wickets cost in their Tests.</p>
     </div>
 
-    <div class="tc-card" id="bowl-scatter-card">
-      <h3 class="tc-h3">How bowlers beat expectation: by taking wickets, or by drying up runs</h3>
-      <p class="tc-note">Right means more wickets than an average bowler would have taken on the same balls; up means cheaper than expected. The dashed curves are Bowl+ of 100, 130 and 160. Dot size shows balls bowled.</p>
-      <div class="tc-chart tc-tall dash-skeleton" id="bowl-scatter" data-draw="bowl_scatter" data-source="xbowl"></div>
-    </div>
-
-    <div class="tc-card" id="bowl-trend-card">
-      <h3 class="tc-h3">One bowler, year by year</h3>
-      <div class="tc-controls"><label>Bowler <select class="dash-select" data-draw="btrend_pick" data-source="xbowl" aria-label="Bowler"></select></label></div>
-      <p class="tc-note">Bowl+ each calendar year (600+ balls), pulled slightly toward 100 so a short year can't run away.</p>
-      <div class="tc-chart dash-skeleton" id="bowl-trend-chart" data-draw="btrend_chart" data-source="xbowlyears"></div>
-    </div>
-
-    <div class="tc-card" id="phase-card">
-      <h3 class="tc-h3">The baseline: how hard each phase is for a top-7 batter</h3>
-      <p class="tc-note">Columns: overs since the new ball. Rows: innings of the match.</p>
-      <p class="tc-note">Batting average by innings of the match and overs since the new ball. A new ball in the 4th innings is the hardest place to bat; an old ball on day 1–2 is the easiest. Every expected number above starts here.</p>
-      <div class="tc-chart tc-short dash-skeleton" id="phase-chart" data-draw="phase_chart" data-source="xphases"></div>
-    </div>
   </section>
 
   <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
       <li><b>All-time table.</b> Cricinfo Statsguru career batting for every Test player to the 2019 Boxing Day Test, extended to early December 2026 with Cricsheet ball-by-ball data. Each pre-2020 career is spread evenly over its span (world-war years skipped), so era par is approximate for long careers with big gaps. Opposition strength and home/away are not adjusted.</li>
-      <li><b>Expected model.</b> 906 men's Tests with ball-by-ball records from Cricsheet, up to the Christchurch Test of 27 November 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × overs since new ball × top-7 or tail) times a match factor (the pitch) times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
+      <li><b>Expected model.</b> 906 men's Tests with ball-by-ball records from Cricsheet, up to the Christchurch Test of 27 November 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
-      <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers 2001–2025 only.</li>
+      <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
       <li>Both scripts and their inputs are in the GitHub repo (scripts/ and data/).</li>
     </ul>
   </details>
@@ -291,8 +345,7 @@ window.TC = {
     at: {sort: 'adj_avg', dir: -1, min: 50, minRuns: 0, team: '', dec: '', q: '', active: false, all: false},
     xb: {sort: 'bat_plus', dir: -1, q: '', all: false},
     xw: {sort: 'bowl_plus', dir: -1, q: '', all: false},
-    ab: {sort: 'adj_avg', dir: 1, q: '', min: 100, dec: '', team: '', all: false},
-    trend: 'JE Root', btrend: 'JJ Bumrah'
+    ab: {sort: 'adj_avg', dir: 1, q: '', min: 100, dec: '', team: '', all: false}
   },
   enc: (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D'),
   ready(el, g) {
@@ -317,7 +370,7 @@ window.TC = {
     lines.forEach((l, i) => { const e = document.createElement(i === 0 ? 'strong' : 'span'); e.textContent = l; t.append(e); if (i > 0) t.append(document.createElement('br')); });
     t.hidden = false;
     const w = t.offsetWidth, h = t.offsetHeight, W = el.clientWidth;
-    let left = x + 12; if (left + w > W) left = Math.max(0, x - w - 12);
+    let left = x + 12; if (left + w > W) left = Math.max(0, Math.min(W - w, x - w - 12));
     let top = y - h - 8; if (top < 0) top = y + 12;
     t.style.left = left + 'px'; t.style.top = top + 'px';
   },
@@ -335,7 +388,7 @@ window.TC = {
 (function () {
   const F = TC.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '',
     bMin: 3000, wMinBalls: 3000, wMinWkts: 30};
-  let ML = null, cacheKey = '', cache = {};
+  let ML = null, baseline, filtered, filteredKey;
   const ready = () => {
     const g = dash.data('ml');
     if (g.status !== 'ok') return g.status;
@@ -349,7 +402,7 @@ window.TC = {
   };
   TC.ml = () => (ready() === 'ok' ? ML : null);
   // Does this player-match row pass the match filters? t = player's team, o = opposition
-  const pass = (row, c, useF) => {
+  const pass = TC.passesMatch = (row, c, useF) => {
     const f = useF ? F : null;
     if (!f) return true;
     const m = ML.M[row[c.m]], mc = ML.mc;
@@ -393,7 +446,7 @@ window.TC = {
       if (a.balls < bMin || a.outs < 3 || a.top / a.balls < 0.6) return;
       const avg = a.runs / a.outs, xavg = a.xr / a.xo;
       xbat.push({player: ML.players[p], team: teamName(a), span: a.y0 + '–' + a.y1, tests: a.mids.size, balls: a.balls, runs: a.runs, outs: a.outs,
-        avg: r2(avg), xavg: r2(xavg), bat_plus: r1(100 * avg / xavg), survival_plus: r1(100 * a.xo / a.outs), scoring_plus: r1(100 * a.runs / a.xr),
+        top7_ball_pct: r1(100 * a.top / a.balls), avg: r2(avg), xavg: r2(xavg), bat_plus: r1(100 * avg / xavg), survival_plus: r1(100 * a.xo / a.outs), scoring_plus: r1(100 * a.runs / a.xr),
         runs_above_avg: Math.round((avg - xavg) * a.outs), pitch_toughness: r1(100 * (a.xrb / a.xob) / (a.xrc / a.xoc)),
         attack_toughness: r1(100 * (a.xrc / a.xoc) / xavg), sr: r1(100 * a.runs / a.balls), dot_pct: r1(100 * a.dots / a.balls),
         match_factor: a.io && a.oO ? r2((a.ir / a.io) / (a.oR / a.oO)) : null, match_avg: a.oO ? r2(a.oR / a.oO) : null});
@@ -407,31 +460,30 @@ window.TC = {
         wkts_plus: r1(100 * a.wkts / a.xw), econ_plus: r1(100 * a.xc / a.conc), sr: r1(a.balls / a.wkts), econ: r2(6 * a.conc / a.balls),
         top7_wkt_pct: r1(100 * a.t7 / a.wkts), match_factor: a.oW ? r2((a.oC / a.oW) / avg) : null, match_avg: a.oW ? r2(a.oC / a.oW) : null});
     });
-    const xyears = [];
-    sumBy(bat, c, (r) => r[c.p] + '|' + ML.M[r[c.m]][ML.mc.year], BF).forEach((a, k) => {
-      if (a.balls < 300) return;
-      const [p, y] = k.split('|'), xa = a.xr / a.xo;
-      xyears.push({player: ML.players[+p], year: +y, balls: a.balls, runs: a.runs, outs: a.outs, bat_plus: r1(100 * ((a.runs + 3 * xa) / (a.outs + 3)) / xa)});
-    });
-    const xbowlyears = [];
-    sumBy(bowl, w, (r) => r[w.p] + '|' + ML.M[r[w.m]][ML.mc.year], WF).forEach((a, k) => {
-      if (a.balls < 600 || a.xw === 0) return;
-      const [p, y] = k.split('|'), xa = a.xc / a.xw;
-      xbowlyears.push({player: ML.players[+p], year: +y, balls: a.balls, wkts: a.wkts, runs: a.conc, bowl_plus: r1(100 * xa / ((a.conc + 3 * xa) / (a.wkts + 3)))});
-    });
-    return {xbat, xbowl, xyears, xbowlyears, nTests: new Set(bat.map((r) => r[c.m])).size};
+    const yearly = (rows, columns, fields) => [...sumBy(rows, columns,
+      (r) => r[columns.p] + '|' + ML.M[r[columns.m]][ML.mc.year], fields)].map(([key, a]) => {
+        const [p, year] = key.split('|').map(Number);
+        return {...a, player: ML.players[p], year, tests: a.mids.size};
+      });
+    const xyears = yearly(bat, c, ['balls', 'runs', 'outs', 'xr', 'xo']);
+    const xbowlyears = yearly(bowl, w, ['balls', 'wkts', 'conc', 'xc', 'xw']);
+    return {xbat, xbowl, xyears, xbowlyears, nTests: new Set([...bat.map((r) => r[c.m]), ...bowl.map((r) => r[w.m])]).size};
   }
   // Same shape as dash.data: computed sets come from the filtered rows, everything else passes through.
   TC.get = function (id, base) {
     if (!['xbat', 'xbowl', 'xyears', 'xbowlyears'].includes(id)) return dash.data(id);
     const st = ready();
     if (st !== 'ok') return {status: st, data: []};
-    const key = base ? 'base' : JSON.stringify(F);
-    if (!cache[key]) cache[key] = build(!base);
-    return {status: 'ok', data: cache[key][id]};
+    return {status: 'ok', data: model(base)[id]};
   };
-  TC.count = () => (ready() === 'ok' ? (cache[JSON.stringify(F)] || (cache[JSON.stringify(F)] = build(true))).nTests : 0);
-  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'trend_pick', 'trend_chart', 'btrend_pick', 'btrend_chart', 'f_summary']
+  function model(base) {
+    if (base) return baseline ||= build(false);
+    const key = JSON.stringify(F);
+    if (key !== filteredKey) { filtered = build(true); filteredKey = key; }
+    return filtered;
+  }
+  TC.count = () => ready() === 'ok' ? model(false).nTests : 0;
+  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary']
     .forEach((n) => dash.draw(n));
 
   // Filter controls whose choices come from the data
@@ -476,6 +528,10 @@ window.TC = {
     Object.assign(F, {team: '', opp: '', side: '', country: '', y0: ML ? ML.yMin : 0, y1: ML ? ML.yMax : 9999, kind: '', series: ''});
     document.querySelectorAll('#f-side, #f-kind').forEach((e) => { e.value = ''; });
     document.querySelectorAll('#f-series').forEach((e) => { e.value = ''; });
+    Object.assign(F, {bMin: 3000, wMinBalls: 3000, wMinWkts: 30});
+    document.querySelector('#xb-min').value = '3000';
+    document.querySelector('#xw-min').value = '3000';
+    document.querySelector('#xw-minw').value = '30';
     ['f_team', 'f_opp', 'f_country', 'f_y0', 'f_y1'].forEach((n) => dash.draw(n));
     TC.redrawModel();
   });
@@ -513,40 +569,6 @@ window.TC = {
 </script>
 
 <script>
-// Era chart
-dash.draw('era_chart', (el) => {
-  const g = TC.get('era');
-  if (!TC.ready(el, g)) return;
-  el.replaceChildren();
-  const rows = g.data.filter((r) => r.runs_per_wicket != null);
-  const W = el.clientWidth, H = 220;
-  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Runs per wicket in Test cricket by year, 1877 to 2025');
-  const ml = TC.marginFor(svg, ['40']) + 10, m = {t: 10, r: 14, b: 24, l: ml};
-  const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain([10, d3.max(rows, (r) => Math.max(r.raw, r.runs_per_wicket)) + 2]).nice().range([H - m.b, m.t]);
-  svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
-  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat(d3.format('d')));
-  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
-  svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r.raw)).attr('r', 2)
-    .style('fill', 'var(--cds-chart-muted)');
-  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
-    .attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.runs_per_wicket)));
-  const t = TC.tip(el);
-  const focus = svg.append('circle').attr('r', 4).style('fill', dash.colors[0]).attr('visibility', 'hidden');
-  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-    .on('pointermove', (ev) => {
-      const [px] = d3.pointer(ev);
-      const yr = Math.round(x.invert(px));
-      const r = rows.reduce((a, b) => Math.abs(b.year - yr) < Math.abs(a.year - yr) ? b : a);
-      focus.attr('cx', x(r.year)).attr('cy', y(r.runs_per_wicket)).attr('visibility', 'visible');
-      TC.showTip(el, t, [String(r.year), `Par (smoothed): ${r.runs_per_wicket.toFixed(1)}`, `That year: ${r.raw.toFixed(1)}`], x(r.year), y(r.runs_per_wicket));
-    })
-    .on('pointerleave', () => { t.hidden = true; focus.attr('visibility', 'hidden'); });
-});
-</script>
-
-<script>
 // Generic sortable tables
 (function () {
   const COLS = {
@@ -571,6 +593,11 @@ dash.draw('era_chart', (el) => {
     xw: (r, s) => !s.q || r.player.toLowerCase().includes(s.q),
     ab: (r, s) => r.wkts >= s.min && (!s.team || String(r.team).split('/').includes(s.team)) && (!s.dec || r.decade === +s.dec) && (!s.q || r.player.toLowerCase().includes(s.q))
   };
+  TC.historicalPlayers = (role) => {
+    const id = role === 'bat' ? 'at' : 'ab';
+    const g = TC.get(SRC[id]);
+    return {...g, data: g.data.filter((r) => FILTER[id](r, {...TC.st[id], q: ''}))};
+  };
   const msgRow = (n, text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = text; tr.append(td); return tr; };
   Object.keys(COLS).forEach((id) => {
     dash.draw(id + '_rows', (tb) => {
@@ -588,10 +615,21 @@ dash.draw('era_chart', (el) => {
       tb.replaceChildren(...rows.map((r, i) => {
         const tr = document.createElement('tr');
         tr.dataset.key = KEY[id].map((k) => TC.enc(r[k])).join(',');
+        const role = id === 'at' || id === 'xb' ? 'bat' : 'bowl';
+        TC.playerMark(tr, role, r.player);
+        tr.onclick = (event) => { if (!event.target.closest('button')) TC.selectPlayer(role, r.player); };
         cols.forEach((c) => {
           const td = document.createElement('td');
           const v = c.rank ? i + 1 : r[c.k];
           td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
+          if (c.k === 'player') {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'viz-player-button';
+            button.textContent = r.player;
+            button.onclick = () => TC.selectPlayer(role, r.player);
+            td.replaceChildren(button);
+          }
           if (c.n || c.rank) td.classList.add('tc-num');
           if (c.hi) td.classList.add('tc-hi');
           tr.append(td);
@@ -625,30 +663,30 @@ dash.draw('era_chart', (el) => {
   });
   // Filters
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, () => { fn(e); }));
-  on('#at-q', 'input', (e) => { TC.st.at.q = e.value.trim().toLowerCase(); dash.draw('at_rows'); });
-  on('#at-min', 'change', (e) => { TC.st.at.min = +e.value; dash.draw('at_rows'); });
-  on('#at-runs', 'change', (e) => { TC.st.at.minRuns = +e.value; dash.draw('at_rows'); });
-  on('#at-dec', 'change', (e) => { TC.st.at.dec = e.value; dash.draw('at_rows'); });
-  on('#at-active', 'change', (e) => { TC.st.at.active = e.checked; dash.draw('at_rows'); });
-  on('#xb-q', 'input', (e) => { TC.st.xb.q = e.value.trim().toLowerCase(); dash.draw('xb_rows'); });
-  on('#xw-q', 'input', (e) => { TC.st.xw.q = e.value.trim().toLowerCase(); dash.draw('xw_rows'); });
-  on('#ab-q', 'input', (e) => { TC.st.ab.q = e.value.trim().toLowerCase(); dash.draw('ab_rows'); });
-  on('#ab-min', 'change', (e) => { TC.st.ab.min = +e.value; dash.draw('ab_rows'); });
-  on('#ab-dec', 'change', (e) => { TC.st.ab.dec = e.value; dash.draw('ab_rows'); });
+  on('#at-q', 'input', (e) => { TC.st.at.q = e.value.trim().toLowerCase(); dash.draw('at_rows'); TC.followTableSearch('at', TC.st.at.q); });
+  on('#at-min', 'change', (e) => { TC.st.at.min = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
+  on('#at-runs', 'change', (e) => { TC.st.at.minRuns = +e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
+  on('#at-dec', 'change', (e) => { TC.st.at.dec = e.value; dash.draw('at_rows'); dash.draw('era_movement'); });
+  on('#at-active', 'change', (e) => { TC.st.at.active = e.checked; dash.draw('at_rows'); dash.draw('era_movement'); });
+  on('#xb-q', 'input', (e) => { TC.st.xb.q = e.value.trim().toLowerCase(); dash.draw('xb_rows'); TC.followTableSearch('xb', TC.st.xb.q); });
+  on('#xw-q', 'input', (e) => { TC.st.xw.q = e.value.trim().toLowerCase(); dash.draw('xw_rows'); TC.followTableSearch('xw', TC.st.xw.q); });
+  on('#ab-q', 'input', (e) => { TC.st.ab.q = e.value.trim().toLowerCase(); dash.draw('ab_rows'); TC.followTableSearch('ab', TC.st.ab.q); });
+  on('#ab-min', 'change', (e) => { TC.st.ab.min = +e.value; dash.draw('ab_rows'); dash.draw('era_movement'); });
+  on('#ab-dec', 'change', (e) => { TC.st.ab.dec = e.value; dash.draw('ab_rows'); dash.draw('era_movement'); });
 
   dash.draw('at_team', (sel) => {
     const g = TC.get('alltime');
     const teams = g.status === 'ok' ? [...new Set(g.data.flatMap((r) => String(r.team).split('/')))].sort() : [];
     sel.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     sel.value = TC.st.at.team;
-    sel.onchange = () => { TC.st.at.team = sel.value; dash.draw('at_rows'); };
+    sel.onchange = () => { TC.st.at.team = sel.value; dash.draw('at_rows'); dash.draw('era_movement'); };
   });
   dash.draw('ab_team', (sel) => {
     const g = TC.get('alltimebowl');
     const teams = g.status === 'ok' ? [...new Set(g.data.flatMap((r) => String(r.team).split('/')))].sort() : [];
     sel.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     sel.value = TC.st.ab.team;
-    sel.onchange = () => { TC.st.ab.team = sel.value; dash.draw('ab_rows'); };
+    sel.onchange = () => { TC.st.ab.team = sel.value; dash.draw('ab_rows'); dash.draw('era_movement'); };
   });
 })();
 </script>
@@ -692,6 +730,7 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
       return;
     }
     picks.add(row.player);
+    TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', row.player);
     custom.disabled = false;
     cohort.value = 'custom';
     player.value = '';
@@ -717,6 +756,8 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
     const rows = comparing
       ? [...picks].map((p) => available.get(p) || {player: p})
       : candidates.slice().sort((a, b) => b[rating] - a[rating] || b[rank] - a[rank] || a.player.localeCompare(b.player)).slice(0, 8);
+    const selected = TC.selectionFor(role === 'batter' ? 'bat' : 'bowl');
+    if (selected && !rows.some((r) => r.player === selected) && available.has(selected)) rows.unshift(available.get(selected));
     if (!rows.length) {
       el.textContent = 'No players qualify under these filters.';
       return;
@@ -733,11 +774,19 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
     ['Player', showingIndex ? indexLabel : 'Average', 'Actual', 'Expected'].forEach((label) => header.append('th').attr('scope', 'col').text(label));
     const body = table.append('tbody').selectAll('tr').data(rows).join('tr');
     const names = body.append('th').attr('scope', 'row');
-    names.append('span').text((r) => r.player);
+    names.append('button').attr('class', 'viz-player-button').attr('type', 'button').text((r) => r.player)
+      .on('click', (_, r) => TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player));
+    body.each(function (r) { TC.playerMark(this, role === 'batter' ? 'bat' : 'bowl', r.player); })
+      .on('click', (event, r) => {
+        if (!event.target.closest('button')) TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player);
+      });
     names.filter((r) => available.has(r.player)).append('small')
-      .text((r) => `${r.tests} ${r.tests === 1 ? 'Test' : 'Tests'} · ${r.balls.toLocaleString()} balls`);
+      .text((r) => {
+        const events = role === 'batter' ? `${r.outs} dismissals` : `${r.wkts} wickets`;
+        return `${r.tests} ${r.tests === 1 ? 'Test' : 'Tests'} · ${r.balls.toLocaleString()} balls · ${events}`;
+      });
     if (comparing) {
-      names.append('button').attr('type', 'button').attr('class', 'average-remove').text('×')
+      names.filter((r) => picks.has(r.player)).append('button').attr('type', 'button').attr('class', 'average-remove').text('×')
         .attr('aria-label', (r) => `Remove ${r.player}`).on('click', (_, r) => {
           picks.delete(r.player);
           if (!picks.size) { cohort.value = 'rated'; custom.disabled = true; }
@@ -768,167 +817,6 @@ drawAverageComparison('bat_average', 'xbat', 'bat_plus', 'Bat+', 'batter', 'bat-
 drawAverageComparison('bowl_average', 'xbowl', 'bowl_plus', 'Bowl+', 'bowler', 'bowl-average-card', 'bowl-average-title');
 }
 
-dash.draw('model_distribution', (el) => {
-  const bat = TC.get('xbat'), bowl = TC.get('xbowl');
-  if (!TC.ready(el, bat)) return;
-  const groups = [
-    {label: 'Bat+', values: bat.data.map((r) => r.bat_plus).filter(Number.isFinite)},
-    {label: 'Bowl+', values: bowl.data.map((r) => r.bowl_plus).filter(Number.isFinite)}
-  ];
-  const values = groups.flatMap((g) => g.values);
-  el.replaceChildren();
-  if (!values.length) { el.textContent = 'No players qualify under these filters.'; return; }
-
-  const width = el.clientWidth, height = 200, left = 57, right = width - 16;
-  const bandwidth = Math.max(3, 1.06 * (d3.deviation(values) || 0) * values.length ** -0.2);
-  const x = d3.scaleLinear().domain([Math.min(100, Math.max(0, d3.min(values) - 3 * bandwidth)),
-    Math.max(100, d3.max(values) + 3 * bandwidth)]).nice().range([left, right]);
-  const samples = d3.range(81).map((i) => x.invert(left + (right - left) * i / 80));
-  const aria = groups.map(({label, values}) => values.length
-    ? `${label}, ${values.length} players, median ${d3.median(values).toFixed(1)}` : `${label}, no qualifying players`).join('. ');
-  const svg = d3.select(el).append('svg').attr('width', width).attr('height', height).attr('role', 'img').attr('aria-label', aria);
-  svg.append('line').attr('class', 'advanced-reference').attr('x1', x(100)).attr('x2', x(100)).attr('y1', 8).attr('y2', 173);
-  groups.forEach(({label, values}, i) => {
-    const y = 52 + i * 79, color = dash.colors[i];
-    svg.append('text').attr('class', 'tc-axlab').attr('x', 0).attr('y', y - 2).text(label);
-    svg.append('text').attr('class', 'tc-axlab').attr('x', 0).attr('y', y + 15).text(`n = ${values.length}`);
-    svg.append('line').attr('class', 'advanced-gridline').attr('x1', left).attr('x2', right).attr('y1', y).attr('y2', y);
-    if (!values.length) return;
-    if (values.length >= 5) {
-      const density = samples.map((s) => [s, d3.mean(values, (v) => Math.exp(-0.5 * ((s - v) / bandwidth) ** 2))]);
-      const thickness = d3.scaleLinear().domain([0, d3.max(density, (d) => d[1])]).range([0, 28]);
-      svg.append('path').datum(density).attr('fill', color).attr('fill-opacity', 0.33).attr('stroke', color)
-        .attr('d', d3.area().curve(d3.curveBasis).x((d) => x(d[0])).y0((d) => y - thickness(d[1])).y1((d) => y + thickness(d[1])));
-    } else {
-      svg.selectAll(null).data(values).join('line').attr('stroke', color).attr('stroke-width', 2)
-        .attr('x1', x).attr('x2', x).attr('y1', y - 10).attr('y2', y + 10);
-    }
-    const median = d3.median(values);
-    svg.append('circle').attr('cx', x(median)).attr('cy', y).attr('r', 4).attr('fill', 'var(--color-fg)')
-      .append('title').text(`${label} median ${median.toFixed(1)}`);
-  });
-  svg.append('g').attr('transform', 'translate(0,173)').call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(width / 75))));
-});
-
-// Two-way scatters: batters (Survival+ vs Scoring+) and bowlers (Wkts+ vs Econ+)
-window.TC.scatter = function (name, src, o) {
-  dash.draw(name, (el) => {
-    const g = TC.get(src);
-    if (!TC.ready(el, g)) return;
-    el.replaceChildren();
-    const rows = g.data.filter((r) => r[o.x] != null && r[o.y] != null);
-    if (!rows.length) { el.textContent = 'No players qualify under these filters. Try lowering the minimums on the tables.'; return; }
-    const W = el.clientWidth, H = Math.max(340, Math.min(520, W * 0.7));
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
-    const m = {t: 12, r: 16, b: 40, l: TC.marginFor(svg, ['160']) + 30};
-    const xs = d3.extent(rows, (r) => r[o.x]), ys = d3.extent(rows, (r) => r[o.y]);
-    const x = d3.scaleLinear().domain([Math.min(70, xs[0] - 5), xs[1] + 8]).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([Math.min(70, ys[0] - 5), ys[1] + 6]).range([H - m.b, m.t]);
-    const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.balls)]).range([0, W < 500 ? 7 : 10]);
-    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
-    svg.append('text').attr('class', 'tc-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(o.xlab);
-    svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.ylab);
-    svg.append('line').attr('x1', x(100)).attr('x2', x(100)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)');
-    [100, 130, 160].forEach((b) => {
-      const pts = d3.range(x.domain()[0], x.domain()[1], 0.5).map((sx) => [sx, 100 * b / sx]).filter(([, sy]) => sy >= y.domain()[0] && sy <= y.domain()[1]);
-      if (pts.length < 2) return;
-      svg.append('path').datum(pts).attr('fill', 'none').style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4')
-        .attr('d', d3.line().x((p) => x(p[0])).y((p) => y(p[1])));
-      const last = pts[pts.length - 1];
-      svg.append('text').attr('class', 'tc-axlab').attr('x', x(last[0]) - 4).attr('y', y(last[1]) - 4).attr('text-anchor', 'end').text(o.plus + ' ' + b);
-    });
-    const dots = svg.append('g').selectAll('circle').data(rows).join('circle')
-      .attr('cx', (r) => x(r[o.x])).attr('cy', (r) => y(r[o.y])).attr('r', (r) => rr(r.balls))
-      .style('fill', dash.colors[0]).attr('fill-opacity', 0.45).style('stroke', dash.colors[0]).attr('stroke-width', 1);
-    const labelled = rows.slice().sort((a, b) => b[o.rank] - a[o.rank]).slice(0, W < 500 ? 6 : 12);
-    // Place labels right of the dot, else left, else drop it, so no two labels collide.
-    const placed = svg.selectAll('text.tc-axlab').nodes().map((n) => n.getBBox());
-    const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    const lg = svg.append('g');
-    labelled.forEach((r) => {
-      const cx = x(r[o.x]), cy = y(r[o.y]), rad = rr(r.balls);
-      const tx = lg.append('text').attr('class', 'tc-lab').attr('y', cy + 4).text(r.player.split(' ').slice(-1)[0]);
-      const tries = [[cx + rad + 3, 'start'], [cx - rad - 3, 'end']];
-      let ok = false;
-      for (const [px, anchor] of tries) {
-        tx.attr('x', px).attr('text-anchor', anchor);
-        const bb = tx.node().getBBox();
-        if (bb.x >= m.l && bb.x + bb.width <= W - m.r && !placed.some((p) => hit(p, bb))) { placed.push(bb); ok = true; break; }
-      }
-      if (!ok) tx.remove();
-    });
-    const t = TC.tip(el);
-    const del = d3.Delaunay.from(rows, (r) => x(r[o.x]), (r) => y(r[o.y]));
-    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .on('pointermove', (ev) => {
-        const [px, py] = d3.pointer(ev);
-        const r = rows[del.find(px, py)];
-        dots.attr('fill-opacity', (d) => d === r ? 0.95 : 0.45);
-        TC.showTip(el, t, o.tip(r), x(r[o.x]), y(r[o.y]));
-      })
-      .on('pointerleave', () => { t.hidden = true; dots.attr('fill-opacity', 0.45); });
-  });
-};
-TC.scatter('bat_scatter', 'xbat', {x: 'survival_plus', y: 'scoring_plus', plus: 'Bat+', rank: 'runs_above_avg',
-  xlab: 'Survival+ (harder to dismiss →)', ylab: 'Scoring+ (faster →)',
-  aria: 'Scatter of batters since 2001: Survival plus on the x axis against Scoring plus on the y axis',
-  tip: (r) => [`${r.player} (${r.team})`, `Bat+ ${r.bat_plus.toFixed(1)} · Avg ${r.avg.toFixed(1)} vs xAvg ${r.xavg.toFixed(1)}`,
-    `Survival+ ${r.survival_plus.toFixed(1)} · Scoring+ ${r.scoring_plus.toFixed(1)}`, `Match factor ${r.match_factor == null ? '—' : r.match_factor.toFixed(2)}`, `${r.tests} Tests in data, ${r.span}`]});
-TC.scatter('bowl_scatter', 'xbowl', {x: 'wkts_plus', y: 'econ_plus', plus: 'Bowl+', rank: 'wkts_above_exp',
-  xlab: 'Wkts+ (more wickets than expected →)', ylab: 'Econ+ (cheaper →)',
-  aria: 'Scatter of bowlers since 2001: Wickets plus on the x axis against Economy plus on the y axis',
-  tip: (r) => [`${r.player} (${r.team})`, `Bowl+ ${r.bowl_plus.toFixed(1)} · Avg ${r.avg.toFixed(1)} vs xAvg ${r.xavg.toFixed(1)}`,
-    `${r.wkts} wkts vs ${r.xwkts.toFixed(0)} expected`, `Wkts+ ${r.wkts_plus.toFixed(1)} · Econ+ ${r.econ_plus.toFixed(1)}`, `Match factor ${r.match_factor == null ? '—' : r.match_factor.toFixed(2)}`, `${r.tests} Tests in data, ${r.span}`]});
-</script>
-
-<script>
-// Year-by-year trend charts: one batter, one bowler
-window.TC.trend = function (pickName, chartName, listSrc, yearSrc, stKey, o) {
-  dash.draw(pickName, (sel) => {
-    const g = TC.get(listSrc);
-    const names = g.status === 'ok' ? g.data.map((r) => r.player).sort((a, b) => a.localeCompare(b)) : [];
-    sel.replaceChildren(...names.map((n) => new Option(n, n)));
-    if (names.includes(TC.st[stKey])) sel.value = TC.st[stKey];
-    sel.onchange = () => { TC.st[stKey] = sel.value; dash.draw(chartName); };
-  });
-  dash.draw(chartName, (el) => {
-    const g = TC.get(yearSrc);
-    if (!TC.ready(el, g)) return;
-    el.replaceChildren();
-    const who = TC.st[stKey];
-    const rows = g.data.filter((r) => r.player === who).sort((a, b) => a.year - b.year);
-    if (!rows.length) { el.textContent = o.empty; return; }
-    const W = el.clientWidth, H = 240;
-    const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${o.label} by year for ${who}`);
-    const m = {t: 14, r: 16, b: 24, l: TC.marginFor(svg, ['250']) + 10};
-    const yrs = d3.extent(rows, (r) => r.year);
-    const x = d3.scaleLinear().domain(yrs[0] === yrs[1] ? [yrs[0] - 1, yrs[1] + 1] : yrs).range([m.l + 6, W - m.r - 6]);
-    const y = d3.scaleLinear().domain([Math.min(60, d3.min(rows, (r) => r[o.field]) - 10), Math.max(160, d3.max(rows, (r) => r[o.field]) + 10)]).nice().range([H - m.b, m.t]);
-    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(rows.length, Math.max(3, Math.floor(W / 60)))).tickFormat(d3.format('d')));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
-    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
-    svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
-      .attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r[o.field])));
-    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.year)).attr('cy', (r) => y(r[o.field])).attr('r', 3.5)
-      .style('fill', dash.colors[0]);
-    const t = TC.tip(el);
-    svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
-      .on('pointermove', (ev) => {
-        const [px] = d3.pointer(ev);
-        const r = rows.reduce((a, b) => Math.abs(x(b.year) - px) < Math.abs(x(a.year) - px) ? b : a);
-        TC.showTip(el, t, [`${who}, ${r.year}`, `${o.label} ${r[o.field].toFixed(1)}`, o.detail(r)], x(r.year), y(r[o.field]));
-      })
-      .on('pointerleave', () => { t.hidden = true; });
-  });
-};
-TC.trend('trend_pick', 'trend_chart', 'xbat', 'xyears', 'trend', {field: 'bat_plus', label: 'Bat+', empty: 'No year with 300+ balls for this batter.',
-  detail: (r) => `${r.runs} runs, ${r.outs} outs, ${r.balls} balls`});
-TC.trend('btrend_pick', 'btrend_chart', 'xbowl', 'xbowlyears', 'btrend', {field: 'bowl_plus', label: 'Bowl+', empty: 'No year with 600+ balls for this bowler.',
-  detail: (r) => `${r.wkts} wkts for ${r.runs} runs, ${r.balls} balls`});
 </script>
 
 <script>
@@ -939,31 +827,39 @@ dash.draw('phase_chart', (el) => {
   el.replaceChildren();
   const rows = g.data;
   const ages = ['0-10', '10-25', '25-50', '50-70', '70-80'];
+  if (rows.some((row) => row.ball_age === '80+')) ages.push('80+');
   const inns = [1, 2, 3, 4];
   const W = el.clientWidth;
-  const svg = d3.select(el).append('svg').attr('role', 'img')
-    .attr('aria-label', 'Top-7 batting average by innings of the match and overs since the new ball');
-  const ml = TC.marginFor(svg, ['4th innings']) + 10;
+  const svg = d3.select(el).append('svg').attr('role', 'group')
+    .attr('aria-label', 'Top-seven runs per dismissal by innings and modelled ball age');
+  const ord = ['1st', '2nd', '3rd', '4th'];
+  const labels = ord.map((name) => name + (W < 400 ? '' : ' innings'));
+  const ml = TC.marginFor(svg, labels) + 12;
   const m = {t: 22, r: 4, b: 6, l: ml};
   const cw = (W - m.l - m.r) / ages.length, ch = 38;
   const H = m.t + m.b + ch * inns.length;
   svg.attr('width', W).attr('height', H);
   const c = d3.scaleLinear().domain(d3.extent(rows, (r) => r.avg)).range([0.12, 0.9]);
   ages.forEach((a, i) => svg.append('text').attr('class', 'tc-axlab').attr('x', m.l + cw * i + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(a.replace('-', '–')));
-  const ord = ['1st', '2nd', '3rd', '4th'];
-  inns.forEach((n, j) => svg.append('text').attr('class', 'tc-axlab').attr('x', m.l - 8).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(ord[j] + ' innings'));
+  inns.forEach((n, j) => svg.append('text').attr('class', 'tc-axlab').attr('x', m.l - 8).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(labels[j]));
   const t = TC.tip(el);
   rows.forEach((r) => {
     const i = ages.indexOf(r.ball_age), j = r.innings - 1;
     if (i < 0 || j < 0) return;
-    svg.append('rect').attr('x', m.l + cw * i + 1).attr('y', m.t + ch * j + 1).attr('width', cw - 2).attr('height', ch - 2).attr('rx', 3)
-      .style('fill', dash.colors[0]).attr('fill-opacity', c(r.avg))
-      .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); TC.showTip(el, t, [`${ord[j]} innings, overs ${r.ball_age.replace('-', '–')} of the ball`, `Average ${r.avg.toFixed(1)}`, `${r.balls_per_out.toFixed(0)} balls per dismissal`], px, py); })
-      .on('pointerleave', () => { t.hidden = true; });
+    const cell = svg.append('rect').attr('x', m.l + cw * i + 1).attr('y', m.t + ch * j + 1)
+      .attr('width', cw - 2).attr('height', ch - 2).attr('rx', 3)
+      .style('fill', dash.colors[0]).attr('fill-opacity', c(r.avg));
+    TC.chartTarget(cell, el, t, () => [
+      ord[j] + ' innings · overs ' + r.ball_age.replace('-', '–'),
+      r.avg.toFixed(2) + ' runs per dismissal',
+      r.balls_per_out.toFixed(1) + ' balls per dismissal · ' + r.balls.toLocaleString() + ' balls'
+    ], () => [m.l + cw * i + cw / 2, m.t + ch * j + ch / 2]);
     svg.append('text').attr('class', 'tc-lab').attr('x', m.l + cw * i + cw / 2).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'middle').text(r.avg.toFixed(1));
   });
 });
 </script>
+
+<script src="../assets/tests-viz.js?v=8245e787"></script>
 
 </div>
 <footer class="site-foot">
