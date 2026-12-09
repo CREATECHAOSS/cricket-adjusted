@@ -18,6 +18,9 @@ NAV = """<nav class="site-nav">
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
+    for asset in ('assets/tests-viz.css', 'assets/tests-viz.js'):
+        if f'../{asset}"' in body:
+            body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
                         'Both scripts and their inputs are in the GitHub repo (scripts/ and data/).')
     body = body.replace('The model script and its inputs are in Sources beside the page.',
