@@ -36,6 +36,34 @@ Each JSON file is `{rows, meta}`; `meta` carries the script text that made it.
 
 The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables.
 
+### Bowling styles
+
+`data/bowler_styles.csv` covers bowlers in the men's matches in the local Test, IPL, ODI and T20I archives. Both ball parsers carry `bowler_id` from the match registry. The Test model uses that ID to load the lookup, group its existing ball-level expectations and report coverage over balls faced (wides excluded, no-balls included). A mixed pace/spin profile, an ambiguous style or a missing profile is `Unknown`. The profile describes a bowler's documented style. Cricsheet delivers no style tag for individual balls.
+
+Regenerate the lookup from the [Cricsheet People Register](https://cricsheet.org/register/) and the [cricketdata player metadata](https://robjhyndman.r-universe.dev/cricketdata/doc/manual.html#player_meta) sourced from ESPNcricinfo. The join requires the Cricsheet identifier and an ESPNcricinfo identifier to agree. The output records the granular source style and links to matched player profiles.
+
+```sh
+python scripts/bowler_styles.py people.csv player_meta.csv raw/tests_json.zip raw/ipl_json.zip raw/odis_json.zip raw/t20s_json.zip
+```
+
+Input snapshots used for the current lookup:
+
+| Input | SHA-256 |
+| --- | --- |
+| [Cricsheet people.csv](https://cricsheet.org/register/people.csv) | `87dba94f98bff6f18202a79f95b1558ac2e1d25b22e78c5b062db0731a0820b6` |
+| [cricketdata player_meta.csv](https://robjhyndman.r-universe.dev/cricketdata/data/player_meta/csv) | `e3488fc62bc02a740a3afd0618d751b71920fe8cf9023631a37b923283056718` |
+
+To rebuild the Tests match-level export, extract the raw archives, install `pandas`, `numpy` and `pyarrow`, and run the following with an existing scratch output directory:
+
+```sh
+python scripts/parse.py extracted/tests scratch
+python scripts/innings.py scratch
+python scripts/match_info.py extracted/tests extracted/ipl extracted/t20s extracted/odis scratch/match_info.csv
+python scripts/xmodel.py scratch
+```
+
+Copy `scratch/tests_matchlevel.json` to `data/tests/`. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
+
 ## Sources
 
 - Ball-by-ball data: [Cricsheet](https://cricsheet.org), under the Open Data Commons Attribution License.

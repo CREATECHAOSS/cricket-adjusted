@@ -1,15 +1,18 @@
 """Parse Cricsheet-format Test JSONs into a ball-level table (men's Tests only)."""
 import json, glob, sys
+from pathlib import Path
 import pandas as pd
 
 src, out = sys.argv[1], sys.argv[2]
 rows, matches = [], []
 for f in sorted(glob.glob(src + '/*.json')):
-    d = json.load(open(f))
+    with open(f, encoding='utf-8') as source:
+        d = json.load(source)
     info = d['info']
     if info.get('gender') != 'male':
         continue
-    mid = f.split('/')[-1][:-5]
+    mid = Path(f).stem
+    people = info.get('registry', {}).get('people', {})
     date = info['dates'][0]
     teams = info['teams']
     venue = info.get('venue', '')
@@ -45,10 +48,10 @@ for f in sorted(glob.glob(src + '/*.json')):
                              int(ex.get('byes', 0) + ex.get('legbyes', 0)),
                              outs[0][0] if outs else None, outs[0][1] if outs else None,
                              outs[1][0] if len(outs) > 1 else None, outs[1][1] if len(outs) > 1 else None,
-                             '|'.join(order)))
+                             '|'.join(order), people.get(dl['bowler'])))
 cols = ['mid', 'date', 'inn', 'bat_team', 'bowl_team', 'over', 'ball_in_inn', 'batter', 'non_striker', 'bowler',
         'r_bat', 'r_extras', 'r_total', 'legal', 'wide', 'noball', 'byes_lb',
-        'out1', 'kind1', 'out2', 'kind2', 'order']
+        'out1', 'kind1', 'out2', 'kind2', 'order', 'bowler_id']
 df = pd.DataFrame(rows, columns=cols)
 df.to_parquet(out + '/balls.parquet')
 pd.DataFrame(matches).to_csv(out + '/matches.csv', index=False)

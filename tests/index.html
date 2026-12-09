@@ -6,7 +6,7 @@
 <title>Test cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=7b1a6cab">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=c40d4a23", "era": "../data/tests/era_par.json?v=251f1665", "xphases": "../data/tests/x_phases.json?v=463fb6c0", "alltimebowl": "../data/tests/alltime_bowling.json?v=f777df28", "ml": "../data/tests/tests_matchlevel.json?v=c960d0c5"};</script>
+<script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=c40d4a23", "era": "../data/tests/era_par.json?v=251f1665", "xphases": "../data/tests/x_phases.json?v=463fb6c0", "alltimebowl": "../data/tests/alltime_bowling.json?v=f777df28", "ml": "../data/tests/tests_matchlevel.json?v=9237d0eb"};</script>
 <script src="../assets/dash.js?v=46f4fd25"></script>
 </head>
 <body>
@@ -21,7 +21,7 @@
   <button id="dashboard-retry" type="button" hidden>Retry data downloads</button>
 </div>
 <div id="dash-root">
-<link rel="stylesheet" href="../assets/tests-viz.css?v=6b36b6c5">
+<link rel="stylesheet" href="../assets/tests-viz.css?v=b32e37f0">
 <style>
 .tc{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
 .tc-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
@@ -47,6 +47,8 @@
 .tc-tip span{color:var(--cds-text-secondary)}
 .tc-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
 .tc-controls label{display:flex;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.tc-filters .tc-controls label{max-width:100%}
+.tc-filters .tc-controls select{min-width:0}
 .tc-search{font:inherit;font-size:var(--cds-font-size-body);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:10em}
 .tc-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer;align-self:flex-start}
 .tc-wrap{overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
@@ -76,6 +78,7 @@
       <a href="#era-movement">Era winners and losers <span aria-hidden="true">↓</span></a>
       <a href="#era-volume">All-time player map <span aria-hidden="true">↓</span></a>
       <a href="#player-spotlight">Player explorer <span aria-hidden="true">↓</span></a>
+      <a href="#pace-spin-card">Pace and spin <span aria-hidden="true">↓</span></a>
       <a href="#career-compare">Career comparisons <span aria-hidden="true">↓</span></a>
       <a href="#test-geography">Country and region <span aria-hidden="true">↓</span></a>
     </nav>
@@ -274,6 +277,19 @@
       <h3 class="tc-h3">How Bat+ and Bowl+ are distributed</h3>
       <p class="tc-note">One dot per qualifying player. Dot height separates neighbours. The shaded trace shows density, the short tick shows the median, and the vertical line marks 100.</p>
       <div class="tc-chart tc-short dash-skeleton" data-draw="model_distribution"></div>
+    </div>
+
+    <div class="tc-card" id="pace-spin-card">
+      <h3 class="tc-h3">Bat+ vs. Pace and Spin</h3>
+      <div class="tc-controls">
+        <label>Min balls per split <select class="dash-select" id="pace-spin-min">
+          <option value="250">250</option>
+          <option value="500" selected>500</option>
+          <option value="1000">1,000</option>
+        </select></label>
+      </div>
+      <p class="tc-note">100 marks expectation. The diagonal marks equal Bat+ against pace and spin. Select a batter to update Player Spotlight.</p>
+      <div class="tc-chart dash-skeleton" data-draw="pace_spin"></div>
     </div>
 
     <div class="tc-card" id="scatter-card">
@@ -567,7 +583,7 @@ window.TC = {
     return filtered;
   }
   TC.count = () => ready() === 'ok' ? model(false).nTests : 0;
-  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary', 'geo_macro', 'geo_macro_note', 'geo_travel', 'geo_travel_note', 'allrounders_map', 'best_performances']
+  TC.redrawModel = () => ['xb_rows', 'xw_rows', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter', 'bowl_scatter', 'pace_spin', 'spotlight', 'career_roster', 'career_chart', 'conditions_chart', 'conditions_note', 'f_summary', 'geo_macro', 'geo_macro_note', 'geo_travel', 'geo_travel_note', 'allrounders_map', 'best_performances']
     .forEach((n) => dash.draw(n));
 
   // Filter controls whose choices come from the data
@@ -946,7 +962,7 @@ dash.draw('phase_chart', (el) => {
 });
 </script>
 
-<script src="../assets/tests-viz.js?v=853130ce"></script>
+<script src="../assets/tests-viz.js?v=ecec0d68"></script>
 <script src="../assets/tests-geography.js?v=10d721d6"></script>
 
 <script>

@@ -40,6 +40,16 @@ tr.viz-selected > *, .viz-chip.viz-selected { background: color-mix(in srgb, var
 .viz-selected .viz-player-button { font-weight: 650; }
 .viz-spotlight-summary { min-height: 48px; }
 .viz-spotlight-name { margin: 0 0 3px; font-family: var(--font-anthropic-serif); font-size: 25px; }
+.viz-style-split { max-width: 31rem; margin: 12px 0; }
+.viz-style-split h4 { margin: 0 0 4px; font-size: inherit; }
+.viz-style-split table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.viz-style-split th, .viz-style-split td {
+  padding: 5px 6px; border-bottom: 1px solid var(--color-border-line); text-align: end;
+}
+.viz-style-split th:first-child { padding-inline-start: 0; text-align: start; }
+.viz-style-split td:last-child, .viz-style-split th:last-child { padding-inline-end: 0; }
+.viz-style-split thead { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.viz-style-split td:nth-child(2) { font-weight: 600; }
 .viz-percentiles {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 149px), 1fr)); gap: 8px 16px;
   margin: 12px 0;

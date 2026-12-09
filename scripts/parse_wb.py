@@ -6,6 +6,7 @@ Innings length comes from the match's scheduled overs, or the revised target ove
 rain-reduced chase.
 """
 import json, glob, sys
+from pathlib import Path
 import pandas as pd
 
 FULL = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
@@ -15,7 +16,8 @@ out = sys.argv[4]
 rows, matches = [], []
 for fmt, src in srcs.items():
     for f in sorted(glob.glob(src + '/*.json')):
-        d = json.load(open(f))
+        with open(f, encoding='utf-8') as source:
+            d = json.load(source)
         i = d['info']
         if i.get('gender') != 'male':
             continue
@@ -26,7 +28,8 @@ for fmt, src in srcs.items():
             continue
         if fmt == 'ODI' and i.get('match_type') != 'ODI':
             continue
-        mid = fmt + ':' + f.split('/')[-1][:-5]
+        mid = fmt + ':' + Path(f).stem
+        people = i.get('registry', {}).get('people', {})
         sched = i.get('overs') or (20 if fmt != 'ODI' else 50)
         bpo = i.get('balls_per_over', 6)
         oc = i.get('outcome', {})
@@ -58,11 +61,11 @@ for fmt, src in srcs.items():
                                  dl['runs']['total'], int(legal), int(wide), int(nb), int(ex.get('byes', 0) + ex.get('legbyes', 0)),
                                  wk[0]['player_out'] if wk else None, wk[0]['kind'] if wk else None,
                                  wk[1]['player_out'] if len(wk) > 1 else None, wk[1]['kind'] if len(wk) > 1 else None,
-                                 order.index(dl['batter']) + 1, tgt.get('runs')))
+                                 order.index(dl['batter']) + 1, tgt.get('runs'), people.get(dl['bowler'])))
                     legal_n += 1 if legal else 0
 cols = ['mid', 'fmt', 'date', 'inn', 'bat_team', 'bowl_team', 'over', 'legal_before', 'length', 'batter', 'non_striker',
         'bowler', 'r_bat', 'r_extras', 'r_total', 'legal', 'wide', 'noball', 'byes_lb', 'out1', 'kind1', 'out2', 'kind2',
-        'bpos', 'target']
+        'bpos', 'target', 'bowler_id']
 b = pd.DataFrame(rows, columns=cols)
 b.to_parquet(out + '/wb_balls.parquet')
 pd.DataFrame(matches).to_csv(out + '/wb_matches.csv', index=False)

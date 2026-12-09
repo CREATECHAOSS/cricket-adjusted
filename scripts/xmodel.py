@@ -17,6 +17,9 @@ Batters:  xAvg = expected runs / expected dismissals for an average batter on th
 Bowlers:  xWkts, xRuns for an average bowler on their balls.  Bowl+ = 100 x xAvg / Avg.
 """
 import pandas as pd, numpy as np, json, sys
+from pathlib import Path
+from bowler_styles import STYLES, load_styles
+import venues
 w = sys.argv[1]
 b = pd.read_parquet(w + '/balls.parquet')
 inns = pd.read_parquet(w + '/inns.parquet')
@@ -185,7 +188,7 @@ wy = wy[wy.balls >= 600]
 wy['xavg'] = wy.xc / wy.xw
 wy['bowl_plus'] = 100 * wy.xavg / ((wy.conc + 3 * wy.xavg) / (wy.wkts + 3))
 
-code = open(__file__).read()
+code = Path(__file__).read_text(encoding='utf-8')
 meta = [dict(label='xmodel.py', value=code, type='code', lang='python'),
         dict(label='Input', value='Cricsheet ball-by-ball men\'s Tests, %d matches, %s to %s' % (F.mid.nunique(), b.date.min(), b.date.max())),
         dict(label='Shrinkage priors', value='outs %d, runs %d' % (K_OUT, K_RUN))]
@@ -219,9 +222,6 @@ print(gw.sort_values('match_factor', ascending=False)[['match_avg', 'match_facto
 print(ph.round(1).to_string())
 
 # ---- match-level export for the filterable site: one row per player per Test ----
-import sys as _sys
-_sys.path.insert(0, '/home/claude/scripts')
-import venues
 mi = pd.read_csv(w + '/match_info.csv', dtype={'file': str}).fillna('')
 mi = mi[mi.fmt == 'Test'].set_index('file')
 used = sorted(F.mid.unique())
@@ -255,10 +255,37 @@ bp = F.groupby(['batter', 'mid', 'bat_team', 'bowl_team']).agg(runs=('r_bat', 's
      sixes=('r_bat', lambda s: int((s == 6).sum()))).reset_index()
 pmm = pm[['batter', 'mid', 'r', 'o', 'oR', 'oO']] if 'oR' in pm.columns else pm.assign(oR=pm.R - np.where(pm.top <= 7, pm.r, 0), oO=pm.O - np.where(pm.top <= 7, pm.o, 0))[['batter', 'mid', 'r', 'o', 'oR', 'oO']]
 bp = bp.merge(pmm, on=['batter', 'mid'], how='left').fillna({'r': 0, 'o': 0, 'oR': 0, 'oO': 0})
-bat_cols = ['p', 'm', 't', 'o', 'runs', 'outs', 'balls', 'xr', 'xo', 'xrc', 'xoc', 'xrb', 'xob', 'top', 'dots', 'fours', 'sixes', 'ir', 'io', 'oR', 'oO']
+bat_keys = ['batter', 'mid', 'bat_team', 'bowl_team']
+bowler_ids = F.get('bowler_id', pd.Series(index=F.index, dtype='object'))
+styles = bowler_ids.map(load_styles()).fillna('Unknown')
+split_totals = F.assign(style=styles).groupby(bat_keys + ['style']).agg(
+    balls=('faced', 'sum'), runs=('r_bat', 'sum'), outs=('s_out', 'sum'), xr=('xr', 'sum'), xo=('xo', 'sum'))
+split_by_match = {}
+for (*key, style), totals in split_totals.iterrows():
+    split_by_match.setdefault(tuple(key), {})[style] = [
+        int(totals.balls), int(totals.runs), int(totals.outs), round(totals.xr, 3), round(totals.xo, 4)]
+
+coverage = styles.value_counts().reindex(STYLES, fill_value=0)
+print('Bowler style coverage (Test balls faced):')
+for style, count in coverage.items():
+    print(f'  {style}: {count:,}/{len(F):,} ({100 * count / len(F):.6f}%)')
+if coverage['Unknown'] > .05 * len(F):
+    unresolved = F.loc[styles.eq('Unknown'), ['bowler']].copy()
+    unresolved['id'] = bowler_ids.fillna('name:' + F.bowler)
+    top = unresolved.groupby('id').bowler.agg(balls='size', name=lambda names: names.value_counts().idxmax())
+    print(top.sort_values(['balls', 'name'], ascending=[False, True]).head(15).to_string())
+
+bat_cols = ['p', 'm', 't', 'o', 'runs', 'outs', 'balls', 'xr', 'xo', 'xrc', 'xoc', 'xrb', 'xob', 'top', 'dots', 'fours', 'sixes', 'ir', 'io', 'oR', 'oO',
+            *[style.lower() for style in STYLES]]
 bat_pm = [[pidx[r.batter], midx[r.mid], tidx[r.bat_team], tidx[r.bowl_team], int(r.runs), int(r.outs), int(r.balls), round(r.xr, 3), round(r.xo, 4),
            round(r.xrc, 3), round(r.xoc, 4), round(r.xrb, 3), round(r.xob, 4), int(r.top), int(r.dots), int(r.fours), int(r.sixes),
            int(r.r), int(r.o), int(r.oR), int(r.oO)] for r in bp.itertuples()]
+for row, key in zip(bat_pm, bp[bat_keys].itertuples(index=False, name=None)):
+    buckets = split_by_match[key]
+    splits = [buckets.get(style) for style in STYLES]
+    while splits[-1] is None:
+        splits.pop()
+    row.extend(splits)
 wb_ = F.groupby(['bowler', 'mid', 'bowl_team', 'bat_team']).agg(balls=('faced', 'sum'), wkts=('bw_wkt', 'sum'), xw=('xw', 'sum'),
       top7=('bw_wkt', lambda s: 0)).reset_index()
 t7 = F[(F.bw_wkt == 1) & (F.tl == 0)].groupby(['bowler', 'mid']).size().rename('t7')
