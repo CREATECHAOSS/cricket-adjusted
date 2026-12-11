@@ -60,6 +60,9 @@ if __name__ == '__main__':
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel'}
     W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
+    test_sources = {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}
+    test_sources['testSplits'] = dict(url='../data/tests/tests_splits.json?v=' + ver('data/tests/tests_splits.json'),
+                                      lazy=True, matchVersion=ver('data/tests/tests_matchlevel.json'))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, test_sources, 't', repo))
     open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json?v=' + ver('data/white-ball/wb_ml_T20I.json'), 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json?v=' + ver('data/white-ball/wb_ml_ODI.json'), 'lazy': True}), 'w', repo))
     print('built')

@@ -19,6 +19,7 @@ Bowlers:  xWkts, xRuns for an average bowler on their balls.  Bowl+ = 100 x xAvg
 import pandas as pd, numpy as np, json, sys
 from pathlib import Path
 from bowler_styles import STYLES, load_styles
+from export_test_splits import write_splits
 import venues
 w = sys.argv[1]
 b = pd.read_parquet(w + '/balls.parquet')
@@ -286,7 +287,8 @@ for row, key in zip(bat_pm, bp[bat_keys].itertuples(index=False, name=None)):
     while splits[-1] is None:
         splits.pop()
     row.extend(splits)
-wb_ = F.groupby(['bowler', 'mid', 'bowl_team', 'bat_team']).agg(balls=('faced', 'sum'), wkts=('bw_wkt', 'sum'), xw=('xw', 'sum'),
+bowl_keys = ['bowler', 'mid', 'bowl_team', 'bat_team']
+wb_ = F.groupby(bowl_keys).agg(balls=('faced', 'sum'), wkts=('bw_wkt', 'sum'), xw=('xw', 'sum'),
       top7=('bw_wkt', lambda s: 0)).reset_index()
 t7 = F[(F.bw_wkt == 1) & (F.tl == 0)].groupby(['bowler', 'mid']).size().rename('t7')
 cc = A2.groupby(['bowler', 'mid']).agg(conc=('conceded', 'sum'), xc=('xc', 'sum'))
@@ -300,5 +302,8 @@ out = dict(meta=[dict(label='xmodel.py', value=code, type='code', lang='python')
            players=players, teams=teams,
            match_cols=['date', 'year', 't1', 't2', 'place', 'country', 'event', 'kind', 'side1', 'side2'], matches=match_rows,
            bat_cols=bat_cols, bat=bat_pm, bowl_cols=bowl_cols, bowl=bowl_pm)
-json.dump(out, open(w + '/tests_matchlevel.json', 'w'), separators=(',', ':'), allow_nan=False)
+match_path = Path(w) / 'tests_matchlevel.json'
+match_path.write_text(json.dumps(out, separators=(',', ':'), allow_nan=False), encoding='utf-8')
+write_splits(match_path, F, A2, bat_keys, bowl_keys, bp[bat_keys].itertuples(index=False, name=None),
+             wb_[bowl_keys].itertuples(index=False, name=None), bowler_ids)
 print('matchlevel', len(bat_pm), len(bowl_pm), len(players))

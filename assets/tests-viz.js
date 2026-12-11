@@ -111,7 +111,7 @@
   };
 
   const redrawSelection = ['spotlight', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter',
-    'bowl_scatter', 'pace_spin', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'era_volume', 'geo_travel', 'geo_travel_note'];
+    'bowl_scatter', 'pace_spin', 'innings_scatter', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'era_volume', 'geo_travel', 'geo_travel_note'];
   TC.selectionFor = (role) => selection?.role === role ? selection.player : null;
   TC.playerMark = (node, role, player) => {
     node.dataset.vizPlayer = canonicalName(player);
@@ -316,9 +316,9 @@
       });
     }
     if (role === 'bat') drawStyleSplit(body, battingStyles().get(player));
-    if (!row) return;
-    output.append('p').attr('class', 'tc-note').text(
+    if (row) output.append('p').attr('class', 'tc-note').text(
       'Percentiles (pct) use the current qualifying cohort. Top-seven share describes role or opposition faced.');
+    drawSpotlightSplits(output, role, player);
   });
 
   dash.draw('era_chart', (el) => {
@@ -713,6 +713,131 @@
   const splitFields = ['balls', 'runs', 'outs', 'xr', 'xo'];
   const minimumSplit = $('#pace-spin-min');
   const styleBatPlus = ({runs, outs, xr, xo}) => outs > 0 && xr > 0 && xo > 0 ? 100 * (runs / outs) / (xr / xo) : null;
+  const subtypeLabels = {RAP: 'Right-arm pace', LAP: 'Left-arm pace', Off: 'Off-spin', Leg: 'Leg-spin', SLA: 'Left-arm orthodox'};
+  const inningsLabels = {inn12: 'Innings 1–2', inn34: 'Innings 3–4', inn4: '4th innings'};
+  const inningsRole = $('#innings-split-role');
+  const inningsMinimum = $('#innings-split-min');
+  const styleMode = $('#pace-spin-mode');
+  const styleX = $('#pace-spin-x');
+  const styleY = $('#pace-spin-y');
+  let splitsVisible = !('IntersectionObserver' in window);
+  if (!splitsVisible) {
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      splitsVisible = true;
+      observer.disconnect();
+      for (const name of ['spotlight', 'innings_scatter', 'pace_spin']) dash.draw(name);
+    }, {rootMargin: '200px'});
+    observer.observe($('#player-spotlight'));
+    observer.observe($('#innings-split-card'));
+  }
+
+  function splitSource() {
+    const ml = TC.ml();
+    if (!ml || !splitsVisible) return {status: 'loading'};
+    const source = dash.data('testSplits');
+    if (source.status !== 'ok') return source;
+    const data = source.data;
+    return data.match_version === window.DASH_SOURCES.testSplits.matchVersion &&
+      data.bat.length === ml.bat.length && data.bowl.length === ml.bowl.length ? source : {status: 'error'};
+  }
+
+  const splitCache = {};
+  function playerSplits(role, data) {
+    const filter = JSON.stringify(TC.F);
+    const cached = splitCache[role];
+    if (cached?.filter === filter && cached.data === data) return cached.players;
+    const ml = TC.ml();
+    const columns = role === 'bat' ? ml.bc : ml.wc;
+    const keys = data[role + '_cols'];
+    const players = new Map();
+    ml[role].forEach((row, index) => {
+      if (!TC.passesMatch(row, columns, true)) return;
+      const player = canonicalName(ml.players[row[columns.p]]);
+      if (!players.has(player)) players.set(player, {});
+      const totals = players.get(player);
+      data[role][index].forEach((bucket, i) => {
+        if (!bucket) return;
+        const target = totals[keys[i]] ||= [0, 0, 0, 0, 0];
+        bucket.forEach((value, j) => { target[j] += value; });
+      });
+    });
+    splitCache[role] = {filter, data, players};
+    return players;
+  }
+
+  function splitMetric(bucket, role) {
+    const [balls = 0, runs = 0, outs = 0, xr = 0, xo = 0] = bucket || [];
+    const average = outs > 0 ? runs / outs : null;
+    const expected = xo > 0 ? xr / xo : null;
+    const plus = average !== null && expected > 0 && (role === 'bat' || average > 0)
+      ? 100 * (role === 'bat' ? average / expected : expected / average) : null;
+    return {balls, runs, outs, average, expected, plus};
+  }
+
+  const displaySplit = (value, format) => Number.isFinite(value) ? format(value) : '—';
+  function splitDetails(label, metric, role) {
+    return [label + ' · ' + roles[role].plus + ' ' + displaySplit(metric.plus, one),
+      'Avg ' + displaySplit(metric.average, two) + ' · xAvg ' + displaySplit(metric.expected, two),
+      int(metric.balls) + ' balls · ' + int(metric.runs) + (role === 'bat' ? ' runs · ' : ' conceded · ') +
+      int(metric.outs) + (role === 'bat' ? ' outs' : ' wkts')];
+  }
+
+  function drawSpotlightSplits(output, role, player) {
+    const source = splitSource();
+    if (source.status !== 'ok') return;
+    const totals = playerSplits(role, source.data).get(player);
+    if (!totals) return;
+    const grid = output.append('div').attr('class', 'viz-spotlight-splits');
+    const innings = grid.append('section').attr('class', 'viz-style-split');
+    innings.append('h4').attr('class', 'viz-split-heading').text('3rd/4th innings');
+    const cards = innings.append('div').attr('class', 'viz-innings-summary');
+    for (const [key, label] of [['inn34', '3rd & 4th combined'], ['inn4', inningsLabels.inn4]]) {
+      const metric = splitMetric(totals[key], role);
+      const card = cards.append('div');
+      card.append('span').text(label);
+      card.append('strong').text(metric.balls ? roles[role].plus + ' ' + displaySplit(metric.plus, one) : 'No balls');
+      if (metric.balls) {
+        card.append('small').text('Avg ' + displaySplit(metric.average, two) + ' · xAvg ' + displaySplit(metric.expected, two));
+        card.append('small').text(int(metric.balls) + ' balls');
+      }
+    }
+    if (role !== 'bat') return;
+    const section = grid.append('section').attr('class', 'viz-style-split viz-subtypes');
+    section.append('h4').text('Batting vs. bowling subtypes');
+    const metrics = Object.entries(subtypeLabels).map(([key, label]) => [label, splitMetric(totals[key], role)]);
+    const spread = Math.max(30, ...metrics.map(([, metric]) => Math.abs((metric.plus ?? 100) - 100)));
+    const track = section.append('div').attr('class', 'viz-subtype-strip');
+    const head = track.append('div').attr('class', 'viz-subtype-row viz-subtype-scale').attr('aria-hidden', 'true');
+    head.append('span');
+    head.append('span').text('100');
+    head.append('span').text('Bat+');
+    const tip = TC.tip(section.node());
+    for (const [label, metric] of metrics) {
+      const row = track.append('div').attr('class', 'viz-subtype-row');
+      row.append('span').text(label);
+      const rail = row.append('span').attr('class', 'viz-subtype-rail');
+      const score = row.append('strong');
+      if (metric.plus !== null || !metric.balls) score.text(displaySplit(metric.plus, one));
+      if (!metric.balls) continue;
+      const mark = metric.plus === null
+        ? score.append('button').attr('class', 'viz-subtype-unrated').text('—')
+        : rail.append('button').attr('class', 'viz-subtype-mark').classed('viz-hollow', metric.balls < 150)
+          .classed('viz-pos', metric.plus > 100).classed('viz-neg', metric.plus < 100)
+          .style('--mark-fraction', 0.5 + 0.5 * (metric.plus - 100) / spread);
+      const details = splitDetails(label, metric, role);
+      const show = () => {
+        const point = mark.node().getBoundingClientRect(), panel = section.node().getBoundingClientRect();
+        TC.showTip(section.node(), tip, details, point.left + point.width / 2 - panel.left, point.top - panel.top);
+      };
+      mark.attr('type', 'button').attr('aria-label', details.join('. ')).on('pointerenter focus click', show)
+        .on('pointerleave blur', () => { tip.hidden = true; })
+        .on('keydown', (event) => { if (event.key === 'Escape') tip.hidden = true; });
+    }
+    const unknown = totals.Unknown?.[0] || 0;
+    section.append('p').attr('class', 'tc-note').text('Hollow marks show fewer than 150 balls.' +
+      (unknown ? ' ' + int(unknown) + ' balls with unknown subtype.' : ''));
+  }
   let styleFilterKey, styleTotals;
 
   function battingStyles() {
@@ -761,56 +886,100 @@
       int(unknown) + ' balls (' + d3.format('.1%')(unknown / balls) + ').');
   }
 
-  minimumSplit.addEventListener('change', () => dash.draw('pace_spin'));
-  dash.draw('pace_spin', (el) => {
-    if (!TC.ready(el, TC.get('ml'))) return;
-    const min = +minimumSplit.value;
+  function drawSplitScatter(el, role, pairs, labels, minimum, annotateInnings = false) {
     const rows = [];
-    for (const [player, {pace, spin}] of battingStyles()) {
-      if (pace.balls < min || spin.balls < min) continue;
-      const x = styleBatPlus(pace), y = styleBatPlus(spin);
-      if (x === null || y === null) continue;
-      rows.push({player, x, y, pace: pace.balls, spin: spin.balls});
+    for (const [player, [first, second]] of pairs) {
+      if (first.balls < minimum || second.balls < minimum || first.plus === null || second.plus === null) continue;
+      rows.push({player, x: first.plus, y: second.plus, first, second});
     }
-    if (!rows.length) { el.textContent = 'No batters qualify under these filters.'; return; }
+    if (!rows.length) { el.textContent = 'No players qualify under these filters.'; return; }
     const w = el.clientWidth, narrow = w < 480;
-    const m = {t: 28, r: 20, b: 38, l: 41};
-    // Square plot: both axes share one domain, so the equal-Bat+ diagonal sits at 45°.
-    const h = Math.max(300, Math.min(620, w - m.l - m.r + m.t + m.b));
+    const m = {t: 30, r: 24, b: 40, l: 49};
+    const h = w - m.l - m.r + m.t + m.b;
     const [lo, hi] = d3.extent([100, ...rows.flatMap((r) => [r.x, r.y])]);
     const pad = Math.max(6, (hi - lo) * .06);
     const x = d3.scaleLinear([Math.max(0, lo - pad), hi + pad], [m.l, w - m.r]).nice();
     const y = d3.scaleLinear(x.domain(), [h - m.b, m.t]);
-    const svg = chart(el, h, 'Bat+ vs. pace and spin for qualifying Test batters');
-    axes(svg, w, h, m, x, y, ['Bat+ vs. Pace', 'Bat+ vs. Spin']);
+    const plus = roles[role].plus;
+    const axisLabels = labels.map((label) => plus + (annotateInnings ? ' · ' : ' vs. ') + label);
+    const svg = chart(el, h, axisLabels[0] + ' compared with ' + axisLabels[1]);
+    axes(svg, w, h, m, x, y, axisLabels);
     line(svg, m.l, y(100), w - m.r, y(100), 'viz-reference');
     line(svg, x(100), m.t, x(100), h - m.b, 'viz-reference');
     line(svg, m.l, h - m.b, w - m.r, m.t, 'viz-diagonal');
 
-    const pinned = rows.find((r) => r.player === TC.selectionFor('bat'));
-    const volume = (r) => r.pace + r.spin;
+    const pinned = rows.find((r) => r.player === TC.selectionFor(role));
+    const volume = (r) => r.first.balls + r.second.balls;
     const radius = (r) => r === pinned ? 5.5 : 3.5;
     const point = (r) => [x(r.x), y(r.y)];
     const tip = TC.tip(el);
     const ordered = rows.filter((r) => r !== pinned);
     if (pinned) ordered.push(pinned);
     svg.append('g').selectAll('circle').data(ordered).join('circle')
-      .attr('class', 'viz-dot viz-bat').attr('cx', (r) => x(r.x)).attr('cy', (r) => y(r.y)).attr('r', radius)
+      .attr('class', 'viz-dot viz-' + role).attr('cx', (r) => x(r.x)).attr('cy', (r) => y(r.y)).attr('r', radius)
       .each(function (r) {
-        TC.playerMark(this, 'bat', r.player);
-        TC.chartTarget(d3.select(this), el, tip, () => [r.player,
-          'Pace: ' + one(r.x) + ' Bat+ · ' + int(r.pace) + ' balls',
-          'Spin: ' + one(r.y) + ' Bat+ · ' + int(r.spin) + ' balls'],
-        () => point(r), () => TC.selectPlayer('bat', r.player));
+        TC.playerMark(this, role, r.player);
+        TC.chartTarget(d3.select(this), el, tip, () => [r.player, ...splitDetails(labels[0], r.first, role),
+          ...splitDetails(labels[1], r.second, role)], () => point(r), () => TC.selectPlayer(role, r.player));
       });
     const bubbles = rows.map((r) => ({x: x(r.x), y: y(r.y), r: radius(r)}));
     const label = labelsInside(svg, {left: m.l + 1, right: w - m.r - 1, top: m.t, bottom: h - m.b - 1}, bubbles);
+    if (annotateInnings) {
+      label('Rises in 3rd/4th innings', [[m.l + 9, m.t + 15]], 'viz-split-gain');
+      label('Front-runner', [[w - m.r - 9, h - m.b - 10, 'end']], 'viz-split-loss');
+    }
+    const surnames = d3.rollup(rows, (group) => group.length, (r) => surname(r.player).toLowerCase());
     const mostFaced = [...rows].sort((a, b) => volume(b) - volume(a)).slice(0, narrow ? 2 : 5);
     for (const r of new Set([pinned, d3.greatest(rows, (r) => r.x), d3.greatest(rows, (r) => r.y), ...mostFaced])) {
       if (!r) continue;
       const [px, py] = point(r);
-      label(surname(r.player), pointPlaces(px, py, radius(r)), r === pinned ? 'viz-lab-pinned' : 'viz-lab-player', [px, py]);
+      const shortName = surname(r.player);
+      label(surnames.get(shortName.toLowerCase()) > 1 ? r.player : shortName,
+        pointPlaces(px, py, radius(r)), r === pinned ? 'viz-lab-pinned' : 'viz-lab-player', [px, py]);
     }
+  }
+
+  for (const select of [inningsRole, inningsMinimum]) select.addEventListener('change', () => dash.draw('innings_scatter'));
+  dash.draw('innings_scatter', (el) => {
+    const source = splitSource();
+    if (!TC.ready(el, source)) return;
+    const role = inningsRole.value;
+    const pairs = Array.from(playerSplits(role, source.data), ([player, totals]) =>
+      [player, [splitMetric(totals.inn12, role), splitMetric(totals.inn34, role)]]);
+    drawSplitScatter(el, role, pairs, [inningsLabels.inn12, inningsLabels.inn34], +inningsMinimum.value, true);
+  });
+
+  for (const select of [styleX, styleY]) {
+    select.replaceChildren(...Object.entries(subtypeLabels).map(([key, label]) => new Option(label, key)));
+  }
+  styleX.value = 'LAP';
+  styleY.value = 'RAP';
+  function updateStyleAxes() {
+    const subtype = styleMode.value === 'subtype';
+    if (subtype) splitsVisible = true;
+    for (const [select, other] of [[styleX, styleY], [styleY, styleX]]) {
+      select.parentElement.hidden = !subtype;
+      for (const option of select.options) option.disabled = option.value === other.value;
+    }
+    $('#pace-spin-title').textContent = subtype ? 'Bat+ vs. Bowling Subtypes' : 'Bat+ vs. Pace and Spin';
+    dash.draw('pace_spin');
+  }
+  for (const select of [styleMode, styleX, styleY, minimumSplit]) select.addEventListener('change', updateStyleAxes);
+  updateStyleAxes();
+  dash.draw('pace_spin', (el) => {
+    if (!TC.ready(el, TC.get('ml'))) return;
+    if (styleMode.value === 'subtype') {
+      const source = splitSource();
+      if (!TC.ready(el, source)) return;
+      const keys = [styleX.value, styleY.value];
+      const pairs = Array.from(playerSplits('bat', source.data), ([player, totals]) =>
+        [player, keys.map((key) => splitMetric(totals[key], 'bat'))]);
+      drawSplitScatter(el, 'bat', pairs, keys.map((key) => subtypeLabels[key]), +minimumSplit.value);
+      return;
+    }
+    const pairs = Array.from(battingStyles(), ([player, totals]) => [player,
+      ['pace', 'spin'].map((key) => splitMetric(splitFields.map((field) => totals[key][field]), 'bat'))]);
+    drawSplitScatter(el, 'bat', pairs, ['Pace', 'Spin'], +minimumSplit.value);
   });
 
   function careerNames(role) {

@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 LOOKUP = Path(__file__).resolve().parents[1] / 'data' / 'bowler_styles.csv'
 STYLES = ('Pace', 'Spin', 'Unknown')
+SUBTYPES = ('RAP', 'LAP', 'Off', 'Leg', 'SLA', 'Unknown')
 PACE = re.compile(r'(?:right|left) arm (?:slow medium|medium fast|fast medium|medium|fast)')
 SPIN = re.compile(r'(?:(?:right|left) arm )?(?:offbreak|legbreak(?: googly)?|wrist spin)|slow left arm orthodox')
 
@@ -18,6 +19,24 @@ SPIN = re.compile(r'(?:(?:right|left) arm )?(?:offbreak|legbreak(?: googly)?|wri
 def load_styles(path=LOOKUP):
     with open(path, encoding='utf-8', newline='') as source:
         return {row['cricsheet_id']: row['style'] for row in csv.DictReader(source)}
+
+
+def normalize_subtype(source_style):
+    spin = {'right arm offbreak': 'Off', 'legbreak': 'Leg', 'legbreak googly': 'Leg',
+            'left arm wrist spin': 'Leg', 'slow left arm orthodox': 'SLA'}
+    types = set()
+    for part in source_style.lower().split(','):
+        part = ' '.join(part.replace('-', ' ').split())
+        if PACE.fullmatch(part):
+            types.add('RAP' if part.startswith('right ') else 'LAP')
+        else:
+            types.add(spin.get(part, 'Unknown'))
+    return types.pop() if len(types) == 1 else 'Unknown'
+
+
+def load_subtypes(path=LOOKUP):
+    with open(path, encoding='utf-8', newline='') as source:
+        return {row['cricsheet_id']: normalize_subtype(row['source_style']) for row in csv.DictReader(source)}
 
 
 def normalize(source_style):

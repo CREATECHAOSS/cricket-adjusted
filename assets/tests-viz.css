@@ -199,7 +199,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 /* Player spotlight: KPI tiles beside the pace/spin breakdown */
 .tc .viz-spotlight-summary { min-height: 120px; }
 .tc .viz-spotlight-name { margin: 2px 0 4px; font-family: var(--font-anthropic-serif); font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.012em; }
-.viz-spotlight-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: stretch; margin-top: 16px; }
+.viz-spotlight-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
 .viz-spotlight-body:empty { display: none; }
 .viz-spotlight-body:not(:has(.viz-style-split)), .viz-spotlight-body:not(:has(.viz-percentiles)) { grid-template-columns: minmax(0, 1fr); }
 .tc .viz-percentiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; }
@@ -231,9 +231,37 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .tc .viz-style-split td.viz-pos { color: var(--color-ok); }
 .tc .viz-style-split td.viz-neg { color: var(--color-bad); }
 .tc .viz-style-split .tc-note { margin-top: auto; }
+.viz-spotlight-splits { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 12px; }
+.viz-spotlight-splits:not(:has(.viz-subtypes)) { grid-template-columns: minmax(0, 1fr); }
+.viz-innings-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.viz-innings-summary > div { display: grid; align-content: start; gap: 3px; padding: 8px 10px; border: 1px solid var(--color-border-line); border-radius: 8px; background: var(--color-bg); }
+.viz-innings-summary span, .viz-innings-summary small { font-size: 12px; color: var(--color-fg-muted); }
+.viz-innings-summary strong { font: 600 22px/1.2 var(--font-anthropic-serif); color: var(--accent); }
+.viz-subtype-strip { display: grid; font-variant-numeric: tabular-nums; }
+.viz-subtype-row { display: grid; grid-template-columns: 9.2em minmax(0, 1fr) 3.5em; align-items: center; gap: 8px; min-height: 24px; font-size: 12px; }
+.viz-subtype-row > :last-child { text-align: right; }
+.viz-subtype-scale { color: var(--color-fg-muted); font-size: 12px; min-height: 17px; }
+.viz-subtype-scale > :nth-child(2) { text-align: center; }
+.viz-subtype-rail { position: relative; height: 24px; background: linear-gradient(var(--color-border-line), var(--color-border-line)) center / 100% 1px no-repeat; }
+.viz-subtype-rail::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--cds-chart-axis); }
+.viz-subtype-mark { position: absolute; top: 50%; left: calc(12px + (100% - 24px) * var(--mark-fraction)); translate: -50% -50%; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--accent); cursor: help; }
+.viz-subtype-mark::before { content: ''; width: 9px; height: 9px; border: 2px solid currentColor; border-radius: 50%; background: currentColor; }
+.viz-subtype-mark.viz-pos { color: var(--color-ok); }
+.viz-subtype-mark.viz-neg { color: var(--color-bad); }
+.viz-subtype-mark.viz-hollow::before { background: var(--color-panel); }
+.viz-subtype-unrated { padding: 0; min-width: 24px; min-height: 24px; border: 0; font: inherit; text-align: right; color: var(--color-fg-muted); background: transparent; cursor: help; }
+.viz-subtype-mark:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.viz-subtypes .tc-tip, .viz-split-chart .tc-tip { box-sizing: border-box; max-width: calc(100vw - 16px); white-space: normal; }
+.viz-split-gain { fill: var(--color-ok); }
+.viz-split-loss { fill: var(--color-bad); }
+.tc .viz-subtype-axis[hidden] { display: none; }
+.tc .viz-split-chart { min-height: 0; }
+.tc #split-chart-pair { align-items: start; }
+#split-chart-pair .dash-skeleton { min-height: 245px; }
+.tc-conditions-copy { display: grid; gap: 12px; }
 .tc-spotlight-actions { padding-top: 12px; border-top: 1px solid var(--color-border-line); align-items: center; }
 @media (max-width: 860px) {
-  .viz-spotlight-body { grid-template-columns: minmax(0, 1fr); }
+  .viz-spotlight-body, .viz-spotlight-splits { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .tc .viz-percentiles, .viz-spotlight-body:not(:has(.viz-style-split)) .viz-percentiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -314,10 +342,10 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 
 
 @media (min-width: 921px) {
+  .tc #test-conditions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: start; gap: 24px; }
   .tc #test-performance > .tc-card,
   .tc #grp-archetypes .tc-pair > .tc-card { display: grid; grid-template-rows: subgrid; }
   .tc #test-performance > .tc-card { grid-row: span 3; }
   .tc #grp-archetypes .tc-pair > .tc-card { grid-row: span 4; }
-  .tc #grp-archetypes .tc-pair:has(#test-conditions) > .tc-card { grid-row: span 5; }
   .tc #test-performance .comparison-chart, .tc #grp-archetypes .tc-chart { margin-top: 0; }
 }

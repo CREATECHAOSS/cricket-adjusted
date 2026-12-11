@@ -62,7 +62,7 @@ python scripts/match_info.py extracted/tests extracted/ipl extracted/t20s extrac
 python scripts/xmodel.py scratch
 ```
 
-Copy `scratch/tests_matchlevel.json` to `data/tests/`. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
+Copy `scratch/tests_matchlevel.json` and `scratch/tests_splits.json` together to `data/tests/`, then rebuild the site. The main batting rows append Pace, Spin and Unknown buckets. The companion rows align with the main batting and bowling rows and carry innings totals for both disciplines and subtype totals for batting. Batting buckets use `[balls, runs, outs, xr, xo]` and bowling buckets use `[balls, conceded, wickets, xc, xw]`. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
 
 ## Sources
 

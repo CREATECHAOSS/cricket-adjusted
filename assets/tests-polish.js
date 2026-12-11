@@ -52,7 +52,8 @@
     'Econ+': 'Expected runs conceded ÷ actual runs conceded × 100. Conceding 250 when 300 were expected gives Econ+ 120. Higher is better; 120 means the expected total was 20% above the actual total.',
     'Era par': 'The runs per wicket scored by all Test batters, including the tail, in a player’s era. Example: 12,000 runs ÷ 400 wickets = 30 runs/wkt. Career par weights the relevant years; this is a baseline, not a player rating.',
     'Adj avg': 'Rescales average to a common all-time scoring environment: Avg × all-time par ÷ era par. If Avg is 50, era par is 25 and all-time par is 30, adjusted average is 60. Higher is better for batting; lower is better for bowling.',
-    'xAvg': 'Expected runs ÷ expected dismissals or wickets, pooled over the recorded balls. For example, 600 expected runs ÷ 20 expected dismissals = 30. The model describes match conditions, not ball-tracking quality.'
+    'xAvg': 'Expected runs ÷ expected dismissals or wickets, pooled over the recorded balls. For example, 600 expected runs ÷ 20 expected dismissals = 30. The model describes match conditions, not ball-tracking quality.',
+    '3rd/4th innings': 'These are the third and fourth innings of the match. The fourth-innings figure is also shown separately. The expected average already accounts for match innings, so 100 means matching the baseline on those balls.'
   };
   const drawer = document.createElement('dialog'); drawer.className = 'metric-drawer'; drawer.setAttribute('aria-labelledby','metric-guide-title');
   drawer.innerHTML = '<header><h2 id="metric-guide-title">Metric guide</h2><button type="button" class="tc-btn">Close ×</button></header><p>Start at 100 for the + indices and Era index, or 1.00× for Match factor. Higher is better. Adjusted bowling average is the exception: lower is better.</p><p>Ball-by-ball metrics cover recorded Tests from 2001. “Expected” means an average player in the same match situations. Small samples and incomplete careers need care.</p>';
@@ -64,7 +65,7 @@
   const hide = () => { pop.hidden = true; active?.setAttribute('aria-expanded','false'); active?.removeAttribute('aria-describedby'); active = null; };
   const show = button => { hide(); active = button; pop.textContent = metrics[button.dataset.metric]; pop.hidden = false; button.setAttribute('aria-expanded','true'); button.setAttribute('aria-describedby',pop.id); const r = button.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth-pop.offsetWidth-8,r.left))+'px'; pop.style.top = Math.max(8,Math.min(innerHeight-pop.offsetHeight-8,r.bottom+8))+'px'; };
   function decorate() {
-    document.querySelectorAll('.tc th, .tc .viz-percentiles dt').forEach(label => {
+    document.querySelectorAll('.tc th, .tc .viz-percentiles dt, .tc .viz-split-heading').forEach(label => {
       if(label.querySelector('.metric-info')) return;
       const name = label.textContent.trim(); if(!metrics[name]) return;
       const button = document.createElement('button'); button.type = 'button'; button.className = 'metric-info'; button.dataset.metric = name; button.textContent = '?'; button.setAttribute('aria-label','Explain '+name); button.setAttribute('aria-expanded','false');
