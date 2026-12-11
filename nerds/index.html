@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Nerds: how Cricket, adjusted works</title>
+<meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
+<link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
+<link rel="stylesheet" href="../assets/nerds.css?v=3f4d1597">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">IPL, T20Is and ODIs</a>
+  <a class="nav nav-nerds" href="../nerds/" aria-current="page">For Nerds</a>
+</nav>
+<main class="site-wrap">
+<div class="nerds" id="nerds-root">
+
+<header class="n-hero">
+  <p class="n-eyebrow">For Nerds</p>
+  <h1>How the numbers are <em>made</em>, and where they can be wrong.</h1>
+  <p class="n-lede">Every rating on this site comes from a handful of Python scripts run once, offline, and written out as static JSON. This page opens them up: the data, the models, the checks they passed, the bugs that nearly shipped, and the limits that remain. <b>Every figure here is read from this repo</b>: a script's own documentation, the <code>meta</code> block of a data file, or a count taken straight from <code>data/</code>.</p>
+</header>
+
+<nav class="n-pills" aria-label="On this page">
+  <a href="#pipeline">Pipeline</a>
+  <a href="#models">Models</a>
+  <a href="#validation">Validation</a>
+  <a href="#traps">Traps</a>
+  <a href="#limits">Limits</a>
+</nav>
+
+<!-- 1 ─────────────────────────────────────────────────────────── -->
+<section id="pipeline" aria-labelledby="h-pipeline">
+  <div class="n-head">
+    <p class="n-num">01 · Pipeline</p>
+    <h2 id="h-pipeline">The data ledger</h2>
+    <p>Ball-by-ball records from Cricsheet, men's matches only. Tests use every Test since the archive begins; the T20I and ODI files keep matches between ICC full members; the IPL file keeps them all.</p>
+  </div>
+
+  <div class="n-strip" role="list">
+    <div class="n-cell is-accent" role="listitem">
+      <span class="n-big">906</span>
+      <span class="n-lab">Tests, ball by ball</span>
+      <span class="n-sub">1,728,521 legal balls (~1.73M)<br>19 Dec 2001 → 27 Nov 2026</span>
+    </div>
+    <div class="n-cell" role="listitem">
+      <span class="n-big">1,243</span>
+      <span class="n-lab">IPL matches</span>
+      <span class="n-sub">18 Apr 2008 → 31 May 2026</span>
+    </div>
+    <div class="n-cell" role="listitem">
+      <span class="n-big">1,148</span>
+      <span class="n-lab">T20I matches</span>
+      <span class="n-sub">17 Feb 2005 → 2 Dec 2026</span>
+    </div>
+    <div class="n-cell" role="listitem">
+      <span class="n-big">2,084</span>
+      <span class="n-lab">ODI matches</span>
+      <span class="n-sub">27 Jun 2002 → 7 Dec 2026</span>
+    </div>
+  </div>
+
+  <div class="n-split">
+    <div class="n-panel">
+      <h3>Bowling style: strict, and never guessed</h3>
+      <p>Share of balls faced where the bowler's type is known:</p>
+      <div class="n-meter"><span>IPL</span><span class="track"><span class="fill" style="width:98.9%"></span></span><b>98.9%</b></div>
+      <div class="n-meter"><span>T20I</span><span class="track"><span class="fill" style="width:99.6%"></span></span><b>99.6%</b></div>
+      <div class="n-meter"><span>ODI</span><span class="track"><span class="fill" style="width:99.4%"></span></span><b>99.4%</b></div>
+      <p>A style is attached only when the Cricsheet player ID and an ESPNcricinfo ID <b>agree</b>. A bowler listed with two styles of one family goes by the first. A mixed pace-and-spin profile, an ambiguous style or a missing profile is <b><code>Unknown</code></b>, never a best guess. Cricsheet tags no individual ball with a style, so this is the bowler's documented style.</p>
+    </div>
+    <div class="n-panel">
+      <h3>The long view behind the ball-by-ball era</h3>
+      <p>Career tables for the all-time pages come from ESPNcricinfo Statsguru, not Cricsheet, and so reach back before ball-by-ball records exist.</p>
+      <ul class="n-bars">
+        <li><span class="k">Test seasons</span><span class="t"><span class="f" style="width:100%"></span></span><b>139</b></li>
+        <li><span class="k">Batters</span><span class="t"><span class="f alt" style="width:100%"></span></span><b>1,221</b></li>
+        <li><span class="k">Bowlers</span><span class="t"><span class="f alt" style="width:35.7%"></span></span><b>436</b></li>
+      </ul>
+      <p class="n-figcap">Era-par table: 139 Test seasons, 1877 to 2026. Batters need 20+ innings, bowlers 50+ Test wickets.</p>
+    </div>
+  </div>
+
+  <h3 style="margin:34px 0 14px;font-size:15px">From ZIP to browser</h3>
+  <ol class="n-flow">
+    <li><strong>Cricsheet ZIPs</strong><span>Ball-by-ball JSON under the Open Data Commons Attribution licence.</span></li>
+    <li><strong>Parse and audit</strong><span><code>parse.py</code> <code>parse_wb.py</code><br>Wides and no-balls are separated from legal balls. The Tests reader stops on an unknown dismissal type or two conflicting copies of one match.</span></li>
+    <li><strong>Fit offline</strong><span><code>ridge_model.py</code> <code>wb_ridge_model.py</code> <code>wb_wpa.py</code><br>NumPy and SciPy. The three white-ball fits take about a minute in all.</span></li>
+    <li><strong>Export JSON</strong><span>Each file is <code>{rows, meta}</code>; meta carries the inputs, priors and qualification rules.</span></li>
+    <li><strong>Static pages</strong><span><code>build.py</code> wraps the pages; d3 draws in your browser. No server, no database.</span></li>
+  </ol>
+
+  <p class="n-src">Sources: <code>data/tests/tests_ridge.json</code> and <code>data/white-ball/wb_ridge_*.json</code> (<code>meta</code>), <code>README.md</code> (style coverage), <code>data/tests/era_par.json</code>, <code>alltime_batting.json</code>, <code>alltime_bowling.json</code>.</p>
+</section>
+
+<!-- 2 ─────────────────────────────────────────────────────────── -->
+<section id="models" aria-labelledby="h-models">
+  <div class="n-head">
+    <p class="n-num">02 · Under the hood</p>
+    <h2 id="h-models">The models</h2>
+    <p>Four ideas do almost all the work: a coupled pair of models for Tests, one run-expectancy model for white-ball, an honest error bar on every rating, and a win-probability model for single matches.</p>
+  </div>
+
+  <div class="n-models">
+
+    <!-- Tests -->
+    <article class="n-card is-wide" id="m-tests">
+      <span class="n-tag">Tests</span>
+      <h3>True Talent: coupled Poisson and logistic ridge</h3>
+      <p class="n-why">A Test has no ball budget. A batter can bat all day, so their worth is how fast they score <i>and</i> how long they last, and those two things behave differently: runs arrive on almost every ball, but a dismissal arrives only about once every 61 balls. So Tests get two models on the same ball-level predictor, and the rating combines them.</p>
+      <div class="n-eq" role="group" aria-label="Test model equations">
+        <div class="row"><span class="lbl">Scoring</span><var>log E</var>[runs off the bat per ball] <span class="op">=</span> <var>α</var> <span class="op">+</span> <var>β</var><sub>batter</sub> <span class="op">+</span> <var>β</var><sub>bowler</sub> <span class="op">+</span> <var>m</var><sub>match</sub> <span class="op">+</span> <var>v</var><sub>venue</sub> <span class="op">+</span> <var>h</var><sub>host</sub> <span class="op">+</span> Σ<var>δ</var><sub>year</sub> <span class="op">+</span> <var>γ</var>·home <span class="op">+</span> <var>τ</var><sub>innings×phase</sub> <span class="op">+</span> <var>σ</var><sub>pace/spin</sub></div>
+        <div class="row"><span class="lbl">Dismissal</span><var>logit P</var>(bowler takes a wicket) <span class="op">=</span> the same predictor, its own coefficients</div>
+        <div class="row"><span class="lbl">Rating</span><var>True Avg</var><sub>bat</sub> <span class="op">=</span> <var>s̄</var> <span class="op">/</span> (<var>h̄</var> <span class="op">+</span> <var>r̄</var>)  <span class="op">·</span>  <var>True Avg</var><sub>bowl</sub> <span class="op">=</span> <var>s̄</var> <span class="op">/</span> <var>h̄</var></div>
+        <div class="note"><var>s̄</var> is neutral runs per ball, <var>h̄</var> the neutral bowler-dismissal hazard, <var>r̄</var> the common rate of non-bowler dismissals (run-outs and the like). “Neutral” means every condition at its corpus mean and the opponent averaged over the real mix of opponents faced.</div>
+      </div>
+
+      <div class="n-split" style="margin-top:0">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <h4>What makes it more than a regression</h4>
+          <ul>
+            <li><b>Role-specific priors.</b> Penalties are not one number. Each group gets its own prior spread by empirical Bayes (MacKay fixed point on development matches only): specialist batters (median position 7 or higher in the order) apart from tailenders, frontline bowlers (60+ legal balls per Test) apart from part-timers. A tailender's prior is about 1.8× as wide as a specialist's in both models, because nobody should be shrunk toward a batting average they were never going to have.</li>
+            <li><b>Structured conditions.</b> Era is a random walk by year; home advantage is +1 batting at home, −1 away; every match gets one shrunk deviation; venue and host country; innings × phase; and pace/spin × host and × innings. None is a free-for-all fixed effect.</li>
+            <li><b>The real opponent mix.</b> The opponent is not a single “average bowler”. It is the ball-weighted distribution of bowlers actually faced, compressed to 40 quantile bins, so averaging a curved function does not leave a bias from tailenders.</li>
+            <li><b>Scoring family chosen by the data.</b> Linear and Poisson were both fitted; Poisson won on held-out calibration with no negative predictions. Fitted on exact grouped sufficient statistics of all 1,728,521 balls.</li>
+          </ul>
+        </div>
+        <div class="n-table-wrap" style="align-self:start">
+          <table class="n-table is-tight">
+            <caption>Prior SD per group, link scale. “off” means the data asked for no effect (SD under 0.001).</caption>
+            <thead><tr><th>Group</th><th class="num">Scoring</th><th class="num">Dismissal</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Specialist batters</th><td class="num">0.1783</td><td class="num">0.2137</td></tr>
+              <tr><th scope="row">Tailenders</th><td class="num">0.3206</td><td class="num">0.3828</td></tr>
+              <tr><th scope="row">Frontline bowlers</th><td class="num">0.1323</td><td class="num">0.1044</td></tr>
+              <tr><th scope="row">Part-time bowlers</th><td class="num">0.1282</td><td class="num">0.1121</td></tr>
+              <tr><th scope="row">Match deviation</th><td class="num">0.0885</td><td class="num">0.1401</td></tr>
+              <tr><th scope="row">Venue</th><td class="num" title="0.0000">off</td><td class="num" title="0.0007">off</td></tr>
+              <tr><th scope="row">Host country</th><td class="num">0.0264</td><td class="num" title="0.0001">off</td></tr>
+              <tr><th scope="row">Era (yearly step)</th><td class="num" title="0.0003">off</td><td class="num">0.0067</td></tr>
+              <tr><th scope="row">Pace/spin × host</th><td class="num">0.0171</td><td class="num">0.0709</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="n-src" style="margin:0">Source: <code>scripts/ridge_model.py</code> docstring and <code>data/tests/tests_ridge.json</code> meta (priors, calibration).</p>
+    </article>
+
+    <!-- White-ball -->
+    <article class="n-card is-wide" id="m-wb">
+      <span class="n-tag">IPL · T20I · ODI</span>
+      <h3>True Talent: a ridge on Runs Added per 100 balls</h3>
+      <p class="n-why">A T20 innings is 120 balls and a one-day innings 300. Every dot spends a ball you cannot get back, and a wicket throws away every ball that batter would have faced. With a fixed ball budget, the natural score for a delivery is how much it changed the <i>expected runs remaining</i>, and that is the target.</p>
+      <div class="n-eq" role="group" aria-label="White-ball model equations">
+        <div class="row"><span class="lbl">Ball value</span><var>y</var> <span class="op">=</span> runs<sub>bat</sub> <span class="op">+</span> [<var>E</var>(<var>b′</var>, <var>w</var>) <span class="op">−</span> <var>E</var>(<var>b</var>, <var>w</var>)] <span class="op">+</span> 1<sub>bowler wicket</sub> · [<var>E</var>(<var>b′</var>, <var>w</var>+1) <span class="op">−</span> <var>E</var>(<var>b′</var>, <var>w</var>)]</div>
+        <div class="row"><span class="lbl">Run expectancy</span><var>E</var>(<var>b</var>, <var>w</var>) <span class="op">=</span> <var>Z</var><sub><var>w</var></sub> (1 <span class="op">−</span> <var>e</var><sup>−<var>b</var>/<var>T</var><sub><var>w</var></sub></sup>)  <span class="op">,</span> <var>b</var> balls left, <var>w</var> wickets down</div>
+        <div class="row"><span class="lbl">Fit</span><var>y</var><sub><var>i</var></sub> <span class="op">~</span> N(<var>X</var><sub><var>i</var></sub><var>β</var>, <var>φ</var> / <var>n</var><sub><var>i</var></sub>)  <span class="op">,</span> penalty ½ Σ <var>λ</var><sub><var>g</var></sub> <var>β</var><sub><var>g</var></sub>²  <span class="op">,</span> weight <span class="op">=</span> balls</div>
+        <div class="note">One Gaussian ridge per format, on exact grouped statistics. <var>E</var> is fitted per wickets-down count to complete first innings. A bowler who takes the wicket is charged the wicket's cost; a run-out is charged to the batter who is out, as a shrunk per-player rate. Wides and no-balls go to the bowler the same way.</div>
+      </div>
+
+      <div class="n-split" style="margin-top:0">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <h4>Teasing out the ground from the player</h4>
+          <ul>
+            <li><b>Venues are estimated, not assumed.</b> Against an average IPL ground, Chinnaswamy adds <b class="pos" style="color:var(--color-ok)">+3.97</b> runs per 100 balls (104 matches) and Chepauk takes away <b style="color:var(--accent)">−3.23</b> (98 matches): <b>7.2</b> runs per 100 balls apart, about 8.6 runs across a 120-ball innings. A batter who plays half his games at one is credited for the other half.</li>
+            <li><b>Wider spread elsewhere.</b> T20Is run from <b>+9.16</b> (SuperSport Park) to <b>−9.11</b> (Shere Bangla); ODIs from +3.50 (Gaddafi Stadium) to −5.49 (R Premadasa).</li>
+            <li><b>The IPL scoring boom is absorbed by a season term.</b> Raw IPL batting went from 129.0 runs per 100 balls in 2008, via a low of 116.6 in 2009, to <b>156.3</b> in 2026: <b>+27.3</b> on 2008. A random walk by season (prior SD 1.63 runs per 100 balls per yearly step in the IPL) keeps a 2008 batter and a 2026 batter on one scale.</li>
+            <li><b>Tuned on matches the model never saw.</b> Empirical Bayes sets each group's prior, then one multiplier for players and one for conditions is chosen on a 15% holdout of matches. A pace/spin × venue or × match term is kept only if it lowers held-out error.</li>
+          </ul>
+          <figure style="margin:0">
+            <svg id="chart-ipl" class="n-chart" viewBox="0 0 420 170" role="img" aria-label="Raw IPL runs off the bat per 100 balls faced, by season, 2008 to 2026"></svg>
+            <figcaption class="n-figcap">Raw IPL batting, runs off the bat per 100 balls faced, by season (from <code>wb_ml_IPL.json</code>).</figcaption>
+          </figure>
+        </div>
+        <div class="n-table-wrap" style="align-self:start">
+          <table class="n-table is-tight">
+            <caption>Prior SD per group, runs per 100 balls. Tailenders vary most; ODI match effects are nearly flat.</caption>
+            <thead><tr><th>Group</th><th class="num">IPL</th><th class="num">T20I</th><th class="num">ODI</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Specialist batters</th><td class="num">12.47</td><td class="num">13.56</td><td class="num">12.68</td></tr>
+              <tr><th scope="row">Tailenders</th><td class="num">21.31</td><td class="num">18.80</td><td class="num">16.23</td></tr>
+              <tr><th scope="row">Frontline bowlers</th><td class="num">8.92</td><td class="num">8.16</td><td class="num">7.51</td></tr>
+              <tr><th scope="row">Part-time bowlers</th><td class="num">4.28</td><td class="num">3.67</td><td class="num">2.09</td></tr>
+              <tr><th scope="row">Match</th><td class="num">2.59</td><td class="num">0.83</td><td class="num">0.24</td></tr>
+              <tr><th scope="row">Venue</th><td class="num">2.09</td><td class="num">3.60</td><td class="num">2.39</td></tr>
+              <tr><th scope="row">Season (yearly step)</th><td class="num">1.63</td><td class="num">0.67</td><td class="num">0.48</td></tr>
+              <tr><th scope="row">Pace/spin × match</th><td class="num">3.98</td><td class="num">6.36</td><td class="num">4.04</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="n-src" style="margin:0">Source: <code>scripts/wb_ridge_model.py</code> docstring, <code>wb_ridge_&lt;fmt&gt;.json</code> meta (priors, venue effects), and runs and balls summed from <code>wb_ml_IPL.json</code>. Venue effects include each ground's mean match deviation.</p>
+    </article>
+
+    <!-- Uncertainty -->
+    <article class="n-card is-wide" id="m-ci">
+      <span class="n-tag">Every rating</span>
+      <h3>Uncertainty and the Proven Floor: Laplace posterior 90% intervals</h3>
+      <p class="n-why">A player with 20,000 balls and a player with 400 can post the same number. They should not get the same confidence. Every rating carries a 90% interval, short careers get wider ones, and the sort that matters ranks by the cautious end of that interval.</p>
+      <div class="n-eq" role="group" aria-label="Interval equations">
+        <div class="row"><span class="lbl">Posterior</span><var>θ</var> <span class="op">~</span> N(<var>θ</var><sub>fit</sub>, <var>H</var><sup>−1</sup>)  <span class="op">,</span> <var>H</var> <span class="op">=</span> <var>X</var>ᵀ<var>W</var><var>X</var> <span class="op">+</span> <var>Λ</var>  (the exact penalised Hessian at the fit)</div>
+        <div class="row"><span class="lbl">90% interval</span>rating <span class="op">±</span> 1.645 · SD(rating)  <span class="op">·</span>  <span class="note">Tests: 5th to 95th percentile of 400 joint draws</span></div>
+        <div class="row"><span class="lbl">Proven Floor</span>lower bound for batters and for every white-ball rating <span class="op">·</span> upper bound for Test bowlers (a lower average is better)</div>
+        <div class="note">The covariance includes the prior and every correlation between coefficients, so a batter's interval already reflects how well the model can tell him apart from his bowlers and his ground. In the white-ball models the Gaussian posterior is exact (match-level terms are integrated out with a Schur complement); the Test version pushes joint draws of all 2,965 coefficients through the full rating calculation.</div>
+      </div>
+
+      <h4 style="margin:0">Typical 90% half-width, by career length</h4>
+      <p style="font-size:13.5px;color:var(--color-fg-muted);margin-top:-6px">Median over rated players, read from the exported intervals. More balls, tighter band.</p>
+      <div class="n-twin">
+        <div id="ci-tests" aria-label="Test batters"></div>
+        <div id="ci-ipl" aria-label="IPL batters"></div>
+      </div>
+      <div class="n-table-wrap">
+          <table class="n-table is-tight">
+            <caption>Same players, two sort orders. A long, tight record outranks a short, hot one.</caption>
+            <thead><tr><th>Player</th><th class="num">Balls</th><th class="num">True</th><th class="num">90% range</th><th class="num">By estimate</th><th class="num">By floor</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">ODI · Shubman Gill<small>runs per 100 balls</small></th><td class="num">3,381</td><td class="num">+26.28</td><td class="num">17.90 to 34.66</td><td class="num">1</td><td class="num neg">3</td></tr>
+              <tr><th scope="row">ODI · V Kohli</th><td class="num">15,844</td><td class="num">+23.94</td><td class="num">19.82 to 28.07</td><td class="num">3</td><td class="num pos">1</td></tr>
+              <tr><th scope="row">Tests · BC Lara<small>True Avg, 2001+ career only</small></th><td class="num">3,119</td><td class="num">54.44</td><td class="num">43.10 to 66.43</td><td class="num">1</td><td class="num neg">6</td></tr>
+              <tr><th scope="row">Tests · JE Root</th><td class="num">24,626</td><td class="num">51.45</td><td class="num">46.06 to 56.34</td><td class="num">2</td><td class="num pos">1</td></tr>
+              <tr><th scope="row">IPL · Priyansh Arya<small>runs per 100 balls</small></th><td class="num">471</td><td class="num">+18.20</td><td class="num">4.28 to 32.12</td><td class="num">8</td><td class="num neg">18</td></tr>
+              <tr><th scope="row">IPL · AB de Villiers</th><td class="num">3,403</td><td class="num">+21.07</td><td class="num">14.54 to 27.60</td><td class="num">4</td><td class="num pos">3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <p class="n-src" style="margin:0">Source: <code>ridge_model.py</code> and <code>wb_ridge_model.py</code> docstrings; half-widths and ranks computed from <code>tests_ridge.json</code> and <code>wb_ridge_IPL.json</code>/<code>wb_ridge_ODI.json</code> rows (batters). Both test suites assert that shorter careers get wider intervals.</p>
+    </article>
+
+    <!-- WPA -->
+    <article class="n-card is-wide" id="m-wpa">
+      <span class="n-tag">White-ball · single matches</span>
+      <h3>Win Probability Added and Balanced Match Impact</h3>
+      <p class="n-why">Runs Added says how much a player was worth against an average player. WPA says how far their balls moved the result. Both are useful, and each can be fooled alone, so the default ranking blends them.</p>
+      <div class="n-eq" role="group" aria-label="Win probability equations">
+        <div class="row"><span class="lbl">Chasing</span>WP <span class="op">=</span> σ( <var>f</var>(runs needed / par, balls left, wickets in hand) )  <span class="op">·</span>  <span class="note">every slope ≥ 0, so WP can only fall as runs needed rise and cannot fall with balls or wickets</span></div>
+        <div class="row"><span class="lbl">Setting</span>WP<sub>1st</sub> <span class="op">=</span> E<sub><var>X</var>~N(<var>μ</var>(<var>b</var>,<var>w</var>), <var>s</var>²)</sub>[ WP<sub>chase</sub>(score + <var>X</var>) ]  <span class="op">·</span>  <span class="note">the two innings agree exactly at the break</span></div>
+        <div class="row"><span class="lbl">Credit</span>each ball: ΔWP <span class="op">=</span> WP<sub>after</sub> <span class="op">−</span> WP<sub>before</sub>; the striker gets +ΔWP, the bowler gets −ΔWP</div>
+        <div class="row"><span class="lbl">Balanced</span>RA <span class="op">×</span> (1 <span class="op">+</span> 0.6 · clamp(WPA / 100, −0.5, +1))  <span class="op">·</span>  <span class="note">per side, then summed; for a negative RA the sign of WPA is flipped</span></div>
+      </div>
+
+      <div class="n-split" style="margin-top:0">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <h4>Why raw WPA can top +100%</h4>
+          <p>A match's win probability is bounded, but a player's WPA is a <i>sum</i> of ball-by-ball swings. If his partners keep falling, each wicket drags the odds down (charged to the bowler, not him), and he keeps hauling them back up. His gains stack; the losses were never his. That is a see-saw, not an error. In the ODI file, <b>23</b> batting innings finish above +100%, with a peak of <b>+163.0%</b>.</p>
+          <h4>The cap</h4>
+          <p>Balanced scales Runs Added by between ×0.7 (the match swung 50 points or more against the side) and ×1.6 (WPA of +100% or more). Volume still decides most of it; pressure is a bonus of up to 60%, never the whole story. Held-out chasing deciles for the win-probability model sit mostly within 3 points of outcomes; the last over or two are rougher, about 10 points off.</p>
+        </div>
+        <div class="n-panel" style="background:var(--nerd-wash);border-style:dashed">
+          <h3>Try the multiplier</h3>
+          <div class="n-calc">
+            <div class="controls">
+              <div class="n-presets" role="group" aria-label="Examples">
+                <button type="button" data-ra="14.7" data-wpa="163" aria-pressed="false">Liyanage, ODI 2026</button>
+                <button type="button" data-ra="84.7" data-wpa="155.9" aria-pressed="false">Hope, ODI 2018</button>
+                <button type="button" data-ra="-10" data-wpa="-40" aria-pressed="false">Poor knock, match lost (illustrative)</button>
+              </div>
+              <label><span>Runs Added: <b id="c-ra-v">14.7</b></span><input id="c-ra" type="range" min="-40" max="160" step="0.1" value="14.7"></label>
+              <label><span>WPA (%): <b id="c-wpa-v">163</b></span><input id="c-wpa" type="range" min="-100" max="170" step="1" value="163"></label>
+            </div>
+            <div>
+              <svg id="chart-mult" class="n-chart" viewBox="0 0 300 170" role="img" aria-label="Balanced multiplier against win probability added"></svg>
+            </div>
+          </div>
+          <div class="n-out" aria-live="polite"><span>multiplier <b id="c-mult" class="mono">×1.60</b></span><span>Balanced impact</span><strong id="c-out">23.5</strong></div>
+        </div>
+      </div>
+      <p class="n-src" style="margin:0">Source: <code>scripts/wb_wpa.py</code> docstring, <code>assets/wb-match.js</code> (the multiplier, <code>LEVERAGE = 0.6</code>), and counts from the <code>wpa</code> column of <code>wb_ml_ODI.json</code>. Matches without a result are excluded.</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- 3 ─────────────────────────────────────────────────────────── -->
+<section id="validation" aria-labelledby="h-validation">
+  <div class="n-head">
+    <p class="n-num">03 · Validation</p>
+    <h2 id="h-validation">Held-out checks, and what is and isn't on file</h2>
+    <p>Every model is tuned on a development set and scored on matches it never saw. Where a figure is saved in the repo, it is here. Where a script only prints it to the console on each run, this table says so rather than quoting it from memory.</p>
+  </div>
+
+  <div class="n-table-wrap">
+    <table class="n-table">
+      <caption>Held-out and test results. “Saved” means the figure is stored in a data file; “console” means the script prints it when run.</caption>
+      <thead><tr><th>Model</th><th>Check</th><th class="num">Result</th><th>Where</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Tests · scoring</th><td>Poisson vs linear on held-out calibration, no negative predictions allowed</td><td class="num"><b>Poisson</b> chosen</td><td>Saved · <code>tests_ridge.json</code></td></tr>
+        <tr><th scope="row">Tests · scoring</th><td>Decile calibration error: balls sorted into ten bands by predicted runs per ball, mean absolute gap between actual and predicted runs, as a share of predicted, ball-weighted</td><td class="num"><b>1.54%</b></td><td>Saved · <code>tests_ridge.json</code></td></tr>
+        <tr><th scope="row">Tests · dismissal</th><td>Held-out log-loss of the logistic wicket model</td><td class="num"><b>0.07933</b></td><td>Saved · <code>tests_ridge.json</code></td></tr>
+        <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
+        <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
+        <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Numerical and input-contract checks, three files, run on simulated matches</td><td class="num"><b>29</b> pass in 7.5 s</td><td>Run when this page was built · <code>scripts/test_*.py</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px">
+    <details class="n-details">
+      <summary>Tests ridge · 13 tests</summary>
+      <ul>
+        <li>Analytic gradients match finite differences for all three families</li>
+        <li>Grouped statistics give exactly the likelihood of the raw balls</li>
+        <li>Gaussian fit matches a closed-form solve, random walk included</li>
+        <li>Integer bootstrap weights equal duplicated groups</li>
+        <li>The coefficient design reproduces the linear predictor</li>
+        <li>The posterior equals the exact Gaussian covariance</li>
+        <li>Shorter careers get wider intervals</li>
+        <li>Opponent bins preserve weight and mean</li>
+        <li>Empirical Bayes recovers a planted prior SD</li>
+        <li>Dismissal accounting, positions and context; conflicting duplicate matches are rejected</li>
+        <li>A null model rates every player at the reference; end-to-end smoke test</li>
+      </ul>
+    </details>
+    <details class="n-details">
+      <summary>White-ball ridge · 8 tests</summary>
+      <ul>
+        <li>Grouping is exact</li>
+        <li>Signs and centring: bowling flipped, average player at 0</li>
+        <li>The Schur-complement posterior matches the dense posterior</li>
+        <li>Shorter careers get wider intervals</li>
+        <li>The empirical-Bayes rate for side terms</li>
+        <li>Match filters and dismissal accounting</li>
+        <li>A batter's role is the one they filled most often; end-to-end smoke test</li>
+      </ul>
+    </details>
+    <details class="n-details">
+      <summary>Win probability · 8 tests</summary>
+      <ul>
+        <li>Chase WP is monotone in runs needed, balls left and wickets in hand</li>
+        <li>Setting WP is monotone in score and wickets</li>
+        <li>Terminal states are exact</li>
+        <li>The innings break is seamless to 9 decimal places</li>
+        <li>Ball swings chain, and end at the actual result</li>
+        <li>The model learns a simulated league (Brier error under 0.17, no bias); batting and bowling credit are right, including wides, no-balls and run-outs</li>
+      </ul>
+    </details>
+  </div>
+
+  <p class="n-src">Sources: <code>tests_ridge.json</code> meta (“Models”), <code>ridge_model.py</code> and <code>wb_ridge_model.py</code> (what they print), <code>README.md</code>, and <code>python -m unittest discover -s scripts -p "test_*.py"</code> (29 tests, OK). Fit times are not stored; the README puts the white-ball ridge at about a minute for all three formats.</p>
+</section>
+
+<!-- 4 ─────────────────────────────────────────────────────────── -->
+<section id="traps" aria-labelledby="h-traps">
+  <div class="n-head">
+    <p class="n-num">04 · Post-mortems</p>
+    <h2 id="h-traps">Statistical traps we caught, and killed</h2>
+    <p>Four ways this model looked fine and was wrong. Each is the reason something in the final design exists.</p>
+  </div>
+
+  <div class="n-traps">
+    <article class="n-trap">
+      <p class="n-no">Trap 1</p>
+      <h3>Match-innings fixed effects broke Tests</h3>
+      <p>The idea was tidy: give every innings its own effect to soak up the pitch. But in a Test exactly one side bats each innings, so a free effect per innings also soaks up how strong <i>that team's</i> batting line-up was, the very thing the batter coefficients exist to measure. The fixed effect and the team strength were collinear, and it took credit from players on dominant sides: bowlers such as McGrath and Ashwin and batters such as Smith got marked down, while batters on weak sides were inflated.</p>
+      <p class="fix"><b>Fix.</b> One regularised deviation per <i>match</i> (prior SD 0.0885 for scoring, 0.1401 for dismissals) beside explicit home, venue, host, era and innings × phase terms.</p>
+    </article>
+
+    <article class="n-trap">
+      <p class="n-no">Trap 2</p>
+      <h3>Runs Added per 100 balls works in T20, fails in Tests</h3>
+      <p>Runs Added needs a ball budget to price a ball. In T20 balls are the scarce resource, so a dot costs something. In a Test nobody is racing a ball limit; <i>wickets</i> are the scarce resource, and a rate per 100 balls says almost nothing about how long a batter lasts.</p>
+      <ul class="n-bars proof-bars" aria-label="Balls faced per dismissal">
+        <li><span class="k">IPL</span><span class="t"><span class="f" style="width:32.2%"></span></span><b>19.5</b></li>
+        <li><span class="k">T20I</span><span class="t"><span class="f" style="width:29.2%"></span></span><b>17.7</b></li>
+        <li><span class="k">ODI</span><span class="t"><span class="f" style="width:59.9%"></span></span><b>36.3</b></li>
+        <li><span class="k">Tests</span><span class="t"><span class="f alt" style="width:100%"></span></span><b>60.6</b></li>
+      </ul>
+      <p class="n-figcap">Balls faced per dismissal. Tests: 1,739,481 balls faced, 28,712 dismissals.</p>
+      <p class="fix"><b>Fix.</b> Tests get the coupled scoring and hazard pair; the run-expectancy grid is used only where a ball budget exists.</p>
+    </article>
+
+    <article class="n-trap">
+      <p class="n-no">Trap 3</p>
+      <h3>One target, one penalty: a free lunch for Bazballers</h3>
+      <p>A single ridge on “runs plus a wicket penalty” forces one shrinkage on two very different signals. Runs are plentiful, but a dismissal is a rare event, about one per 61 balls, so most of what the model would be fitting in a wicket penalty is noise, and ridge shrinks that noise away. A batter who scores fast <i>and</i> gets out often kept the strike rate while his dismissal risk was pulled toward average: an asymmetric shrinkage that paid aggressive batters for free.</p>
+      <p class="fix"><b>Fix.</b> Separate models, each shrunk by the information it actually carries. The data picks different spreads for the same group: specialist batters 0.1783 for scoring vs 0.2137 for dismissals; tailenders 0.3206 vs 0.3828.</p>
+    </article>
+
+    <article class="n-trap">
+      <p class="n-no">Trap 4</p>
+      <h3>Uncapped WPA crowned a 27-ball cameo the greatest ODI knock</h3>
+      <p>Ranked on raw win probability added, the single best ODI innings in the file was J Liyanage's 61 off 27 balls for Sri Lanka against England on 22 October 2026: <b>+163.0%</b> WPA, ahead of every other one of the 35,378 ODI batting innings with a result. His Runs Added was a good but unremarkable <b>+14.7</b>. A teammate see-saw (partners falling, one rescue pulling the odds back) and the swings late in a chase, where a single ball moves win probability most, both inflate a sum like that.</p>
+      <p class="proof">Under <b>Balanced</b> his match ranks <b>11,240th</b> of 42,987 ODI player-matches, with RA +3.9 combined with his bowling and WPA +157.1%. The top of the Balanced list is now volume under pressure: MP Stoinis's 146 off 117 balls in Auckland (RA +175.2 combined, WPA +111.5%).</p>
+      <p class="fix"><b>Fix.</b> A multiplier capped between ×0.7 and ×1.6 on Runs Added, so pressure can raise a big performance but cannot create one.</p>
+    </article>
+  </div>
+
+  <p class="n-src">Sources: <code>ridge_model.py</code> (match deviation, spot-check lists, EB priors), <code>tests_ridge.json</code> meta, balls and dismissals summed from <code>tests_matchlevel.json</code> and <code>wb_ml_*.json</code>, and the <code>wpa</code> column of <code>wb_ml_ODI.json</code> (combined batting and bowling per player-match, 42,987 player-matches with a result). Traps 1 and 3 record design decisions; their before-and-after refits are not saved in the repo, only the models that replaced them.</p>
+</section>
+
+<!-- 5 ─────────────────────────────────────────────────────────── -->
+<section id="limits" aria-labelledby="h-limits">
+  <div class="n-head">
+    <p class="n-num">05 · Honest caveats</p>
+    <h2 id="h-limits">Known limits</h2>
+    <p>What the data cannot tell us, and the places where we had to approximate.</p>
+  </div>
+
+  <ul class="n-limits">
+    <li>
+      <h3>Ball age is a guess: <span class="mono">over % 80</span></h3>
+      <p>Cricsheet does not record when the ball was changed. Tests use the over number within an 80-over cycle as a proxy for new-ball conditions: five phases at overs 0, 10, 25, 50 and 70 of each cycle. A declaration, rain or an early new ball makes it wrong for that innings.</p>
+    </li>
+    <li>
+      <h3>2001–05 Test coverage is patchy</h3>
+      <p>The archive holds <b>64</b> Tests across 2001 to 2005 against <b>196</b> in 2006 to 2010. Players whose peak fell in that window have thin or partial ball-by-ball records, and the page says &ldquo;2001+ career&rdquo; where it matters.</p>
+      <svg id="chart-tests-year" class="n-chart" viewBox="0 0 520 140" role="img" aria-label="Tests per year in the archive, 2001 to 2026"></svg>
+      <p class="n-figcap">Tests in the archive by calendar year; 2026 runs to November.</p>
+    </li>
+    <li>
+      <h3>Afghanistan is missing from the white-ball archive</h3>
+      <p>The current Cricsheet export has no Afghanistan T20I or ODI matches, so those tables cover 11 of the 12 full members. Afghan players still appear through the IPL.</p>
+    </li>
+    <li>
+      <h3>ODIs begin in 2002</h3>
+      <p>The first ODI in the archive is 27 June 2002. <b>171 of 846</b> rated ODI players started before the archive does, so their career figures are partial and flagged.</p>
+    </li>
+    <li style="grid-column:1/-1">
+      <h3>No ball tracking, no expected-edge data</h3>
+      <p>Public Cricsheet feeds carry the outcome of each ball and not its line, length, pace, swing or contact. So &ldquo;expected&rdquo; here means <b>an average player on the same balls in the same match</b>, not a line-and-length model of what the delivery deserved. Nor is there a per-ball bowler-style tag, which is why style comes from a registry join (above).</p>
+    </li>
+  </ul>
+
+  <div class="n-also">
+    <b>Also on the list</b>
+    <ul>
+      <li>No ageing curve in either ridge: a player is one number across their career (career stories on the white-ball page show the drift).</li>
+      <li>Tests do not model an individual's run-out propensity, and Pakistan's home games in the UAE count as neutral.</li>
+      <li>White-ball ratings have no chase-pressure (required rate) term.</li>
+      <li>Win probability knows nothing of bonus points or a match's stakes, is approximate in rain-affected games, and credits only batting and bowling, not fielding.</li>
+    </ul>
+  </div>
+
+  <p class="n-src">Sources: <code>ridge_model.py</code> (phase = <code>over % 80</code>), <code>tests_matchlevel.json</code> (matches per year), <code>wb_ml_T20I.json</code> and <code>wb_ml_ODI.json</code> (teams, dates), <code>wb_ridge_ODI.json</code> (<code>partial_pre2002</code> flag), <code>README.md</code> (Limits).</p>
+</section>
+
+</div>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = (s) => document.querySelector(s);
+  const el = (tag, attrs, parent, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // ---- Data, all read from the repo's files (see the Sources lines under each section) ----
+  // Raw IPL runs off the bat per 100 balls faced, by season (wb_ml_IPL.json).
+  const IPL = {2008: 129.0, 2009: 116.6, 2010: 126.8, 2011: 120.7, 2012: 123.5, 2013: 121.2, 2014: 129.0, 2015: 132.0, 2016: 131.4,
+    2017: 133.4, 2018: 137.9, 2019: 133.7, 2020: 131.6, 2021: 127.0, 2022: 133.9, 2023: 141.7, 2024: 150.6, 2025: 152.5, 2026: 156.3};
+  // Tests per calendar year in the ball-by-ball archive (tests_matchlevel.json).
+  const TESTS = {2001: 1, 2002: 2, 2003: 20, 2004: 17, 2005: 24, 2006: 39, 2007: 30, 2008: 43, 2009: 41, 2010: 43, 2011: 39, 2012: 42,
+    2013: 44, 2014: 41, 2015: 43, 2016: 47, 2017: 47, 2018: 47, 2019: 36, 2020: 22, 2021: 42, 2022: 43, 2023: 33, 2024: 50, 2025: 40, 2026: 30};
+  // Median 90% half-width of rated batters by balls faced (tests_ridge.json, wb_ridge_IPL.json).
+  const CI_TESTS = {unit: 'runs of average', rows: [['1–2k', 128, 7.31], ['2–4k', 101, 6.49], ['4–8k', 72, 5.63], ['8–16k', 43, 5.46], ['16k+', 9, 5.30]]};
+  const CI_IPL = {unit: 'runs per 100 balls', rows: [['250–500', 68, 15.48], ['500–1k', 52, 12.30], ['1–2k', 49, 9.55], ['2k+', 39, 6.82]]};
+
+  // ---- IPL scoring line ----
+  (function () {
+    const svg = $('#chart-ipl'); if (!svg) return;
+    const years = Object.keys(IPL).map(Number), W = 420, H = 170, L = 38, R = 14, T = 14, B = 24;
+    const lo = 110, hi = 160;
+    const x = (y) => L + (y - years[0]) / (years[years.length - 1] - years[0]) * (W - L - R);
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    [120, 140, 160].forEach((g) => { el('line', {x1: L, x2: W - R, y1: y(g), y2: y(g), class: 'grid'}, svg); el('text', {x: L - 6, y: y(g) + 4, 'text-anchor': 'end'}, svg, g); });
+    const pts = years.map((yr) => [x(yr), y(IPL[yr])]);
+    el('path', {d: 'M' + pts.map((p) => p.join(',')).join('L') + `L${pts[pts.length - 1][0]},${H - B}L${pts[0][0]},${H - B}Z`, class: 'area'}, svg);
+    el('path', {d: 'M' + pts.map((p) => p.join(',')).join('L'), class: 'line'}, svg);
+    [[2008, 'start'], [2009, 'low'], [2026, 'end']].forEach(([yr, kind]) => {
+      el('circle', {cx: x(yr), cy: y(IPL[yr]), r: 3.5, class: 'dot'}, svg);
+      const below = kind === 'low';
+      el('text', {x: x(yr) + (kind === 'end' ? -6 : 0), y: y(IPL[yr]) + (below ? 16 : -9), 'text-anchor': kind === 'end' ? 'end' : 'middle', class: 'big'}, svg, IPL[yr].toFixed(1));
+    });
+    [2008, 2013, 2018, 2023, 2026].forEach((yr) => el('text', {x: x(yr), y: H - 6, 'text-anchor': 'middle'}, svg, yr));
+  })();
+
+  // ---- Tests per year ----
+  (function () {
+    const svg = $('#chart-tests-year'); if (!svg) return;
+    const years = Object.keys(TESTS).map(Number), W = 520, H = 140, L = 6, R = 6, T = 16, B = 22, max = 50;
+    const bw = (W - L - R) / years.length;
+    years.forEach((yr, i) => {
+      const h = TESTS[yr] / max * (H - T - B), x = L + i * bw;
+      el('rect', {x: x + 1.5, y: H - B - h, width: bw - 3, height: h, rx: 1.5, class: 'bar' + (yr <= 2005 ? '' : ' is-soft')}, svg);
+      if (yr <= 2005) el('text', {x: x + bw / 2, y: H - B - h - 4, 'text-anchor': 'middle', class: 'big'}, svg, TESTS[yr]);
+      if ([2001, 2006, 2011, 2016, 2021, 2026].includes(yr)) el('text', {x: x + bw / 2, y: H - 6, 'text-anchor': 'middle'}, svg, yr);
+    });
+    el('line', {x1: L, x2: W - R, y1: H - B, y2: H - B, class: 'axis'}, svg);
+  })();
+
+  // ---- Interval width bars ----
+  function ciBars(target, spec, title, max, cls) {
+    const host = $(target); if (!host) return;
+    const h = document.createElement('p'); h.className = 'n-figcap'; h.innerHTML = '<b>' + title + '</b> · ± ' + spec.unit; host.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'n-bars';
+    spec.rows.forEach(([label, n, v]) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="k">' + label + ' balls</span><span class="t"><span class="f ' + cls + '" style="width:' + (v / max * 100).toFixed(1) + '%"></span></span><b>±' + v.toFixed(2) + '</b>';
+      li.title = n + ' players';
+      ul.appendChild(li);
+    });
+    host.appendChild(ul);
+  }
+  ciBars('#ci-tests', CI_TESTS, 'Test batters', 8, 'alt');
+  ciBars('#ci-ipl', CI_IPL, 'IPL batters', 16, '');
+
+  // ---- Balanced multiplier ----
+  (function () {
+    const svg = $('#chart-mult'), ra = $('#c-ra'), wpa = $('#c-wpa'); if (!svg || !ra || !wpa) return;
+    const W = 300, H = 170, L = 34, R = 10, T = 12, B = 30, X0 = -100, X1 = 170, Y0 = 0.6, Y1 = 1.7;
+    const x = (v) => L + (v - X0) / (X1 - X0) * (W - L - R), y = (v) => T + (1 - (v - Y0) / (Y1 - Y0)) * (H - T - B);
+    const mult = (r, w) => 1 + 0.6 * Math.max(-0.5, Math.min(1, (r < 0 ? -w : w) / 100));
+    [0.7, 1, 1.6].forEach((g) => { el('line', {x1: L, x2: W - R, y1: y(g), y2: y(g), class: g === 1 ? 'ref' : 'grid'}, svg); el('text', {x: L - 5, y: y(g) + 4, 'text-anchor': 'end'}, svg, '×' + g); });
+    [-100, -50, 0, 100].forEach((g) => el('text', {x: x(g), y: H - 14, 'text-anchor': 'middle'}, svg, g));
+    el('text', {x: (L + W - R) / 2, y: H - 1, 'text-anchor': 'middle'}, svg, 'WPA (flipped if Runs Added < 0)');
+    el('path', {d: `M${x(X0)},${y(0.7)}L${x(-50)},${y(0.7)}L${x(100)},${y(1.6)}L${x(X1)},${y(1.6)}`, class: 'line'}, svg);
+    const dot = el('circle', {r: 5.5, class: 'dot', stroke: 'var(--color-panel)', 'stroke-width': 2}, svg);
+    function draw() {
+      const r = +ra.value, w = +wpa.value, m = mult(r, w), eff = r < 0 ? -w : w;
+      $('#c-ra-v').textContent = r.toFixed(1); $('#c-wpa-v').textContent = (w > 0 ? '+' : '') + w;
+      $('#c-mult').textContent = '×' + m.toFixed(2); $('#c-out').textContent = (r * m).toFixed(1);
+      dot.setAttribute('cx', x(Math.max(X0, Math.min(X1, eff)))); dot.setAttribute('cy', y(m));
+      document.querySelectorAll('.n-presets button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.ra === r && +b.dataset.wpa === w)));
+    }
+    document.querySelectorAll('.n-presets button').forEach((b) => b.addEventListener('click', () => { ra.value = b.dataset.ra; wpa.value = b.dataset.wpa; draw(); }));
+    ra.addEventListener('input', draw); wpa.addEventListener('input', draw);
+    draw();
+  })();
+
+  // ---- Section pills follow the scroll ----
+  (function () {
+    const links = [...document.querySelectorAll('.n-pills a')];
+    const targets = links.map((a) => $(a.getAttribute('href')));
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) links.forEach((a, i) => a.setAttribute('aria-current', String(targets[i] === e.target))); });
+    }, {rootMargin: '-30% 0px -60% 0px'});
+    targets.forEach((t) => t && io.observe(t));
+  })();
+})();
+</script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data to early December 2026.
+</footer>
+</main>
+</body>
+</html>
