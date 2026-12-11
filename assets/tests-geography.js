@@ -84,14 +84,15 @@
   };
   let filteredKey, filteredRows = {};
 
-  function rowsFor(ml, role) {
+  // macro: host-level scoring conditions keep every player's balls, even with "Full 2001+ careers only" on.
+  function rowsFor(ml, role, macro = false) {
     const key = JSON.stringify(TC.F);
     if (key !== filteredKey) {
       filteredRows = {};
       filteredKey = key;
     }
-    const columns = role === 'bat' ? ml.bc : ml.wc;
-    return filteredRows[role] ||= ml[role].filter((row) => TC.passesMatch(row, columns, true));
+    const columns = role === 'bat' ? ml.bc : ml.wc, slot = role + (macro ? ':macro' : '');
+    return filteredRows[slot] ||= ml[role].filter((row) => TC.passesMatch(row, columns, true, macro));
   }
 
   function pool(rows, columns, fields) {
@@ -346,7 +347,7 @@
   [leaderHost, leaderRole].forEach(control => control.addEventListener('change', () => dash.draw('geo_macro')));
   function leaderboard(el, ml) {
     const lookup = hostLevel.value === 'physical' ? physical : territory;
-    const macro = rowsFor(ml, 'bat');
+    const macro = rowsFor(ml, 'bat', true);
     const hosts = d3.rollups(macro, rs => macroPool(rs, ml), r => lookup(ml.M[r[ml.bc.m]], ml.mc)).sort((a,b)=>d3.ascending(a[0],b[0]));
     const previous = leaderHost.value;
     leaderHost.replaceChildren(...hosts.map(([name, stats]) => new Option(name + ' · ' + (stats.average === null ? '—' : two(stats.average)) + ' runs/wkt', name)));
@@ -367,7 +368,7 @@
     const ml = TC.ml();
     if (!ml) return;
     if (macroView.value === 'players') { el.textContent = 'Compare players in the same host country. Higher Bat+ and Bowl+ are better; the host selector retains scoring difficulty in runs per wicket.'; return; }
-    const baseline = macroPool(rowsFor(ml, 'bat'), ml);
+    const baseline = macroPool(rowsFor(ml, 'bat', true), ml);
     if (macroView.value === 'trend') {
       el.textContent = 'Lines connect consecutive full periods with at least five Tests. Hollow dots mark smaller samples or partial periods. Coverage is patchy before 2006.';
       return;
@@ -379,7 +380,7 @@
   dash.draw('geo_macro', (el) => {
     if (!TC.ready(el, TC.get('ml'))) return;
     const ml = TC.ml();
-    const rows = rowsFor(ml, 'bat');
+    const rows = rowsFor(ml, 'bat', true);
     $('geo-leader-controls').hidden = macroView.value !== 'players';
     if (macroView.value === 'players') leaderboard(el, ml);
     else if (macroView.value === 'trend') trends(el, ml, rows);

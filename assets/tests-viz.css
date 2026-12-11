@@ -250,7 +250,23 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .tc .comparison-expected { background: var(--color-fg); }
 .tc .comparison-chart th, .tc .comparison-chart td { padding: 9px 4px; }
 .tc .comparison-chart thead th { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); }
-.tc .average-controls { padding: 4px 0 8px; }
+/* View pickers above the chart, add-a-player search below it: both in normal flow, never on top of the rows. */
+.tc .average-modes { padding: 2px 0 0; }
+.tc .average-footer { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px dashed var(--color-border-line); }
+.tc .average-add { flex-wrap: nowrap; }
+.tc .average-add label { flex: 1 1 auto; }
+.tc .comparison-chart table { table-layout: auto; }
+.tc .comparison-chart th:nth-child(2) { width: 30%; }
+.tc .comparison-chart th[scope="row"] { line-height: 1.3; }
+.tc .comparison-chart .average-meta { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--color-fg-muted); font-weight: 400; }
+.tc .comparison-chart .average-meta > span { white-space: nowrap; }
+.tc .comparison-chart .average-meta-short { display: none; }
+@media (max-width: 480px) {
+  .tc .comparison-chart .average-meta-balls, .tc .comparison-chart .average-meta-long { display: none; }
+  .tc .comparison-chart .average-meta-short { display: inline; }
+  .tc .comparison-chart th:nth-child(2) { width: 24%; }
+  .tc .comparison-chart th, .tc .comparison-chart td { padding-inline: 3px; }
+}
 .tc .average-add button {
   height: 36px; min-height: 36px; padding: 0 15px; border: 1px solid var(--accent); border-radius: 8px;
   background: var(--accent); color: #fff; font-weight: 600;
@@ -273,9 +289,18 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .tc .ar-quad { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; fill: var(--color-fg-muted); }
 /* Responsive polish: compact controls, independent geography cards and accessible help. */
 .tc [hidden] { display: none !important; }
-.tc-section-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 6px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; }
-.tc-section-nav .tc-subnav { position: static; margin: 0; min-width: 0; flex: 1; padding: 4px; border: 0; background: none; }
-.tc-section-nav #metric-guide-open { margin-left: auto; align-self: center; }
+/* Sticky section nav: pills wrap rather than slide under the Metric guide button; on phones they scroll sideways
+   with a fade at the edge, and the guide button never shrinks over them. */
+.tc-section-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 6px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; }
+.tc-section-nav .tc-subnav { position: static; margin: 0; min-width: 0; flex: 1 1 0; flex-wrap: wrap; gap: 4px; padding: 2px; border: 0; background: none; overflow: visible; }
+.tc-section-nav .tc-subnav a { padding: 0 12px; }
+.tc-section-nav #metric-guide-open { flex: none; margin-left: auto; align-self: center; }
+@media (max-width: 720px) {
+  .tc-section-nav .tc-subnav { flex-wrap: nowrap; overflow-x: auto; scroll-padding-inline: 8px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .tc-section-nav .tc-subnav::after { content: ""; flex: 0 0 20px; }
+  .tc-section-nav #metric-guide-open { padding: 0 12px; }
+}
 .tc [id] { scroll-margin-top: 110px; }
 .tc-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tc .tc-controls input, .tc .tc-controls select { max-width: 100%; min-width: 0; }
@@ -301,9 +326,12 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .metric-drawer section { padding-block: 14px; border-top: 1px solid var(--color-border-line); }
 .metric-drawer h3 { margin: 0; font-size: 16px; }
 .metric-drawer p { margin: 8px 0; }
+.metric-drawer .metric-hood { margin-top: 10px; padding: 14px 16px; border: 1px dashed var(--color-border-line); border-radius: 10px; background: var(--color-bg); }
+.metric-drawer .metric-hood h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); }
+.metric-drawer .metric-hood p { font-size: 12.5px; line-height: 1.55; color: var(--color-fg-muted); }
 @media (max-width: 600px) {
-  .tc-section-nav { gap: 4px; padding: 6px; }
-  .tc-section-nav a { padding: 5px 7px; }
+  .tc-section-nav { gap: 6px; padding: 5px; }
+  .tc-section-nav .tc-subnav a { padding: 0 10px; }
   .tc .tc-card { padding: 14px; }
   .tc .tc-search { width: 100%; }
   .tc .geo-leader-table { font-size: 11px; }
@@ -316,36 +344,45 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 @media (min-width: 921px) {
   .tc #test-performance > .tc-card,
   .tc #grp-archetypes .tc-pair > .tc-card { display: grid; grid-template-rows: subgrid; }
-  .tc #test-performance > .tc-card { grid-row: span 3; }
+  /* Title, note, view pickers, chart, add-a-player: five rows, so nothing shares a row and overlaps. */
+  .tc #test-performance > .tc-card { grid-row: span 5; }
   .tc #grp-archetypes .tc-pair > .tc-card { grid-row: span 4; }
   .tc #grp-archetypes .tc-pair:has(#test-conditions) > .tc-card { grid-row: span 5; }
   .tc #test-performance .comparison-chart, .tc #grp-archetypes .tc-chart { margin-top: 0; }
 }
 
-/* True Talent range plot: rows are buttons so labels wrap instead of clipping. */
-.tt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--color-fg-muted); }
-.tt-legend span { display: inline-flex; align-items: center; gap: 7px; }
+/* True Talent range plot. Rows are buttons so labels wrap instead of clipping.
+   --tt-hue: terracotta for batting, forest green for bowling (set from the card's data-tt-role). */
+#true-talent { --tt-hue: var(--accent); }
+#true-talent[data-tt-role="bowl"] { --tt-hue: var(--color-ok); }
+#true-talent .tt-full { height: 36px; }
+.tt-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 14px; border-radius: 10px;
+  background: color-mix(in srgb, var(--tt-hue) 5%, var(--color-bg)); font-size: 12.5px; color: var(--color-fg); }
+.tt-legend > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .tt-legend i { display: inline-block; flex: none; }
-.tt-key-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
-.tt-key-bar { width: 22px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--series-2) 42%, transparent); }
-.tt-key-cons { width: 2px; height: 14px; background: var(--series-2); }
-.tt-key-ref { width: 0; height: 14px; border-left: 1px dashed var(--cds-chart-reference); }
+.tt-key-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--tt-hue); box-shadow: 0 0 0 2px var(--color-panel); }
+.tt-key-raw { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--color-fg); box-sizing: border-box; background: var(--color-panel); }
+.tt-key-bar { width: 26px; height: 12px; border-radius: 999px; background: color-mix(in srgb, var(--tt-hue) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt-hue) 40%, transparent); }
+.tt-key-cons { width: 3px; height: 16px; border-radius: 2px; background: var(--color-fg); }
+.tt-key-ref { width: 0; height: 16px; border-left: 1.5px dashed var(--cds-chart-reference); }
 .tt-chart { position: relative; min-height: 240px; }
 .tt-list { display: flex; flex-direction: column; }
-.tt-head, .tt-row { display: grid; grid-template-columns: 2.2em minmax(7.5em, 11.5em) minmax(0, 1fr) 4.8em 8em;
+.tt-head, .tt-row { display: grid; grid-template-columns: 2.2em minmax(7.5em, 11.5em) minmax(0, 1fr) 4.8em 7.4em;
   align-items: center; column-gap: 14px; }
-.tt-head { min-height: 36px; font: 600 11.5px/1.25 var(--font-anthropic-sans); letter-spacing: .04em; text-transform: uppercase;
+.tt-head { min-height: 38px; font: 600 11.5px/1.25 var(--font-anthropic-sans); letter-spacing: .04em; text-transform: uppercase;
   color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); }
-.tt-row { width: 100%; min-height: 34px; margin: 0; padding: 4px 0; border: 0; border-bottom: 1px solid var(--color-border-line);
-  border-radius: 0; background: none; color: var(--color-fg); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
-.tt-row:hover, .tt-row:focus-visible { background: var(--color-bg); }
-.tt-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tt-row.viz-selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.tt-row { width: 100%; min-height: 38px; margin: 0; padding: 5px 0; border: 0; border-bottom: 1px solid var(--color-border-line);
+  border-radius: 0; background: none; color: var(--color-fg); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+  transition: background-color .12s; }
+.tt-row:hover, .tt-row:focus-visible { background: color-mix(in srgb, var(--tt-hue) 5%, var(--color-bg)); }
+.tt-row:focus-visible { outline: 2px solid var(--tt-hue); outline-offset: -2px; }
+.tt-row.viz-selected { background: color-mix(in srgb, var(--tt-hue) 9%, transparent); box-shadow: inset 3px 0 0 var(--tt-hue); }
 .tt-row.viz-selected .tt-name { font-weight: 650; }
 .tt-rank { text-align: right; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 .tt-name { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
 .tt-val, .tt-val2 { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tt-row .tt-val { font-weight: 600; }
+.tt-row .tt-val { font-weight: 700; font-size: 14.5px; color: var(--tt-hue); }
 .tt-row .tt-val2 { color: var(--color-fg-muted); }
 .tt-head .tt-val, .tt-head .tt-val2 { white-space: normal; letter-spacing: .02em; }
 .tt-axis { position: relative; align-self: stretch; min-height: 18px; }
@@ -353,19 +390,27 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
   font-size: 11.5px; color: var(--cds-text-secondary); white-space: nowrap; }
 .tt-tick-start { transform: none; }
 .tt-tick-end { transform: translateX(-100%); }
-.tt-track { position: relative; height: 24px; }
-.tt-grid { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--cds-chart-grid); }
-.tt-ref { position: absolute; top: -5px; bottom: -5px; border-left: 1px dashed var(--cds-chart-reference); }
-.tt-ci { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px;
-  background: color-mix(in srgb, var(--series-2) 42%, transparent); }
-.tt-cons { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; background: var(--series-2); }
-.tt-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 2px var(--color-panel); }
+.tt-track { position: relative; height: 26px; }
+.tt-grid { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--cds-chart-grid); }
+.tt-ref { position: absolute; top: -6px; bottom: -6px; border-left: 1.5px dashed var(--cds-chart-reference); }
+/* Realistic range capsule */
+.tt-ci { position: absolute; top: 50%; height: 14px; margin-top: -7px; border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tt-hue) 12%, transparent), color-mix(in srgb, var(--tt-hue) 24%, transparent) 50%, color-mix(in srgb, var(--tt-hue) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tt-hue) 34%, transparent); }
+/* Raw → True link: how far context moved the raw average */
+.tt-link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: color-mix(in srgb, var(--color-fg) 45%, transparent); }
+.tt-raw { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid var(--color-fg); background: var(--color-panel); }
+.tt-cons { position: absolute; top: 50%; width: 3px; height: 20px; margin: -10px 0 0 -1.5px; border-radius: 2px; background: var(--color-fg); }
+.tt-dot { position: absolute; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%;
+  background: var(--tt-hue); box-shadow: 0 0 0 2px var(--color-panel), 0 1px 3px rgba(0, 0, 0, .25); }
+.tt-row:hover .tt-dot, .tt-row:focus-visible .tt-dot { transform: scale(1.15); }
 .tt-pin-label { padding: 12px 0 4px; font: 600 11.5px/1.2 var(--font-anthropic-sans); letter-spacing: .04em; text-transform: uppercase;
-  color: var(--accent); border-bottom: 1px solid var(--color-border-line); }
+  color: var(--tt-hue); border-bottom: 1px solid var(--color-border-line); }
 @media (max-width: 640px) {
+  .tt-legend { gap: 6px 14px; padding: 8px 10px; font-size: 12px; }
   .tt-head, .tt-row { grid-template-columns: 1.9em minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 4px; }
-  .tt-row { padding: 7px 0; }
+  .tt-row { padding: 8px 0; }
   .tt-head { padding-bottom: 4px; }
   .tt-row .tt-track, .tt-head .tt-axis { grid-column: 2 / -1; grid-row: 2; }
   .tt-head .tt-axis { min-height: 20px; }
