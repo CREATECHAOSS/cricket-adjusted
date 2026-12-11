@@ -93,6 +93,10 @@
 .tc-toolbar-quals{padding-top:16px;border-top:1px dashed var(--color-border-line)}
 .tc-field-group{grid-column:1/-1;margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .tc-filter-summary{align-self:center;padding:8px 12px;border-radius:8px;background:var(--color-bg);color:var(--color-fg)}
+.tc-toolbar .tc-span-all{grid-column:1/-1;max-width:none}
+.tc-toggle-field{display:flex;flex-direction:column;gap:2px;align-self:end;min-width:0}
+.tc-toggle-field > label{font-weight:600}
+.tc-toggle-hint{font-size:12px;line-height:1.4;color:var(--color-fg-muted)}
 @media (min-width:960px){.tc-toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
 /* Table filter rows: the batting and bowling tables share column positions */
@@ -308,17 +312,22 @@
         <label>Min balls faced <select class="dash-select" id="xb-min" aria-label="Minimum balls faced"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label>
         <label>Min balls bowled <select class="dash-select" id="xw-min" aria-label="Minimum balls bowled"><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="3000" selected>3,000</option><option value="6000">6,000</option></select></label>
         <label>Min wickets <select class="dash-select" id="xw-minw" aria-label="Minimum wickets"><option value="1">1</option><option value="5">5</option><option value="10">10</option><option value="20">20</option><option value="30" selected>30</option><option value="50">50</option><option value="100">100</option></select></label>
-        <p class="tc-note tc-span2 tc-filter-summary" data-draw="f_summary" role="status">Loading match data…</p>
+        <div class="tc-span2 tc-toggle-field">
+          <label><input type="checkbox" id="f-full2001" data-full2001> Full 2001+ careers only</label>
+          <span class="tc-toggle-hint">Hides players who debuted before 2001, such as Lara, Tendulkar, McGrath and Warne, whose early years have no ball-by-ball record.</span>
+        </div>
+        <p class="tc-note tc-filter-summary tc-span-all" data-draw="f_summary" role="status">Loading match data…</p>
       </div>
       <p class="tc-note">Home and away are relative to each player's own team. Expected figures stay those of the full model, so Bat+ against one opponent still means "against what an average batter would have done on those same balls".</p>
     </div>
 
+    <!-- Two pieces: the view pickers sit above the chart, the add-a-player search sits below it. -->
     <template id="average-controls">
-      <div class="average-controls">
-        <div class="average-modes">
-          <label>Players <select class="dash-select" name="cohort"><option value="rated">Top rated</option><option value="tested">Most Tests</option><option value="custom" disabled>My players</option></select></label>
-          <label>View <select class="dash-select" name="view"><option value="average">Average</option><option value="index">Model index</option></select></label>
-        </div>
+      <div class="average-modes">
+        <label>Players <select class="dash-select" name="cohort"><option value="rated">Top rated</option><option value="tested">Most Tests</option><option value="custom" disabled>My players</option></select></label>
+        <label>View <select class="dash-select" name="view"><option value="average">Average</option><option value="index">Model index</option></select></label>
+      </div>
+      <div class="average-footer">
         <form class="average-add">
           <label><span></span><input class="tc-search" type="text" name="player" inputmode="search" autocomplete="off"></label>
           <datalist></datalist>
@@ -372,27 +381,29 @@
     <div class="tc-group" id="grp-true-talent">
       <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">True Talent</h3></header>
 
-      <section class="tc-card" id="true-talent" aria-labelledby="true-talent-title">
+      <section class="tc-card" id="true-talent" data-tt-role="bat" aria-labelledby="true-talent-title">
         <div class="tc-card-head">
           <div>
-            <h3 class="tc-h3" id="true-talent-title">True Talent (Joint Ridge Model)</h3>
-            <p class="tc-note">Each player's average in neutral conditions, with the range it plausibly sits in. From a <span class="tt-term">Joint ridge model</span> fitted to every legal ball since 2001.</p>
+            <h3 class="tc-h3" id="true-talent-title">True Talent: Context-Adjusted Averages</h3>
+            <p class="tc-note">What each player would average against an average Test attack on an average pitch, with flat roads, minefields and weak bowling stripped out. The shaded bar shows how sure we can be. Built from every ball bowled in Tests since 2001.</p>
           </div>
           <form class="tc-controls" id="tt-controls" aria-label="True Talent options">
             <label>Discipline <select class="dash-select" name="role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
-            <label>Sort by <select class="dash-select" name="sort"><option value="conservative">Conservative</option><option value="true_avg">True Avg</option><option value="career_true_raa">Career True RAA</option></select></label>
+            <label>Sort by <select class="dash-select" name="sort"><option value="conservative">Proven floor</option><option value="true_avg">True Avg</option><option value="career_true_raa">Career True RAA</option></select></label>
             <label>Min balls <select class="dash-select" name="min"><option value="1000">1,000</option><option value="2000" selected>2,000</option><option value="3000">3,000</option><option value="5000">5,000</option><option value="10000">10,000</option></select></label>
+            <label class="tt-full"><input type="checkbox" name="full2001" data-full2001> Full 2001+ careers only</label>
           </form>
         </div>
-        <div class="tt-legend" aria-hidden="true">
-          <span><i class="tt-key-dot"></i>True Avg</span>
-          <span><i class="tt-key-bar"></i>90% range</span>
-          <span><i class="tt-key-cons"></i>Conservative end</span>
-          <span><i class="tt-key-ref"></i>Average player</span>
+        <div class="tt-legend">
+          <span><i class="tt-key-dot" aria-hidden="true"></i>True Avg</span>
+          <span><i class="tt-key-raw" aria-hidden="true"></i>Raw Avg</span>
+          <span><i class="tt-key-bar" aria-hidden="true"></i><span class="tt-term">90% realistic range</span></span>
+          <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term">Proven floor</span></span>
+          <span><i class="tt-key-ref" aria-hidden="true"></i>Average Test player</span>
         </div>
         <div class="tt-chart dash-skeleton" data-draw="true_talent" data-source="ridge"></div>
         <p class="tc-note" id="tt-status" role="status"></p>
-        <p class="tc-note">Top 20 by the chosen order. Select a player to open them in Player Spotlight; the spotlight player is pinned at the bottom if they fall outside the top 20. These ratings use every recorded Test from 2001 to 2026, so the match filters above don't change them. Careers that began before 2001 are only partly covered.</p>
+        <p class="tc-note">Top 20 by the chosen order. Hover a row to see Raw → True; select it to open the player in Player Spotlight. The spotlight player is pinned at the bottom if they fall outside the top 20. These ratings use every recorded Test from 2001 to 2026, so the match filters above don't change them, apart from <b>Full 2001+ careers only</b>, which works in both places. Without it, players who debuted before 2001 are rated on their later years only.</p>
       </section>
     </div>
 
@@ -595,7 +606,7 @@
       <li><b>Expected model.</b> 906 men's Tests with ball-by-ball records from Cricsheet, up to the Christchurch Test of 27 November 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
-      <li><b>True Talent.</b> Two models fitted jointly to the same legal balls: runs off the bat per ball (Poisson) and bowler-credited dismissals per ball (logistic). Each ball's expectation includes the batter, the bowler, the match, the host country, home advantage, a year-by-year era trend, innings and ball age, and pace or spin in that country and innings. Shrinkage strengths are estimated from the data, separately for top-seven batters, lower-order batters, frontline bowlers and part-timers. True Avg is the neutral-conditions scoring rate divided by the dismissal rate (plus the league run-out rate for batters). The 90% ranges come from the models' Laplace posterior, so shorter careers get wider ranges. Made by <code>scripts/ridge_model.py</code>.</li>
+      <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
       <li>Both scripts and their inputs are in Sources beside the page.</li>
     </ul>
   </details>
@@ -651,8 +662,10 @@ window.TC = {
 // Filter engine for the ball-by-ball section: rebuilds the batter/bowler leaderboards and yearly rows
 // from one-row-per-player-per-Test data, so every number follows the filters.
 (function () {
+  // full2001: drop players whose Test career began before 2001. debutV changes whenever the debut lookup is
+  // rebuilt, so every cache keyed on JSON.stringify(TC.F) refreshes too.
   const F = TC.F = {team: '', opp: '', side: '', country: '', region: '', y0: 0, y1: 9999, kind: '', series: '',
-    bMin: 3000, wMinBalls: 3000, wMinWkts: 30};
+    bMin: 3000, wMinBalls: 3000, wMinWkts: 30, full2001: false, debutV: 0};
   let ML = null, baseline, filtered, filteredKey;
   const ready = () => {
     const g = dash.data('ml');
@@ -666,11 +679,65 @@ window.TC = {
     return 'ok';
   };
   TC.ml = () => (ready() === 'ok' ? ML : null);
+
+  // Test debut year for ball-by-ball players, read from the all-time career tables already loaded on the page.
+  // Where two players share a name (SC Williams of West Indies and of Zimbabwe), the career that overlaps the
+  // player's ball-by-ball years wins.
+  const DEBUT_ALIAS = {'Yousuf Youhana': 'Mohammad Yousuf'};
+  const DEBUT_KNOWN = {'GB Hogg': 1996}; // too few Tests to appear in either all-time table
+  let debutSrc = null, debutRows = null, bbbFirst = null, mlPre = null;
+  function debutTable() {
+    const at = dash.data('alltime'), ab = dash.data('alltimebowl');
+    if (at.status !== 'ok' || ab.status !== 'ok') return null;
+    if (!debutSrc || debutSrc[0] !== at.data || debutSrc[1] !== ab.data) {
+      debutSrc = [at.data, ab.data];
+      debutRows = d3.group([...at.data, ...ab.data].filter((r) => Number.isFinite(r.first)), (r) => r.player);
+      mlPre = null;
+      F.debutV++;
+    }
+    return debutRows;
+  }
+  function firstBallYears() {
+    if (bbbFirst || ready() !== 'ok') return bbbFirst;
+    const first = new Map();
+    for (const [rows, c] of [[ML.bat, ML.bc], [ML.bowl, ML.wc]]) {
+      for (const r of rows) {
+        const p = ML.players[r[c.p]], y = ML.M[r[c.m]][ML.mc.year];
+        if (!(first.get(p) <= y)) first.set(p, y);
+      }
+    }
+    return (bbbFirst = first);
+  }
+  TC.debutYear = (name) => {
+    const table = debutTable();
+    if (!table) return null;
+    const key = DEBUT_ALIAS[name] || (TC.canonicalName ? TC.canonicalName(name) : name);
+    const rows = table.get(key);
+    if (!rows) return DEBUT_KNOWN[name] ?? null;
+    const seen = firstBallYears()?.get(name) ?? 2001;
+    const overlapping = rows.filter((r) => r.last >= seen);
+    return d3.min(overlapping.length ? overlapping : rows, (r) => r.first);
+  };
+  // True when the "Full 2001+ careers only" toggle should hide this player.
+  TC.hiddenByDebut = (name) => F.full2001 && (TC.debutYear(name) ?? 9999) < 2001;
+  const preByIndex = () => {
+    if (!debutTable() || ready() !== 'ok') return null;
+    return (mlPre ||= ML.players.map((p) => (TC.debutYear(p) ?? 9999) < 2001));
+  };
+  TC.setFull2001 = (on) => {
+    F.full2001 = Boolean(on);
+    document.querySelectorAll('[data-full2001]').forEach((box) => { box.checked = F.full2001; });
+    TC.redrawModel();
+    dash.draw('true_talent');
+  };
+
   TC.matchSide = (match, team, columns) => team === match[columns.t1] ? match[columns.side1] : match[columns.side2];
-  // Does this player-match row pass the match filters? t = player's team, o = opposition
-  const pass = TC.passesMatch = (row, c, useF) => {
+  // Does this player-match row pass the match filters? t = player's team, o = opposition.
+  // macro = true for conditions-level totals (host rankings and trends), which keep every player's balls.
+  const pass = TC.passesMatch = (row, c, useF, macro) => {
     const f = useF ? F : null;
     if (!f) return true;
+    if (f.full2001 && !macro) { const pre = preByIndex(); if (pre && pre[row[c.p]]) return false; }
     const m = ML.M[row[c.m]], mc = ML.mc;
     if (f.team !== '' && row[c.t] !== +f.team) return false;
     if (f.opp !== '' && row[c.o] !== +f.opp) return false;
@@ -685,7 +752,7 @@ window.TC = {
     }
     return true;
   };
-  TC.filtersOn = () => F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.region || F.kind || F.series ||
+  TC.filtersOn = () => F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.region || F.kind || F.series || F.full2001 ||
     (ML && (F.y0 > ML.yMin || F.y1 < ML.yMax));
   function sumBy(rows, c, keyFn, fields) {
     const out = new Map();
@@ -780,7 +847,8 @@ window.TC = {
     const status = ready();
     if (status !== 'ok') { el.textContent = status === 'error' ? 'Match data unavailable.' : 'Loading match data…'; return; }
     const n = TC.count(), b = TC.get('xbat').data.length, w = TC.get('xbowl').data.length;
-    el.textContent = `${n} Tests match these filters: ${b} batters and ${w} bowlers qualify.` + (TC.filtersOn() ? '' : ' No filters on.');
+    el.textContent = `${n} Tests match these filters: ${b} batters and ${w} bowlers qualify.` +
+      (F.full2001 ? ' Players who debuted before 2001 are hidden.' : '') + (TC.filtersOn() ? '' : ' No filters on.');
   });
   const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
   on('#f-side', 'change', (e) => { F.side = e.value; TC.redrawModel(); });
@@ -795,11 +863,14 @@ window.TC = {
   on('#xb-min', 'change', (e) => { F.bMin = +e.value; TC.redrawModel(); });
   on('#xw-min', 'change', (e) => { F.wMinBalls = +e.value; TC.redrawModel(); });
   on('#xw-minw', 'change', (e) => { F.wMinWkts = +e.value; TC.redrawModel(); });
+  on('[data-full2001]', 'change', (e) => TC.setFull2001(e.checked));
   on('#f-reset', 'click', () => {
     Object.assign(F, {team: '', opp: '', side: '', country: '', region: '', y0: ML ? ML.yMin : 0, y1: ML ? ML.yMax : 9999, kind: '', series: ''});
     document.querySelectorAll('#f-side, #f-kind, #f-region').forEach((e) => { e.value = ''; });
     document.querySelectorAll('#f-series').forEach((e) => { e.value = ''; });
-    Object.assign(F, {bMin: 3000, wMinBalls: 3000, wMinWkts: 30});
+    Object.assign(F, {bMin: 3000, wMinBalls: 3000, wMinWkts: 30, full2001: false});
+    document.querySelectorAll('[data-full2001]').forEach((box) => { box.checked = false; });
+    dash.draw('true_talent');
     document.querySelector('#xb-min').value = '3000';
     document.querySelector('#xw-min').value = '3000';
     document.querySelector('#xw-minw').value = '30';
@@ -969,15 +1040,17 @@ window.TC = {
 const template = document.querySelector('#average-controls');
 function drawAverageComparison(name, source, rank, indexLabel, role, cardId, title) {
   const card = document.getElementById(cardId);
-  const controls = template.content.firstElementChild.cloneNode(true);
-  card.insertBefore(controls, card.querySelector('.comparison-chart'));
-  const cohort = controls.querySelector('[name="cohort"]');
+  const [modes, footer] = [...template.content.children].map((node) => node.cloneNode(true));
+  const chartEl = card.querySelector('.comparison-chart');
+  chartEl.before(modes);
+  chartEl.after(footer);
+  const cohort = modes.querySelector('[name="cohort"]');
   const custom = cohort.querySelector('[value="custom"]');
-  const view = controls.querySelector('[name="view"]');
-  const form = controls.querySelector('form');
+  const view = modes.querySelector('[name="view"]');
+  const form = footer.querySelector('form');
   const player = form.elements.player;
   const choices = form.querySelector('datalist');
-  const feedback = controls.querySelector('[role="status"]');
+  const feedback = footer.querySelector('[role="status"]');
   const picks = new Set();
   let candidates = [];
   view.options[1].textContent = `${indexLabel} vs 100`;
@@ -1043,7 +1116,13 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
     el.append(note);
     const table = d3.select(el).append('table').attr('aria-labelledby', title);
     const header = table.append('thead').append('tr');
-    ['Player', showingIndex ? indexLabel : 'Average', 'Actual', 'Expected'].forEach((label) => header.append('th').attr('scope', 'col').text(label));
+    [['Player'], [showingIndex ? indexLabel : 'Average'], ['Actual', 'Act'], ['Expected', 'Exp']].forEach(([label, short]) => {
+      const th = header.append('th').attr('scope', 'col');
+      if (!short) { th.text(label); return; }
+      th.attr('aria-label', label);
+      th.append('span').attr('class', 'average-meta-long').attr('aria-hidden', 'true').text(label);
+      th.append('span').attr('class', 'average-meta-short').attr('aria-hidden', 'true').text(short);
+    });
     const body = table.append('tbody').selectAll('tr').data(rows).join('tr');
     const names = body.append('th').attr('scope', 'row');
     names.append('button').attr('class', 'viz-player-button').attr('type', 'button').text((r) => r.player)
@@ -1052,10 +1131,20 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
       .on('click', (event, r) => {
         if (!event.target.closest('button')) TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player);
       });
-    names.filter((r) => available.has(r.player)).append('small')
-      .text((r) => {
-        const events = role === 'batter' ? `${r.outs} dismissals` : `${r.wkts} wickets`;
-        return `${r.tests} ${r.tests === 1 ? 'Test' : 'Tests'} · ${r.balls.toLocaleString()} balls · ${events}`;
+    // Sample size as unbreakable chunks, so a narrow column wraps between chunks, never inside one.
+    names.filter((r) => available.has(r.player)).append('small').attr('class', 'average-meta')
+      .each(function (r) {
+        const parts = [[`${r.tests} ${r.tests === 1 ? 'Test' : 'Tests'}`], [`${r.balls.toLocaleString()} balls`, 'average-meta-balls']];
+        parts.forEach(([text, cls], i) => {
+          if (i) this.append(' ');
+          d3.select(this).append('span').attr('class', cls || null).text(text + ' ·');
+        });
+        // Phones swap the long word for a short one so the line stays on one row.
+        const [count, long, short] = role === 'batter' ? [r.outs, 'dismissals', 'outs'] : [r.wkts, 'wickets', 'wkts'];
+        this.append(' ');
+        const events = d3.select(this).append('span').text(`${count} `);
+        events.append('span').attr('class', 'average-meta-long').text(long);
+        events.append('span').attr('class', 'average-meta-short').text(short);
       });
     if (comparing) {
       names.filter((r) => picks.has(r.player)).append('button').attr('type', 'button').attr('class', 'average-remove').text('×')
@@ -1155,9 +1244,10 @@ dash.draw('phase_chart', (el) => {
     el.replaceChildren();
     const role = form.elements.role.value, sort = form.elements.sort.value, min = +form.elements.min.value;
     const bat = role === 'bat';
+    el.closest('#true-talent').dataset.ttRole = role;
     const ref = (g.meta || []).find((m) => m.label === 'Reference');
     const refAvg = ref ? ref[bat ? 'bat_ref' : 'bowl_ref'] : null;
-    const all = g.data.filter((r) => r.role === role);
+    const all = g.data.filter((r) => r.role === role && !TC.hiddenByDebut(r.name));
     const ranked = all.filter((r) => r.balls >= min).sort(order(role, sort));
     const shown = ranked.slice(0, TOP);
     const picked = TC.selectionFor(role);
@@ -1165,14 +1255,27 @@ dash.draw('phase_chart', (el) => {
     if (!shown.length) { el.textContent = 'No players meet this minimum.'; return; }
 
     const rows = pinned ? [...shown, pinned] : shown;
-    const values = rows.flatMap((r) => [r.ci_low, r.ci_high]).concat(refAvg == null ? [] : [refAvg]);
+    // The axis covers each range and each raw average, so every ring lands on the track.
+    const values = rows.flatMap((r) => [r.ci_low, r.ci_high, r.raw_avg]).filter(Number.isFinite).concat(refAvg == null ? [] : [refAvg]);
     const narrow = el.clientWidth < 640;
     const x = d3.scaleLinear().domain(d3.extent(values)).nice(narrow ? 4 : 6);
     const pct = (v) => 100 * (v - x.domain()[0]) / (x.domain()[1] - x.domain()[0]);
     const ticks = x.ticks(narrow ? 4 : 6);
     const second = sort === 'career_true_raa'
       ? {label: 'Career True RAA', value: (r) => raa(r.career_true_raa)}
-      : {label: 'Conservative', value: (r) => one(r.conservative)};
+      : {label: 'Proven floor', value: (r) => one(r.conservative)};
+    // Raw → True in words. A batter's True below Raw, or a bowler's True above Raw, means conditions had helped them.
+    // Short records are also pulled toward average, so say so rather than credit the whole gap to conditions.
+    const shift = (r) => {
+      if (!Number.isFinite(r.raw_avg)) return null;
+      const d = r.true_avg - r.raw_avg;
+      if (Math.abs(d) < 0.5) return 'Context barely moves it';
+      const better = bat ? d > 0 : d < 0;
+      const why = bat ? (better ? 'tougher pitches and bowling' : 'easier pitches and bowling')
+        : (better ? 'tougher pitches and batters' : 'friendlier pitches and batters');
+      const short = r.balls < 6000 ? ', plus caution over a short record' : '';
+      return (better ? (bat ? 'Lifted up' : 'Marked up') : (bat ? 'Pulled down' : 'Marked down')) + ': ' + why + ' than average' + short;
+    };
 
     const list = document.createElement('div');
     list.className = 'tt-list';
@@ -1198,13 +1301,12 @@ dash.draw('phase_chart', (el) => {
     const tip = TC.tip(el);
     const lines = (r, rank) => [
       r.name + (rank ? '  ·  #' + rank : ''),
-      'True Avg ' + one(r.true_avg) + '  (90% range ' + one(r.ci_low) + '–' + one(r.ci_high) + ')',
-      'Conservative ' + one(r.conservative) + (bat ? ' (low end)' : ' (high end)'),
-      bat ? 'Survival+ ' + one(r.surv_plus) + ' · Scoring+ ' + one(r.score_plus) + ' · True Bat+ ' + one(r.true_bat_plus)
-          : 'Wkts+ ' + one(r.wkts_plus) + ' · Econ+ ' + one(r.econ_plus) + ' · True Bowl+ ' + one(r.true_bowl_plus),
-      'Raw avg ' + (r.raw_avg == null ? '—' : one(r.raw_avg)) + ' · ' + int(r.balls) + ' legal balls',
-      'Career True RAA ' + raa(r.career_true_raa) + ' runs'
-    ];
+      'Raw ' + (Number.isFinite(r.raw_avg) ? one(r.raw_avg) : '—') + '  →  True ' + one(r.true_avg) +
+        (Number.isFinite(r.raw_avg) ? '  (' + d3.format('+.1f')(r.true_avg - r.raw_avg) + ')' : ''),
+      shift(r),
+      'Realistic range ' + one(r.ci_low) + '–' + one(r.ci_high) + ' · Proven floor ' + one(r.conservative),
+      int(r.balls) + ' balls · Career True RAA ' + raa(r.career_true_raa) + ' runs'
+    ].filter(Boolean);
 
     const addRow = (r, rank) => {
       const row = document.createElement('button');
@@ -1212,19 +1314,28 @@ dash.draw('phase_chart', (el) => {
       row.className = 'tt-row';
       row.tabIndex = 0;
       row.setAttribute('role', 'listitem');
-      row.setAttribute('aria-label', r.name + ', rank ' + (rank || 'unranked') + '. True Avg ' + one(r.true_avg) +
-        ', 90% range ' + one(r.ci_low) + ' to ' + one(r.ci_high) + ', conservative ' + one(r.conservative) +
+      row.setAttribute('aria-label', r.name + ', rank ' + (rank || 'unranked') + '. Raw average ' +
+        (Number.isFinite(r.raw_avg) ? one(r.raw_avg) : 'unknown') + ', True Avg ' + one(r.true_avg) +
+        ', realistic range ' + one(r.ci_low) + ' to ' + one(r.ci_high) + ', proven floor ' + one(r.conservative) +
         '. Open in Player Spotlight.');
       TC.playerMark(row, role, r.name);
       const track = span('tt-track');
       ticks.forEach((t) => { const line = span('tt-grid'); line.style.left = pct(t) + '%'; track.append(line); });
       if (refAvg != null) { const line = span('tt-ref'); line.style.left = pct(refAvg) + '%'; track.append(line); }
+      // Capsule = realistic range; link = how far context moved the raw average; ring = raw; dot = true; tick = floor.
       const bar = span('tt-ci');
       bar.style.left = pct(r.ci_low) + '%';
       bar.style.width = Math.max(0.5, pct(r.ci_high) - pct(r.ci_low)) + '%';
+      track.append(bar);
+      if (Number.isFinite(r.raw_avg)) {
+        const a = pct(Math.min(r.raw_avg, r.true_avg)), b = pct(Math.max(r.raw_avg, r.true_avg));
+        const link = span('tt-link'); link.style.left = a + '%'; link.style.width = (b - a) + '%';
+        const ring = span('tt-raw'); ring.style.left = pct(r.raw_avg) + '%';
+        track.append(link, ring);
+      }
       const cons = span('tt-cons'); cons.style.left = pct(r.conservative) + '%';
       const dot = span('tt-dot'); dot.style.left = pct(r.true_avg) + '%';
-      track.append(bar, cons, dot);
+      track.append(cons, dot);
       row.append(span('tt-rank', rank ? String(rank) : '–'), span('tt-name', r.name), track,
         span('tt-val', one(r.true_avg)), span('tt-val2', second.value(r)));
       const show = (cx, cy) => TC.showTip(el, tip, lines(r, rank), cx, cy);
@@ -1366,6 +1477,14 @@ dash.draw('phase_chart', (el) => {
     links.forEach((a) => {
       const on = current && a.getAttribute('href') === '#' + current.id;
       if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      // On phones the pills scroll sideways: keep the active one fully in view, clear of the fade edge.
+      if (on && nav.scrollWidth > nav.clientWidth) {
+        const left = a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft, right = left + a.offsetWidth;
+        const room = nav.clientWidth - 28; // width left of the fade edge
+        if (left < nav.scrollLeft + 4 || right > nav.scrollLeft + room) {
+          nav.scrollLeft = Math.max(0, left - Math.max(4, (room - a.offsetWidth) / 2));
+        }
+      }
     });
   };
   const io = new IntersectionObserver((entries) => {
