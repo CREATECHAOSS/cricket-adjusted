@@ -44,6 +44,7 @@
 .wb-table td.wb-hi{font-weight:var(--cds-font-weight-medium)}
 .wb-table td.wb-pos{color:var(--color-ok)}
 .wb-table td.wb-neg{color:var(--color-bad)}
+.wb-table tr.wb-thin td{opacity:.45}
 .wb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
 .wb-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
 .wb-details ul{line-height:1.6;padding-left:1.2em;max-width:62em}
@@ -276,7 +277,7 @@
       </div>
       <button type="button" class="wb-btn" data-more="b">Show all rows</button>
       <button type="button" class="wb-btn" data-less="b" hidden>Show top 50</button>
-      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six. Minimums start at 500 balls in T20s and 1,500 in ODIs; change them above the table.</p>
+      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Sorting by one of these columns ranks players with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six. Minimums start at 500 balls in T20s and 1,500 in ODIs; change them above the table.</p>
     </div>
 
     <div class="wb-card" id="bat-scatter-card">
@@ -317,7 +318,7 @@
       </div>
       <button type="button" class="wb-btn" data-more="w">Show all rows</button>
       <button type="button" class="wb-btn" data-less="w" hidden>Show top 50</button>
-      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six. Minimums start at 480 balls in T20s and 1,200 in ODIs; change them above the table.</p>
+      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count.Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six. Minimums start at 480 balls in T20s and 1,200 in ODIs; change them above the table.</p>
     </div>
 
     <div class="wb-card" id="bowl-scatter-card">
@@ -518,6 +519,10 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
   };
   const SRC = {b: 'bat', w: 'bowl'};
   const LOW_FIRST = {b: ['dotp'], w: ['econ', 'avg', 'bdry']};
+  // Sorting by a phase column ranks players with this many balls in that phase first; the rest follow, dimmed.
+  const PHASE_MIN = {IPL: 200, T20I: 200, ODI: 400};
+  const PHASES = {pp: 'Powerplay', mid: 'Middle', death: 'Death'};
+  const phaseOf = (k) => /^r[as]_(pp|mid|death)$/.exec(k || '')?.[1];
   const msgRow = (n, text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = text; tr.append(td); return tr; };
   Object.keys(COLS).forEach((id) => {
     dash.draw(id + '_rows', (tb) => {
@@ -525,7 +530,10 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
       if (g.status !== 'ok') { tb.replaceChildren(msgRow(cols.length, g.status === 'loading' ? 'Loading…' : g.status === 'error' ? "Couldn't load this data." : '—')); return; }
       const s = WB.st[id];
       let rows = g.data.filter((r) => r.fmt === WB.fmt && (!s.q || r.player.toLowerCase().includes(s.q)));
+      const sortPh = phaseOf(s.sort), min = PHASE_MIN[WB.fmt];
+      const thin = (r) => !!sortPh && r['b_' + sortPh] < min;
       rows.sort((a, b) => {
+        if (thin(a) !== thin(b)) return thin(a) ? 1 : -1;
         const x = a[s.sort], y = b[s.sort];
         if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
         return (typeof x === 'string' ? x.localeCompare(y) : x - y) * s.dir;
@@ -535,9 +543,20 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
       tb.replaceChildren(...rows.map((r, i) => {
         const tr = document.createElement('tr');
         tr.dataset.key = WB.enc(r.fmt) + ',' + WB.enc(r.player);
+        const small = thin(r);
+        if (small) {
+          tr.classList.add('wb-thin');
+          tr.title = `Small sample, not ranked: ${r['b_' + sortPh]} ${PHASES[sortPh]} balls (needs ${min}+)`;
+        }
         cols.forEach((c) => {
           const td = document.createElement('td');
-          const v = c.rank ? i + 1 : r[c.k];
+          const v = c.rank ? (small ? null : i + 1) : r[c.k];
+          const ph = phaseOf(c.k);
+          if (ph) {
+            const n = r['b_' + ph];
+            td.title = `${WB.signed(v, 1)} / 100b · ${n} ${PHASES[ph]} ball${n === 1 ? '' : 's'}` +
+              (v == null ? ' (a rate needs 60+)' : '') + (n < min ? ` · small sample, under ${min}` : '');
+          }
           td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
           if (c.n || c.rank) td.classList.add('wb-num');
           if (c.hi) td.classList.add('wb-hi');
