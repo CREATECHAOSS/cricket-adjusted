@@ -31,6 +31,7 @@ so they filter by team, era and minimums only.
 | `xmodel.py` | `data/tests/x_*.json` |
 | `ridge_model.py` (+ `test_ridge_model.py`) | `data/tests/tests_ridge.json`: joint ridge True Talent ratings with 90% intervals |
 | `parse_wb.py`, `wb_model.py` (+ `cricsheet_io.py`) | `data/white-ball/*.json` |
+| `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -45,10 +46,14 @@ The white-ball scripts read the Cricsheet ZIPs directly. With `pandas`, `numpy`,
 python scripts/parse_wb.py raw/ipl_json.zip raw/t20s_json.zip raw/odis_json.zip scratch
 python scripts/match_info.py raw/tests_json.zip raw/ipl_json.zip raw/t20s_json.zip raw/odis_json.zip scratch/match_info.csv
 python scripts/wb_model.py scratch data/white-ball
+python scripts/wb_ridge_model.py
+python -m unittest discover -s scripts -p "test_wb_ridge_model.py"
 python build.py OWNER/REPO
 ```
 
 `wb_model.py` writes, per format, `wb_ml_<fmt>.json` (one row per player per match, with 4s, 6s, dot balls and the side that batted first) and `wb_style_<fmt>.json` (batting split by bowling type, loaded only when a reader reaches that section), plus `wb_exp_table.json` and `wb_levels.json`. The IPL match file loads with the page; T20I and ODI files load on first switch.
+
+`wb_ridge_model.py` reads the three ZIPs from `raw/` itself (about a minute in all; add `--cache-dir scratch` to keep a parse cache, or `--no-export` to print the rankings and diagnostics without writing). It fits one ridge regression per format on Runs Added per ball and writes `wb_ridge_IPL.json`, `wb_ridge_T20I.json` and `wb_ridge_ODI.json`: every batter and bowler with at least 250 balls (500 in ODIs) with raw and True RAA per 100 balls, the 90% range, the proven floor and career True RAA, and the format's venue scoring effects in `meta`. The page fetches only the active format's file, once the True Talent card is near the screen. These ratings use every match in the format, so the page filters don't change them. The current Cricsheet export has no Afghanistan matches.
 
 ### Bowling styles
 
