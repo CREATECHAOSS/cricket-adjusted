@@ -183,6 +183,37 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
 @media(max-width:700px){
   .si-row{grid-template-columns:1.7em minmax(6.5em,auto) minmax(0,1fr) 3.8em;grid-template-areas:"rank who who val" ". fig track track";column-gap:8px;row-gap:3px;padding:8px 0}
 }
+/* Career Story */
+.cs-controls{justify-content:space-between}
+.cs-body{display:flex;flex-direction:column;min-width:0}
+.cs-body.dash-skeleton{min-height:420px}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--cds-gap-lg);align-items:start}
+.cs-grid>*{min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.wb-chart.cs-chart{min-height:300px}
+.cs-chart svg{touch-action:pan-y;cursor:crosshair}
+.cs-chart svg:focus-visible{outline:2px solid var(--color-ok);outline-offset:2px}
+.cs-chart .cs-chlab{font:600 var(--cds-font-size-caption) var(--font-anthropic-sans)}
+.cs-chart .cs-curve{fill:none;stroke:var(--color-fg);stroke-width:1.8;stroke-linejoin:round}
+.cs-chart .cs-cursor{stroke:var(--color-fg-muted);stroke-width:1;pointer-events:none}
+.cs-chart .cs-dot{fill:var(--color-fg);stroke:var(--color-panel);stroke-width:2;pointer-events:none}
+.cs-legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cs-legend i{display:inline-block;width:20px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--color-fg)}
+.cs-legend i.cs-key-mean{border-top:1.5px dashed var(--cds-chart-reference)}
+.cs-legend i.cs-key-zero{border-top:1.5px solid var(--cds-chart-reference)}
+.cs-story{padding:14px 16px;border:1px solid var(--color-border-line);border-radius:10px;background:color-mix(in srgb,var(--color-fg) 3%,var(--color-panel))}
+.cs-text{margin:0;line-height:1.6;font-family:var(--font-anthropic-serif);font-size:16px}
+.cs-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cs-table th,.cs-table td{padding:5px 0 5px 6px;border-bottom:1px solid var(--color-border-line);text-align:right;overflow-wrap:anywhere}
+.cs-table th:first-child{width:34%;padding-left:0;text-align:left;font-weight:400;color:var(--color-fg-muted)}
+.cs-table thead th{vertical-align:bottom;font-weight:var(--cds-font-weight-medium)}
+.cs-table thead small{display:block;font-weight:400;color:var(--color-fg-muted)}
+.cs-col{display:inline-block;white-space:nowrap;border-bottom:3px solid var(--color-border-line);padding-bottom:1px}
+.cs-table .cs-key{font-weight:700;font-size:14px}
+.cs-table .cs-up{color:var(--color-ok)}
+.cs-table .cs-down{color:var(--color-bad)}
+.cs-table .cs-none{color:var(--color-fg-muted)}
+@media(max-width:900px){.cs-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cs-story{padding:12px 10px}.cs-table{font-size:12px}.cs-table th,.cs-table td{padding-left:3px}.cs-table th:first-child{width:29%}.cs-table thead th{font-size:11.5px}}
 @media(max-width:860px){.wb-ps-grid{grid-template-columns:minmax(0,1fr)}}
 /* Ground Stories: terracotta = flat and high-scoring, forest green = tough */
 #gs-card{--gs-flat:#B5432A;--gs-tough:#2A6F5B;gap:var(--cds-gap-md)}
@@ -251,6 +282,7 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
       <a href="#true-talent">True talent <span aria-hidden="true">↓</span></a>
       <a href="#ground-stories">Ground stories <span aria-hidden="true">↓</span></a>
       <a href="#single-match">Single matches <span aria-hidden="true">↓</span></a>
+      <a href="#career-story">Career story <span aria-hidden="true">↓</span></a>
       <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
       <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
       <a href="#tactics">Pace, spin and scoring <span aria-hidden="true">↓</span></a>
@@ -367,6 +399,20 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
       <h3 class="wb-h3">One player, match by match</h3>
       <div class="wb-controls"><label>Player <select class="dash-select" id="si-player" data-draw="si_pick" disabled><option>Loading…</option></select></label></div>
       <div class="si-body dash-skeleton" data-draw="si_profile"></div>
+    </div>
+  </section>
+
+  <section class="wb-sec" id="career-story">
+    <h2 class="wb-h2">Career story: peak, slump, comeback</h2>
+    <p class="wb-p">How one player's impact rose and fell. The best sustained stretch is marked as the peak. A slump or dip is marked only if at least 10 matches in a row ran well below the player's own career rate after a better spell, and a comeback only if they then got back above it. Many careers have no slump at all. Everything here follows the filters at the top.</p>
+    <div class="wb-card">
+      <div class="wb-controls cs-controls">
+        <label>Player <select class="dash-select" id="cs-player" data-draw="cs_pick" disabled><option>Loading…</option></select></label>
+        <div class="wb-seg" role="group" aria-label="Batting or bowling story">
+          <button type="button" data-cs-role="bat" aria-pressed="true">Batting</button><button type="button" data-cs-role="bowl" aria-pressed="false">Bowling</button>
+        </div>
+      </div>
+      <div class="cs-body dash-skeleton" data-draw="cs_body"></div>
     </div>
   </section>
 
@@ -1136,4 +1182,5 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-tactics.js"></script>
 <script src="../assets/wb-talent.js"></script>
 <script src="../assets/wb-match.js"></script>
+<script src="../assets/wb-stories.js"></script>
 <script src="../assets/wb-venues.js"></script>

@@ -57,6 +57,8 @@ python build.py OWNER/REPO
 
 The Single-Match Impact section (`assets/wb-match.js`) needs no data of its own: it adds each player's batting Runs Added and bowling runs saved per match from the `wb_ml_<fmt>.json` rows.
 
+The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
+
 ### Bowling styles
 
 `data/bowler_styles.csv` covers bowlers in the men's matches in the local Test, IPL, ODI and T20I archives. Both ball parsers carry `bowler_id` from the match registry. The white-ball model splits styles further into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) and left-arm orthodox: a bowler listed with two styles of one family goes by the first, and a pace-and-spin profile stays `Unknown`. Bowling type is known for 98.9% of balls faced in the IPL, 99.6% in T20Is and 99.4% in ODIs. The Test model uses that ID to load the lookup, group its existing ball-level expectations and report coverage over balls faced (wides excluded, no-balls included). A mixed pace/spin profile, an ambiguous style or a missing profile is `Unknown`. The profile describes a bowler's documented style. Cricsheet delivers no style tag for individual balls.
