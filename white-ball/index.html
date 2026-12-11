@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=7b1a6cab">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=82a401f8", "levels": "../data/white-ball/wb_levels.json?v=619233ce", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=74617ade", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=295f3140", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=b2efd11e", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=44679160", "levels": "../data/white-ball/wb_levels.json?v=41727ddd", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=441895cd", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=6cfca050", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=6027677c", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=5d14b82a", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=14f639e0", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=63b4e29e", "lazy": true}};</script>
 <script src="../assets/dash.js?v=46f4fd25"></script>
 </head>
 <body>
@@ -68,6 +68,23 @@
 .wb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
 .wb-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
 .wb-details ul{line-height:1.6;padding-left:1.2em;max-width:62em}
+.wb-wrap{scrollbar-gutter:stable}
+.wb-table th:last-child,.wb-table td:last-child{padding-right:14px}
+.wb-table.wb-small{min-width:0}
+.wb-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.wb-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.wb-ps-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:start}
+.wb-ps-grid>*{min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
+.wb-h4{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);margin:0;letter-spacing:.02em;text-transform:uppercase;color:var(--color-fg-muted)}
+.wb-chart .wb-quad{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);font-style:italic;opacity:.8;pointer-events:none}
+.wb-chart .wb-ref{stroke:var(--cds-chart-reference);stroke-width:1.2}
+.wb-chart .wb-diag{stroke:var(--cds-chart-reference);stroke-width:1.2;stroke-dasharray:5 4}
+.wb-chart .wb-leader{stroke:var(--color-fg-muted);stroke-width:.8;opacity:.7}
+.wb-chart .wb-lab-pin{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);pointer-events:none}
+.wb-chart .wb-row-hit{fill:transparent;cursor:pointer}
+.wb-chart .wb-row-hit:hover,.wb-chart .wb-row-hit.is-pinned{fill:var(--color-fg);fill-opacity:.05}
+.wb-chart .wb-dim{opacity:.4}
+@media(max-width:860px){.wb-ps-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
 @media(max-width:600px){#f-series{width:100%;min-width:0}}
 </style>
@@ -81,6 +98,7 @@
     <nav class="chart-links" aria-label="Jump to charts">
       <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
       <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
+      <a href="#tactics">Pace, spin and scoring <span aria-hidden="true">↓</span></a>
     </nav>
   </header>
 
@@ -97,6 +115,7 @@
       <label>Team <select class="dash-select" data-draw="f_team" aria-label="Team"></select></label>
       <label>Opposition <select class="dash-select" data-draw="f_opp" aria-label="Opposition"></select></label>
       <label>Venue <select class="dash-select" id="f-side" aria-label="Home, away or neutral"><option value="">Home or away</option><option value="0">Home</option><option value="1">Away</option><option value="2">Neutral</option></select></label>
+      <label>Innings <select class="dash-select" id="f-inn" aria-label="Batting first or chasing"><option value="">Both innings</option><option value="1">Batting first (setting)</option><option value="2">Batting second (chasing)</option></select></label>
       <label>Played in <select class="dash-select" data-draw="f_country" aria-label="Host country"></select></label>
       <label>From <select class="dash-select" data-draw="f_y0" aria-label="From year"></select></label>
       <label>to <select class="dash-select" data-draw="f_y1" aria-label="To year"></select></label>
@@ -105,7 +124,7 @@
       <button type="button" class="wb-btn" id="f-reset">Reset filters</button>
     </div>
     <p class="wb-note" data-draw="f_summary">Loading match data…</p>
-    <p class="wb-note">Home and away are relative to each player's own team (for the IPL, the franchise's home ground). Runs Added keeps the full model's expectations, so it still means "against an average player in the same situation".</p>
+    <p class="wb-note">Home and away are relative to each player's own team (for the IPL, the franchise's home ground). Innings follows the player's side: for a bowler, "batting first" means their side set the target and they were defending it. Runs Added keeps the full model's expectations, so it still means "against an average player in the same situation".</p>
   </div>
 
 
@@ -163,6 +182,7 @@
             <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
             <th data-field="inns" class="wb-num">Inns</th><th data-field="runs" class="wb-num">Runs</th><th data-field="balls" class="wb-num">Balls</th>
             <th data-field="sr" class="wb-num">SR</th><th data-field="avg" class="wb-num">Avg</th>
+            <th data-field="dotp" class="wb-num" title="Share of balls faced with nothing off the bat">Dot %</th><th data-field="bdry" class="wb-num" title="Share of balls faced hit for four or six">Bdry %</th>
             <th data-field="ra" class="wb-num" aria-sort="descending">Runs Added</th><th data-field="ra100" class="wb-num">Per 100 balls</th>
             <th data-field="ra_pp" class="wb-num">Powerplay</th><th data-field="ra_mid" class="wb-num">Middle</th><th data-field="ra_death" class="wb-num">Death</th>
             <th data-field="mf_sr" class="wb-num">Match factor SR</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
@@ -172,7 +192,7 @@
       </div>
       <button type="button" class="wb-btn" data-more="b">Show all rows</button>
       <button type="button" class="wb-btn" data-less="b" hidden>Show top 50</button>
-      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Minimums start at 500 balls in T20s and 1,500 in ODIs; change them above the table.</p>
+      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six. Minimums start at 500 balls in T20s and 1,500 in ODIs; change them above the table.</p>
     </div>
 
     <div class="wb-card" id="bat-scatter-card">
@@ -203,6 +223,7 @@
             <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
             <th data-field="matches" class="wb-num">Mat</th><th data-field="balls" class="wb-num">Balls</th><th data-field="wkts" class="wb-num">Wkts</th>
             <th data-field="econ" class="wb-num">Econ</th><th data-field="avg" class="wb-num">Avg</th>
+            <th data-field="dotp" class="wb-num" title="Share of legal balls with no runs against the bowler">Dot %</th><th data-field="bdry" class="wb-num" title="Share of legal balls hit for four or six">Bdry %</th>
             <th data-field="rs" class="wb-num" aria-sort="descending">Runs saved</th><th data-field="rs100" class="wb-num">Per 100 balls</th>
             <th data-field="rs_pp" class="wb-num">Powerplay</th><th data-field="rs_mid" class="wb-num">Middle</th><th data-field="rs_death" class="wb-num">Death</th>
             <th data-field="mf_econ" class="wb-num">Match factor econ</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
@@ -212,7 +233,7 @@
       </div>
       <button type="button" class="wb-btn" data-more="w">Show all rows</button>
       <button type="button" class="wb-btn" data-less="w" hidden>Show top 50</button>
-      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Minimums start at 480 balls in T20s and 1,200 in ODIs; change them above the table.</p>
+      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six. Minimums start at 480 balls in T20s and 1,200 in ODIs; change them above the table.</p>
     </div>
 
     <div class="wb-card" id="bowl-scatter-card">
@@ -226,6 +247,65 @@
       <div class="wb-controls"><label>Bowler <select class="dash-select" data-draw="wt_pick" data-source="bowl" aria-label="Bowler"></select></label></div>
       <p class="wb-note">Runs saved per 100 balls each calendar year. Above the line is better than average.</p>
       <div class="wb-chart dash-skeleton" id="bowl-trend" data-draw="wt_chart" data-source="bowlyears"></div>
+    </div>
+  </section>
+
+  <section class="wb-sec" id="tactics">
+    <h2 class="wb-h2">Who they score against, and how</h2>
+    <p class="wb-p">Totals hide the shape of a player's game. These three views split the same Runs Added by the kind of bowler a batter faced, by whether the side was setting a target or chasing one, and by how the runs came: rotating the strike or clearing the rope. Everything here follows the filters at the top.</p>
+
+    <div class="wb-card" id="ps-card">
+      <h3 class="wb-h3">Against pace and spin</h3>
+      <p class="wb-note">Runs Added per 100 balls against each kind of bowler. 0 is an average batter facing the same balls in the same match situation, so it is fair to compare a powerplay opener with a middle-overs player. Bowling type comes from each bowler's listed style (see the note at the bottom of this card).</p>
+      <div class="wb-controls"><label>Min balls against pace and against spin <select class="dash-select" id="ps-min" aria-label="Minimum balls against pace and against spin"><option value="60">60</option><option value="120">120</option><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option></select></label></div>
+      <div class="wb-ps-grid">
+        <div>
+          <h4 class="wb-h4">Every batter</h4>
+          <p class="wb-note">Right is better against pace, up is better against spin. Above the dashed diagonal, a batter does better against spin than pace. Select a dot to see that batter by bowling type.</p>
+          <div class="wb-chart dash-skeleton" id="ps-scatter" data-draw="ps_scatter"></div>
+        </div>
+        <div>
+          <h4 class="wb-h4">One batter, by bowling type</h4>
+          <div class="wb-controls"><label>Batter <select class="dash-select" data-draw="ps_pick" aria-label="Batter for the bowling-type breakdown"></select></label></div>
+          <p class="wb-note">Each dot is the batter's Runs Added per 100 balls; the grey tick is the average batter against that type under the same filters. Faded rows have fewer than 60 balls.</p>
+          <div class="wb-chart wb-short dash-skeleton" id="ps-strip" data-draw="ps_strip"></div>
+        </div>
+      </div>
+      <h4 class="wb-h4">Ranked against one type</h4>
+      <div class="wb-controls">
+        <label>Against <select class="dash-select" id="ps-group" aria-label="Bowling type"><option value="pace">Pace</option><option value="spin">Spin</option><option value="RAP">Right-arm pace</option><option value="LAP">Left-arm pace</option><option value="Off">Off-spin</option><option value="Leg">Leg-spin / wrist spin</option><option value="SLA">Left-arm orthodox</option></select></label>
+        <input class="wb-search" id="ps-q" type="search" placeholder="Search a player" aria-label="Search a batter">
+      </div>
+      <div class="wb-wrap">
+        <table class="wb-table" id="ps-table" aria-label="Batters ranked against one bowling type">
+          <thead><tr>
+            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th>
+            <th data-field="balls" class="wb-num">Balls</th><th data-field="runs" class="wb-num">Runs</th><th data-field="sr" class="wb-num">SR</th>
+            <th data-field="outs" class="wb-num">Outs</th><th data-field="avg" class="wb-num">Avg</th>
+            <th data-field="dotp" class="wb-num">Dot %</th><th data-field="bdry" class="wb-num">Bdry %</th>
+            <th data-field="ra100" class="wb-num" aria-sort="descending">Per 100 balls</th><th data-field="gap" class="wb-num" title="Per 100 balls minus the average batter against this type">vs average</th>
+          </tr></thead>
+          <tbody data-draw="ps_rows"></tbody>
+        </table>
+      </div>
+      <button type="button" class="wb-btn" id="ps-more">Show all rows</button>
+      <p class="wb-note" data-draw="ps_cov">Bowling types load when you reach this section.</p>
+    </div>
+
+    <div class="wb-card" id="inn-card">
+      <h3 class="wb-h3">Setting a target or chasing one</h3>
+      <div class="wb-controls"><label>Show <select class="dash-select" id="inn-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label></div>
+      <p class="wb-note" data-draw="inn_note">Runs Added per 100 balls when the player's side batted first and when it batted second, for the players with the most balls under these filters. Rows are ordered from those who do best chasing to those who do best setting.</p>
+      <ul class="wb-legend" data-draw="inn_legend"></ul>
+      <div class="wb-chart dash-skeleton" id="inn-chart" data-draw="inn_chart"></div>
+    </div>
+
+    <div class="wb-card" id="how-card">
+      <h3 class="wb-h3" data-draw="how_title">How the runs come</h3>
+      <div class="wb-controls"><label>Show <select class="dash-select" id="how-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label></div>
+      <p class="wb-note" data-draw="how_note">—</p>
+      <ul class="wb-legend" data-draw="how_legend"></ul>
+      <div class="wb-chart wb-tall dash-skeleton" id="how-scatter" data-draw="how_scatter"></div>
     </div>
   </section>
 
@@ -253,6 +333,9 @@
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
       <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>
       <li><b>Run outs.</b> The cost goes to the batter who is out, and the bowler gets nothing for it. Wides and no-balls count against the bowler.</li>
+      <li><b>Bowling types.</b> Each bowler's listed style (from ESPNcricinfo, matched to Cricsheet by player ID) puts every ball into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) or left-arm orthodox. A bowler listed with two styles of the same kind goes by the first; one listed as both pace and spin, or with no listed style, is Unknown. That leaves about 1% of balls in the IPL and less in T20Is and ODIs. It is the bowler's usual style, not a tag on each ball.</li>
+      <li><b>Setting and chasing.</b> Rain-shortened chases count as chases. The split by bowling type leaves out a non-striker's run out, which no bowler caused, so the types add up to slightly less than a batter's total.</li>
+      <li><b>Dots and boundaries.</b> A batter's dot ball is a ball faced, not a no-ball, with nothing off the bat. A bowler's is a legal ball with no runs against the bowler. Boundaries are fours and sixes that reached the rope; all-run fours don't count.</li>
       <li>The model script and its inputs are in the GitHub repo (scripts/ and data/).</li>
     </ul>
   </details>
@@ -310,177 +393,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
 });
 </script>
 
-<script>
-// Filter engine: rebuilds every leaderboard, chart and season row from one-row-per-player-per-match data,
-// so all numbers follow the filters. Each format's file loads the first time you switch to it.
-(function () {
-  const DEF = {IPL: {bMin: 500, wMin: 480}, T20I: {bMin: 500, wMin: 480}, ODI: {bMin: 1500, wMin: 1200}};
-  const F = WB.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '',
-    bMin: 500, bRuns: 0, wMin: 480, wWk: 0, wMat: 0};
-  const MLS = {}, cache = {};
-  function ml() {
-    const id = 'ml_' + WB.fmt, g = dash.data(id);
-    if (g.status !== 'ok') return {status: g.status};
-    if (!MLS[WB.fmt]) {
-      const d = g.data, idx = (cols) => Object.fromEntries(cols.map((c, i) => [c, i]));
-      const M = {players: d.players, teams: d.teams, M: d.matches, mc: idx(d.match_cols), bat: d.bat, bc: idx(d.bat_cols), bowl: d.bowl, wc: idx(d.bowl_cols)};
-      const ys = d.matches.map((m) => m[M.mc.year]);
-      M.yMin = Math.min(...ys); M.yMax = Math.max(...ys);
-      MLS[WB.fmt] = M;
-    }
-    return {status: 'ok', ML: MLS[WB.fmt]};
-  }
-  WB.ml = () => ml().ML || null;
-  const pass = (ML, row, c) => {
-    const m = ML.M[row[c.m]], mc = ML.mc;
-    if (F.team !== '' && row[c.t] !== +F.team) return false;
-    if (F.opp !== '' && row[c.o] !== +F.opp) return false;
-    if (m[mc.year] < F.y0 || m[mc.year] > F.y1) return false;
-    if (F.kind && m[mc.kind] !== F.kind) return false;
-    if (F.country && m[mc.country] !== F.country) return false;
-    if (F.series) {
-      const hay = (String(m[mc.event]) + ' ' + String(m[mc.season])).toLowerCase();
-      if (!hay.includes(F.series)) return false;
-    }
-    if (F.side !== '') {
-      const side = row[c.t] === m[mc.t1] ? m[mc.side1] : m[mc.side2];
-      if (side !== +F.side) return false;
-    }
-    return true;
-  };
-  WB.filtersOn = () => {
-    const M = WB.ml();
-    return F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.kind || F.series || (M && (F.y0 > M.yMin || F.y1 < M.yMax));
-  };
-  function sumBy(ML, rows, c, keyFn, fields) {
-    const out = new Map();
-    for (const r of rows) {
-      const k = keyFn(r);
-      let a = out.get(k);
-      if (!a) { a = {n: 0, apps: 0, teams: new Map(), y0: 9999, y1: 0}; fields.forEach((f) => { a[f] = 0; }); out.set(k, a); }
-      fields.forEach((f) => { a[f] += r[c[f]]; });
-      a.n++;
-      if (c.outs === undefined || r[c.balls] > 0 || r[c.outs] > 0) a.apps++;
-      a.teams.set(r[c.t], (a.teams.get(r[c.t]) || 0) + 1);
-      const y = ML.M[r[c.m]][ML.mc.year]; if (y < a.y0) a.y0 = y; if (y > a.y1) a.y1 = y;
-    }
-    return out;
-  }
-  const BF = ['runs', 'balls', 'outs', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oR', 'oF', 'oO'];
-  const WF = ['balls', 'conc', 'wkts', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oC', 'oB', 'oW'];
-  const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
-  const per100 = (v, b) => (b >= 60 ? r1(100 * v / b) : null);
-  function teamName(ML, a) {
-    const ts = [...a.teams.entries()].sort((x, y) => y[1] - x[1]).map(([t]) => ML.teams[t]);
-    return WB.fmt === 'IPL' ? ts[0] : ts.slice().sort().join('/');
-  }
-  function build(ML, useF) {
-    const c = ML.bc, w = ML.wc, fmt = WB.fmt;
-    const ok = (row, cc) => !useF || pass(ML, row, cc);
-    const bat = ML.bat.filter((r) => ok(r, c)), bowl = ML.bowl.filter((r) => ok(r, w));
-    const d = DEF[fmt];
-    const bMin = useF ? F.bMin : d.bMin, bRuns = useF ? F.bRuns : 0, wMin = useF ? F.wMin : d.wMin, wWk = useF ? F.wWk : 0, wMat = useF ? F.wMat : 0;
-    const matchIds = new Set(bat.map((r) => r[c.m]));
-    const matchPairs = d3.rollups(matchIds, (ids) => ids.length, (id) => {
-      const m = ML.M[id];
-      return [m[ML.mc.t1], m[ML.mc.t2]].sort((a, b) => a - b).join(',');
-    }).map(([key, count]) => [...key.split(',').map((i) => ML.teams[+i]), count]);
-    const out = {bat: [], bowl: [], batyears: [], bowlyears: [], matchPairs, nMatches: matchIds.size};
-    sumBy(ML, bat, c, (r) => r[c.p], BF).forEach((a, p) => {
-      if (a.balls < bMin || a.runs < bRuns || a.balls === 0) return;
-      const sr = 100 * a.runs / a.balls, avg = a.outs ? a.runs / a.outs : null;
-      out.bat.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
-        sr: r1(sr), avg: avg == null ? null : r1(avg), ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
-        ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
-        mf_sr: a.oF ? r2(sr / (100 * a.oR / a.oF)) : null, mf_avg: avg != null && a.oO ? r2(avg / (a.oR / a.oO)) : null});
-    });
-    sumBy(ML, bowl, w, (r) => r[w.p], WF).forEach((a, p) => {
-      if (a.balls < wMin || a.wkts < wWk || a.n < wMat || a.balls === 0) return;
-      const econ = 6 * a.conc / a.balls, avg = a.wkts ? a.conc / a.wkts : null;
-      out.bowl.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
-        econ: r2(econ), avg: avg == null ? null : r1(avg), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
-        rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
-        mf_econ: a.oB ? r2((6 * a.oC / a.oB) / econ) : null, mf_avg: avg != null && a.oW ? r2((a.oC / a.oW) / avg) : null});
-    });
-    const yMinBalls = fmt === 'ODI' ? 300 : 120;
-    sumBy(ML, bat, c, (r) => r[c.p] + '|' + ML.M[r[c.m]][ML.mc.year], BF).forEach((a, k) => {
-      if (a.balls < yMinBalls) return;
-      const [p, y] = k.split('|');
-      out.batyears.push({fmt, player: ML.players[+p], year: +y, ra100: r2(100 * a.v / a.balls), runs: a.runs, balls: a.balls});
-    });
-    sumBy(ML, bowl, w, (r) => r[w.p] + '|' + ML.M[r[w.m]][ML.mc.year], WF).forEach((a, k) => {
-      if (a.balls < yMinBalls) return;
-      const [p, y] = k.split('|');
-      out.bowlyears.push({fmt, player: ML.players[+p], year: +y, rs100: r2(100 * a.v / a.balls), wkts: a.wkts, balls: a.balls});
-    });
-    return out;
-  }
-  // Same shape as dash.data: computed sets come from the filtered rows; the rest pass through.
-  WB.get = function (id, base) {
-    if (!['bat', 'bowl', 'batyears', 'bowlyears', 'matchPairs'].includes(id)) return dash.data(id);
-    const g = ml();
-    if (g.status !== 'ok') return {status: g.status, data: []};
-    const key = WB.fmt + (base ? '|base' : '|' + JSON.stringify(F));
-    if (!cache[key]) cache[key] = build(g.ML, !base);
-    return {status: 'ok', data: cache[key][id], n: cache[key].nMatches};
-  };
-  const MODEL = ['l_fmt', 'l_bat', 'l_batv', 'l_bowl', 'l_bowlv', 'l_rate', 'l_ratev', 'b_rows', 'w_rows', 'bat_scatter', 'bowl_scatter',
-    'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'f_summary', 'phase_pick', 'phase_profile', 'phase_waterfall', 'matchup_chord'];
-  WB.redraw = () => MODEL.forEach((n) => dash.draw(n));
-
-  const opts = (sel, list, value, allLabel) => { sel.replaceChildren(new Option(allLabel, ''), ...list.map(([v, l]) => new Option(l, v))); sel.value = value; };
-  const teamList = (ML) => ML.teams.map((t, i) => [String(i), t]).sort((a, b) => a[1].localeCompare(b[1]));
-  const withML = (fn) => (sel) => { const M = WB.ml(); if (!M) { sel.replaceChildren(new Option('Loading…', '')); return; } fn(sel, M); };
-  dash.draw('f_team', withML((sel, M) => { opts(sel, teamList(M), F.team, 'All teams'); sel.onchange = () => { F.team = sel.value; WB.redraw(); }; }));
-  dash.draw('f_opp', withML((sel, M) => { opts(sel, teamList(M), F.opp, 'Any opposition'); sel.onchange = () => { F.opp = sel.value; WB.redraw(); }; }));
-  dash.draw('f_country', withML((sel, M) => {
-    const cs = [...new Set(M.M.map((m) => m[M.mc.country]))].filter((x) => x && x !== 'Other').sort();
-    opts(sel, cs.map((x) => [x, x]), F.country, 'Any country');
-    sel.onchange = () => { F.country = sel.value; WB.redraw(); };
-  }));
-  dash.draw('f_kind', withML((sel, M) => {
-    const ks = [...new Set(M.M.map((m) => m[M.mc.kind]))].sort();
-    opts(sel, ks.map((x) => [x, x]), F.kind, 'Any competition');
-    sel.disabled = ks.length < 2;
-    sel.onchange = () => { F.kind = sel.value; WB.redraw(); };
-  }));
-  const yearSel = (key, first) => withML((sel, M) => {
-    if (first ? F.y0 < M.yMin || F.y0 > M.yMax : F.y1 > M.yMax || F.y1 < M.yMin) F[key] = first ? M.yMin : M.yMax;
-    const ys = []; for (let y = M.yMin; y <= M.yMax; y++) ys.push(y);
-    sel.replaceChildren(...ys.map((y) => new Option(String(y), String(y))));
-    sel.value = String(F[key]);
-    sel.onchange = () => { F[key] = +sel.value; WB.redraw(); };
-  });
-  dash.draw('f_y0', yearSel('y0', true));
-  dash.draw('f_y1', yearSel('y1', false));
-  dash.draw('f_summary', (el) => {
-    const g = WB.get('bat');
-    if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'Match data unavailable.' : 'Loading match data…'; return; }
-    const unit = WB.fmt === 'IPL' ? 'IPL matches' : WB.fmt === 'T20I' ? 'T20Is' : 'ODIs';
-    el.textContent = `${g.n} ${unit} match these filters: ${g.data.length} batters and ${WB.get('bowl').data.length} bowlers qualify.` + (WB.filtersOn() ? '' : ' No filters on.');
-  });
-  const setVal = (sel, v) => document.querySelectorAll(sel).forEach((e) => { e.value = String(v); });
-  function resetFilters(keepMins) {
-    const d = DEF[WB.fmt], M = WB.ml();
-    Object.assign(F, {team: '', opp: '', side: '', country: '', y0: M ? M.yMin : 0, y1: M ? M.yMax : 9999, kind: '', series: ''});
-    if (!keepMins) { Object.assign(F, {bMin: d.bMin, bRuns: 0, wMin: d.wMin, wWk: 0, wMat: 0}); setVal('#b-min', d.bMin); setVal('#w-min', d.wMin); setVal('#b-runs', 0); setVal('#w-wk', 0); setVal('#w-mat', 0); }
-    setVal('#f-side', ''); setVal('#f-series', '');
-    ['f_team', 'f_opp', 'f_country', 'f_kind', 'f_y0', 'f_y1'].forEach((n) => dash.draw(n));
-    WB.redraw();
-  }
-  const on = (sel, ev, fn) => document.querySelectorAll(sel).forEach((e) => e.addEventListener(ev, () => fn(e)));
-  on('[data-fmt]', 'click', () => resetFilters(false));
-  on('#f-reset', 'click', () => resetFilters(true));
-  on('#f-side', 'change', (e) => { F.side = e.value; WB.redraw(); });
-  let tmr = null;
-  on('#f-series', 'input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { F.series = e.value.trim().toLowerCase(); WB.redraw(); }, 250); });
-  on('#b-min', 'change', (e) => { F.bMin = +e.value; WB.redraw(); });
-  on('#b-runs', 'change', (e) => { F.bRuns = +e.value; WB.redraw(); });
-  on('#w-min', 'change', (e) => { F.wMin = +e.value; WB.redraw(); });
-  on('#w-wk', 'change', (e) => { F.wWk = +e.value; WB.redraw(); });
-  on('#w-mat', 'change', (e) => { F.wMat = +e.value; WB.redraw(); });
-})();
-</script>
+<script src="../assets/wb-engine.js?v=c2236f92"></script>
 
 <script>
 // Lede
@@ -510,16 +423,16 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
 (function () {
   const COLS = {
     b: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'inns', n: 1}, {k: 'runs', n: 1}, {k: 'balls', n: 1},
-      {k: 'sr', n: 1, d: 1}, {k: 'avg', n: 1, d: 1}, {k: 'ra', n: 1, d: 1, hi: 1, sign: 1}, {k: 'ra100', n: 1, d: 2, sign: 1},
+      {k: 'sr', n: 1, d: 1}, {k: 'avg', n: 1, d: 1}, {k: 'dotp', n: 1, d: 1}, {k: 'bdry', n: 1, d: 1}, {k: 'ra', n: 1, d: 1, hi: 1, sign: 1}, {k: 'ra100', n: 1, d: 2, sign: 1},
       {k: 'ra_pp', n: 1, d: 1, sign: 1}, {k: 'ra_mid', n: 1, d: 1, sign: 1}, {k: 'ra_death', n: 1, d: 1, sign: 1},
       {k: 'mf_sr', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}],
     w: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'matches', n: 1}, {k: 'balls', n: 1}, {k: 'wkts', n: 1},
-      {k: 'econ', n: 1, d: 2}, {k: 'avg', n: 1, d: 1}, {k: 'rs', n: 1, d: 1, hi: 1, sign: 1}, {k: 'rs100', n: 1, d: 2, sign: 1},
+      {k: 'econ', n: 1, d: 2}, {k: 'avg', n: 1, d: 1}, {k: 'dotp', n: 1, d: 1}, {k: 'bdry', n: 1, d: 1}, {k: 'rs', n: 1, d: 1, hi: 1, sign: 1}, {k: 'rs100', n: 1, d: 2, sign: 1},
       {k: 'rs_pp', n: 1, d: 1, sign: 1}, {k: 'rs_mid', n: 1, d: 1, sign: 1}, {k: 'rs_death', n: 1, d: 1, sign: 1},
       {k: 'mf_econ', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}]
   };
   const SRC = {b: 'bat', w: 'bowl'};
-  const LOW_FIRST = {b: [], w: ['econ', 'avg']};
+  const LOW_FIRST = {b: ['dotp'], w: ['econ', 'avg', 'bdry']};
   const msgRow = (n, text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = n; td.textContent = text; tr.append(td); return tr; };
   Object.keys(COLS).forEach((id) => {
     dash.draw(id + '_rows', (tb) => {
@@ -962,6 +875,8 @@ dash.draw('level_chart', (el) => {
   });
 }
 </script>
+
+<script src="../assets/wb-tactics.js?v=9ce5aedc"></script>
 
 </div>
 <footer class="site-foot">

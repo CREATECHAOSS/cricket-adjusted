@@ -20,6 +20,42 @@ def load_styles(path=LOOKUP):
         return {row['cricsheet_id']: row['style'] for row in csv.DictReader(source)}
 
 
+# Granular bowling types. Left-arm wrist spin joins legbreak as "Leg / wrist spin".
+SUBTYPES = ('RAP', 'LAP', 'Off', 'Leg', 'SLA', 'Unknown')
+SUBTYPE_FAMILY = {'RAP': 'Pace', 'LAP': 'Pace', 'Off': 'Spin', 'Leg': 'Spin', 'SLA': 'Spin'}
+SUBTYPE_PATTERNS = (
+    ('RAP', re.compile(r'right arm (?:slow medium|medium fast|fast medium|medium|fast)')),
+    ('LAP', re.compile(r'left arm (?:slow medium|medium fast|fast medium|medium|fast)')),
+    ('Off', re.compile(r'(?:right arm )?offbreak')),
+    ('Leg', re.compile(r'(?:right arm )?legbreak(?: googly)?|(?:left arm )?wrist spin')),
+    ('SLA', re.compile(r'slow left arm orthodox')),
+)
+
+
+def subtype(source_style):
+    """One granular type for a lookup row's source_style ('a, b | c' = records joined by ' | ').
+
+    Every listed style must belong to one family (pace or spin); the first listed style then decides the type.
+    A mixed pace and spin profile, or any unrecognized style, is Unknown, which matches the Pace/Spin column.
+    """
+    found = []
+    for record in source_style.split(' | '):
+        for part in record.split(','):
+            part = ' '.join(part.lower().replace('-', ' ').split())
+            if not part:
+                continue
+            kind = next((code for code, pattern in SUBTYPE_PATTERNS if pattern.fullmatch(part)), 'Unknown')
+            found.append(kind)
+    if not found or 'Unknown' in found or len({SUBTYPE_FAMILY[k] for k in found}) > 1:
+        return 'Unknown'
+    return found[0]
+
+
+def load_subtypes(path=LOOKUP):
+    with open(path, encoding='utf-8', newline='') as source:
+        return {row['cricsheet_id']: subtype(row['source_style']) for row in csv.DictReader(source)}
+
+
 def normalize(source_style):
     types = set()
     for part in source_style.lower().split(','):

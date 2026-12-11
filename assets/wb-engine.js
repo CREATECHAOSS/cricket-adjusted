@@ -1,8 +1,9 @@
 // Filter engine: rebuilds every leaderboard, chart and season row from one-row-per-player-per-match data,
 // so all numbers follow the filters. Each format's file loads the first time you switch to it.
+// Loaded by src/white_ball_page_v2.html after window.WB is set up; wb-tactics.js builds on WB.pass and WB.ml.
 (function () {
   const DEF = {IPL: {bMin: 500, wMin: 480}, T20I: {bMin: 500, wMin: 480}, ODI: {bMin: 1500, wMin: 1200}};
-  const F = WB.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '',
+  const F = WB.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '', inn: '',
     bMin: 500, bRuns: 0, wMin: 480, wWk: 0, wMat: 0};
   const MLS = {}, cache = {};
   function ml() {
@@ -18,8 +19,11 @@
     return {status: 'ok', ML: MLS[WB.fmt]};
   }
   WB.ml = () => ml().ML || null;
-  const pass = (ML, row, c) => {
+  // inn: '1' keeps matches where the player's side batted first (setting a target), '2' where it chased.
+  // skipInn lets a chart compare both innings under every other filter.
+  const pass = WB.pass = (ML, row, c, skipInn) => {
     const m = ML.M[row[c.m]], mc = ML.mc;
+    if (F.inn && !skipInn && (m[mc.bat1] === row[c.t]) !== (F.inn === '1')) return false;
     if (F.team !== '' && row[c.t] !== +F.team) return false;
     if (F.opp !== '' && row[c.o] !== +F.opp) return false;
     if (m[mc.year] < F.y0 || m[mc.year] > F.y1) return false;
@@ -37,7 +41,7 @@
   };
   WB.filtersOn = () => {
     const M = WB.ml();
-    return F.team !== '' || F.opp !== '' || F.side !== '' || F.country || F.kind || F.series || (M && (F.y0 > M.yMin || F.y1 < M.yMax));
+    return F.team !== '' || F.opp !== '' || F.side !== '' || F.inn || F.country || F.kind || F.series || (M && (F.y0 > M.yMin || F.y1 < M.yMax));
   };
   function sumBy(ML, rows, c, keyFn, fields) {
     const out = new Map();
@@ -53,8 +57,9 @@
     }
     return out;
   }
-  const BF = ['runs', 'balls', 'outs', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oR', 'oF', 'oO'];
-  const WF = ['balls', 'conc', 'wkts', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oC', 'oB', 'oW'];
+  const BF = ['runs', 'balls', 'outs', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oR', 'oF', 'oO', 'f4', 'f6', 'dot'];
+  const WF = ['balls', 'conc', 'wkts', 'v', 'v_pp', 'b_pp', 'v_mid', 'b_mid', 'v_death', 'b_death', 'oC', 'oB', 'oW', 'dot', 'c4', 'c6'];
+  WB.sumBy = sumBy;
   const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
   const per100 = (v, b) => (b >= 60 ? r1(100 * v / b) : null);
   function teamName(ML, a) {
@@ -67,21 +72,28 @@
     const bat = ML.bat.filter((r) => ok(r, c)), bowl = ML.bowl.filter((r) => ok(r, w));
     const d = DEF[fmt];
     const bMin = useF ? F.bMin : d.bMin, bRuns = useF ? F.bRuns : 0, wMin = useF ? F.wMin : d.wMin, wWk = useF ? F.wWk : 0, wMat = useF ? F.wMat : 0;
-    const out = {bat: [], bowl: [], batyears: [], bowlyears: [], nMatches: new Set(bat.map((r) => r[c.m])).size};
+    const matchIds = new Set(bat.map((r) => r[c.m]));
+    const matchPairs = d3.rollups(matchIds, (ids) => ids.length, (id) => {
+      const m = ML.M[id];
+      return [m[ML.mc.t1], m[ML.mc.t2]].sort((a, b) => a - b).join(',');
+    }).map(([key, count]) => [...key.split(',').map((i) => ML.teams[+i]), count]);
+    const out = {bat: [], bowl: [], batyears: [], bowlyears: [], matchPairs, nMatches: matchIds.size};
     sumBy(ML, bat, c, (r) => r[c.p], BF).forEach((a, p) => {
       if (a.balls < bMin || a.runs < bRuns || a.balls === 0) return;
       const sr = 100 * a.runs / a.balls, avg = a.outs ? a.runs / a.outs : null;
       out.bat.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
-        sr: r1(sr), avg: avg == null ? null : r1(avg), ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
-        ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death),
+        sr: r1(sr), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.f4 + a.f6) / a.balls),
+        f4: a.f4, f6: a.f6, ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
+        ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         mf_sr: a.oF ? r2(sr / (100 * a.oR / a.oF)) : null, mf_avg: avg != null && a.oO ? r2(avg / (a.oR / a.oO)) : null});
     });
     sumBy(ML, bowl, w, (r) => r[w.p], WF).forEach((a, p) => {
       if (a.balls < wMin || a.wkts < wWk || a.n < wMat || a.balls === 0) return;
       const econ = 6 * a.conc / a.balls, avg = a.wkts ? a.conc / a.wkts : null;
       out.bowl.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
-        econ: r2(econ), avg: avg == null ? null : r1(avg), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
-        rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death),
+        econ: r2(econ), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.c4 + a.c6) / a.balls),
+        wk100: r2(100 * a.wkts / a.balls), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
+        rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         mf_econ: a.oB ? r2((6 * a.oC / a.oB) / econ) : null, mf_avg: avg != null && a.oW ? r2((a.oC / a.oW) / avg) : null});
     });
     const yMinBalls = fmt === 'ODI' ? 300 : 120;
@@ -99,7 +111,7 @@
   }
   // Same shape as dash.data: computed sets come from the filtered rows; the rest pass through.
   WB.get = function (id, base) {
-    if (!['bat', 'bowl', 'batyears', 'bowlyears'].includes(id)) return dash.data(id);
+    if (!['bat', 'bowl', 'batyears', 'bowlyears', 'matchPairs'].includes(id)) return dash.data(id);
     const g = ml();
     if (g.status !== 'ok') return {status: g.status, data: []};
     const key = WB.fmt + (base ? '|base' : '|' + JSON.stringify(F));
@@ -107,8 +119,9 @@
     return {status: 'ok', data: cache[key][id], n: cache[key].nMatches};
   };
   const MODEL = ['l_fmt', 'l_bat', 'l_batv', 'l_bowl', 'l_bowlv', 'l_rate', 'l_ratev', 'b_rows', 'w_rows', 'bat_scatter', 'bowl_scatter',
-    'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'f_summary'];
-  WB.redraw = () => MODEL.forEach((n) => dash.draw(n));
+    'bt_pick', 'bt_chart', 'wt_pick', 'wt_chart', 'f_summary', 'phase_pick', 'phase_profile', 'phase_waterfall', 'matchup_chord'];
+  WB.more = [];  // drawings added by other scripts that must follow the filters too
+  WB.redraw = () => MODEL.concat(WB.more).forEach((n) => dash.draw(n));
 
   const opts = (sel, list, value, allLabel) => { sel.replaceChildren(new Option(allLabel, ''), ...list.map(([v, l]) => new Option(l, v))); sel.value = value; };
   const teamList = (ML) => ML.teams.map((t, i) => [String(i), t]).sort((a, b) => a[1].localeCompare(b[1]));
@@ -137,16 +150,16 @@
   dash.draw('f_y1', yearSel('y1', false));
   dash.draw('f_summary', (el) => {
     const g = WB.get('bat');
-    if (g.status !== 'ok') { el.textContent = 'Loading match data…'; return; }
+    if (g.status !== 'ok') { el.textContent = g.status === 'error' ? 'Match data unavailable.' : 'Loading match data…'; return; }
     const unit = WB.fmt === 'IPL' ? 'IPL matches' : WB.fmt === 'T20I' ? 'T20Is' : 'ODIs';
     el.textContent = `${g.n} ${unit} match these filters: ${g.data.length} batters and ${WB.get('bowl').data.length} bowlers qualify.` + (WB.filtersOn() ? '' : ' No filters on.');
   });
   const setVal = (sel, v) => document.querySelectorAll(sel).forEach((e) => { e.value = String(v); });
   function resetFilters(keepMins) {
     const d = DEF[WB.fmt], M = WB.ml();
-    Object.assign(F, {team: '', opp: '', side: '', country: '', y0: M ? M.yMin : 0, y1: M ? M.yMax : 9999, kind: '', series: ''});
+    Object.assign(F, {team: '', opp: '', side: '', country: '', y0: M ? M.yMin : 0, y1: M ? M.yMax : 9999, kind: '', series: '', inn: ''});
     if (!keepMins) { Object.assign(F, {bMin: d.bMin, bRuns: 0, wMin: d.wMin, wWk: 0, wMat: 0}); setVal('#b-min', d.bMin); setVal('#w-min', d.wMin); setVal('#b-runs', 0); setVal('#w-wk', 0); setVal('#w-mat', 0); }
-    setVal('#f-side', ''); setVal('#f-series', '');
+    setVal('#f-side', ''); setVal('#f-inn', ''); setVal('#f-series', '');
     ['f_team', 'f_opp', 'f_country', 'f_kind', 'f_y0', 'f_y1'].forEach((n) => dash.draw(n));
     WB.redraw();
   }
@@ -154,6 +167,7 @@
   on('[data-fmt]', 'click', () => resetFilters(false));
   on('#f-reset', 'click', () => resetFilters(true));
   on('#f-side', 'change', (e) => { F.side = e.value; WB.redraw(); });
+  on('#f-inn', 'change', (e) => { F.inn = e.value; WB.redraw(); });
   let tmr = null;
   on('#f-series', 'input', (e) => { clearTimeout(tmr); tmr = setTimeout(() => { F.series = e.value.trim().toLowerCase(); WB.redraw(); }, 250); });
   on('#b-min', 'change', (e) => { F.bMin = +e.value; WB.redraw(); });
