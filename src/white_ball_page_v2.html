@@ -63,6 +63,82 @@
 .wb-chart .wb-row-hit{fill:transparent;cursor:pointer}
 .wb-chart .wb-row-hit:hover,.wb-chart .wb-row-hit.is-pinned{fill:var(--color-fg);fill-opacity:.05}
 .wb-chart .wb-dim{opacity:.4}
+/* True Talent card: the Tests page's range plot. --tt-hue is terracotta for batting, forest green for bowling. */
+#wb-tt{--tt-bat:#B5432A;--tt-bowl:#2A6F5B;--tt-hue:var(--tt-bat)}
+#wb-tt[data-tt-role="bowl"]{--tt-hue:var(--tt-bowl)}
+@media(prefers-color-scheme:dark){#wb-tt{--tt-bat:#DE6E50;--tt-bowl:#62B49B}}
+.tt-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-sm) var(--cds-gap-lg)}
+.tt-card-intro{flex:1 1 30em;display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
+.tt-controls{flex:0 1 auto}
+.tt-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg));font-size:12.5px;color:var(--color-fg)}
+.tt-legend>span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tt-legend i{display:inline-block;flex:none}
+.tt-key-dot{width:11px;height:11px;border-radius:50%;background:var(--tt-hue);box-shadow:0 0 0 2px var(--color-panel)}
+.tt-key-raw{width:11px;height:11px;border-radius:50%;border:2px solid var(--color-fg);box-sizing:border-box;background:var(--color-panel)}
+.tt-key-bar{width:26px;height:12px;border-radius:999px;background:color-mix(in srgb,var(--tt-hue) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tt-hue) 40%,transparent)}
+.tt-key-cons{width:3px;height:16px;border-radius:2px;background:var(--color-fg)}
+.tt-key-ref{width:0;height:16px;border-left:1.5px dashed var(--cds-chart-reference)}
+.tt-chart{position:relative;min-height:240px}
+.tt-list{display:flex;flex-direction:column}
+.tt-head,.tt-row{display:grid;grid-template-columns:2.2em minmax(7.5em,11.5em) minmax(0,1fr) 4.8em 7.4em;align-items:center;column-gap:14px}
+.tt-head{min-height:38px;font:600 11.5px/1.25 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line)}
+.tt-row{width:100%;min-height:38px;margin:0;padding:5px 0;border:0;border-bottom:1px solid var(--color-border-line);border-radius:0;background:none;color:var(--color-fg);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;transition:background-color .12s}
+.tt-row:hover,.tt-row:focus-visible{background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg))}
+.tt-row:focus-visible{outline:2px solid var(--tt-hue);outline-offset:-2px}
+.tt-row.is-selected{background:color-mix(in srgb,var(--tt-hue) 9%,transparent);box-shadow:inset 3px 0 0 var(--tt-hue)}
+.tt-row.is-selected .tt-name{font-weight:650}
+.tt-rank{text-align:right;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.tt-name{min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.tt-name sup{color:var(--color-fg-muted);font-size:.75em;margin-left:2px}
+.tt-val,.tt-val2{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tt-row .tt-val{font-weight:700;font-size:14.5px;color:var(--tt-hue)}
+.tt-row .tt-val2{color:var(--color-fg-muted)}
+.tt-head .tt-val,.tt-head .tt-val2{white-space:normal;letter-spacing:.02em}
+.tt-axis{position:relative;align-self:stretch;min-height:18px}
+.tt-tick{position:absolute;bottom:9px;transform:translateX(-50%);font-weight:500;letter-spacing:0;text-transform:none;font-size:11.5px;color:var(--cds-text-secondary);white-space:nowrap}
+.tt-tick-start{transform:none}
+.tt-tick-end{transform:translateX(-100%)}
+.tt-track{position:relative;height:26px}
+.tt-grid{position:absolute;top:-6px;bottom:-6px;width:1px;background:var(--cds-chart-grid)}
+.tt-ref{position:absolute;top:-6px;bottom:-6px;border-left:1.5px dashed var(--cds-chart-reference)}
+.tt-ci{position:absolute;top:50%;height:14px;margin-top:-7px;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--tt-hue) 12%,transparent),color-mix(in srgb,var(--tt-hue) 24%,transparent) 50%,color-mix(in srgb,var(--tt-hue) 12%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tt-hue) 34%,transparent)}
+.tt-link{position:absolute;top:50%;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--color-fg) 45%,transparent)}
+.tt-raw{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-sizing:border-box;border-radius:50%;border:2px solid var(--color-fg);background:var(--color-panel)}
+.tt-cons{position:absolute;top:50%;width:3px;height:20px;margin:-10px 0 0 -1.5px;border-radius:2px;background:var(--color-fg)}
+.tt-dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--tt-hue);box-shadow:0 0 0 2px var(--color-panel),0 1px 3px rgba(0,0,0,.25)}
+.tt-row:hover .tt-dot,.tt-row:focus-visible .tt-dot{transform:scale(1.15)}
+.tt-pin-label{padding:12px 0 4px;font:600 11.5px/1.2 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--tt-hue);border-bottom:1px solid var(--color-border-line)}
+.tt-info{display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;padding:0;width:20px;height:20px;border:1px solid var(--color-border-line);border-radius:50%;background:var(--color-panel);color:var(--color-fg-muted);font:11px sans-serif;cursor:help;text-transform:none;letter-spacing:0}
+.tt-info:focus-visible{outline:2px solid var(--tt-hue);outline-offset:2px}
+.tt-pop{position:fixed;z-index:100;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:15px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);box-shadow:0 10px 35px #0003;font:13px/1.6 var(--font-anthropic-sans);pointer-events:none}
+/* Flattest vs toughest grounds */
+.tt-grounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-md);padding:12px 14px;border-radius:10px;border:1px solid var(--color-border-line)}
+.tt-grounds:empty{display:none}
+.tt-grounds h4{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);letter-spacing:.02em;text-transform:uppercase;color:var(--color-fg-muted)}
+.tt-grounds ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+.tt-ground{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 3.4em;align-items:center;gap:8px;font-size:var(--cds-font-size-caption)}
+.tt-ground-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt-ground-name small{color:var(--color-fg-muted);font-size:inherit}
+.tt-ground-bar{position:relative;height:8px;border-radius:999px;background:var(--cds-chart-grid)}
+.tt-ground-bar i{position:absolute;top:0;bottom:0;border-radius:999px}
+.tt-ground-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.tt-grounds .tt-flat i{left:0;background:var(--tt-bat)}
+.tt-grounds .tt-tough i{left:0;background:var(--tt-bowl)}
+.tt-grounds p{grid-column:1/-1;margin:0}
+.tt-foot{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm)}
+@media(max-width:640px){
+  .tt-legend{gap:6px 14px;padding:8px 10px;font-size:12px}
+  .tt-legend>span{white-space:normal}
+  .tt-head,.tt-row{grid-template-columns:1.9em minmax(0,1fr) 4.4em 5.4em;column-gap:8px;row-gap:4px}
+  .tt-head .tt-val,.tt-head .tt-val2{font-size:10.5px;letter-spacing:0;line-height:1.2}
+  .tt-row{padding:8px 0}
+  .tt-head{padding-bottom:4px}
+  .tt-row .tt-track,.tt-head .tt-axis{grid-column:2/-1;grid-row:2}
+  .tt-head .tt-axis{min-height:20px}
+  .tt-tick{bottom:3px}
+  .tt-val{min-width:3em}
+  .tt-grounds{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:860px){.wb-ps-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
 @media(max-width:600px){#f-series{width:100%;min-width:0}}
@@ -75,6 +151,7 @@
       In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
     </p>
     <nav class="chart-links" aria-label="Jump to charts">
+      <a href="#true-talent">True talent <span aria-hidden="true">↓</span></a>
       <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
       <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
       <a href="#tactics">Pace, spin and scoring <span aria-hidden="true">↓</span></a>
@@ -111,6 +188,34 @@
     <h2 class="wb-h2">Runs Added: valuing every ball by what it does to the innings</h2>
     <p class="wb-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
     <p class="wb-p"><b>Match factor</b> (Kimber's idea) compares a player with everyone else in the same matches: strike rate or average divided by the others'. For bowlers it's the others' economy or average divided by theirs. 1.20 means 20% better than the rest of the field.</p>
+  </section>
+
+  <section class="wb-sec" id="true-talent">
+    <h2 class="wb-h2">True Talent</h2>
+    <div class="wb-card" id="wb-tt" data-tt-role="bat">
+      <div class="tt-card-head">
+        <div class="tt-card-intro">
+          <h3 class="wb-h3" id="wb-tt-title">True Talent: Context-Adjusted Impact</h3>
+          <p class="wb-note" data-draw="tt_sub">How many runs a player adds per 100 balls compared with an average player, once the ground, the season, the opposition and the match situation are evened out. For bowlers it is runs saved. The shaded bar shows how sure we can be.</p>
+        </div>
+        <form class="wb-controls tt-controls" id="wb-tt-controls" aria-label="True Talent options">
+          <label>Discipline <select class="dash-select" name="role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+          <label>Sort by <select class="dash-select" name="sort"><option value="proven_floor">Proven floor</option><option value="true_raa_100">True RAA / 100b</option><option value="career_true_raa">Career True RAA</option></select></label>
+          <label>Min balls <select class="dash-select" name="min"></select></label>
+        </form>
+      </div>
+      <div class="tt-legend">
+        <span><i class="tt-key-dot" aria-hidden="true"></i><span class="tt-term" data-term="true">True RAA / 100b</span></span>
+        <span><i class="tt-key-raw" aria-hidden="true"></i><span class="tt-term" data-term="raw">Raw Runs Added / 100b</span></span>
+        <span><i class="tt-key-bar" aria-hidden="true"></i><span class="tt-term" data-term="range">90% realistic range</span></span>
+        <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term" data-term="floor">Proven floor</span></span>
+        <span><i class="tt-key-ref" aria-hidden="true"></i>0 = average player</span>
+      </div>
+      <div class="tt-chart dash-skeleton" data-draw="tt_chart"></div>
+      <p class="wb-note" id="wb-tt-status" role="status"></p>
+      <div class="tt-grounds" data-draw="tt_grounds" aria-label="Flattest and toughest grounds"></div>
+      <p class="wb-note tt-foot" data-draw="tt_foot"></p>
+    </div>
   </section>
 
   <section class="wb-sec chart-feature" id="phase-profiles">
@@ -315,6 +420,7 @@
       <li><b>Bowling types.</b> Each bowler's listed style (from ESPNcricinfo, matched to Cricsheet by player ID) puts every ball into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) or left-arm orthodox. A bowler listed with two styles of the same kind goes by the first; one listed as both pace and spin, or with no listed style, is Unknown. That leaves about 1% of balls in the IPL and less in T20Is and ODIs. It is the bowler's usual style, not a tag on each ball.</li>
       <li><b>Setting and chasing.</b> Rain-shortened chases count as chases. The split by bowling type leaves out a non-striker's run out, which no bowler caused, so the types add up to slightly less than a batter's total.</li>
       <li><b>Dots and boundaries.</b> A batter's dot ball is a ball faced, not a no-ball, with nothing off the bat. A bowler's is a legal ball with no runs against the bowler. Boundaries are fours and sixes that reached the rope; all-run fours don't count.</li>
+      <li><b>True Talent.</b> A separate model, fitted once per format on every ball (the filters above don't apply to it). Each ball's Runs Added, without the match factor, is explained jointly by the batter, the bowler, the match, the venue, a season-by-season trend, home advantage, setting or chasing by phase and wickets down, spin against pace by innings and phase, and pace or spin in that match. It is a weighted sparse ridge regression on exact per-ball totals. Shrinkage strengths come from empirical Bayes on 85% of matches, separately for top-seven batters, lower-order batters, frontline bowlers and part-timers, and are then checked on the untouched 15%, which chose a little more shrinkage for the ground and season terms. Pace or spin at a venue added nothing on held-out matches and is left out; pace or spin in a match helps and stays in. Run outs are charged to the batter who is out and wides and no-balls to the bowler, each as a separately shrunk rate. The 90% ranges are the exact posterior of this Gaussian model (a Laplace approximation that is exact here), with each match's own effects integrated out. Proven floor is the lower end. Raw is the same per-ball value centred by phase with no adjustment, so it can differ from the match-factor Runs Added in the tables. Made by <code>scripts/wb_ridge_model.py</code>.</li>
       <li>The model script and its inputs are in Sources beside the page.</li>
     </ul>
   </details>
@@ -856,3 +962,4 @@ dash.draw('level_chart', (el) => {
 </script>
 
 <script src="../assets/wb-tactics.js"></script>
+<script src="../assets/wb-talent.js"></script>
