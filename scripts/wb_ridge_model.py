@@ -4,7 +4,8 @@ Run: python scripts/wb_ridge_model.py [--formats IPL T20I ODI] [--raw-dir raw] [
 Dependencies: numpy, scipy (Python >= 3.10). Reads raw/ipl_json.zip, t20s_json.zip, odis_json.zip and
 data/bowler_styles.csv. Prints rankings and diagnostics, and writes data/white-ball/wb_ridge_<fmt>.json ({rows, meta}:
 batters and bowlers with at least 250 balls in T20 formats / 500 in ODIs, plus venue scoring effects in meta).
---cache-dir keeps a parse cache.
+Each row also carries labels for the page's filters (teams, bat_role, bowl_style, bowl_type; see player_labels).
+--meta-only refreshes just those labels in the existing files, without refitting. --cache-dir keeps a parse cache.
 
 Target (one Gaussian ridge per format, exact grouped sufficient statistics, sample weight = balls):
   Runs Added per ball, from the contest between striker and bowler, using wb_model.py's run-expectancy grid
@@ -44,7 +45,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 from pathlib import Path
 import sys
@@ -58,7 +59,7 @@ from scipy.optimize import curve_fit
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ridge_model import Fit, fit_glm, hessian_diag  # noqa: E402  (same exact grouped penalised GLM as Tests)
 from venues import venue_side  # noqa: E402
-from bowler_styles import load_styles  # noqa: E402
+from bowler_styles import SUBTYPE_FAMILY, load_styles, load_subtypes  # noqa: E402
 from cricsheet_io import matches as read_matches  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,6 +108,15 @@ VENUE_ALIASES = {
 }
 
 
+# renamed IPL franchises are one team in the page's Team filter (Deccan Chargers and Sunrisers are different clubs)
+TEAM_ALIASES = {
+    'Delhi Daredevils': 'Delhi Capitals', 'Kings XI Punjab': 'Punjab Kings',
+    'Royal Challengers Bangalore': 'Royal Challengers Bengaluru', 'Rising Pune Supergiants': 'Rising Pune Supergiant',
+}
+# batting-role buckets: highest position in each
+BAT_ROLES = ((2, 'Opener (1–2)'), (4, 'Top order (3–4)'), (7, 'Middle / Finisher (5–7)'), (11, 'Lower order (8–11)'))
+
+
 def norm_venue(venue):
     name = ' '.join((venue or 'Unknown').split(',')[0].replace('.', ' ').split())
     return VENUE_ALIASES.get(name, name)
@@ -133,6 +143,7 @@ class Balls:
     positions: dict     # player code -> batting positions
     appearances: dict   # player code -> matches in the XI
     audit: dict
+    teams: dict = field(default_factory=dict)   # player code -> {team: matches in the XI}
 
     def __getitem__(self, col):
         return self.cols[col]
@@ -143,6 +154,7 @@ def read_format(path, fmt):
     cols = {c: array('i') for c in INT_COLS}
     code_of, ids, name_count = {}, [], []
     matches, positions, appearances, audit = [], defaultdict(list), Counter(), Counter()
+    played_for = defaultdict(Counter)
     for stem, d in read_matches(path):
         info = d['info']
         teams = info.get('teams', [])
@@ -176,9 +188,11 @@ def read_format(path, fmt):
         sched = info.get('overs') or (50 if fmt == 'ODI' else 20)
         bpo = info.get('balls_per_over', 6)
         home = [0, 0]
-        for plist in info.get('players', {}).values():
+        for side, plist in info.get('players', {}).items():
             for name in plist:
-                appearances[pc(name)] += 1
+                k = pc(name)
+                appearances[k] += 1
+                played_for[k][TEAM_ALIASES.get(side, side)] += 1
         inn_no = 0
         for inn in d.get('innings', []):
             if inn.get('super_over'):
@@ -221,7 +235,8 @@ def read_format(path, fmt):
         raise ValueError(f'No {fmt} matches read from {path}')
     names = [c.most_common(1)[0][0] for c in name_count]
     return Balls(fmt, {c: np.frombuffer(v, dtype=np.int32).copy() for c, v in cols.items()}, names,
-                 [sorted(c) for c in name_count], ids, matches, dict(positions), dict(appearances), dict(audit))
+                 [sorted(c) for c in name_count], ids, matches, dict(positions), dict(appearances), dict(audit),
+                 {k: dict(c) for k, c in played_for.items()})
 
 
 def load_balls(path, fmt, cache_dir=None):
@@ -229,7 +244,7 @@ def load_balls(path, fmt, cache_dir=None):
     if cache_dir is None:
         return read_format(path, fmt)
     stat = Path(path).stat()
-    tag = f'v2_{fmt}_{stat.st_size}_{int(stat.st_mtime)}'
+    tag = f'v3_{fmt}_{stat.st_size}_{int(stat.st_mtime)}'
     npz, meta = Path(cache_dir) / f'wb_ridge_{tag}.npz', Path(cache_dir) / f'wb_ridge_{tag}.json'
     if npz.exists() and meta.exists():
         with np.load(npz) as z:
@@ -237,12 +252,14 @@ def load_balls(path, fmt, cache_dir=None):
         m = json.loads(meta.read_text(encoding='utf-8'))
         return Balls(fmt, cols, m['names'], m['aliases'], m['ids'], m['matches'],
                      {int(k): v for k, v in m['positions'].items()},
-                     {int(k): v for k, v in m['appearances'].items()}, m['audit'])
+                     {int(k): v for k, v in m['appearances'].items()}, m['audit'],
+                     {int(k): v for k, v in m['teams'].items()})
     B = read_format(path, fmt)
     Path(cache_dir).mkdir(parents=True, exist_ok=True)
     np.savez_compressed(npz, **B.cols)
     meta.write_text(json.dumps(dict(names=B.names, aliases=B.aliases, ids=B.ids, matches=B.matches,
-                                    positions=B.positions, appearances=B.appearances, audit=B.audit)),
+                                    positions=B.positions, appearances=B.appearances, audit=B.audit,
+                                    teams=B.teams)),
                     encoding='utf-8')
     return B
 
@@ -398,6 +415,34 @@ def player_roles(B, fmt):
     styles = load_styles()
     style = np.array([STYLE_CODE.get(styles.get(i, 'Unknown'), 2) for i in B.ids])
     return tail, part, style
+
+
+def bat_role(positions):
+    """The role a player has batted in most often. Positions 1 and 2 are counted together (openers swap ends); a tie
+    goes to the role of the median position."""
+    def role(pos):
+        return next((label for top, label in BAT_ROLES if pos <= top), BAT_ROLES[-1][1])   # 12 = concussion substitute
+
+    counts = Counter(role(p) for p in positions)
+    best = max(counts.values())
+    tied = [label for _, label in BAT_ROLES if counts[label] == best]
+    middle = role(float(np.median(positions)))
+    return middle if middle in tied else tied[0]
+
+
+def player_labels(B):
+    """Per player code: the labels the page filters on. They describe players and never enter the model."""
+    subtypes = load_subtypes()
+    out = []
+    for k, ident in enumerate(B.ids):
+        pos = B.positions.get(k)
+        sub = subtypes.get(ident, 'Unknown')
+        out.append(dict(
+            teams=sorted(B.teams.get(k, {}), key=lambda t: (-B.teams[k][t], t)),   # most matches first
+            bat_role=bat_role(pos) if pos else None,
+            bowl_style=SUBTYPE_FAMILY.get(sub),
+            bowl_type=sub if sub in SUBTYPE_FAMILY else None))
+    return out
 
 
 def make_design(G, match_venue, match_year, match_home, tail, part, style, venue_names=None):
@@ -943,7 +988,7 @@ def run_format(fmt, B, args, rng):
         name = design.levels['venue'][i]
         venues.append(dict(venue=name, city=city[name].most_common(1)[0][0], matches=int(nmatch_v[i]),
                            runs_100=round(float(100 * (vc[i] + mean_dev[i])), 2)))
-    tables['export'] = dict(first=first, venues=venues, lam=final_lam, era=dict(zip(map(int, yrs), 100 * era_c)),
+    tables['export'] = dict(first=first, venues=venues, labels=player_labels(B), lam=final_lam, era=dict(zip(map(int, yrs), 100 * era_c)),
                             first_date=min(m['date'] for m in B.matches), last_date=max(m['date'] for m in B.matches),
                             matches=nmatch, skill=100 * (1 - base / const))
     print(f'\n{fmt} runtime: {time.perf_counter() - t_start:.1f}s', flush=True)
@@ -952,6 +997,26 @@ def run_format(fmt, B, args, rng):
 
 EXPORT_MIN = {'IPL': 250, 'T20I': 250, 'ODI': 500}
 ARCHIVE_START = {'ODI': 20030627}   # first year of the ODI archive: an appearance this early may continue an older career
+
+
+def write_json(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as out:
+        json.dump(payload, out, separators=(',', ':'), allow_nan=False)
+
+
+def relabel(path, B):
+    """Refresh the filter labels in an existing export; every rating stays exactly as it is."""
+    payload = json.loads(path.read_text(encoding='utf-8'))
+    labels = dict(zip(B.ids, player_labels(B)))
+    missing = [r['name'] for r in payload['rows'] if r['id'] not in labels]
+    if missing:
+        raise ValueError(f'{path.name}: players not in the archive: {missing[:5]}')
+    for row in payload['rows']:
+        row.update(labels[row['id']])
+    write_json(path, payload)
+    unknown = sum(r['role'] == 'bowl' and not r['bowl_style'] for r in payload['rows'])
+    print(f'Labelled {len(payload["rows"])} rows in {path} ({unknown} bowlers without a known style).', flush=True)
 
 
 def export(path, fmt, tables):
@@ -974,6 +1039,7 @@ def export(path, fmt, tables):
                        proven_floor=r2(lo[i]), career_true_raa=round(float(T['true'][i] * T['balls'][i] / 100), 1))
             if fmt in ARCHIVE_START and ex['first'][code] < ARCHIVE_START[fmt]:
                 row['partial_pre2002'] = True
+            row.update(ex['labels'][code])
             rows.append(row)
     meta = [
         dict(label='Model', value='scripts/wb_ridge_model.py in the GitHub repo: one joint ridge regression per format '
@@ -988,9 +1054,7 @@ def export(path, fmt, tables):
         dict(label='Venues', value='Venue scoring effect, runs per 100 balls against an average ground (at least 15 '
                                    'matches)', venues=ex['venues']),
     ]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'w', encoding='utf-8', newline='\n') as out:
-        json.dump(dict(rows=rows, meta=meta), out, separators=(',', ':'), allow_nan=False)
+    write_json(path, dict(rows=rows, meta=meta))
     n_bat = sum(r['role'] == 'bat' for r in rows)
     print(f'Wrote {path} ({n_bat} batters, {len(rows) - n_bat} bowlers, {len(ex["venues"])} venues).', flush=True)
 
@@ -1008,6 +1072,8 @@ def main(argv=None):
     parser.add_argument('--out-dir', type=Path, default=ROOT / 'data' / 'white-ball',
                         help='Where wb_ridge_<fmt>.json goes (default data/white-ball)')
     parser.add_argument('--no-export', action='store_true', help='Print only; write no data files')
+    parser.add_argument('--meta-only', action='store_true',
+                        help='Only refresh teams, batting role and bowling style in the existing JSON files')
     args = parser.parse_args(argv)
     if not 0 < args.holdout < .5:
         parser.error('Use 0 < holdout < 0.5')
@@ -1018,6 +1084,9 @@ def main(argv=None):
         if not path.exists():
             parser.error(f'Missing {path}')
         t0 = time.perf_counter()
+        if args.meta_only:
+            relabel(args.out_dir / f'wb_ridge_{fmt}.json', load_balls(path, fmt, args.cache_dir))
+            continue
         B = load_balls(path, fmt, args.cache_dir)
         print(f'\n[{fmt}] read {len(B.matches)} matches in {time.perf_counter() - t0:.1f}s', flush=True)
         out[fmt] = run_format(fmt, B, args, np.random.default_rng(args.seed))

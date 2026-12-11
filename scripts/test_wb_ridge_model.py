@@ -12,7 +12,7 @@ import numpy as np
 from numpy.testing import assert_allclose
 
 from ridge_model import fit_glm
-from wb_ridge_model import (Balls, Groups, INT_COLS, K_BOWLER, K_NONE, K_OTHER, ball_values, contrast_sd, eb_rate,
+from wb_ridge_model import (Balls, Groups, INT_COLS, K_BOWLER, K_NONE, K_OTHER, ball_values, bat_role, contrast_sd, eb_rate,
                             group_rows, innings_state, main, make_design, penalty_vector, rating_contrasts,
                             read_format, schur_cholesky, theta_hessian)
 
@@ -249,7 +249,8 @@ class InputTests(unittest.TestCase):
         self.assertTrue(exported['rows'])
         for r in exported['rows']:
             self.assertEqual(set(r), {'role', 'id', 'name', 'balls', 'raw_raa_100', 'true_raa_100', 'ci_low', 'ci_high',
-                                      'proven_floor', 'career_true_raa'})
+                                      'proven_floor', 'career_true_raa', 'teams', 'bat_role', 'bowl_style', 'bowl_type'})
+            self.assertTrue(set(r['teams']) <= {'Mumbai Indians', 'Chennai Super Kings'})
             self.assertGreaterEqual(r['balls'], 250)
             self.assertLessEqual(r['ci_low'], r['true_raa_100'])
             self.assertLessEqual(r['true_raa_100'], r['ci_high'])
@@ -257,6 +258,18 @@ class InputTests(unittest.TestCase):
         venues = next(m for m in exported['meta'] if m['label'] == 'Venues')['venues']
         self.assertEqual(venues[0]['venue'], 'Wankhede Stadium')
         self.assertEqual(set(venues[0]), {'venue', 'city', 'matches', 'runs_100'})
+        # relabelling an existing export leaves it as it was written
+        path = self.path / 'out' / 'wb_ridge_IPL.json'
+        before = path.read_bytes()
+        with redirect_stdout(io.StringIO()):
+            main(['--formats', 'IPL', '--raw-dir', str(raw), '--out-dir', str(self.path / 'out'), '--meta-only'])
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_bat_role_is_the_most_common_one(self):
+        self.assertEqual(bat_role([1, 2, 1, 3, 3]), 'Opener (1–2)')   # 1 and 2 count together
+        self.assertEqual(bat_role([5, 6, 7, 3]), 'Middle / Finisher (5–7)')
+        self.assertEqual(bat_role([2, 4, 4, 2, 5]), 'Top order (3–4)')   # tie: the median position decides
+        self.assertEqual(bat_role([12]), 'Lower order (8–11)')   # concussion substitute
 
 
 if __name__ == '__main__':
