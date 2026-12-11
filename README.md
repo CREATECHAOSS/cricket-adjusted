@@ -29,6 +29,7 @@ so they filter by team, era and minimums only.
 | `alltime.py` | `data/tests/alltime_batting.json`, `era_par.json` |
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |
 | `xmodel.py` | `data/tests/x_*.json` |
+| `ridge_model.py` (+ `test_ridge_model.py`) | `data/tests/tests_ridge.json`: joint ridge True Talent ratings with 90% intervals |
 | `parse_wb.py`, `wb_model.py` | `data/white-ball/*.json` |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 

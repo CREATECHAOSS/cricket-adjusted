@@ -321,3 +321,54 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
   .tc #grp-archetypes .tc-pair:has(#test-conditions) > .tc-card { grid-row: span 5; }
   .tc #test-performance .comparison-chart, .tc #grp-archetypes .tc-chart { margin-top: 0; }
 }
+
+/* True Talent range plot: rows are buttons so labels wrap instead of clipping. */
+.tt-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--color-fg-muted); }
+.tt-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.tt-legend i { display: inline-block; flex: none; }
+.tt-key-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.tt-key-bar { width: 22px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--series-2) 42%, transparent); }
+.tt-key-cons { width: 2px; height: 14px; background: var(--series-2); }
+.tt-key-ref { width: 0; height: 14px; border-left: 1px dashed var(--cds-chart-reference); }
+.tt-chart { position: relative; min-height: 240px; }
+.tt-list { display: flex; flex-direction: column; }
+.tt-head, .tt-row { display: grid; grid-template-columns: 2.2em minmax(7.5em, 11.5em) minmax(0, 1fr) 4.8em 8em;
+  align-items: center; column-gap: 14px; }
+.tt-head { min-height: 36px; font: 600 11.5px/1.25 var(--font-anthropic-sans); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); }
+.tt-row { width: 100%; min-height: 34px; margin: 0; padding: 4px 0; border: 0; border-bottom: 1px solid var(--color-border-line);
+  border-radius: 0; background: none; color: var(--color-fg); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.tt-row:hover, .tt-row:focus-visible { background: var(--color-bg); }
+.tt-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tt-row.viz-selected { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.tt-row.viz-selected .tt-name { font-weight: 650; }
+.tt-rank { text-align: right; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.tt-name { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
+.tt-val, .tt-val2 { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tt-row .tt-val { font-weight: 600; }
+.tt-row .tt-val2 { color: var(--color-fg-muted); }
+.tt-head .tt-val, .tt-head .tt-val2 { white-space: normal; letter-spacing: .02em; }
+.tt-axis { position: relative; align-self: stretch; min-height: 18px; }
+.tt-tick { position: absolute; bottom: 9px; transform: translateX(-50%); font-weight: 500; letter-spacing: 0; text-transform: none;
+  font-size: 11.5px; color: var(--cds-text-secondary); white-space: nowrap; }
+.tt-tick-start { transform: none; }
+.tt-tick-end { transform: translateX(-100%); }
+.tt-track { position: relative; height: 24px; }
+.tt-grid { position: absolute; top: -5px; bottom: -5px; width: 1px; background: var(--cds-chart-grid); }
+.tt-ref { position: absolute; top: -5px; bottom: -5px; border-left: 1px dashed var(--cds-chart-reference); }
+.tt-ci { position: absolute; top: 50%; height: 6px; margin-top: -3px; border-radius: 3px;
+  background: color-mix(in srgb, var(--series-2) 42%, transparent); }
+.tt-cons { position: absolute; top: 50%; width: 2px; height: 14px; margin: -7px 0 0 -1px; background: var(--series-2); }
+.tt-dot { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 0 2px var(--color-panel); }
+.tt-pin-label { padding: 12px 0 4px; font: 600 11.5px/1.2 var(--font-anthropic-sans); letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); border-bottom: 1px solid var(--color-border-line); }
+@media (max-width: 640px) {
+  .tt-head, .tt-row { grid-template-columns: 1.9em minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 4px; }
+  .tt-row { padding: 7px 0; }
+  .tt-head { padding-bottom: 4px; }
+  .tt-row .tt-track, .tt-head .tt-axis { grid-column: 2 / -1; grid-row: 2; }
+  .tt-head .tt-axis { min-height: 20px; }
+  .tt-tick { bottom: 3px; }
+  .tt-val { min-width: 3em; }
+}
