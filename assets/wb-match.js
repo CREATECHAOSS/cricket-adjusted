@@ -170,12 +170,12 @@
     if (!best.length) { el.textContent = 'No matches fit these filters.'; return; }
     const pct = scaleFor(best), who = current(s);
     el.append(...best.map((e, i) => {
-      const li = document.createElement('li'), button = document.createElement('button');
+      // A div, not a <button>: the player's name inside can be highlighted and copied.
+      const li = document.createElement('li'), button = document.createElement('div');
       const name = s.ML.players[e.a.p];
-      button.type = 'button';
       button.className = 'si-row si-named' + (name === who ? ' is-selected' : '');
       matchRow(s.ML, e, i + 1, pct, true, button);
-      button.addEventListener('click', () => {
+      const open = () => {
         // the side of the game that earned most of it decides which of the page's charts follow
         const side = mode !== 'combined' ? mode : (e.bowl ?? -Infinity) > (e.bat ?? -Infinity) ? 'bowl' : 'bat';
         marked = e.a.id;
@@ -185,6 +185,11 @@
         const go = document.createElement('a');
         go.href = '#si-profile'; go.textContent = 'See their match-by-match record ↓';
         status.append(go);
+      };
+      dash.pressable(button, open, 'button');
+      button.addEventListener('click', () => {
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        open();
       });
       li.append(button);
       return li;

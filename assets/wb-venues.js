@@ -575,12 +575,12 @@
     if (!rows.length) { wrap.append(el('p', 'wb-note', 'No one has the minimum balls and a positive total here yet.')); return wrap; }
     const ol = el('ol');
     rows.forEach((a, i) => {
-      const li = el('li'), b = el('button', 'gs-row'), who = el('span', 'gs-who'), value = el('span', 'gs-val', G.sign(a.v));
-      b.type = 'button';
+      const li = el('li'), b = el('div', 'gs-row'), who = el('span', 'gs-who'), value = el('span', 'gs-val', G.sign(a.v));
+      dash.pressable(b, () => follow(role, a.player), 'button');   // a div, not a <button>: the name can be highlighted and copied
       who.append(el('strong', null, a.player), el('small', null, `${ML.teams[a.team] || ''} · ${line(a)}`));
       b.append(el('span', 'gs-rank', String(i + 1)), who, value);
       b.setAttribute('aria-label', `${i + 1}. ${a.player}, ${G.sign(a.v)} runs ${role === 'bat' ? 'added' : 'saved'}. Open their career story.`);
-      b.addEventListener('click', () => follow(role, a.player));
+      b.addEventListener('click', () => { if (window.getSelection && window.getSelection().toString().trim()) return; follow(role, a.player); });
       li.append(b); ol.append(li);
     });
     wrap.append(ol);

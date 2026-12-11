@@ -169,7 +169,7 @@
       const marks = [...drawing.querySelectorAll('[data-viz-player]')].filter((node) =>
         node.dataset.vizPlayer === focusMark.dataset.vizPlayer && node.dataset.vizRole === focusMark.dataset.vizRole);
       const match = marks.find((node) => node.getAttribute('aria-label') === focusMark.getAttribute('aria-label')) || marks[0];
-      const target = match?.matches('[tabindex]') ? match : match?.querySelector('button');
+      const target = match?.matches('[tabindex]') ? match : match?.querySelector('.viz-player-button, button');
       target?.focus({preventScroll: true});
     }
   };
@@ -887,7 +887,7 @@
       const swatch = chip.append('svg').attr('class', 'viz-chip-swatch').attr('width', 21).attr('height', 8)
         .attr('aria-hidden', 'true');
       line(swatch, 1, 4, 20, 4, 'viz-chip-stroke');
-      chip.append('button').attr('type', 'button').attr('class', 'viz-player-button');
+      chip.append('span').attr('class', 'viz-player-button');
       chip.append('span').attr('class', 'viz-coverage-badge').attr('hidden', '');
       chip.append('button').attr('type', 'button').attr('class', 'viz-chip-remove').text('×');
       return chip;
@@ -899,7 +899,14 @@
     chips.select('line').attr('stroke-dasharray', (_, i) => comparisonPatterns[i]);
     chips.select('.viz-coverage-badge').attr('hidden', (player) => partialCareer(player) ? null : '')
       .text((player) => partialCareer(player) ? partialLabel : '');
-    chips.select('.viz-player-button').text((d) => d).on('click', (_, player) => TC.selectPlayer(role, player));
+    // A span, not a <button>, so the name can be highlighted and copied.
+    chips.select('.viz-player-button').text((d) => d).attr('role', 'button').attr('tabindex', 0)
+      .on('keydown', (event, player) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        TC.selectPlayer(role, player);
+      })
+      .on('click', (_, player) => { if (window.getSelection && window.getSelection().toString().trim()) return; TC.selectPlayer(role, player); });
     chips.select('.viz-chip-remove').attr('aria-label', (d) => 'Remove ' + d).on('click', (_, player) => {
       comparison[role] = players.filter((name) => name !== player);
       $('#career-feedback').textContent = player + ' removed from the comparison.';

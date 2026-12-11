@@ -361,7 +361,7 @@
     if(!leaders.length){const empty=document.createElement('p');empty.textContent='No qualifying players for this host and filter selection.';el.append(empty);return;}
     const table=document.createElement('table');table.className='tc-table geo-leader-table';
     const head=table.createTHead().insertRow();['Player',shortMetric[role],'Balls','Tests'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
-    const body=table.createTBody();leaders.forEach((r,i)=>{const row=body.insertRow();const button=document.createElement('button');button.type='button';button.className='viz-player-button';button.textContent=(i+1)+'. '+r.player;button.onclick=()=>{TC.selectPlayer(role,r.player);document.getElementById('player-spotlight').scrollIntoView({block:'start'});};row.insertCell().append(button);[one(r.value),whole(r.balls),whole(r.tests)].forEach(value=>{const cell=row.insertCell();cell.className='tc-num';cell.textContent=value;});});el.append(table);
+    const body=table.createTBody();leaders.forEach((r,i)=>{const row=body.insertRow();const button=document.createElement('span');button.className='viz-player-button';button.textContent=(i+1)+'. '+r.player;const open=()=>{TC.selectPlayer(role,r.player);document.getElementById('player-spotlight').scrollIntoView({block:'start'});};dash.pressable(button,open,'button');button.onclick=()=>{if(window.getSelection&&window.getSelection().toString().trim())return;open();};row.insertCell().append(button);[one(r.value),whole(r.balls),whole(r.tests)].forEach(value=>{const cell=row.insertCell();cell.className='tc-num';cell.textContent=value;});});el.append(table);
   }
 
   dash.draw('geo_macro_note', (el) => {
@@ -421,14 +421,20 @@
 
   function travelLegend(players, role, comparing) {
     const list = d3.select('#geo-player-key');
-    list.selectAll('button').data(players, (player) => player).join('button')
-      .attr('type', 'button').attr('class', 'tc-btn geo-chip')
+    // Spans, not <buttons>, so each player's name can be highlighted and copied.
+    list.selectAll('.geo-chip').data(players, (player) => player).join('span')
+      .attr('class', 'tc-btn geo-chip').attr('role', 'button').attr('tabindex', 0).style('cursor', 'pointer')
       .style('--geo-ink', (_, i) => TC.comparisonColors[i]).text((player) => player)
       .each(function (player) {
         TC.playerMark(this, role, player);
         if (comparing) TC.comparisonMark(this, player);
         else delete this.dataset.focusPlayer;
-      }).on('click', (_, player) => TC.selectPlayer(role, player));
+      })
+      .on('keydown', (event, player) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        TC.selectPlayer(role, player);
+      }).on('click', (_, player) => { if (window.getSelection && window.getSelection().toString().trim()) return; TC.selectPlayer(role, player); });
   }
 
   function drawTravel(el, groups, role, players, comparing) {
