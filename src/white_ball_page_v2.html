@@ -389,19 +389,19 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
 
   <section class="wb-sec" id="single-match">
     <h2 class="wb-h2">Single-Match Impact</h2>
-    <p class="wb-p" id="si-intro">What one performance did to the result: how far a player's balls, batting and bowling together, moved their team's chance of winning that match. +30% means those balls raised it by 30 percentage points in all. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top.</p>
+    <p class="wb-p" id="si-intro">The greatest matches, weighing both volume and pressure: a player's Runs Added (batting runs added plus bowling runs saved, against an average player) scaled up to 60% by how far their balls moved their team's chance of winning. A big score in a match that was never in the balance, or a quick cameo that swung the odds but added few runs, ranks below one that did both. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top.</p>
     <div class="si-metric" id="si-metric-row">
       <div class="wb-seg si-tabs" role="group" aria-label="How to measure impact">
-        <button type="button" data-si-metric="wpa" aria-pressed="true">Clutch (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+        <button type="button" data-si-metric="bal" aria-pressed="true">Greatest Matches (Balanced)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button>
       </div>
-      <button type="button" class="tt-info" id="si-help" aria-label="Explain Clutch (WPA)" aria-expanded="false">?</button>
+      <button type="button" class="tt-info" id="si-help" aria-label="Explain Greatest Matches (Balanced)" aria-expanded="false">?</button>
     </div>
     <div class="wb-seg si-tabs" role="group" aria-label="Count batting, bowling or both">
       <button type="button" data-si-mode="combined" aria-pressed="true">Combined (all-round)</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
     </div>
     <div class="wb-card" id="si-board-card">
       <h3 class="wb-h3" id="si-board-title">Greatest single matches</h3>
-      <p class="wb-note">The 25 biggest performances under the filters. Select one to see that player's whole record.</p>
+      <p class="wb-note">The 25 biggest performances under the filters, each with its Runs Added and win probability added (WPA). Select one to see that player's whole record.</p>
       <ol class="si-list dash-skeleton" data-draw="si_board"></ol>
       <p class="wb-note" id="si-status" role="status"></p>
     </div>
