@@ -111,7 +111,9 @@
   };
 
   const redrawSelection = ['spotlight', 'bat_average', 'bowl_average', 'model_distribution', 'bat_scatter',
-    'bowl_scatter', 'pace_spin', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'era_volume', 'geo_travel', 'geo_travel_note'];
+    'bowl_scatter', 'pace_spin', 'career_chart', 'conditions_chart', 'conditions_note', 'era_movement', 'era_volume', 'geo_travel', 'geo_travel_note',
+    'true_talent'];
+  TC.canonicalName = canonicalName;
   TC.selectionFor = (role) => selection?.role === role ? selection.player : null;
   TC.playerMark = (node, role, player) => {
     node.dataset.vizPlayer = canonicalName(player);
