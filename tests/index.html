@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=c40d4a23", "era": "../data/tests/era_par.json?v=251f1665", "xphases": "../data/tests/x_phases.json?v=463fb6c0", "alltimebowl": "../data/tests/alltime_bowling.json?v=f777df28", "ml": "../data/tests/tests_matchlevel.json?v=9237d0eb", "ridge": "../data/tests/tests_ridge.json?v=585f730d"};</script>
-<script src="../assets/dash.js?v=46f4fd25"></script>
+<script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
 <nav class="site-nav">
@@ -22,7 +22,7 @@
   <button id="dashboard-retry" type="button" hidden>Retry data downloads</button>
 </div>
 <div id="dash-root">
-<link rel="stylesheet" href="../assets/tests-viz.css?v=dfb2197b">
+<link rel="stylesheet" href="../assets/tests-viz.css?v=dc8af029">
 <style>
 /* ---------- Editorial Pro Workbench: page layout and type ---------- */
 .tc{--measure:46rem;--card-shadow:0 1px 2px rgba(28,36,43,.04),0 6px 18px -10px rgba(28,36,43,.14);
@@ -135,7 +135,9 @@
   scroll-snap-type:y proximity;scroll-padding-top:var(--head);background:var(--color-panel)}
 .tc-table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
 .tc-table th{position:sticky;top:0;z-index:1;height:var(--head);padding:0 10px;background:var(--color-bg);text-align:left;font-size:11.5px;font-weight:600;
-  letter-spacing:.03em;text-transform:uppercase;color:var(--color-fg-muted);box-shadow:inset 0 -1px 0 var(--color-border-line);white-space:nowrap;cursor:pointer;user-select:none}
+  letter-spacing:.03em;text-transform:uppercase;color:var(--color-fg-muted);box-shadow:inset 0 -1px 0 var(--color-border-line);white-space:nowrap;cursor:pointer}
+/* Only the sort toggles in the header refuse text selection; names and figures in the table can be highlighted and copied. */
+.tc-table th[data-field]{user-select:none}
 .tc-table th:hover{color:var(--color-fg)}
 .tc-table th[aria-sort]{color:var(--accent)}
 .tc-table th.tc-num,.tc-table td.tc-num{text-align:right}
@@ -982,18 +984,18 @@ window.TC = {
         tr.dataset.key = KEY[id].map((k) => TC.enc(r[k])).join(',');
         const role = id === 'at' || id === 'xb' ? 'bat' : 'bowl';
         TC.playerMark(tr, role, r.player);
-        tr.onclick = (event) => { if (!event.target.closest('button')) TC.selectPlayer(role, r.player); };
+        tr.onclick = () => { if (window.getSelection && window.getSelection().toString().trim()) return; TC.selectPlayer(role, r.player); };
         cols.forEach((c) => {
           const td = document.createElement('td');
           const v = c.rank ? i + 1 : r[c.k];
           td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
           if (c.k === 'player') {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'viz-player-button';
-            button.textContent = r.player;
-            button.onclick = () => TC.selectPlayer(role, r.player);
-            td.replaceChildren(button);
+            // A span, not a <button>: the name can be highlighted and copied. The row's click opens Spotlight.
+            const name = document.createElement('span');
+            name.className = 'viz-player-button';
+            name.textContent = r.player;
+            dash.pressable(name, () => TC.selectPlayer(role, r.player), 'button');
+            td.replaceChildren(name);
           }
           if (c.n || c.rank) td.classList.add('tc-num');
           if (c.hi) td.classList.add('tc-hi');
@@ -1147,10 +1149,11 @@ function drawAverageComparison(name, source, rank, indexLabel, role, cardId, tit
     });
     const body = table.append('tbody').selectAll('tr').data(rows).join('tr');
     const names = body.append('th').attr('scope', 'row');
-    names.append('button').attr('class', 'viz-player-button').attr('type', 'button').text((r) => r.player)
-      .on('click', (_, r) => TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player));
+    names.append('span').attr('class', 'viz-player-button').text((r) => r.player)
+      .each(function (r) { dash.pressable(this, () => TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player), 'button'); });
     body.each(function (r) { TC.playerMark(this, role === 'batter' ? 'bat' : 'bowl', r.player); })
       .on('click', (event, r) => {
+        if (window.getSelection && window.getSelection().toString().trim()) return;
         if (!event.target.closest('button')) TC.selectPlayer(role === 'batter' ? 'bat' : 'bowl', r.player);
       });
     // Sample size as unbreakable chunks, so a narrow column wraps between chunks, never inside one.
@@ -1242,8 +1245,8 @@ dash.draw('phase_chart', (el) => {
 });
 </script>
 
-<script src="../assets/tests-viz.js?v=be365c90"></script>
-<script src="../assets/tests-geography.js?v=45f37572"></script>
+<script src="../assets/tests-viz.js?v=3df95659"></script>
+<script src="../assets/tests-geography.js?v=d13002cf"></script>
 
 <script>
 // True Talent: joint ridge model ratings (data/tests/tests_ridge.json) as a range plot of 90% intervals.
@@ -1331,10 +1334,10 @@ dash.draw('phase_chart', (el) => {
     ].filter(Boolean);
 
     const addRow = (r, rank) => {
-      const row = document.createElement('button');
-      row.type = 'button';
+      // A div, not a <button>: the player's name inside can be highlighted and copied.
+      const row = document.createElement('div');
       row.className = 'tt-row';
-      row.tabIndex = 0;
+      dash.pressable(row, () => open());
       row.setAttribute('role', 'listitem');
       row.setAttribute('aria-label', r.name + ', rank ' + (rank || 'unranked') + '. Raw average ' +
         (Number.isFinite(r.raw_avg) ? one(r.raw_avg) : 'unknown') + ', True Avg ' + one(r.true_avg) +
@@ -1371,7 +1374,7 @@ dash.draw('phase_chart', (el) => {
         show(own.left - box.left + own.width / 2, own.top - box.top);
       });
       row.addEventListener('blur', () => { tip.hidden = true; });
-      row.addEventListener('click', () => {
+      const open = () => {
         tip.hidden = true;
         TC.selectPlayer(role, r.name);
         status.replaceChildren(r.name + ' is now in Player Spotlight. ');
@@ -1379,6 +1382,10 @@ dash.draw('phase_chart', (el) => {
         link.href = '#player-spotlight';
         link.textContent = 'Go to Spotlight ↑';
         status.append(link);
+      };
+      row.addEventListener('click', () => {
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        open();
       });
       list.append(row);
     };

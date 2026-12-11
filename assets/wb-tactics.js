@@ -322,6 +322,7 @@
     }));
   });
   $('#ps-table').addEventListener('click', (ev) => {
+    if (window.getSelection && window.getSelection().toString().trim()) return;
     const row = ev.target.closest('tbody tr[data-key]');
     if (row) WB.selectPlayer('bat', row.dataset.key);
   });

@@ -54,6 +54,19 @@
         runOne(name);
       }
     },
+    // Text inside a <button> cannot be dragged over and copied, so a player's name never lives in one. A row or name
+    // that opens something is a plain element made keyboard-reachable here: Tab focuses it, Enter or Space presses it.
+    // (Its click handler still skips the click when the reader has just highlighted text.)
+    pressable(el, press, role) {
+      el.tabIndex = 0;
+      if (role) el.setAttribute('role', role);
+      el.addEventListener('keydown', (event) => {
+        if (event.target !== el || (event.key !== 'Enter' && event.key !== ' ')) return;
+        event.preventDefault();
+        press();
+      });
+      return el;
+    },
     onData(fn) { fn(); },
     params() { return {}; }, setParams() {}, resetParams() {}, setLink() {}, refresh() {}, calc() {}, loader() {}
   };

@@ -219,8 +219,9 @@
 
     const tip = WB.tip(el);
     const addRow = (r, rank) => {
-      const row = document.createElement('button');
-      row.type = 'button';
+      // A div, not a <button>: the player's name inside can be highlighted and copied.
+      const row = document.createElement('div');
+      dash.pressable(row, () => open());
       row.className = 'tt-row' + (r.name === pick ? ' is-selected' : '');
       row.setAttribute('role', 'listitem');
       row.setAttribute('aria-label', `${r.name}, rank ${rank || 'unranked'}. Raw ${one(r.raw_raa_100)}, True ${one(r.true_raa_100)} runs per 100 balls, ` +
@@ -246,7 +247,7 @@
       row.addEventListener('pointerleave', () => { tip.hidden = true; });
       row.addEventListener('focus', () => { const box = el.getBoundingClientRect(), own = row.getBoundingClientRect(); showTip(own.left - box.left + own.width / 2, own.top - box.top); });
       row.addEventListener('blur', () => { tip.hidden = true; });
-      row.addEventListener('click', () => {
+      const open = () => {
         tip.hidden = true;
         WB.selectPlayer(role, r.name);
         status.replaceChildren(`${r.name} is now selected in the phase profile, the season-by-season chart` +
@@ -254,6 +255,10 @@
         const go = document.createElement('a');
         go.href = '#phase-profiles'; go.textContent = 'Go to the phase profile ↓';
         status.append(go);
+      };
+      row.addEventListener('click', () => {
+        if (window.getSelection && window.getSelection().toString().trim()) return;
+        open();
       });
       list.append(row);
     };
