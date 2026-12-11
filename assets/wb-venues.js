@@ -562,10 +562,12 @@
   function follow(role, name) {
     const both = $('[data-si-mode="combined"]');
     if (both && both.getAttribute('aria-pressed') !== 'true') both.click();
-    WB.selectPlayer(role, name);
-    const target = $('#si-profile');
+    WB.selectPlayer(role, name);   // redraws the career story and the match-by-match record for this player
+    // A career story needs a long enough record; without one, the match-by-match record is the better landing.
+    const story = !!$('#career-story .cs-chart');
+    const target = $(story ? '#career-story' : '#si-profile');
     target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-    $('#si-player')?.focus({preventScroll: true});
+    $(story ? '#cs-player' : '#si-player')?.focus({preventScroll: true});
   }
   function board(title, role, rows, ML, line) {
     const wrap = el('div', 'gs-board');
@@ -577,7 +579,7 @@
       b.type = 'button';
       who.append(el('strong', null, a.player), el('small', null, `${ML.teams[a.team] || ''} · ${line(a)}`));
       b.append(el('span', 'gs-rank', String(i + 1)), who, value);
-      b.setAttribute('aria-label', `${i + 1}. ${a.player}, ${G.sign(a.v)} runs ${role === 'bat' ? 'added' : 'saved'}. Open match-by-match record.`);
+      b.setAttribute('aria-label', `${i + 1}. ${a.player}, ${G.sign(a.v)} runs ${role === 'bat' ? 'added' : 'saved'}. Open their career story.`);
       b.addEventListener('click', () => follow(role, a.player));
       li.append(b); ol.append(li);
     });
@@ -596,7 +598,7 @@
     grid.append(
       board('Batters: runs added here', 'bat', G.leaders(bats, {minBalls: min}), ML, (a) => `${int(a.runs)} runs, SR ${(100 * a.runs / a.balls).toFixed(0)}, ${int(a.balls)} balls`),
       board('Bowlers: runs saved here', 'bowl', G.leaders(bowls, {minBalls: min}), ML, (a) => `${a.wkts} wkts, econ ${(6 * a.runs / a.balls).toFixed(2)}, ${int(a.balls)} balls`));
-    box.append(grid, el('p', 'wb-note', `Minimum ${min} balls at this ground. Select a player to open their match-by-match record.`));
+    box.append(grid, el('p', 'wb-note', `Minimum ${min} balls at this ground. Select a player to open their career story, or their match-by-match record if they haven't played enough for one.`));
   });
 
   document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { input.value = ''; close(); redraw(); }));
