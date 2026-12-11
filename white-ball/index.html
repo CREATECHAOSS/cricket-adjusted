@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=7b1a6cab">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=44679160", "levels": "../data/white-ball/wb_levels.json?v=41727ddd", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=441895cd", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=6cfca050", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=6027677c", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=5d14b82a", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=14f639e0", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=63b4e29e", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=160124a3", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=dce4dac6", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=44679160", "levels": "../data/white-ball/wb_levels.json?v=41727ddd", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=c7b35dbf", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=fffdaa9a", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=211f2f47", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=5d14b82a", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=14f639e0", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=63b4e29e", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=160124a3", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=dce4dac6", "lazy": true}};</script>
 <script src="../assets/dash.js?v=46f4fd25"></script>
 </head>
 <body>
@@ -200,6 +200,9 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
 .si-strip .si-cursor{fill:var(--color-fg);opacity:.28;pointer-events:none}
 .si-strip .si-flag{fill:var(--color-fg)}
 .si-tabs{align-self:flex-start;margin-top:var(--cds-gap-sm)}
+.si-metric{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.si-metric[hidden]{display:none}
+.si-metric .tt-info:focus-visible{outline-color:var(--color-ok)}
 #si-profile{scroll-margin-top:60px}
 @media(max-width:700px){
   .si-row{grid-template-columns:1.7em minmax(6.5em,auto) minmax(0,1fr) 3.8em;grid-template-areas:"rank who who val" ". fig track track";column-gap:8px;row-gap:3px;padding:8px 0}
@@ -407,7 +410,13 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
 
   <section class="wb-sec" id="single-match">
     <h2 class="wb-h2">Single-Match Impact</h2>
-    <p class="wb-p">What one performance was worth: the runs a player added with the bat plus the runs they saved with the ball in that match, compared with an average player in the same situations. +30 means their side was about 30 runs better off than with an average player doing the same jobs. Fielding isn't counted. Everything here follows the filters at the top.</p>
+    <p class="wb-p" id="si-intro">What one performance did to the result: how far a player's balls, batting and bowling together, moved their team's chance of winning that match. +30% means those balls raised it by 30 percentage points in all. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top.</p>
+    <div class="si-metric" id="si-metric-row">
+      <div class="wb-seg si-tabs" role="group" aria-label="How to measure impact">
+        <button type="button" data-si-metric="wpa" aria-pressed="true">Clutch (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+      </div>
+      <button type="button" class="tt-info" id="si-help" aria-label="Explain Clutch (WPA)" aria-expanded="false">?</button>
+    </div>
     <div class="wb-seg si-tabs" role="group" aria-label="Count batting, bowling or both">
       <button type="button" data-si-mode="combined" aria-pressed="true">Combined (all-round)</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
     </div>
@@ -642,7 +651,7 @@ button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,trans
       <li><b>Dots and boundaries.</b> A batter's dot ball is a ball faced, not a no-ball, with nothing off the bat. A bowler's is a legal ball with no runs against the bowler. Boundaries are fours and sixes that reached the rope; all-run fours don't count.</li>
       <li><b>True Talent.</b> A separate model, fitted once per format on every ball (the filters above don't apply to it). Each ball's Runs Added, without the match factor, is explained jointly by the batter, the bowler, the match, the venue, a season-by-season trend, home advantage, setting or chasing by phase and wickets down, spin against pace by innings and phase, and pace or spin in that match. It is a weighted sparse ridge regression on exact per-ball totals. Shrinkage strengths come from empirical Bayes on 85% of matches, separately for top-seven batters, lower-order batters, frontline bowlers and part-timers, and are then checked on the untouched 15%, which chose a little more shrinkage for the ground and season terms. Pace or spin at a venue added nothing on held-out matches and is left out; pace or spin in a match helps and stays in. Run outs are charged to the batter who is out and wides and no-balls to the bowler, each as a separately shrunk rate. The 90% ranges are the exact posterior of this Gaussian model (a Laplace approximation that is exact here), with each match's own effects integrated out. Proven floor is the lower end. Raw is the same per-ball value centred by phase with no adjustment, so it can differ from the match-factor Runs Added in the tables. Made by <code>scripts/wb_ridge_model.py</code>.</li>
       <li><b>Ground Stories.</b> Built in the page from the same match rows, the bowling-type rows and the model's venue ratings. The format average beside a ground is every match in the same years, weighted as the ground's balls are. The sharpest shift is the largest gap between the three years before a season and the three from it on (five where a ground hosts rarely); it is only marked on the chart when it stands out from match-to-match scatter.</li>
-      <li><b>Single-Match Impact.</b> A player's Runs Added with the bat plus runs saved with the ball in one match, each already scaled to that match's pitch. A match counts if they batted or bowled; in the Batting or Bowling view, only if they did that. It measures runs, not whether the side won, and gives no credit for catches or captaincy.</li>
+      <li><b>Single-Match Impact.</b> A match counts if the player batted or bowled; in the Batting or Bowling view, only if they did that. Neither measure gives credit for catches or captaincy. <b>Runs Added</b> is Runs Added with the bat plus runs saved with the ball in one match, each already scaled to that match's pitch; it measures runs, not whether the side won. <b>Clutch (WPA)</b> is win probability added, from one model per format. A chasing side's chance depends on the runs needed, balls left and wickets in hand, with runs needed adjusted for what the ground and season usually score; it can only fall as the runs needed rise and rise with balls and wickets. A side batting first gets the same chase model averaged over the totals it can still reach, so the two innings agree at the break. Each ball's change goes to the batter on strike and, in reverse, to the bowler; a run out of the non-striker is charged to the non-striker and not credited to the bowler. On matches the model had not seen, its chasing estimates were mostly within 3 points of what happened; the last over or two are rougher, sometimes by 10 points. It doesn't know about bonus points or a tournament's stakes, rain-affected matches are approximate, and matches without a result are left out. Made by <code>scripts/wb_wpa.py</code>.</li>
       <li>The model script and its inputs are in the GitHub repo (scripts/ and data/).</li>
     </ul>
   </details>
@@ -1203,7 +1212,7 @@ dash.draw('level_chart', (el) => {
 
 <script src="../assets/wb-tactics.js?v=9ce5aedc"></script>
 <script src="../assets/wb-talent.js?v=98d941d8"></script>
-<script src="../assets/wb-match.js?v=d64caa23"></script>
+<script src="../assets/wb-match.js?v=784bb33f"></script>
 <script src="../assets/wb-stories.js"></script>
 <script src="../assets/wb-venues.js"></script>
 

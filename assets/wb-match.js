@@ -1,15 +1,23 @@
 // Single-Match Impact: what one performance was worth (batting Runs Added + bowling runs saved), the greatest
-// single matches, and the selected player's match-by-match record. Everything comes from the one-row-per-player-
-// per-match data already loaded for the page, through WB.pass, so every filter at the top applies.
+// single matches, and the selected player's match-by-match record. Two measures: win probability added (the `wpa`
+// column, written by scripts/wb_wpa.py) and Runs Added. Everything comes from the one-row-per-player-per-match data
+// already loaded for the page, through WB.pass, so every filter at the top applies.
 // Loaded by src/white_ball_page_v2.html after wb-engine.js, wb-tactics.js and wb-talent.js.
 (function () {
   const $ = (s) => document.querySelector(s);
   const section = $('#single-match'), status = $('#si-status');
   const TOP = 25, FEW = 10;
-  const BIG = {IPL: 20, T20I: 20, ODI: 30};   // impact that counts as a match-winning performance
+  // `big`: impact that counts as a match-winning performance. WPA is in percentage points of win probability.
+  const METRICS = {
+    wpa: {col: 'wpa', unit: '%', big: {IPL: 25, T20I: 25, ODI: 25},
+      intro: "What one performance did to the result: how far a player's balls, batting and bowling together, moved their team's chance of winning that match. +30% means those balls raised it by 30 percentage points in all. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top."},
+    ra: {col: 'v', unit: '', big: {IPL: 20, T20I: 20, ODI: 30},
+      intro: "What one performance was worth: the runs a player added with the bat plus the runs they saved with the ball in that match, compared with an average player in the same situations. +30 means their side was about 30 runs better off than with an average player doing the same jobs. Fielding isn't counted. Everything here follows the filters at the top."},
+  };
+  const HELP = "Clutch (WPA) is how much this player's balls actually moved their team's chances of winning the match. We estimate that chance before and after every ball from the score, balls left and wickets in hand; the batter gets the change and the bowler gets the reverse. A total can pass 100% when a player wins back ground their team-mates lost. It reads the state of the game, not the size of the occasion, so a final counts like any other match. Runs Added instead counts runs against an average player, whether or not they affected the result.";
   const MODES = {combined: 'Combined', bat: 'Batting', bowl: 'Bowling'};
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const signed = (v) => WB.signed(Math.abs(v) < 0.05 ? 0 : v, 1);
+  const signed = (v) => WB.signed(Math.abs(v) < 0.05 ? 0 : v, 1) + METRICS[metric].unit;
   const tone = (v) => v >= 0.05 ? 'si-up' : v <= -0.05 ? 'si-down' : '';
   const int = d3.format(',d');
   const day = (s) => { const [y, m, d] = s.split('-'); return `${+d} ${MONTHS[m - 1]} ${y}`; };
@@ -17,7 +25,7 @@
   const redraw = () => DRAWS.forEach((n) => dash.draw(n));
   WB.more.push(...DRAWS);
 
-  let mode = 'combined', tab = 'best';
+  let mode = 'combined', metric = 'wpa', tab = 'best';
   const chosen = {};   // format -> the player picked for the match-by-match record
   let marked = null;   // a match clicked in the leaderboard, flagged on that player's strip
 
@@ -42,15 +50,16 @@
     cache = {key, list};
     return list;
   }
-  // The matches that count in this mode, oldest first, each with its Match Impact.
+  // The matches that count in this mode, oldest first, each with its Match Impact in the chosen measure.
   function entries(ML) {
-    const list = appearances(ML), bv = ML.bc.v, wv = ML.wc.v;
-    if (cache.mode !== mode) {
-      cache.mode = mode;
+    const list = appearances(ML), bv = ML.bc[METRICS[metric].col], wv = ML.wc[METRICS[metric].col];
+    const view = mode + '|' + metric;
+    if (cache.view !== view) {
+      cache.view = view;
       cache.entries = list.filter((a) => mode === 'combined' || a[mode]).map((a) => {
         const bat = mode !== 'bowl' && a.bat ? a.bat[bv] : null, bowl = mode !== 'bat' && a.bowl ? a.bowl[wv] : null;
         return {a, bat, bowl, v: (bat || 0) + (bowl || 0)};
-      });
+      }).filter((e) => e.bat !== null || e.bowl !== null);   // a match with no result has no WPA
     }
     return cache.entries;
   }
@@ -58,6 +67,11 @@
     const g = dash.data('ml_' + WB.fmt), ML = WB.ml();
     if (g.status === 'error') return {error: true};
     if (!ML) return {};
+    // data exported without WPA falls back to Runs Added
+    const missing = ML.bc.wpa === undefined || ML.wc.wpa === undefined;
+    $('#si-metric-row').hidden = missing;
+    if (missing) metric = 'ra';
+    $('#si-intro').textContent = METRICS[metric].intro;
     const rows = entries(ML);
     return {ML, rows};
   }
@@ -170,19 +184,19 @@
   }
 
   function strip(el, ML, mine, who) {
-    const W = el.clientWidth, H = 170, big = BIG[WB.fmt];
+    const W = el.clientWidth, H = 170, big = METRICS[metric].big[WB.fmt], unit = METRICS[metric].unit;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('tabindex', 0).attr('role', 'img')
-      .attr('aria-label', `${who}: Match Impact in ${mine.length} matches, oldest to newest. Left and right arrow keys step through them.`);
-    const m = {t: 12, r: 4, b: 22, l: WB.marginFor(svg, ['+100']) + 8};
+      .attr('aria-label', `${who}: ${metric === 'wpa' ? 'win probability added' : 'Runs Added'} in ${mine.length} matches, oldest to newest. Left and right arrow keys step through them.`);
+    const m = {t: 12, r: 4, b: 22, l: WB.marginFor(svg, ['+100' + unit]) + 8};
     const [lo, hi] = d3.extent(mine, (e) => e.v);
-    const y = d3.scaleLinear().domain([Math.min(lo, -big / 2), Math.max(hi, big * 1.15)]).nice(4).range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain([Math.min(lo, -big / 2), Math.max(hi, big * 1.15)]).nice(8).range([H - m.b, m.t]);
     // A short record keeps slim bars from the left instead of stretching across the card.
     const step = Math.min(16, (W - m.l - m.r) / mine.length);
     const width = step > 3 ? step - 1 : Math.max(1, step * 0.85);
     const x = (i) => m.l + i * step;
     const plotW = step * mine.length;
     svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => v > 0 ? '+' + v : String(v)));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v)) + unit));
     svg.append('g').selectAll('rect').data(mine).join('rect')
       .attr('x', (_, i) => x(i)).attr('width', width)
       .attr('y', (e) => Math.min(y(0), y(e.v))).attr('height', (e) => Math.max(1, Math.abs(y(e.v) - y(0))))
@@ -237,14 +251,14 @@
     const kind = mode === 'bat' ? 'batting' : mode === 'bowl' ? 'bowling' : '';
     if (!mine.length) { el.textContent = `No ${kind ? kind + ' ' : ''}matches for ${who} under these filters. Pick another player above.`; return; }
 
-    const big = BIG[WB.fmt], n = mine.length;
+    const big = METRICS[metric].big[WB.fmt], unit = METRICS[metric].unit, wpa = metric === 'wpa', n = mine.length;
     const up = mine.filter((e) => e.v > 0).length, won = mine.filter((e) => e.v >= big).length;
     const top = d3.greatest(mine, (e) => e.v), tf = facts(s.ML, top);
     const stats = document.createElement('div');
     stats.className = 'si-stats';
     stats.append(
-      tile('Positive Impact %', Math.round(100 * up / n) + '%', `${int(up)} of ${int(n)} ${n === 1 ? 'match' : 'matches'} above 0, better than an average player`),
-      tile('Match-Winner %', Math.round(100 * won / n) + '%', `${int(won)} ${won === 1 ? 'match' : 'matches'} worth +${big} runs or more`),
+      tile('Positive Impact %', Math.round(100 * up / n) + '%', `${int(up)} of ${int(n)} ${n === 1 ? 'match' : 'matches'} ${wpa ? "where they raised their team's chances" : 'above 0, better than an average player'}`),
+      tile('Match-Winner %', Math.round(100 * won / n) + '%', `${int(won)} ${won === 1 ? 'match' : 'matches'} worth +${big}${wpa ? unit : ' runs'} or more`),
       tile('Best Match', signed(top.v), `${tf.figures} v ${tf.opp}, ${tf.date}`, tone(top.v)));
     el.append(stats);
     if (n < FEW) el.append(Object.assign(document.createElement('p'), {className: 'wb-note', textContent: `Only ${n} ${n === 1 ? 'match' : 'matches'} here, so read these percentages with care.`}));
@@ -253,7 +267,7 @@
     h.className = 'wb-h4'; h.textContent = 'Every match, oldest to newest';
     const key = document.createElement('p');
     key.className = 'wb-note';
-    key.textContent = `Green bars are above average, red below. The dashed line is +${big}. Hover or tap a bar for the match.`;
+    key.textContent = `${wpa ? "Green bars raised their team's chances, red lowered them." : 'Green bars are above average, red below.'} The dashed line is +${big}${unit}. Hover or tap a bar for the match.`;
     const chart = document.createElement('div');
     chart.className = 'wb-chart si-strip';
     el.append(h, key, chart);
@@ -285,7 +299,35 @@
     el.append(tabs, list);
   });
 
+  // ---------- the "?" beside the measure ----------
+  const help = $('#si-help'), pop = document.createElement('div');
+  pop.className = 'tt-pop'; pop.id = 'si-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true; pop.textContent = HELP;
+  document.body.append(pop);
+  const hide = () => { pop.hidden = true; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); };
+  const show = () => {
+    pop.hidden = false;
+    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
+    const r = help.getBoundingClientRect();
+    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+    pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 8)) + 'px';
+  };
+  let openOnPress = false;
+  help.onpointerdown = () => { openOnPress = !pop.hidden; };
+  help.onclick = (e) => { e.preventDefault(); if (openOnPress && e.pointerType !== 'mouse') hide(); else show(); openOnPress = false; };
+  help.onpointerenter = (e) => { if (e.pointerType === 'mouse') show(); };
+  help.onpointerleave = (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); };
+  help.onfocus = show; help.onblur = hide;
+  document.addEventListener('click', (e) => { if (e.target !== help) hide(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', hide, true);
+
   // ---------- controls ----------
+  section.querySelectorAll('[data-si-metric]').forEach((b) => b.addEventListener('click', () => {
+    metric = b.dataset.siMetric;
+    section.querySelectorAll('[data-si-metric]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    status.textContent = '';
+    redraw();
+  }));
   section.querySelectorAll('[data-si-mode]').forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.siMode;
     section.querySelectorAll('[data-si-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
