@@ -3,11 +3,14 @@
 Men's matches only. T20Is and ODIs are kept only when both sides are ICC full members,
 so runs and wickets against associate sides don't inflate anyone. Super overs are dropped.
 Innings length comes from the match's scheduled overs, or the revised target overs in a
-rain-reduced chase.
+rain-reduced chase. Each source is a Cricsheet ZIP (ipl_json.zip, t20s_json.zip, odis_json.zip) or its extracted folder.
+`non_boundary` marks a 4 or 6 that was run, not hit to the rope.
+
+    python scripts/parse_wb.py raw/ipl_json.zip raw/t20s_json.zip raw/odis_json.zip scratch
 """
-import json, glob, sys
-from pathlib import Path
+import sys
 import pandas as pd
+from cricsheet_io import matches as read_matches
 
 FULL = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
         'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
@@ -15,9 +18,7 @@ srcs = {'IPL': sys.argv[1], 'T20I': sys.argv[2], 'ODI': sys.argv[3]}
 out = sys.argv[4]
 rows, matches = [], []
 for fmt, src in srcs.items():
-    for f in sorted(glob.glob(src + '/*.json')):
-        with open(f, encoding='utf-8') as source:
-            d = json.load(source)
+    for stem, d in read_matches(src):
         i = d['info']
         if i.get('gender') != 'male':
             continue
@@ -28,7 +29,7 @@ for fmt, src in srcs.items():
             continue
         if fmt == 'ODI' and i.get('match_type') != 'ODI':
             continue
-        mid = fmt + ':' + Path(f).stem
+        mid = fmt + ':' + stem
         people = i.get('registry', {}).get('people', {})
         sched = i.get('overs') or (20 if fmt != 'ODI' else 50)
         bpo = i.get('balls_per_over', 6)
@@ -61,11 +62,12 @@ for fmt, src in srcs.items():
                                  dl['runs']['total'], int(legal), int(wide), int(nb), int(ex.get('byes', 0) + ex.get('legbyes', 0)),
                                  wk[0]['player_out'] if wk else None, wk[0]['kind'] if wk else None,
                                  wk[1]['player_out'] if len(wk) > 1 else None, wk[1]['kind'] if len(wk) > 1 else None,
-                                 order.index(dl['batter']) + 1, tgt.get('runs'), people.get(dl['bowler'])))
+                                 order.index(dl['batter']) + 1, tgt.get('runs'), people.get(dl['bowler']),
+                                 int(bool(dl['runs'].get('non_boundary')))))
                     legal_n += 1 if legal else 0
 cols = ['mid', 'fmt', 'date', 'inn', 'bat_team', 'bowl_team', 'over', 'legal_before', 'length', 'batter', 'non_striker',
         'bowler', 'r_bat', 'r_extras', 'r_total', 'legal', 'wide', 'noball', 'byes_lb', 'out1', 'kind1', 'out2', 'kind2',
-        'bpos', 'target', 'bowler_id']
+        'bpos', 'target', 'bowler_id', 'non_boundary']
 b = pd.DataFrame(rows, columns=cols)
 b.to_parquet(out + '/wb_balls.parquet')
 pd.DataFrame(matches).to_csv(out + '/wb_matches.csv', index=False)

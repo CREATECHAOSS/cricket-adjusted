@@ -2,7 +2,8 @@
 import json, re, hashlib
 
 def ver(path):
-    return hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]
+    # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
+    return hashlib.sha1(open(path, "rb").read().replace(b"\r\n", b"\n")).hexdigest()[:8]
 
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
@@ -18,7 +19,8 @@ NAV = """<nav class="site-nav">
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
-    for asset in ('assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js'):
+    for asset in ('assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
+                  'assets/wb-engine.js', 'assets/wb-tactics.js'):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
@@ -62,5 +64,10 @@ if __name__ == '__main__':
          'ridge': 'tests_ridge'}
     W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
     open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
-    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()}, ml_T20I={'url': '../data/white-ball/wb_ml_T20I.json?v=' + ver('data/white-ball/wb_ml_T20I.json'), 'lazy': True}, ml_ODI={'url': '../data/white-ball/wb_ml_ODI.json?v=' + ver('data/white-ball/wb_ml_ODI.json'), 'lazy': True}), 'w', repo))
+    lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
+    # IPL match rows load with the page; the other formats, and every bowling-type file, wait until asked for.
+    W_SRC = dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()},
+                 ml_T20I=lazy('wb_ml_T20I'), ml_ODI=lazy('wb_ml_ODI'),
+                 **{f'style_{f}': lazy(f'wb_style_{f}') for f in ('IPL', 'T20I', 'ODI')})
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
     print('built')

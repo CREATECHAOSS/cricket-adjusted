@@ -3,7 +3,7 @@
 Nerdy cricket numbers that try to compare players fairly across eras, pitches and match situations.
 
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
-- **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors and season trends. Men's cricket; T20Is and ODIs between ICC full members.
+- **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members.
 
 Data runs to early December 2026.
 
@@ -14,7 +14,7 @@ Run `python preview.py` from the project folder. It starts a local server and op
 ## Filters
 
 Every table built from ball-by-ball data (Tests since 2001, and all IPL, T20I and ODI pages) can be filtered by team, opposition,
-home / away / neutral, host country, years, series type and series name, with minimum balls, runs, wickets or matches per table.
+home / away / neutral, host country, years, series type and series name (white-ball pages also by innings: batting first or chasing), with minimum balls, runs, wickets or matches per table.
 Leaderboards, scatter charts and the season-by-season charts all recompute from one-row-per-player-per-match files
 (`data/tests/tests_matchlevel.json`, `data/white-ball/wb_ml_*.json`). The all-time era tables come from career totals,
 so they filter by team, era and minimums only.
@@ -30,16 +30,29 @@ so they filter by team, era and minimums only.
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |
 | `xmodel.py` | `data/tests/x_*.json` |
 | `ridge_model.py` (+ `test_ridge_model.py`) | `data/tests/tests_ridge.json`: joint ridge True Talent ratings with 90% intervals |
-| `parse_wb.py`, `wb_model.py` | `data/white-ball/*.json` |
+| `parse_wb.py`, `wb_model.py` (+ `cricsheet_io.py`) | `data/white-ball/*.json` |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 
-Each JSON file is `{rows, meta}`; `meta` carries the script text that made it.
+Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
 
-The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables.
+The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables. `build.py` wraps `src/*_page_v2.html` into `tests/index.html` and `white-ball/index.html`; on the white-ball page, `assets/wb-engine.js` applies the filters and `assets/wb-tactics.js` draws the pace/spin, setting/chasing and dot/boundary views.
+
+### White-ball rebuild
+
+The white-ball scripts read the Cricsheet ZIPs directly. With `pandas`, `numpy`, `scipy` and `pyarrow` installed and an existing scratch folder:
+
+```sh
+python scripts/parse_wb.py raw/ipl_json.zip raw/t20s_json.zip raw/odis_json.zip scratch
+python scripts/match_info.py raw/tests_json.zip raw/ipl_json.zip raw/t20s_json.zip raw/odis_json.zip scratch/match_info.csv
+python scripts/wb_model.py scratch data/white-ball
+python build.py OWNER/REPO
+```
+
+`wb_model.py` writes, per format, `wb_ml_<fmt>.json` (one row per player per match, with 4s, 6s, dot balls and the side that batted first) and `wb_style_<fmt>.json` (batting split by bowling type, loaded only when a reader reaches that section), plus `wb_exp_table.json` and `wb_levels.json`. The IPL match file loads with the page; T20I and ODI files load on first switch.
 
 ### Bowling styles
 
-`data/bowler_styles.csv` covers bowlers in the men's matches in the local Test, IPL, ODI and T20I archives. Both ball parsers carry `bowler_id` from the match registry. The Test model uses that ID to load the lookup, group its existing ball-level expectations and report coverage over balls faced (wides excluded, no-balls included). A mixed pace/spin profile, an ambiguous style or a missing profile is `Unknown`. The profile describes a bowler's documented style. Cricsheet delivers no style tag for individual balls.
+`data/bowler_styles.csv` covers bowlers in the men's matches in the local Test, IPL, ODI and T20I archives. Both ball parsers carry `bowler_id` from the match registry. The white-ball model splits styles further into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) and left-arm orthodox: a bowler listed with two styles of one family goes by the first, and a pace-and-spin profile stays `Unknown`. Bowling type is known for 98.9% of balls faced in the IPL, 99.6% in T20Is and 99.4% in ODIs. The Test model uses that ID to load the lookup, group its existing ball-level expectations and report coverage over balls faced (wides excluded, no-balls included). A mixed pace/spin profile, an ambiguous style or a missing profile is `Unknown`. The profile describes a bowler's documented style. Cricsheet delivers no style tag for individual balls.
 
 Regenerate the lookup from the [Cricsheet People Register](https://cricsheet.org/register/) and the [cricketdata player metadata](https://robjhyndman.r-universe.dev/cricketdata/doc/manual.html#player_meta) sourced from ESPNcricinfo. The join requires the Cricsheet identifier and an ESPNcricinfo identifier to agree. The output records the granular source style and links to matched player profiles.
 
