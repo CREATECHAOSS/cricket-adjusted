@@ -85,6 +85,7 @@
         sr: r1(sr), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.f4 + a.f6) / a.balls),
         f4: a.f4, f6: a.f6, ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
         ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
+        b_pp: a.b_pp, b_mid: a.b_mid, b_death: a.b_death,
         mf_sr: a.oF ? r2(sr / (100 * a.oR / a.oF)) : null, mf_avg: avg != null && a.oO ? r2(avg / (a.oR / a.oO)) : null});
     });
     sumBy(ML, bowl, w, (r) => r[w.p], WF).forEach((a, p) => {
@@ -94,6 +95,7 @@
         econ: r2(econ), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.c4 + a.c6) / a.balls),
         wk100: r2(100 * a.wkts / a.balls), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
         rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
+        b_pp: a.b_pp, b_mid: a.b_mid, b_death: a.b_death,
         mf_econ: a.oB ? r2((6 * a.oC / a.oB) / econ) : null, mf_avg: avg != null && a.oW ? r2((a.oC / a.oW) / avg) : null});
     });
     const yMinBalls = fmt === 'ODI' ? 300 : 120;
