@@ -300,9 +300,13 @@
         tile.append('dt').text(label);
         const card = tile.append('dd');
         if (!Number.isFinite(value)) { card.text('Unavailable'); return; }
-        const rank = percentile(peers, key, value);
         const display = key === 'match_factor' ? two(value) + '×' : one(value) + (share ? '%' : '');
         card.append('strong').text(display);
+        if (key === 'top7_ball_pct' && one(value) === '100.0') {
+          card.append('small').text('All balls in top 7');
+          return;
+        }
+        const rank = percentile(peers, key, value);
         // A share is already a percentage, so a percentile bar beside it would contradict the headline.
         if (!share) {
           card.append('span').attr('class', 'viz-percentile-track').attr('aria-hidden', 'true')
@@ -353,7 +357,8 @@
   }
   dash.draw('era_movement', (el) => {
     const role = $('#era-role').value, mode = $('#era-mode').value;
-    const data = TC.historicalPlayers(role);
+    TC.syncEraControls?.();
+    const data = mode === 'custom' ? TC.get(role === 'bat' ? 'alltime' : 'alltimebowl') : TC.historicalPlayers(role);
     if (!TC.ready(el, data)) return;
     const eligible = data.data.filter((r) => Number.isFinite(r.avg) && Number.isFinite(r.adj_avg));
     const direction = role === 'bat' ? 1 : -1;
@@ -361,10 +366,10 @@
     const directionFilter = mode === 'rise' ? (r) => gain(r) > 0 : (r) => gain(r) < 0;
     const candidates = mode === 'legend' ? [...eligible] : eligible.filter(directionFilter);
     const rank = mode === 'legend' ? (r) => direction * r.adj_avg : mode === 'rise' ? gain : (r) => -gain(r);
-    const rows = candidates.sort((a, b) => rank(b) - rank(a)).slice(0, 10);
+    const rows = mode === 'custom' ? (TC.customEra?.[role] || []).map(name => eligible.find(r => r.player === name)).filter(Boolean) : candidates.sort((a, b) => rank(b) - rank(a)).slice(0, 10);
     const pinned = eligible.find((r) => canonicalName(r.player) === TC.selectionFor(role));
-    if (pinned && !rows.includes(pinned)) rows.push(pinned);
-    if (!rows.length) { el.textContent = 'No players match this view and qualification.'; return; }
+    if (mode !== 'custom' && pinned && !rows.includes(pinned)) rows.push(pinned);
+    if (!rows.length) { el.textContent = mode === 'custom' ? 'Add up to 10 players to compare their raw and adjusted averages.' : 'No players match this view and qualification.'; return; }
 
     const w = el.clientWidth, rowHeight = 30, h = 63 + rowHeight * rows.length;
     const svg = chart(el, h, 'Raw and era-adjusted ' + (role === 'bat' ? 'batting' : 'bowling') + ' averages');
@@ -394,7 +399,7 @@
       const count = role === 'bat' ? int(r.inns) + ' innings' : int(r.wkts) + ' wickets · ' + int(r.balls) + ' balls';
       TC.chartTarget(group, el, tip, () => [
         r.player + ' · ' + r.span, 'Raw ' + two(r.avg) + ' · adjusted ' + two(r.adj_avg),
-        'Era adjustment ' + d3.format('+.2f')(gain(r)) + (role === 'bat' ? ' runs per dismissal' : ' runs per wicket saved'),
+        'Era adjustment ' + (role === 'bat' ? d3.format('+.2f')(gain(r)) + ' runs per dismissal' : two(Math.abs(gain(r))) + (gain(r) >= 0 ? ' runs/wkt saved (better)' : ' runs/wkt added (worse)')),
         'Era par ' + two(r.era_par) + ' · era index ' + one(r.era_index),
         count + ' · ' + int(r.mat) + ' Tests'
       ], () => [x(r.adj_avg), at], () => TC.selectPlayer(role, r.player));

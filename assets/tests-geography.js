@@ -342,9 +342,31 @@
       .text('No scoring data under these filters for ' + missing.map((item) => item.name).join(', ') + '.');
   }
 
+  const leaderHost = $('geo-leader-host'), leaderRole = $('geo-leader-role');
+  [leaderHost, leaderRole].forEach(control => control.addEventListener('change', () => dash.draw('geo_macro')));
+  function leaderboard(el, ml) {
+    const lookup = hostLevel.value === 'physical' ? physical : territory;
+    const macro = rowsFor(ml, 'bat');
+    const hosts = d3.rollups(macro, rs => macroPool(rs, ml), r => lookup(ml.M[r[ml.bc.m]], ml.mc)).sort((a,b)=>d3.ascending(a[0],b[0]));
+    const previous = leaderHost.value;
+    leaderHost.replaceChildren(...hosts.map(([name, stats]) => new Option(name + ' · ' + (stats.average === null ? '—' : two(stats.average)) + ' runs/wkt', name)));
+    if(hosts.some(([name])=>name===previous)) leaderHost.value=previous;
+    const role=leaderRole.value, columns=role==='bat'?ml.bc:ml.wc;
+    const rows=rowsFor(ml,role).filter(r=>lookup(ml.M[r[columns.m]],ml.mc)===leaderHost.value);
+    const leaders=d3.rollups(rows,rs=>travelPool(rs,columns,role),r=>ml.players[r[columns.p]])
+      .map(([player,stats])=>({player,...stats})).filter(r=>Number.isFinite(r.value)&&!r.small).sort((a,b)=>b.value-a.value).slice(0,15);
+    el.replaceChildren();
+    const note=document.createElement('p');note.className='tc-note';note.textContent='Top 15 · At least 2 Tests and '+(role==='bat'?'300 balls faced':'600 balls bowled')+'. Select a player to open Spotlight. Uses the current match filters.';el.append(note);
+    if(!leaders.length){const empty=document.createElement('p');empty.textContent='No qualifying players for this host and filter selection.';el.append(empty);return;}
+    const table=document.createElement('table');table.className='tc-table geo-leader-table';
+    const head=table.createTHead().insertRow();['Player',shortMetric[role],'Balls','Tests'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
+    const body=table.createTBody();leaders.forEach((r,i)=>{const row=body.insertRow();const button=document.createElement('button');button.type='button';button.className='viz-player-button';button.textContent=(i+1)+'. '+r.player;button.onclick=()=>{TC.selectPlayer(role,r.player);document.getElementById('player-spotlight').scrollIntoView({block:'start'});};row.insertCell().append(button);[one(r.value),whole(r.balls),whole(r.tests)].forEach(value=>{const cell=row.insertCell();cell.className='tc-num';cell.textContent=value;});});el.append(table);
+  }
+
   dash.draw('geo_macro_note', (el) => {
     const ml = TC.ml();
     if (!ml) return;
+    if (macroView.value === 'players') { el.textContent = 'Compare players in the same host country. Higher Bat+ and Bowl+ are better; the host selector retains scoring difficulty in runs per wicket.'; return; }
     const baseline = macroPool(rowsFor(ml, 'bat'), ml);
     if (macroView.value === 'trend') {
       el.textContent = 'Lines connect consecutive full periods with at least five Tests. Hollow dots mark smaller samples or partial periods. Coverage is patchy before 2006.';
@@ -358,7 +380,9 @@
     if (!TC.ready(el, TC.get('ml'))) return;
     const ml = TC.ml();
     const rows = rowsFor(ml, 'bat');
-    if (macroView.value === 'trend') trends(el, ml, rows);
+    $('geo-leader-controls').hidden = macroView.value !== 'players';
+    if (macroView.value === 'players') leaderboard(el, ml);
+    else if (macroView.value === 'trend') trends(el, ml, rows);
     else ranking(el, ml, rows);
   });
 
