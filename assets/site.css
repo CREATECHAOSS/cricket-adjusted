@@ -34,6 +34,10 @@ a { color: var(--series-1); }
 .site-nav .brand { font-family: var(--font-anthropic-serif); font-size: 18px; color: var(--color-fg); text-decoration: none; margin-right: auto; }
 .site-nav a.nav { color: var(--color-fg-muted); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
 .site-nav a.nav[aria-current="page"] { color: var(--color-fg); border-bottom-color: var(--series-1); }
+/* The quiet tab at the far right: smaller and fainter than the two main pages */
+.site-nav a.nav.nav-nerds { font-size: 13px; letter-spacing: .02em; opacity: .8; }
+.site-nav a.nav.nav-nerds:hover, .site-nav a.nav.nav-nerds[aria-current="page"] { opacity: 1; }
+@media (min-width: 640px) { .site-nav a.nav.nav-nerds { padding-left: 16px; border-left: 1px solid var(--color-border-line); line-height: 1.2; } }
 .site-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
 .site-foot { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.6; }
 /* Loading placeholder and selects, as the dashboard runtime styles them */

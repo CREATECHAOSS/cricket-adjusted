@@ -1,5 +1,5 @@
-"""Wrap the two dashboard pages into standalone HTML pages for GitHub Pages."""
-import json, re, hashlib
+"""Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
+import json, os, re, hashlib
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -15,7 +15,12 @@ NAV = """<nav class="site-nav">
   <a class="brand" href="{root}">Cricket, adjusted</a>
   <a class="nav" href="{root}tests/"{t}>Tests</a>
   <a class="nav" href="{root}white-ball/"{w}>IPL, T20Is and ODIs</a>
+  <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
+
+def nav_html(which):
+    cur = lambda k: ' aria-current="page"' if which == k else ''
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), n=cur('n'))
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -27,7 +32,7 @@ def page(title, body, sources, which, repo):
                         'Both scripts and their inputs are in the GitHub repo (scripts/ and data/).')
     body = body.replace('The model script and its inputs are in Sources beside the page.',
                         'The model script and its inputs are in the GitHub repo (scripts/ and data/).')
-    nav = NAV.format(root='../', t=' aria-current="page"' if which == 't' else '', w=' aria-current="page"' if which == 'w' else '')
+    nav = nav_html(which)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -55,6 +60,29 @@ def page(title, body, sources, which, repo):
 </html>
 """
 
+def nerds_page(body, repo):
+    """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
+    body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Nerds: how Cricket, adjusted works</title>
+<meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<link rel="stylesheet" href="../assets/nerds.css?v={ver("assets/nerds.css")}">
+</head>
+<body>
+{nav_html('n')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo)}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -72,4 +100,7 @@ if __name__ == '__main__':
                  **{f'style_{f}': lazy(f'wb_style_{f}') for f in ('IPL', 'T20I', 'ODI')},
                  **{f'ridge_{f}': lazy(f'wb_ridge_{f}') for f in ('IPL', 'T20I', 'ODI')})
     open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
+    n = open('src/nerds_page.html', encoding='utf-8').read()
+    os.makedirs('nerds', exist_ok=True)
+    open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(nerds_page(n, repo))
     print('built')

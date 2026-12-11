@@ -4,6 +4,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members.
+- **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data runs to early December 2026.
 
@@ -37,7 +38,7 @@ so they filter by team, era and minimums only.
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
 
-The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables. `build.py` wraps `src/*_page_v2.html` into `tests/index.html` and `white-ball/index.html`; on the white-ball page, `assets/wb-engine.js` applies the filters and `assets/wb-tactics.js` draws the pace/spin, setting/chasing and dot/boundary views.
+The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables. `build.py` wraps `src/*_page_v2.html` into `tests/index.html` and `white-ball/index.html`, and `src/nerds_page.html` (plain HTML, `assets/nerds.css` and a little inline script, no d3) into `nerds/index.html`, the For Nerds page; on the white-ball page, `assets/wb-engine.js` applies the filters and `assets/wb-tactics.js` draws the pace/spin, setting/chasing and dot/boundary views.
 
 ### White-ball rebuild
 
