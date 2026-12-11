@@ -1,10 +1,11 @@
 // True Talent for the white-ball page: the joint ridge ratings (data/white-ball/wb_ridge_<fmt>.json, from
 // scripts/wb_ridge_model.py) drawn as the Tests page's range plot, plus the flattest and toughest grounds.
 // Only the active format's file is fetched, and only once the section is close to the screen.
-// The ratings use every match in the format, so the page's match filters don't change them.
+// The ratings use every match in the format, so the page's match filters don't change them. The card's own Team,
+// Role and Style menus only choose who is listed.
 (function () {
   const $ = (s) => document.querySelector(s);
-  const card = $('#wb-tt'), form = $('#wb-tt-controls'), status = $('#wb-tt-status');
+  const card = $('#wb-tt'), form = $('#wb-tt-controls'), status = $('#wb-tt-status'), filterNote = $('#wb-tt-filtered');
   const TOP = 20;
   const one = d3.format('+.1f'), plain = d3.format('.1f'), int = d3.format(',d'), raa = d3.format('+,.0f');
   const MINS = {T20: [250, 500, 1000, 2000, 3000], ODI: [500, 1200, 2500, 5000, 8000]};
@@ -40,10 +41,45 @@
   syncMin();
   form.addEventListener('change', (event) => {
     if (event.target.name === 'min') minBy[WB.fmt] = +event.target.value;
+    if (event.target.name in who) who[event.target.name] = event.target.value;
     redraw();
   });
   form.addEventListener('submit', (event) => event.preventDefault());
   document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { syncMin(); status.textContent = ''; redraw(); }));
+
+  // ---------- who is listed: team, batting role, bowling style ----------
+  const ROLES = ['Opener (1–2)', 'Top order (3–4)', 'Middle / Finisher (5–7)', 'Lower order (8–11)'];
+  const STYLES = [['Pace', 'All pace'], ['Spin', 'All spin']];
+  const TYPES = {Pace: [['RAP', 'Right-arm pace'], ['LAP', 'Left-arm pace']], Spin: [['Off', 'Off-spin'], ['Leg', 'Leg-spin / wrist spin'], ['SLA', 'Left-arm orthodox']]};
+  const who = {team: '', batrole: '', style: ''};
+  function syncFilters(rows, bat) {
+    const {team, batrole, style} = form.elements;
+    const teams = [...new Set(rows.flatMap((r) => r.teams || []))].sort((a, b) => a.localeCompare(b));
+    if (who.team && !teams.includes(who.team)) who.team = '';
+    team.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
+    team.value = who.team;
+    if (!batrole.options.length) {
+      batrole.replaceChildren(new Option('Any role', ''), ...ROLES.map((r) => new Option(r, r)));
+      style.replaceChildren(new Option('Any style', ''), ...STYLES.map(([v, l]) => new Option(l, v)),
+        ...Object.entries(TYPES).map(([family, list]) => {
+          const group = document.createElement('optgroup'); group.label = family;
+          group.append(...list.map(([v, l]) => new Option(l, v)));
+          return group;
+        }));
+    }
+    batrole.value = who.batrole; style.value = who.style;
+    batrole.closest('label').hidden = !bat; style.closest('label').hidden = bat;
+  }
+  const matches = (r, bat) => (!who.team || (r.teams || []).includes(who.team))
+    && (bat ? !who.batrole || r.bat_role === who.batrole : !who.style || r.bowl_style === who.style || r.bowl_type === who.style);
+  const filtering = (bat) => !!(who.team || (bat ? who.batrole : who.style));
+  function groupName(bat) {
+    const label = bat ? who.batrole && who.batrole.replace(/ \(.*/, '').toLowerCase()
+      : who.style && form.elements.style.selectedOptions[0].text.replace(/^All /, '').toLowerCase();
+    const name = [who.team, label, bat ? 'batters' : 'bowlers'].filter(Boolean).join(' · ');
+    return name[0].toUpperCase() + name.slice(1);
+  }
+  filterNote.querySelector('button').addEventListener('click', () => { Object.assign(who, {team: '', batrole: '', style: ''}); redraw(); });
 
   // A player picked anywhere on the page is highlighted here (and pinned if outside the top 20).
   const select0 = WB.selectPlayer;
@@ -107,15 +143,28 @@
     const g = data();
     const role = form.elements.role.value, sort = form.elements.sort.value, min = +form.elements.min.value;
     card.dataset.ttRole = role;
+    const bat = role === 'bat';
+    filterNote.hidden = true;
+    form.elements.batrole.closest('label').hidden = !bat; form.elements.style.closest('label').hidden = bat;
     if (!ready(el, g)) return;
     el.replaceChildren();
-    const bat = role === 'bat';
-    const all = g.data.filter((r) => r.role === role);
+    const everyone = g.data.filter((r) => r.role === role);
+    syncFilters(everyone, bat);
+    const all = everyone.filter((r) => matches(r, bat));
     const ranked = all.filter((r) => r.balls >= min).sort((a, b) => b[sort] - a[sort]);
     const shown = ranked.slice(0, TOP);
     const pick = picked(role);
     const pinned = pick && !shown.some((r) => r.name === pick) ? all.find((r) => r.name === pick) : null;
-    if (!shown.length) { el.textContent = 'No players meet this minimum.'; return; }
+    if (filtering(bat)) {
+      filterNote.hidden = false;
+      filterNote.querySelector('span').textContent = `${groupName(bat)}: ${ranked.length} with ${int(min)}+ balls` +
+        (ranked.length > TOP ? `, top ${TOP} shown` : '') + '. Ranks are within this group; ratings are unchanged.';
+    }
+    if (!shown.length) {
+      el.textContent = !filtering(bat) ? 'No players meet this minimum.'
+        : all.length ? `No one in this group has ${int(min)} balls. Lower Min balls to see them.` : 'No players match these filters.';
+      return;
+    }
     const rows = pinned ? [...shown, pinned] : shown;
 
     // The axis covers every range, every raw value and 0, so each ring and the average line land on the track.
@@ -258,6 +307,7 @@
   dash.draw('tt_foot', (el) => {
     const scope = {IPL: 'every IPL match since 2008', T20I: 'every men’s T20I between full members since 2005', ODI: 'every men’s ODI between full members since mid-2002'}[WB.fmt];
     let text = `True Talent uses ${scope}, so the filters at the top of the page don't change it. Players need ${int(+form.elements.min.value)} balls to be ranked.`;
+    text += ` Team, Role and Style only choose who is listed: a rating covers the player's whole record here, not just the games for that team. Team means any ${WB.fmt === 'IPL' ? 'franchise (renamed franchises count as one)' : 'side'} they have played for; Role is the batting positions they have filled most often.`;
     if (WB.fmt !== 'IPL') text += ' Afghanistan’s matches aren’t in the current Cricsheet export, so Rashid Khan and his team-mates are missing here.';
     if (WB.fmt === 'ODI') text += ' The ODI archive starts in mid-2002: players marked † first appear in its opening year, and for most of them earlier ODIs aren’t counted.';
     el.textContent = text;

@@ -70,7 +70,9 @@
 @media(prefers-color-scheme:dark){#wb-tt{--tt-bat:#DE6E50;--tt-bowl:#62B49B}}
 .tt-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-sm) var(--cds-gap-lg)}
 .tt-card-intro{flex:1 1 30em;display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
-.tt-controls{flex:0 1 auto}
+.tt-controls{flex:0 1 auto;max-width:100%}
+.tt-controls label[hidden],.tt-filtered[hidden]{display:none}
+.tt-filtered{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);max-width:none}
 .tt-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg));font-size:12.5px;color:var(--color-fg)}
 .tt-legend>span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .tt-legend i{display:inline-block;flex:none}
@@ -128,6 +130,9 @@
 .tt-grounds p{grid-column:1/-1;margin:0}
 .tt-foot{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm)}
 @media(max-width:640px){
+  .tt-controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tt-controls label{flex-direction:column;align-items:stretch;min-width:0}
+  .tt-controls select{width:100%;min-width:0}
   .tt-legend{gap:6px 14px;padding:8px 10px;font-size:12px}
   .tt-legend>span{white-space:normal}
   .tt-head,.tt-row{grid-template-columns:1.9em minmax(0,1fr) 4.4em 5.4em;column-gap:8px;row-gap:4px}
@@ -139,6 +144,44 @@
   .tt-tick{bottom:3px}
   .tt-val{min-width:3em}
   .tt-grounds{grid-template-columns:minmax(0,1fr)}
+}
+/* Single-Match Impact */
+.si-list{display:flex;flex-direction:column;list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.si-list.dash-skeleton,.si-body.dash-skeleton{min-height:240px}
+.si-body{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.si-row{display:grid;grid-template-columns:2em minmax(0,1.5fr) minmax(8.5em,.9fr) minmax(0,1fr) 4.2em;grid-template-areas:"rank who fig track val";align-items:center;column-gap:14px;width:100%;margin:0;padding:6px 0;border:0;border-bottom:1px solid var(--color-border-line);background:none;color:var(--color-fg);font:inherit;font-size:13.5px;text-align:left}
+button.si-row{cursor:pointer;transition:background-color .12s}
+button.si-row:hover{background:color-mix(in srgb,var(--color-ok) 6%,var(--color-bg))}
+button.si-row:focus-visible{outline:2px solid var(--color-ok);outline-offset:-2px}
+button.si-row.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,transparent);box-shadow:inset 3px 0 0 var(--color-ok)}
+.si-rank{grid-area:rank;text-align:right;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.si-who{grid-area:who;min-width:0;line-height:1.3;overflow-wrap:anywhere}
+.si-who strong{display:block;font-weight:var(--cds-font-weight-medium)}
+.si-who small,.si-fig small{display:block;color:var(--color-fg-muted);font-size:11.5px}
+.si-fig{grid-area:fig;line-height:1.3;font-variant-numeric:tabular-nums}
+.si-val{grid-area:val;text-align:right;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.si-up{color:var(--color-ok)}
+.si-down{color:var(--color-bad)}
+.si-lolli{grid-area:track;position:relative;height:18px;margin:0 6px}
+.si-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-reference)}
+.si-stem{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:currentColor;opacity:.55}
+.si-head{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:currentColor}
+.si-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--cds-gap-sm)}
+.si-stat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;min-width:0}
+.si-stat-label{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted)}
+.si-stat strong{font-size:28px;line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums}
+.si-stat-note{font-size:var(--cds-font-size-caption);line-height:1.4;color:var(--color-fg-muted)}
+.wb-chart.si-strip{min-height:170px}
+.si-strip svg{touch-action:pan-y;cursor:crosshair}
+.si-strip svg:focus-visible{outline:2px solid var(--color-ok);outline-offset:2px}
+.si-strip .si-bar-up{fill:var(--color-ok)}
+.si-strip .si-bar-down{fill:var(--color-bad)}
+.si-strip .si-cursor{fill:var(--color-fg);opacity:.28;pointer-events:none}
+.si-strip .si-flag{fill:var(--color-fg)}
+.si-tabs{align-self:flex-start;margin-top:var(--cds-gap-sm)}
+#si-profile{scroll-margin-top:60px}
+@media(max-width:700px){
+  .si-row{grid-template-columns:1.7em minmax(6.5em,auto) minmax(0,1fr) 3.8em;grid-template-areas:"rank who who val" ". fig track track";column-gap:8px;row-gap:3px;padding:8px 0}
 }
 @media(max-width:860px){.wb-ps-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
@@ -153,6 +196,7 @@
     </p>
     <nav class="chart-links" aria-label="Jump to charts">
       <a href="#true-talent">True talent <span aria-hidden="true">↓</span></a>
+      <a href="#single-match">Single matches <span aria-hidden="true">↓</span></a>
       <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
       <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
       <a href="#tactics">Pace, spin and scoring <span aria-hidden="true">↓</span></a>
@@ -201,6 +245,9 @@
         </div>
         <form class="wb-controls tt-controls" id="wb-tt-controls" aria-label="True Talent options">
           <label>Discipline <select class="dash-select" name="role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+          <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
+          <label>Role <select class="dash-select" name="batrole"></select></label>
+          <label hidden>Style <select class="dash-select" name="style"></select></label>
           <label>Sort by <select class="dash-select" name="sort"><option value="proven_floor">Proven floor</option><option value="true_raa_100">True RAA / 100b</option><option value="career_true_raa">Career True RAA</option></select></label>
           <label>Min balls <select class="dash-select" name="min"></select></label>
         </form>
@@ -212,10 +259,30 @@
         <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term" data-term="floor">Proven floor</span></span>
         <span><i class="tt-key-ref" aria-hidden="true"></i>0 = average player</span>
       </div>
+      <p class="wb-note tt-filtered" id="wb-tt-filtered" hidden><span></span> <button type="button" class="wb-btn">Clear filters</button></p>
       <div class="tt-chart dash-skeleton" data-draw="tt_chart"></div>
       <p class="wb-note" id="wb-tt-status" role="status"></p>
       <div class="tt-grounds" data-draw="tt_grounds" aria-label="Flattest and toughest grounds"></div>
       <p class="wb-note tt-foot" data-draw="tt_foot"></p>
+    </div>
+  </section>
+
+  <section class="wb-sec" id="single-match">
+    <h2 class="wb-h2">Single-Match Impact</h2>
+    <p class="wb-p">What one performance was worth: the runs a player added with the bat plus the runs they saved with the ball in that match, compared with an average player in the same situations. +30 means their side was about 30 runs better off than with an average player doing the same jobs. Fielding isn't counted. Everything here follows the filters at the top.</p>
+    <div class="wb-seg si-tabs" role="group" aria-label="Count batting, bowling or both">
+      <button type="button" data-si-mode="combined" aria-pressed="true">Combined (all-round)</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
+    </div>
+    <div class="wb-card" id="si-board-card">
+      <h3 class="wb-h3" id="si-board-title">Greatest single matches</h3>
+      <p class="wb-note">The 25 biggest performances under the filters. Select one to see that player's whole record.</p>
+      <ol class="si-list dash-skeleton" data-draw="si_board"></ol>
+      <p class="wb-note" id="si-status" role="status"></p>
+    </div>
+    <div class="wb-card" id="si-profile">
+      <h3 class="wb-h3">One player, match by match</h3>
+      <div class="wb-controls"><label>Player <select class="dash-select" id="si-player" data-draw="si_pick" disabled><option>Loading…</option></select></label></div>
+      <div class="si-body dash-skeleton" data-draw="si_profile"></div>
     </div>
   </section>
 
@@ -422,6 +489,7 @@
       <li><b>Setting and chasing.</b> Rain-shortened chases count as chases. The split by bowling type leaves out a non-striker's run out, which no bowler caused, so the types add up to slightly less than a batter's total.</li>
       <li><b>Dots and boundaries.</b> A batter's dot ball is a ball faced, not a no-ball, with nothing off the bat. A bowler's is a legal ball with no runs against the bowler. Boundaries are fours and sixes that reached the rope; all-run fours don't count.</li>
       <li><b>True Talent.</b> A separate model, fitted once per format on every ball (the filters above don't apply to it). Each ball's Runs Added, without the match factor, is explained jointly by the batter, the bowler, the match, the venue, a season-by-season trend, home advantage, setting or chasing by phase and wickets down, spin against pace by innings and phase, and pace or spin in that match. It is a weighted sparse ridge regression on exact per-ball totals. Shrinkage strengths come from empirical Bayes on 85% of matches, separately for top-seven batters, lower-order batters, frontline bowlers and part-timers, and are then checked on the untouched 15%, which chose a little more shrinkage for the ground and season terms. Pace or spin at a venue added nothing on held-out matches and is left out; pace or spin in a match helps and stays in. Run outs are charged to the batter who is out and wides and no-balls to the bowler, each as a separately shrunk rate. The 90% ranges are the exact posterior of this Gaussian model (a Laplace approximation that is exact here), with each match's own effects integrated out. Proven floor is the lower end. Raw is the same per-ball value centred by phase with no adjustment, so it can differ from the match-factor Runs Added in the tables. Made by <code>scripts/wb_ridge_model.py</code>.</li>
+      <li><b>Single-Match Impact.</b> A player's Runs Added with the bat plus runs saved with the ball in one match, each already scaled to that match's pitch. A match counts if they batted or bowled; in the Batting or Bowling view, only if they did that. It measures runs, not whether the side won, and gives no credit for catches or captaincy.</li>
       <li>The model script and its inputs are in Sources beside the page.</li>
     </ul>
   </details>
@@ -982,3 +1050,4 @@ dash.draw('level_chart', (el) => {
 
 <script src="../assets/wb-tactics.js"></script>
 <script src="../assets/wb-talent.js"></script>
+<script src="../assets/wb-match.js"></script>
