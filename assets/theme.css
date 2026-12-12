@@ -169,3 +169,148 @@
   .tc-lede { font-size: 16px; }
 }
 @media print { .tc-card { box-shadow: none; } .tc-btn, .tc-controls { display: none; } }
+
+/* ============================================================================================================
+   Page layout shared by Tests and White-ball: masthead, the sticky view bar (four tabs, the selected-player pill,
+   the Player Lab search), the collapsible filter bar, tab panels and numbered groups, paired cards and the
+   two-column Scouting Maps grid. The page wrapper carries class="tc" as well as data-theme="editorial".
+   ============================================================================================================ */
+.tc{display:flex;flex-direction:column;gap:24px}
+/* The hidden attribute always wins inside the page, and anchors land below the sticky view bar */
+.tc [hidden]{display:none !important}
+.tc [id]{scroll-margin-top:calc(var(--tc-sticky-h,64px) + 16px)}
+.tc-masthead{display:flex;flex-direction:column;padding-bottom:8px}
+
+/* Sticky view bar: four tabs, then the selected player (or, in Player Lab, the player search) and the metric guide */
+.tc-viewbar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:6px;
+  background:color-mix(in srgb,var(--color-panel) 94%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.tc-tabs{display:flex;gap:4px;min-width:0;flex:0 1 auto;overflow-x:auto;scrollbar-width:none}
+.tc-tabs::-webkit-scrollbar{display:none}
+.tc a.tc-tab{flex:0 0 auto;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:8px;color:var(--color-fg-muted);
+  font-size:14px;font-weight:600;letter-spacing:-.005em;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}
+.tc a.tc-tab:hover{color:var(--color-fg);background:var(--color-bg)}
+.tc a.tc-tab[aria-selected="true"]{background:var(--accent);color:#fff}
+.tc a.tc-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tc-viewbar-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;min-width:0;flex:1 1 auto}
+/* Cross-tab handoff: the player selected anywhere, one click from their full profile */
+.tc a.tc-pill{display:inline-flex;align-items:center;gap:6px;min-width:0;height:34px;padding:0 14px;border:1px solid var(--color-border-line);border-radius:999px;
+  background:var(--color-bg);color:var(--color-fg);font-size:13px;text-decoration:none;white-space:nowrap;transition:border-color .15s,box-shadow .3s}
+.tc a.tc-pill:hover{border-color:var(--accent)}
+.tc-pill-label{color:var(--color-fg-muted)}
+.tc-pill b{font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.tc-pill-go{color:var(--accent);font-weight:600}
+.tc a.tc-pill.is-flash{animation:tc-flash 1.2s ease-out}
+@keyframes tc-flash{0%{box-shadow:0 0 0 0 var(--accent-soft);border-color:var(--accent)}30%{box-shadow:0 0 0 6px var(--accent-soft);border-color:var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.tc a.tc-pill.is-flash{animation:none;border-color:var(--accent)}}
+/* Player Lab's compact player selector lives in the same sticky bar */
+.tc-labbar{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0}
+.tc-labbar label{min-width:0}
+.tc .tc-labbar .tc-search{width:min(240px,42vw);height:34px}
+.tc .tc-labbar .dash-select{height:34px}
+.tc-labbar .tc-btn{height:34px}
+#metric-guide-open{flex:none}
+.tc-guide-short{display:none}
+@media (max-width:760px){
+  /* Phones: tabs scroll sideways with a fade at the edge; the tools row below never squeezes the player's name. */
+  .tc-tabs{flex:1 1 100%;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+  .tc-tabs::after{content:"";flex:0 0 20px}
+  .tc a.tc-tab{padding:0 12px;font-size:13.5px}
+  .tc-viewbar-tools{flex:1 1 100%;justify-content:space-between;flex-wrap:nowrap}
+  .tc a.tc-pill{flex:0 1 auto;padding:0 12px}
+  .tc-pill-label,.tc-pill-open{display:none}
+  .tc .tc-labbar{flex:1 1 auto}
+  .tc .tc-labbar label:first-child{flex:1 1 0}
+  .tc .tc-labbar label:nth-child(2),.tc-labbar .tc-btn{flex:none}
+  .tc .tc-labbar .tc-search{width:100%;min-width:0}
+  .tc .tc-labbar .dash-select{width:auto;padding-right:26px}
+  .tc-labbar .tc-btn{padding:0 11px}
+  .tc .tc-labbar .dash-select{padding-left:8px;padding-right:22px;background-position:right 8px center}
+  #spotlight-clear{width:34px;padding:0;font-size:18px}
+  #metric-guide-open{width:34px;height:34px;padding:0}
+  .tc-guide-long{display:none}
+  .tc-guide-short{display:inline;font-weight:700}
+}
+@media (max-width:480px){
+  /* In Player Lab the search needs the room; the "?" next to each metric still explains it. */
+  .tc-viewbar:has(.tc-labbar:not([hidden])) #metric-guide-open{display:none}
+}
+
+/* Global filter bar: collapsed to a row of active-filter pills, expands to the full toolbar */
+.tc-filterbar{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.tc-filterbar-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px}
+.tc-filter-toggle .tc-chev{display:inline-block;width:7px;height:7px;margin-left:2px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.tc-filter-toggle[aria-expanded="true"] .tc-chev{transform:translateY(1px) rotate(-135deg)}
+.tc-filter-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11.5px;font-weight:700}
+.tc-filter-pills{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 18em;min-width:0}
+.tc-fpill{display:inline-flex;align-items:center;gap:2px;height:28px;padding:0 2px 0 11px;border-radius:999px;font-size:12.5px;white-space:nowrap;
+  background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--color-border-line));color:var(--color-fg)}
+.tc-fpill button{display:inline-grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:none;color:var(--color-fg-muted);font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.tc-fpill button:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--color-fg)}
+.tc-fpill-none{font-size:13px;color:var(--color-fg-muted)}
+.tc-filter-scope{margin:0;padding:8px 14px;border-top:1px dashed var(--color-border-line);font-size:12.5px;line-height:1.5;color:var(--color-fg-muted)}
+.tc-filter-scope b{font-weight:600;color:var(--color-fg)}
+.tc-filterbar-body{display:flex;flex-direction:column;gap:14px;padding:16px;border-top:1px solid var(--color-border-line)}
+/* Filter toolbar */
+.tc-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:end}
+.tc-toolbar > label > select,.tc-toolbar > label > input{width:100%}
+.tc-toolbar .tc-span2{grid-column:span 2}
+.tc-toolbar-quals{padding-top:16px;border-top:1px dashed var(--color-border-line)}
+.tc-field-group{grid-column:1/-1;margin:0;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.tc-filter-summary{align-self:center;padding:8px 12px;border-radius:8px;background:var(--color-bg);color:var(--color-fg)}
+.tc-toolbar .tc-span-all{grid-column:1/-1;max-width:none}
+.tc-toggle-field{display:flex;flex-direction:column;gap:2px;align-self:end;min-width:0}
+.tc-toggle-field > label{font-weight:600}
+.tc-toggle-hint{font-size:12px;line-height:1.4;color:var(--color-fg-muted)}
+@media (min-width:960px){.tc-toolbar{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Tab panels and the numbered groups inside them */
+.tc-panel{display:flex;flex-direction:column;gap:36px}
+.tc-panel:focus{outline:none}
+.tc-panel-head{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+.tc-panel-head .tc-eyebrow{margin:0}
+.tc-group{display:flex;flex-direction:column;gap:16px}
+.tc-group-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 14px;padding-bottom:10px;border-bottom:1px solid var(--color-border-line)}
+.tc-group-head .tc-badge{margin-left:auto;align-self:center}
+.tc-group-num{font:600 12px/1 var(--font-anthropic-sans);letter-spacing:.1em;color:var(--accent)}
+.tc .tc-group-title{font-family:var(--font-anthropic-serif);font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0}
+.tc-badge.tc-badge-live{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,var(--color-border-line));background:var(--accent-soft)}
+/* The 1877–2026 section folds away under its own header */
+.tc-fold > summary{list-style:none;cursor:pointer}
+.tc-fold > summary::-webkit-details-marker{display:none}
+.tc-fold > summary .tc-badge{margin-left:auto}
+.tc-fold > summary::after{content:"Hide";align-self:center;font-size:13px;font-weight:600;color:var(--accent)}
+.tc-fold:not([open]) > summary::after{content:"Show"}
+.tc-fold > summary:hover .tc-group-title{color:var(--accent)}
+.tc-fold > summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+.tc-fold-body{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.tc-explain summary{cursor:pointer;width:fit-content;font-size:13.5px;font-weight:600;color:var(--accent)}
+.tc-explain[open] summary{margin-bottom:10px}
+.tc-explain > .tc-p + .tc-p{margin-top:10px}
+
+.tc-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.tc-pair > .tc-card > .tc-chart, .tc-pair > .tc-card > .comparison-chart{margin-top:auto}
+@media (max-width:920px){.tc-pair{grid-template-columns:minmax(0,1fr)}}
+
+/* Scouting Maps: two balanced columns. Each card is head / controls / chart; side-by-side cards share those three rows,
+   so titles, notes and controls end at the same height and the two charts start level. */
+.tc-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.tc-grid2 > .tc-wide{grid-column:1/-1}
+.sc-head{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sc-head .tc-eyebrow{margin:0}
+.sc-controls{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;min-width:0}
+.sc-controls:empty{display:none}
+.sc-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (min-width:921px){
+  .tc-grid2 > .tc-card{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:12px;align-content:start}
+  .sc-controls:empty{display:block}
+}
+@media (max-width:920px){.tc-grid2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .tc{gap:20px}
+  .tc-panel{gap:28px}
+  .tc .tc-group-title{font-size:21px}
+  .tc-card-head > .tc-controls, .tc-card-head > form{width:100%}
+  .tc-filterbar-body{padding:12px}
+}
+@media print{.tc-wrap{max-height:none;overflow:visible}.tc-viewbar,.tc-filterbar{display:none}}

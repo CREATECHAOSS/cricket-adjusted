@@ -97,7 +97,7 @@
     career: 'True RAA per 100 balls multiplied by the balls faced or bowled: how many runs a player was worth over an average player across everything here, once conditions are evened out.'
   };
   const pop = document.createElement('div');
-  pop.className = 'tt-pop'; pop.id = 'tt-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
+  pop.className = 'metric-popover'; pop.id = 'metric-popover'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
   document.body.append(pop);
   let active = null;
   const hide = () => { pop.hidden = true; if (active) { active.setAttribute('aria-expanded', 'false'); active.removeAttribute('aria-describedby'); } active = null; };
@@ -111,9 +111,9 @@
   };
   function decorate() {
     card.querySelectorAll('.tt-term[data-term]').forEach((label) => {
-      if (label.querySelector('.tt-info') || !TERMS[label.dataset.term]) return;
+      if (label.querySelector('.metric-info') || !TERMS[label.dataset.term]) return;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'tt-info'; b.dataset.term = label.dataset.term; b.textContent = '?';
+      b.type = 'button'; b.className = 'metric-info'; b.dataset.term = label.dataset.term; b.textContent = '?';
       b.setAttribute('aria-label', 'Explain ' + label.textContent.trim()); b.setAttribute('aria-expanded', 'false');
       let openOnPress = false;
       b.onpointerdown = () => { openOnPress = active === b; };
@@ -124,7 +124,7 @@
       label.append(b);
     });
   }
-  document.addEventListener('click', (e) => { if (!e.target.closest('.tt-info')) hide(); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.metric-info')) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   window.addEventListener('scroll', hide, true);
   decorate();
@@ -250,10 +250,9 @@
       const open = () => {
         tip.hidden = true;
         WB.selectPlayer(role, r.name);
-        status.replaceChildren(`${r.name} is now selected in the phase profile, the season-by-season chart` +
-          (bat ? ' and the pace and spin strip. ' : '. '));
+        status.replaceChildren(`${r.name} is now selected in Player Lab. `);
         const go = document.createElement('a');
-        go.href = '#phase-profiles'; go.textContent = 'Go to the phase profile ↓';
+        go.href = '#player'; go.textContent = 'Open in Player Lab →';
         status.append(go);
       };
       row.addEventListener('click', () => {
@@ -303,7 +302,7 @@
       return wrap;
     };
     const note = document.createElement('p');
-    note.className = 'wb-note';
+    note.className = 'tc-note';
     note.textContent = 'Runs per 100 balls compared with an average ground, once the players, season and match situation are allowed for. Grounds with at least 15 matches in ' + WB.names[WB.fmt] + '. True Talent takes these out of every rating above.';
     el.replaceChildren(block('Flattest grounds', flat, 'tt-flat'), block('Toughest grounds', tough, 'tt-tough'), note);
   });

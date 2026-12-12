@@ -462,10 +462,10 @@
     box.replaceChildren();
     const g = ground(s), f = facts(s, g);
     const head = el('div', 'gs-head');
-    head.append(el('h3', 'gs-name', g.name), el('p', 'wb-note', `${g.name === g.city ? '' : g.city + ' · '}${int(g.matches.length)} ${WORD[WB.fmt]} matches, ${G.years({y0: f.overall.y0, y1: f.overall.y1})} · ${f.overall.rpo.toFixed(2)} runs an over`));
+    head.append(el('h3', 'gs-name', g.name), el('p', 'tc-note', `${g.name === g.city ? '' : g.city + ' · '}${int(g.matches.length)} ${WORD[WB.fmt]} matches, ${G.years({y0: f.overall.y0, y1: f.overall.y1})} · ${f.overall.rpo.toFixed(2)} runs an over`));
     box.append(head, el('p', 'gs-story', G.story(f).join(' ')), tiles(f));
     if (f.dna) box.append(dnaTable(f.dna));
-    if (g.note) box.append(el('p', 'wb-note', g.note));
+    if (g.note) box.append(el('p', 'tc-note', g.note));
   });
 
   // ---------- timeline ----------
@@ -493,7 +493,7 @@
     const [lo, hi] = d3.extent(values), pad = Math.max(0.3, (hi - lo) * 0.08);
     const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice(5).range([H - m.b, m.t]);
     const fmtY = raw ? (v) => String(v) : (v) => (v > 0 ? '+' + v : String(v));
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fmtY));
     // every nth year, so labels never touch
     const every = Math.max(1, Math.ceil((y1 - y0 + 1) / Math.max(2, Math.floor((W - m.l - m.r) / 44))));
@@ -563,16 +563,19 @@
     const both = $('[data-si-mode="combined"]');
     if (both && both.getAttribute('aria-pressed') !== 'true') both.click();
     WB.selectPlayer(role, name);   // redraws the career story and the match-by-match record for this player
+    WB.setTab?.('player');         // draws Player Lab now, so the check below sees whether a story was drawn
     // A career story needs a long enough record; without one, the match-by-match record is the better landing.
     const story = !!$('#career-story .cs-chart');
     const target = $(story ? '#career-story' : '#si-profile');
-    target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    // Both live in Player Lab: WB.reveal opens that tab and scrolls there.
+    if (WB.reveal) WB.reveal(target);
+    else target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     $(story ? '#cs-player' : '#si-player')?.focus({preventScroll: true});
   }
   function board(title, role, rows, ML, line) {
     const wrap = el('div', 'gs-board');
     wrap.append(el('h4', 'wb-h4', title));
-    if (!rows.length) { wrap.append(el('p', 'wb-note', 'No one has the minimum balls and a positive total here yet.')); return wrap; }
+    if (!rows.length) { wrap.append(el('p', 'tc-note', 'No one has the minimum balls and a positive total here yet.')); return wrap; }
     const ol = el('ol');
     rows.forEach((a, i) => {
       const li = el('li'), b = el('div', 'gs-row'), who = el('span', 'gs-who'), value = el('span', 'gs-val', G.sign(a.v));
@@ -598,7 +601,7 @@
     grid.append(
       board('Batters: runs added here', 'bat', G.leaders(bats, {minBalls: min}), ML, (a) => `${int(a.runs)} runs, SR ${(100 * a.runs / a.balls).toFixed(0)}, ${int(a.balls)} balls`),
       board('Bowlers: runs saved here', 'bowl', G.leaders(bowls, {minBalls: min}), ML, (a) => `${a.wkts} wkts, econ ${(6 * a.runs / a.balls).toFixed(2)}, ${int(a.balls)} balls`));
-    box.append(grid, el('p', 'wb-note', `Minimum ${min} balls at this ground. Select a player to open their career story, or their match-by-match record if they haven't played enough for one.`));
+    box.append(grid, el('p', 'tc-note', `Minimum ${min} balls at this ground. Select a player to open their career story, or their match-by-match record if they haven't played enough for one.`));
   });
 
   document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { input.value = ''; close(); redraw(); }));
