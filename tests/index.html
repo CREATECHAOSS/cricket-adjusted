@@ -772,7 +772,12 @@ window.TC = {
   // xr / xo on the batter's own balls. Same as (r − xr) + xAvg × (xo − o), so it credits scoring and surviving alike.
   // Below XO_MIN expected dismissals the batter's own xAvg rests on too few balls, so the pooled xAvg of every batter
   // in the same Test(s) stands in. `mids` lists the Tests involved.
-  const XO_MIN = 0.25;
+  // The result is then put on a neutral 31-par pitch: × 31 / par, where par is the pooled xAvg of every batter in the
+  // same Test(s), held to 16–55. A run above expected on a 16-par minefield is then worth about twice one on a 31-par
+  // pitch, and one on a 46-par road about two-thirds; without it, 3× par on a 45-par road earns three times the raw
+  // runs of 3× par on a 15-par minefield. Par is the pitch's, not the batter's own xAvg, which also falls with batting
+  // lower in the order and would inflate tail-enders' innings.
+  const XO_MIN = 0.25, PAR = 31, PAR_LO = 16, PAR_HI = 55;
   let matchX = null, matchXOf = null;
   TC.matchXTotals = (M) => {
     if (matchXOf !== M) {
@@ -785,14 +790,21 @@ window.TC = {
     }
     return matchX;
   };
-  TC.batImpact = (M, runs, outs, xr, xo, mids) => {
-    if (xo >= XO_MIN) return runs - outs * (xr / xo);
-    if (!outs) return runs;
+  // Pooled xAvg of every batter in the Tests `mids`.
+  const poolXAvg = (M, mids) => {
     const tot = TC.matchXTotals(M);
     let sr = 0, so = 0;
     for (const id of mids) { const t = tot.get(id); if (t) { sr += t.xr; so += t.xo; } }
-    return runs - outs * (so > 0 ? sr / so : (xo > 0 ? xr / xo : 0));
+    return so > 0 ? sr / so : NaN;
   };
+  // {xAvg, par, raw: r − o × xAvg, scale: 31 / clamped par, impact: raw × scale}
+  TC.batImpactParts = (M, runs, outs, xr, xo, mids) => {
+    const pool = poolXAvg(M, mids), own = xo > 0 ? xr / xo : PAR;
+    const xAvg = xo >= XO_MIN || !Number.isFinite(pool) ? own : pool, par = Number.isFinite(pool) ? pool : xAvg;
+    const raw = runs - outs * xAvg, scale = PAR / Math.min(PAR_HI, Math.max(PAR_LO, par));
+    return {xAvg, par, raw, scale, impact: raw * scale};
+  };
+  TC.batImpact = (M, runs, outs, xr, xo, mids) => TC.batImpactParts(M, runs, outs, xr, xo, mids).impact;
 
   // Test debut year for ball-by-ball players, read from the all-time career tables already loaded on the page.
   // Where two players share a name (SC Williams of West Indies and of Zimbabwe), the career that overlaps the
@@ -1337,7 +1349,7 @@ dash.draw('phase_chart', (el) => {
 
 <script src="../assets/tests-viz.js?v=3df95659"></script>
 <script src="../assets/tests-geography.js?v=d13002cf"></script>
-<script src="../assets/tests-stories.js?v=abd81b0e"></script>
+<script src="../assets/tests-stories.js?v=a3ea6fe5"></script>
 <script src="../assets/tests-venues.js?v=3edd01b5"></script>
 
 <script>
@@ -1615,9 +1627,9 @@ dash.draw('phase_chart', (el) => {
     }
     rows.forEach(r=>{const series=seriesByMatch.get(r.mid);r.seriesId=series.id;r.event=r.event+' ('+series.season+')';});
     const key=scope.value==='match'?(r=>r.p+'|'+r.mid):(r=>r.p+'|'+r.seriesId), groups=d3.rollup(rows,rs=>{const a=rs[0],actual=d3.sum(rs,r=>r.actual),xr=d3.sum(rs,r=>r.expected),outs=d3.sum(rs,r=>r.outs),xo=d3.sum(rs,r=>r.xo),mids=[...new Set(rs.map(r=>r.mid))];
-      // Batting: dismissal-adjusted runs above expected (r − o × xAvg). Bowling: wickets above expected (w − xw).
-      const delta=isBat?TC.batImpact(M,actual,outs,xr,xo,mids):actual-xr,expected=actual-delta;
-      return {...a,actual,expected,outs,xAvg:outs?expected/outs:(xo?xr/xo:0),work:d3.sum(rs,r=>r.work),delta,matches:mids.length,opposition:[...new Set(rs.map(r=>r.opponent))].join(', '),host:[...new Set(rs.map(r=>r.country))].join(', '),place:[...new Set(rs.map(r=>r.place))].join(', '),event:a.event};},key);
+      // Batting: dismissal-adjusted runs above expected (r − o × xAvg) on a neutral 31-par pitch (× 31 / par). Bowling: wickets above expected (w − xw).
+      const bi=isBat?TC.batImpactParts(M,actual,outs,xr,xo,mids):null,delta=isBat?bi.impact:actual-xr,expected=isBat?outs*bi.xAvg:xr;
+      return {...a,actual,expected,outs,xAvg:isBat?bi.xAvg:0,raw:isBat?bi.raw:delta,scale:isBat?bi.scale:1,par:isBat?bi.par:0,work:d3.sum(rs,r=>r.work),delta,matches:mids.length,opposition:[...new Set(rs.map(r=>r.opponent))].join(', '),host:[...new Set(rs.map(r=>r.country))].join(', '),place:[...new Set(rs.map(r=>r.place))].join(', '),event:a.event};},key);
     let top=[...groups.values()].sort((a,b)=>b.delta-a.delta).slice(0,20);el.replaceChildren();if(!top.length){el.textContent='No performances match these filters.';return;}
     const describe=(r)=>`${r.player} · ${scope.value==='match'?r.date:r.event}`;
     const W=el.clientWidth,H=Math.max(420,top.length*37+72),fmtDelta=(v)=>(v>=0?'+':'')+v.toFixed(isBat?0:1);
@@ -1626,7 +1638,7 @@ dash.draw('phase_chart', (el) => {
     const x=d3.scaleLinear().domain([Math.min(0,d3.min(top,r=>r.delta)),d3.max(top,r=>r.delta)*1.04||1]).range([m.l,W-m.r]),y=d3.scaleBand().domain(top.map((r,i)=>i)).range([m.t,H-m.b]).padding(.32);
     chart.append('g').attr('class','tc-grid').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H-m.b-m.t)).tickFormat(''));
     chart.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5));chart.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--cds-chart-axis)');
-    chart.append('text').attr('class','tc-axlab').attr('x',(m.l+W-m.r)/2).attr('y',H-8).attr('text-anchor','middle').text(isBat?'Runs above expected':'Wickets above expected');
+    chart.append('text').attr('class','tc-axlab').attr('x',(m.l+W-m.r)/2).attr('y',H-8).attr('text-anchor','middle').text(isBat?'Runs above expected, on a 31-par pitch':'Wickets above expected');
     const choose=(r)=>TC.selectPlayer(isBat?'bat':'bowl',r.player);
     const groupsG=chart.append('g').selectAll('g').data(top).join('g').attr('transform',(r,i)=>`translate(0,${y(i)+y.bandwidth()/2})`).style('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',r=>describe(r)+`, ${r.delta.toFixed(1)} above expectation`).on('click',(_,r)=>choose(r)).on('keydown',(ev,r)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();choose(r);}});
     const fit=(label,suffix='')=>{if(TC.marginFor(chart,[label+suffix])<=m.l-10)return label+suffix;let s=label;while(s.length>8&&TC.marginFor(chart,[s+'…'+suffix])>m.l-10)s=s.slice(0,-1);return s.trimEnd()+'…'+suffix;};
@@ -1644,7 +1656,7 @@ dash.draw('phase_chart', (el) => {
     groupsG.append('line').attr('class','perf-stem').attr('x1',x(0)).attr('x2',r=>x(r.delta)).attr('stroke-width',2);
     groupsG.append('circle').attr('class','perf-tip').attr('cx',r=>x(r.delta)).attr('r',5.5);
     groupsG.append('text').attr('class','perf-value').attr('x',r=>x(r.delta)+10).attr('y',4).text(r=>fmtDelta(r.delta));
-    const tip=TC.tip(el);groupsG.on('pointerenter',(ev,r)=>TC.showTip(el,tip,[`${r.player} · ${scope.value==='match'?r.date:r.event}`,isBat?`${r.actual} runs, out ${r.outs} × xAvg ${r.xAvg.toFixed(1)} = ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`:`${r.actual.toFixed(1)} wickets vs ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`,`${r.work.toLocaleString()} balls · ${r.opponent} · ${r.place}, ${r.host}`,`Match difficulty: opposition average ${Number.isFinite(r.difficulty)?r.difficulty.toFixed(1):'—'}`],x(r.delta),y(top.indexOf(r))+y.bandwidth()/2));
+    const tip=TC.tip(el);groupsG.on('pointerenter',(ev,r)=>TC.showTip(el,tip,[`${r.player} · ${scope.value==='match'?r.date:r.event}`,isBat?`${r.actual} runs, out ${r.outs} × xAvg ${r.xAvg.toFixed(1)} = ${r.expected.toFixed(1)} expected · ${r.raw>=0?'+':''}${r.raw.toFixed(1)} × 31 ÷ ${r.par.toFixed(1)}-par pitch = ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`:`${r.actual.toFixed(1)} wickets vs ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`,`${r.work.toLocaleString()} balls · ${r.opponent} · ${r.place}, ${r.host}`,`Match difficulty: opposition average ${Number.isFinite(r.difficulty)?r.difficulty.toFixed(1):'—'}`],x(r.delta),y(top.indexOf(r))+y.bandwidth()/2));
   }
   dash.draw('allrounders_map',drawAllrounders);dash.draw('best_performances',drawPerformances);
   [batMin,bowlMin].forEach(e=>e.addEventListener('change',()=>dash.draw('allrounders_map')));
@@ -1692,7 +1704,7 @@ dash.draw('phase_chart', (el) => {
 })();
 </script>
 
-<script src="../assets/tests-polish.js?v=2bdc03b7"></script>
+<script src="../assets/tests-polish.js?v=122ae98e"></script>
 
 </div>
 <footer class="site-foot">

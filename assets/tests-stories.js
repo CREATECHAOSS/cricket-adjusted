@@ -626,11 +626,13 @@
 
   // ================= Spotlight: match-by-match impact =================
   const sgn = (v, d) => (v > 0 && +v.toFixed(d) !== 0 ? '+' : v < 0 && +v.toFixed(d) !== 0 ? '−' : '') + Math.abs(v).toFixed(d);
-  // Batting: dismissal-adjusted runs above expected, r − o × xAvg (TC.batImpact). Bowling: wickets above expected, w − xw.
-  const delta = (e, bat) => (bat ? (e.imp ??= TC.batImpact(TC.ml(), e.runs, e.outs, e.xr, e.xo, [e.id])) : e.wkts - e.xw);
-  const xAvgOf = (e) => (e.outs ? (e.runs - delta(e, true)) / e.outs : e.xo ? e.xr / e.xo : 0);
+  // Batting: dismissal-adjusted runs above expected, r − o × xAvg, on a neutral 31-par pitch (TC.batImpact).
+  // Bowling: wickets above expected, w − xw.
+  const batParts = (e) => (e.bi ??= TC.batImpactParts(TC.ml(), e.runs, e.outs, e.xr, e.xo, [e.id]));
+  const delta = (e, bat) => (bat ? batParts(e).impact : e.wkts - e.xw);
+  const xAvgOf = (e) => batParts(e).xAvg;
   const figures = (e, bat) => (bat
-    ? `${e.runs} runs${e.outs === 0 ? ' (not out)' : e.outs === 1 ? ', out once' : `, out ${e.outs} times`}, ${int(e.balls)} balls · xAvg ${xAvgOf(e).toFixed(1)}`
+    ? `${e.runs} runs${e.outs === 0 ? ' (not out)' : e.outs === 1 ? ', out once' : `, out ${e.outs} times`}, ${int(e.balls)} balls · xAvg ${xAvgOf(e).toFixed(1)} on a ${batParts(e).par.toFixed(0)}-par pitch`
     : `${e.wkts}/${e.conc} off ${int(e.balls)} balls · ${e.xw.toFixed(1)} wickets expected`);
   // "Ground, place" unless the ground's name already says where it is.
   const where = (e) => {
@@ -731,7 +733,7 @@
     }
     const foot = el('p', 'tc-note');
     foot.append(el('span', 'tt-term', bat ? 'Runs above expected' : 'Wickets above expected'), bat
-      ? ': runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions (runs − dismissals × xAvg), as in Greatest single-Test performances below. It rewards both scoring and survival: a long innings in hard conditions counts in full, and a quick cameo that ends in a dismissal costs that wicket.'
+      ? ': runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions (runs − dismissals × xAvg), scaled to a normal 31-par Test pitch, as in Greatest single-Test performances below. It rewards both scoring and survival, and a run above expected on a minefield counts for more than one on a road.'
       : ': wickets taken minus the wickets an average Test bowler would have taken with the same balls to the same batters, as in Greatest single-Test performances below.');
     box.append(foot);
   });
