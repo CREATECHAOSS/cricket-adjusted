@@ -626,9 +626,11 @@
 
   // ================= Spotlight: match-by-match impact =================
   const sgn = (v, d) => (v > 0 && +v.toFixed(d) !== 0 ? '+' : v < 0 && +v.toFixed(d) !== 0 ? '−' : '') + Math.abs(v).toFixed(d);
-  const delta = (e, bat) => (bat ? e.runs - e.xr : e.wkts - e.xw);
+  // Batting: dismissal-adjusted runs above expected, r − o × xAvg (TC.batImpact). Bowling: wickets above expected, w − xw.
+  const delta = (e, bat) => (bat ? (e.imp ??= TC.batImpact(TC.ml(), e.runs, e.outs, e.xr, e.xo, [e.id])) : e.wkts - e.xw);
+  const xAvgOf = (e) => (e.outs ? (e.runs - delta(e, true)) / e.outs : e.xo ? e.xr / e.xo : 0);
   const figures = (e, bat) => (bat
-    ? `${e.runs} runs${e.outs === 0 ? ' (not out)' : e.outs === 1 ? ', out once' : `, out ${e.outs} times`}, ${int(e.balls)} balls · ${e.xr.toFixed(1)} expected`
+    ? `${e.runs} runs${e.outs === 0 ? ' (not out)' : e.outs === 1 ? ', out once' : `, out ${e.outs} times`}, ${int(e.balls)} balls · xAvg ${xAvgOf(e).toFixed(1)}`
     : `${e.wkts}/${e.conc} off ${int(e.balls)} balls · ${e.xw.toFixed(1)} wickets expected`);
   // "Ground, place" unless the ground's name already says where it is.
   const where = (e) => {
@@ -715,7 +717,7 @@
     const won = ms.filter((e) => delta(e, bat) > 0).length;
     head.append(el('h4', 'tc-h3', 'Match by match'),
       el('p', 'tc-note', `${bat ? 'Runs' : 'Wickets'} against expectation in each of ${who}'s ${ms.length} Tests under the filters, oldest first: ` +
-        `green beat what an average Test ${bat ? 'batter' : 'bowler'} would have managed on the same balls (${won} of ${ms.length}), red fell short.`));
+        `green beat what an average Test ${bat ? 'batter would have scored for the same dismissals in those conditions' : 'bowler would have managed on the same balls'} (${won} of ${ms.length}), red fell short.`));
     const chart = el('div', 'tc-chart imp-strip');
     box.append(head, chart);
     strip(chart, ms, bat, who);
@@ -727,8 +729,10 @@
         testList(`${k} toughest Tests`, sorted.slice(-k).reverse(), bat));
       box.append(boards);
     }
-    box.append(el('p', 'tc-note', bat
-      ? 'Runs vs expected is runs scored minus the runs an average Test batter would have made off the same balls, as in Greatest single-Test performances below. It rewards scoring above the expected rate, so a long, slow innings can sit near zero.'
-      : 'Wickets vs expected is wickets taken minus the wickets an average Test bowler would have taken with the same balls to the same batters, as in Greatest single-Test performances below.'));
+    const foot = el('p', 'tc-note');
+    foot.append(el('span', 'tt-term', bat ? 'Runs above expected' : 'Wickets above expected'), bat
+      ? ': runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions (runs − dismissals × xAvg), as in Greatest single-Test performances below. It rewards both scoring and survival: a long innings in hard conditions counts in full, and a quick cameo that ends in a dismissal costs that wicket.'
+      : ': wickets taken minus the wickets an average Test bowler would have taken with the same balls to the same batters, as in Greatest single-Test performances below.');
+    box.append(foot);
   });
 })();
