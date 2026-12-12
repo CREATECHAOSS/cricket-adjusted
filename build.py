@@ -25,7 +25,9 @@ def nav_html(which):
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     for asset in ('assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
-                  'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js'):
+                  'assets/tests-stories.js', 'assets/tests-venues.js',
+                  'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
+                  'assets/wb-stories.js', 'assets/wb-venues.js'):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
@@ -91,7 +93,10 @@ if __name__ == '__main__':
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',
          'ridge': 'tests_ridge'}
     W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}, 't', repo))
+    T_SRC = {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}
+    # Ground names and 3rd/4th-innings splits (scripts/tests_meta.py) wait until a section that uses them is near.
+    T_SRC['meta'] = {'url': '../data/tests/tests_meta.json?v=' + ver('data/tests/tests_meta.json'), 'lazy': True}
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, T_SRC, 't', repo))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.

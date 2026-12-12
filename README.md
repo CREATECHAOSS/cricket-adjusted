@@ -31,6 +31,7 @@ so they filter by team, era and minimums only.
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |
 | `xmodel.py` | `data/tests/x_*.json` |
 | `ridge_model.py` (+ `test_ridge_model.py`) | `data/tests/tests_ridge.json`: joint ridge True Talent ratings with 90% intervals |
+| `tests_meta.py` | `data/tests/tests_meta.json` (batting position, 3rd–4th innings splits and ground per player per Test) and the `teams`, `bat_role`, `bowl_style` and `bowl_type` fields in `tests_ridge.json`; a join, no refit |
 | `load_supplemental.py` | the Afghanistan matches Cricsheet withholds, as Cricsheet-format ZIPs in `raw/supplemental/` |
 | `parse_wb.py`, `wb_model.py` (+ `cricsheet_io.py`) | `data/white-ball/*.json` |
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
@@ -39,7 +40,7 @@ so they filter by team, era and minimums only.
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
 
-The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables. `build.py` wraps `src/*_page_v2.html` into `tests/index.html` and `white-ball/index.html`, and `src/nerds_page.html` (plain HTML, `assets/nerds.css` and a little inline script, no d3) into `nerds/index.html`, the For Nerds page; on the white-ball page, `assets/wb-engine.js` applies the filters and `assets/wb-tactics.js` draws the pace/spin, setting/chasing and dot/boundary views.
+The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small loader that fetches the JSON and draws the charts and tables. `build.py` wraps `src/*_page_v2.html` into `tests/index.html` and `white-ball/index.html`, and `src/nerds_page.html` (plain HTML, `assets/nerds.css` and a little inline script, no d3) into `nerds/index.html`, the For Nerds page; on the Tests page, `assets/tests-stories.js` draws the Career Story card and the Spotlight's match-by-match strip and `assets/tests-venues.js` the Ground Stories card, both from `tests_matchlevel.json` plus the lazily loaded `tests_meta.json`; on the white-ball page, `assets/wb-engine.js` applies the filters and `assets/wb-tactics.js` draws the pace/spin, setting/chasing and dot/boundary views.
 
 ### White-ball rebuild
 
@@ -98,7 +99,7 @@ python scripts/match_info.py extracted/tests extracted/ipl extracted/t20s extrac
 python scripts/xmodel.py scratch
 ```
 
-Copy `scratch/tests_matchlevel.json` to `data/tests/`. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
+Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/tests_meta.py` (standard library only; it reads `raw/tests_json.zip`) so `tests_meta.json` and the True Talent metadata line up with the new match indexes. Run it again after `ridge_model.py` too. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
 
 ## Sources
 
