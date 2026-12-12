@@ -473,11 +473,9 @@
   }));
 
   // ---------- who ruled it ----------
+  // Selecting a leader keeps the reader on the ground; the sticky bar's player pill opens them in Player Lab.
   function follow(role, name) {
     TC.selectPlayer(role, name);
-    const target = $('#player-spotlight');
-    target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-    target.querySelector('input[name="player"]')?.focus({preventScroll: true});
   }
   function board(title, role, rows, ML, line) {
     const wrap = el('div', 'gs-board');
@@ -489,7 +487,7 @@
       dash.pressable(b, () => follow(role, a.player), 'button');   // a div, not a <button>: the name can be highlighted and copied
       who.append(el('strong', null, a.player), el('small', null, `${ML.teams[a.team] || ''} · ${line(a)}`));
       b.append(el('span', 'gs-rank', String(i + 1)), who, value);
-      b.setAttribute('aria-label', `${i + 1}. ${a.player}, ${G.sign(a.v, 0)} runs ${role === 'bat' ? 'above an average batter' : 'saved against an average bowler'}. Open in Player Spotlight.`);
+      b.setAttribute('aria-label', `${i + 1}. ${a.player}, ${G.sign(a.v, 0)} runs ${role === 'bat' ? 'above an average batter' : 'saved against an average bowler'}. Select to carry them to Player Lab.`);
       b.addEventListener('click', () => { if (window.getSelection && window.getSelection().toString().trim()) return; follow(role, a.player); });
       li.append(b); ol.append(li);
     });
@@ -519,6 +517,6 @@
     grid.append(
       board('Top 5 batters here', 'bat', bats, ML, (a) => `${int(a.runs)} runs at ${avg(a)} in ${a.tests.size} Tests · Bat+ ${a.outs && a.xo ? Math.round(100 * (a.runs / a.outs) / (a.x / a.xo)) : '—'}`),
       board('Top 5 bowlers here', 'bowl', bowls, ML, (a) => `${a.outs} wkts at ${avg(a)} in ${a.tests.size} Tests · Bowl+ ${a.outs && a.runs ? Math.round(100 * (a.x / a.xo) / (a.runs / a.outs)) : '—'}`));
-    box.append(grid, el('p', 'tc-note', `Ranked by runs above an average Test player in the same Tests at this ground: for top-seven batters, runs scored minus what an average batter would have made for the same dismissals on the same balls; for bowlers, runs saved for the same wickets. At least ${min.tests} Tests and ${min.balls} balls here. Select a player to open them in Player Spotlight.`));
+    box.append(grid, el('p', 'tc-note', `Ranked by runs above an average Test player in the same Tests at this ground: for top-seven batters, runs scored minus what an average batter would have made for the same dismissals on the same balls; for bowlers, runs saved for the same wickets. At least ${min.tests} Tests and ${min.balls} balls here. Select a player to carry them to Player Lab.`));
   });
 })(typeof window === 'object' ? window : globalThis);
