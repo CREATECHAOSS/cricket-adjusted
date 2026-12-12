@@ -19,7 +19,7 @@
   <div class="n-head">
     <p class="n-num">01 · Pipeline</p>
     <h2 id="h-pipeline">The data ledger</h2>
-    <p>Ball-by-ball records from Cricsheet, men's matches only. Tests use every Test since the archive begins; the T20I and ODI files keep matches between ICC full members; the IPL file keeps them all.</p>
+    <p>Ball-by-ball records from Cricsheet, men's matches only. Tests use every Test since the archive begins; the T20I and ODI files keep matches between ICC full members and every men's World Cup match; the IPL file keeps them all.</p>
   </div>
 
   <div class="n-strip" role="list">
@@ -34,12 +34,12 @@
       <span class="n-sub">18 Apr 2008 → 31 May 2026</span>
     </div>
     <div class="n-cell" role="listitem">
-      <span class="n-big">1,148</span>
+      <span class="n-big">1,290</span>
       <span class="n-lab">T20I matches</span>
       <span class="n-sub">17 Feb 2005 → 2 Dec 2026</span>
     </div>
     <div class="n-cell" role="listitem">
-      <span class="n-big">2,084</span>
+      <span class="n-big">2,173</span>
       <span class="n-lab">ODI matches</span>
       <span class="n-sub">27 Jun 2002 → 7 Dec 2026</span>
     </div>
@@ -50,8 +50,8 @@
       <h3>Bowling style: strict, and never guessed</h3>
       <p>Share of balls faced where the bowler's type is known:</p>
       <div class="n-meter"><span>IPL</span><span class="track"><span class="fill" style="width:98.9%"></span></span><b>98.9%</b></div>
-      <div class="n-meter"><span>T20I</span><span class="track"><span class="fill" style="width:99.6%"></span></span><b>99.6%</b></div>
-      <div class="n-meter"><span>ODI</span><span class="track"><span class="fill" style="width:99.4%"></span></span><b>99.4%</b></div>
+      <div class="n-meter"><span>T20I</span><span class="track"><span class="fill" style="width:99.1%"></span></span><b>99.1%</b></div>
+      <div class="n-meter"><span>ODI</span><span class="track"><span class="fill" style="width:99.3%"></span></span><b>99.3%</b></div>
       <p>A style is attached only when the Cricsheet player ID and an ESPNcricinfo ID <b>agree</b>. A bowler listed with two styles of one family goes by the first. A mixed pace-and-spin profile, an ambiguous style or a missing profile is <b><code>Unknown</code></b>, never a best guess. Cricsheet tags no individual ball with a style, so this is the bowler's documented style.</p>
     </div>
     <div class="n-panel">
@@ -394,8 +394,8 @@
       <p class="n-figcap">Tests in the archive by calendar year; 2026 runs to November.</p>
     </li>
     <li>
-      <h3>Afghanistan is missing from the white-ball archive</h3>
-      <p>The current Cricsheet export has no Afghanistan T20I or ODI matches, so those tables cover 11 of the 12 full members. Afghan players still appear through the IPL.</p>
+      <h3>Afghanistan is only partly in the white-ball archive</h3>
+      <p>Cricsheet withholds every Afghanistan T20I and ODI. <code>scripts/load_supplemental.py</code> adds 47 from two public ball-by-ball sets (the 2023 World Cup; the 2016, 2021, 2022 and 2024 T20 World Cups; the 2025 Champions Trophy; and the 2024 series against Bangladesh, India and Zimbabwe), skipping anything Cricsheet already holds. Those sources give surnames only and no non-striker, result or target, so players are matched to Cricsheet names and ids, the non-striker is rebuilt from who faces and who is out (97.6% of balls agree with Cricsheet on matches both hold) and winners come from the totals. A chase cut short by weather has no result. Every other Afghanistan match, such as the 2015 and 2019 World Cups and the bilateral series before 2024, is still missing, so Afghan players' totals understate their careers.</p>
     </li>
     <li>
       <h3>ODIs begin in 2002</h3>

@@ -310,10 +310,10 @@
 
   // ---------- footer ----------
   dash.draw('tt_foot', (el) => {
-    const scope = {IPL: 'every IPL match since 2008', T20I: 'every men’s T20I between full members since 2005', ODI: 'every men’s ODI between full members since mid-2002'}[WB.fmt];
+    const scope = {IPL: 'every IPL match since 2008', T20I: 'every men’s T20I between full members, and in World Cups, since 2005', ODI: 'every men’s ODI between full members, and in World Cups, since mid-2002'}[WB.fmt];
     let text = `True Talent uses ${scope}, so the filters at the top of the page don't change it. Players need ${int(+form.elements.min.value)} balls to be ranked.`;
     text += ` Team, Role and Style only choose who is listed: a rating covers the player's whole record here, not just the games for that team. Team means any ${WB.fmt === 'IPL' ? 'franchise (renamed franchises count as one)' : 'side'} they have played for; Role is the batting positions they have filled most often.`;
-    if (WB.fmt !== 'IPL') text += ' Afghanistan’s matches aren’t in the current Cricsheet export, so Rashid Khan and his team-mates are missing here.';
+    if (WB.fmt !== 'IPL') text += ' Cricsheet withholds Afghanistan’s matches; only 47 of them (World Cups, the 2025 Champions Trophy and three 2024 series) are added, so Afghan players’ careers here are partial.';
     if (WB.fmt === 'ODI') text += ' The ODI archive starts in mid-2002: players marked † first appear in its opening year, and for most of them earlier ODIs aren’t counted.';
     el.textContent = text;
   });

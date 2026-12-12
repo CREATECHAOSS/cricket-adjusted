@@ -1,4 +1,4 @@
-"""Read-only white-ball "True Talent" joint ridge (IPL; men's T20Is and ODIs between ICC full members).
+"""Read-only white-ball "True Talent" joint ridge (IPL; men's T20Is and ODIs between ICC full members and in men's World Cups).
 
 Run: python scripts/wb_ridge_model.py [--formats IPL T20I ODI] [--raw-dir raw] [--cache-dir DIR] [--no-export]
 Dependencies: numpy, scipy (Python >= 3.10). Reads raw/ipl_json.zip, t20s_json.zip, odis_json.zip and
@@ -60,11 +60,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ridge_model import Fit, fit_glm, hessian_diag  # noqa: E402  (same exact grouped penalised GLM as Tests)
 from venues import venue_side  # noqa: E402
 from bowler_styles import SUBTYPE_FAMILY, load_styles, load_subtypes  # noqa: E402
-from cricsheet_io import matches as read_matches  # noqa: E402
+from cricsheet_io import FULL_MEMBERS, eligible, matches as read_matches  # noqa: E402,F401
 
 ROOT = Path(__file__).resolve().parents[1]
-FULL = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
-        'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
 ARCHIVES = {'IPL': 'ipl_json.zip', 'T20I': 't20s_json.zip', 'ODI': 'odis_json.zip'}
 BOWLER_OUTS = {'bowled', 'caught', 'caught and bowled', 'lbw', 'stumped', 'hit wicket'}
 NOT_OUTS = {'retired hurt', 'retired not out'}
@@ -150,7 +148,7 @@ class Balls:
 
 
 def read_format(path, fmt):
-    """Deliveries of one format with the filters of parse_wb.py (men; full members for T20I/ODI; no super overs)."""
+    """Deliveries of one format with the filters of parse_wb.py (men; full members or a men's World Cup for T20I/ODI; no super overs)."""
     cols = {c: array('i') for c in INT_COLS}
     code_of, ids, name_count = {}, [], []
     matches, positions, appearances, audit = [], defaultdict(list), Counter(), Counter()
@@ -159,7 +157,7 @@ def read_format(path, fmt):
         info = d['info']
         teams = info.get('teams', [])
         if (info.get('gender') != 'male' or len(teams) != 2
-                or (fmt != 'IPL' and not (teams[0] in FULL and teams[1] in FULL))
+                or not eligible(info, fmt)
                 or (fmt == 'T20I' and info.get('match_type') != 'T20')
                 or (fmt == 'ODI' and info.get('match_type') != 'ODI')):
             audit['excluded_matches'] += 1
@@ -1045,7 +1043,7 @@ def export(path, fmt, tables):
         dict(label='Model', value='scripts/wb_ridge_model.py in the GitHub repo: one joint ridge regression per format '
                                   'on Runs Added per ball, with 90% Laplace posterior intervals'),
         dict(label='Input', value=f"Cricsheet ball-by-ball, {ex['matches']} {fmt} matches, {ex['first_date']} to "
-                                  f"{ex['last_date']}" + ('' if fmt == 'IPL' else "; men's matches between ICC full members")),
+                                  f"{ex['last_date']}" + ('' if fmt == 'IPL' else "; men's matches between ICC full members, and every men's World Cup match")),
         dict(label='Reference', value='0 = the ball-weighted average player of that role in this format; bowling is '
                                       'runs saved per 100 balls, so higher is better for both'),
         dict(label='Prior SDs (runs/100 balls)', value=', '.join(f'{g} {100 * v ** -.5:.2f}' for g, v in ex['lam'].items()

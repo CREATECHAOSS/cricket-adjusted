@@ -299,7 +299,7 @@
     <div class="wb-seg" role="group" aria-label="Format">
       <button type="button" data-fmt="IPL" aria-pressed="true">IPL</button><button type="button" data-fmt="T20I" aria-pressed="false">T20Is</button><button type="button" data-fmt="ODI" aria-pressed="false">ODIs</button>
     </div>
-    <span class="wb-note">Men's cricket. T20Is and ODIs between full members only.</span>
+    <span class="wb-note">Men's cricket. T20Is and ODIs between full members, plus every World Cup match.</span>
   </div>
 
   <div class="wb-card" id="filters">
@@ -622,7 +622,7 @@
   <details class="wb-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members, to early December 2026. ODI careers that started before 2002 are only partly here.</li>
+      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to early December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
       <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
       <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>

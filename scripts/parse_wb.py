@@ -1,7 +1,8 @@
 """Parse Cricsheet white-ball JSON (IPL, T20Is, ODIs) into one ball-level table.
 
-Men's matches only. T20Is and ODIs are kept only when both sides are ICC full members,
-so runs and wickets against associate sides don't inflate anyone. Super overs are dropped.
+Men's matches only. T20Is and ODIs are kept when both sides are ICC full members (Afghanistan and Ireland included), or the
+match is part of an ICC men's World Cup (cricsheet_io.eligible), so runs and wickets against associate sides in other series
+don't inflate anyone. Super overs are dropped. Every ZIP's supplemental twin (load_supplemental.py) is read as well.
 Innings length comes from the match's scheduled overs, or the revised target overs in a
 rain-reduced chase. Each source is a Cricsheet ZIP (ipl_json.zip, t20s_json.zip, odis_json.zip) or its extracted folder.
 `non_boundary` marks a 4 or 6 that was run, not hit to the rope.
@@ -10,10 +11,8 @@ rain-reduced chase. Each source is a Cricsheet ZIP (ipl_json.zip, t20s_json.zip,
 """
 import sys
 import pandas as pd
-from cricsheet_io import matches as read_matches
+from cricsheet_io import FULL_MEMBERS, eligible, matches as read_matches  # noqa: F401
 
-FULL = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
-        'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
 srcs = {'IPL': sys.argv[1], 'T20I': sys.argv[2], 'ODI': sys.argv[3]}
 out = sys.argv[4]
 rows, matches = [], []
@@ -23,7 +22,7 @@ for fmt, src in srcs.items():
         if i.get('gender') != 'male':
             continue
         teams = i['teams']
-        if fmt != 'IPL' and not (teams[0] in FULL and teams[1] in FULL):
+        if not eligible(i, fmt):
             continue
         if fmt == 'T20I' and i.get('match_type') != 'T20':
             continue
