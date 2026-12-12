@@ -52,6 +52,8 @@
     'Bowl+': 'A bowler’s average compared with what an average bowler would have conceded on the same balls, where 100 is par. Example: par 28 and actual 20 gives Bowl+ 140.',
     'Survival+': 'How hard a batter is to get out compared with an average batter on the same balls. Example: expected out 14 times, actually out 10 gives Survival+ 140.',
     'Scoring+': 'How fast a batter scores compared with an average batter on the same balls. Example: 600 runs where 500 were expected gives Scoring+ 120.',
+    'Runs above expected': 'Runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions. It is runs minus dismissals × xAvg, so a long innings in a hard Test counts in full and a quick cameo that ends in a dismissal pays for that wicket. Example: 108 runs for 2 dismissals where xAvg was 28 is +52.',
+    'Wickets above expected': 'Wickets taken minus the wickets an average Test bowler would have taken bowling the same balls to the same batters in the same conditions. Example: 6 wickets where 3.5 were expected is +2.5.',
     'Wkts+': 'How often a bowler takes wickets compared with an average bowler on the same balls. Example: 14 wickets where 10 were expected gives Wkts+ 140.',
     'Econ+': 'How well a bowler keeps runs down compared with an average bowler on the same balls. Example: conceding 250 where 300 were expected gives Econ+ 120.',
     'xAvg': 'The average an average Test player would have had on the same balls: same match, same pitch, same bowlers or batters, same stage of the innings. Example: 600 expected runs for 20 expected dismissals is an xAvg of 30.',

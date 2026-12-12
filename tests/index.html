@@ -627,7 +627,7 @@
           <label>Scope <select class="dash-select" id="performance-scope"><option value="series">Best Series</option><option value="match">Best Single Tests</option></select></label>
           <label>Discipline <select class="dash-select" id="performance-role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
         </div>
-        <p class="tc-note" data-draw="performance-note">Ranks performances within the global match filters. Select a bar to open the player in Spotlight.</p>
+        <p class="tc-note" data-draw="performance-note">Ranks performances within the global match filters by <span class="tt-term">Runs above expected</span> for batting and <span class="tt-term">Wickets above expected</span> for bowling. Select a bar to open the player in Spotlight.</p>
         <div class="tc-chart" data-draw="best_performances"></div>
       </section>
     </div>
@@ -767,6 +767,32 @@ window.TC = {
     return 'ok';
   };
   TC.ml = () => (ready() === 'ok' ? ML : null);
+
+  // Batting impact for one Test or one series: dismissal-adjusted runs above expected, r − o × xAvg, where xAvg is
+  // xr / xo on the batter's own balls. Same as (r − xr) + xAvg × (xo − o), so it credits scoring and surviving alike.
+  // Below XO_MIN expected dismissals the batter's own xAvg rests on too few balls, so the pooled xAvg of every batter
+  // in the same Test(s) stands in. `mids` lists the Tests involved.
+  const XO_MIN = 0.25;
+  let matchX = null, matchXOf = null;
+  TC.matchXTotals = (M) => {
+    if (matchXOf !== M) {
+      matchXOf = M; matchX = new Map();
+      for (const r of M.bat) {
+        const t = matchX.get(r[M.bc.m]) || {xr: 0, xo: 0};
+        t.xr += r[M.bc.xr]; t.xo += r[M.bc.xo];
+        matchX.set(r[M.bc.m], t);
+      }
+    }
+    return matchX;
+  };
+  TC.batImpact = (M, runs, outs, xr, xo, mids) => {
+    if (xo >= XO_MIN) return runs - outs * (xr / xo);
+    if (!outs) return runs;
+    const tot = TC.matchXTotals(M);
+    let sr = 0, so = 0;
+    for (const id of mids) { const t = tot.get(id); if (t) { sr += t.xr; so += t.xo; } }
+    return runs - outs * (so > 0 ? sr / so : (xo > 0 ? xr / xo : 0));
+  };
 
   // Test debut year for ball-by-ball players, read from the all-time career tables already loaded on the page.
   // Where two players share a name (SC Williams of West Indies and of Zimbabwe), the career that overlaps the
@@ -1311,7 +1337,7 @@ dash.draw('phase_chart', (el) => {
 
 <script src="../assets/tests-viz.js?v=3df95659"></script>
 <script src="../assets/tests-geography.js?v=d13002cf"></script>
-<script src="../assets/tests-stories.js?v=b26d7591"></script>
+<script src="../assets/tests-stories.js?v=abd81b0e"></script>
 <script src="../assets/tests-venues.js?v=3edd01b5"></script>
 
 <script>
@@ -1581,14 +1607,17 @@ dash.draw('phase_chart', (el) => {
   function drawPerformances(el) {
     const S=sourceRows();if(!S){el.textContent='Loading match data…';return;}
     const {M,bat,bowl,bc,wc,mc}=S,isBat=role.value==='bat',raw=isBat?bat:bowl,c=isBat?bc:wc,expKey=isBat?'xr':'xw',actualKey=isBat?'runs':'wkts',workKey=isBat?'balls':'balls';
-    const rows=raw.filter(r=>TC.passesMatch(r,c,true)).map(r=>{const m=M.M[r[c.m]];return {p:r[c.p],player:M.players[r[c.p]],mid:r[c.m],event:m[mc.event],date:m[mc.date],year:m[mc.year],t1:M.teams[m[mc.t1]],t2:M.teams[m[mc.t2]],opponent:M.teams[r[c.o]],place:m[mc.place],country:m[mc.country],actual:r[c[actualKey]],expected:r[c[expKey]],work:r[c[workKey]],difficulty:isBat?(r[c.oR]/Math.max(1,r[c.oO])):(r[c.oC]/Math.max(1,r[c.oW]))};});
+    const rows=raw.filter(r=>TC.passesMatch(r,c,true)).map(r=>{const m=M.M[r[c.m]];return {p:r[c.p],player:M.players[r[c.p]],mid:r[c.m],event:m[mc.event],date:m[mc.date],year:m[mc.year],t1:M.teams[m[mc.t1]],t2:M.teams[m[mc.t2]],opponent:M.teams[r[c.o]],place:m[mc.place],country:m[mc.country],actual:r[c[actualKey]],expected:r[c[expKey]],outs:isBat?r[c.outs]:0,xo:isBat?r[c.xo]:0,work:r[c[workKey]],difficulty:isBat?(r[c.oR]/Math.max(1,r[c.oO])):(r[c.oC]/Math.max(1,r[c.oW]))};});
     const seriesByMatch=new Map(), seriesGroups=d3.group(M.M.map((m,i)=>({m,i})),r=>[r.m[mc.event],...[r.m[mc.t1],r.m[mc.t2]].sort()].join('|'));
     for(const matches of seriesGroups.values()) { matches.sort((a,b)=>String(a.m[mc.date]).localeCompare(String(b.m[mc.date]))); let chunk=[],last=null;
       const flush=()=>{if(!chunk.length)return;const first=String(chunk[0].m[mc.date]).slice(0,4),end=String(chunk.at(-1).m[mc.date]).slice(0,4),season=first===end?first:first+'–'+end.slice(-2);for(const r of chunk)seriesByMatch.set(r.i,{id:chunk[0].i,season});};
       for(const r of matches){const date=new Date(r.m[mc.date]);if(last && date-last>120*86400000){flush();chunk=[];}chunk.push(r);last=date;}flush();
     }
     rows.forEach(r=>{const series=seriesByMatch.get(r.mid);r.seriesId=series.id;r.event=r.event+' ('+series.season+')';});
-    const key=scope.value==='match'?(r=>r.p+'|'+r.mid):(r=>r.p+'|'+r.seriesId), groups=d3.rollup(rows,rs=>{const a=rs[0],actual=d3.sum(rs,r=>r.actual),expected=d3.sum(rs,r=>r.expected);return {...a,actual,expected,work:d3.sum(rs,r=>r.work),delta:actual-expected,matches:new Set(rs.map(r=>r.mid)).size,opposition:[...new Set(rs.map(r=>r.opponent))].join(', '),host:[...new Set(rs.map(r=>r.country))].join(', '),place:[...new Set(rs.map(r=>r.place))].join(', '),event:a.event};},key);
+    const key=scope.value==='match'?(r=>r.p+'|'+r.mid):(r=>r.p+'|'+r.seriesId), groups=d3.rollup(rows,rs=>{const a=rs[0],actual=d3.sum(rs,r=>r.actual),xr=d3.sum(rs,r=>r.expected),outs=d3.sum(rs,r=>r.outs),xo=d3.sum(rs,r=>r.xo),mids=[...new Set(rs.map(r=>r.mid))];
+      // Batting: dismissal-adjusted runs above expected (r − o × xAvg). Bowling: wickets above expected (w − xw).
+      const delta=isBat?TC.batImpact(M,actual,outs,xr,xo,mids):actual-xr,expected=actual-delta;
+      return {...a,actual,expected,outs,xAvg:outs?expected/outs:(xo?xr/xo:0),work:d3.sum(rs,r=>r.work),delta,matches:mids.length,opposition:[...new Set(rs.map(r=>r.opponent))].join(', '),host:[...new Set(rs.map(r=>r.country))].join(', '),place:[...new Set(rs.map(r=>r.place))].join(', '),event:a.event};},key);
     let top=[...groups.values()].sort((a,b)=>b.delta-a.delta).slice(0,20);el.replaceChildren();if(!top.length){el.textContent='No performances match these filters.';return;}
     const describe=(r)=>`${r.player} · ${scope.value==='match'?r.date:r.event}`;
     const W=el.clientWidth,H=Math.max(420,top.length*37+72),fmtDelta=(v)=>(v>=0?'+':'')+v.toFixed(isBat?0:1);
@@ -1615,7 +1644,7 @@ dash.draw('phase_chart', (el) => {
     groupsG.append('line').attr('class','perf-stem').attr('x1',x(0)).attr('x2',r=>x(r.delta)).attr('stroke-width',2);
     groupsG.append('circle').attr('class','perf-tip').attr('cx',r=>x(r.delta)).attr('r',5.5);
     groupsG.append('text').attr('class','perf-value').attr('x',r=>x(r.delta)+10).attr('y',4).text(r=>fmtDelta(r.delta));
-    const tip=TC.tip(el);groupsG.on('pointerenter',(ev,r)=>TC.showTip(el,tip,[`${r.player} · ${scope.value==='match'?r.date:r.event}`,`${r.actual.toFixed(1)} ${isBat?'runs':'wickets'} vs ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`,`${r.work.toLocaleString()} balls · ${r.opponent} · ${r.place}, ${r.host}`,`Match difficulty: opposition average ${Number.isFinite(r.difficulty)?r.difficulty.toFixed(1):'—'}`],x(r.delta),y(top.indexOf(r))+y.bandwidth()/2));
+    const tip=TC.tip(el);groupsG.on('pointerenter',(ev,r)=>TC.showTip(el,tip,[`${r.player} · ${scope.value==='match'?r.date:r.event}`,isBat?`${r.actual} runs, out ${r.outs} × xAvg ${r.xAvg.toFixed(1)} = ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`:`${r.actual.toFixed(1)} wickets vs ${r.expected.toFixed(1)} expected · ${r.delta>=0?'+':''}${r.delta.toFixed(1)}`,`${r.work.toLocaleString()} balls · ${r.opponent} · ${r.place}, ${r.host}`,`Match difficulty: opposition average ${Number.isFinite(r.difficulty)?r.difficulty.toFixed(1):'—'}`],x(r.delta),y(top.indexOf(r))+y.bandwidth()/2));
   }
   dash.draw('allrounders_map',drawAllrounders);dash.draw('best_performances',drawPerformances);
   [batMin,bowlMin].forEach(e=>e.addEventListener('change',()=>dash.draw('allrounders_map')));
@@ -1663,7 +1692,7 @@ dash.draw('phase_chart', (el) => {
 })();
 </script>
 
-<script src="../assets/tests-polish.js?v=f0a4e2fe"></script>
+<script src="../assets/tests-polish.js?v=2bdc03b7"></script>
 
 </div>
 <footer class="site-foot">
