@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=44679160", "levels": "../data/white-ball/wb_levels.json?v=41727ddd", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=c7b35dbf", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=fffdaa9a", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=211f2f47", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=5d14b82a", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=14f639e0", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=63b4e29e", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=160124a3", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=dce4dac6", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=18ab71db", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=ec6aedb3", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=2826d9e7", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
@@ -321,7 +321,7 @@
     <div class="wb-seg" role="group" aria-label="Format">
       <button type="button" data-fmt="IPL" aria-pressed="true">IPL</button><button type="button" data-fmt="T20I" aria-pressed="false">T20Is</button><button type="button" data-fmt="ODI" aria-pressed="false">ODIs</button>
     </div>
-    <span class="wb-note">Men's cricket. T20Is and ODIs between full members only.</span>
+    <span class="wb-note">Men's cricket. T20Is and ODIs between full members, plus every World Cup match.</span>
   </div>
 
   <div class="wb-card" id="filters">
@@ -644,7 +644,7 @@
   <details class="wb-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members, to early December 2026. ODI careers that started before 2002 are only partly here.</li>
+      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to early December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
       <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
       <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>
@@ -1215,7 +1215,7 @@ dash.draw('level_chart', (el) => {
 </script>
 
 <script src="../assets/wb-tactics.js?v=e302565e"></script>
-<script src="../assets/wb-talent.js?v=2f4a3d54"></script>
+<script src="../assets/wb-talent.js?v=cbf3d521"></script>
 <script src="../assets/wb-match.js?v=ce30fd21"></script>
 <script src="../assets/wb-stories.js"></script>
 <script src="../assets/wb-venues.js"></script>

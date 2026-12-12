@@ -1,4 +1,4 @@
-"""Win Probability Added (WPA) for white-ball cricket: IPL, men's T20Is and ODIs between full members.
+"""Win Probability Added (WPA) for white-ball cricket: IPL, men's T20Is and ODIs between full members and in men's World Cups.
 
     python scripts/wb_wpa.py [--raw raw] [--formats IPL T20I ODI] [--top 15]
     python scripts/wb_wpa.py --no-check --export data/white-ball
@@ -35,10 +35,8 @@ from scipy.optimize import minimize, nnls
 from scipy.special import expit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import matches as read_matches
+from cricsheet_io import FULL_MEMBERS, eligible, matches as read_matches  # noqa: F401
 
-FULL = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
-        'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
 ZIPS = {'IPL': 'ipl_json.zip', 'T20I': 't20s_json.zip', 'ODI': 'odis_json.zip'}
 BALLS = {'IPL': 120, 'T20I': 120, 'ODI': 300}
 BOWLER_KINDS = {'bowled', 'caught', 'lbw', 'stumped', 'caught and bowled', 'hit wicket'}
@@ -83,7 +81,7 @@ def read_format(src, fmt):
         sides = info.get('teams', [])
         if info.get('gender') != 'male':
             continue
-        if fmt != 'IPL' and not (sides[0] in FULL and sides[1] in FULL):
+        if not eligible(info, fmt):
             continue
         if fmt != 'IPL' and info.get('match_type') != ('T20' if fmt == 'T20I' else 'ODI'):
             continue
