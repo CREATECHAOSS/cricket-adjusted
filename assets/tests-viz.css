@@ -1,35 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap");
-
-/* Tests page palette and type. Scoped with :has(.tc) so the white-ball page keeps its own look. */
-:root:has(.tc) {
-  --accent: #B5432A; --accent-strong: #973620; --accent-soft: rgba(181, 67, 42, .1);
-  --color-fg: #1C242B; --color-fg-muted: #5A636B; --color-bg: #FAF8F5; --color-panel: #FFFFFF;
-  --color-border-line: #E6E2DA; --color-ok: #2A6F5B; --color-bad: #B83B3B; --color-warn: #A8842F;
-  --series-1: #B5432A; --series-2: #4D5C68; --series-3: #A8842F; --series-4: #7B5E86;
-  --cds-chart-muted: #CBC5BA; --cds-chart-grid: #EFEBE4; --cds-chart-axis: #D3CDC2; --cds-chart-reference: #9A948A;
-  --cds-surface-popover: #1C242B; --cds-border: #E6E2DA; --cds-shadow-popover: 0 10px 28px rgba(28, 36, 43, .18);
-  --cds-text-secondary: #5A636B; --cds-radius: 10px;
-  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-anthropic-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:has(.tc) {
-    --accent: #DE6E50; --accent-strong: #EB8669; --accent-soft: rgba(222, 110, 80, .16);
-    --color-fg: #ECE8E1; --color-fg-muted: #A4A9AD; --color-bg: #14181C; --color-panel: #1C2227;
-    --color-border-line: #2F373E; --color-ok: #62B49B; --color-bad: #E57373; --color-warn: #D3AE57;
-    --series-1: #DE6E50; --series-2: #9DAEBB; --series-3: #D3AE57; --series-4: #B497C0;
-    --cds-chart-muted: #4D555C; --cds-chart-grid: #262D33; --cds-chart-axis: #3C454D; --cds-chart-reference: #8B9298;
-    --cds-surface-popover: #ECE8E1; --cds-border: #2F373E; --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, .5);
-    --cds-text-secondary: #A4A9AD;
-  }
-  :root:has(.tc) .tc { --card-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
-}
-:root:has(.tc) body { background: var(--color-bg); font-family: var(--font-anthropic-sans); }
-:root:has(.tc) .site-nav { background: color-mix(in srgb, var(--color-panel) 92%, transparent); }
-:root:has(.tc) .site-nav .brand { font-family: var(--font-anthropic-serif); font-weight: 600; }
-:root:has(.tc) .site-nav a.nav[aria-current="page"] { border-bottom-color: var(--accent); }
-:root:has(.tc) a { color: var(--accent); }
-:root:has(.tc) .site-wrap { padding-top: 40px; }
+/* Tokens, type, cards, controls, tables, buttons and the "?" popovers live in theme.css. This file holds the
+   Tests page's chart and widget styles. */
 
 .tc {
   --cmp-1: #0072b2; --cmp-2: #d55e00; --cmp-3: #008562; --cmp-4: #a94c84;
@@ -157,7 +127,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 #test-conditions .tc-chart { width: 100%; }
 #spotlight-search input, #career-controls input, #era-volume-controls input, .viz-map-search input { min-width: 0; width: min(195px, 48vw); }
 
-#test-geography { --geo-series-5: var(--color-warn); }
+.tc-geo { --geo-series-5: #7F7266; }
 #geo-trend-controls > .tc-controls + .tc-controls { margin-top: 8px; }
 #geo-host-level, #geo-trend-host { max-width: min(210px, 58vw); }
 .geo-chip { display: inline-flex; align-items: center; gap: 6px; }
@@ -185,15 +155,6 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
   .tc-chart .viz-lab-region { font-size: 10px; }
 }
 
-/* ---------- Editorial Pro Workbench refinements ---------- */
-#test-geography { --geo-series-5: #7F7266; }
-.tc .chart-links { margin-top: 24px; gap: 8px; }
-.tc .chart-links a {
-  height: 32px; padding: 0 14px; gap: 8px; border-radius: 999px; font-size: 13px; font-weight: 500;
-  background: var(--color-panel); border-color: var(--color-border-line); color: var(--color-fg);
-}
-.tc .chart-links a:hover { border-color: var(--accent); color: var(--accent); }
-.tc .chart-links a span { color: var(--accent); }
 .tc .viz-intro { margin-top: 16px; max-width: var(--measure); }
 .tc .viz-coverage strong { margin-bottom: 2px; }
 
@@ -290,49 +251,20 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .tc .ar-quad { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; fill: var(--color-fg-muted); }
 /* Responsive polish: compact controls, independent geography cards and accessible help. */
 .tc [hidden] { display: none !important; }
-/* Sticky section nav: pills wrap rather than slide under the Metric guide button; on phones they scroll sideways
-   with a fade at the edge, and the guide button never shrinks over them. */
-.tc-section-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 8px; padding: 6px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; }
-.tc-section-nav .tc-subnav { position: static; margin: 0; min-width: 0; flex: 1 1 0; flex-wrap: wrap; gap: 4px; padding: 2px; border: 0; background: none; overflow: visible; }
-.tc-section-nav .tc-subnav a { padding: 0 12px; }
-.tc-section-nav #metric-guide-open { flex: none; margin-left: auto; align-self: center; }
-@media (max-width: 720px) {
-  .tc-section-nav .tc-subnav { flex-wrap: nowrap; overflow-x: auto; scroll-padding-inline: 8px;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
-  .tc-section-nav .tc-subnav::after { content: ""; flex: 0 0 20px; }
-  .tc-section-nav #metric-guide-open { padding: 0 12px; }
-}
-.tc [id] { scroll-margin-top: 110px; }
+.tc [id] { scroll-margin-top: calc(var(--tc-sticky-h, 64px) + 16px); }
 .tc-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tc .tc-controls input, .tc .tc-controls select { max-width: 100%; min-width: 0; }
 .tc .tc-controls label { flex-wrap: wrap; }
 .tc .tc-controls form { min-width: 0; }
 .tc #era-custom { padding: 10px 0; border-block: 1px solid var(--color-border-line); }
 .tc #era-custom-status { flex-basis: 100%; }
-.tc #test-geography > .tc-pair { align-items: start; }
-.tc #test-geography .tc-card { align-self: start; }
-.tc #test-geography .tc-chart { margin-top: 0; min-height: 0; }
+.tc .tc-geo .tc-chart { margin-top: 0; min-height: 0; }
 .tc .geo-leader-table { margin-top: 12px; table-layout: auto; }
 .tc .geo-leader-table td, .tc .geo-leader-table th { padding: 7px 4px; }
 .tc .geo-leader-table td:first-child { white-space: normal; }
 .tc .tc-table th, .tc .tc-table td { padding-inline: 6px; }
 .tc .tc-wrap { scrollbar-gutter: stable; }
-.metric-info { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 0; width: 20px; height: 20px; border: 1px solid var(--color-border-line); border-radius: 50%; background: var(--color-panel); color: var(--color-fg-muted); font: 11px sans-serif; cursor: help; }
-.metric-info:focus-visible, .tc button:focus-visible, .tc a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 3px; }
-.metric-popover { position: fixed; z-index: 100; box-sizing: border-box; width: min(320px,calc(100vw - 16px)); padding: 15px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); color: var(--color-fg); box-shadow: 0 10px 35px #0003; font: 13px/1.6 var(--font-anthropic-sans); pointer-events: none; }
-.metric-drawer { box-sizing: border-box; position: fixed; inset: 0 0 0 auto; margin: 0; width: min(520px,100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw; padding: 24px; border: 0; border-left: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); font: 14px/1.6 var(--font-anthropic-sans); }
-.metric-drawer::backdrop { background: #0006; }
-.metric-drawer header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.metric-drawer h2 { margin: 0; font-size: 24px; }
-.metric-drawer section { padding-block: 14px; border-top: 1px solid var(--color-border-line); }
-.metric-drawer h3 { margin: 0; font-size: 16px; }
-.metric-drawer p { margin: 8px 0; }
-.metric-drawer .metric-hood { margin-top: 10px; padding: 14px 16px; border: 1px dashed var(--color-border-line); border-radius: 10px; background: var(--color-bg); }
-.metric-drawer .metric-hood h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); }
-.metric-drawer .metric-hood p { font-size: 12.5px; line-height: 1.55; color: var(--color-fg-muted); }
 @media (max-width: 600px) {
-  .tc-section-nav { gap: 6px; padding: 5px; }
-  .tc-section-nav .tc-subnav a { padding: 0 10px; }
   .tc .tc-card { padding: 14px; }
   .tc .tc-search { width: 100%; }
   .tc .geo-leader-table { font-size: 11px; }
@@ -343,13 +275,10 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 
 
 @media (min-width: 921px) {
-  .tc #test-performance > .tc-card,
-  .tc #grp-archetypes .tc-pair > .tc-card { display: grid; grid-template-rows: subgrid; }
+  .tc #test-performance > .tc-card { display: grid; grid-template-rows: subgrid; }
   /* Title, note, view pickers, chart, add-a-player: five rows, so nothing shares a row and overlaps. */
   .tc #test-performance > .tc-card { grid-row: span 5; }
-  .tc #grp-archetypes .tc-pair > .tc-card { grid-row: span 4; }
-  .tc #grp-archetypes .tc-pair:has(#test-conditions) > .tc-card { grid-row: span 5; }
-  .tc #test-performance .comparison-chart, .tc #grp-archetypes .tc-chart { margin-top: 0; }
+  .tc #test-performance .comparison-chart { margin-top: 0; }
 }
 
 /* True Talent range plot. Rows are buttons so labels wrap instead of clipping.
@@ -430,12 +359,6 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 /* ---------- Career & Ground Stories, and the Spotlight's match-by-match strip (tests-stories.js, tests-venues.js) ----------
    Same layout and colours as the white-ball Career Story and Ground Stories: green = peak or beat expectation,
    red = slump or fell short; for grounds, terracotta = good for batting, forest green = good for bowling. */
-.tc-seg { display: inline-flex; flex: none; height: 36px; border: 1px solid var(--color-border-line); border-radius: 999px; overflow: hidden; background: var(--color-panel); }
-.tc-seg button { font: inherit; font-size: 13px; font-weight: 500; padding: 0 14px; border: 0; background: none; color: var(--color-fg-muted); cursor: pointer; white-space: nowrap; }
-.tc-seg button + button { border-left: 1px solid var(--color-border-line); }
-.tc-seg button:hover { color: var(--color-fg); }
-.tc-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.tc-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 .cs-intro, .gs-intro { flex: 1 1 30em; display: flex; flex-direction: column; gap: 4px; }
 #ground-stories > .gs-intro { flex: 0 0 auto; }
 .cs-controls { align-items: flex-end; }

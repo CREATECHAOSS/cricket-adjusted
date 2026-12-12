@@ -357,7 +357,7 @@
     const leaders=d3.rollups(rows,rs=>travelPool(rs,columns,role),r=>ml.players[r[columns.p]])
       .map(([player,stats])=>({player,...stats})).filter(r=>Number.isFinite(r.value)&&!r.small).sort((a,b)=>b.value-a.value).slice(0,15);
     el.replaceChildren();
-    const note=document.createElement('p');note.className='tc-note';note.textContent='Top 15 · At least 2 Tests and '+(role==='bat'?'300 balls faced':'600 balls bowled')+'. Select a player to open Spotlight. Uses the current match filters.';el.append(note);
+    const note=document.createElement('p');note.className='tc-note';note.textContent='Top 15 · At least 2 Tests and '+(role==='bat'?'300 balls faced':'600 balls bowled')+'. Select a player to carry them to Player Lab. Uses the current match filters.';el.append(note);
     if(!leaders.length){const empty=document.createElement('p');empty.textContent='No qualifying players for this host and filter selection.';el.append(empty);return;}
     const table=document.createElement('table');table.className='tc-table geo-leader-table';
     const head=table.createTHead().insertRow();['Player',shortMetric[role],'Balls','Tests'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});

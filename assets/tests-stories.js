@@ -620,7 +620,9 @@
     const ML = TC.ml();
     const story = ML && eligible(ML, role).has(name);
     const target = story ? section : $('#player-spotlight');
-    target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+    // The target may sit in a tab that isn't showing: TC.reveal opens that tab first.
+    if (TC.reveal) TC.reveal(target);
+    else target.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     (story ? form.elements.player : $('#spotlight-search input[name="player"]'))?.focus({preventScroll: true});
   };
 
@@ -733,8 +735,8 @@
     }
     const foot = el('p', 'tc-note');
     foot.append(el('span', 'tt-term', bat ? 'Runs above expected' : 'Wickets above expected'), bat
-      ? ': runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions (runs − dismissals × xAvg), scaled to a normal 31-par Test pitch, as in Greatest single-Test performances below. It rewards both scoring and survival, and a run above expected on a minefield counts for more than one on a road.'
-      : ': wickets taken minus the wickets an average Test bowler would have taken with the same balls to the same batters, as in Greatest single-Test performances below.');
+      ? ': runs scored above what an average batter would manage in the same number of dismissals under those exact match conditions (runs − dismissals × xAvg), scaled to a normal 31-par Test pitch, as in Greatest series & single Tests on the Matches & Grounds tab. It rewards both scoring and survival, and a run above expected on a minefield counts for more than one on a road.'
+      : ': wickets taken minus the wickets an average Test bowler would have taken with the same balls to the same batters, as in Greatest series & single Tests on the Matches & Grounds tab.');
     box.append(foot);
   });
 })();

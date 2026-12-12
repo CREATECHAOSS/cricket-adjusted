@@ -1,0 +1,171 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap");
+
+/* ============================================================================================================
+   Cricket, adjusted: the editorial theme.
+   Warm paper background, white cards with hairline borders, charcoal serif headings, a terracotta accent,
+   tabular numerals throughout, and the "?" metric popovers.
+
+   A page opts in by linking this file and putting data-theme="editorial" on the element that wraps its content
+   (the Tests page's .tc wrapper carries it). Everything below is scoped to that attribute or to class names only
+   such a page uses, so a page that does not opt in keeps its own look.
+   ============================================================================================================ */
+
+/* ---------- Tokens, light and dark ---------- */
+:root:has([data-theme="editorial"]) {
+  --accent: #B5432A; --accent-strong: #973620; --accent-soft: rgba(181, 67, 42, .1);
+  --color-fg: #1C242B; --color-fg-muted: #5A636B; --color-bg: #FAF8F5; --color-panel: #FFFFFF;
+  --color-border-line: #E6E2DA; --color-ok: #2A6F5B; --color-bad: #B83B3B; --color-warn: #A8842F;
+  --series-1: #B5432A; --series-2: #4D5C68; --series-3: #A8842F; --series-4: #7B5E86;
+  --cds-chart-muted: #CBC5BA; --cds-chart-grid: #EFEBE4; --cds-chart-axis: #D3CDC2; --cds-chart-reference: #9A948A;
+  --cds-surface-popover: #1C242B; --cds-border: #E6E2DA; --cds-shadow-popover: 0 10px 28px rgba(28, 36, 43, .18);
+  --cds-text-secondary: #5A636B; --cds-radius: 10px;
+  --font-anthropic-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:has([data-theme="editorial"]) {
+    --accent: #DE6E50; --accent-strong: #EB8669; --accent-soft: rgba(222, 110, 80, .16);
+    --color-fg: #ECE8E1; --color-fg-muted: #A4A9AD; --color-bg: #14181C; --color-panel: #1C2227;
+    --color-border-line: #2F373E; --color-ok: #62B49B; --color-bad: #E57373; --color-warn: #D3AE57;
+    --series-1: #DE6E50; --series-2: #9DAEBB; --series-3: #D3AE57; --series-4: #B497C0;
+    --cds-chart-muted: #4D555C; --cds-chart-grid: #262D33; --cds-chart-axis: #3C454D; --cds-chart-reference: #8B9298;
+    --cds-surface-popover: #ECE8E1; --cds-border: #2F373E; --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, .5);
+    --cds-text-secondary: #A4A9AD;
+  }
+  :root:has([data-theme="editorial"]) [data-theme="editorial"] { --card-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+}
+
+/* ---------- Site chrome ---------- */
+:root:has([data-theme="editorial"]) body { background: var(--color-bg); font-family: var(--font-anthropic-sans); }
+:root:has([data-theme="editorial"]) .site-nav { background: color-mix(in srgb, var(--color-panel) 92%, transparent); }
+:root:has([data-theme="editorial"]) .site-nav .brand { font-family: var(--font-anthropic-serif); font-weight: 600; }
+:root:has([data-theme="editorial"]) .site-nav a.nav[aria-current="page"] { border-bottom-color: var(--accent); }
+:root:has([data-theme="editorial"]) a { color: var(--accent); }
+:root:has([data-theme="editorial"]) .site-wrap { padding-top: 40px; }
+
+/* ---------- Type ---------- */
+[data-theme="editorial"] {
+  --measure: 46rem; --card-shadow: 0 1px 2px rgba(28,36,43,.04), 0 6px 18px -10px rgba(28,36,43,.14);
+  font-family: var(--font-anthropic-sans); color: var(--color-fg);
+  font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1, "cv11" 1;
+}
+[data-theme="editorial"] svg text { font-variant-numeric: tabular-nums; }
+.tc-eyebrow { margin: 0 0 10px; font: 600 11.5px/1.2 var(--font-anthropic-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.tc-title { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: clamp(32px, 4.4vw, 48px); line-height: 1.05; letter-spacing: -.018em; margin: 0; }
+.tc-lede { font-size: 17.5px; line-height: 1.62; margin: 16px 0 0; max-width: var(--measure); color: var(--color-fg); }
+.tc-lede b { font-weight: 600; color: var(--accent); }
+.tc-h2 { font-family: var(--font-anthropic-serif); font-size: clamp(23px, 2.7vw, 30px); font-weight: 600; line-height: 1.18; letter-spacing: -.012em; margin: 0; max-width: var(--measure); }
+[data-theme="editorial"] .tc-h3 { font-family: var(--font-anthropic-serif); font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -.005em; margin: 0; }
+.tc-note { color: var(--color-fg-muted); font-size: 13px; line-height: 1.55; margin: 0; max-width: var(--measure); }
+.tc-p { line-height: 1.66; margin: 0; max-width: var(--measure); color: var(--color-fg); }
+.tc-p b { font-weight: 600; }
+/* Visually hidden, still read aloud */
+.tc-vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Cards ---------- */
+.tc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; box-shadow: var(--card-shadow);
+  padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 76px; }
+.tc-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
+.tc-card-head > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* A quiet tag for a view that ignores the page's match filters, or any other one-word caveat */
+.tc-badge { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 22px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted);
+  font: 600 10.5px/1 var(--font-anthropic-sans); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+
+/* ---------- Charts and tooltips ---------- */
+.tc-chart { position: relative; width: 100%; min-height: 260px; }
+.tc-chart.tc-tall { min-height: 420px; }
+.tc-chart.tc-short { min-height: 200px; }
+.tc-chart svg { display: block; overflow: visible; }
+.tc-chart .tick text, .tc-chart .tc-axlab { fill: var(--cds-text-secondary); font-size: 11.5px; font-family: var(--font-anthropic-sans); }
+.tc-chart .domain, .tc-chart .tick line { stroke: var(--cds-chart-axis); }
+.tc-chart .tc-grid line { stroke: var(--cds-chart-grid); }
+.tc-chart .tc-grid .domain { display: none; }
+.tc-lab { fill: var(--color-fg); font-size: 11.5px; font-family: var(--font-anthropic-sans); pointer-events: none; }
+.tc-tip { position: absolute; pointer-events: none; background: var(--color-fg); color: var(--color-bg); border: 0; box-shadow: var(--cds-shadow-popover); border-radius: 8px;
+  padding: 9px 12px; font-size: 12.5px; line-height: 1.5; white-space: nowrap; z-index: 5; }
+.tc-tip strong { display: block; font-weight: 600; margin-bottom: 2px; }
+.tc-tip span { color: color-mix(in srgb, var(--color-bg) 74%, transparent); }
+
+/* ---------- Controls: label-above fields, uniform heights ---------- */
+.tc-controls { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: flex-end; }
+[data-theme="editorial"] label:has(> select), [data-theme="editorial"] label:has(> input:not([type="checkbox"])) { display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-width: 0;
+  font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--color-fg-muted); }
+[data-theme="editorial"] label:has(> input[type="checkbox"]) { display: inline-flex; align-items: center; gap: 8px; height: 36px; font-size: 13.5px; color: var(--color-fg); cursor: pointer; }
+[data-theme="editorial"] input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+[data-theme="editorial"] .dash-select, [data-theme="editorial"] .tc-search { height: 36px; font: inherit; font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--color-fg);
+  background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 8px; min-width: 0; max-width: 100%;
+  transition: border-color .15s, box-shadow .15s; }
+[data-theme="editorial"] .dash-select { padding: 0 30px 0 10px; background-position: right 11px center; }
+.tc-search { padding: 0 10px; min-width: 10em; }
+[data-theme="editorial"] .dash-select:hover, [data-theme="editorial"] .tc-search:hover { border-color: color-mix(in srgb, var(--color-fg) 28%, var(--color-border-line)); }
+[data-theme="editorial"] .dash-select:focus-visible, [data-theme="editorial"] .tc-search:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+/* ---------- Buttons: primary (filled), secondary (outlined pill), ghost ---------- */
+.tc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 15px; font: inherit; font-size: 13px; font-weight: 500;
+  border: 1px solid var(--color-border-line); border-radius: 999px; background: var(--color-panel); color: var(--color-fg); cursor: pointer; white-space: nowrap;
+  transition: background-color .15s, border-color .15s, color .15s; }
+.tc-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--color-fg) 35%, var(--color-border-line)); background: var(--color-bg); }
+.tc-btn:disabled { opacity: .5; cursor: default; }
+.tc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tc-btn[type="submit"], .tc-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 8px; font-weight: 600; }
+.tc-btn[type="submit"]:hover:not(:disabled), .tc-btn-primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+.tc-btn-ghost { border-color: transparent; background: transparent; color: var(--accent); font-weight: 600; padding: 0 10px; }
+.tc-btn-ghost:hover:not(:disabled) { background: var(--accent-soft); border-color: transparent; }
+.tc-card > .tc-btn { align-self: flex-start; }
+
+/* ---------- Tables: fixed row height so the scroll window never slices a row ---------- */
+.tc-wrap { --row: 36px; --head: 40px; overflow: auto; max-height: calc(var(--head) + var(--row) * 15 + 2px + var(--sbh, 0px)); border: 1px solid var(--color-border-line); border-radius: 10px;
+  scroll-snap-type: y proximity; scroll-padding-top: var(--head); background: var(--color-panel); }
+.tc-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tc-table th { position: sticky; top: 0; z-index: 1; height: var(--head); padding: 0 10px; background: var(--color-bg); text-align: left; font-size: 11.5px; font-weight: 600;
+  letter-spacing: .03em; text-transform: uppercase; color: var(--color-fg-muted); box-shadow: inset 0 -1px 0 var(--color-border-line); white-space: nowrap; cursor: pointer; }
+/* Only the sort toggles in the header refuse text selection; names and figures in the table can be highlighted and copied. */
+.tc-table th[data-field] { user-select: none; }
+.tc-table th:hover { color: var(--color-fg); }
+.tc-table th[aria-sort] { color: var(--accent); }
+.tc-table th.tc-num, .tc-table td.tc-num { text-align: right; }
+.tc-table th[aria-sort="descending"]::after { content: " ▾"; }
+.tc-table th[aria-sort="ascending"]::after { content: " ▴"; }
+.tc-table td { height: var(--row); padding: 0 10px; line-height: 1.2; box-shadow: inset 0 -1px 0 var(--color-border-line); white-space: nowrap; }
+.tc-table tbody tr { scroll-snap-align: start; }
+.tc-table tbody tr:hover > td { background: var(--color-bg); }
+.tc-table td.tc-hi { font-weight: 600; }
+.tc-table td:first-child { color: var(--color-fg-muted); }
+.tc-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tc-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+
+/* ---------- Method notes ---------- */
+.tc-details { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; padding: 16px 24px; }
+.tc-details summary { cursor: pointer; font-family: var(--font-anthropic-serif); font-size: 18px; font-weight: 600; }
+.tc-details summary::marker { color: var(--accent); }
+.tc-details ul { line-height: 1.65; padding-left: 1.2em; max-width: var(--measure); margin: 12px 0 4px; }
+
+/* ---------- "?" metric popovers and the Metric guide drawer ---------- */
+.metric-info { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 0; width: 20px; height: 20px; border: 1px solid var(--color-border-line); border-radius: 50%; background: var(--color-panel); color: var(--color-fg-muted); font: 11px sans-serif; cursor: help; }
+.metric-info:focus-visible, [data-theme="editorial"] button:focus-visible, [data-theme="editorial"] a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 3px; }
+.metric-popover { position: fixed; z-index: 100; box-sizing: border-box; width: min(320px,calc(100vw - 16px)); padding: 15px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); color: var(--color-fg); box-shadow: 0 10px 35px #0003; font: 13px/1.6 var(--font-anthropic-sans); pointer-events: none; }
+.metric-drawer { box-sizing: border-box; position: fixed; inset: 0 0 0 auto; margin: 0; width: min(520px,100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw; padding: 24px; border: 0; border-left: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); font: 14px/1.6 var(--font-anthropic-sans); }
+.metric-drawer::backdrop { background: #0006; }
+.metric-drawer header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.metric-drawer h2 { margin: 0; font-size: 24px; }
+.metric-drawer section { padding-block: 14px; border-top: 1px solid var(--color-border-line); }
+.metric-drawer h3 { margin: 0; font-size: 16px; }
+.metric-drawer p { margin: 8px 0; }
+.metric-drawer .metric-hood { margin-top: 10px; padding: 14px 16px; border: 1px dashed var(--color-border-line); border-radius: 10px; background: var(--color-bg); }
+.metric-drawer .metric-hood h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-fg-muted); }
+.metric-drawer .metric-hood p { font-size: 12.5px; line-height: 1.55; color: var(--color-fg-muted); }
+
+/* ---------- Segmented toggle ---------- */
+.tc-seg { display: inline-flex; flex: none; height: 36px; border: 1px solid var(--color-border-line); border-radius: 999px; overflow: hidden; background: var(--color-panel); }
+.tc-seg button { font: inherit; font-size: 13px; font-weight: 500; padding: 0 14px; border: 0; background: none; color: var(--color-fg-muted); cursor: pointer; white-space: nowrap; }
+.tc-seg button + button { border-left: 1px solid var(--color-border-line); }
+.tc-seg button:hover { color: var(--color-fg); }
+.tc-seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tc-seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+
+@media (max-width: 640px) {
+  .tc-card { padding: 16px; }
+  .tc-lede { font-size: 16px; }
+}
+@media print { .tc-card { box-shadow: none; } .tc-btn, .tc-controls { display: none; } }

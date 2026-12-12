@@ -207,7 +207,7 @@
     const name = findName([...records.keys()], query);
     const years = records.get(name);
     return years?.last < 2001
-      ? name + ' (' + years.first + '–' + years.last + ') falls outside the 2001–2026 ball-by-ball window. Explore this career in the All-Time player map above.'
+      ? name + ' (' + years.first + '–' + years.last + ') falls outside the 2001–2026 ball-by-ball window. Explore this career in the All-Time player map on the Rankings tab.'
       : '';
   };
 
