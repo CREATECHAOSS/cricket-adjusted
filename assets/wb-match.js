@@ -6,7 +6,7 @@
 // Loaded by src/white_ball_page_v2.html after wb-engine.js, wb-tactics.js and wb-talent.js.
 (function () {
   const $ = (s) => document.querySelector(s);
-  const section = $('#single-match'), status = $('#si-status');
+  const status = $('#si-status');
   const TOP = 25, FEW = 10;
   // Balanced Match Impact: Runs Added times a capped pressure multiplier, so a big score needs a close match behind it
   // to rank at the top, and a chaotic cameo can't climb on WPA alone. WPA of +100% (or more) earns the full +60%;
@@ -183,7 +183,7 @@
         el.children[i]?.firstChild.focus({preventScroll: true});
         status.replaceChildren(`${name} is selected. `);
         const go = document.createElement('a');
-        go.href = '#si-profile'; go.textContent = 'See their match-by-match record ↓';
+        go.href = '#si-profile'; go.textContent = 'See their match-by-match record in Player Lab →';
         status.append(go);
       };
       dash.pressable(button, open, 'button');
@@ -230,7 +230,7 @@
     const width = step > 3 ? step - 1 : Math.max(1, step * 0.85);
     const x = (i) => m.l + i * step;
     const plotW = step * mine.length;
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v)) + unit));
     svg.append('g').selectAll('rect').data(mine).join('rect')
       .attr('x', (_, i) => x(i)).attr('width', width)
@@ -246,7 +246,7 @@
       const left = Math.min(x(i), W - 34);
       if (left < edge) return;
       edge = left + 40;
-      svg.append('text').attr('class', 'wb-axlab').attr('x', left).attr('y', H - 6).text(year);
+      svg.append('text').attr('class', 'tc-axlab').attr('x', left).attr('y', H - 6).text(year);
     });
     const flag = mine.findIndex((e) => e.a.id === marked);
     if (flag >= 0) svg.append('path').attr('class', 'si-flag').attr('d', `M${x(flag) + width / 2 - 5},1h10l-5,8z`);
@@ -296,21 +296,21 @@
       tile('Match-Winner %', Math.round(100 * won / n) + '%', `${int(won)} ${won === 1 ? 'match' : 'matches'} worth +${big}${unit === '%' ? unit : metric === 'ra' ? ' runs' : ''} or more`),
       tile('Best Match', signed(top.v), `${tf.figures} v ${tf.opp}, ${tf.date}`, tone(top.v)));
     el.append(stats);
-    if (n < FEW) el.append(Object.assign(document.createElement('p'), {className: 'wb-note', textContent: `Only ${n} ${n === 1 ? 'match' : 'matches'} here, so read these percentages with care.`}));
+    if (n < FEW) el.append(Object.assign(document.createElement('p'), {className: 'tc-note', textContent: `Only ${n} ${n === 1 ? 'match' : 'matches'} here, so read these percentages with care.`}));
 
     const h = document.createElement('h4');
     h.className = 'wb-h4'; h.textContent = 'Every match, oldest to newest';
     const key = document.createElement('p');
-    key.className = 'wb-note';
+    key.className = 'tc-note';
     key.textContent = `${metric === 'ra' ? 'Green bars are above average, red below.' : metric === 'wpa' ? "Green bars raised their team's chances, red lowered them." : 'Green bars are matches that helped their team, red matches that hurt it.'} The dashed line is +${big}${unit}. Hover or tap a bar for the match.`;
     const chart = document.createElement('div');
-    chart.className = 'wb-chart si-strip';
+    chart.className = 'tc-chart si-strip';
     el.append(h, key, chart);
     strip(chart, s.ML, mine, who);
 
     // best five and toughest five
     const tabs = document.createElement('div');
-    tabs.className = 'wb-seg si-tabs si-five'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Which matches to list');
+    tabs.className = 'tc-seg si-tabs si-five'; tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Which matches to list');
     const sorted = mine.slice().sort((a, b) => b.v - a.v), show = Math.min(5, n);
     const lists = {best: sorted.slice(0, show), worst: sorted.slice(-show).reverse()};
     const pct = scaleFor(lists[tab]);
@@ -319,7 +319,7 @@
       b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(tab === id));
       b.addEventListener('click', () => {
         tab = id; dash.draw('si_profile');
-        section.querySelector('.si-five [aria-pressed="true"]')?.focus({preventScroll: true});
+        $('.si-five [aria-pressed="true"]')?.focus({preventScroll: true});
       });
       tabs.append(b);
     });
@@ -336,7 +336,7 @@
 
   // ---------- the "?" beside the measure ----------
   const help = $('#si-help'), pop = document.createElement('div');
-  pop.className = 'tt-pop'; pop.id = 'si-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
+  pop.className = 'metric-popover'; pop.id = 'si-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
   document.body.append(pop);
   const hide = () => { pop.hidden = true; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); };
   const show = () => {
@@ -358,17 +358,19 @@
   window.addEventListener('scroll', hide, true);
 
   // ---------- controls ----------
-  section.querySelectorAll('[data-si-metric]').forEach((b) => b.addEventListener('click', () => {
+  // The measure and batting/bowling toggles sit with the greatest matches and again on the match-by-match card;
+  // pressing either set updates both.
+  document.querySelectorAll('[data-si-metric]').forEach((b) => b.addEventListener('click', () => {
     metric = b.dataset.siMetric;
     help.setAttribute('aria-label', 'Explain ' + METRICS[metric].label);
-    section.querySelectorAll('[data-si-metric]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-si-metric]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     status.textContent = '';
     redraw();
   }));
-  section.querySelectorAll('[data-si-mode]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-si-mode]').forEach((b) => b.addEventListener('click', () => {
     mode = b.dataset.siMode;
-    section.querySelectorAll('[data-si-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    section.querySelector('#si-board-card').dataset.mode = MODES[mode];
+    document.querySelectorAll('[data-si-mode]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    $('#si-board-card').dataset.mode = MODES[mode];
     status.textContent = '';
     redraw();
   }));

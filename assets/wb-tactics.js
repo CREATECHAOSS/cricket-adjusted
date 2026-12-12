@@ -28,14 +28,15 @@
   const select0 = WB.selectPlayer;
   WB.selectPlayer = (role, name) => { select0(role, name); redraw(); };
 
-  // The bowling-type file is fetched only once the section is close to the screen.
+  // The bowling-type file is fetched only once one of its views is close to the screen.
   let seen = !('IntersectionObserver' in window);
   if (!seen) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       seen = true; io.disconnect(); redraw();
     }, {rootMargin: '900px 0px'});
-    io.observe($('#tactics'));
+    // Scouting Maps holds most of these views; Player Lab holds the one-batter strip.
+    ['#tactics', '#ps-strip'].forEach((s) => { if ($(s)) io.observe($(s)); });
   }
 
   function ready(el, g) {
@@ -101,12 +102,12 @@
     return d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', aria);
   }
   function frame(svg, W, H, m, x, y, xlab, ylab, xTicks) {
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`)
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`)
       .call(d3.axisLeft(y).ticks(5).tickSize(-(x.range()[1] - m.l)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${y.range()[0]})`).call(d3.axisBottom(x).ticks(xTicks || Math.max(3, Math.floor((x.range()[1] - m.l) / 70))));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
-    svg.append('text').attr('class', 'wb-axlab').attr('x', (m.l + x.range()[1]) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(xlab);
-    svg.append('text').attr('class', 'wb-axlab').attr('transform', `translate(12,${(y.range()[0] + y.range()[1]) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(ylab);
+    svg.append('text').attr('class', 'tc-axlab').attr('x', (m.l + x.range()[1]) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(xlab);
+    svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(y.range()[0] + y.range()[1]) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(ylab);
   }
   const line = (g, x1, y1, x2, y2, cls) => g.append('line').attr('class', cls).attr('x1', x1).attr('y1', y1).attr('x2', x2).attr('y2', y2);
   // Short names: surname with initials dropped ("AB de Villiers" -> "de Villiers"), full name when two players share it.
@@ -168,7 +169,7 @@
     const short = namer(rows.map((r) => r.player));
     const picks = [pin, ...o.labelFirst].filter(Boolean);
     [...new Set(picks)].slice(0, o.maxLabels + (pin ? 1 : 0)).forEach((r) => {
-      label(short(r.player), x(r.x), y(r.y), r === pin ? Math.max(5.5, rad(r)) : rad(r), r === pin ? 'wb-lab-pin' : 'wb-lab', r === pin);
+      label(short(r.player), x(r.x), y(r.y), r === pin ? Math.max(5.5, rad(r)) : rad(r), r === pin ? 'wb-lab-pin' : 'tc-lab', r === pin);
     });
     const del = d3.Delaunay.from(rows, (r) => x(r.x), (r) => y(r.y));
     const near = (ev) => { const [px, py] = d3.pointer(ev); return rows[del.find(px, py)]; };
@@ -220,6 +221,8 @@
     const list = S.players.filter((p) => p.pace.balls + p.spin.balls >= 120);
     const cur = pinnedName('bat');
     if (list.some((p) => p.player === cur)) return {list, name: cur};
+    // The strip follows the page's selected batter; it falls back to the busiest batter only when there is none.
+    if (cur) return {list, name: null, missing: cur};
     const best = d3.greatest(list, (p) => p.pace.balls + p.spin.balls);
     return {list, name: best ? best.player : null};
   }
@@ -235,9 +238,13 @@
   dash.draw('ps_strip', (el) => {
     const g = style();
     if (!ready(el, g)) return;
-    const {name} = stripPlayer(g.S);
+    const {name, missing} = stripPlayer(g.S);
     const p = name && g.S.byName.get(name);
-    if (!p) { el.replaceChildren(); el.textContent = 'No batter has 120 balls against known bowling types under these filters.'; return; }
+    if (!p) {
+      el.replaceChildren();
+      el.textContent = missing ? `${missing} has fewer than 120 balls against known bowling types under these filters.` : 'No batter has 120 balls against known bowling types under these filters.';
+      return;
+    }
     const F = g.S.field, W = el.clientWidth, narrow = W < 420;
     const rowH = 30, gapAfter = 1, n = GROUPS.length;
     const svg = svgFor(el, W, 0, '');
@@ -249,7 +256,7 @@
     const ext = d3.extent([0, ...vals]), pad = Math.max(2, (ext[1] - ext[0]) * 0.08);
     const x = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [m.l, W - m.r]).nice();
     const yOf = (i) => m.t + rowH * i + rowH / 2 + (i > gapAfter ? 10 : 0);
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(0,${H - m.b})`)
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(0,${H - m.b})`)
       .call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - m.l - m.r) / 70))).tickSize(-(H - m.b - m.t)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor((W - m.l - m.r) / 70))));
     line(svg, x(0), m.t, x(0), H - m.b, 'wb-ref');
@@ -257,7 +264,7 @@
     GROUPS.forEach((d, i) => {
       const s = p[d.k], f = F[d.k], cy = yOf(i), thin = s.balls < SHOWN;
       const gRow = svg.append('g').attr('class', thin ? 'wb-dim' : null);
-      gRow.append('text').attr('class', 'wb-axlab').attr('x', m.l - 10).attr('y', cy + 4).attr('text-anchor', 'end')
+      gRow.append('text').attr('class', 'tc-axlab').attr('x', m.l - 10).attr('y', cy + 4).attr('text-anchor', 'end')
         .style('font-weight', d.sub ? null : 'var(--cds-font-weight-medium)').style('fill', d.sub ? null : 'var(--color-fg)').text(d.short);
       if (f.ra100 != null) line(gRow, x(f.ra100), cy - 8, x(f.ra100), cy + 8, 'wb-ref').style('stroke-width', 2.5).style('stroke', 'var(--color-fg-muted)');
       if (s.balls) {
@@ -265,7 +272,7 @@
         gRow.append('circle').attr('cx', x(s.ra100)).attr('cy', cy).attr('r', 5.5)
           .style('fill', s.ra100 >= 0 ? 'var(--color-ok)' : 'var(--color-bad)');
       }
-      gRow.append('text').attr('class', 'wb-lab').attr('x', W - 2).attr('y', cy + 4).attr('text-anchor', 'end')
+      gRow.append('text').attr('class', 'tc-lab').attr('x', W - 2).attr('y', cy + 4).attr('text-anchor', 'end')
         .text(!s.balls ? 'no balls' : narrow ? signed(s.ra100) : `${signed(s.ra100)} · ${int(s.balls)} balls`);
       svg.append('rect').attr('class', 'wb-row-hit').attr('x', 0).attr('y', cy - rowH / 2).attr('width', W).attr('height', rowH)
         .on('pointermove', (ev) => {
@@ -277,7 +284,7 @@
         })
         .on('pointerleave', () => { tip.hidden = true; });
     });
-    if (p.unknown) svg.append('text').attr('class', 'wb-axlab').attr('x', narrow ? 2 : m.l).attr('y', H - 2)
+    if (p.unknown) svg.append('text').attr('class', 'tc-axlab').attr('x', narrow ? 2 : m.l).attr('y', H - 2)
       .text(narrow ? `Plus ${int(p.unknown)} balls of unknown type` : `Plus ${int(p.unknown)} balls from bowlers of unknown type`);
   });
 
@@ -303,7 +310,7 @@
     avg.style.fontStyle = 'italic';
     PS_COLS.forEach((c) => {
       const v = c.rank ? '' : c.k === 'player' ? 'Average batter' : c.k === 'team' || c.k === 'gap' ? '' : f[c.k];
-      cell(avg, v == null ? '—' : typeof v === 'number' ? (c.d != null ? v.toFixed(c.d) : int(v)) : v, c.n ? 'wb-num' : '');
+      cell(avg, v == null ? '—' : typeof v === 'number' ? (c.d != null ? v.toFixed(c.d) : int(v)) : v, c.n ? 'tc-num' : '');
     });
     if (!rows.length) { msg(`No batter has ${int(min)} balls against ${GROUPS.find((d) => d.k === gk).label.toLowerCase()} under these filters. Lower the minimum above.`); tb.prepend(avg); return; }
     const shown = T.all ? rows : rows.slice(0, 25);
@@ -315,7 +322,7 @@
       PS_COLS.forEach((c) => {
         const v = c.rank ? i + 1 : r[c.k];
         const td = cell(tr, v == null ? '—' : c.d != null ? (c.sign ? signed(v) : v.toFixed(c.d)) : typeof v === 'number' ? int(v) : String(v),
-          [c.n || c.rank ? 'wb-num' : '', c.hi ? 'wb-hi' : '', c.sign && v != null ? (v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : '') : ''].filter(Boolean).join(' '));
+          [c.n || c.rank ? 'tc-num' : '', c.hi ? 'tc-hi' : '', c.sign && v != null ? (v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : '') : ''].filter(Boolean).join(' '));
         if (c.k === 'ra100' && r.balls < SHOWN) td.title = 'Fewer than 60 balls';
       });
       return tr;
@@ -396,20 +403,20 @@
     const ext = d3.extent([0, ...rows.flatMap((r) => [r.set, r.chase])]), pad = Math.max(2, (ext[1] - ext[0]) * 0.06);
     const x = d3.scaleLinear([ext[0] - pad, ext[1] + pad], [m.l, W - m.r]).nice();
     const ticks = Math.max(3, Math.floor((W - m.l - m.r) / 70));
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(ticks).tickSize(-(H - m.b - m.t)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(ticks).tickSize(-(H - m.b - m.t)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(ticks));
-    svg.append('text').attr('class', 'wb-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle')
+    svg.append('text').attr('class', 'tc-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle')
       .text(`${role === 'bat' ? 'Runs Added' : 'Runs saved'} per 100 balls`);
     line(svg, x(0), m.t, x(0), H - m.b, 'wb-ref');
     const tip = WB.tip(el);
     rows.forEach((r, i) => {
       const cy = m.t + rowH * i + rowH / 2, isPin = r === pin;
-      svg.append('text').attr('class', isPin ? 'wb-lab-pin' : 'wb-axlab').attr('x', m.l - 10).attr('y', cy + 4).attr('text-anchor', 'end').text(short(r.player));
+      svg.append('text').attr('class', isPin ? 'wb-lab-pin' : 'tc-axlab').attr('x', m.l - 10).attr('y', cy + 4).attr('text-anchor', 'end').text(short(r.player));
       line(svg, x(r.set), cy, x(r.chase), cy, 'wb-ref').style('stroke-width', 2.5).style('stroke', 'var(--color-fg-muted)').style('opacity', 0.45);
       svg.append('circle').attr('cx', x(r.set)).attr('cy', cy).attr('r', 5).style('fill', dash.colors[0]);
       svg.append('circle').attr('cx', x(r.chase)).attr('cy', cy).attr('r', 5).style('fill', dash.colors[1]);
       const gap = r.chase - r.set;
-      svg.append('text').attr('class', 'wb-lab').attr('x', W - 2).attr('y', cy + 4).attr('text-anchor', 'end')
+      svg.append('text').attr('class', 'tc-lab').attr('x', W - 2).attr('y', cy + 4).attr('text-anchor', 'end')
         .style('fill', gap >= 0 ? dash.colors[1] : dash.colors[0]).text(signed(gap));
       svg.append('rect').attr('class', 'wb-row-hit' + (isPin ? ' is-pinned' : '')).attr('x', 0).attr('y', cy - rowH / 2).attr('width', W).attr('height', rowH)
         .on('pointermove', (ev) => {

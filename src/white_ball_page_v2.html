@@ -1,80 +1,95 @@
 <meta name="dash-one-writer">
 <meta name="dash-form" content="freeform">
+<!-- The shared editorial theme: tokens, type, cards, controls, tables, "?" popovers, and the tab bar, filter bar and
+     panel layout the Tests page uses too. -->
+<link rel="stylesheet" href="../assets/theme.css">
 <style>
-.wb{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
-.wb-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
-.wb-lede{font-size:var(--cds-font-size-body);line-height:1.6;margin:var(--cds-gap-sm) 0 0;max-width:62em}
-.wb-lede b{font-weight:var(--cds-font-weight-medium)}
-.wb-h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
-.wb-h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
-.wb-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);line-height:1.5;margin:0;max-width:62em}
-.wb-p{line-height:1.6;margin:0;max-width:62em}
-.wb-sec{display:flex;flex-direction:column;gap:var(--cds-gap-md)}
-.wb-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
-.wb-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;position:sticky;top:0;z-index:3;background:var(--color-bg);padding:var(--cds-pad-sm) 0}
-.wb-seg{display:inline-flex;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
-.wb-seg button{font:inherit;font-size:var(--cds-font-size-body);padding:6px 16px;border:0;background-color:var(--color-bg);color:var(--color-fg);cursor:pointer}
-.wb-seg button+button{border-left:1px solid var(--color-border-line)}
-.wb-seg button[aria-pressed="true"]{background-color:var(--color-fg);color:var(--color-bg)}
-.wb-chart{position:relative;width:100%;min-height:260px}
-.wb-chart.wb-tall{min-height:420px}
-.wb-chart.wb-short{min-height:220px}
-.wb-chart svg{display:block;overflow:visible}
-.wb-chart .tick text,.wb-chart .wb-axlab{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans)}
-.wb-chart .domain,.wb-chart .tick line{stroke:var(--cds-chart-axis)}
-.wb-chart .wb-grid line{stroke:var(--cds-chart-grid)}
-.wb-chart .wb-grid .domain{display:none}
-.wb-lab{fill:var(--color-fg);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);pointer-events:none}
-.wb-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm) var(--cds-pad-md);font-size:var(--cds-font-size-caption);line-height:1.45;white-space:nowrap;z-index:2}
-.wb-tip strong{display:block;font-weight:var(--cds-font-weight-medium)}
-.wb-tip span{color:var(--cds-text-secondary)}
-.wb-controls{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
-.wb-controls label{display:flex;gap:var(--cds-gap-xs);align-items:center;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.wb-search{font:inherit;font-size:var(--cds-font-size-body);padding:4px 8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);min-width:10em}
-#f-series{width:min(27em,100%);min-width:min(18em,100%)}
-.wb-btn{font:inherit;font-size:var(--cds-font-size-caption);padding:4px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background-color:var(--color-bg);color:var(--color-fg);cursor:pointer;align-self:flex-start}
-.wb-wrap{width:100%;max-width:100%;min-width:0;contain:inline-size;overflow-x:auto;max-height:640px;overflow-y:auto;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
-.wb-table{border-collapse:collapse;width:max-content;min-width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.wb-table th{position:sticky;top:0;background:var(--color-panel);text-align:left;font-weight:var(--cds-font-weight-medium);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap;cursor:pointer}
-/* Only the sort toggles in the header refuse text selection; names and figures in the table can be highlighted and copied. */
-.wb-table th[data-field]{user-select:none}
-.wb-table th.wb-num,.wb-table td.wb-num{text-align:right}
-.wb-table th[aria-sort="descending"]::after{content:" ▾"}
-.wb-table th[aria-sort="ascending"]::after{content:" ▴"}
-.wb-table td{padding:5px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
-.wb-table tbody tr[data-key]{cursor:pointer}
-.wb-table td.wb-hi{font-weight:var(--cds-font-weight-medium)}
-.wb-table td.wb-pos{color:var(--color-ok)}
-.wb-table td.wb-neg{color:var(--color-bad)}
-.wb-table tr.wb-thin td{opacity:.45}
-.wb-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-md)}
-.wb-details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
-.wb-details ul{line-height:1.6;padding-left:1.2em;max-width:62em}
-.wb-wrap{scrollbar-gutter:stable}
-.wb-table th:last-child,.wb-table td:last-child{padding-right:14px}
-.wb-table.wb-small{min-width:0}
-.wb-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+/* ---------- White-ball page. Everything shared with Tests is in assets/theme.css; these are the white-ball views. ---------- */
+.tc-note[role="status"]:empty{display:none}
+/* Compact controls and tables, as on the Tests page (assets/tests-viz.css) */
+.tc .tc-controls input,.tc .tc-controls select{max-width:100%;min-width:0}
+.tc .tc-controls label{flex-wrap:wrap}
+.tc .tc-table th,.tc .tc-table td{padding-inline:6px}
+.tc .tc-wrap{scrollbar-gutter:stable}
+@media (max-width:600px){.tc .tc-card{padding:14px}.tc .tc-search{width:100%}}
+/* The older chart styles in site.css read these; here they follow the editorial theme. */
+.wb{--chart-ink:var(--color-fg);--chart-muted:var(--color-fg-muted);--chart-field:transparent;--chart-mint:var(--color-ok);--chart-loss:var(--color-bad)}
+.wb-h4{margin:0;font:600 11.5px/1.35 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted)}
+.wb-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--color-fg-muted)}
 .wb-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-.wb-ps-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:start}
-.wb-ps-grid>*{min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
-.wb-h4{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);margin:0;letter-spacing:.02em;text-transform:uppercase;color:var(--color-fg-muted)}
-.wb-chart .wb-quad{fill:var(--color-fg-muted);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);font-style:italic;opacity:.8;pointer-events:none}
-.wb-chart .wb-ref{stroke:var(--cds-chart-reference);stroke-width:1.2}
-.wb-chart .wb-diag{stroke:var(--cds-chart-reference);stroke-width:1.2;stroke-dasharray:5 4}
-.wb-chart .wb-leader{stroke:var(--color-fg-muted);stroke-width:.8;opacity:.7}
-.wb-chart .wb-lab-pin{fill:var(--color-fg);font-weight:var(--cds-font-weight-medium);font-size:var(--cds-font-size-caption);font-family:var(--font-anthropic-sans);pointer-events:none}
-.wb-chart .wb-row-hit{fill:transparent;cursor:pointer}
-.wb-chart .wb-row-hit:hover,.wb-chart .wb-row-hit.is-pinned{fill:var(--color-fg);fill-opacity:.05}
-.wb-chart .wb-dim{opacity:.4}
+
+/* Format switcher, above the view tabs; the sticky bar repeats the format as a badge */
+.wb-formatbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.wb-formatbar .tc-seg{height:40px}
+.wb-formatbar .tc-seg button{min-width:78px;padding:0 18px;font-size:14px;font-weight:600}
+.wb-fmt-badge{flex:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,var(--color-border-line));background:var(--accent-soft)}
+
+/* Tables */
+.tc-table tbody tr[data-key]{cursor:pointer}
+.tc-table td.wb-pos{color:var(--color-ok)}
+.tc-table td.wb-neg{color:var(--color-bad)}
+.tc-table tr.wb-thin td{opacity:.45}
+.wb-table-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wb-table-search{max-width:340px}
+.wb-table-search > label{flex:1 1 auto}
+.wb-table-search .tc-search{width:100%}
+
+/* Scatter annotations */
+.tc-chart .wb-quad{fill:var(--color-fg-muted);font-size:11.5px;font-family:var(--font-anthropic-sans);font-style:italic;opacity:.8;pointer-events:none}
+.tc-chart .wb-ref{stroke:var(--cds-chart-reference);stroke-width:1.2}
+.tc-chart .wb-diag{stroke:var(--cds-chart-reference);stroke-width:1.2;stroke-dasharray:5 4}
+.tc-chart .wb-leader{stroke:var(--color-fg-muted);stroke-width:.8;opacity:.7}
+.tc-chart .wb-lab-pin{fill:var(--color-fg);font-weight:600;font-size:11.5px;font-family:var(--font-anthropic-sans);pointer-events:none}
+.tc-chart .wb-row-hit{fill:transparent;cursor:pointer}
+.tc-chart .wb-row-hit:hover,.tc-chart .wb-row-hit.is-pinned{fill:var(--color-fg);fill-opacity:.05}
+.tc-chart .wb-dim{opacity:.4}
+
+/* Player Lab: the selected player's headline figures */
+.hub-body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.hub-body.dash-skeleton{min-height:150px}
+.hub-head{display:flex;flex-direction:column;gap:4px}
+.hub-head .tc-eyebrow{margin:0}
+.tc .hub-name{margin:0;font-family:var(--font-anthropic-serif);font-weight:600;font-size:clamp(26px,3vw,34px);line-height:1.1;letter-spacing:-.012em;overflow-wrap:anywhere}
+.hub-body .hub-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.hub-body .hub-stats .si-stat strong{font-size:26px}
+@media (max-width:480px){.hub-body .hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-body .hub-stats .si-stat{padding:10px 12px}.hub-body .hub-stats .si-stat strong{font-size:21px}}
+.hub-miss{padding:10px 14px;border-radius:8px;background:var(--color-bg)}
+[data-hub-role][hidden]{display:none}
+
+/* Phase profile and waterfall, side by side */
+.ph-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;align-items:start}
+.ph-pane{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ph-pane .advanced-chart.dash-skeleton{min-height:240px}
+.ph-pane .advanced-chart svg{max-width:400px}
+.ph-radial svg{max-width:340px}
+.wb .phase-rates{margin-top:6px}
+.wb .phase-rates li{border-right-color:var(--color-border-line);color:var(--color-fg-muted)}
+.wb .phase-rates strong{color:var(--color-fg)}
+.wb .phase-rates strong[data-tone="gain"]{color:var(--color-ok)}
+.wb .phase-rates strong[data-tone="loss"]{color:var(--color-bad)}
+.wb .chart-total{padding:0}
+@media (max-width:760px){.ph-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Team matchups: the chord and its counts */
+.matchup-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 28px;align-items:start}
+.matchup-grid.dash-skeleton{min-height:320px}
+.matchup-grid > *{min-width:0}
+.wb .matchup-field{padding:0}
+.wb .matchup-field .matchup-svg .matchup-team.is-active text{fill:var(--accent)}
+.wb .matchup-team:focus-visible path{stroke:var(--accent)}
+.wb .matchup-team:hover text{fill:var(--color-fg)}
+.wb .matchup-counts{padding:0;max-height:440px}
+.wb .matchup-counts caption{font-family:var(--font-anthropic-serif);font-weight:600;font-size:19px;padding:0 0 10px}
+@media (max-width:760px){.matchup-grid{grid-template-columns:minmax(0,1fr)}}
+
 /* True Talent card: the Tests page's range plot. --tt-hue is terracotta for batting, forest green for bowling. */
-#wb-tt{--tt-bat:#B5432A;--tt-bowl:#2A6F5B;--tt-hue:var(--tt-bat)}
+#wb-tt{--tt-bat:var(--accent);--tt-bowl:var(--color-ok);--tt-hue:var(--tt-bat)}
 #wb-tt[data-tt-role="bowl"]{--tt-hue:var(--tt-bowl)}
-@media(prefers-color-scheme:dark){#wb-tt{--tt-bat:#DE6E50;--tt-bowl:#62B49B}}
-.tt-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:var(--cds-gap-sm) var(--cds-gap-lg)}
-.tt-card-intro{flex:1 1 30em;display:flex;flex-direction:column;gap:var(--cds-gap-xs)}
+.tt-card-intro{flex:1 1 30em;display:flex;flex-direction:column;gap:4px}
 .tt-controls{flex:0 1 auto;max-width:100%}
 .tt-controls label[hidden],.tt-filtered[hidden]{display:none}
-.tt-filtered{display:flex;flex-wrap:wrap;align-items:center;gap:var(--cds-gap-sm);max-width:none}
+.tt-filtered{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;max-width:none;padding:6px 12px;border-radius:8px;background:var(--accent-soft)}
+.tt-filtered .tc-btn{height:30px}
 .tt-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg));font-size:12.5px;color:var(--color-fg)}
 .tt-legend>span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .tt-legend i{display:inline-block;flex:none}
@@ -113,27 +128,24 @@
 .tt-dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--tt-hue);box-shadow:0 0 0 2px var(--color-panel),0 1px 3px rgba(0,0,0,.25)}
 .tt-row:hover .tt-dot,.tt-row:focus-visible .tt-dot{transform:scale(1.15)}
 .tt-pin-label{padding:12px 0 4px;font:600 11.5px/1.2 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--tt-hue);border-bottom:1px solid var(--color-border-line)}
-.tt-info{display:inline-grid;place-items:center;vertical-align:middle;margin-left:4px;padding:0;width:20px;height:20px;border:1px solid var(--color-border-line);border-radius:50%;background:var(--color-panel);color:var(--color-fg-muted);font:11px sans-serif;cursor:help;text-transform:none;letter-spacing:0}
-.tt-info:focus-visible{outline:2px solid var(--tt-hue);outline-offset:2px}
-.tt-pop{position:fixed;z-index:100;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:15px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);box-shadow:0 10px 35px #0003;font:13px/1.6 var(--font-anthropic-sans);pointer-events:none}
+.metric-info{text-transform:none;letter-spacing:0}
 /* Flattest vs toughest grounds */
-.tt-grounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cds-gap-md);padding:12px 14px;border-radius:10px;border:1px solid var(--color-border-line)}
+.tt-grounds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;padding:14px 16px;border-radius:10px;border:1px solid var(--color-border-line);background:var(--color-bg)}
 .tt-grounds:empty{display:none}
-.tt-grounds h4{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);letter-spacing:.02em;text-transform:uppercase;color:var(--color-fg-muted)}
+.tt-grounds h4{margin:0 0 6px;font:600 11.5px/1.35 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted)}
 .tt-grounds ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-.tt-ground{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 3.4em;align-items:center;gap:8px;font-size:var(--cds-font-size-caption)}
+.tt-ground{display:grid;grid-template-columns:minmax(0,1fr) 5.5em 3.4em;align-items:center;gap:8px;font-size:12.5px}
 .tt-ground-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tt-ground-name small{color:var(--color-fg-muted);font-size:inherit}
 .tt-ground-bar{position:relative;height:8px;border-radius:999px;background:var(--cds-chart-grid)}
 .tt-ground-bar i{position:absolute;top:0;bottom:0;border-radius:999px}
-.tt-ground-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:var(--cds-font-weight-medium)}
+.tt-ground-val{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
 .tt-grounds .tt-flat i{left:0;background:var(--tt-bat)}
 .tt-grounds .tt-tough i{left:0;background:var(--tt-bowl)}
 .tt-grounds p{grid-column:1/-1;margin:0}
-.tt-foot{border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-sm)}
+.tt-foot{border-top:1px solid var(--color-border-line);padding-top:10px}
 @media(max-width:640px){
   .tt-controls{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tt-controls label{flex-direction:column;align-items:stretch;min-width:0}
   .tt-controls select{width:100%;min-width:0}
   .tt-legend{gap:6px 14px;padding:8px 10px;font-size:12px}
   .tt-legend>span{white-space:normal}
@@ -147,18 +159,19 @@
   .tt-val{min-width:3em}
   .tt-grounds{grid-template-columns:minmax(0,1fr)}
 }
-/* Single-Match Impact */
+
+/* Single-match impact */
 .si-list{display:flex;flex-direction:column;list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
 .si-list.dash-skeleton,.si-body.dash-skeleton{min-height:240px}
-.si-body{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.si-body{display:flex;flex-direction:column;gap:10px;min-width:0}
 .si-row{display:grid;grid-template-columns:2em minmax(0,1.5fr) minmax(8.5em,.9fr) minmax(0,1fr) 4.2em;grid-template-areas:"rank who fig track val";align-items:center;column-gap:14px;width:100%;margin:0;padding:6px 0;border:0;border-bottom:1px solid var(--color-border-line);background:none;color:var(--color-fg);font:inherit;font-size:13.5px;text-align:left}
 .si-named{cursor:pointer;transition:background-color .12s}
-.si-named:hover{background:color-mix(in srgb,var(--color-ok) 6%,var(--color-bg))}
-.si-named:focus-visible{outline:2px solid var(--color-ok);outline-offset:-2px}
-.si-named.is-selected{background:color-mix(in srgb,var(--color-ok) 10%,transparent);box-shadow:inset 3px 0 0 var(--color-ok)}
+.si-named:hover{background:color-mix(in srgb,var(--accent) 5%,var(--color-bg))}
+.si-named:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.si-named.is-selected{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .si-rank{grid-area:rank;text-align:right;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
 .si-who{grid-area:who;min-width:0;line-height:1.3;overflow-wrap:anywhere}
-.si-who strong{display:block;font-weight:var(--cds-font-weight-medium)}
+.si-who strong{display:block;font-weight:600}
 .si-who small,.si-fig small{display:block;color:var(--color-fg-muted);font-size:11.5px}
 .si-fig{grid-area:fig;line-height:1.3;font-variant-numeric:tabular-nums}
 .si-val{grid-area:val;text-align:right;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -168,49 +181,50 @@
 .si-zero{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-reference)}
 .si-stem{position:absolute;top:50%;height:3px;margin-top:-1.5px;background:currentColor;opacity:.55}
 .si-head{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:currentColor}
-.si-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:var(--cds-gap-sm)}
+.si-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
 .si-stat{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;min-width:0}
 .si-stat-label{font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted)}
 .si-stat strong{font-size:28px;line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums}
-.si-stat-note{font-size:var(--cds-font-size-caption);line-height:1.4;color:var(--color-fg-muted)}
-.wb-chart.si-strip{min-height:170px}
+.si-stat-note{font-size:12.5px;line-height:1.4;color:var(--color-fg-muted)}
+.tc-chart.si-strip{min-height:170px}
 .si-strip svg{touch-action:pan-y;cursor:crosshair}
-.si-strip svg:focus-visible{outline:2px solid var(--color-ok);outline-offset:2px}
+.si-strip svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .si-strip .si-bar-up{fill:var(--color-ok)}
 .si-strip .si-bar-down{fill:var(--color-bad)}
-.si-strip .si-cursor{fill:var(--color-fg);opacity:.28;pointer-events:none}
+.si-strip .si-cursor{fill:var(--color-fg);opacity:.16;pointer-events:none}
 .si-strip .si-flag{fill:var(--color-fg)}
-.si-tabs{align-self:flex-start;margin-top:var(--cds-gap-sm)}
-.si-metric{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.si-tabs{align-self:flex-start}
+.si-body > .si-tabs{margin-top:6px}
+.si-metric{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .si-metric[hidden]{display:none}
-.si-metric .tt-info:focus-visible{outline-color:var(--color-ok)}
-#si-profile{scroll-margin-top:60px}
 @media(max-width:700px){
   .si-row{grid-template-columns:1.7em minmax(6.5em,auto) minmax(0,1fr) 3.8em;grid-template-areas:"rank who who val" ". fig track track";column-gap:8px;row-gap:3px;padding:8px 0}
+  /* Long segmented toggles scroll sideways rather than squeeze */
+  .si-controls .tc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
 }
-/* Career Story */
-.cs-controls{justify-content:space-between}
+
+/* Career story */
 .cs-body{display:flex;flex-direction:column;min-width:0}
 .cs-body.dash-skeleton{min-height:420px}
-.cs-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--cds-gap-lg);align-items:start}
-.cs-grid>*{min-width:0;display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
-.wb-chart.cs-chart{min-height:300px}
+.cs-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.cs-grid>*{min-width:0;display:flex;flex-direction:column;gap:10px}
+.tc-chart.cs-chart{min-height:300px}
 .cs-chart svg{touch-action:pan-y;cursor:crosshair}
-.cs-chart svg:focus-visible{outline:2px solid var(--color-ok);outline-offset:2px}
-.cs-chart .cs-chlab{font:600 var(--cds-font-size-caption) var(--font-anthropic-sans)}
+.cs-chart svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cs-chart .cs-chlab{font:600 11.5px var(--font-anthropic-sans)}
 .cs-chart .cs-curve{fill:none;stroke:var(--color-fg);stroke-width:1.8;stroke-linejoin:round}
 .cs-chart .cs-cursor{stroke:var(--color-fg-muted);stroke-width:1;pointer-events:none}
 .cs-chart .cs-dot{fill:var(--color-fg);stroke:var(--color-panel);stroke-width:2;pointer-events:none}
-.cs-legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.cs-legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--color-fg-muted)}
 .cs-legend i{display:inline-block;width:20px;margin-right:6px;vertical-align:middle;border-top:2px solid var(--color-fg)}
 .cs-legend i.cs-key-mean{border-top:1.5px dashed var(--cds-chart-reference)}
 .cs-legend i.cs-key-zero{border-top:1.5px solid var(--cds-chart-reference)}
-.cs-story{padding:14px 16px;border:1px solid var(--color-border-line);border-radius:10px;background:color-mix(in srgb,var(--color-fg) 3%,var(--color-panel))}
+.cs-story{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg)}
 .cs-text{margin:0;line-height:1.6;font-family:var(--font-anthropic-serif);font-size:16px}
-.cs-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.cs-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;font-variant-numeric:tabular-nums}
 .cs-table th,.cs-table td{padding:5px 0 5px 6px;border-bottom:1px solid var(--color-border-line);text-align:right;overflow-wrap:anywhere}
 .cs-table th:first-child{width:34%;padding-left:0;text-align:left;font-weight:400;color:var(--color-fg-muted)}
-.cs-table thead th{vertical-align:bottom;font-weight:var(--cds-font-weight-medium)}
+.cs-table thead th{vertical-align:bottom;font-weight:600}
 .cs-table thead small{display:block;font-weight:400;color:var(--color-fg-muted)}
 .cs-col{display:inline-block;white-space:nowrap;border-bottom:3px solid var(--color-border-line);padding-bottom:1px}
 .cs-table .cs-key{font-weight:700;font-size:14px}
@@ -219,407 +233,564 @@
 .cs-table .cs-none{color:var(--color-fg-muted)}
 @media(max-width:900px){.cs-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.cs-story{padding:12px 10px}.cs-table{font-size:12px}.cs-table th,.cs-table td{padding-left:3px}.cs-table th:first-child{width:29%}.cs-table thead th{font-size:11.5px}}
-@media(max-width:860px){.wb-ps-grid{grid-template-columns:minmax(0,1fr)}}
+
 /* Ground Stories: terracotta = flat and high-scoring, forest green = tough */
-#career-story{scroll-margin-top:60px}
-#gs-card{--gs-flat:#B5432A;--gs-tough:#2A6F5B;gap:var(--cds-gap-md)}
-@media(prefers-color-scheme:dark){#gs-card{--gs-flat:#DE6E50;--gs-tough:#62B49B}}
-.gs-picker{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
-.gs-pills{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
-.gs-pill{font:inherit;font-size:var(--cds-font-size-caption);padding:5px 12px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-bg);color:var(--color-fg);cursor:pointer}
-.gs-pill[aria-pressed="true"]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+#gs-card{--gs-flat:var(--accent);--gs-tough:var(--color-ok);gap:16px}
+.gs-picker{display:flex;flex-direction:column;gap:10px}
+.gs-pills{display:flex;flex-wrap:wrap;gap:6px;min-height:32px}
+.gs-pill{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 13px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.gs-pill:hover{border-color:var(--accent);color:var(--accent)}
+.gs-pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .gs-combo{position:relative;max-width:30em}
 .gs-combo input{width:100%;box-sizing:border-box}
-.gs-combo ul{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;max-height:280px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);box-shadow:0 10px 30px #0003}
+.gs-combo ul{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:8;max-height:280px;overflow-y:auto;margin:0;padding:4px;list-style:none;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:10px;box-shadow:var(--cds-shadow-popover)}
 .gs-combo ul[hidden]{display:none}
-.gs-option,.gs-none{display:flex;flex-direction:column;padding:6px 8px;border-radius:6px;line-height:1.3}
+.gs-option,.gs-none{display:flex;flex-direction:column;padding:6px 8px;border-radius:6px;line-height:1.3;font-size:14px}
 .gs-option{cursor:pointer}
 .gs-option small{color:var(--color-fg-muted);font-size:11.5px}
 .gs-option:hover,.gs-option[aria-selected="true"]{background:color-mix(in srgb,var(--color-fg) 8%,transparent)}
-.gs-story-box{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-height:240px;min-width:0}
-.gs-name{margin:0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:26px;line-height:1.2;overflow-wrap:anywhere}
-.gs-story{margin:0;max-width:44em;font-family:var(--font-anthropic-serif);font-size:18px;line-height:1.55}
+.gs-story-box{display:flex;flex-direction:column;gap:12px;min-height:240px;min-width:0}
+.gs-story-box:not(.dash-skeleton){min-height:0}
+.tc .gs-name{margin:0;font-family:var(--font-anthropic-serif);font-weight:600;font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.gs-story{margin:0;max-width:46em;font-family:var(--font-anthropic-serif);font-size:18px;line-height:1.55}
 .gs-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
 .gs-tiles .gs-flat{color:var(--gs-flat)}
 .gs-tiles .gs-tough{color:var(--gs-tough)}
-.gs-dna{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.gs-dna{width:100%;max-width:46em;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
 .gs-dna caption{text-align:left;color:var(--color-fg-muted);padding-bottom:4px}
-.gs-dna th,.gs-dna td{padding:6px 8px 6px 0;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:top;font-weight:var(--cds-font-weight-medium)}
+.gs-dna th,.gs-dna td{padding:6px 8px 6px 0;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:top;font-weight:600}
 .gs-dna th:first-child{text-align:left}
 .gs-dna tr:first-of-type th{color:var(--color-fg-muted);font-weight:400}
-.gs-dna td small{display:block;color:var(--color-fg-muted);font-size:11.5px}
-.gs-chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md)}
-.gs-key i{display:inline-block;width:18px;height:0;margin-right:6px;vertical-align:middle;border-top:2.5px solid var(--gs-flat)}
+.gs-dna td small{display:block;color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.gs-chart-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--color-border-line);padding-top:16px}
+.tc .gs-h4{font-size:17px}
+.gs-key i{display:inline-block;width:18px;height:0;margin-right:6px;vertical-align:middle;border-top:2.5px solid var(--gs-flat);border-radius:0}
 .gs-key .gs-key-par i{border-top:1.5px dashed var(--cds-chart-reference)}
 .gs-key .gs-key-season i{width:9px;height:9px;border:0;border-radius:50%;background:var(--gs-flat);opacity:.4}
-.wb-chart.gs-chart{min-height:270px}
-.wb-chart .gs-line{fill:none;stroke:var(--gs-flat);stroke-width:2.5;stroke-linejoin:round}
-.wb-chart .gs-par{fill:none;stroke:var(--cds-chart-reference);stroke-width:1.5;stroke-dasharray:5 4}
-.wb-chart .gs-season{fill:var(--gs-flat);fill-opacity:.4}
-.wb-chart .gs-dot{fill:var(--gs-flat);stroke:var(--color-panel);stroke-width:2;pointer-events:none}
-.wb-chart .gs-band{fill:var(--color-fg);fill-opacity:.05}
-.wb-chart .gs-cut{stroke:var(--color-fg-muted);stroke-width:1}
-.wb-chart .gs-callout{fill:var(--color-fg);font:600 var(--cds-font-size-caption) var(--font-anthropic-sans);pointer-events:none}
+.tc-chart.gs-chart{min-height:270px}
+.tc-chart .gs-line{fill:none;stroke:var(--gs-flat);stroke-width:2.5;stroke-linejoin:round}
+.tc-chart .gs-par{fill:none;stroke:var(--cds-chart-reference);stroke-width:1.5;stroke-dasharray:5 4}
+.tc-chart .gs-season{fill:var(--gs-flat);fill-opacity:.4}
+.tc-chart .gs-dot{fill:var(--gs-flat);stroke:var(--color-panel);stroke-width:2;pointer-events:none}
+.tc-chart .gs-band{fill:var(--color-fg);fill-opacity:.05}
+.tc-chart .gs-cut{stroke:var(--color-fg-muted);stroke-width:1}
+.tc-chart .gs-callout{fill:var(--color-fg);font:600 11.5px var(--font-anthropic-sans);pointer-events:none}
 .gs-shift{margin:0;max-width:62em;line-height:1.55}
-.gs-leaders{display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-height:200px;border-top:1px solid var(--color-border-line);padding-top:var(--cds-gap-md);min-width:0}
-.gs-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--cds-gap-md) var(--cds-gap-lg)}
+.gs-leaders{display:flex;flex-direction:column;gap:10px;min-height:200px;border-top:1px solid var(--color-border-line);padding-top:16px;min-width:0}
+.gs-leaders:not(.dash-skeleton){min-height:0}
+.gs-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 28px}
 .gs-board{min-width:0}
 .gs-board ol{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--color-border-line)}
 .gs-row{display:grid;grid-template-columns:1.6em minmax(0,1fr) 4.2em;align-items:center;column-gap:10px;width:100%;margin:0;padding:7px 0;border:0;border-bottom:1px solid var(--color-border-line);background:none;color:var(--color-fg);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
 .gs-row:hover{background:color-mix(in srgb,var(--color-fg) 5%,transparent)}
-.gs-row:focus-visible,.gs-pill:focus-visible{outline:2px solid var(--gs-tough);outline-offset:1px}
+.gs-row:focus-visible,.gs-pill:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .gs-rank{text-align:right;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
 .gs-who{min-width:0;line-height:1.3;overflow-wrap:anywhere}
-.gs-who strong{display:block;font-weight:var(--cds-font-weight-medium)}
+.gs-who strong{display:block;font-weight:600}
 .gs-who small{display:block;color:var(--color-fg-muted);font-size:11.5px}
 .gs-val{text-align:right;font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:600px){.gs-name{font-size:22px}.gs-story{font-size:16px}.gs-dna th,.gs-dna td{padding-right:4px}}
-@media print{.wb-wrap{max-height:none;overflow:visible}.wb-controls,.wb-btn,.wb-bar{display:none}}
-@media(max-width:600px){#f-series{width:100%;min-width:0}}
+@media(max-width:600px){.tc .gs-name{font-size:22px}.gs-story{font-size:16px}.gs-dna th,.gs-dna td{padding-right:4px}}
+
+/* Phones: in Player Lab the player search needs the room the format badge takes */
+@media (max-width:480px){.tc-viewbar:has(.tc-labbar:not([hidden])) .wb-fmt-badge{display:none}}
+@media (max-width:760px){
+  .wb-formatbar .tc-seg{flex:1 1 100%}
+  .wb-formatbar .tc-seg button{flex:1 1 0;min-width:0;padding:0 8px}
+}
+@media print{.wb-formatbar{display:none}}
 </style>
 
-<div class="wb">
-  <header id="top">
-    <h1 class="wb-title">White-ball cricket, adjusted</h1>
-    <p class="wb-lede" data-read lang="en">
+<div class="tc wb" data-theme="editorial">
+  <header id="top" class="tc-masthead">
+    <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs</p>
+    <h1 class="tc-title">White-ball cricket, adjusted</h1>
+    <p class="tc-lede" data-read lang="en">
       In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
     </p>
-    <nav class="chart-links" aria-label="Jump to charts">
-      <a href="#true-talent">True talent <span aria-hidden="true">↓</span></a>
-      <a href="#ground-stories">Ground stories <span aria-hidden="true">↓</span></a>
-      <a href="#single-match">Single matches <span aria-hidden="true">↓</span></a>
-      <a href="#career-story">Career story <span aria-hidden="true">↓</span></a>
-      <a href="#phase-profiles">Player impact <span aria-hidden="true">↓</span></a>
-      <a href="#team-matchups">Team matchups <span aria-hidden="true">↓</span></a>
-      <a href="#tactics">Pace, spin and scoring <span aria-hidden="true">↓</span></a>
-    </nav>
   </header>
 
-  <div class="wb-bar" id="format-bar">
-    <div class="wb-seg" role="group" aria-label="Format">
+  <div class="wb-formatbar" id="format-bar">
+    <div class="tc-seg" role="group" aria-label="Format">
       <button type="button" data-fmt="IPL" aria-pressed="true">IPL</button><button type="button" data-fmt="T20I" aria-pressed="false">T20Is</button><button type="button" data-fmt="ODI" aria-pressed="false">ODIs</button>
     </div>
-    <span class="wb-note">Men's cricket. T20Is and ODIs between full members, plus every World Cup match.</span>
+    <span class="tc-note">Men's cricket. T20Is and ODIs between full members, plus every World Cup match.</span>
   </div>
 
-  <div class="wb-card" id="filters">
-    <h3 class="wb-h3">Filter everything below</h3>
-    <div class="wb-controls">
-      <label>Team <select class="dash-select" data-draw="f_team" aria-label="Team"></select></label>
-      <label>Opposition <select class="dash-select" data-draw="f_opp" aria-label="Opposition"></select></label>
-      <label>Venue <select class="dash-select" id="f-side" aria-label="Home, away or neutral"><option value="">Home or away</option><option value="0">Home</option><option value="1">Away</option><option value="2">Neutral</option></select></label>
-      <label>Innings <select class="dash-select" id="f-inn" aria-label="Batting first or chasing"><option value="">Both innings</option><option value="1">Batting first (setting)</option><option value="2">Batting second (chasing)</option></select></label>
-      <label>Played in <select class="dash-select" data-draw="f_country" aria-label="Host country"></select></label>
-      <label>From <select class="dash-select" data-draw="f_y0" aria-label="From year"></select></label>
-      <label>to <select class="dash-select" data-draw="f_y1" aria-label="To year"></select></label>
-      <label>Competition <select class="dash-select" data-draw="f_kind" aria-label="Competition type"></select></label>
-      <input class="wb-search" id="f-series" type="search" placeholder="Series or season, e.g. World Cup, 2024" aria-label="Series or season">
-      <button type="button" class="wb-btn" id="f-reset">Reset filters</button>
+  <!-- Sticky view bar. Each tab's hash (#rankings, #player, #scouting, #matches) is also its link; a hash naming
+       anything inside a panel (#career-story, #ground-stories …) opens that panel and scrolls to it. -->
+  <div class="tc-viewbar" id="tc-viewbar">
+    <nav class="tc-tabs" role="tablist" aria-label="Views">
+      <a class="tc-tab" role="tab" id="tab-rankings" href="#rankings" data-tab="rankings" aria-controls="panel-rankings" aria-selected="true">Rankings</a>
+      <a class="tc-tab" role="tab" id="tab-player" href="#player" data-tab="player" aria-controls="panel-player" aria-selected="false" tabindex="-1">Player Lab</a>
+      <a class="tc-tab" role="tab" id="tab-scouting" href="#scouting" data-tab="scouting" aria-controls="panel-scouting" aria-selected="false" tabindex="-1">Scouting Maps</a>
+      <a class="tc-tab" role="tab" id="tab-matches" href="#matches" data-tab="matches" aria-controls="panel-matches" aria-selected="false" tabindex="-1">Matches &amp; Grounds</a>
+    </nav>
+    <div class="tc-viewbar-tools">
+      <span class="tc-badge wb-fmt-badge" id="fmt-badge" title="Format">IPL</span>
+      <a class="tc-pill" id="player-pill" href="#player" hidden><span class="tc-pill-label">Selected:</span> <b id="player-pill-name"></b><span class="tc-pill-go">· <span class="tc-pill-open">Open in </span>Player Lab <span aria-hidden="true">→</span></span></a>
+      <form class="tc-labbar" id="hub-search" aria-label="Choose the Player Lab player" hidden>
+        <label><span class="tc-vh">Find a player</span><input class="tc-search" name="player" list="hub-names" type="search" placeholder="Find a player…" autocomplete="off" spellcheck="false" required></label>
+        <label><span class="tc-vh">Discipline</span><select class="dash-select" name="discipline" id="hub-role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+        <button class="tc-btn" type="submit">Select</button>
+        <datalist id="hub-names" data-draw="hub_names"></datalist>
+      </form>
     </div>
-    <p class="wb-note" data-draw="f_summary">Loading match data…</p>
-    <p class="wb-note">Home and away are relative to each player's own team (for the IPL, the franchise's home ground). Innings follows the player's side: for a bowler, "batting first" means their side set the target and they were defending it. Runs Added keeps the full model's expectations, so it still means "against an average player in the same situation".</p>
   </div>
 
-
-  <section class="wb-sec" id="idea">
-    <h2 class="wb-h2">Runs Added: valuing every ball by what it does to the innings</h2>
-    <p class="wb-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
-    <p class="wb-p"><b>Match factor</b> (Kimber's idea) compares a player with everyone else in the same matches: strike rate or average divided by the others'. For bowlers it's the others' economy or average divided by theirs. 1.20 means 20% better than the rest of the field.</p>
-  </section>
-
-  <section class="wb-sec" id="true-talent">
-    <h2 class="wb-h2">True Talent</h2>
-    <div class="wb-card" id="wb-tt" data-tt-role="bat">
-      <div class="tt-card-head">
-        <div class="tt-card-intro">
-          <h3 class="wb-h3" id="wb-tt-title">True Talent: Context-Adjusted Impact</h3>
-          <p class="wb-note" data-draw="tt_sub">How many runs a player adds per 100 balls compared with an average player, once the ground, the season, the opposition and the match situation are evened out. For bowlers it is runs saved. The shaded bar shows how sure we can be.</p>
-        </div>
-        <form class="wb-controls tt-controls" id="wb-tt-controls" aria-label="True Talent options">
-          <label>Discipline <select class="dash-select" name="role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
-          <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
-          <label>Role <select class="dash-select" name="batrole"></select></label>
-          <label hidden>Style <select class="dash-select" name="style"></select></label>
-          <label>Sort by <select class="dash-select" name="sort"><option value="proven_floor">Proven floor</option><option value="true_raa_100">True RAA / 100b</option><option value="career_true_raa">Career True RAA</option></select></label>
-          <label>Min balls <select class="dash-select" name="min"></select></label>
-        </form>
+  <section class="tc-filterbar" id="filters" aria-label="Match filters">
+    <div class="tc-filterbar-head">
+      <button type="button" class="tc-btn tc-filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-body">Filters <span class="tc-filter-count" id="filter-count" hidden></span><span class="tc-chev" aria-hidden="true"></span></button>
+      <div class="tc-filter-pills" id="filter-pills" data-draw="filter_pills" role="status" aria-label="Active filters"></div>
+      <button type="button" class="tc-btn tc-btn-ghost" id="f-reset"><span aria-hidden="true">↺</span> Reset filters</button>
+    </div>
+    <p class="tc-filter-scope" id="filter-scope"></p>
+    <div class="tc-filterbar-body" id="filter-body" hidden>
+      <div class="tc-toolbar" role="group" aria-label="Match filters">
+        <label>Team <select class="dash-select" data-draw="f_team" aria-label="Team"></select></label>
+        <label>Opposition <select class="dash-select" data-draw="f_opp" aria-label="Opposition"></select></label>
+        <label>Venue <select class="dash-select" id="f-side" aria-label="Home, away or neutral"><option value="">Home or away</option><option value="0">Home</option><option value="1">Away</option><option value="2">Neutral</option></select></label>
+        <label>Innings <select class="dash-select" id="f-inn" aria-label="Batting first or chasing"><option value="">Both innings</option><option value="1">Batting first (setting)</option><option value="2">Batting second (chasing)</option></select></label>
+        <label>Played in <select class="dash-select" data-draw="f_country" aria-label="Host country"></select></label>
+        <label>From year <select class="dash-select" data-draw="f_y0" aria-label="From year"></select></label>
+        <label>To year <select class="dash-select" data-draw="f_y1" aria-label="To year"></select></label>
+        <label>Competition <select class="dash-select" data-draw="f_kind" aria-label="Competition type"></select></label>
+        <label class="tc-span2">Series or season <input class="tc-search" id="f-series" type="search" placeholder="e.g. World Cup, 2024" aria-label="Series or season"></label>
       </div>
-      <div class="tt-legend">
-        <span><i class="tt-key-dot" aria-hidden="true"></i><span class="tt-term" data-term="true">True RAA / 100b</span></span>
-        <span><i class="tt-key-raw" aria-hidden="true"></i><span class="tt-term" data-term="raw">Raw Runs Added / 100b</span></span>
-        <span><i class="tt-key-bar" aria-hidden="true"></i><span class="tt-term" data-term="range">90% realistic range</span></span>
-        <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term" data-term="floor">Proven floor</span></span>
-        <span><i class="tt-key-ref" aria-hidden="true"></i>0 = average player</span>
-      </div>
-      <p class="wb-note tt-filtered" id="wb-tt-filtered" hidden><span></span> <button type="button" class="wb-btn">Clear filters</button></p>
-      <div class="tt-chart dash-skeleton" data-draw="tt_chart"></div>
-      <p class="wb-note" id="wb-tt-status" role="status"></p>
-      <div class="tt-grounds" data-draw="tt_grounds" aria-label="Flattest and toughest grounds"></div>
-      <p class="wb-note tt-foot" data-draw="tt_foot"></p>
-    </div>
-  </section>
-
-  <section class="wb-sec" id="ground-stories">
-    <h2 class="wb-h2">Ground Stories: how venues changed over time</h2>
-    <p class="wb-p">Pick a ground to see how its scoring has moved against the rest of the format, what it does to a chase, whether pace or spin gets more out of it, and who has ruled it. It uses every match at the ground, so the filters at the top don't apply here.</p>
-    <div class="wb-card" id="gs-card">
-      <div class="gs-picker">
-        <div class="gs-pills dash-skeleton" role="group" aria-label="Most-used grounds" data-draw="gs_pick"></div>
-        <div class="gs-combo">
-          <input class="wb-search" id="gs-search" type="text" role="combobox" aria-label="Search all grounds" aria-expanded="false" aria-controls="gs-listbox" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search all grounds…">
-          <ul id="gs-listbox" role="listbox" aria-label="Grounds" hidden></ul>
-        </div>
-      </div>
-      <div class="gs-story-box dash-skeleton" data-draw="gs_story" aria-live="polite"></div>
-      <div class="gs-chart-head">
-        <h3 class="wb-h3">Scoring through the years</h3>
-        <div class="wb-seg" role="group" aria-label="Chart measure">
-          <button type="button" data-gs-metric="rpo" aria-pressed="true">Runs an over</button><button type="button" data-gs-metric="diff" aria-pressed="false">Vs format average</button>
-        </div>
-      </div>
-      <ul class="wb-legend gs-key">
-        <li><i aria-hidden="true"></i>This ground, 3-year rolling</li>
-        <li class="gs-key-season"><i aria-hidden="true"></i>Single season (bigger = more matches)</li>
-        <li class="gs-key-par"><i aria-hidden="true"></i><span id="gs-par-key">Format average, same years</span></li>
-      </ul>
-      <div class="wb-chart gs-chart dash-skeleton" data-draw="gs_chart"></div>
-      <p class="gs-shift" id="gs-shift"></p>
-      <div class="gs-leaders dash-skeleton" data-draw="gs_leaders"></div>
-      <p class="wb-note tt-foot">A "ground" here is the city the match file records, named after its stadium where the ratings confirm nearly all its matches were played there. Runs an over count the bat, wides and no-balls; byes and leg byes aren't in these files, about 2% of runs. The files carry no match result, so chase results are read from the two innings: rain-hit, level and too-close finishes are left out (checked against Cricsheet's results, 98–99% of those kept match). The toss isn't recorded. Ground effect is the True Talent model's venue term, for grounds with 15+ matches. Pace or spin compares each type's Runs Added, scaled to each match's pitch, with the same type across the format; gaps under 3 runs per 100 balls count as even.</p>
-    </div>
-  </section>
-
-  <section class="wb-sec" id="single-match">
-    <h2 class="wb-h2">Single-Match Impact</h2>
-    <p class="wb-p" id="si-intro">The greatest matches, weighing both volume and pressure: a player's Runs Added (batting runs added plus bowling runs saved, against an average player) scaled up to 60% by how far their balls moved their team's chance of winning. A big score in a match that was never in the balance, or a quick cameo that swung the odds but added few runs, ranks below one that did both. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top.</p>
-    <div class="si-metric" id="si-metric-row">
-      <div class="wb-seg si-tabs" role="group" aria-label="How to measure impact">
-        <button type="button" data-si-metric="bal" aria-pressed="true">Greatest Matches (Balanced)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button>
-      </div>
-      <button type="button" class="tt-info" id="si-help" aria-label="Explain Greatest Matches (Balanced)" aria-expanded="false">?</button>
-    </div>
-    <div class="wb-seg si-tabs" role="group" aria-label="Count batting, bowling or both">
-      <button type="button" data-si-mode="combined" aria-pressed="true">Combined (all-round)</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
-    </div>
-    <div class="wb-card" id="si-board-card">
-      <h3 class="wb-h3" id="si-board-title">Greatest single matches</h3>
-      <p class="wb-note">The 25 biggest performances under the filters, each with its Runs Added and win probability added (WPA). Select one to see that player's whole record.</p>
-      <ol class="si-list dash-skeleton" data-draw="si_board"></ol>
-      <p class="wb-note" id="si-status" role="status"></p>
-    </div>
-    <div class="wb-card" id="si-profile">
-      <h3 class="wb-h3">One player, match by match</h3>
-      <div class="wb-controls"><label>Player <select class="dash-select" id="si-player" data-draw="si_pick" disabled><option>Loading…</option></select></label></div>
-      <div class="si-body dash-skeleton" data-draw="si_profile"></div>
-    </div>
-  </section>
-
-  <section class="wb-sec" id="career-story">
-    <h2 class="wb-h2">Career story: peak, slump, comeback</h2>
-    <p class="wb-p">How one player's impact rose and fell. The best sustained stretch is marked as the peak. A slump or dip is marked only if at least 10 matches in a row ran well below the player's own career rate after a better spell, and a comeback only if they then got back above it. Many careers have no slump at all. Everything here follows the filters at the top.</p>
-    <div class="wb-card">
-      <div class="wb-controls cs-controls">
-        <label>Player <select class="dash-select" id="cs-player" data-draw="cs_pick" disabled><option>Loading…</option></select></label>
-        <div class="wb-seg" role="group" aria-label="Batting or bowling story">
-          <button type="button" data-cs-role="bat" aria-pressed="true">Batting</button><button type="button" data-cs-role="bowl" aria-pressed="false">Bowling</button>
-        </div>
-      </div>
-      <div class="cs-body dash-skeleton" data-draw="cs_body"></div>
-    </div>
-  </section>
-
-  <section class="wb-sec chart-feature" id="phase-profiles">
-    <div class="chart-feature-header">
-      <h2>Player impact by innings phase</h2>
-      <div class="wb-controls chart-controls">
-        <label>Role <select class="dash-select" id="phase-role"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label>
-        <label>Player <select class="dash-select" id="phase-player" data-draw="phase_pick" disabled><option>Loading…</option></select></label>
-      </div>
-    </div>
-      <div class="advanced-grid chart-feature-grid">
-        <div class="chart-pane phase-pane">
-          <h3>Phase profile</h3>
-          <p class="wb-note">Runs per 100 balls. The dashed ring marks zero.</p>
-          <div class="advanced-chart dash-skeleton" data-draw="phase_profile"></div>
-        </div>
-        <div class="chart-pane waterfall-pane">
-          <h3>How the phases add up</h3>
-          <p class="wb-note">Each bar moves the running total up or down.</p>
-          <div class="advanced-chart dash-skeleton" data-draw="phase_waterfall"></div>
-        </div>
-      </div>
-  </section>
-
-  <section class="wb-sec chart-feature" id="team-matchups">
-    <div class="chart-feature-header">
-      <div>
-        <h2>Who played whom</h2>
-        <p class="wb-note">Select a team on the ring to see its opponents.</p>
-      </div>
-      <div class="wb-controls chart-controls">
-        <label>Highlight team <select class="dash-select" id="matchup-team" disabled><option>Loading…</option></select></label>
-      </div>
-    </div>
-    <div class="advanced-grid chart-feature-grid matchup-grid dash-skeleton" data-draw="matchup_chord"></div>
-  </section>
-
-  <section class="wb-sec" id="batting">
-    <h2 class="wb-h2">Batting</h2>
-    <div class="wb-card" id="bat-table-card">
-      <h3 class="wb-h3">Batters, ranked by Runs Added</h3>
-      <div class="wb-controls"><input class="wb-search" id="b-q" type="search" placeholder="Search a player" aria-label="Search a batter">
-        <label>Min balls <select class="dash-select" id="b-min" aria-label="Minimum balls faced"><option value="60">60</option><option value="120">120</option><option value="250">250</option><option value="500" selected>500</option><option value="1000">1,000</option><option value="1500">1,500</option><option value="3000">3,000</option><option value="6000">6,000</option></select></label>
-        <label>Min runs <select class="dash-select" id="b-runs" aria-label="Minimum runs"><option value="0">Any</option><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="5000">5,000</option></select></label></div>
-      <div class="wb-wrap">
-        <table class="wb-table" id="bat-table" data-table="b" data-source="bat" data-row-key="fmt,player">
-          <thead><tr>
-            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
-            <th data-field="inns" class="wb-num">Inns</th><th data-field="runs" class="wb-num">Runs</th><th data-field="balls" class="wb-num">Balls</th>
-            <th data-field="sr" class="wb-num">SR</th><th data-field="avg" class="wb-num">Avg</th>
-            <th data-field="dotp" class="wb-num" title="Share of balls faced with nothing off the bat">Dot %</th><th data-field="bdry" class="wb-num" title="Share of balls faced hit for four or six">Bdry %</th>
-            <th data-field="ra" class="wb-num" aria-sort="descending">Runs Added</th><th data-field="ra100" class="wb-num">Per 100 balls</th>
-            <th data-field="ra_pp" class="wb-num">Powerplay</th><th data-field="ra_mid" class="wb-num">Middle</th><th data-field="ra_death" class="wb-num">Death</th>
-            <th data-field="mf_sr" class="wb-num">Match factor SR</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
-          </tr></thead>
-          <tbody data-draw="b_rows"></tbody>
-        </table>
-      </div>
-      <button type="button" class="wb-btn" data-more="b">Show all rows</button>
-      <button type="button" class="wb-btn" data-less="b" hidden>Show top 50</button>
-      <p class="wb-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Sorting by one of these columns ranks players with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six. Minimums start at 500 balls in T20s and 1,500 in ODIs; change them above the table.</p>
-    </div>
-
-    <div class="wb-card" id="bat-scatter-card">
-      <h3 class="wb-h3">Faster than the field, or harder to get out than the field?</h3>
-      <p class="wb-note">Each dot is a batter. Right means a higher average than everyone else in their matches; up means a higher strike rate. Dot size shows balls faced; labels mark the biggest Runs Added.</p>
-      <div class="wb-chart wb-tall dash-skeleton" id="bat-scatter" data-draw="bat_scatter" data-source="bat"></div>
-    </div>
-
-    <div class="wb-card" id="bat-trend-card">
-      <h3 class="wb-h3">One batter, season by season</h3>
-      <div class="wb-controls"><label>Batter <select class="dash-select" data-draw="bt_pick" data-source="bat" aria-label="Batter"></select></label></div>
-      <p class="wb-note">Runs Added per 100 balls each calendar year (120+ balls in T20s, 300+ in ODIs). Above the line is better than average.</p>
-      <div class="wb-chart dash-skeleton" id="bat-trend" data-draw="bt_chart" data-source="batyears"></div>
-    </div>
-  </section>
-
-  <section class="wb-sec" id="bowling">
-    <h2 class="wb-h2">Bowling</h2>
-    <div class="wb-card" id="bowl-table-card">
-      <h3 class="wb-h3">Bowlers, ranked by runs saved</h3>
-      <div class="wb-controls"><input class="wb-search" id="w-q" type="search" placeholder="Search a player" aria-label="Search a bowler">
-        <label>Min balls <select class="dash-select" id="w-min" aria-label="Minimum balls bowled"><option value="60">60</option><option value="120">120</option><option value="240">240</option><option value="480" selected>480</option><option value="1200">1,200</option><option value="2400">2,400</option><option value="4800">4,800</option></select></label>
+      <div class="tc-toolbar tc-toolbar-quals" role="group" aria-label="Player qualification">
+        <p class="tc-field-group">Player qualification</p>
+        <label>Min balls faced <select class="dash-select" id="b-min" aria-label="Minimum balls faced"><option value="60">60</option><option value="120">120</option><option value="250">250</option><option value="500" selected>500</option><option value="1000">1,000</option><option value="1500">1,500</option><option value="3000">3,000</option><option value="6000">6,000</option></select></label>
+        <label>Min runs <select class="dash-select" id="b-runs" aria-label="Minimum runs"><option value="0">Any</option><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="5000">5,000</option></select></label>
+        <label>Min balls bowled <select class="dash-select" id="w-min" aria-label="Minimum balls bowled"><option value="60">60</option><option value="120">120</option><option value="240">240</option><option value="480" selected>480</option><option value="1200">1,200</option><option value="2400">2,400</option><option value="4800">4,800</option></select></label>
         <label>Min wickets <select class="dash-select" id="w-wk" aria-label="Minimum wickets"><option value="0">Any</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option><option value="200">200</option></select></label>
-        <label>Min matches <select class="dash-select" id="w-mat" aria-label="Minimum matches"><option value="0">Any</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label></div>
-      <div class="wb-wrap">
-        <table class="wb-table" id="bowl-table" data-table="w" data-source="bowl" data-row-key="fmt,player">
-          <thead><tr>
-            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
-            <th data-field="matches" class="wb-num">Mat</th><th data-field="balls" class="wb-num">Balls</th><th data-field="wkts" class="wb-num">Wkts</th>
-            <th data-field="econ" class="wb-num">Econ</th><th data-field="avg" class="wb-num">Avg</th>
-            <th data-field="dotp" class="wb-num" title="Share of legal balls with no runs against the bowler">Dot %</th><th data-field="bdry" class="wb-num" title="Share of legal balls hit for four or six">Bdry %</th>
-            <th data-field="rs" class="wb-num" aria-sort="descending">Runs saved</th><th data-field="rs100" class="wb-num">Per 100 balls</th>
-            <th data-field="rs_pp" class="wb-num">Powerplay</th><th data-field="rs_mid" class="wb-num">Middle</th><th data-field="rs_death" class="wb-num">Death</th>
-            <th data-field="mf_econ" class="wb-num">Match factor econ</th><th data-field="mf_avg" class="wb-num">Match factor avg</th>
-          </tr></thead>
-          <tbody data-draw="w_rows"></tbody>
-        </table>
+        <label>Min matches bowled <select class="dash-select" id="w-mat" aria-label="Minimum matches bowled"><option value="0">Any</option><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></label>
+        <p class="tc-note tc-filter-summary tc-span-all" data-draw="f_summary" role="status">Loading match data…</p>
       </div>
-      <button type="button" class="wb-btn" data-more="w">Show all rows</button>
-      <button type="button" class="wb-btn" data-less="w" hidden>Show top 50</button>
-      <p class="wb-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count.Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six. Minimums start at 480 balls in T20s and 1,200 in ODIs; change them above the table.</p>
-    </div>
-
-    <div class="wb-card" id="bowl-scatter-card">
-      <h3 class="wb-h3">Cheap, or a wicket-taker?</h3>
-      <p class="wb-note">Right means cheaper than everyone else in their matches (match factor on economy); up means wickets more cheaply than the field (match factor on average). Dot size shows balls bowled.</p>
-      <div class="wb-chart wb-tall dash-skeleton" id="bowl-scatter" data-draw="bowl_scatter" data-source="bowl"></div>
-    </div>
-
-    <div class="wb-card" id="bowl-trend-card">
-      <h3 class="wb-h3">One bowler, season by season</h3>
-      <div class="wb-controls"><label>Bowler <select class="dash-select" data-draw="wt_pick" data-source="bowl" aria-label="Bowler"></select></label></div>
-      <p class="wb-note">Runs saved per 100 balls each calendar year. Above the line is better than average.</p>
-      <div class="wb-chart dash-skeleton" id="bowl-trend" data-draw="wt_chart" data-source="bowlyears"></div>
+      <p class="tc-note">Home and away are relative to each player's own team (for the IPL, the franchise's home ground). Innings follows the player's side: for a bowler, "batting first" means their side set the target and they were defending it. Runs Added keeps the full model's expectations, so it still means "against an average player in the same situation". Minimums start at 500 balls faced and 480 bowled in T20s, 1,500 and 1,200 in ODIs.</p>
     </div>
   </section>
 
-  <section class="wb-sec" id="tactics">
-    <h2 class="wb-h2">Who they score against, and how</h2>
-    <p class="wb-p">Totals hide the shape of a player's game. These three views split the same Runs Added by the kind of bowler a batter faced, by whether the side was setting a target or chasing one, and by how the runs came: rotating the strike or clearing the rope. Everything here follows the filters at the top.</p>
+  <!-- ===================================== Rankings ===================================== -->
+  <section class="tc-panel" id="panel-rankings" role="tabpanel" aria-labelledby="tab-rankings" tabindex="-1" data-tab-panel="rankings"
+    data-filter-scope="&lt;b&gt;Match filters change the batting and bowling tables on this tab.&lt;/b&gt; True Talent is fitted once per format on every ball, so the filters don't apply to it.">
+    <header class="tc-panel-head">
+      <p class="tc-eyebrow">Rankings</p>
+      <h2 class="tc-h2">Who adds the most once the context is stripped out</h2>
+      <p class="tc-note">True Talent ratings from every ball, with the flattest and toughest grounds, then the full batting and bowling tables. Select any player to carry them to Player Lab.</p>
+      <details class="tc-explain" id="idea">
+        <summary>What Runs Added and match factor mean</summary>
+        <p class="tc-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
+        <p class="tc-p"><b>Match factor</b> (Kimber's idea) compares a player with everyone else in the same matches: strike rate or average divided by the others'. For bowlers it's the others' economy or average divided by theirs. 1.20 means 20% better than the rest of the field.</p>
+      </details>
+    </header>
 
-    <div class="wb-card" id="ps-card">
-      <h3 class="wb-h3">Against pace and spin</h3>
-      <p class="wb-note">Runs Added per 100 balls against each kind of bowler. 0 is an average batter facing the same balls in the same match situation, so it is fair to compare a powerplay opener with a middle-overs player. Bowling type comes from each bowler's listed style (see the note at the bottom of this card).</p>
-      <div class="wb-controls"><label>Min balls against pace and against spin <select class="dash-select" id="ps-min" aria-label="Minimum balls against pace and against spin"><option value="60">60</option><option value="120">120</option><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option></select></label></div>
-      <div class="wb-ps-grid">
-        <div>
-          <h4 class="wb-h4">Every batter</h4>
-          <p class="wb-note">Right is better against pace, up is better against spin. Above the dashed diagonal, a batter does better against spin than pace. Select a dot to see that batter by bowling type.</p>
-          <div class="wb-chart dash-skeleton" id="ps-scatter" data-draw="ps_scatter"></div>
+    <div class="tc-group" id="true-talent">
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every ball · ignores filters</span></header>
+      <section class="tc-card" id="wb-tt" data-tt-role="bat" aria-labelledby="wb-tt-title">
+        <div class="tc-card-head">
+          <div class="tt-card-intro">
+            <h3 class="tc-h3" id="wb-tt-title">True Talent: Context-Adjusted Impact</h3>
+            <p class="tc-note" data-draw="tt_sub">How many runs a player adds per 100 balls compared with an average player, once the ground, the season, the opposition and the match situation are evened out. For bowlers it is runs saved. The shaded bar shows how sure we can be.</p>
+          </div>
+          <form class="tc-controls tt-controls" id="wb-tt-controls" aria-label="True Talent options">
+            <label>Discipline <select class="dash-select" name="role"><option value="bat">Batting</option><option value="bowl">Bowling</option></select></label>
+            <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
+            <label>Role <select class="dash-select" name="batrole"></select></label>
+            <label hidden>Style <select class="dash-select" name="style"></select></label>
+            <label>Sort by <select class="dash-select" name="sort"><option value="proven_floor">Proven floor</option><option value="true_raa_100">True RAA / 100b</option><option value="career_true_raa">Career True RAA</option></select></label>
+            <label>Min balls <select class="dash-select" name="min"></select></label>
+          </form>
         </div>
-        <div>
-          <h4 class="wb-h4">One batter, by bowling type</h4>
-          <div class="wb-controls"><label>Batter <select class="dash-select" data-draw="ps_pick" aria-label="Batter for the bowling-type breakdown"></select></label></div>
-          <p class="wb-note">Each dot is the batter's Runs Added per 100 balls; the grey tick is the average batter against that type under the same filters. Faded rows have fewer than 60 balls.</p>
-          <div class="wb-chart wb-short dash-skeleton" id="ps-strip" data-draw="ps_strip"></div>
+        <div class="tt-legend">
+          <span><i class="tt-key-dot" aria-hidden="true"></i><span class="tt-term" data-term="true">True RAA / 100b</span></span>
+          <span><i class="tt-key-raw" aria-hidden="true"></i><span class="tt-term" data-term="raw">Raw Runs Added / 100b</span></span>
+          <span><i class="tt-key-bar" aria-hidden="true"></i><span class="tt-term" data-term="range">90% realistic range</span></span>
+          <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term" data-term="floor">Proven floor</span></span>
+          <span><i class="tt-key-ref" aria-hidden="true"></i>0 = average player</span>
+        </div>
+        <p class="tc-note tt-filtered" id="wb-tt-filtered" hidden><span></span> <button type="button" class="tc-btn">Clear filters</button></p>
+        <div class="tt-chart dash-skeleton" data-draw="tt_chart"></div>
+        <p class="tc-note" id="wb-tt-status" role="status"></p>
+        <div class="tt-grounds" data-draw="tt_grounds" aria-label="Flattest and toughest grounds"></div>
+        <p class="tc-note tt-foot" data-draw="tt_foot"></p>
+      </section>
+    </div>
+
+    <div class="tc-group" id="tables">
+      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Full tables</h3><span class="tc-badge tc-badge-live">Follows match filters</span></header>
+      <section class="tc-card" id="batting" aria-labelledby="bat-table-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="bat-table-title">Batters, ranked by Runs Added</h3>
+            <p class="tc-note">Select a row to open that batter in Player Lab. Minimum balls and runs are in Filters.</p>
+          </div>
+          <div class="tc-controls wb-table-search"><label>Search <input class="tc-search" id="b-q" type="search" placeholder="Search a player" aria-label="Search a batter"></label></div>
+        </div>
+        <div class="tc-wrap">
+          <table class="tc-table" id="bat-table" data-table="b" data-source="bat" data-row-key="fmt,player">
+            <thead><tr>
+              <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
+              <th data-field="inns" class="tc-num">Inns</th><th data-field="runs" class="tc-num">Runs</th><th data-field="balls" class="tc-num">Balls</th>
+              <th data-field="sr" class="tc-num">SR</th><th data-field="avg" class="tc-num">Avg</th>
+              <th data-field="dotp" class="tc-num" title="Share of balls faced with nothing off the bat">Dot %</th><th data-field="bdry" class="tc-num" title="Share of balls faced hit for four or six">Bdry %</th>
+              <th data-field="ra" class="tc-num" aria-sort="descending">Runs Added</th><th data-field="ra100" class="tc-num">Per 100 balls</th>
+              <th data-field="ra_pp" class="tc-num">Powerplay</th><th data-field="ra_mid" class="tc-num">Middle</th><th data-field="ra_death" class="tc-num">Death</th>
+              <th data-field="mf_sr" class="tc-num">Match factor SR</th><th data-field="mf_avg" class="tc-num">Match factor avg</th>
+            </tr></thead>
+            <tbody data-draw="b_rows"></tbody>
+          </table>
+        </div>
+        <div class="wb-table-actions">
+          <button type="button" class="tc-btn" data-more="b">Show all rows</button>
+          <button type="button" class="tc-btn" data-less="b" hidden>Show top 50</button>
+        </div>
+        <p class="tc-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Sorting by one of these columns ranks players with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six.</p>
+      </section>
+
+      <section class="tc-card" id="bowling" aria-labelledby="bowl-table-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="bowl-table-title">Bowlers, ranked by runs saved</h3>
+            <p class="tc-note">Select a row to open that bowler in Player Lab. Minimum balls, wickets and matches are in Filters.</p>
+          </div>
+          <div class="tc-controls wb-table-search"><label>Search <input class="tc-search" id="w-q" type="search" placeholder="Search a player" aria-label="Search a bowler"></label></div>
+        </div>
+        <div class="tc-wrap">
+          <table class="tc-table" id="bowl-table" data-table="w" data-source="bowl" data-row-key="fmt,player">
+            <thead><tr>
+              <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th><th data-field="span">Span</th>
+              <th data-field="matches" class="tc-num">Mat</th><th data-field="balls" class="tc-num">Balls</th><th data-field="wkts" class="tc-num">Wkts</th>
+              <th data-field="econ" class="tc-num">Econ</th><th data-field="avg" class="tc-num">Avg</th>
+              <th data-field="dotp" class="tc-num" title="Share of legal balls with no runs against the bowler">Dot %</th><th data-field="bdry" class="tc-num" title="Share of legal balls hit for four or six">Bdry %</th>
+              <th data-field="rs" class="tc-num" aria-sort="descending">Runs saved</th><th data-field="rs100" class="tc-num">Per 100 balls</th>
+              <th data-field="rs_pp" class="tc-num">Powerplay</th><th data-field="rs_mid" class="tc-num">Middle</th><th data-field="rs_death" class="tc-num">Death</th>
+              <th data-field="mf_econ" class="tc-num">Match factor econ</th><th data-field="mf_avg" class="tc-num">Match factor avg</th>
+            </tr></thead>
+            <tbody data-draw="w_rows"></tbody>
+          </table>
+        </div>
+        <div class="wb-table-actions">
+          <button type="button" class="tc-btn" data-more="w">Show all rows</button>
+          <button type="button" class="tc-btn" data-less="w" hidden>Show top 50</button>
+        </div>
+        <p class="tc-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================== Player Lab ===================================== -->
+  <section class="tc-panel" id="panel-player" role="tabpanel" aria-labelledby="tab-player" tabindex="-1" data-tab-panel="player" hidden
+    data-filter-scope="&lt;b&gt;Every Player Lab view follows the match filters.&lt;/b&gt; The headline figures and phase profile also need the player to meet the qualification minimums.">
+    <header class="tc-panel-head">
+      <p class="tc-eyebrow">Player Lab</p>
+      <h2 class="tc-h2">One player, every angle</h2>
+      <p class="tc-note">Choose a player and discipline in the bar above, or select one anywhere on the page. The phase profile, pace and spin split, career story, seasons and match-by-match record all follow the same player.</p>
+    </header>
+
+    <div class="tc-group" id="grp-hub">
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">Spotlight</h3></header>
+      <section class="tc-card" id="player-hub" aria-labelledby="hub-title">
+        <h3 class="tc-vh" id="hub-title">Selected player</h3>
+        <div class="hub-body dash-skeleton" data-draw="hub_head" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <div class="tc-group" id="grp-phases">
+      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Innings phases</h3></header>
+      <section class="tc-card" id="phase-profiles" aria-labelledby="phase-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="phase-title">Impact by innings phase</h3>
+          <p class="tc-note">Runs Added (for bowlers, runs saved) per 100 balls in the powerplay, the middle overs and at the death, and how the three add up to the career total.</p>
+        </div>
+        <!-- Player Lab's bar chooses the player; these menus keep the phase charts' own state -->
+        <div hidden>
+          <select class="dash-select" id="phase-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select>
+          <select class="dash-select" id="phase-player" data-draw="phase_pick" aria-label="Player" disabled><option>Loading…</option></select>
+        </div>
+        <div class="ph-grid">
+          <div class="ph-pane">
+            <h4 class="wb-h4">Phase profile</h4>
+            <p class="tc-note">Runs per 100 balls. The dashed ring marks zero.</p>
+            <div class="advanced-chart ph-radial dash-skeleton" data-draw="phase_profile"></div>
+          </div>
+          <div class="ph-pane">
+            <h4 class="wb-h4">How the phases add up</h4>
+            <p class="tc-note">Each bar moves the running total up or down.</p>
+            <div class="advanced-chart dash-skeleton" data-draw="phase_waterfall"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="tc-group" id="grp-pace-spin">
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Pace and spin</h3></header>
+      <section class="tc-card" id="ps-strip-card" aria-labelledby="ps-strip-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="ps-strip-title">By bowling type</h3>
+          <p class="tc-note">Each dot is the batter's Runs Added per 100 balls against that kind of bowler; the grey tick is the average batter against that type under the same filters. Faded rows have fewer than 60 balls.</p>
+        </div>
+        <div data-hub-role="bat" data-offstage>
+          <div hidden><select class="dash-select" data-draw="ps_pick" aria-label="Batter for the bowling-type breakdown"></select></div>
+          <div class="tc-chart tc-short dash-skeleton" id="ps-strip" data-draw="ps_strip"></div>
+        </div>
+        <p class="tc-note hub-miss" data-hub-role="bowl" hidden>The pace and spin split covers batting only: the data has no batter handedness to split a bowler's record by. Switch the bar above to Batting, or see the bowler's phases and seasons on this tab.</p>
+      </section>
+    </div>
+
+    <div class="tc-group" id="grp-story">
+      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">Career story</h3></header>
+      <section class="tc-card" id="career-story" aria-labelledby="career-story-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="career-story-title">Career story: peak, slump, comeback</h3>
+          <p class="tc-note">How one player's impact rose and fell. The best sustained stretch is marked as the peak. A slump or dip is marked only if at least 10 matches in a row ran well below the player's own career rate after a better spell, and a comeback only if they then got back above it. Many careers have no slump at all.</p>
+        </div>
+        <div hidden>
+          <select class="dash-select" id="cs-player" data-draw="cs_pick" aria-label="Career story player" disabled><option>Loading…</option></select>
+          <div class="tc-seg" role="group" aria-label="Batting or bowling story"><button type="button" data-cs-role="bat" aria-pressed="true">Batting</button><button type="button" data-cs-role="bowl" aria-pressed="false">Bowling</button></div>
+        </div>
+        <div class="cs-body dash-skeleton" data-draw="cs_body"></div>
+      </section>
+    </div>
+
+    <div class="tc-group" id="grp-seasons">
+      <header class="tc-group-head"><span class="tc-group-num">05</span><h3 class="tc-group-title">Season by season</h3></header>
+      <section class="tc-card" id="seasons" aria-labelledby="seasons-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="seasons-title">Every calendar year</h3>
+          <p class="tc-note" data-hub-role="bat">Runs Added per 100 balls each calendar year (120+ balls in T20s, 300+ in ODIs). Above the line is better than average.</p>
+          <p class="tc-note" data-hub-role="bowl" hidden>Runs saved per 100 balls each calendar year (120+ balls in T20s, 300+ in ODIs). Above the line is better than average.</p>
+        </div>
+        <div data-hub-role="bat" data-offstage>
+          <div hidden><select class="dash-select" data-draw="bt_pick" data-source="bat" aria-label="Batter"></select></div>
+          <div class="tc-chart dash-skeleton" id="bat-trend" data-draw="bt_chart" data-source="batyears"></div>
+        </div>
+        <div data-hub-role="bowl" data-offstage hidden>
+          <div hidden><select class="dash-select" data-draw="wt_pick" data-source="bowl" aria-label="Bowler"></select></div>
+          <div class="tc-chart dash-skeleton" id="bowl-trend" data-draw="wt_chart" data-source="bowlyears"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="tc-group" id="grp-impact">
+      <header class="tc-group-head"><span class="tc-group-num">06</span><h3 class="tc-group-title">Match by match</h3></header>
+      <section class="tc-card" id="si-profile" aria-labelledby="si-profile-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="si-profile-title">Every match, and the best and toughest five</h3>
+            <p class="tc-note">One bar per match under the filters, then the player's five greatest and five toughest. The measure and the batting or bowling split are shared with Greatest Matches.</p>
+          </div>
+        </div>
+        <div class="tc-controls si-controls">
+          <div class="tc-seg" role="group" aria-label="How to measure impact">
+            <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Count batting, bowling or both">
+            <button type="button" data-si-mode="combined" aria-pressed="true">Combined</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
+          </div>
+        </div>
+        <div hidden><select class="dash-select" id="si-player" data-draw="si_pick" aria-label="Player" disabled><option>Loading…</option></select></div>
+        <div class="si-body dash-skeleton" data-draw="si_profile"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ===================================== Scouting Maps ===================================== -->
+  <section class="tc-panel" id="panel-scouting" role="tabpanel" aria-labelledby="tab-scouting" tabindex="-1" data-tab-panel="scouting" hidden
+    data-filter-scope="&lt;b&gt;Every map here follows the match filters&lt;/b&gt; and the player qualification minimums in the filter panel.">
+    <header class="tc-panel-head">
+      <p class="tc-eyebrow">Scouting Maps</p>
+      <h2 class="tc-h2">Who they score against, and how</h2>
+      <p class="tc-note">Totals hide the shape of a player's game. These maps split the same Runs Added by the kind of bowler faced, by setting or chasing, and by how the runs came, then set each player against the field in their own matches. Select any dot or row to carry that player to Player Lab.</p>
+    </header>
+
+    <div class="tc-grid2" id="tactics">
+      <div class="tc-card" id="ps-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Pace vs spin</p>
+          <h3 class="tc-h3">Every batter against pace and spin</h3>
+          <p class="tc-note">Runs Added per 100 balls against each kind of bowler. Right is better against pace, up is better against spin; above the dashed diagonal, a batter does better against spin. 0 is an average batter facing the same balls in the same situation.</p>
+        </div>
+        <div class="sc-controls">
+          <label>Min balls against each <select class="dash-select" id="ps-min" aria-label="Minimum balls against pace and against spin"><option value="60">60</option><option value="120">120</option><option value="250">250</option><option value="500">500</option><option value="1000">1,000</option><option value="2000">2,000</option></select></label>
+        </div>
+        <div class="sc-body"><div class="tc-chart dash-skeleton" id="ps-scatter" data-draw="ps_scatter"></div></div>
+      </div>
+
+      <div class="tc-card" id="ps-rank-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Ranked by type</p>
+          <h3 class="tc-h3">Best against one kind of bowling</h3>
+          <p class="tc-note">Switch between pace, spin and the five bowling types. "vs average" is a batter's rate minus the average batter's against that type.</p>
+        </div>
+        <div class="sc-controls">
+          <label>Against <select class="dash-select" id="ps-group" aria-label="Bowling type"><option value="pace">Pace</option><option value="spin">Spin</option><option value="RAP">Right-arm pace</option><option value="LAP">Left-arm pace</option><option value="Off">Off-spin</option><option value="Leg">Leg-spin / wrist spin</option><option value="SLA">Left-arm orthodox</option></select></label>
+          <label>Search <input class="tc-search" id="ps-q" type="search" placeholder="Search a player" aria-label="Search a batter"></label>
+        </div>
+        <div class="sc-body">
+          <div class="tc-wrap">
+            <table class="tc-table" id="ps-table" aria-label="Batters ranked against one bowling type">
+              <thead><tr>
+                <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th>
+                <th data-field="balls" class="tc-num">Balls</th><th data-field="runs" class="tc-num">Runs</th><th data-field="sr" class="tc-num">SR</th>
+                <th data-field="outs" class="tc-num">Outs</th><th data-field="avg" class="tc-num">Avg</th>
+                <th data-field="dotp" class="tc-num">Dot %</th><th data-field="bdry" class="tc-num">Bdry %</th>
+                <th data-field="ra100" class="tc-num" aria-sort="descending">Per 100 balls</th><th data-field="gap" class="tc-num" title="Per 100 balls minus the average batter against this type">vs average</th>
+              </tr></thead>
+              <tbody data-draw="ps_rows"></tbody>
+            </table>
+          </div>
+          <div class="wb-table-actions"><button type="button" class="tc-btn" id="ps-more">Show all rows</button></div>
+          <p class="tc-note" data-draw="ps_cov">Bowling types load when you reach this section.</p>
         </div>
       </div>
-      <h4 class="wb-h4">Ranked against one type</h4>
-      <div class="wb-controls">
-        <label>Against <select class="dash-select" id="ps-group" aria-label="Bowling type"><option value="pace">Pace</option><option value="spin">Spin</option><option value="RAP">Right-arm pace</option><option value="LAP">Left-arm pace</option><option value="Off">Off-spin</option><option value="Leg">Leg-spin / wrist spin</option><option value="SLA">Left-arm orthodox</option></select></label>
-        <input class="wb-search" id="ps-q" type="search" placeholder="Search a player" aria-label="Search a batter">
-      </div>
-      <div class="wb-wrap">
-        <table class="wb-table" id="ps-table" aria-label="Batters ranked against one bowling type">
-          <thead><tr>
-            <th>#</th><th data-field="player">Player</th><th data-field="team">Team</th>
-            <th data-field="balls" class="wb-num">Balls</th><th data-field="runs" class="wb-num">Runs</th><th data-field="sr" class="wb-num">SR</th>
-            <th data-field="outs" class="wb-num">Outs</th><th data-field="avg" class="wb-num">Avg</th>
-            <th data-field="dotp" class="wb-num">Dot %</th><th data-field="bdry" class="wb-num">Bdry %</th>
-            <th data-field="ra100" class="wb-num" aria-sort="descending">Per 100 balls</th><th data-field="gap" class="wb-num" title="Per 100 balls minus the average batter against this type">vs average</th>
-          </tr></thead>
-          <tbody data-draw="ps_rows"></tbody>
-        </table>
-      </div>
-      <button type="button" class="wb-btn" id="ps-more">Show all rows</button>
-      <p class="wb-note" data-draw="ps_cov">Bowling types load when you reach this section.</p>
-    </div>
 
-    <div class="wb-card" id="inn-card">
-      <h3 class="wb-h3">Setting a target or chasing one</h3>
-      <div class="wb-controls"><label>Show <select class="dash-select" id="inn-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label></div>
-      <p class="wb-note" data-draw="inn_note">Runs Added per 100 balls when the player's side batted first and when it batted second, for the players with the most balls under these filters. Rows are ordered from those who do best chasing to those who do best setting.</p>
-      <ul class="wb-legend" data-draw="inn_legend"></ul>
-      <div class="wb-chart dash-skeleton" id="inn-chart" data-draw="inn_chart"></div>
-    </div>
+      <div class="tc-card" id="how-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Dot % vs boundary %</p>
+          <h3 class="tc-h3" data-draw="how_title">How the runs come</h3>
+          <p class="tc-note" data-draw="how_note">—</p>
+        </div>
+        <div class="sc-controls">
+          <label>Show <select class="dash-select" id="how-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label>
+        </div>
+        <div class="sc-body">
+          <ul class="wb-legend" data-draw="how_legend"></ul>
+          <div class="tc-chart tc-tall dash-skeleton" id="how-scatter" data-draw="how_scatter"></div>
+        </div>
+      </div>
 
-    <div class="wb-card" id="how-card">
-      <h3 class="wb-h3" data-draw="how_title">How the runs come</h3>
-      <div class="wb-controls"><label>Show <select class="dash-select" id="how-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label></div>
-      <p class="wb-note" data-draw="how_note">—</p>
-      <ul class="wb-legend" data-draw="how_legend"></ul>
-      <div class="wb-chart wb-tall dash-skeleton" id="how-scatter" data-draw="how_scatter"></div>
+      <div class="tc-card" id="inn-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Setting vs chasing</p>
+          <h3 class="tc-h3">Setting a target or chasing one</h3>
+          <p class="tc-note" data-draw="inn_note">Runs Added per 100 balls when the player's side batted first and when it batted second, for the players with the most balls under these filters. Rows are ordered from those who do best chasing to those who do best setting.</p>
+        </div>
+        <div class="sc-controls">
+          <label>Show <select class="dash-select" id="inn-role" aria-label="Batters or bowlers"><option value="bat">Batters</option><option value="bowl">Bowlers</option></select></label>
+        </div>
+        <div class="sc-body">
+          <ul class="wb-legend" data-draw="inn_legend"></ul>
+          <div class="tc-chart dash-skeleton" id="inn-chart" data-draw="inn_chart"></div>
+        </div>
+      </div>
+
+      <div class="tc-card" id="bat-scatter-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Match factor · batting</p>
+          <h3 class="tc-h3">Faster than the field, or harder to get out?</h3>
+          <p class="tc-note">Each dot is a batter. Right means a higher average than everyone else in their matches; up means a higher strike rate. Dot size shows balls faced; labels mark the biggest Runs Added.</p>
+        </div>
+        <div class="sc-controls"></div>
+        <div class="sc-body"><div class="tc-chart tc-tall dash-skeleton" id="bat-scatter" data-draw="bat_scatter" data-source="bat"></div></div>
+      </div>
+
+      <div class="tc-card" id="bowl-scatter-card">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Match factor · bowling</p>
+          <h3 class="tc-h3">Cheap, or a wicket-taker?</h3>
+          <p class="tc-note">Right means cheaper than everyone else in their matches (match factor on economy); up means wickets more cheaply than the field (match factor on average). Dot size shows balls bowled.</p>
+        </div>
+        <div class="sc-controls"></div>
+        <div class="sc-body"><div class="tc-chart tc-tall dash-skeleton" id="bowl-scatter" data-draw="bowl_scatter" data-source="bowl"></div></div>
+      </div>
+
+      <section class="tc-card tc-wide" id="team-matchups" aria-labelledby="matchups-title">
+        <div class="sc-head">
+          <p class="tc-eyebrow">Team matchups</p>
+          <h3 class="tc-h3" id="matchups-title">Who played whom</h3>
+          <p class="tc-note">Each ribbon is a head-to-head, as wide as the matches between the two sides under these filters. Select a team on the ring, or below, to see its opponents.</p>
+        </div>
+        <div class="sc-controls">
+          <label>Highlight team <select class="dash-select" id="matchup-team" disabled><option>Loading…</option></select></label>
+        </div>
+        <div class="sc-body"><div class="matchup-grid dash-skeleton" data-draw="matchup_chord"></div></div>
+      </section>
     </div>
   </section>
 
-  <section class="wb-sec" id="baseline">
-    <h2 class="wb-h2">The baseline</h2>
-    <div class="wb-grid2">
-      <div class="wb-card" id="exp-card">
-        <h3 class="wb-h3">Runs a side expects to add from here</h3>
-        <p class="wb-note">By overs left (rows) and wickets down (columns), for an average match. The gap between two columns is what a wicket costs at that point.</p>
-        <div class="wb-chart wb-short dash-skeleton" id="exp-chart" data-draw="exp_chart" data-source="exp"></div>
-      </div>
-      <div class="wb-card" id="level-card">
-        <h3 class="wb-h3">First-innings run rate by year</h3>
-        <p class="wb-note">Why raw strike rates from different years don't compare. Every number on this page is measured against the scoring in that same match.</p>
-        <div class="wb-chart wb-short dash-skeleton" id="level-chart" data-draw="level_chart" data-source="levels"></div>
+  <!-- ===================================== Matches & Grounds ===================================== -->
+  <section class="tc-panel" id="panel-matches" role="tabpanel" aria-labelledby="tab-matches" tabindex="-1" data-tab-panel="matches" hidden
+    data-filter-scope="&lt;b&gt;Match filters change Greatest Matches.&lt;/b&gt; Ground Stories use every match at the ground, and the baseline is fitted on every match in the format.">
+    <header class="tc-panel-head">
+      <p class="tc-eyebrow">Matches &amp; Grounds</p>
+      <h2 class="tc-h2">The greatest matches, and the grounds they were played on</h2>
+      <p class="tc-note">The biggest single performances by volume, by pressure or both, how each ground's scoring has moved, and the run-expectancy baseline every number on the page is measured from.</p>
+    </header>
+
+    <div class="tc-group" id="single-match">
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">Greatest matches</h3><span class="tc-badge tc-badge-live">Follows match filters</span></header>
+      <section class="tc-card" id="si-board-card" aria-labelledby="si-board-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="si-board-title">Greatest single matches</h3>
+          <p class="tc-note" id="si-intro">The greatest matches, weighing both volume and pressure: a player's Runs Added (batting runs added plus bowling runs saved, against an average player) scaled up to 60% by how far their balls moved their team's chance of winning. A big score in a match that was never in the balance, or a quick cameo that swung the odds but added few runs, ranks below one that did both. Fielding isn't counted, and matches without a result are left out. Everything here follows the filters at the top.</p>
+        </div>
+        <div class="tc-controls si-controls">
+          <div class="si-metric" id="si-metric-row">
+            <div class="tc-seg" role="group" aria-label="How to measure impact">
+              <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+            </div>
+            <button type="button" class="metric-info" id="si-help" aria-label="Explain Greatest Matches (Balanced)" aria-expanded="false">?</button>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Count batting, bowling or both">
+            <button type="button" data-si-mode="combined" aria-pressed="true">Combined</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
+          </div>
+        </div>
+        <p class="tc-note">The 25 biggest performances under the filters, each with its Runs Added and win probability added (WPA). Select one to open that player in Player Lab.</p>
+        <ol class="si-list dash-skeleton" data-draw="si_board"></ol>
+        <p class="tc-note" id="si-status" role="status"></p>
+      </section>
+    </div>
+
+    <div class="tc-group" id="ground-stories">
+      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Ground stories</h3><span class="tc-badge">Every match at the ground</span></header>
+      <section class="tc-card" id="gs-card" aria-labelledby="gs-title">
+        <div class="sc-head">
+          <h3 class="tc-h3" id="gs-title">Ground Stories: how venues changed over time</h3>
+          <p class="tc-note">Pick a ground to see how its scoring has moved against the rest of the format, what it does to a chase, whether pace or spin gets more out of it, and who has ruled it. It uses every match at the ground, so the match filters don't apply here.</p>
+        </div>
+        <div class="gs-picker">
+          <div class="gs-pills dash-skeleton" role="group" aria-label="Most-used grounds" data-draw="gs_pick"></div>
+          <div class="gs-combo">
+            <input class="tc-search" id="gs-search" type="text" role="combobox" aria-label="Search all grounds" aria-expanded="false" aria-controls="gs-listbox" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Search all grounds…">
+            <ul id="gs-listbox" role="listbox" aria-label="Grounds" hidden></ul>
+          </div>
+        </div>
+        <div class="gs-story-box dash-skeleton" data-draw="gs_story" aria-live="polite"></div>
+        <div class="gs-chart-head">
+          <h4 class="tc-h3 gs-h4">Scoring through the years</h4>
+          <div class="tc-seg" role="group" aria-label="Chart measure">
+            <button type="button" data-gs-metric="rpo" aria-pressed="true">Runs an over</button><button type="button" data-gs-metric="diff" aria-pressed="false">Vs format average</button>
+          </div>
+        </div>
+        <ul class="wb-legend gs-key">
+          <li><i aria-hidden="true"></i>This ground, 3-year rolling</li>
+          <li class="gs-key-season"><i aria-hidden="true"></i>Single season (bigger = more matches)</li>
+          <li class="gs-key-par"><i aria-hidden="true"></i><span id="gs-par-key">Format average, same years</span></li>
+        </ul>
+        <div class="tc-chart gs-chart dash-skeleton" data-draw="gs_chart"></div>
+        <p class="gs-shift" id="gs-shift"></p>
+        <div class="gs-leaders dash-skeleton" data-draw="gs_leaders"></div>
+        <p class="tc-note tt-foot">A "ground" here is the city the match file records, named after its stadium where the ratings confirm nearly all its matches were played there. Runs an over count the bat, wides and no-balls; byes and leg byes aren't in these files, about 2% of runs. The files carry no match result, so chase results are read from the two innings: rain-hit, level and too-close finishes are left out (checked against Cricsheet's results, 98–99% of those kept match). The toss isn't recorded. Ground effect is the True Talent model's venue term, for grounds with 15+ matches. Pace or spin compares each type's Runs Added, scaled to each match's pitch, with the same type across the format; gaps under 3 runs per 100 balls count as even.</p>
+      </section>
+    </div>
+
+    <div class="tc-group" id="baseline">
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">The baseline</h3><span class="tc-badge">Every match in the format</span></header>
+      <div class="tc-pair">
+        <div class="tc-card" id="exp-card">
+          <h3 class="tc-h3">Runs a side expects to add from here</h3>
+          <p class="tc-note">By overs left (rows) and wickets down (columns), for an average match. The gap between two columns is what a wicket costs at that point.</p>
+          <div class="tc-chart tc-short dash-skeleton" id="exp-chart" data-draw="exp_chart" data-source="exp"></div>
+        </div>
+        <div class="tc-card" id="level-card">
+          <h3 class="tc-h3">First-innings run rate by year</h3>
+          <p class="tc-note">Why raw strike rates from different years don't compare. Every number on this page is measured against the scoring in that same match.</p>
+          <div class="tc-chart tc-short dash-skeleton" id="level-chart" data-draw="level_chart" data-source="levels"></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <details class="wb-details" id="method">
+  <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
       <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to early December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
@@ -661,18 +832,22 @@ window.WB = {
     s.textContent = text;
     el.replaceChildren(s);
   },
-  tip(el) { const t = document.createElement('div'); t.className = 'wb-tip'; t.hidden = true; el.append(t); return t; },
+  tip(el) { const t = document.createElement('div'); t.className = 'tc-tip'; t.hidden = true; el.append(t); return t; },
   showTip(el, t, lines, x, y) {
     t.replaceChildren();
     lines.forEach((l, i) => { const e = document.createElement(i === 0 ? 'strong' : 'span'); e.textContent = l; t.append(e); if (i > 0) t.append(document.createElement('br')); });
     t.hidden = false;
-    const w = t.offsetWidth, h = t.offsetHeight, W = el.clientWidth;
-    let left = x + 12; if (left + w > W) left = Math.max(0, x - w - 12);
-    let top = y - h - 8; if (top < 0) top = y + 12;
+    // Fixed to the window, as on the Tests page, so a tip beside a card's edge is never cut off.
+    const w = t.offsetWidth, h = t.offsetHeight, rect = el.getBoundingClientRect();
+    let left = rect.left + x + 12; if (left + w > innerWidth - 8) left = rect.left + x - w - 12;
+    left = Math.max(8, left);
+    let top = rect.top + y - h - 8; if (top < 8) top = rect.top + y + 12;
+    top = Math.max(8, Math.min(innerHeight - h - 8, top));
+    t.style.position = 'fixed'; t.style.zIndex = '50';
     t.style.left = left + 'px'; t.style.top = top + 'px';
   },
   marginFor(svg, labels) {
-    const t = svg.append('text').attr('class', 'wb-axlab');
+    const t = svg.append('text').attr('class', 'tc-axlab');
     let m = 0; labels.forEach((l) => { t.text(l); m = Math.max(m, t.node().getComputedTextLength()); });
     t.remove(); return m;
   },
@@ -680,11 +855,61 @@ window.WB = {
   fmtNum: (v, d) => v == null ? '—' : (+v).toFixed(d),
   signed: (v, d) => v == null ? '—' : (v > 0 ? '+' : '') + (+v).toFixed(d)
 };
+
+// View tabs. Only the active panel is shown. A drawing whose element sits in a hidden panel, or in a Player Lab block
+// hidden for the other discipline ([data-offstage]), is skipped and remembered, then drawn the moment it comes into
+// view: a chart is never measured, and sized, while it has no width. This wraps dash.draw for this page only, before
+// any drawing registers, so the shared loader (assets/dash.js) is unchanged. The Tests page does the same.
+(() => {
+  const TABS = WB.TABS = ['rankings', 'player', 'scouting', 'matches'];
+  const offstage = (el) => el.closest('[data-tab-panel][hidden], details:not([open]), [data-offstage][hidden]');
+  const stale = new Set();
+  const draw0 = dash.draw;
+  dash.draw = function (name, fn) {
+    if (typeof fn !== 'function') return draw0.call(this, name);
+    return draw0.call(this, name, (el) => {
+      if (offstage(el)) { stale.add(name); return; }
+      fn(el);
+    });
+  };
+  WB.drawStale = () => {
+    const names = [...stale];
+    stale.clear();
+    names.forEach((name) => dash.draw(name));
+  };
+  WB.tabOf = (el) => el?.closest?.('[data-tab-panel]')?.dataset.tabPanel || null;
+  // The tab a URL hash asks for: a tab's own name, or the tab holding the element it names.
+  WB.tabForHash = (hash) => {
+    let id = String(hash || '').replace(/^#/, '');
+    try { id = decodeURIComponent(id); } catch (e) { /* keep it as typed */ }
+    if (TABS.includes(id)) return id;
+    return id ? WB.tabOf(document.getElementById(id)) : null;
+  };
+  WB.tab = null;
+  WB.setTab = (name) => {
+    if (!TABS.includes(name)) name = TABS[0];
+    if (WB.tab === name) return false;
+    WB.tab = name;
+    document.querySelectorAll('[data-tab-panel]').forEach((panel) => { panel.hidden = panel.dataset.tabPanel !== name; });
+    document.querySelectorAll('.tc-tab').forEach((tab) => {
+      const on = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    WB.drawStale();
+    document.dispatchEvent(new CustomEvent('tc:tab', {detail: {tab: name}}));
+    return true;
+  };
+  // Set before the first drawing runs, so only the opening tab is drawn at load.
+  WB.setTab(WB.tabForHash(location.hash) || TABS[0]);
+})();
+
 // Format switcher
 document.querySelectorAll('[data-fmt]').forEach((btn) => {
   btn.addEventListener('click', () => {
     WB.fmt = btn.dataset.fmt;
     document.querySelectorAll('[data-fmt]').forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    document.getElementById('fmt-badge').textContent = btn.textContent;
     WB.draws.forEach((n) => dash.draw(n));
   });
 });
@@ -769,8 +994,8 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
               (v == null ? ' (a rate needs 60+)' : '') + (n < min ? ` · small sample, under ${min}` : '');
           }
           td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
-          if (c.n || c.rank) td.classList.add('wb-num');
-          if (c.hi) td.classList.add('wb-hi');
+          if (c.n || c.rank) td.classList.add('tc-num');
+          if (c.hi) td.classList.add('tc-hi');
           if (c.sign && typeof v === 'number') td.classList.add(v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : 'wb-zero');
           tr.append(td);
         });
@@ -827,23 +1052,23 @@ window.WB.scatter = function (name, src, o) {
     const x = d3.scaleLinear().domain(xe).range([m.l, W - m.r]);
     const y = d3.scaleLinear().domain(ye).range([H - m.b, m.t]);
     const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.balls)]).range([0, W < 500 ? 7 : 10]);
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('.2f')));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.2f')));
-    svg.append('text').attr('class', 'wb-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(o.xlab);
-    svg.append('text').attr('class', 'wb-axlab').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.ylab);
+    svg.append('text').attr('class', 'tc-axlab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(o.xlab);
+    svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.ylab);
     svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)');
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(1)).attr('y2', y(1)).style('stroke', 'var(--cds-chart-reference)');
     const dots = svg.append('g').selectAll('circle').data(rows).join('circle')
       .attr('cx', (r) => x(r[o.x])).attr('cy', (r) => y(r[o.y])).attr('r', (r) => Math.max(2, rr(r.balls)))
       .style('fill', dash.colors[0]).attr('fill-opacity', 0.45).style('stroke', dash.colors[0]).attr('stroke-width', 1);
     const labelled = rows.slice().sort((a, b) => b[o.rank] - a[o.rank]).slice(0, W < 500 ? 6 : 12);
-    const placed = svg.selectAll('text.wb-axlab').nodes().map((n) => n.getBBox());
+    const placed = svg.selectAll('text.tc-axlab').nodes().map((n) => n.getBBox());
     const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     const lg = svg.append('g');
     labelled.forEach((r) => {
       const cx = x(r[o.x]), cy = y(r[o.y]), rad = Math.max(2, rr(r.balls));
-      const tx = lg.append('text').attr('class', 'wb-lab').attr('y', cy + 4).text(WB.surname(r.player));
+      const tx = lg.append('text').attr('class', 'tc-lab').attr('y', cy + 4).text(WB.surname(r.player));
       let ok = false;
       const candidates = [[cx + rad + 4, cy + 4, 'start'], [cx - rad - 4, cy + 4, 'end'], [cx + rad + 4, cy-rad-3, 'start'], [cx-rad-4, cy-rad-3, 'end'], [cx+rad+4, cy+rad+12, 'start'], [cx-rad-4, cy+rad+12, 'end'], [cx,cy-rad-5,'middle'], [cx,cy+rad+15,'middle']];
       for (const [px, py, anchor] of candidates) {
@@ -881,10 +1106,12 @@ WB.scatter('bowl_scatter', 'bowl', {x: 'mf_econ', y: 'mf_avg', rank: 'rs', xlab:
 // Season-by-season trends
 window.WB.trend = function (pickName, chartName, listSrc, yearSrc, key, o) {
   dash.draw(pickName, (sel) => {
-    const names = WB.rows(listSrc).map((r) => r.player).sort((a, b) => a.localeCompare(b));
+    // Player Lab's bar picks the player; one who misses the minimums under these filters is kept, not swapped out.
+    const names = WB.rows(listSrc).map((r) => r.player), who = WB.pick[key][WB.fmt];
+    if (who && !names.includes(who)) names.push(who);
+    names.sort((a, b) => a.localeCompare(b));
     sel.replaceChildren(...names.map((n) => new Option(n, n)));
-    if (!names.includes(WB.pick[key][WB.fmt]) && names.length) WB.pick[key][WB.fmt] = WB.rows(listSrc).slice().sort((a, b) => b[o.rank] - a[o.rank])[0].player;
-    sel.value = WB.pick[key][WB.fmt];
+    sel.value = who;
     sel.onchange = () => { WB.pick[key][WB.fmt] = sel.value; dash.draw(chartName); };
   });
   dash.draw(chartName, (el) => {
@@ -893,7 +1120,7 @@ window.WB.trend = function (pickName, chartName, listSrc, yearSrc, key, o) {
     el.replaceChildren();
     const who = WB.pick[key][WB.fmt];
     const rows = g.data.filter((r) => r.fmt === WB.fmt && r.player === who).sort((a, b) => a.year - b.year);
-    if (!rows.length) { el.textContent = 'No qualifying season for this player.'; return; }
+    if (!rows.length) { el.textContent = `${who} has no season with enough balls under these filters (120+ in T20s, 300+ in ODIs).`; return; }
     const W = el.clientWidth, H = 240;
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', `${o.label} by year for ${who}`);
     const m = {t: 14, r: 16, b: 34, l: WB.marginFor(svg, ['-40']) + 10};
@@ -903,14 +1130,14 @@ window.WB.trend = function (pickName, chartName, listSrc, yearSrc, key, o) {
     const ext = d3.extent(rows, (r) => r[o.field]);
     const lim = Math.max(20, Math.abs(ext[0]), Math.abs(ext[1])) * 1.1;
     const y = d3.scaleLinear().domain([-lim, lim]).nice().range([H - m.b, m.t]);
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(rows.length, Math.max(3, Math.floor(W / 60)))).tickFormat(d3.format('d')));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5));
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
     svg.append('g').selectAll('rect').data(rows).join('rect')
       .attr('x', (r) => x(r.year) - Math.min(14, (W - m.l - m.r) / (rows.length * 2.5))).attr('width', Math.min(28, (W - m.l - m.r) / (rows.length * 1.25)))
       .attr('y', (r) => Math.min(y(0), y(r[o.field]))).attr('height', (r) => Math.abs(y(r[o.field]) - y(0)))
-      .style('fill', (r) => r[o.field] >= 0 ? dash.colors[0] : 'var(--cds-chart-status-critical)');
+      .style('fill', (r) => r[o.field] >= 0 ? 'var(--color-ok)' : 'var(--color-bad)');
     const t = WB.tip(el);
     svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => {
@@ -940,8 +1167,8 @@ dash.draw('exp_chart', (el) => {
   const H = m.t + m.b + ch * overs.length;
   svg.attr('width', W).attr('height', H);
   const c = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.exp_runs)]).range([0.06, 0.9]);
-  for (let w = 0; w < 10; w++) svg.append('text').attr('class', 'wb-axlab').attr('x', m.l + cw * w + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(w === 0 ? '0 down' : String(w));
-  overs.forEach((ov, j) => svg.append('text').attr('class', 'wb-axlab').attr('x', m.l - 6).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(ov + ' ov'));
+  for (let w = 0; w < 10; w++) svg.append('text').attr('class', 'tc-axlab').attr('x', m.l + cw * w + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(w === 0 ? '0 down' : String(w));
+  overs.forEach((ov, j) => svg.append('text').attr('class', 'tc-axlab').attr('x', m.l - 6).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(ov + ' ov'));
   const t = WB.tip(el);
   rows.forEach((r) => {
     const i = r.wkts_down, j = overs.indexOf(r.overs_left);
@@ -949,7 +1176,7 @@ dash.draw('exp_chart', (el) => {
       .style('fill', dash.colors[0]).attr('fill-opacity', c(r.exp_runs))
       .on('pointermove', (ev) => { const [px, py] = d3.pointer(ev, el); WB.showTip(el, t, [`${r.overs_left} overs left, ${r.wkts_down} down`, `${r.exp_runs.toFixed(0)} more runs expected`], px, py); })
       .on('pointerleave', () => { t.hidden = true; });
-    if (cw > 26) svg.append('text').attr('class', 'wb-lab').attr('x', m.l + cw * i + cw / 2).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'middle').text(r.exp_runs.toFixed(0));
+    if (cw > 26) svg.append('text').attr('class', 'tc-lab').attr('x', m.l + cw * i + cw / 2).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'middle').text(r.exp_runs.toFixed(0));
   });
 });
 dash.draw('level_chart', (el) => {
@@ -962,7 +1189,7 @@ dash.draw('level_chart', (el) => {
   const m = {t: 10, r: 14, b: 24, l: WB.marginFor(svg, ['10.0']) + 10};
   const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.year)).range([m.l, W - m.r]);
   const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.run_rate)).nice().range([H - m.b, m.t]);
-  svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
   svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 80))).tickFormat(d3.format('d')));
   svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4));
   svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('d', d3.line().x((r) => x(r.year)).y((r) => y(r.run_rate)));
@@ -995,7 +1222,7 @@ dash.draw('level_chart', (el) => {
     const pick = nextRole === 'bat' ? 'bt_pick' : 'wt_pick', chart = nextRole === 'bat' ? 'bt_chart' : 'wt_chart';
     dash.draw(pick); dash.draw(chart);
   };
-  const impactColor = (v) => v < 0 ? 'var(--series-1)' : 'var(--color-ok)';
+  const impactColor = (v) => v < 0 ? 'var(--color-bad)' : 'var(--color-ok)';
 
   function showPlayers(el) {
     const g = WB.get(role.value);
@@ -1008,7 +1235,9 @@ dash.draw('level_chart', (el) => {
     }
     el.replaceChildren(...rows.map((r) => new Option(r.player, r.player)));
     const previous = selectedPlayers.get(playerKey());
-    el.value = rows.some((r) => r.player === previous) ? previous : d3.greatest(rows, (r) => r[metric()]).player;
+    // Keep Player Lab's player even when they miss the minimums: the charts then say so, rather than show someone else.
+    if (previous && !rows.some((r) => r.player === previous)) el.append(new Option(previous, previous));
+    el.value = previous || d3.greatest(rows, (r) => r[metric()]).player;
   }
   dash.draw('phase_pick', showPlayers);
   role.addEventListener('change', () => { dash.draw('phase_pick'); drawProfiles(); });
@@ -1020,9 +1249,10 @@ dash.draw('level_chart', (el) => {
       if (g.status === 'loading') el.classList.add('dash-skeleton');
       if (!WB.ready(el, g)) return;
       el.replaceChildren();
-      const row = g.data.find((r) => r.player === player.value);
+      const name = selectedPlayers.get(playerKey()) || player.value;
+      const row = g.data.find((r) => r.player === name);
       if (row) draw(el, row);
-      else el.textContent = 'No players qualify under these filters.';
+      else el.textContent = name ? `${name} doesn't meet the ${role.value === 'bat' ? 'batting' : 'bowling'} minimums under these filters.` : 'No players qualify under these filters.';
     };
   }
 
@@ -1042,8 +1272,8 @@ dash.draw('level_chart', (el) => {
       .attr('aria-label', `${row.player}, ${unit()} per 100 balls. ${aria}`);
     const plot = svg.append('g').attr('transform', 'translate(160,118)');
     [limit, limit / 2, 0, -limit / 2, -limit].forEach((tick, i) => {
-      plot.append('circle').attr('r', radius(tick)).attr('fill', i % 2 ? '#153a2f' : '#183f33')
-        .attr('stroke', '#ffffff29');
+      plot.append('circle').attr('r', radius(tick)).attr('fill', i % 2 ? 'var(--color-panel)' : 'var(--color-bg)')
+        .attr('stroke', 'var(--cds-chart-grid)');
     });
     phases.forEach((label, i) => {
       const value = rates[i];
@@ -1054,17 +1284,17 @@ dash.draw('level_chart', (el) => {
       const [labelX, labelY] = point(107);
       plot.append('text').attr('x', labelX).attr('y', labelY).attr('dy', '0.35em')
         .attr('text-anchor', ['middle', 'start', 'end'][i]).text(label);
-      plot.append('line').attr('x2', x).attr('y2', y).attr('stroke', '#ffffff38');
+      plot.append('line').attr('x2', x).attr('y2', y).attr('stroke', 'var(--cds-chart-axis)');
       if (!Number.isFinite(value)) return;
-      const tone = value < 0 ? 'var(--chart-loss)' : 'var(--chart-mint)';
-      plot.append('path').attr('fill', tone).attr('fill-opacity', 0.43)
+      const tone = impactColor(value);
+      plot.append('path').attr('fill', tone).attr('fill-opacity', 0.3)
         .attr('d', arc({...segment, innerRadius: radius(Math.min(value, 0)), outerRadius: radius(Math.max(value, 0))}));
       const [tipX, tipY] = point(radius(value)), [baseX, baseY] = point(radius(0));
       plot.append('line').attr('x1', baseX).attr('y1', baseY).attr('x2', tipX).attr('y2', tipY).attr('stroke', tone).attr('stroke-width', 2);
       plot.append('circle').attr('cx', tipX).attr('cy', tipY).attr('r', 4).attr('fill', tone);
     });
-    plot.append('circle').attr('r', radius(0)).attr('fill', 'none').attr('stroke', '#d5eadc').attr('stroke-dasharray', '4 4');
-    plot.append('rect').attr('x', -3).attr('y', -12).attr('width', 6).attr('height', 24).attr('rx', 1).attr('fill', '#b5c8be');
+    plot.append('circle').attr('r', radius(0)).attr('fill', 'none').attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+    plot.append('rect').attr('x', -3).attr('y', -12).attr('width', 6).attr('height', 24).attr('rx', 1).attr('fill', 'var(--cds-chart-muted)');
     svg.append('text').attr('x', 160).attr('y', 234).attr('text-anchor', 'middle').text(`−${limit} to +${limit} runs per 100 balls`);
     const cells = chart.append('ul').attr('class', 'phase-rates').selectAll('li').data(phases).join('li');
     cells.append('span').text((label) => label);
@@ -1155,8 +1385,8 @@ dash.draw('level_chart', (el) => {
     const isLinked = (d) => d.source.index === indexActive || d.target.index === indexActive;
     plot.append('g').selectAll('path').data([...chords].sort((a, b) => Number(isLinked(a)) - Number(isLinked(b))))
       .join('path').attr('d', d3.ribbon().radius(142))
-      .attr('fill', (d) => isLinked(d) ? 'var(--chart-mint)' : '#8db2a4')
-      .attr('fill-opacity', (d) => isLinked(d) ? 0.69 : active ? 0.09 : 0.38)
+      .attr('fill', (d) => isLinked(d) ? 'var(--accent)' : 'var(--series-2)')
+      .attr('fill-opacity', (d) => isLinked(d) ? 0.55 : active ? 0.07 : 0.28)
       .append('title').text((d) => `${teams[d.source.index]} vs ${teams[d.target.index]} · ${d.source.value} matches`);
     const choose = (d, focus) => {
       const team = teams[d.index];
@@ -1174,7 +1404,7 @@ dash.draw('level_chart', (el) => {
         ev.preventDefault();
         choose(d, true);
       });
-    groups.append('path').attr('d', d3.arc().innerRadius(145).outerRadius(157)).attr('fill', (d) => d.index === indexActive ? 'var(--chart-mint)' : '#628879')
+    groups.append('path').attr('d', d3.arc().innerRadius(145).outerRadius(157)).attr('fill', (d) => d.index === indexActive ? 'var(--accent)' : 'var(--series-2)')
       .append('title').text((d) => `${teams[d.index]} · ${d.value} matches`);
     groups.append('text').attr('x', (d) => Math.sin((d.startAngle + d.endAngle) / 2) * (177 + (d.endAngle-d.startAngle < 0.13 ? (d.index % 2)*11 : 0)))
       .attr('y', (d) => -Math.cos((d.startAngle + d.endAngle) / 2) * (177 + (d.endAngle-d.startAngle < 0.13 ? (d.index % 2)*11 : 0))).attr('dy', '0.35em').attr('text-anchor', 'middle')
@@ -1197,3 +1427,269 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-match.js"></script>
 <script src="../assets/wb-stories.js"></script>
 <script src="../assets/wb-venues.js"></script>
+
+<script>
+// View tabs and the URL hash, the global filter bar, and the selected player carried across tabs: the same behaviour
+// as the Tests page's bar (src/tests_page_v2.html), on the white-ball page's own state.
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const root = $('.tc'), bar = $('#tc-viewbar'), tabs = [...document.querySelectorAll('.tc-tab')];
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const n0 = d3.format(',d');
+
+  // ---------- tabs and the URL hash ----------
+  // Where the view bar sits before it sticks: switching tabs scrolls back up to here, never further.
+  const mark = document.createElement('div');
+  mark.setAttribute('aria-hidden', 'true');
+  bar.before(mark);
+  const barHome = () => mark.getBoundingClientRect().top + scrollY;
+  const toTabs = () => { if (scrollY > barHome() + 1) scrollTo({top: barHome(), behavior: 'auto'}); };
+  // The bar's height sets every anchor's scroll margin, so a jump never lands under it.
+  const fitBar = () => root.style.setProperty('--tc-sticky-h', bar.offsetHeight + 'px');
+  if ('ResizeObserver' in window) new ResizeObserver(fitBar).observe(bar);
+  fitBar();
+  function keepTabInView() {
+    const tab = tabs.find((t) => t.dataset.tab === WB.tab), strip = tab?.parentElement;
+    if (tab && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = Math.max(0, tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2);
+  }
+  function go(hash, jump) {
+    const tab = WB.tabForHash(hash);
+    if (!tab) return;
+    const changed = WB.setTab(tab);
+    let id = String(hash).replace(/^#/, '');
+    try { id = decodeURIComponent(id); } catch (e) { /* as typed */ }
+    // A tab's own name: show it from the top. Anything else names an element inside it: scroll to that.
+    if (id === tab) { if (changed || jump) toTabs(); return; }
+    const target = document.getElementById(id);
+    if (!target) return;
+    const fold = target.closest('details:not([open])');
+    if (fold) fold.open = true;
+    requestAnimationFrame(() => target.scrollIntoView({behavior: changed ? 'auto' : smooth(), block: 'start'}));
+  }
+  addEventListener('hashchange', () => go(location.hash));
+  // Programmatic jumps (a ground's leading player, say) go through the hash too, so Back returns to where the reader was.
+  WB.reveal = (el) => {
+    const hash = '#' + el.id;
+    if (location.hash === hash) go(hash, true); else location.hash = hash;
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', (event) => {
+      if (location.hash !== tab.hash) return; // the hashchange does the rest
+      event.preventDefault();
+      go(tab.hash, true);
+    });
+    tab.addEventListener('keydown', (event) => {
+      const step = {ArrowLeft: -1, ArrowRight: 1, Home: -i, End: tabs.length - 1 - i}[event.key];
+      if (step === undefined) return;
+      event.preventDefault();
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      next.focus();
+      location.hash = next.hash;
+    });
+  });
+  // A hash naming something inside a panel: scroll there once the page has laid out.
+  addEventListener('load', () => { if (location.hash && !WB.TABS.includes(location.hash.slice(1)) && WB.tabForHash(location.hash)) go(location.hash, true); });
+  // Chart tips are fixed to the window, so scrolling puts them away.
+  addEventListener('scroll', () => document.querySelectorAll('.tc-tip').forEach((t) => { t.hidden = true; }), true);
+
+  // ---------- global filter bar ----------
+  const toggle = $('#filter-toggle'), body = $('#filter-body'), scope = $('#filter-scope');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+  });
+  const F = WB.F;
+  // The format's starting minimums (wb-engine.js resets to these when the format changes).
+  const DEF = {IPL: {bMin: 500, wMin: 480}, T20I: {bMin: 500, wMin: 480}, ODI: {bMin: 1500, wMin: 1200}};
+  const quals = () => [['bMin', DEF[WB.fmt].bMin, '#b-min', 'balls faced'], ['bRuns', 0, '#b-runs', 'runs'],
+    ['wMin', DEF[WB.fmt].wMin, '#w-min', 'balls bowled'], ['wWk', 0, '#w-wk', 'wickets'], ['wMat', 0, '#w-mat', 'matches bowled']];
+  const SIDES = ['Home', 'Away', 'Neutral'];
+  const UNIT = {IPL: 'IPL matches', T20I: 'T20Is', ODI: 'ODIs'};
+  // One pill per active filter, each with its own ×. Everything here only reads WB.F and resets fields of it.
+  function active() {
+    const ML = WB.ml(), team = (i) => (ML ? ML.teams[+i] : '…'), list = [];
+    const clear = (field, sel, value = '') => () => { F[field] = value; if (sel) $(sel).value = String(value); };
+    const menu = (field, name) => () => { F[field] = ''; dash.draw(name); };
+    if (F.team !== '') list.push(['Team: ' + team(F.team), menu('team', 'f_team')]);
+    if (F.opp !== '') list.push(['v ' + team(F.opp), menu('opp', 'f_opp')]);
+    if (F.side !== '') list.push([SIDES[+F.side], clear('side', '#f-side')]);
+    if (F.inn) list.push([F.inn === '1' ? 'Setting a target' : 'Chasing', clear('inn', '#f-inn')]);
+    if (F.country) list.push(['Played in ' + F.country, menu('country', 'f_country')]);
+    if (ML && (F.y0 > ML.yMin || F.y1 < ML.yMax)) list.push([F.y0 === F.y1 ? String(F.y0) : F.y0 + '–' + F.y1, () => { F.y0 = ML.yMin; F.y1 = ML.yMax; dash.draw('f_y0'); dash.draw('f_y1'); }]);
+    if (F.kind) list.push([F.kind, menu('kind', 'f_kind')]);
+    if (F.series) list.push(['Series: “' + $('#f-series').value.trim() + '”', clear('series', '#f-series')]);
+    quals().forEach(([field, base, sel, what]) => { if (F[field] !== base) list.push([n0(F[field]) + '+ ' + what, clear(field, sel, base)]); });
+    return list;
+  }
+  dash.draw('filter_pills', (box) => {
+    const list = active(), ML = WB.ml(), g = WB.get('bat');
+    const count = g.status === 'ok' ? n0(g.n) + ' ' + UNIT[WB.fmt] : null;
+    box.replaceChildren();
+    $('#filter-count').hidden = !list.length;
+    $('#filter-count').textContent = list.length;
+    $('#f-reset').hidden = !list.length;
+    if (!list.length) {
+      const none = document.createElement('span');
+      none.className = 'tc-fpill-none';
+      none.textContent = ML && count ? `No match filters: all ${count}, ${ML.yMin}–${ML.yMax}.` : 'No match filters.';
+      box.append(none);
+      return;
+    }
+    list.forEach(([label, remove]) => {
+      const pill = document.createElement('span'), x = document.createElement('button');
+      pill.className = 'tc-fpill';
+      pill.append(label);
+      x.type = 'button';
+      x.textContent = '×';
+      x.setAttribute('aria-label', 'Remove filter: ' + label);
+      x.addEventListener('click', () => {
+        remove();
+        WB.redraw();
+        (box.querySelector('.tc-fpill button') || toggle).focus();
+      });
+      pill.append(x);
+      box.append(pill);
+    });
+    if (count) {
+      const n = document.createElement('span');
+      n.className = 'tc-fpill-none';
+      n.textContent = count;
+      box.append(n);
+    }
+  });
+  WB.more.push('filter_pills');
+  // Reset clears the minimums too (wb-engine.js's own reset keeps them).
+  $('#f-reset').addEventListener('click', () => {
+    let changed = false;
+    quals().forEach(([field, base, sel]) => { if (F[field] !== base) { F[field] = base; $(sel).value = String(base); changed = true; } });
+    if (changed) WB.redraw();
+  });
+
+  // ---------- the selected player, carried across tabs ----------
+  // The page always has one: WB.pick holds the batter and bowler per format, WB.hub the discipline in view.
+  WB.hub = {role: 'bat'};
+  const KEY = {bat: 'bt', bowl: 'wt'}, SHORT = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'};
+  const hubName = WB.hubName = () => WB.pick[KEY[WB.hub.role]][WB.fmt];
+  const pill = $('#player-pill'), pillName = $('#player-pill-name'), lab = $('#hub-search'), roleSel = $('#hub-role');
+  const live = document.createElement('span');
+  live.className = 'tc-vh';
+  live.setAttribute('role', 'status');
+  pill.after(live);
+  function syncBar() {
+    const onLab = WB.tab === 'player', name = hubName();
+    lab.hidden = !onLab;
+    pill.hidden = onLab || !name;
+    pillName.textContent = name || '';
+    pill.setAttribute('aria-label', name ? 'Selected: ' + name + '. Open in Player Lab' : 'Open Player Lab');
+    pill.title = name ? 'Open ' + name + ' in Player Lab' : '';
+    roleSel.value = WB.hub.role;
+    // Player Lab blocks for one discipline only; one coming back into view draws what it missed.
+    document.querySelectorAll('[data-hub-role]').forEach((e) => { e.hidden = e.dataset.hubRole !== WB.hub.role; });
+    WB.drawStale();
+  }
+  const select0 = WB.selectPlayer;
+  const apply = (role, name) => { WB.hub.role = role; select0(role, name); dash.draw('hub_head'); syncBar(); };
+  WB.selectPlayer = (role, name) => {
+    const before = WB.hub.role + '|' + hubName();
+    apply(role, name);
+    if (WB.tab !== 'player' && name && role + '|' + hubName() !== before) {
+      pill.classList.remove('is-flash');
+      void pill.offsetWidth; // restart the animation
+      pill.classList.add('is-flash');
+      live.textContent = name + ' selected. Open in Player Lab from the bar at the top.';
+    }
+  };
+  // A new format brings back that format's own batter and bowler; every Player Lab view follows.
+  document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => apply(WB.hub.role, hubName())));
+
+  // Player Lab's bar: any player in the format, as a batter or a bowler.
+  lab.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const input = lab.elements.player, typed = input.value.trim(), q = typed.toLowerCase(), ML = WB.ml();
+    if (!q || !ML) return;
+    // An exact name first; otherwise the busiest match in the chosen discipline ("rashid" bowling is Rashid Khan).
+    const balls = new Map(WB.get(roleSel.value, true).data.map((r) => [r.player, r.balls]));
+    const near = ML.players.filter((p) => p.toLowerCase().includes(q)).sort((a, b) => (balls.get(b) || 0) - (balls.get(a) || 0));
+    const name = ML.players.find((p) => p.toLowerCase() === q) || near[0];
+    if (!name) { input.setCustomValidity(`No player in ${WB.names[WB.fmt]} matches “${typed}”.`); input.reportValidity(); return; }
+    input.value = '';
+    WB.selectPlayer(roleSel.value, name);
+  });
+  lab.elements.player.addEventListener('input', (event) => event.target.setCustomValidity(''));
+  // Switching discipline brings back the last batter or bowler picked.
+  roleSel.addEventListener('change', () => WB.selectPlayer(roleSel.value, WB.pick[KEY[roleSel.value]][WB.fmt]));
+  let namesFor = null;
+  dash.draw('hub_names', (list) => {
+    const ML = WB.ml();
+    if (!ML || namesFor === WB.fmt) return;
+    namesFor = WB.fmt;
+    list.replaceChildren(...ML.players.slice().sort((a, b) => a.localeCompare(b)).map((n) => new Option(n, n)));
+  });
+
+  // Spotlight: the headline figures under the filters, as in the tables.
+  const one = (v, d = 1) => (v == null ? '—' : (+v).toFixed(d));
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function tile(label, value, note, cls) {
+    const box = mk('div', 'si-stat'), v = mk('strong', cls, value);
+    box.append(mk('span', 'si-stat-label', label), v, mk('span', 'si-stat-note', note));
+    return box;
+  }
+  const tone = (v) => (v > 0 ? 'si-up' : v < 0 ? 'si-down' : null);
+  dash.draw('hub_head', (el) => {
+    const role = WB.hub.role, name = hubName(), g = WB.get(role);
+    if (g.status === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return; }
+    if (!WB.ready(el, g)) return;
+    el.replaceChildren();
+    const bat = role === 'bat', k = bat ? 'ra' : 'rs', rows = g.data, row = rows.find((r) => r.player === name);
+    const head = mk('div', 'hub-head');
+    head.append(mk('p', 'tc-eyebrow', (bat ? 'Batting' : 'Bowling') + ' · ' + SHORT[WB.fmt]), mk('p', 'hub-name', name));
+    if (row) head.append(mk('p', 'tc-note', [row.team, row.span].filter(Boolean).join(' · ')));
+    el.append(head);
+    if (!row) {
+      el.append(mk('p', 'tc-note hub-miss', `${name} doesn't meet the ${bat ? 'batting' : 'bowling'} minimums under these filters, so there are no headline figures. ` +
+        'Lower the minimums in Filters, or read the career story and match-by-match record below, which need no minimum.'));
+      return;
+    }
+    const rank = rows.filter((r) => r[k] > row[k]).length + 1;
+    const of = `#${rank} of ${n0(rows.length)} qualifying ${bat ? 'batters' : 'bowlers'}`;
+    const mf = (v) => (v == null ? '—' : '×' + one(v, 2));
+    const stats = mk('div', 'si-stats hub-stats');
+    stats.append(...(bat ? [
+      tile('Runs Added', WB.signed(row.ra, 1), of, tone(row.ra)),
+      tile('Per 100 balls', WB.signed(row.ra100, 2), 'Against an average batter in the same situations', tone(row.ra100)),
+      tile('Runs', n0(row.runs), `${n0(row.balls)} balls in ${n0(row.inns)} innings`),
+      tile('Strike rate', one(row.sr), `Average ${one(row.avg)}`),
+      tile('Match factor', mf(row.mf_sr), `Strike rate against the field in the same matches; average ${mf(row.mf_avg)}`)
+    ] : [
+      tile('Runs saved', WB.signed(row.rs, 1), of, tone(row.rs)),
+      tile('Per 100 balls', WB.signed(row.rs100, 2), 'Against an average bowler in the same situations', tone(row.rs100)),
+      tile('Wickets', n0(row.wkts), `${n0(row.balls)} balls in ${n0(row.matches)} matches`),
+      tile('Economy', one(row.econ, 2), `Average ${one(row.avg)}`),
+      tile('Match factor', mf(row.mf_econ), `Economy against the field in the same matches; average ${mf(row.mf_avg)}`)
+    ]));
+    el.append(stats);
+  });
+  WB.more.push('hub_head', 'hub_names');
+
+  function onTab() {
+    syncBar();
+    keepTabInView();
+    const panel = document.querySelector('[data-tab-panel="' + WB.tab + '"]');
+    scope.innerHTML = panel?.dataset.filterScope || '';
+  }
+  document.addEventListener('tc:tab', onTab);
+  // Every view starts on the same player: the format's default batter.
+  apply(WB.hub.role, hubName());
+  onTab();
+})();
+// Tables show a whole number of rows: grow each scroll window by its horizontal scrollbar, if it has one.
+(() => {
+  const fit = (el) => el.style.setProperty('--sbh', Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px');
+  const wraps = document.querySelectorAll('.tc-wrap');
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+    wraps.forEach((el) => ro.observe(el));
+  } else wraps.forEach(fit);
+})();
+</script>

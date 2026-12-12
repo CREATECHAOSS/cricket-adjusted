@@ -371,7 +371,7 @@
       svg.insert('line', 'text').attr('x1', mid).attr('x2', mid).attr('y1', 17 + row * 17).attr('y2', m.t)
         .style('stroke', COLOR[c.kind]).attr('stroke-opacity', 0.5);
     });
-    svg.append('g').attr('class', 'wb-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+    svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => (v > 0 ? '+' + v : String(v))));
     const rule = (v, cls) => svg.append('line').attr('class', cls).attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v));
     rule(0, 'wb-ref');
@@ -386,7 +386,7 @@
       const left = Math.min(x(i), W - 32);
       if (left < edge) return;
       edge = left + (narrow ? 38 : 44);
-      svg.append('text').attr('class', 'wb-axlab').attr('x', left).attr('y', H - 5).text(e.year);
+      svg.append('text').attr('class', 'tc-axlab').attr('x', left).attr('y', H - 5).text(e.year);
     });
 
     const cursor = svg.append('line').attr('class', 'cs-cursor').attr('y1', m.t).attr('y2', H - m.b).style('display', 'none');
@@ -462,7 +462,7 @@
 
   function card(ms, res, who, role, types) {
     const box = el('div', 'cs-story');
-    box.append(el('h4', 'wb-h3', 'What actually changed?'));
+    box.append(el('h4', 'tc-h3', 'What actually changed?'));
     const within = (c) => (i) => i >= c.i && i <= c.j;
     const m = {};
     ['peak', 'slump', 'comeback'].forEach((k) => { if (res[k]) m[k] = measures(res[k].t, typeTotals(types, ms, within(res[k]))); });
@@ -474,10 +474,10 @@
     box.append(text, table(res, m, role, types));
     if (res.slump) {
       const pct = Math.round(100 * res.slump.chance);
-      box.append(el('p', 'wb-note', `Luck check: the same matches in a random order give a stretch this bad ${pct < 1 ? 'less than 1' : pct}% of the time, so ${
+      box.append(el('p', 'tc-note', `Luck check: the same matches in a random order give a stretch this bad ${pct < 1 ? 'less than 1' : pct}% of the time, so ${
         pct <= 20 ? 'it is unlikely to be luck alone' : pct <= 50 ? 'luck may have played some part' : 'luck could easily explain much of it'}.`));
     }
-    if (role === 'bowl') box.append(el('p', 'wb-note', 'The pace and spin split covers batting only: the data has no batter handedness for bowlers.'));
+    if (role === 'bowl') box.append(el('p', 'tc-note', 'The pace and spin split covers batting only: the data has no batter handedness for bowlers.'));
     return box;
   }
 
@@ -509,18 +509,18 @@
     const {ms, res} = analysis(ML, who, role);
     const verb = role === 'bat' ? 'batted' : 'bowled';
     if (!res.ok) {
-      box.append(el('p', 'wb-p', `Not enough for a career story: ${who} ${verb} in ${res.n} ${res.n === 1 ? 'match' : 'matches'} (${res.balls} balls) under these filters. ` +
+      box.append(el('p', 'tc-p', `Not enough for a career story: ${who} ${verb} in ${res.n} ${res.n === 1 ? 'match' : 'matches'} (${res.balls} balls) under these filters. ` +
         `It takes at least ${res.need.n} matches and ${res.need.balls} balls.`));
       return;
     }
-    const grid = el('div', 'cs-grid'), left = el('div', 'cs-left'), chart = el('div', 'wb-chart cs-chart');
+    const grid = el('div', 'cs-grid'), left = el('div', 'cs-left'), chart = el('div', 'tc-chart cs-chart');
     const key = el('ul', 'cs-legend');
     [['cs-key-line', 'Rolling rate'], ['cs-key-mean', `Career rate (${signed(res.mu)})`], ['cs-key-zero', 'Average player (0)']].forEach(([cls, text]) => {
       const li = el('li'); li.append(el('i', cls), document.createTextNode(text)); key.append(li);
     });
     const cfg = res.cfg;
     left.append(el('h4', 'wb-h4', `${role === 'bat' ? 'Runs Added' : 'Runs saved'} per 100 balls, rolling`), chart, key,
-      el('p', 'wb-note', `Each point on the line covers the ${cfg.win} or so matches around it (more if needed to reach ${cfg.winBalls} balls, up to ${cfg.winMax}). ` +
+      el('p', 'tc-note', `Each point on the line covers the ${cfg.win} or so matches around it (more if needed to reach ${cfg.winBalls} balls, up to ${cfg.winMax}). ` +
         'The flat bars in the shaded stretches are the average of just those matches, so a short, sharp spell reads further from zero than the smoother line. ' +
         'Matches are spaced evenly, so injuries and off-seasons take no room.'));
     grid.append(left);

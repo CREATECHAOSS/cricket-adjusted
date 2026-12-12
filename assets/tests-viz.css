@@ -250,8 +250,6 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 /* All-rounders quadrant names in the outer corners */
 .tc .ar-quad { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; fill: var(--color-fg-muted); }
 /* Responsive polish: compact controls, independent geography cards and accessible help. */
-.tc [hidden] { display: none !important; }
-.tc [id] { scroll-margin-top: calc(var(--tc-sticky-h, 64px) + 16px); }
 .tc-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .tc .tc-controls input, .tc .tc-controls select { max-width: 100%; min-width: 0; }
 .tc .tc-controls label { flex-wrap: wrap; }
