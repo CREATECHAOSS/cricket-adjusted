@@ -25,7 +25,7 @@ def nav_html(which):
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     for asset in ('assets/theme.css', 'assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
-                  'assets/tests-stories.js', 'assets/tests-venues.js',
+                  'assets/tests-stories.js', 'assets/tests-venues.js', 'assets/tests-alltime.js',
                   'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
                   'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js'):
         if f'../{asset}"' in body:
@@ -96,6 +96,10 @@ if __name__ == '__main__':
     T_SRC = {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}
     # Ground names and 3rd/4th-innings splits (scripts/tests_meta.py) wait until a section that uses them is near.
     T_SRC['meta'] = {'url': '../data/tests/tests_meta.json?v=' + ver('data/tests/tests_meta.json'), 'lazy': True}
+    # The All-Time Tests box-score layer (scripts/hist_tests.py), fetched by assets/tests-alltime.js: careers once the
+    # group is near, the match-by-match file only when an era or team filter needs it.
+    for k, f in (('hist_careers', 'hist_tests_careers'), ('hist_box', 'hist_tests_box')):
+        T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
     open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, T_SRC, 't', repo))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings

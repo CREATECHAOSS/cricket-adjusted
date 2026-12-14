@@ -82,6 +82,7 @@
       </ul>
       <p class="n-figcap">Era-par table: 139 Test seasons, 1877 to 2026. Batters need 20+ innings, bowlers 50+ Test wickets.</p>
       <p><b>ODIs, 1971–2026 (box-score layer).</b> Full scorecards for all 5,048 men's ODIs (ESPNcricinfo to March 2024, Cricsheet after) give Match Factors and Pitch-Normalized Impact back to 1971, in <code>scripts/hist_odi.py</code>.<br>It stays apart from Runs Added and WPA. As a check, for the same player in the same ODI since 2003 its Impact correlates with Runs Added at r = 0.90 (batting) and 0.89 (bowling).</p>
+      <p><b>Tests, 1877–2026 (box-score layer).</b> Full scorecards for all 2,642 men's Tests (ESPNcricinfo to March 2024, Cricsheet after) give leave-one-out Match Factors and Pitch-Normalized Impact on a 31-par pitch back to 1877, in <code>scripts/hist_tests.py</code>; on the 801 Tests both sources hold, 99.9% of innings lines agree.<br>It stays apart from the ball-by-ball layer. Par has a floor of 16 but no ceiling, so each wicket earns exactly 31 runs even on a road, and ten legends' career totals match Statsguru exactly.</p>
     </div>
   </div>
 

@@ -38,6 +38,7 @@ so they filter by team, era and minimums only.
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` column in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
+| `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
 
@@ -88,6 +89,24 @@ python scripts/hist_odi.py                 # reads raw/historical and raw/odis_j
 python -m unittest discover -s scripts -p "test_hist_odi.py"
 ```
 
+### Box-score Test layer (1877–2026)
+
+The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, March 1877) to the Christchurch Test of 27 November 2026, measured from scorecards rather than balls. It never feeds the ball-by-ball figures (xAvg, Bat+, True Talent), and both files carry `meta.layer = "Box-score · 1877–2026"` and a `meta.badge` sentence.
+
+- **Sources.** A Kaggle export of ESPNcricinfo Test scorecards (`raw/historical/archive (2).zip`, kept out of git): Tests No. 1 to No. 2537 (30 March 2024), with no gaps, and the playing XIs. Balls faced are missing for most Tests before 1990, so the layer uses runs, dismissals, wickets and runs conceded only. The 105 Tests after No. 2537 come from Cricsheet (`raw/tests_json.zip`), summed into the same box score; Cricsheet lacks Tests 2573, 2574, 2604, 2621, 2636, 2642 and 2644, so they are missing.
+- **One player, two ids.** Cricsheet names its files by ESPNcricinfo match id and records the Test number, so the 801 Tests both sources hold pair exactly. An innings line unique on both sides links the Cricsheet id to the Cricinfo id (971 players); there, 99.9% of batting and 99.3% of bowling innings lines agree exactly, and after linking 99.99% of players' match runs and 100% of their wickets do. Career Tests, innings, not-outs, runs and wickets match Statsguru exactly for Bradman, Sobers, Gavaskar, Tendulkar, Lara, Warne, McGrath, Muralidaran, Marshall and Hadlee (a unit test checks it).
+- **Par.** A Test's par A is the rest of the match's runs per wicket (every other batter, both sides; for a bowler, every other bowler's runs conceded per wicket), shrunk toward that year's Test level with a prior of 5 wickets.
+- **Match Factor (Avg)**, leave-one-out: average divided by the rest of the same Tests' average, summed over a career as ratios of sums; bowlers the other way round.
+- **Impact** (runs): batting `runs − outs·A`, bowling `wickets·A − conceded`. **Pitch-Normalized Impact (PNI)** = Impact × 31 / max(A, 16): on a neutral 31-par pitch each out costs 31, each wicket earns 31, and a run is worth 31 / A. The floor holds freak low-scoring Tests to ×1.94. Unlike the Tests page's ball-by-ball single-Test impact (clamped 16–55) there is no ceiling: above 55 a wicket would earn more than 31 (50 for Kumble at Sydney 2004) and road Tests crowded the top of the bowling list.
+- **On the page.** Rankings ends with a fourth group, **All-Time Tests** (`assets/tests-alltime.js`), badged `Box-score · 1877–2026` with a "?" explainer, while True Talent and the full tables are badged `Ball-by-ball · 2001–2026`. A Batting, Bowling or All-Round (total PNI) leaderboard sorts by career PNI, PNI per Test, Match Factor (Avg) or raw average, with its own era, team, minimum (Tests or innings) and search filters; below it, the Top 25 single-Test performances (combined, batting or bowling). Both default to **Classic Top-8 Test nations** (Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies: 2,359 Tests), so mismatches such as Mulder's 367* v Zimbabwe (2025) don't crowd the default lists; unticking it shows every Test. `hist_tests_careers.json` (1.2 MB: careers for both scopes as column tables, and each scope's Top 25 single Tests) is fetched once the group is near and paints the default view on its own; `hist_tests_box.json` (6 MB, one row per player per Test) is fetched only when an era or team filter needs it. The page's match filters don't apply to it.
+- **What a scorecard can't see.** PNI measures dominance over the Test's own par, not the match situation: Laxman's 281 at Kolkata (2001) ranks #120 and Lara's 153* at Barbados (1999) #1,607 among Top-8 player-Tests, because the follow-on and the fourth-innings chase are invisible in a box score. Laker's 19/90 (1956) is #1.
+- **Known gaps.** 41 early players have no name in the Kaggle set and show as "Unnamed (ESPNcricinfo player N)". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
+
+```sh
+python scripts/hist_tests.py               # reads raw/historical and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report
+python -m unittest discover -s scripts -p "test_hist_tests.py"
+```
+
 ### Supplemental matches (Afghanistan)
 
 Cricsheet withholds every Afghanistan international. `scripts/load_supplemental.py` fills the gap from two public ball-by-ball CSV sets: [ICC-Cricket-World-Cup-2023-Data-Analysis-Project](https://github.com/Shivanshu2407/ICC-Cricket-World-Cup-2023-Data-Analysis-Project) (the 2023 World Cup, with Cricsheet-style names) and [Cricket-Ball-by-Ball-Dataset](https://github.com/Harry19s/Cricket-Ball-by-Ball-Dataset) (T20 World Cups, the 2025 Champions Trophy and some 2024 series). It keeps only matches whose `(date, sorted teams, format)` Cricsheet lacks (a one-day date slip against a Cricsheet match also counts as a duplicate), takes the format from the innings length (two files hold matches of the other format), and writes Cricsheet-format ZIPs to `raw/supplemental/`. `cricsheet_io.matches()` reads a ZIP's twin from there, so every white-ball script sees the extra matches. The second set has surnames only, no non-striker, no result and no target: names are matched to Cricsheet ids through team squads and a short alias list (unknown players get a stable id starting with `x`, and no bowling style), the non-striker is rebuilt from who faces and who is out, and the winner comes from the totals and any super over. A chase cut short, or an innings with balls missing, is recorded with no result. `manifest.csv` and `name_map.csv` beside the ZIPs list every match and name decision. Checked against the 302 matches of the second set that Cricsheet also holds, the rebuilt non-striker agrees on 97.6% of balls and never named the wrong winner: its 27 disagreements were rain-hit or truncated games it called a no result, a tie or a super-over result Cricsheet records differently.
@@ -124,6 +143,7 @@ Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/
 
 - Ball-by-ball data: [Cricsheet](https://cricsheet.org), under the Open Data Commons Attribution License.
 - Career batting to Dec 2019 and career bowling (50+ wickets, to 9 Dec 2026): ESPNcricinfo Statsguru.
+- Box-score layers: ESPNcricinfo Test (1877–Mar 2024) and ODI (1971–Mar 2024) scorecards, via a Kaggle export.
 
 ## Limits
 
