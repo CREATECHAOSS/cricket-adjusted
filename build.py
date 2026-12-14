@@ -27,7 +27,7 @@ def page(title, body, sources, which, repo):
     for asset in ('assets/theme.css', 'assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
                   'assets/tests-stories.js', 'assets/tests-venues.js',
                   'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
-                  'assets/wb-stories.js', 'assets/wb-venues.js'):
+                  'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js'):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
@@ -103,7 +103,9 @@ if __name__ == '__main__':
     W_SRC = dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()},
                  ml_T20I=lazy('wb_ml_T20I'), ml_ODI=lazy('wb_ml_ODI'),
                  **{f'style_{f}': lazy(f'wb_style_{f}') for f in ('IPL', 'T20I', 'ODI')},
-                 **{f'ridge_{f}': lazy(f'wb_ridge_{f}') for f in ('IPL', 'T20I', 'ODI')})
+                 **{f'ridge_{f}': lazy(f'wb_ridge_{f}') for f in ('IPL', 'T20I', 'ODI')},
+                 # The All-Time ODI box-score layer (scripts/hist_odi.py): fetched only in ODI mode, by assets/wb-alltime.js.
+                 hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'))
     open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)

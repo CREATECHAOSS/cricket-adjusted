@@ -37,6 +37,7 @@ so they filter by team, era and minimums only.
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` column in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
+| `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
 
@@ -68,6 +69,24 @@ The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its
 `wb_model.py` rewrites those files without `wpa`, so run `wb_wpa.py --export` after it, from the same ZIPs; it stops if a match or row doesn't line up. It reads the ZIPs from `raw/` (`--raw` to change), fits one win probability model per format, and prints held-out calibration and the top single matches (`--no-check` skips the calibration). The chase is a logistic model in monotone terms of runs needed (scaled by the match's par), balls left and wickets in hand; the first innings averages that model over the totals still reachable. Held-out chasing deciles are mostly within 3 points of outcomes, and the last over or two can be off by about 10. Matches without a result get `null`.
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
+
+### Box-score ODI layer (1971–2026)
+
+A second, separate ODI layer built from scorecards instead of balls, so careers that began before Cricsheet's ODI data (2003) can be measured: every men's ODI since No. 1 in January 1971. It never feeds Runs Added, WPA or the ridge ratings, and both its files carry `meta.layer = "Box-score · 1971–2026"` and a `meta.badge` sentence for the page to show beside its figures.
+
+- **Sources.** A Kaggle export of ESPNcricinfo ODI scorecards (`raw/historical/archive (3).zip`, kept out of git): every ODI from 5 Jan 1971 to 18 Mar 2024, with runs, balls and dismissal for each batting innings and balls, runs and wickets for each bowling spell. ODIs after that come from Cricsheet, summed into the same box score. In 99.5% of team innings the batters' runs plus extras equal the official total.
+- **One player, two ids.** The 2,332 ODIs held by both sources are paired by date and teams. A batting or bowling line that is unique on both sides links the Cricinfo id to the Cricsheet id (1,786 players linked). In those matches, 99.8% of Cricsheet batting lines and 99.6% of bowling lines equal the Kaggle line exactly.
+- **Match Factor** (Kimber style): average, or strike rate, divided by the rest of the match's (every other batter, both sides), summed over a career; bowlers the other way round.
+- **Impact** (match runs): batting `runs − ½·outs·A − ½·balls·S`; bowling `½·wickets·A + ½·balls·S − conceded`, where A and S are the rest of the match's runs per wicket and per ball, shrunk toward that year's ODI level (priors: 5 wickets, 150 balls). An innings at the match's own average and strike rate scores 0. **Pitch-Normalized Impact (PNI)** is Impact × L / A, with L the runs per wicket of all ODIs 1971–2026 (28.1 for batting, 32.2 for bowling), so a run above par on a low-scoring pitch counts for more.
+- **Check against Runs Added.** For the same player in the same ODI (2003–2026, full members), Impact and Runs Added correlate at r = 0.90 (batting) and 0.89 (bowling). The two are related but not the same measure, so they are not to be put on one scale.
+- **On the page.** In ODI mode only, Rankings shows a third group, **All-Time ODIs** (`assets/wb-alltime.js`): a batting or bowling leaderboard sortable by career PNI, Match Factor (Avg), Match Factor (SR or Econ) and raw average, with its own era, team, full-member, minimum-innings and search filters, and the Top 25 single-match performances by PNI. It fetches `hist_odi_careers.json` (first paint) and `hist_odi_box.json` (filters and single matches) only once ODIs are picked and the group is near the screen, so IPL and T20I readers never download them. The page's match filters don't apply to it, and in ODI mode the True Talent and Full tables groups are badged `Ball-by-ball · 2003–2026`.
+- **What a scorecard can't see.** PNI knows the pitch, not the stakes: Tendulkar's 143 in Sharjah (1998) ranks far down the single-match list because it came in a high-scoring chase he didn't finish. That kind of context is what WPA measures, from 2003 on.
+- **Known gaps.** Without the `raw/supplemental/` ZIPs, Afghanistan's ODIs after March 2024 are missing (Cricsheet withholds them). Players who first appear after March 2024 keep a Cricsheet id.
+
+```sh
+python scripts/hist_odi.py                 # reads raw/historical and raw/odis_json.zip; writes data/white-ball/hist_odi_*.json
+python -m unittest discover -s scripts -p "test_hist_odi.py"
+```
 
 ### Supplemental matches (Afghanistan)
 
