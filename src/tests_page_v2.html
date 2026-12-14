@@ -21,6 +21,28 @@
 .imp-empty{display:none}
 .imp-card:has(> .imp-box[hidden]) .imp-empty{display:block}
 
+/* All-Time Tests (box-score layer): its own badge colour so it never reads as part of the ball-by-ball views */
+.ht-group{border-top:2px dashed var(--color-border-line);padding-top:18px}
+.tc-badge.ht-badge{background:transparent;border:1.5px solid var(--series-3);color:var(--color-fg);font-weight:600}
+.tc-group-head .tc-badge.ht-bbb{margin-left:6px}
+.ht-sep{margin:-4px 0 14px}
+.ht-controls{flex-wrap:wrap;margin:4px 0 12px}
+.ht-controls .ht-top8{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ht-table td.ht-name{font-weight:600}
+.tc-table tbody tr.ht-link{cursor:pointer}
+.tc-table tbody tr.ht-link:hover td{background:var(--color-panel)}
+.tc-table tbody tr.ht-link:focus-visible{outline:2px solid var(--series-1);outline-offset:-2px}
+.tc-table td.ht-pos{color:var(--color-ok)}
+.tc-table td.ht-neg{color:var(--color-bad)}
+.ht-actions{margin-top:8px}
+.ht-wait{color:var(--color-fg-muted);padding:14px 10px}
+.ht-list{list-style:none;margin:6px 0 0;padding:0;columns:2 420px;column-gap:28px}
+.ht-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--color-border-line);break-inside:avoid}
+.ht-rank{color:var(--color-fg-muted);font-variant-numeric:tabular-nums;text-align:right}
+.ht-fig{font-variant-numeric:tabular-nums}
+.ht-ctx{font-size:12px;color:var(--color-fg-muted)}
+.ht-val{font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-ok)}
+
 </style>
 
 <div class="tc" data-theme="editorial">
@@ -107,15 +129,15 @@
 
   <!-- ===================================== Rankings ===================================== -->
   <section class="tc-panel" id="panel-rankings" role="tabpanel" aria-labelledby="tab-rankings" tabindex="-1" data-tab-panel="rankings"
-    data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–2026 section has its own team, era and minimum filters.">
+    data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–2026 sections have their own team, era and minimum filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
       <h2 class="tc-h2">Who rates highest once the context is stripped out</h2>
-      <p class="tc-note">True Talent ratings from every ball bowled since 2001, era-adjusted careers back to 1877, and the full ball-by-ball tables. Select any player to carry them to Player Lab.</p>
+      <p class="tc-note">True Talent ratings from every ball bowled since 2001, era-adjusted careers back to 1877, the full ball-by-ball tables, and the All-Time Tests box-score layer built from every scorecard since 1877. Select any player in the ball-by-ball views to carry them to Player Lab.</p>
     </header>
 
     <div class="tc-group" id="grp-true-talent">
-      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every Test since 2001</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every Test since 2001</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–2026</span></header>
       <section class="tc-card" id="true-talent" data-tt-role="bat" aria-labelledby="true-talent-title">
         <div class="tc-card-head">
           <div>
@@ -243,7 +265,7 @@
     </details>
 
     <div class="tc-group" id="grp-tables">
-      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Full ball-by-ball tables, 2001–2026</h3><span class="tc-badge tc-badge-live">Follows match filters</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Full ball-by-ball tables, 2001–2026</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–2026</span></header>
       <div class="tc-card" id="xbat-card">
         <h3 class="tc-h3">Batters: actual vs expected</h3>
         <div class="tc-controls tc-search-row"><label>Search <input class="tc-search" id="xb-q" type="search" placeholder="Player name" aria-label="Search a batter"></label></div>
@@ -285,6 +307,50 @@
         <button type="button" class="tc-btn" data-less="xw" disabled>Show top 50</button>
         <p class="tc-note">Expected figures are what an average bowler would have taken and conceded against the same batters, on the same pitches, at the same stage of the innings. The opening qualification is 3,000 balls and 30 wickets. <b>Match avg</b> is what everyone else's wickets cost in their Tests.</p>
       </div>
+    </div>
+
+    <!-- All-Time Tests: the separate box-score layer (scripts/hist_tests.py). assets/tests-alltime.js fetches its careers
+         file only once the group is near the screen, and the 6 MB match-by-match file only when an era or team filter needs it. -->
+    <div class="tc-group ht-group" id="alltime-tests">
+      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">All-Time Tests</h3><span class="tc-badge ht-badge">Box-score · 1877–2026</span><button type="button" class="metric-info" id="ht-help" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <p class="tc-note ht-sep">A separate layer, built from the scorecard of every men's Test since 1877 rather than ball by ball. It is not the ball-by-ball figures above, is never mixed with them, and the match filters don't apply to it.</p>
+      <section class="tc-card" id="ht-board" aria-labelledby="ht-board-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="ht-board-title">All-Time Test Leaderboard (1877–2026)</h3>
+            <p class="tc-note" data-draw="ht_sub">Every men's Test since 1877, ranked by career Pitch-Normalized Impact.</p>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Batting, bowling or all-round leaderboard"><button type="button" data-ht-role="bat" aria-pressed="true">Batting</button><button type="button" data-ht-role="bowl" aria-pressed="false">Bowling</button><button type="button" data-ht-role="all" aria-pressed="false">All-Round (Total PNI)</button></div>
+        </div>
+        <form class="tc-controls ht-controls" id="ht-controls" aria-label="All-Time Test leaderboard options">
+          <label>Sort by <select class="dash-select" name="sort"></select></label>
+          <label>Era <select class="dash-select" name="era"></select></label>
+          <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
+          <label>Minimum <select class="dash-select" name="min"><option value="t10">10 Tests</option><option value="t20" selected>20 Tests</option><option value="t50">50 Tests</option><option value="t100">100 Tests</option><option value="i20">20 innings</option><option value="i50">50 innings</option><option value="i100">100 innings</option><option value="i200">200 innings</option></select></label>
+          <label>Search <input class="tc-search" name="q" type="search" placeholder="Search a player" aria-label="Search the All-Time Test leaderboard"></label>
+          <label class="ht-top8"><input type="checkbox" name="top8" checked> Classic Top-8 Test nations</label>
+        </form>
+        <div class="tc-wrap">
+          <table class="tc-table ht-table" id="ht-table">
+            <thead data-draw="ht_head"></thead>
+            <tbody data-draw="ht_rows"></tbody>
+          </table>
+        </div>
+        <div class="ht-actions"><button type="button" class="tc-btn" id="ht-more" hidden>Show 50 more</button></div>
+        <p class="tc-note" data-draw="ht_foot" role="status"></p>
+        <p class="tc-note">MF Avg = leave-one-out Match Factor: average against everyone else's in the same Tests (1.20 = 20% better). PNI = Pitch-Normalized Impact: runs above each Test's own par, on a neutral 31-par pitch. Tests and innings count in the chosen role (batting innings for All-Round). Every column sorts; click again to reverse. Players from 2001 on can be selected for Player Lab. <b>Classic Top-8 Test nations</b> keeps only Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies; untick it for every Test. Era and team filters count only the Tests inside them.</p>
+      </section>
+
+      <section class="tc-card" id="ht-greatest" aria-labelledby="ht-greatest-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="ht-greatest-title">Greatest Single-Test Performances (1877–2026)</h3>
+            <p class="tc-note" data-draw="ht_top_note">Top 25 by single-Test Pitch-Normalized Impact.</p>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Combined, batting or bowling performances"><button type="button" data-htg-kind="combined" aria-pressed="true">Combined</button><button type="button" data-htg-kind="bat" aria-pressed="false">Batting</button><button type="button" data-htg-kind="bowl" aria-pressed="false">Bowling</button></div>
+        </div>
+        <ol class="ht-list" data-draw="ht_top"></ol>
+      </section>
     </div>
   </section>
 
@@ -1302,6 +1368,7 @@ dash.draw('phase_chart', (el) => {
 <script src="../assets/tests-geography.js"></script>
 <script src="../assets/tests-stories.js"></script>
 <script src="../assets/tests-venues.js"></script>
+<script src="../assets/tests-alltime.js"></script>
 
 <script>
 // True Talent: joint ridge model ratings (data/tests/tests_ridge.json) as a range plot of 90% intervals.
@@ -1630,8 +1697,13 @@ dash.draw('phase_chart', (el) => {
   const barHome = () => mark.getBoundingClientRect().top + scrollY;
   const toTabs = () => { if (scrollY > barHome() + 1) scrollTo({top: barHome(), behavior: 'auto'}); };
   // The bar's height sets every anchor's scroll margin, so a jump never lands under it.
-  const fitBar = () => root.style.setProperty('--tc-sticky-h', bar.offsetHeight + 'px');
-  if ('ResizeObserver' in window) new ResizeObserver(fitBar).observe(bar);
+  // Written in the next frame and only when it changed, so the observer never re-triggers itself in one frame
+  // (Chrome reports that as "ResizeObserver loop completed with undelivered notifications").
+  const fitBar = () => {
+    const v = bar.offsetHeight + 'px';
+    if (root.style.getPropertyValue('--tc-sticky-h') !== v) root.style.setProperty('--tc-sticky-h', v);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(fitBar)).observe(bar);
   fitBar();
   function keepTabInView() {
     const tab = tabs.find((t) => t.dataset.tab === TC.tab), strip = tab?.parentElement;
@@ -1782,10 +1854,14 @@ dash.draw('phase_chart', (el) => {
 })();
 // Tables show a whole number of rows: grow each scroll window by its horizontal scrollbar, if it has one.
 (() => {
-  const fit = (el) => el.style.setProperty('--sbh', Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px');
+  // Setting --sbh resizes the window it measures, so write it in the next frame and only when it changed: no loop.
+  const fit = (el) => {
+    const v = Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px';
+    if (el.style.getPropertyValue('--sbh') !== v) el.style.setProperty('--sbh', v);
+  };
   const wraps = document.querySelectorAll('.tc-wrap');
   if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+    const ro = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach((e) => fit(e.target))));
     wraps.forEach((el) => ro.observe(el));
   } else wraps.forEach(fit);
 })();
