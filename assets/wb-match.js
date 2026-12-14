@@ -335,27 +335,8 @@
   });
 
   // ---------- the "?" beside the measure ----------
-  const help = $('#si-help'), pop = document.createElement('div');
-  pop.className = 'metric-popover'; pop.id = 'si-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
-  document.body.append(pop);
-  const hide = () => { pop.hidden = true; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); };
-  const show = () => {
-    pop.textContent = HELPS[metric];
-    pop.hidden = false;
-    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
-    const r = help.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
-    pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 8)) + 'px';
-  };
-  let openOnPress = false;
-  help.onpointerdown = () => { openOnPress = !pop.hidden; };
-  help.onclick = (e) => { e.preventDefault(); if (openOnPress && e.pointerType !== 'mouse') hide(); else show(); openOnPress = false; };
-  help.onpointerenter = (e) => { if (e.pointerType === 'mouse') show(); };
-  help.onpointerleave = (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); };
-  help.onfocus = show; help.onblur = hide;
-  document.addEventListener('click', (e) => { if (e.target !== help) hide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  window.addEventListener('scroll', hide, true);
+  const help = $('#si-help');
+  WB.explain.set('si', () => HELPS[metric]);
 
   // ---------- controls ----------
   // The measure and batting/bowling toggles sit with the greatest matches and again on the match-by-match card;

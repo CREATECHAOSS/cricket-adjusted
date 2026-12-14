@@ -302,7 +302,7 @@ def calibrate(bat, bowl, link_rev_names, wbml_path):
     return res
 
 
-def compact(bat, bowl, matches, careers_):
+def compact(bat, bowl, matches, careers_, cs_name):
     players = sorted(careers_, key=lambda p: careers_[p]['name'])
     pidx = {p: i for i, p in enumerate(players)}
     teams = sorted(set(matches.t1) | set(matches.t2))
@@ -322,7 +322,9 @@ def compact(bat, bowl, matches, careers_):
     w = [[pidx[r.pid], midx[r.mk], tidx.get(r.team, -1), opp(r.mk, r.team), r.balls, r.conc, r.wkts,
           int(r.oconc), int(r.oballs), int(r.owkts), round(r.imp, 2), round(r.pni, 2)] for r in bowl.itertuples()]
     names = [careers_[p]['name'] for p in players]
-    return dict(players=names, player_ids=players, teams=teams, match_cols=match_cols, matches=mrows,
+    # cs: the player's Cricsheet name (null for careers that ended before 2002), so the page can open the
+    # ball-by-ball Player Lab for them
+    return dict(players=names, player_ids=players, cs=[cs_name.get(p) for p in players], teams=teams, match_cols=match_cols, matches=mrows,
                 bat_cols=bat_cols, bat=b, bowl_cols=bowl_cols, bowl=w)
 
 
@@ -370,6 +372,9 @@ def main():
     for c, n in cnames.items():
         rev[c].append(n)
     calib = calibrate(bat, bowl, rev, Path(a.out) / 'wb_ml_ODI.json')
+    cs_name = {**cnames, **{k: cnames.get(c, c) for c, k in link.items()}}
+    for pid, o in car.items():
+        o['cs'] = cs_name.get(pid)
     report['calibration_vs_runs_added'] = calib
 
     print(json.dumps(report, indent=1, default=str))
@@ -392,7 +397,7 @@ def main():
                 checks=report)
     out = Path(a.out)
     with open(out / 'hist_odi_box.json', 'w', encoding='utf-8') as f:
-        json.dump(dict(meta=meta, **compact(bat, bowl, matches, car)), f, separators=(',', ':'), ensure_ascii=False)
+        json.dump(dict(meta=meta, **compact(bat, bowl, matches, car, cs_name)), f, separators=(',', ':'), ensure_ascii=False)
     rows = sorted(car.values(), key=lambda o: -(o.get('bat_pni', 0) or 0) - (o.get('bowl_pni', 0) or 0))
     with open(out / 'hist_odi_careers.json', 'w', encoding='utf-8') as f:
         json.dump(dict(meta=meta, rows=rows), f, separators=(',', ':'), ensure_ascii=False)
