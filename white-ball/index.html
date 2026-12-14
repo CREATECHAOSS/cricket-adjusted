@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=18ab71db", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=ec6aedb3", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=2826d9e7", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=18ab71db", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=ec6aedb3", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=2826d9e7", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=71c6e49b", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=cd3c3e04", "lazy": true}};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
@@ -320,6 +320,20 @@
   .wb-formatbar .tc-seg button{flex:1 1 0;min-width:0;padding:0 8px}
 }
 @media print{.wb-formatbar{display:none}}
+/* All-Time ODIs (box-score layer): its own badge colour so it never reads as part of the ball-by-ball views */
+.at-group{border-top:2px dashed var(--color-border-line);padding-top:18px}
+.tc-badge.at-badge{background:transparent;border:1.5px solid var(--series-3);color:var(--color-fg);font-weight:600}
+.tc-badge.wb-bbb{margin-left:6px}
+.at-sep{margin:-4px 0 14px}
+.at-controls{flex-wrap:wrap;margin:4px 0 12px}
+.at-table td.at-name{font-weight:600}
+.at-wait{color:var(--color-fg-muted);padding:14px 10px}
+.at-list{list-style:none;margin:6px 0 0;padding:0;columns:2 420px;column-gap:28px}
+.at-list li{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--color-border-line);break-inside:avoid}
+.at-rank{color:var(--color-fg-muted);font-variant-numeric:tabular-nums;text-align:right}
+.at-fig{font-variant-numeric:tabular-nums}
+.at-ctx{font-size:12px;color:var(--color-fg-muted)}
+.at-val{font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-ok)}
 </style>
 
 <div class="tc wb" data-theme="editorial">
@@ -393,7 +407,7 @@
 
   <!-- ===================================== Rankings ===================================== -->
   <section class="tc-panel" id="panel-rankings" role="tabpanel" aria-labelledby="tab-rankings" tabindex="-1" data-tab-panel="rankings"
-    data-filter-scope="&lt;b&gt;Match filters change the batting and bowling tables on this tab.&lt;/b&gt; True Talent is fitted once per format on every ball, so the filters don't apply to it.">
+    data-filter-scope="&lt;b&gt;Match filters change the batting and bowling tables on this tab.&lt;/b&gt; True Talent is fitted once per format on every ball, so the filters don't apply to it. In ODIs, the All-Time box-score view has its own filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
       <h2 class="tc-h2">Who adds the most once the context is stripped out</h2>
@@ -406,7 +420,7 @@
     </header>
 
     <div class="tc-group" id="true-talent">
-      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every ball · ignores filters</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every ball · ignores filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–2026</span></header>
       <section class="tc-card" id="wb-tt" data-tt-role="bat" aria-labelledby="wb-tt-title">
         <div class="tc-card-head">
           <div class="tt-card-intro">
@@ -438,7 +452,7 @@
     </div>
 
     <div class="tc-group" id="tables">
-      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Full tables</h3><span class="tc-badge tc-badge-live">Follows match filters</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Full tables</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–2026</span></header>
       <section class="tc-card" id="batting" aria-labelledby="bat-table-title">
         <div class="tc-card-head">
           <div>
@@ -495,6 +509,49 @@
           <button type="button" class="tc-btn" data-less="w" hidden>Show top 50</button>
         </div>
         <p class="tc-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six.</p>
+      </section>
+    </div>
+    <!-- All-Time ODIs: the separate box-score layer (scripts/hist_odi.py). ODI mode only; assets/wb-alltime.js fetches its
+         files only once ODIs are picked and the group is near, so IPL and T20I readers never download them. -->
+    <div class="tc-group at-group" id="alltime-odi" data-odi-only data-offstage hidden>
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">All-Time ODIs</h3><span class="tc-badge at-badge">Box-score · 1971–2026</span><button type="button" class="metric-info" id="at-help" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <p class="tc-note at-sep">A separate layer, built from the scorecard of every men's ODI since 1971 rather than ball by ball. It is not Runs Added or WPA, is never mixed with them, and the match filters above don't apply to it.</p>
+      <section class="tc-card" id="at-board" aria-labelledby="at-board-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="at-board-title">All-Time ODI Leaderboard (1971–2026)</h3>
+            <p class="tc-note" data-draw="at_sub">Every men's ODI since 1971, ranked by career Pitch-Normalized Impact.</p>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Batting or bowling leaderboard"><button type="button" data-at-role="bat" aria-pressed="true">Batting</button><button type="button" data-at-role="bowl" aria-pressed="false">Bowling</button></div>
+        </div>
+        <form class="tc-controls at-controls" id="at-controls" aria-label="All-Time ODI leaderboard options">
+          <label>Sort by <select class="dash-select" name="sort"></select></label>
+          <label>Era <select class="dash-select" name="era"></select></label>
+          <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
+          <label>Matches <select class="dash-select" name="scope"><option value="">All ODIs</option><option value="full" selected>Both sides full members</option></select></label>
+          <label>Min innings <select class="dash-select" name="min"><option value="10">10</option><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="200">200</option></select></label>
+          <label>Search <input class="tc-search" name="q" type="search" placeholder="Search a player" aria-label="Search the All-Time ODI leaderboard"></label>
+        </form>
+        <div class="tc-wrap">
+          <table class="tc-table at-table" id="at-table">
+            <thead data-draw="at_head"></thead>
+            <tbody data-draw="at_rows"></tbody>
+          </table>
+        </div>
+        <div class="wb-table-actions"><button type="button" class="tc-btn" id="at-more" hidden>Show 50 more</button></div>
+        <p class="tc-note" data-draw="at_foot" role="status"></p>
+        <p class="tc-note">MF = Match Factor: against everyone else in the same matches (1.20 = 20% better). PNI = Pitch-Normalized Impact: runs above the match's own par for the same outs and balls, scaled to a standard pitch. Era, team and match filters count only the innings inside them. "Both sides full members" uses today's twelve full members.</p>
+      </section>
+
+      <section class="tc-card" id="at-greatest" aria-labelledby="at-greatest-title">
+        <div class="tc-card-head">
+          <div>
+            <h3 class="tc-h3" id="at-greatest-title">Greatest Single ODI Performances (1971–2026)</h3>
+            <p class="tc-note" data-draw="at_top_note">Top 25 by single-match Pitch-Normalized Impact.</p>
+          </div>
+          <div class="tc-seg" role="group" aria-label="Batting innings or bowling spells"><button type="button" data-atg-role="bat" aria-pressed="true">Batting</button><button type="button" data-atg-role="bowl" aria-pressed="false">Bowling</button></div>
+        </div>
+        <ol class="at-list" data-draw="at_top"></ol>
       </section>
     </div>
   </section>
@@ -1449,6 +1506,7 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-match.js?v=9c6c776b"></script>
 <script src="../assets/wb-stories.js?v=addab2f4"></script>
 <script src="../assets/wb-venues.js?v=8a81d1cb"></script>
+<script src="../assets/wb-alltime.js?v=dc9ecd32"></script>
 
 <script>
 // View tabs and the URL hash, the global filter bar, and the selected player carried across tabs: the same behaviour
