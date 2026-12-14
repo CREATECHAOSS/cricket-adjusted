@@ -70,7 +70,7 @@ K_NOT_OUT = {'not out', 'retired not out'}
 # (Mulder's 367* v Zimbabwe, 2025) don't crowd the default leaderboard. Every Test stays one click away.
 TOP8 = {'Australia', 'England', 'India', 'South Africa', 'New Zealand', 'Pakistan', 'Sri Lanka', 'West Indies'}
 N_TOP = 25
-CAREER_COLS = ['id', 'name', 'teams', 'first', 'last', 'tests', 'share_cricsheet',
+CAREER_COLS = ['id', 'name', 'cs', 'teams', 'first', 'last', 'tests', 'share_cricsheet',
                'bat_tests', 'inns', 'not_outs', 'runs', 'outs', 'hs', 'c100', 'c50', 'avg', 'match_avg', 'mf_avg',
                'bat_imp', 'bat_pni', 'bat_pni_test',
                'bowl_tests', 'bowl_inns', 'balls_bowled', 'conceded', 'wkts', 'w5', 'w10', 'bowl_avg', 'match_bowl_avg',
@@ -409,7 +409,7 @@ def top8_keys(matches):
 
 
 # ---------------------------------------------------------------- export
-def compact(bat, bowl, matches, careers_):
+def compact(bat, bowl, matches, careers_, cs_name):
     players = sorted(careers_, key=lambda p: careers_[p]['name'])
     pidx = {p: i for i, p in enumerate(players)}
     teams = sorted(set(matches.t1) | set(matches.t2))
@@ -430,7 +430,10 @@ def compact(bat, bowl, matches, careers_):
     w = [[pidx[r.pid], midx[r.mk], tidx.get(r.team, -1), opp(r.mk, r.team), r.inns, None if pd.isna(r.balls) else int(r.balls),
           r.conc, r.wkts, r.fig, int(r.oconc), int(r.owkts), num(r.A), num(r.mf, 3), num(r.imp), num(r.pni)]
          for r in bowl.itertuples()]
-    return dict(players=[careers_[p]['name'] for p in players], player_ids=players, teams=teams,
+    # cs: the player's Cricsheet name (null for careers that ended before the ball-by-ball era), so the page can open
+    # the ball-by-ball Player Lab for them
+    return dict(players=[careers_[p]['name'] for p in players], player_ids=players, cs=[cs_name.get(p) for p in players],
+                teams=teams,
                 match_cols=match_cols, matches=mrows, bat_cols=bat_cols, bat=b, bowl_cols=bowl_cols, bowl=w)
 
 
@@ -515,6 +518,9 @@ def main():
     bat, bowl = per_match(bat_i, bowl_i)
     bat, bowl, Lb, Lw = metrics(bat, bowl, year)
     car = careers(bat, bowl, apps, names, src)
+    cs_name = {**cnames, **{k: cnames.get(c, c) for c, k in link.items()}}     # id -> Cricsheet name, 2001-2026 players
+    for pid, o in car.items():
+        o['cs'] = cs_name.get(pid)
     rep.update(tests=int(len(matches)), first_date=matches.date.min(), last_date=matches.date.max(),
                players=len(car), L_bat=round(Lb, 2), L_bowl=round(Lw, 2),
                par_floored_share=dict(bat=round(float((bat.A < PAR_LO).mean()), 4),
@@ -595,10 +601,12 @@ def main():
                 checks=dict(rep, cross_check=xc))
     out = Path(a.out)
     with open(out / 'hist_tests_box.json', 'w', encoding='utf-8') as f:
-        json.dump(dict(meta=meta, **compact(bat, bowl, matches, car)), f, separators=(',', ':'), ensure_ascii=False)
+        json.dump(dict(meta=meta, **compact(bat, bowl, matches, car, cs_name)), f, separators=(',', ':'), ensure_ascii=False)
     # rows.all / rows.top8: careers over every Test, and over Tests between two classic Test nations (the page default);
     # rows.top: the Top 25 single-Test performances of each, so the default view paints without the box file
     car8 = careers(bat[bat.mk.isin(t8)], bowl[bowl.mk.isin(t8)], apps[apps.mk.isin(t8)], names, src)
+    for pid, o in car8.items():
+        o['cs'] = cs_name.get(pid)
     table = lambda c: dict(cols=CAREER_COLS, data=[[o.get(k) for k in CAREER_COLS]  # noqa: E731
                                                   for o in sorted(c.values(), key=lambda o: -o['pni'])])
     rows = dict(all=table(car), top8=table(car8),

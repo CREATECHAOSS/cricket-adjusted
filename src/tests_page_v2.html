@@ -29,6 +29,9 @@
 .ht-controls{flex-wrap:wrap;margin:4px 0 12px}
 .ht-controls .ht-top8{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .ht-table td.ht-name{font-weight:600}
+.tc-table tbody tr.ht-link{cursor:pointer}
+.tc-table tbody tr.ht-link:hover td{background:var(--color-panel)}
+.tc-table tbody tr.ht-link:focus-visible{outline:2px solid var(--series-1);outline-offset:-2px}
 .tc-table td.ht-pos{color:var(--color-ok)}
 .tc-table td.ht-neg{color:var(--color-bad)}
 .ht-actions{margin-top:8px}
@@ -335,7 +338,7 @@
         </div>
         <div class="ht-actions"><button type="button" class="tc-btn" id="ht-more" hidden>Show 50 more</button></div>
         <p class="tc-note" data-draw="ht_foot" role="status"></p>
-        <p class="tc-note">MF Avg = leave-one-out Match Factor: average against everyone else's in the same Tests (1.20 = 20% better). PNI = Pitch-Normalized Impact: runs above each Test's own par, on a neutral 31-par pitch. Tests and innings count in the chosen role (batting innings for All-Round). <b>Classic Top-8 Test nations</b> keeps only Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies; untick it for every Test. Era and team filters count only the Tests inside them.</p>
+        <p class="tc-note">MF Avg = leave-one-out Match Factor: average against everyone else's in the same Tests (1.20 = 20% better). PNI = Pitch-Normalized Impact: runs above each Test's own par, on a neutral 31-par pitch. Tests and innings count in the chosen role (batting innings for All-Round). Every column sorts; click again to reverse. Players from 2001 on can be selected for Player Lab. <b>Classic Top-8 Test nations</b> keeps only Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies; untick it for every Test. Era and team filters count only the Tests inside them.</p>
       </section>
 
       <section class="tc-card" id="ht-greatest" aria-labelledby="ht-greatest-title">
@@ -1694,8 +1697,13 @@ dash.draw('phase_chart', (el) => {
   const barHome = () => mark.getBoundingClientRect().top + scrollY;
   const toTabs = () => { if (scrollY > barHome() + 1) scrollTo({top: barHome(), behavior: 'auto'}); };
   // The bar's height sets every anchor's scroll margin, so a jump never lands under it.
-  const fitBar = () => root.style.setProperty('--tc-sticky-h', bar.offsetHeight + 'px');
-  if ('ResizeObserver' in window) new ResizeObserver(fitBar).observe(bar);
+  // Written in the next frame and only when it changed, so the observer never re-triggers itself in one frame
+  // (Chrome reports that as "ResizeObserver loop completed with undelivered notifications").
+  const fitBar = () => {
+    const v = bar.offsetHeight + 'px';
+    if (root.style.getPropertyValue('--tc-sticky-h') !== v) root.style.setProperty('--tc-sticky-h', v);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(fitBar)).observe(bar);
   fitBar();
   function keepTabInView() {
     const tab = tabs.find((t) => t.dataset.tab === TC.tab), strip = tab?.parentElement;
@@ -1846,10 +1854,14 @@ dash.draw('phase_chart', (el) => {
 })();
 // Tables show a whole number of rows: grow each scroll window by its horizontal scrollbar, if it has one.
 (() => {
-  const fit = (el) => el.style.setProperty('--sbh', Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px');
+  // Setting --sbh resizes the window it measures, so write it in the next frame and only when it changed: no loop.
+  const fit = (el) => {
+    const v = Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px';
+    if (el.style.getPropertyValue('--sbh') !== v) el.style.setProperty('--sbh', v);
+  };
   const wraps = document.querySelectorAll('.tc-wrap');
   if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+    const ro = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach((e) => fit(e.target))));
     wraps.forEach((el) => ro.observe(el));
   } else wraps.forEach(fit);
 })();

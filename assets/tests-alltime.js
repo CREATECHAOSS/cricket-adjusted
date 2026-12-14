@@ -14,11 +14,11 @@ window.HT_CORE = (function () {
   const table = (t) => t.data.map((r) => Object.fromEntries(t.cols.map((c, i) => [c, r[i]])));
   // A career row as the leaderboard needs it for one role ('bat', 'bowl' or 'all').
   function careerRows(rows, role) {
-    if (role === 'bat') return rows.filter((r) => r.bat_tests).map((r) => ({id: r.id, name: r.name, teams: r.teams, first: r.first, last: r.last,
+    if (role === 'bat') return rows.filter((r) => r.bat_tests).map((r) => ({id: r.id, cs: r.cs, name: r.name, teams: r.teams, first: r.first, last: r.last,
       tests: r.bat_tests, inns: r.inns, runs: r.runs, avg: r.avg, mf_avg: r.mf_avg, pni: r.bat_pni, pni_test: r.bat_pni_test}));
-    if (role === 'bowl') return rows.filter((r) => r.bowl_tests).map((r) => ({id: r.id, name: r.name, teams: r.teams, first: r.first, last: r.last,
+    if (role === 'bowl') return rows.filter((r) => r.bowl_tests).map((r) => ({id: r.id, cs: r.cs, name: r.name, teams: r.teams, first: r.first, last: r.last,
       tests: r.bowl_tests, inns: r.bowl_inns, wkts: r.wkts, avg: r.bowl_avg, mf_avg: r.bmf_avg, pni: r.bowl_pni, pni_test: r.bowl_pni_test}));
-    return rows.map((r) => ({id: r.id, name: r.name, teams: r.teams, first: r.first, last: r.last, tests: r.tests, inns: r.inns || 0,
+    return rows.map((r) => ({id: r.id, cs: r.cs, name: r.name, teams: r.teams, first: r.first, last: r.last, tests: r.tests, inns: r.inns || 0,
       runs: r.runs || 0, wkts: r.wkts || 0, bat_pni: r.bat_pni || 0, bowl_pni: r.bowl_pni || 0, pni: r.pni, pni_test: r.pni_test,
       mf_avg: null, avg: null}));
   }
@@ -55,7 +55,7 @@ window.HT_CORE = (function () {
       }
     }
     return [...acc.values()].map((a) => {
-      const o = {id: b.player_ids[a.p], name: b.players[a.p], first: a.first, last: a.last, teams: [...a.teams].sort()};
+      const o = {id: b.player_ids[a.p], cs: b.cs ? b.cs[a.p] : null, name: b.players[a.p], first: a.first, last: a.last, teams: [...a.teams].sort()};
       if (role === 'bat') return Object.assign(o, {tests: a.bt, inns: a.bi, runs: a.runs, avg: a.outs ? a.runs / a.outs : null,
         mf_avg: a.outs && a.oO && a.oR ? (a.runs / a.outs) / (a.oR / a.oO) : null, pni: a.bp, pni_test: a.bp / a.bt});
       if (role === 'bowl') return Object.assign(o, {tests: a.wt, inns: a.wi, wkts: a.wkts, avg: a.wkts ? a.conc / a.wkts : null,
@@ -67,10 +67,14 @@ window.HT_CORE = (function () {
   }
   // Minimum: 't20' = 20 Tests (in the role), 'i50' = 50 innings (batting innings for All-Round).
   const meetsMin = (r, min) => (min[0] === 'i' ? r.inns : r.tests) >= +min.slice(1);
-  // Higher is better, except a bowling average.
-  function sortRows(rows, sort, role) {
-    const low = role === 'bowl' && sort === 'avg', v = (r) => r[sort];
-    return rows.sort((x, y) => (v(x) == null) - (v(y) == null) || (low ? v(x) - v(y) : v(y) - v(x)));
+  // Names, teams and span read A to Z and oldest first; so does a bowler's average, where lower is better.
+  const lowFirst = (key, role) => ['name', 'team', 'first'].includes(key) || (role === 'bowl' && key === 'avg');
+  // dir: 1 ascending, -1 descending. Empty values go last either way; ties keep career PNI order.
+  function sortRows(rows, sort, dir) {
+    const v = sort === 'team' ? (r) => r.teams[0] : (r) => r[sort];
+    const bare = (t) => t.replace(/^\W+/, '');                                // 'Young Jack' Hearne sorts under Y
+    const cmp = (x, y) => (typeof x === 'string' ? bare(x).localeCompare(bare(y)) : x - y);
+    return rows.sort((x, y) => (v(x) == null) - (v(y) == null) || (v(x) == null ? 0 : dir * cmp(v(x), v(y))) || y.pni - x.pni);
   }
   // Top n single-Test performances from the box file, in the same shape as hist_tests_careers.json rows.top.
   function singles(b, f, kind, n = 25) {
@@ -92,12 +96,12 @@ window.HT_CORE = (function () {
         par: s.par, bat: s.bat, bowl: s.bowl, pni: s.bat + s.bowl};
     });
   }
-  return {TOP8, table, careerRows, matchOk, aggregate, meetsMin, sortRows, singles};
+  return {TOP8, table, careerRows, matchOk, aggregate, meetsMin, lowFirst, sortRows, singles};
 })();
 
 (function () {
   const $ = (s) => document.querySelector(s);
-  const group = $('#alltime-tests'), form = $('#ht-controls'), help = $('#ht-help');
+  const group = $('#alltime-tests'), form = $('#ht-controls'), help = $('#ht-help'), tableEl = $('#ht-table');
   if (!group) return;
   const C = window.HT_CORE;
   const DRAWS = ['ht_sub', 'ht_head', 'ht_rows', 'ht_foot', 'ht_top', 'ht_top_note'];
@@ -107,11 +111,13 @@ window.HT_CORE = (function () {
       .map((d) => [`${Math.max(d, 1877)}-${Math.min(d + 9, 2026)}`, `${d}s`])];
   const SORTS = {pni: 'Career PNI', pni_test: 'PNI per Test', mf_avg: 'Match Factor (Avg)', avg: 'Raw Avg'};
   const ROLE_SORTS = {bat: ['pni', 'pni_test', 'mf_avg', 'avg'], bowl: ['pni', 'pni_test', 'mf_avg', 'avg'], all: ['pni', 'pni_test']};
+  // Every column sorts; a column outside the menu shows in it as "Column: …".
+  const sortable = (role, key) => ROLE_SORTS[role].includes(key) || COLS[role].some((c) => c[2] === key);
   const int = d3.format(',d'), f2 = d3.format('.2f'), f1 = d3.format('.1f');
   const sgn = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + int(Math.round(Math.abs(v))));
   const sgn1 = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v)));
   const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const st = {role: 'bat', top: 'combined', sort: 'pni', era: '', team: '', top8: true, min: 't20', q: '', shown: 50};
+  const st = {role: 'bat', top: 'combined', sort: 'pni', dir: -1, era: '', team: '', top8: true, min: 't20', q: '', shown: 50};
 
   // ---------- fetch only when near; the box file only when an era or team filter needs it ----------
   let near = !('IntersectionObserver' in window);
@@ -140,8 +146,10 @@ window.HT_CORE = (function () {
   function fillControls() {
     const {era, team, sort} = form.elements;
     if (!era.options.length) era.replaceChildren(...ERAS.map(([v, l]) => new Option(l, v)));
-    if (!ROLE_SORTS[st.role].includes(st.sort)) st.sort = 'pni';
-    sort.replaceChildren(...ROLE_SORTS[st.role].map((k) => new Option(SORTS[k], k)));
+    if (!sortable(st.role, st.sort)) { st.sort = 'pni'; st.dir = -1; }
+    const opts = ROLE_SORTS[st.role].map((k) => new Option(SORTS[k], k));
+    if (!ROLE_SORTS[st.role].includes(st.sort)) opts.push(new Option('Column: ' + COLS[st.role].find((c) => c[2] === st.sort)[0], st.sort));
+    sort.replaceChildren(...opts);
     sort.value = st.sort;
     const all = careerTable('all');
     if (all && team.options.length < 2) {
@@ -155,12 +163,14 @@ window.HT_CORE = (function () {
     const n = e.target.name;
     if (n === 'q') st.q = e.target.value.trim();
     else if (n === 'top8') st.top8 = e.target.checked;
+    else if (n === 'sort') { st.sort = e.target.value; st.dir = C.lowFirst(st.sort, st.role) ? 1 : -1; }
     else if (n in st) st[n] = e.target.value;
     st.shown = 50;
     redraw();
   });
   document.querySelectorAll('[data-ht-role]').forEach((b) => b.addEventListener('click', () => {
     st.role = b.dataset.htRole; st.shown = 50;
+    if (sortable(st.role, st.sort)) st.dir = C.lowFirst(st.sort, st.role) ? 1 : -1;
     document.querySelectorAll('[data-ht-role]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     redraw();
   }));
@@ -183,7 +193,7 @@ window.HT_CORE = (function () {
       cache = {key, rows: all};
     }
     const q = fold(st.q);
-    return C.sortRows(all.filter((r) => C.meetsMin(r, st.min) && (!q || fold(r.name).includes(q))), st.sort, st.role);
+    return C.sortRows(all.filter((r) => C.meetsMin(r, st.min) && (!q || fold(r.name).includes(q))), st.sort, st.dir);
   }
   const failed = () => careers().status === 'error' || box().status === 'error';
   const scopeText = () => [st.era && ERAS.find((e) => e[0] === st.era)[1], st.team,
@@ -195,13 +205,14 @@ window.HT_CORE = (function () {
     el.textContent = `${n ? n + ' men\'s Tests' : 'Every men\'s Test'} since 1877, ranked by ${SORTS[st.sort]}. ${what} from every scorecard, each measured against the rest of the same Test.`;
   });
 
+  const LEAD = [['#'], ['Player', 'name', 'name'], ['Team', 'team', 'team'], ['Span', 'first', 'first'], ['Tests', 'tests', 'tests']];
   const COLS = {
-    bat: [['#'], ['Player'], ['Team'], ['Span'], ['Tests', 'tests'], ['Inns', 'inns'], ['Runs', 'runs'], ['Avg', 'avg', 'avg'],
+    bat: [...LEAD, ['Inns', 'inns', 'inns'], ['Runs', 'runs', 'runs'], ['Avg', 'avg', 'avg'],
       ['MF Avg', 'mf_avg', 'mf_avg'], ['Career PNI', 'pni', 'pni'], ['PNI / Test', 'pni_test', 'pni_test']],
-    bowl: [['#'], ['Player'], ['Team'], ['Span'], ['Tests', 'tests'], ['Wkts', 'wkts'], ['Avg', 'avg', 'avg'],
+    bowl: [...LEAD, ['Wkts', 'wkts', 'wkts'], ['Avg', 'avg', 'avg'],
       ['MF Avg', 'mf_avg', 'mf_avg'], ['Career PNI', 'pni', 'pni'], ['PNI / Test', 'pni_test', 'pni_test']],
-    all: [['#'], ['Player'], ['Team'], ['Span'], ['Tests', 'tests'], ['Runs', 'runs'], ['Wkts', 'wkts'], ['Bat PNI', 'bat_pni'],
-      ['Bowl PNI', 'bowl_pni'], ['Total PNI', 'pni', 'pni'], ['PNI / Test', 'pni_test', 'pni_test']]
+    all: [...LEAD, ['Runs', 'runs', 'runs'], ['Wkts', 'wkts', 'wkts'], ['Bat PNI', 'bat_pni', 'bat_pni'],
+      ['Bowl PNI', 'bowl_pni', 'bowl_pni'], ['Total PNI', 'pni', 'pni'], ['PNI / Test', 'pni_test', 'pni_test']]
   };
   const TITLES = {mf_avg: 'Leave-one-out Match Factor: average divided by everyone else\'s in the same Tests (bowling: theirs divided by yours). 1.20 = 20% better.',
     pni: 'Career Pitch-Normalized Impact: runs above each Test\'s own par, on a 31-par neutral pitch.',
@@ -215,15 +226,35 @@ window.HT_CORE = (function () {
       if (i >= 4) th.className = 'tc-num';
       if (TITLES[field]) th.title = TITLES[field];
       if (sortKey) {
-        th.dataset.field = sortKey;
-        if (sortKey === st.sort) th.setAttribute('aria-sort', st.role === 'bowl' && sortKey === 'avg' ? 'ascending' : 'descending');
-        const pick = () => { st.sort = sortKey; st.shown = 50; redraw(); };
-        dash.pressable(th, pick);
-        th.addEventListener('click', pick);
+        th.dataset.field = sortKey; th.tabIndex = 0; th.setAttribute('scope', 'col');
+        if (sortKey === st.sort) th.setAttribute('aria-sort', st.dir > 0 ? 'ascending' : 'descending');
       }
       tr.append(th);
     });
     el.replaceChildren(tr);
+  });
+
+  // ---------- header sorting and player rows: one listener each on the table, so redrawn rows need no wiring ----------
+  // Players in the ball-by-ball Test file (2001–2026), by their Cricsheet name: those rows open in Player Lab.
+  const ballByBall = () => { const m = dash.data('ml'); return new Set(m.status === 'ok' ? m.data.players || [] : []); };
+  function sortBy(key) {
+    if (st.sort === key) st.dir = -st.dir; else { st.sort = key; st.dir = C.lowFirst(key, st.role) ? 1 : -1; }
+    st.shown = 50; redraw();
+  }
+  function openPlayer(tr) {
+    if (window.getSelection && window.getSelection().toString().trim()) return;   // highlighting a name to copy it
+    TC.selectPlayer(tr.dataset.role, tr.dataset.cs);
+  }
+  const act = (e) => {
+    const th = e.target.closest('thead th[data-field]');
+    if (th) { sortBy(th.dataset.field); return true; }
+    const tr = e.target.closest('tbody tr[data-cs]');
+    if (tr) { openPlayer(tr); return true; }
+    return false;
+  };
+  tableEl.addEventListener('click', act);
+  tableEl.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && (e.target.matches('th[data-field]') || e.target.matches('tr[data-cs]')) && act(e)) e.preventDefault();
   });
 
   dash.draw('ht_rows', (el) => {
@@ -235,9 +266,14 @@ window.HT_CORE = (function () {
       tr.append(td); el.replaceChildren(tr);
       return;
     }
-    const role = st.role;
+    const role = st.role, known = ballByBall();
     el.replaceChildren(...rows.slice(0, st.shown).map((r, i) => {
       const tr = document.createElement('tr');
+      if (r.cs && (!known.size || known.has(r.cs))) {
+        tr.dataset.cs = r.cs; tr.tabIndex = 0; tr.className = 'ht-link';
+        tr.dataset.role = role === 'all' ? (r.bat_pni >= r.bowl_pni ? 'bat' : 'bowl') : role;
+        tr.title = `Select ${r.cs} for Player Lab (ball-by-ball, 2001–2026)`;
+      }
       const head = [i + 1, r.name, r.teams.slice(0, 2).join(' / ') + (r.teams.length > 2 ? ' +' : ''),
         r.first === r.last ? String(r.first) : `${r.first}–${r.last}`, int(r.tests)];
       const tail = role === 'bat' ? [int(r.inns), int(r.runs), r.avg == null ? '—' : f2(r.avg), r.mf_avg == null ? '—' : f2(r.mf_avg), sgn(r.pni), sgn1(r.pni_test)]
@@ -311,9 +347,9 @@ window.HT_CORE = (function () {
   });
 
   // ---------- the "?" explainer ----------
-  const pop = document.createElement('div');
-  pop.className = 'metric-popover'; pop.id = 'ht-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
-  document.body.append(pop);
+  // It shares the page's one popover (#metric-popover, made by tests-polish.js for the table "?" buttons), so only one
+  // explainer is ever open. It opens below the button if it fits, else above, else beside it: never on top of the "?"
+  // itself (the five paragraphs are taller than the space under a button near the foot of the screen).
   function helpText() {
     const m = meta(), ck = m?.checks || {}, xc = ck.cross_check?.bat;
     const tests = ck.tests ? int(ck.tests) : '2,642', paired = ck.paired_tests ? int(ck.paired_tests) : '801';
@@ -326,24 +362,53 @@ window.HT_CORE = (function () {
       'Classic Top-8 Test nations (the default) keeps only Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies, so mismatches against newer Test sides don\'t crowd the leaderboard.'
     ];
   }
-  const hide = () => { pop.hidden = true; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); };
-  const show = () => {
-    pop.replaceChildren(...helpText().map((t) => { const p = document.createElement('p'); p.style.margin = '0 0 8px'; p.textContent = t; return p; }));
-    pop.hidden = false;
-    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
-    const rc = help.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, rc.left)) + 'px';
-    pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, rc.bottom + 8)) + 'px';
+  const popover = () => {
+    let p = document.getElementById('metric-popover');
+    if (!p) {
+      p = document.createElement('div'); p.className = 'metric-popover'; p.id = 'metric-popover';
+      p.setAttribute('role', 'tooltip'); p.hidden = true; document.body.append(p);
+    }
+    return p;
   };
-  let openOnPress = false;
-  help.onpointerdown = () => { openOnPress = !pop.hidden; };
-  help.onclick = (e) => { e.preventDefault(); if (openOnPress && e.pointerType !== 'mouse') hide(); else show(); openOnPress = false; };
-  help.onpointerenter = (e) => { if (e.pointerType === 'mouse') show(); };
-  help.onpointerleave = (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); };
-  help.onfocus = show; help.onblur = hide;
-  document.addEventListener('click', (e) => { if (e.target !== help) hide(); });
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  let open = false, wasOpen = false;
+  const hide = () => {
+    if (open) popover().hidden = true;
+    open = false; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby');
+  };
+  function place(pop) {
+    const r = help.getBoundingClientRect(), gap = 8, edge = 8, w = pop.offsetWidth, h = pop.offsetHeight, W = innerWidth, H = innerHeight;
+    let left = clamp(r.left, edge, W - w - edge), top;
+    if (H - r.bottom - gap - edge >= h) top = r.bottom + gap;
+    else if (r.top - gap - edge >= h) top = r.top - gap - h;
+    else {
+      top = clamp(r.top + r.height / 2 - h / 2, edge, H - h - edge);
+      left = W - r.right >= r.left ? Math.min(r.right + gap, W - w - edge) : Math.max(edge, r.left - gap - w);
+    }
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  const show = () => {
+    const pop = popover(), paras = helpText();
+    // a table "?" left open hands the popover over
+    document.querySelectorAll('.metric-info[aria-expanded="true"]').forEach((b) => { if (b !== help) { b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-describedby'); } });
+    pop.replaceChildren(...paras.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
+    pop.classList.add('is-wide');
+    pop.hidden = false; open = true;
+    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
+    place(pop);
+  };
+  // Another "?" taking the popover over closes this one's state.
+  const other = (e) => { const b = e.target instanceof Element && e.target.closest('.metric-info'); if (b && b !== help && open) { open = false; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); popover().classList.remove('is-wide'); } };
+  document.addEventListener('pointerover', other); document.addEventListener('focusin', other);
+  help.addEventListener('pointerdown', () => { wasOpen = open; });
+  help.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (wasOpen && e.pointerType && e.pointerType !== 'mouse') hide(); else show(); wasOpen = false; });
+  help.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
+  help.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); });
+  help.addEventListener('focus', show); help.addEventListener('blur', hide);
+  document.addEventListener('click', (e) => { if (open && !help.contains(e.target)) hide(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
   window.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
 
   redraw();
 })();
