@@ -2,8 +2,9 @@
 // scripts/hist_odi.py. It is a separate measure from Runs Added and WPA and never mixes with them: its own card group,
 // its own filters (the page's match filters don't reach it) and its own badge.
 // Shown only in ODI mode. Nothing is fetched until ODIs are picked and the group is near the screen, so the IPL and
-// T20I views never download it. hist_odi_careers.json (small) paints the all-time leaderboard first;
-// hist_odi_box.json (one row per player per match) backs the era, team and match filters and the single-match list.
+// T20I views never download it. hist_odi_box.json (one row per player per match) backs the leaderboard, its filters and
+// the single-match list. Matches between two full members is the default, so associate games don't crowd the Top 25;
+// with every filter cleared, hist_odi_careers.json (small) can paint the leaderboard before the box file arrives.
 (function () {
   const $ = (s) => document.querySelector(s);
   const group = $('#alltime-odi'), form = $('#at-controls'), help = $('#at-help');
@@ -20,7 +21,7 @@
   const sgn = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + int(Math.round(Math.abs(v))));
   const sgn1 = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v)));
   const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const st = {role: 'bat', top: 'bat', sort: 'pni', era: '', team: '', scope: '', min: 50, q: '', shown: 50};
+  const st = {role: 'bat', top: 'bat', sort: 'pni', era: '', team: '', scope: 'full', min: 50, q: '', shown: 50};
 
   // ---------- show in ODI mode only, fetch only when near ----------
   const isODI = () => WB.fmt === 'ODI';
