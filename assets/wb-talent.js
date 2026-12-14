@@ -96,37 +96,17 @@
     floor: 'The cautious end of the realistic range. Ranking by it puts a long-proven player with a tight bar ahead of a short hot streak. Example: +18 (range +14 to +22) ranks ahead of +24 (range +10 to +38).',
     career: 'True RAA per 100 balls multiplied by the balls faced or bowled: how many runs a player was worth over an average player across everything here, once conditions are evened out.'
   };
-  const pop = document.createElement('div');
-  pop.className = 'metric-popover'; pop.id = 'metric-popover'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
-  document.body.append(pop);
-  let active = null;
-  const hide = () => { pop.hidden = true; if (active) { active.setAttribute('aria-expanded', 'false'); active.removeAttribute('aria-describedby'); } active = null; };
-  const show = (button) => {
-    hide(); active = button;
-    pop.textContent = TERMS[button.dataset.term]; pop.hidden = false;
-    button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', pop.id);
-    const r = button.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
-    pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 8)) + 'px';
-  };
+  Object.entries(TERMS).forEach(([k, t]) => WB.explain.set('tt:' + k, t));
+  // The "?" buttons open through the page's shared explainer (assets/wb-explain.js), which listens on the document.
   function decorate() {
     card.querySelectorAll('.tt-term[data-term]').forEach((label) => {
       if (label.querySelector('.metric-info') || !TERMS[label.dataset.term]) return;
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'metric-info'; b.dataset.term = label.dataset.term; b.textContent = '?';
+      b.type = 'button'; b.className = 'metric-info'; b.dataset.explain = 'tt:' + label.dataset.term; b.textContent = '?';
       b.setAttribute('aria-label', 'Explain ' + label.textContent.trim()); b.setAttribute('aria-expanded', 'false');
-      let openOnPress = false;
-      b.onpointerdown = () => { openOnPress = active === b; };
-      b.onclick = (e) => { e.stopPropagation(); e.preventDefault(); if (openOnPress && e.pointerType !== 'mouse') hide(); else show(b); openOnPress = false; };
-      b.onpointerenter = (e) => { if (e.pointerType === 'mouse') show(b); };
-      b.onpointerleave = (e) => { if (e.pointerType === 'mouse' && document.activeElement !== b) hide(); };
-      b.onfocus = () => show(b); b.onblur = hide;
       label.append(b);
     });
   }
-  document.addEventListener('click', (e) => { if (!e.target.closest('.metric-info')) hide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  window.addEventListener('scroll', hide, true);
   decorate();
 
   // ---------- subtitle ----------

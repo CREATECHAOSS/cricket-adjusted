@@ -7,7 +7,7 @@
 // with every filter cleared, hist_odi_careers.json (small) can paint the leaderboard before the box file arrives.
 (function () {
   const $ = (s) => document.querySelector(s);
-  const group = $('#alltime-odi'), form = $('#at-controls'), help = $('#at-help');
+  const group = $('#alltime-odi'), form = $('#at-controls'), table = $('#at-table');
   if (!group) return;
   const DRAWS = ['at_sub', 'at_head', 'at_rows', 'at_foot', 'at_top', 'at_top_note'];
   const redraw = () => DRAWS.forEach((n) => dash.draw(n));
@@ -17,11 +17,13 @@
     ['1971-1979', '1970s'], ['1980-1989', '1980s'], ['1990-1999', '1990s'], ['2000-2009', '2000s'], ['2010-2019', '2010s'], ['2020-2026', '2020s']];
   const SORTS = {pni: 'Career PNI', mf_avg: 'Match Factor (Avg)', mf_rate: null, avg: 'Raw Avg'};
   const RATE = {bat: 'Match Factor (SR)', bowl: 'Match Factor (Econ)'};
+  // Names, teams and span read A to Z and oldest first; so do a bowler's average and economy, where lower is better.
+  const lowFirst = (key) => ['name', 'team', 'first'].includes(key) || (st.role === 'bowl' && (key === 'avg' || key === 'rate'));
   const int = d3.format(',d'), f2 = d3.format('.2f'), f1 = d3.format('.1f');
   const sgn = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + int(Math.round(Math.abs(v))));
   const sgn1 = (v) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v)));
   const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const st = {role: 'bat', top: 'bat', sort: 'pni', era: '', team: '', scope: 'full', min: 50, q: '', shown: 50};
+  const st = {role: 'bat', top: 'bat', sort: 'pni', era: '', team: '', scope: 'full', min: 50, q: '', shown: 50, dir: -1};
 
   // ---------- show in ODI mode only, fetch only when near ----------
   const isODI = () => WB.fmt === 'ODI';
@@ -50,7 +52,9 @@
   function fillControls() {
     const {era, team, sort} = form.elements;
     if (!era.options.length) era.replaceChildren(...ERAS.map(([v, l]) => new Option(l, v)));
-    sort.replaceChildren(...Object.keys(SORTS).map((k) => new Option(k === 'mf_rate' ? RATE[st.role] : SORTS[k], k)));
+    const opts = Object.keys(SORTS).map((k) => new Option(k === 'mf_rate' ? RATE[st.role] : SORTS[k], k));
+    if (!(st.sort in SORTS)) opts.push(new Option('Column: ' + (COLS[st.role].find((c) => c[2] === st.sort) || [st.sort])[0], st.sort));
+    sort.replaceChildren(...opts);
     sort.value = st.sort;
     const b = boxData(), c = careers();
     const teams = b ? b.teams : c.status === 'ok' ? [...new Set(c.data.flatMap((r) => r.teams || []))] : [];
@@ -64,12 +68,13 @@
     const n = e.target.name;
     if (n === 'q') st.q = e.target.value.trim();
     else if (n === 'min') st.min = +e.target.value;
+    else if (n === 'sort') { st.sort = e.target.value; st.dir = lowFirst(st.sort) ? 1 : -1; }
     else if (n in st) st[n] = e.target.value;
     st.shown = 50;
     redraw();
   });
   document.querySelectorAll('[data-at-role]').forEach((b) => b.addEventListener('click', () => {
-    st.role = b.dataset.atRole; st.shown = 50;
+    st.role = b.dataset.atRole; st.shown = 50; st.dir = lowFirst(st.sort) ? 1 : -1;
     document.querySelectorAll('[data-at-role]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     redraw();
   }));
@@ -104,7 +109,7 @@
       else { a.x += r[ix.wkts]; a.y += r[ix.conc]; a.oX += r[ix.oW]; a.oY += r[ix.oC]; }
     }
     return [...acc.values()].map((a) => {
-      const o = {id: b.player_ids[a.p], name: b.players[a.p], inns: a.inns, first: a.first, last: a.last, teams: [...a.teams].sort(), pni: a.pni, pni_inn: a.pni / a.inns};
+      const o = {id: b.player_ids[a.p], cs: b.cs ? b.cs[a.p] : null, name: b.players[a.p], inns: a.inns, first: a.first, last: a.last, teams: [...a.teams].sort(), pni: a.pni, pni_inn: a.pni / a.inns};
       if (bat) {
         Object.assign(o, {runs: a.x, outs: a.y, balls: a.balls, avg: a.y ? a.x / a.y : null, rate: a.balls ? 100 * a.x / a.balls : null,
           mf_avg: a.y && a.oY && a.oX ? (a.x / a.y) / (a.oX / a.oY) : null,
@@ -121,9 +126,9 @@
   function fromCareers(rows, role) {
     const bat = role === 'bat';
     return rows.filter((r) => (bat ? r.bat_inns : r.bowl_inns)).map((r) => bat
-      ? {id: r.id, name: r.name, inns: r.bat_inns, first: r.first, last: r.last, teams: r.teams, pni: r.bat_pni, pni_inn: r.bat_pni_inn,
+      ? {id: r.id, cs: r.cs, name: r.name, inns: r.bat_inns, first: r.first, last: r.last, teams: r.teams, pni: r.bat_pni, pni_inn: r.bat_pni_inn,
         runs: r.runs, outs: r.outs, balls: r.balls_faced, avg: r.avg, rate: r.sr, mf_avg: r.mf_avg, mf_rate: r.mf_sr}
-      : {id: r.id, name: r.name, inns: r.bowl_inns, first: r.first, last: r.last, teams: r.teams, pni: r.bowl_pni, pni_inn: r.bowl_pni_inn,
+      : {id: r.id, cs: r.cs, name: r.name, inns: r.bowl_inns, first: r.first, last: r.last, teams: r.teams, pni: r.bowl_pni, pni_inn: r.bowl_pni_inn,
         wkts: r.wkts, conc: r.conceded, balls: r.balls_bowled, avg: r.bowl_avg, rate: r.econ, mf_avg: r.bmf_avg, mf_rate: r.bmf_econ});
   }
   // null while the data it needs is still on its way
@@ -137,10 +142,12 @@
     else if (!filtered() && careers().status === 'ok') all = fromCareers(careers().data, st.role);
     if (!all) return null;
     cache = {key, rows: all};
-    const q = fold(st.q), low = st.role === 'bowl' && (st.sort === 'avg');
+    const q = fold(st.q), dir = st.dir;
     const rows = all.filter((r) => r.inns >= st.min && (!q || fold(r.name).includes(q)));
-    const v = (r) => r[st.sort];
-    rows.sort((x, y) => (v(x) == null) - (v(y) == null) || (low ? v(x) - v(y) : v(y) - v(x)));
+    const v = st.sort === 'team' ? (r) => r.teams[0] : (r) => r[st.sort];
+    const cmp = (x, y) => (typeof x === 'string' ? x.localeCompare(y) : x - y);
+    // Empty values go last either way; ties keep career PNI order.
+    rows.sort((x, y) => (v(x) == null) - (v(y) == null) || (v(x) == null ? 0 : dir * cmp(v(x), v(y))) || y.pni - x.pni);
     return rows;
   }
   const status = () => {
@@ -158,10 +165,12 @@
   });
 
   const COLS = {
-    bat: [['#'], ['Player'], ['Team'], ['Span'], ['Inns', 'inns'], ['Runs', 'runs'], ['Avg', 'avg', 'avg'], ['SR', 'rate'],
-      ['MF Avg', 'mf_avg', 'mf_avg'], ['MF SR', 'mf_rate', 'mf_rate'], ['Career PNI', 'pni', 'pni'], ['PNI / inns', 'pni_inn']],
-    bowl: [['#'], ['Player'], ['Team'], ['Span'], ['Inns', 'inns'], ['Wkts', 'wkts'], ['Avg', 'avg', 'avg'], ['Econ', 'rate'],
-      ['MF Avg', 'mf_avg', 'mf_avg'], ['MF Econ', 'mf_rate', 'mf_rate'], ['Career PNI', 'pni', 'pni'], ['PNI / inns', 'pni_inn']]
+    bat: [['#'], ['Player', 'name', 'name'], ['Team', 'team', 'team'], ['Span', 'first', 'first'], ['Inns', 'inns', 'inns'],
+      ['Runs', 'runs', 'runs'], ['Avg', 'avg', 'avg'], ['SR', 'rate', 'rate'], ['MF Avg', 'mf_avg', 'mf_avg'],
+      ['MF SR', 'mf_rate', 'mf_rate'], ['Career PNI', 'pni', 'pni'], ['PNI / inns', 'pni_inn', 'pni_inn']],
+    bowl: [['#'], ['Player', 'name', 'name'], ['Team', 'team', 'team'], ['Span', 'first', 'first'], ['Inns', 'inns', 'inns'],
+      ['Wkts', 'wkts', 'wkts'], ['Avg', 'avg', 'avg'], ['Econ', 'rate', 'rate'], ['MF Avg', 'mf_avg', 'mf_avg'],
+      ['MF Econ', 'mf_rate', 'mf_rate'], ['Career PNI', 'pni', 'pni'], ['PNI / inns', 'pni_inn', 'pni_inn']]
   };
   const TITLES = {mf_avg: 'Average divided by everyone else\'s in the same matches (bowling: theirs divided by yours). 1.20 = 20% better.',
     mf_rate: 'Strike rate (bowling: economy) against everyone else\'s in the same matches.',
@@ -176,14 +185,37 @@
       if (i >= 4) th.className = 'tc-num';
       if (TITLES[field]) th.title = TITLES[field];
       if (sortKey) {
-        th.dataset.field = sortKey;
-        if (sortKey === st.sort) th.setAttribute('aria-sort', st.role === 'bowl' && sortKey === 'avg' ? 'ascending' : 'descending');
-        dash.pressable(th, () => { st.sort = sortKey; st.shown = 50; redraw(); });
-        th.addEventListener('click', () => { st.sort = sortKey; st.shown = 50; redraw(); });
+        th.dataset.field = sortKey; th.tabIndex = 0; th.setAttribute('scope', 'col');
+        if (sortKey === st.sort) th.setAttribute('aria-sort', st.dir > 0 ? 'ascending' : 'descending');
       }
       tr.append(th);
     });
     el.replaceChildren(tr);
+  });
+
+  // ---------- header sorting and player rows: one listener each on the table, so redrawn rows need no wiring ----------
+  // Players in the ball-by-ball ODI file (2002–2026), by their Cricsheet name.
+  const ballByBall = () => new Set(WB.rows(st.role, true).map((r) => r.player));
+  function sortBy(key) {
+    if (st.sort === key) st.dir = -st.dir; else { st.sort = key; st.dir = lowFirst(key) ? 1 : -1; }
+    st.shown = 50; redraw();
+  }
+  function openPlayer(tr) {
+    if (window.getSelection && window.getSelection().toString().trim()) return;   // highlighting a name to copy it
+    const known = ballByBall();
+    if (known.size && !known.has(tr.dataset.cs)) return;
+    WB.selectPlayer?.(st.role, tr.dataset.cs);
+  }
+  const act = (e) => {
+    const th = e.target.closest('thead th[data-field]');
+    if (th) { sortBy(th.dataset.field); return true; }
+    const tr = e.target.closest('tbody tr[data-cs]');
+    if (tr) { openPlayer(tr); return true; }
+    return false;
+  };
+  table.addEventListener('click', act);
+  table.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && (e.target.matches('th[data-field]') || e.target.matches('tr[data-cs]')) && act(e)) e.preventDefault();
   });
 
   dash.draw('at_rows', (el) => {
@@ -196,9 +228,13 @@
       tr.append(td); el.append(tr);
       return;
     }
-    const bat = st.role === 'bat';
+    const bat = st.role === 'bat', known = ballByBall();
     el.replaceChildren(...rows.slice(0, st.shown).map((r, i) => {
       const tr = document.createElement('tr');
+      if (r.cs && (!known.size || known.has(r.cs))) {
+        tr.dataset.cs = r.cs; tr.tabIndex = 0; tr.className = 'at-link';
+        tr.title = `Open ${r.cs} in Player Lab (ball-by-ball, 2002–2026)`;
+      }
       const cells = [i + 1, r.name, r.teams.slice(0, 2).join(' / ') + (r.teams.length > 2 ? ' +' : ''),
         r.first === r.last ? String(r.first) : `${r.first}–${r.last}`, int(r.inns), int(bat ? r.runs : r.wkts),
         r.avg == null ? '—' : f2(r.avg), r.rate == null ? '—' : bat ? f1(r.rate) : f2(r.rate),
@@ -269,9 +305,6 @@
   });
 
   // ---------- the "?" explainer ----------
-  const pop = document.createElement('div');
-  pop.className = 'metric-popover'; pop.id = 'at-pop'; pop.setAttribute('role', 'tooltip'); pop.hidden = true;
-  document.body.append(pop);
   function helpText() {
     const m = meta(), cal = m?.checks?.calibration_vs_runs_added;
     const r = cal?.bat?.r_innings != null ? cal.bat.r_innings.toFixed(2) : '0.90';
@@ -284,24 +317,8 @@
       `Check: for the same player in the same ODI since 2003, Impact and Runs Added correlate at r = ${r}.`
     ];
   }
-  const hide = () => { pop.hidden = true; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); };
-  const show = () => {
-    pop.replaceChildren(...helpText().map((t) => { const p = document.createElement('p'); p.style.margin = '0 0 8px'; p.textContent = t; return p; }));
-    pop.hidden = false;
-    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
-    const rc = help.getBoundingClientRect();
-    pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, rc.left)) + 'px';
-    pop.style.top = Math.max(8, Math.min(innerHeight - pop.offsetHeight - 8, rc.bottom + 8)) + 'px';
-  };
-  let openOnPress = false;
-  help.onpointerdown = () => { openOnPress = !pop.hidden; };
-  help.onclick = (e) => { e.preventDefault(); if (openOnPress && e.pointerType !== 'mouse') hide(); else show(); openOnPress = false; };
-  help.onpointerenter = (e) => { if (e.pointerType === 'mouse') show(); };
-  help.onpointerleave = (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); };
-  help.onfocus = show; help.onblur = hide;
-  document.addEventListener('click', (e) => { if (e.target !== help) hide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  window.addEventListener('scroll', hide, true);
+  // Opened by the page's shared explainer (assets/wb-explain.js) through the button's data-explain="at".
+  WB.explain.set('at', helpText);
 
   syncMode();
 })();
