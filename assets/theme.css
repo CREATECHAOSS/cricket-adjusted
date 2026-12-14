@@ -119,10 +119,11 @@
   scroll-snap-type: y proximity; scroll-padding-top: var(--head); background: var(--color-panel); }
 .tc-table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
 .tc-table th { position: sticky; top: 0; z-index: 1; height: var(--head); padding: 0 10px; background: var(--color-bg); text-align: left; font-size: 11.5px; font-weight: 600;
-  letter-spacing: .03em; text-transform: uppercase; color: var(--color-fg-muted); box-shadow: inset 0 -1px 0 var(--color-border-line); white-space: nowrap; cursor: pointer; }
+  letter-spacing: .03em; text-transform: uppercase; color: var(--color-fg-muted); box-shadow: inset 0 -1px 0 var(--color-border-line); white-space: nowrap; }
 /* Only the sort toggles in the header refuse text selection; names and figures in the table can be highlighted and copied. */
-.tc-table th[data-field] { user-select: none; }
-.tc-table th:hover { color: var(--color-fg); }
+/* Only a header that sorts looks clickable. */
+.tc-table th[data-field] { user-select: none; cursor: pointer; }
+.tc-table th[data-field]:hover { color: var(--color-fg); }
 .tc-table th[aria-sort] { color: var(--accent); }
 .tc-table th.tc-num, .tc-table td.tc-num { text-align: right; }
 .tc-table th[aria-sort="descending"]::after { content: " ▾"; }
@@ -145,6 +146,9 @@
 .metric-info { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 0; width: 20px; height: 20px; border: 1px solid var(--color-border-line); border-radius: 50%; background: var(--color-panel); color: var(--color-fg-muted); font: 11px sans-serif; cursor: help; }
 .metric-info:focus-visible, [data-theme="editorial"] button:focus-visible, [data-theme="editorial"] a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 3px; }
 .metric-popover { position: fixed; z-index: 100; box-sizing: border-box; width: min(320px,calc(100vw - 16px)); padding: 15px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); color: var(--color-fg); box-shadow: 0 10px 35px #0003; font: 13px/1.6 var(--font-anthropic-sans); pointer-events: none; }
+.metric-popover.is-wide { width: min(440px,calc(100vw - 16px)); }
+.metric-popover p { margin: 0 0 8px; }
+.metric-popover p:last-child { margin: 0; }
 .metric-drawer { box-sizing: border-box; position: fixed; inset: 0 0 0 auto; margin: 0; width: min(520px,100vw); height: 100dvh; max-height: 100dvh; max-width: 100vw; padding: 24px; border: 0; border-left: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); font: 14px/1.6 var(--font-anthropic-sans); }
 .metric-drawer::backdrop { background: #0006; }
 .metric-drawer header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }

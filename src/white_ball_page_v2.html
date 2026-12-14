@@ -25,7 +25,9 @@
 .wb-fmt-badge{flex:none;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 30%,var(--color-border-line));background:var(--accent-soft)}
 
 /* Tables */
-.tc-table tbody tr[data-key]{cursor:pointer}
+.tc-table tbody tr[data-key],.tc-table tbody tr.at-link{cursor:pointer}
+.tc-table tbody tr.at-link:hover td{background:var(--color-panel)}
+.tc-table tbody tr.at-link:focus-visible{outline:2px solid var(--series-1);outline-offset:-2px}
 .tc-table td.wb-pos{color:var(--color-ok)}
 .tc-table td.wb-neg{color:var(--color-bad)}
 .tc-table tr.wb-thin td{opacity:.45}
@@ -492,7 +494,7 @@
     <!-- All-Time ODIs: the separate box-score layer (scripts/hist_odi.py). ODI mode only; assets/wb-alltime.js fetches its
          files only once ODIs are picked and the group is near, so IPL and T20I readers never download them. -->
     <div class="tc-group at-group" id="alltime-odi" data-odi-only data-offstage hidden>
-      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">All-Time ODIs</h3><span class="tc-badge at-badge">Box-score · 1971–2026</span><button type="button" class="metric-info" id="at-help" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">All-Time ODIs</h3><span class="tc-badge at-badge">Box-score · 1971–2026</span><button type="button" class="metric-info" id="at-help" data-explain="at" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
       <p class="tc-note at-sep">A separate layer, built from the scorecard of every men's ODI since 1971 rather than ball by ball. It is not Runs Added or WPA, is never mixed with them, and the match filters above don't apply to it.</p>
       <section class="tc-card" id="at-board" aria-labelledby="at-board-title">
         <div class="tc-card-head">
@@ -785,7 +787,7 @@
             <div class="tc-seg" role="group" aria-label="How to measure impact">
               <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
             </div>
-            <button type="button" class="metric-info" id="si-help" aria-label="Explain Greatest Matches (Balanced)" aria-expanded="false">?</button>
+            <button type="button" class="metric-info" id="si-help" data-explain="si" aria-label="Explain Greatest Matches (Balanced)" aria-expanded="false">?</button>
           </div>
           <div class="tc-seg" role="group" aria-label="Count batting, bowling or both">
             <button type="button" data-si-mode="combined" aria-pressed="true">Combined</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
@@ -1479,6 +1481,7 @@ dash.draw('level_chart', (el) => {
 }
 </script>
 
+<script src="../assets/wb-explain.js"></script>
 <script src="../assets/wb-tactics.js"></script>
 <script src="../assets/wb-talent.js"></script>
 <script src="../assets/wb-match.js"></script>
@@ -1503,8 +1506,13 @@ dash.draw('level_chart', (el) => {
   const barHome = () => mark.getBoundingClientRect().top + scrollY;
   const toTabs = () => { if (scrollY > barHome() + 1) scrollTo({top: barHome(), behavior: 'auto'}); };
   // The bar's height sets every anchor's scroll margin, so a jump never lands under it.
-  const fitBar = () => root.style.setProperty('--tc-sticky-h', bar.offsetHeight + 'px');
-  if ('ResizeObserver' in window) new ResizeObserver(fitBar).observe(bar);
+  // Written in the next frame and only when it changed, so the observer never re-triggers itself in one frame
+  // (Chrome reports that as "ResizeObserver loop completed with undelivered notifications").
+  const fitBar = () => {
+    const v = bar.offsetHeight + 'px';
+    if (root.style.getPropertyValue('--tc-sticky-h') !== v) root.style.setProperty('--tc-sticky-h', v);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(() => requestAnimationFrame(fitBar)).observe(bar);
   fitBar();
   function keepTabInView() {
     const tab = tabs.find((t) => t.dataset.tab === WB.tab), strip = tab?.parentElement;
@@ -1743,10 +1751,14 @@ dash.draw('level_chart', (el) => {
 })();
 // Tables show a whole number of rows: grow each scroll window by its horizontal scrollbar, if it has one.
 (() => {
-  const fit = (el) => el.style.setProperty('--sbh', Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px');
+  // Setting --sbh resizes the window it measures, so write it in the next frame and only when it changed: no loop.
+  const fit = (el) => {
+    const v = Math.max(0, el.offsetHeight - el.clientHeight - 2) + 'px';
+    if (el.style.getPropertyValue('--sbh') !== v) el.style.setProperty('--sbh', v);
+  };
   const wraps = document.querySelectorAll('.tc-wrap');
   if ('ResizeObserver' in window) {
-    const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+    const ro = new ResizeObserver((entries) => requestAnimationFrame(() => entries.forEach((e) => fit(e.target))));
     wraps.forEach((el) => ro.observe(el));
   } else wraps.forEach(fit);
 })();
