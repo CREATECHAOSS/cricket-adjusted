@@ -2,10 +2,11 @@
 // scripts/wb_ridge_model.py) drawn as the Tests page's range plot, plus the flattest and toughest grounds.
 // Only the active format's file is fetched, and only once the section is close to the screen.
 // The ratings use every match in the format, so the page's match filters don't change them. The card's own Team,
-// Role and Style menus only choose who is listed.
+// Role and Style menus only choose who is listed. In the IPL, a franchise picked in the page's Team filter sets the
+// card's Team: a career rating can't be split by franchise, so it lists everyone who appeared for that franchise.
 (function () {
   const $ = (s) => document.querySelector(s);
-  const card = $('#wb-tt'), form = $('#wb-tt-controls'), status = $('#wb-tt-status'), filterNote = $('#wb-tt-filtered');
+  const card = $('#wb-tt'), form = $('#wb-tt-controls'), status = $('#wb-tt-status'), filterNote = $('#wb-tt-filtered'), teamNote = $('#wb-tt-team');
   const TOP = 20;
   const one = d3.format('+.1f'), plain = d3.format('.1f'), int = d3.format(',d'), raa = d3.format('+,.0f');
   const MINS = {T20: [250, 500, 1000, 2000, 3000], ODI: [500, 1200, 2500, 5000, 8000]};
@@ -44,6 +45,7 @@
     if (event.target.name in who) who[event.target.name] = event.target.value;
     redraw();
   });
+  WB.more.push('tt_chart');   // follows the page's Team filter (followBar); nothing else there changes it
   form.addEventListener('submit', (event) => event.preventDefault());
   document.querySelectorAll('[data-fmt]').forEach((b) => b.addEventListener('click', () => { syncMin(); status.textContent = ''; redraw(); }));
 
@@ -78,6 +80,15 @@
       : who.style && form.elements.style.selectedOptions[0].text.replace(/^All /, '').toLowerCase();
     const name = [who.team, label, bat ? 'batters' : 'bowlers'].filter(Boolean).join(' · ');
     return name[0].toUpperCase() + name.slice(1);
+  }
+  // The page's Team filter (IPL): the franchise it picks becomes the card's Team until the filter changes again.
+  // Ridge rows carry merged franchise names (wb_ridge_model.TEAM_ALIASES), the same names the filter lists.
+  let fromBar = '';
+  function followBar() {
+    const bar = WB.stintTeam ? WB.stintTeam() : '';
+    if (bar !== fromBar) { who.team = bar; fromBar = bar; }
+    teamNote.hidden = !bar || who.team !== bar;
+    teamNote.textContent = teamNote.hidden ? '' : `Career True Talent for players who appeared for ${bar}.`;
   }
   filterNote.querySelector('button').addEventListener('click', () => { Object.assign(who, {team: '', batrole: '', style: ''}); redraw(); });
 
@@ -125,6 +136,7 @@
     card.dataset.ttRole = role;
     const bat = role === 'bat';
     filterNote.hidden = true;
+    followBar();
     form.elements.batrole.closest('label').hidden = !bat; form.elements.style.closest('label').hidden = bat;
     if (!ready(el, g)) return;
     el.replaceChildren();
@@ -292,6 +304,7 @@
     const scope = {IPL: 'every IPL match since 2008', T20I: 'every men’s T20I between full members, and in World Cups, since 2005', ODI: 'every men’s ODI between full members, and in World Cups, since mid-2002'}[WB.fmt];
     let text = `True Talent uses ${scope}, so the filters at the top of the page don't change it. Players need ${int(+form.elements.min.value)} balls to be ranked.`;
     text += ` Team, Role and Style only choose who is listed: a rating covers the player's whole record here, not just the games for that team. Team means any ${WB.fmt === 'IPL' ? 'franchise (renamed franchises count as one)' : 'side'} they have played for; Role is the batting positions they have filled most often.`;
+    if (WB.fmt === 'IPL') text += ' Choosing a franchise in the Filters bar picks the same Team here.';
     if (WB.fmt !== 'IPL') text += ' Cricsheet withholds Afghanistan’s matches; only 47 of them (World Cups, the 2025 Champions Trophy and three 2024 series) are added, so Afghan players’ careers here are partial.';
     if (WB.fmt === 'ODI') text += ' The ODI archive starts in mid-2002: players marked † first appear in its opening year, and for most of them earlier ODIs aren’t counted.';
     el.textContent = text;

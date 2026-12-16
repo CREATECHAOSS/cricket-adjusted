@@ -6,12 +6,24 @@
   const F = WB.F = {team: '', opp: '', side: '', country: '', y0: 0, y1: 9999, kind: '', series: '', inn: '',
     bMin: 500, bRuns: 0, wMin: 480, wWk: 0, wMat: 0};
   const MLS = {}, cache = {};
+  // Renamed IPL franchises are one franchise everywhere on the page: the same aliases as scripts/wb_ridge_model.py
+  // (TEAM_ALIASES) and scripts/wb_ipl_stints.py. Different clubs (Deccan Chargers and Sunrisers, the two Gujarat sides,
+  // Pune Warriors and Rising Pune Supergiant) stay apart. Each format's ML.fr maps a raw team index to its franchise's.
+  const ALIAS = {'Delhi Daredevils': 'Delhi Capitals', 'Kings XI Punjab': 'Punjab Kings',
+    'Royal Challengers Bangalore': 'Royal Challengers Bengaluru', 'Rising Pune Supergiants': 'Rising Pune Supergiant'};
+  const CODE = {'Chennai Super Kings': 'CSK', 'Deccan Chargers': 'DCH', 'Delhi Capitals': 'DC', 'Gujarat Lions': 'GL',
+    'Gujarat Titans': 'GT', 'Kochi Tuskers Kerala': 'KTK', 'Kolkata Knight Riders': 'KKR', 'Lucknow Super Giants': 'LSG',
+    'Mumbai Indians': 'MI', 'Pune Warriors': 'PWI', 'Punjab Kings': 'PBKS', 'Rajasthan Royals': 'RR',
+    'Rising Pune Supergiant': 'RPS', 'Royal Challengers Bengaluru': 'RCB', 'Sunrisers Hyderabad': 'SRH'};
+  WB.franchise = (name) => ALIAS[name] || name;
+  WB.teamCode = (name) => CODE[name] || name;
   function ml() {
     const id = 'ml_' + WB.fmt, g = dash.data(id);
     if (g.status !== 'ok') return {status: g.status};
     if (!MLS[WB.fmt]) {
       const d = g.data, idx = (cols) => Object.fromEntries(cols.map((c, i) => [c, i]));
       const M = {players: d.players, teams: d.teams, M: d.matches, mc: idx(d.match_cols), bat: d.bat, bc: idx(d.bat_cols), bowl: d.bowl, wc: idx(d.bowl_cols)};
+      M.fr = d.teams.map((t, i) => (WB.fmt === 'IPL' && ALIAS[t] ? d.teams.indexOf(ALIAS[t]) : i));
       const ys = d.matches.map((m) => m[M.mc.year]);
       M.yMin = Math.min(...ys); M.yMax = Math.max(...ys);
       MLS[WB.fmt] = M;
@@ -24,8 +36,8 @@
   const pass = WB.pass = (ML, row, c, skipInn) => {
     const m = ML.M[row[c.m]], mc = ML.mc;
     if (F.inn && !skipInn && (m[mc.bat1] === row[c.t]) !== (F.inn === '1')) return false;
-    if (F.team !== '' && row[c.t] !== +F.team) return false;
-    if (F.opp !== '' && row[c.o] !== +F.opp) return false;
+    if (F.team !== '' && ML.fr[row[c.t]] !== +F.team) return false;
+    if (F.opp !== '' && ML.fr[row[c.o]] !== +F.opp) return false;
     if (m[mc.year] < F.y0 || m[mc.year] > F.y1) return false;
     if (F.kind && m[mc.kind] !== F.kind) return false;
     if (F.country && m[mc.country] !== F.country) return false;
@@ -48,11 +60,13 @@
     for (const r of rows) {
       const k = keyFn(r);
       let a = out.get(k);
-      if (!a) { a = {n: 0, apps: 0, teams: new Map(), y0: 9999, y1: 0}; fields.forEach((f) => { a[f] = 0; }); out.set(k, a); }
+      if (!a) { a = {n: 0, apps: 0, teams: new Map(), tballs: new Map(), y0: 9999, y1: 0}; fields.forEach((f) => { a[f] = 0; }); out.set(k, a); }
       fields.forEach((f) => { a[f] += r[c[f]]; });
       a.n++;
       if (c.outs === undefined || r[c.balls] > 0 || r[c.outs] > 0) a.apps++;
       a.teams.set(r[c.t], (a.teams.get(r[c.t]) || 0) + 1);
+      const fr = ML.fr ? ML.fr[r[c.t]] : r[c.t];   // balls per franchise (IPL renames merged)
+      a.tballs.set(fr, (a.tballs.get(fr) || 0) + (r[c.balls] || 0) + 1e-6);
       const y = ML.M[r[c.m]][ML.mc.year]; if (y < a.y0) a.y0 = y; if (y > a.y1) a.y1 = y;
     }
     return out;
@@ -62,9 +76,15 @@
   WB.sumBy = sumBy;
   const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
   const per100 = (v, b) => (b >= 60 ? r1(100 * v / b) : null);
+  // IPL: the franchise with the most balls under the filters is the player's team; `teams` lists every franchise in
+  // that order, with its balls (`teamBalls`), for the tables' "+N" badge. Internationals keep the joined side names.
   function teamName(ML, a) {
-    const ts = [...a.teams.entries()].sort((x, y) => y[1] - x[1]).map(([t]) => ML.teams[t]);
-    return WB.fmt === 'IPL' ? ts[0] : ts.slice().sort().join('/');
+    if (WB.fmt !== 'IPL') {
+      const ts = [...a.teams.entries()].sort((x, y) => y[1] - x[1]).map(([t]) => ML.teams[t]);
+      return {team: ts.slice().sort().join('/')};
+    }
+    const fs = [...a.tballs.entries()].sort((x, y) => y[1] - x[1] || ML.teams[x[0]].localeCompare(ML.teams[y[0]]));
+    return {team: ML.teams[fs[0][0]], teams: fs.map(([t]) => ML.teams[t]), teamBalls: fs.map(([, b]) => Math.round(b))};
   }
   function build(ML, useF) {
     const c = ML.bc, w = ML.wc, fmt = WB.fmt;
@@ -81,7 +101,7 @@
     sumBy(ML, bat, c, (r) => r[c.p], BF).forEach((a, p) => {
       if (a.balls < bMin || a.runs < bRuns || a.balls === 0) return;
       const sr = 100 * a.runs / a.balls, avg = a.outs ? a.runs / a.outs : null;
-      out.bat.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
+      out.bat.push({fmt, player: ML.players[p], ...teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
         sr: r1(sr), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.f4 + a.f6) / a.balls),
         f4: a.f4, f6: a.f6, ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
         ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
@@ -91,7 +111,7 @@
     sumBy(ML, bowl, w, (r) => r[w.p], WF).forEach((a, p) => {
       if (a.balls < wMin || a.wkts < wWk || a.n < wMat || a.balls === 0) return;
       const econ = 6 * a.conc / a.balls, avg = a.wkts ? a.conc / a.wkts : null;
-      out.bowl.push({fmt, player: ML.players[p], team: teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
+      out.bowl.push({fmt, player: ML.players[p], ...teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
         econ: r2(econ), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.c4 + a.c6) / a.balls),
         wk100: r2(100 * a.wkts / a.balls), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
         rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
@@ -126,7 +146,8 @@
   WB.redraw = () => MODEL.concat(WB.more).forEach((n) => dash.draw(n));
 
   const opts = (sel, list, value, allLabel) => { sel.replaceChildren(new Option(allLabel, ''), ...list.map(([v, l]) => new Option(l, v))); sel.value = value; };
-  const teamList = (ML) => ML.teams.map((t, i) => [String(i), t]).sort((a, b) => a[1].localeCompare(b[1]));
+  // One entry per franchise: a renamed IPL side is listed once, under its current name.
+  const teamList = (ML) => ML.teams.map((t, i) => [String(i), t]).filter(([i]) => ML.fr[+i] === +i).sort((a, b) => a[1].localeCompare(b[1]));
   const withML = (fn) => (sel) => { const M = WB.ml(); if (!M) { sel.replaceChildren(new Option('Loading…', '')); return; } fn(sel, M); };
   dash.draw('f_team', withML((sel, M) => { opts(sel, teamList(M), F.team, 'All teams'); sel.onchange = () => { F.team = sel.value; WB.redraw(); }; }));
   dash.draw('f_opp', withML((sel, M) => { opts(sel, teamList(M), F.opp, 'Any opposition'); sel.onchange = () => { F.opp = sel.value; WB.redraw(); }; }));

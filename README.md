@@ -35,6 +35,7 @@ so they filter by team, era and minimums only.
 | `load_supplemental.py` | the Afghanistan matches Cricsheet withholds, as Cricsheet-format ZIPs in `raw/supplemental/` |
 | `parse_wb.py`, `wb_model.py` (+ `cricsheet_io.py`) | `data/white-ball/*.json` |
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
+| `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` column in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
@@ -56,6 +57,7 @@ python scripts/match_info.py raw/tests_json.zip raw/ipl_json.zip raw/t20s_json.z
 python scripts/wb_model.py scratch data/white-ball
 python scripts/wb_wpa.py --export data/white-ball
 python scripts/wb_ridge_model.py
+python scripts/wb_ipl_stints.py
 python -m unittest discover -s scripts -p "test_wb_ridge_model.py"
 python -m unittest discover -s scripts -p "test_wb_wpa.py"
 python build.py OWNER/REPO

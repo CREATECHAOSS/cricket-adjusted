@@ -108,6 +108,8 @@ if __name__ == '__main__':
                  ml_T20I=lazy('wb_ml_T20I'), ml_ODI=lazy('wb_ml_ODI'),
                  **{f'style_{f}': lazy(f'wb_style_{f}') for f in ('IPL', 'T20I', 'ODI')},
                  **{f'ridge_{f}': lazy(f'wb_ridge_{f}') for f in ('IPL', 'T20I', 'ODI')},
+                 # IPL franchise stints (scripts/wb_ipl_stints.py): fetched by Player Lab's Franchise Stints card only.
+                 ipl_stints=lazy('wb_ipl_stints'),
                  # The All-Time ODI box-score layer (scripts/hist_odi.py): fetched only in ODI mode, by assets/wb-alltime.js.
                  hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'))
     open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
