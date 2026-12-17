@@ -711,8 +711,11 @@
           </div>
         </div>
         <div class="tc-controls si-controls">
-          <div class="tc-seg" role="group" aria-label="How to measure impact">
-            <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+          <div class="si-metric">
+            <div class="tc-seg" role="group" aria-label="How to measure impact">
+              <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+            </div>
+            <button type="button" class="metric-info" data-explain="si" aria-label="Explain the impact measure" aria-expanded="false">?</button>
           </div>
           <div class="tc-seg" role="group" aria-label="Count batting, bowling or both">
             <button type="button" data-si-mode="combined" aria-pressed="true">Combined</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
@@ -1568,7 +1571,7 @@ dash.draw('level_chart', (el) => {
 }
 </script>
 
-<script src="../assets/wb-explain.js"></script>
+<script src="../assets/explain.js"></script>
 <script src="../assets/wb-tactics.js"></script>
 <script src="../assets/wb-talent.js"></script>
 <script src="../assets/wb-match.js"></script>
@@ -1576,6 +1579,7 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-venues.js"></script>
 <script src="../assets/wb-alltime.js"></script>
 <script src="../assets/wb-auction.js"></script>
+<script src="../assets/wb-explainers.js"></script>
 
 <script>
 // View tabs and the URL hash, the global filter bar, and the selected player carried across tabs: the same behaviour

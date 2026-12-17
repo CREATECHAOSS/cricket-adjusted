@@ -69,21 +69,19 @@
   const hood = document.createElement('section'); hood.className = 'metric-hood'; hood.innerHTML = '<h3>Under the hood</h3>'; const hoodText = document.createElement('p'); hoodText.textContent = underTheHood; hood.append(hoodText); drawer.append(hood);
   document.body.append(drawer); $('#metric-guide-open').onclick = () => drawer.showModal(); drawer.querySelector('button').onclick = () => drawer.close();
   drawer.addEventListener('click', e => { if(e.target === drawer) { const r=drawer.getBoundingClientRect(); if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) drawer.close(); } });
-  const pop = document.createElement('div'); pop.className = 'metric-popover'; pop.id = 'metric-popover'; pop.setAttribute('role','tooltip'); pop.hidden = true; document.body.append(pop);
-  let active;
-  const hide = () => { pop.hidden = true; active?.setAttribute('aria-expanded','false'); active?.removeAttribute('aria-describedby'); active = null; };
-  const show = button => { hide(); active = button; pop.textContent = metrics[button.dataset.metric]; pop.hidden = false; button.setAttribute('aria-expanded','true'); button.setAttribute('aria-describedby',pop.id); const r = button.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(innerWidth-pop.offsetWidth-8,r.left))+'px'; pop.style.top = Math.max(8,Math.min(innerHeight-pop.offsetHeight-8,r.bottom+8))+'px'; };
+  // Every explainer opens through the page's shared popover (assets/explain.js).
+  Object.entries(metrics).forEach(([name, text]) => Explain.set('m:' + name, text));
+  // Column headers and spotlight tiles get the quiet cue (a dotted label and a tiny "?"), so sorting and explaining never fight.
+  Explain.terms('.tc th, .tc .viz-percentiles dt', label => metrics[label] ? 'm:' + label : null);
+  // Legend and chart-head terms keep the "?" circle, as on the white-ball page.
   function decorate() {
-    document.querySelectorAll('.tc th, .tc .viz-percentiles dt, .tc .tt-term').forEach(label => {
+    document.querySelectorAll('.tc .tt-term').forEach(label => {
       if(label.querySelector('.metric-info')) return;
       const name = label.textContent.trim(); if(!metrics[name]) return;
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'metric-info'; button.dataset.metric = name; button.textContent = '?'; button.setAttribute('aria-label','Explain '+name); button.setAttribute('aria-expanded','false');
-      let openOnPress = false;
-      button.onpointerdown = () => { openOnPress = active === button; };
-      button.onclick = e => { e.stopPropagation(); if(openOnPress && e.pointerType !== 'mouse') hide(); else show(button); openOnPress = false; };
-      button.onpointerenter = e => {if(e.pointerType==='mouse')show(button);}; button.onpointerleave = e => { if(e.pointerType==='mouse' && document.activeElement!==button) hide(); }; button.onfocus = () => show(button); button.onblur = hide; label.append(button);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'metric-info'; button.dataset.explain = 'm:' + name; button.textContent = '?'; button.setAttribute('aria-label','Explain '+name); button.setAttribute('aria-expanded','false');
+      label.append(button);
     });
   }
-  document.addEventListener('click', e => {if(!e.target.closest('.metric-info'))hide();}); document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();}); window.addEventListener('scroll',()=>{hide();document.querySelectorAll('.tc-tip').forEach(t=>t.hidden=true);},true);
+  window.addEventListener('scroll',()=>{document.querySelectorAll('.tc-tip').forEach(t=>t.hidden=true);},true);
   new MutationObserver(decorate).observe($('.tc'),{childList:true,subtree:true}); decorate();
 })();

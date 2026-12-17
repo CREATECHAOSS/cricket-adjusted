@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="../assets/tests-viz.css?v=c55a5a35">
 <!-- The shared editorial theme (tokens, type, cards, controls, tables, "?" popovers). Linked after the chart styles so it
      keeps the precedence these rules had when they were inline. -->
-<link rel="stylesheet" href="../assets/theme.css?v=0c2a71fd">
+<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
 <style>
 /* ---------- Tests page layout. Type, cards, controls, tables, buttons and "?" popovers are in assets/theme.css. ---------- */
 
@@ -177,8 +177,8 @@
           </form>
         </div>
         <div class="tt-legend">
-          <span><i class="tt-key-dot" aria-hidden="true"></i>True Avg</span>
-          <span><i class="tt-key-raw" aria-hidden="true"></i>Raw Avg</span>
+          <span><i class="tt-key-dot" aria-hidden="true"></i><span class="tt-term">True Avg</span></span>
+          <span><i class="tt-key-raw" aria-hidden="true"></i><span class="tt-term">Raw Avg</span></span>
           <span><i class="tt-key-bar" aria-hidden="true"></i><span class="tt-term">90% realistic range</span></span>
           <span><i class="tt-key-cons" aria-hidden="true"></i><span class="tt-term">Proven floor</span></span>
           <span><i class="tt-key-ref" aria-hidden="true"></i>Average Test player</span>
@@ -334,7 +334,7 @@
     <!-- All-Time Tests: the separate box-score layer (scripts/hist_tests.py). assets/tests-alltime.js fetches its careers
          file only once the group is near the screen, and the 6 MB match-by-match file only when an era or team filter needs it. -->
     <div class="tc-group ht-group" id="alltime-tests">
-      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">All-Time Tests</h3><span class="tc-badge ht-badge">Box-score · 1877–2026</span><button type="button" class="metric-info" id="ht-help" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">All-Time Tests</h3><span class="tc-badge ht-badge">Box-score · 1877–2026</span><button type="button" class="metric-info" id="ht-help" data-explain="ht" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
       <p class="tc-note ht-sep">A separate layer, built from the scorecard of every men's Test since 1877 rather than ball by ball. It is not the ball-by-ball figures above, is never mixed with them, and the match filters don't apply to it.</p>
       <section class="tc-card" id="ht-board" aria-labelledby="ht-board-title">
         <div class="tc-card-head">
@@ -1386,11 +1386,12 @@ dash.draw('phase_chart', (el) => {
 });
 </script>
 
+<script src="../assets/explain.js?v=43369348"></script>
 <script src="../assets/tests-viz.js?v=131169c8"></script>
 <script src="../assets/tests-geography.js?v=c5098e19"></script>
 <script src="../assets/tests-stories.js?v=4d142152"></script>
 <script src="../assets/tests-venues.js?v=c7f73e92"></script>
-<script src="../assets/tests-alltime.js?v=c4fb897d"></script>
+<script src="../assets/tests-alltime.js?v=059acda3"></script>
 
 <script>
 // True Talent: joint ridge model ratings (data/tests/tests_ridge.json) as a range plot of 90% intervals.
@@ -1889,7 +1890,8 @@ dash.draw('phase_chart', (el) => {
 })();
 </script>
 
-<script src="../assets/tests-polish.js?v=122ae98e"></script>
+<script src="../assets/tests-polish.js?v=6bcdb9ff"></script>
+<script src="../assets/tests-explainers.js?v=3e996655"></script>
 
 </div>
 <footer class="site-foot">
