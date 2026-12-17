@@ -108,7 +108,7 @@
     career: 'True RAA per 100 balls multiplied by the balls faced or bowled: how many runs a player was worth over an average player across everything here, once conditions are evened out.'
   };
   Object.entries(TERMS).forEach(([k, t]) => WB.explain.set('tt:' + k, t));
-  // The "?" buttons open through the page's shared explainer (assets/wb-explain.js), which listens on the document.
+  // The "?" buttons open through the page's shared explainer (assets/explain.js), which listens on the document.
   function decorate() {
     card.querySelectorAll('.tt-term[data-term]').forEach((label) => {
       if (label.querySelector('.metric-info') || !TERMS[label.dataset.term]) return;

@@ -24,7 +24,7 @@
 <div id="dash-root">
 <!-- The shared editorial theme: tokens, type, cards, controls, tables, "?" popovers, and the tab bar, filter bar and
      panel layout the Tests page uses too. -->
-<link rel="stylesheet" href="../assets/theme.css?v=0c2a71fd">
+<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
 <style>
 /* ---------- White-ball page. Everything shared with Tests is in assets/theme.css; these are the white-ball views. ---------- */
 .tc-note[role="status"]:empty{display:none}
@@ -733,8 +733,11 @@
           </div>
         </div>
         <div class="tc-controls si-controls">
-          <div class="tc-seg" role="group" aria-label="How to measure impact">
-            <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+          <div class="si-metric">
+            <div class="tc-seg" role="group" aria-label="How to measure impact">
+              <button type="button" data-si-metric="bal" aria-pressed="true">Balanced</button><button type="button" data-si-metric="wpa" aria-pressed="false">Thrillers (WPA)</button><button type="button" data-si-metric="ra" aria-pressed="false">Runs Added</button>
+            </div>
+            <button type="button" class="metric-info" data-explain="si" aria-label="Explain the impact measure" aria-expanded="false">?</button>
           </div>
           <div class="tc-seg" role="group" aria-label="Count batting, bowling or both">
             <button type="button" data-si-mode="combined" aria-pressed="true">Combined</button><button type="button" data-si-mode="bat" aria-pressed="false">Batting</button><button type="button" data-si-mode="bowl" aria-pressed="false">Bowling</button>
@@ -1590,14 +1593,15 @@ dash.draw('level_chart', (el) => {
 }
 </script>
 
-<script src="../assets/wb-explain.js?v=be138a64"></script>
+<script src="../assets/explain.js?v=43369348"></script>
 <script src="../assets/wb-tactics.js?v=14476933"></script>
-<script src="../assets/wb-talent.js?v=ebd313bc"></script>
+<script src="../assets/wb-talent.js?v=668d3aa0"></script>
 <script src="../assets/wb-match.js?v=080ac5a3"></script>
 <script src="../assets/wb-stories.js?v=addab2f4"></script>
 <script src="../assets/wb-venues.js?v=8a81d1cb"></script>
-<script src="../assets/wb-alltime.js?v=bf5f81a1"></script>
+<script src="../assets/wb-alltime.js?v=cb7f744c"></script>
 <script src="../assets/wb-auction.js?v=a88c6069"></script>
+<script src="../assets/wb-explainers.js?v=553dc43e"></script>
 
 <script>
 // View tabs and the URL hash, the global filter bar, and the selected player carried across tabs: the same behaviour
