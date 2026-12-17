@@ -94,7 +94,7 @@
       ['Fair Price', 'exp', 1, 'Runs Added the price should buy: replacement level plus the league\'s market rate × % of purse'],
       ['Surplus Value', 'surplus', 1, 'Runs Added minus Fair Price']],
     career: [['#'], ['Player', 'name', 1], ['Span', 'first', 1], ['Seasons', 'n', 1, 'Priced seasons inside the filters'], ['Teams', null, 0],
-      ['% of purse', 'pct', 1, 'Sum of each season\'s % of purse (100 = one whole purse)'], ['Runs Added', 'ra', 1], ['Fair Price', 'exp', 1],
+      ['Purses used', 'pct', 1, 'Each season\'s share of the purse, added up in whole purses: 3.2 = about three full team budgets over the career. Hover a row for the average per season.'], ['Runs Added', 'ra', 1], ['Fair Price', 'exp', 1],
       ['Surplus Value', 'surplus', 1], ['Per season', 'per', 1, 'Surplus Value per priced season']],
     team: [['#'], ['Franchise', 'name', 1], ['Seasons', 'seasons', 1], ['Player-seasons', 'n', 1, 'Priced player-seasons inside the filters'],
       ['Purses spent', 'pct', 1, 'Sum of its players\' % of purse, in whole purses (1.0 = one season\'s full purse)'], ['Runs Added', 'ra', 1],
@@ -199,7 +199,7 @@
     }
     if (st.view === 'career') {
       return [i + 1, r.name, r.first === r.last ? String(r.first) : `${r.first}–${r.last}`, r.n,
-        r.teams.slice(0, 3).join(' / ') + (r.teams.length > 3 ? ' +' : ''), pct(r.pct), sgn(r.ra, 0), sgn(r.exp, 0), sgn(r.surplus, 0), sgn(r.per)];
+        r.teams.slice(0, 3).join(' / ') + (r.teams.length > 3 ? ' +' : ''), (r.pct / 100).toFixed(1), sgn(r.ra, 0), sgn(r.exp, 0), sgn(r.surplus, 0), sgn(r.per)];
     }
     return [i + 1, r.name, r.seasons, int(r.n), (r.pct / 100).toFixed(1), sgn(r.ra, 0), r.ra_purse == null ? '—' : sgn(r.ra_purse, 0), sgn(r.surplus, 0), sgn(r.per)];
   }
@@ -230,6 +230,7 @@
         if (j >= firstNum) td.className = 'tc-num';
         if (j === 1) td.classList.add('at-name');
         if (j === sIdx) td.classList.add(r.surplus >= 0 ? 'wb-pos' : 'wb-neg');
+        if (st.view === 'career' && j === 5) td.title = `${pct(r.pct / r.n)} of the purse a season, on average, over ${r.n} seasons`;
         if (st.view === 'season' && j === 4 && r.carried) td.title = `Contract signed in an earlier season of the same auction cycle${r.paid_by ? ', with ' + r.paid_by : ''}`;
         tr.append(td);
       });
