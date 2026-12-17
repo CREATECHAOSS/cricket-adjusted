@@ -12,6 +12,8 @@
   // to rank at the top, and a chaotic cameo can't climb on WPA alone. WPA of +100% (or more) earns the full +60%;
   // a match that cost the team 50 points or more of win probability is scaled down by 30%. A negative Runs Added flips
   // the sign of WPA, so a bad knock in a match that slipped away is made worse and one in a match won anyway is softened.
+  // Balanced starts from live Runs Added: Runs Added less `v_gt`, the part earned in confirmed garbage time (a chase
+  // already decided that stayed decided; those balls count 0.2x, see scripts/wb_wpa.py). Runs Added mode is unchanged.
   const LEVERAGE = 0.6, WPA_FLOOR = -0.5, WPA_CEIL = 1;
   const balanced = (ra, wpa) => ra * (1 + LEVERAGE * Math.max(WPA_FLOOR, Math.min(WPA_CEIL, (ra < 0 ? -wpa : wpa) / 100)));
   // `big`: impact that counts as a match-winning performance. WPA is in percentage points of win probability.
@@ -27,7 +29,7 @@
       intro: "What one performance was worth: the runs a player added with the bat plus the runs they saved with the ball in that match, compared with an average player in the same situations. +30 means their side was about 30 runs better off than with an average player doing the same jobs. Fielding isn't counted. Everything here follows the filters at the top."},
   };
   const HELPS = {
-    bal: "Greatest Matches (Balanced) starts from Runs Added (runs against an average player, batting plus bowling) and scales it up by as much as 60% when the player's balls also moved their team's win probability a lot, and down by up to 30% when the match went the other way. So a player needs both big volume and real match pressure: a hundred in a one-sided game and a 25-ball cameo that swung the odds each fall short of a long innings that won a close match. Below-average performances work in reverse, so a poor knock in a match that slipped away is marked down the most. Runs Added and WPA are both shown on every row.",
+    bal: "Greatest Matches (Balanced) starts from Runs Added (runs against an average player, batting plus bowling) and scales it up by as much as 60% when the player's balls also moved their team's win probability a lot, and down by up to 30% when the match went the other way. So a player needs both big volume and real match pressure: a hundred in a one-sided game and a 25-ball cameo that swung the odds each fall short of a long innings that won a close match. Below-average performances work in reverse, so a poor knock in a match that slipped away is marked down the most. Runs and wickets in a chase that was already decided, and stayed decided, count only a fifth here, so padding a lost cause can't top the list. Runs Added and WPA are both shown on every row.",
     wpa: "Thrillers (WPA) is how much this player's balls actually moved their team's chances of winning the match. We estimate that chance before and after every ball from the score, balls left and wickets in hand; the batter gets the change and the bowler gets the reverse. A total can pass +100%: if partners keep falling and dragging win odds back down while one player repeatedly pulls the team back into the game, their individual swings can add up past +100%. It reads the state of the game, not the size of the occasion, so a final counts like any other match. Runs Added instead counts runs against an average player, whether or not they affected the result.",
     ra: "Runs Added counts the runs a player added with the bat and saved with the ball against an average player in the same situations, whether or not they affected the result. Thrillers (WPA) instead measures how far a player moved their team's chance of winning, and Greatest Matches (Balanced) blends the two.",
   };
@@ -77,7 +79,8 @@
       const side = (row, c) => {
         const ra = row[c.v], w = row[c.wpa] === undefined ? null : row[c.wpa];
         if (ra == null || (metric !== 'ra' && w == null)) return null;
-        return {v: metric === 'bal' ? balanced(ra, w) : metric === 'wpa' ? w : ra, ra, w};
+        const live = c.v_gt === undefined ? ra : ra - row[c.v_gt];
+        return {v: metric === 'bal' ? balanced(live, w) : metric === 'wpa' ? w : ra, ra, w};
       };
       cache.entries = list.filter((a) => mode === 'combined' || a[mode]).map((a) => {
         const b = mode !== 'bowl' && a.bat ? side(a.bat, ML.bc) : null, w = mode !== 'bat' && a.bowl ? side(a.bowl, ML.wc) : null;

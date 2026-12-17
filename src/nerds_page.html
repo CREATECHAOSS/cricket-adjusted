@@ -223,15 +223,16 @@
         <div class="row"><span class="lbl">Chasing</span>WP <span class="op">=</span> σ( <var>f</var>(runs needed / par, balls left, wickets in hand) )  <span class="op">·</span>  <span class="note">every slope ≥ 0, so WP can only fall as runs needed rise and cannot fall with balls or wickets</span></div>
         <div class="row"><span class="lbl">Setting</span>WP<sub>1st</sub> <span class="op">=</span> E<sub><var>X</var>~N(<var>μ</var>(<var>b</var>,<var>w</var>), <var>s</var>²)</sub>[ WP<sub>chase</sub>(score + <var>X</var>) ]  <span class="op">·</span>  <span class="note">the two innings agree exactly at the break</span></div>
         <div class="row"><span class="lbl">Credit</span>each ball: ΔWP <span class="op">=</span> WP<sub>after</sub> <span class="op">−</span> WP<sub>before</sub>; the striker gets +ΔWP, the bowler gets −ΔWP</div>
-        <div class="row"><span class="lbl">Balanced</span>RA <span class="op">×</span> (1 <span class="op">+</span> 0.6 · clamp(WPA / 100, −0.5, +1))  <span class="op">·</span>  <span class="note">per side, then summed; for a negative RA the sign of WPA is flipped</span></div>
+        <div class="row"><span class="lbl">Balanced</span>RA<sub>live</sub> <span class="op">×</span> (1 <span class="op">+</span> 0.6 · clamp(WPA / 100, −0.5, +1))  <span class="op">·</span>  <span class="note">per side, then summed; for a negative RA the sign of WPA is flipped</span></div>
+        <div class="row"><span class="lbl">Live RA</span>Σ <var>k</var> · RA<sub>ball</sub>, <var>k</var> <span class="op">=</span> 0.2 on a chasing ball with WP &lt; 2% and max WP from there &lt; 10%, or WP &gt; 98% and min WP from there &gt; 90%; else 1  <span class="op">·</span>  <span class="note">confirmed garbage time; Runs Added and WPA themselves are unchanged</span></div>
       </div>
 
       <div class="n-split" style="margin-top:0">
         <div style="display:flex;flex-direction:column;gap:14px">
           <h4>Why raw WPA can top +100%</h4>
-          <p>A match's win probability is bounded, but a player's WPA is a <i>sum</i> of ball-by-ball swings. If his partners keep falling, each wicket drags the odds down (charged to the bowler, not him), and he keeps hauling them back up. His gains stack; the losses were never his. That is a see-saw, not an error. In the ODI file, <b>23</b> batting innings finish above +100%, with a peak of <b>+163.0%</b>.</p>
+          <p>A match's win probability is bounded, but a player's WPA is a <i>sum</i> of ball-by-ball swings. If his partners keep falling, each wicket drags the odds down (charged to the bowler, not him), and he keeps hauling them back up. His gains stack; the losses were never his. That is a see-saw, not an error. In the ODI file, <b>24</b> batting innings finish above +100%, with a peak of <b>+163.6%</b>.</p>
           <h4>The cap</h4>
-          <p>Balanced scales Runs Added by between ×0.7 (the match swung 50 points or more against the side) and ×1.6 (WPA of +100% or more). Volume still decides most of it; pressure is a bonus of up to 60%, never the whole story. Held-out chasing deciles for the win-probability model sit mostly within 3 points of outcomes; the last over or two are rougher, about 10 points off.</p>
+          <p>Balanced scales Runs Added by between ×0.7 (the match swung 50 points or more against the side) and ×1.6 (WPA of +100% or more). Volume still decides most of it; pressure is a bonus of up to 60%, never the whole story. Runs and wickets in a chase that was already decided, and stayed decided to the end, count only a fifth, so padding a lost cause (or a won one) can't top the list. Held-out chasing deciles for the win-probability model sit mostly within 3 points of outcomes; the last over or two are rougher, about 10 points off.</p>
         </div>
         <div class="n-panel" style="background:var(--nerd-wash);border-style:dashed">
           <h3>Try the multiplier</h3>
@@ -252,7 +253,7 @@
           <div class="n-out" aria-live="polite"><span>multiplier <b id="c-mult" class="mono">×1.60</b></span><span>Balanced impact</span><strong id="c-out">23.5</strong></div>
         </div>
       </div>
-      <p class="n-src" style="margin:0">Source: <code>scripts/wb_wpa.py</code> docstring, <code>assets/wb-match.js</code> (the multiplier, <code>LEVERAGE = 0.6</code>), and counts from the <code>wpa</code> column of <code>wb_ml_ODI.json</code>. Matches without a result are excluded.</p>
+      <p class="n-src" style="margin:0">Source: <code>scripts/wb_wpa.py</code> docstring, <code>assets/wb-match.js</code> (the multiplier, <code>LEVERAGE = 0.6</code>), and counts from the <code>wpa</code> and <code>v_gt</code> (garbage-time) columns of <code>wb_ml_ODI.json</code>. Matches without a result are excluded.</p>
     </article>
 
     <!-- IPL Auction Value -->
@@ -382,8 +383,8 @@
     <article class="n-trap">
       <p class="n-no">Trap 4</p>
       <h3>Uncapped WPA crowned a 27-ball cameo the greatest ODI knock</h3>
-      <p>Ranked on raw win probability added, the single best ODI innings in the file was J Liyanage's 61 off 27 balls for Sri Lanka against England on 22 October 2026: <b>+163.0%</b> WPA, ahead of every other one of the 35,378 ODI batting innings with a result. His Runs Added was a good but unremarkable <b>+14.7</b>. A teammate see-saw (partners falling, one rescue pulling the odds back) and the swings late in a chase, where a single ball moves win probability most, both inflate a sum like that.</p>
-      <p class="proof">Under <b>Balanced</b> his match ranks <b>11,240th</b> of 42,987 ODI player-matches, with RA +3.9 combined with his bowling and WPA +157.1%. The top of the Balanced list is now volume under pressure: MP Stoinis's 146 off 117 balls in Auckland (RA +175.2 combined, WPA +111.5%).</p>
+      <p>Ranked on raw win probability added, the single best ODI innings in the file was J Liyanage's 61 off 27 balls for Sri Lanka against England on 22 October 2026: <b>+163.6%</b> WPA, ahead of every other one of the 36,921 ODI batting innings with a result. His Runs Added was a good but unremarkable <b>+14.6</b>. A teammate see-saw (partners falling, one rescue pulling the odds back) and the swings late in a chase, where a single ball moves win probability most, both inflate a sum like that.</p>
+      <p class="proof">Under <b>Balanced</b> his match ranks <b>11,208th</b> of 44,839 ODI player-matches, with RA +3.9 combined with his bowling and WPA +157.9%. The top of the Balanced list is now volume under pressure: GJ Maxwell's 201* off 128 balls against Afghanistan in Mumbai (RA +182.7 combined, WPA +117.9%), ahead of MP Stoinis's 146* in Auckland.</p>
       <p class="fix"><b>Fix.</b> A multiplier capped between ×0.7 and ×1.6 on Runs Added, so pressure can raise a big performance but cannot create one.</p>
     </article>
   </div>
