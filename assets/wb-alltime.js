@@ -317,7 +317,7 @@
       `Check: for the same player in the same ODI since 2003, Impact and Runs Added correlate at r = ${r}.`
     ];
   }
-  // Opened by the page's shared explainer (assets/wb-explain.js) through the button's data-explain="at".
+  // Opened by the page's shared explainer (assets/explain.js) through the button's data-explain="at".
   WB.explain.set('at', helpText);
 
   syncMode();

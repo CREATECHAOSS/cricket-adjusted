@@ -101,7 +101,7 @@ window.HT_CORE = (function () {
 
 (function () {
   const $ = (s) => document.querySelector(s);
-  const group = $('#alltime-tests'), form = $('#ht-controls'), help = $('#ht-help'), tableEl = $('#ht-table');
+  const group = $('#alltime-tests'), form = $('#ht-controls'), tableEl = $('#ht-table');
   if (!group) return;
   const C = window.HT_CORE;
   const DRAWS = ['ht_sub', 'ht_head', 'ht_rows', 'ht_foot', 'ht_top', 'ht_top_note'];
@@ -347,9 +347,6 @@ window.HT_CORE = (function () {
   });
 
   // ---------- the "?" explainer ----------
-  // It shares the page's one popover (#metric-popover, made by tests-polish.js for the table "?" buttons), so only one
-  // explainer is ever open. It opens below the button if it fits, else above, else beside it: never on top of the "?"
-  // itself (the five paragraphs are taller than the space under a button near the foot of the screen).
   function helpText() {
     const m = meta(), ck = m?.checks || {}, xc = ck.cross_check?.bat;
     const tests = ck.tests ? int(ck.tests) : '2,642', paired = ck.paired_tests ? int(ck.paired_tests) : '801';
@@ -362,53 +359,8 @@ window.HT_CORE = (function () {
       'Classic Top-8 Test nations (the default) keeps only Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies, so mismatches against newer Test sides don\'t crowd the leaderboard.'
     ];
   }
-  const popover = () => {
-    let p = document.getElementById('metric-popover');
-    if (!p) {
-      p = document.createElement('div'); p.className = 'metric-popover'; p.id = 'metric-popover';
-      p.setAttribute('role', 'tooltip'); p.hidden = true; document.body.append(p);
-    }
-    return p;
-  };
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  let open = false, wasOpen = false;
-  const hide = () => {
-    if (open) popover().hidden = true;
-    open = false; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby');
-  };
-  function place(pop) {
-    const r = help.getBoundingClientRect(), gap = 8, edge = 8, w = pop.offsetWidth, h = pop.offsetHeight, W = innerWidth, H = innerHeight;
-    let left = clamp(r.left, edge, W - w - edge), top;
-    if (H - r.bottom - gap - edge >= h) top = r.bottom + gap;
-    else if (r.top - gap - edge >= h) top = r.top - gap - h;
-    else {
-      top = clamp(r.top + r.height / 2 - h / 2, edge, H - h - edge);
-      left = W - r.right >= r.left ? Math.min(r.right + gap, W - w - edge) : Math.max(edge, r.left - gap - w);
-    }
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
-  }
-  const show = () => {
-    const pop = popover(), paras = helpText();
-    // a table "?" left open hands the popover over
-    document.querySelectorAll('.metric-info[aria-expanded="true"]').forEach((b) => { if (b !== help) { b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-describedby'); } });
-    pop.replaceChildren(...paras.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
-    pop.classList.add('is-wide');
-    pop.hidden = false; open = true;
-    help.setAttribute('aria-expanded', 'true'); help.setAttribute('aria-describedby', pop.id);
-    place(pop);
-  };
-  // Another "?" taking the popover over closes this one's state.
-  const other = (e) => { const b = e.target instanceof Element && e.target.closest('.metric-info'); if (b && b !== help && open) { open = false; help.setAttribute('aria-expanded', 'false'); help.removeAttribute('aria-describedby'); popover().classList.remove('is-wide'); } };
-  document.addEventListener('pointerover', other); document.addEventListener('focusin', other);
-  help.addEventListener('pointerdown', () => { wasOpen = open; });
-  help.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (wasOpen && e.pointerType && e.pointerType !== 'mouse') hide(); else show(); wasOpen = false; });
-  help.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(); });
-  help.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && document.activeElement !== help) hide(); });
-  help.addEventListener('focus', show); help.addEventListener('blur', hide);
-  document.addEventListener('click', (e) => { if (open && !help.contains(e.target)) hide(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
-  window.addEventListener('scroll', hide, true);
-  window.addEventListener('resize', hide);
+  // Opened by the page's shared explainer (assets/explain.js) through the button's data-explain="ht".
+  Explain.set('ht', helpText);
 
   redraw();
 })();
