@@ -277,16 +277,18 @@
     <!-- IPL Auction Value -->
     <article class="n-card is-wide" id="m-auction">
       <span class="n-tag">IPL · contracts</span>
-      <h3>Auction Value: a zero-sum Fair Price</h3>
-      <p class="n-why">Purse % alone explains just ~2% of a season's Runs Added (OLS R² 0.018 over 2,721 priced player-seasons), so a line fitted through that noise is a weak yardstick. Instead the baseline asks what the league's money should buy, and makes the league's surplus add up to zero.</p>
+      <h3>Auction Value: a zero-sum Price Par</h3>
+      <p class="n-why">Purse % alone explains just ~2% of a season's live Runs Added (OLS R² 0.017 over 2,721 priced player-seasons), so a line fitted through that noise is a weak yardstick. Instead the baseline asks what the league's money should buy, and makes the league's surplus add up to zero.</p>
       <div class="n-eq" role="group" aria-label="Auction Value equations">
         <div class="row"><span class="lbl">Price</span>purse % <span class="op">=</span> contract / that season's official team purse  <span class="op">·</span>  <span class="note">US$ to 2013, rupees from 2014; carried through the mega-auction cycle, and across a trade</span></div>
-        <div class="row"><span class="lbl">Replacement</span><var>R</var><sub>0</sub> <span class="op">=</span> −6.0 Runs Added  <span class="op">·</span>  <span class="note">the bottom purse decile averages −6.2</span></div>
-        <div class="row"><span class="lbl">Market rate</span>Σ(RA <span class="op">−</span> <var>R</var><sub>0</sub>) / Σ purse %  <span class="op">=</span> 1.48 Runs Added per 1% of purse</div>
-        <div class="row"><span class="lbl">Surplus</span>RA <span class="op">−</span> (<var>R</var><sub>0</sub> <span class="op">+</span> rate <span class="op">×</span> purse %)  <span class="op">·</span>  <span class="note">−4.5 expected at 1%, +16.3 at 15%; sums to 0 over the league</span></div>
+        <div class="row"><span class="lbl">Live RA</span>Σ (<var>v</var> <span class="op">−</span> <var>v</var><sub>gt</sub>) over the season, batting + bowling  <span class="op">·</span>  <span class="note">garbage time in an already-decided chase counts 0.2×, as in Balanced impact</span></div>
+        <div class="row"><span class="lbl">Replacement</span><var>R</var><sub>0</sub> <span class="op">=</span> −5.4 live RA  <span class="op">·</span>  <span class="note">the mean of the cheapest tenth of priced player-seasons</span></div>
+        <div class="row"><span class="lbl">Market rate</span>Σ(Live RA <span class="op">−</span> <var>R</var><sub>0</sub>) / Σ purse %  <span class="op">=</span> 1.34 live RA per 1% of purse</div>
+        <div class="row"><span class="lbl">Price Par</span><var>R</var><sub>0</sub> <span class="op">+</span> rate <span class="op">×</span> purse %  <span class="op">·</span>  <span class="note">−2.1 at 2.5% (a cheap squad pick), +14.6 at 15% (a star)</span></div>
+        <div class="row"><span class="lbl">Surplus</span>Live RA <span class="op">−</span> Price Par  <span class="op">·</span>  <span class="note">sums to 0 over the league</span></div>
         <div class="note">Before 2014 uncapped Indian players signed off-auction for unpublished fees, so 46–59% of 2008–13 player-seasons carry a price (62–77% of balls), against 91–97% from 2014. Unpriced seasons are left out, never guessed. 27 replacement signings the auction lists miss come from <code>data/ipl_salary_overrides.csv</code>, each with its reported fee and Wikipedia source.</div>
       </div>
-      <p class="n-src" style="margin:0">Source: <code>scripts/ipl_value.py</code> docstring and report; contracts from outside-edge/ipl_auction, Kaggle 2024–25 and Wikipedia; Runs Added from <code>wb_ml_IPL.json</code>.</p>
+      <p class="n-src" style="margin:0">Source: <code>scripts/ipl_value.py</code> docstring and report; contracts from outside-edge/ipl_auction, Kaggle 2024–25 and Wikipedia; Runs Added and <code>v_gt</code> from <code>wb_ml_IPL.json</code>.</p>
     </article>
 
   </div>

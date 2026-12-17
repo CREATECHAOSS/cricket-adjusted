@@ -1,5 +1,5 @@
 // Auction Value (2008–2026) for the white-ball page's Rankings tab: what each IPL franchise paid for a player-season,
-// as a share of that season's purse, against the Runs Added it got back (scripts/ipl_value.py ->
+// as a share of that season's purse, against the live Runs Added it got back (scripts/ipl_value.py ->
 // data/white-ball/wb_ipl_value.json).
 // Shown only in IPL mode. Nothing is fetched until the IPL is picked and the group is near the screen, so T20I and ODI
 // readers never download it. The file holds one row per priced player-season; careers and franchises are summed here,
@@ -90,17 +90,17 @@
   // ---------- leaderboard columns per view: [label, field, sortable, title] ----------
   const COLS = {
     season: [['#'], ['Player', 'name', 1], ['Season', 'season', 1], ['Team', 'fr', 1], ['Price', null, 0, 'The contract: US dollars to 2013, rupees (crore) from 2014'],
-      ['% of purse', 'pct', 1, 'The contract as a share of that season\'s official team purse'], ['Runs Added', 'ra', 1, 'Batting plus bowling Runs Added in the season'],
-      ['Fair Price', 'exp', 1, 'Runs Added the price should buy: replacement level plus the league\'s market rate × % of purse'],
-      ['Surplus Value', 'surplus', 1, 'Runs Added minus Fair Price']],
+      ['% of purse', 'pct', 1, 'The contract as a share of that season\'s official team purse'], ['Live RA', 'ra', 1, 'Batting plus bowling live Runs Added in the season: runs and wickets in a chase already decided count 0.2×'],
+      ['Price Par', 'exp', 1, 'The live Runs Added a contract of this size is expected to buy: replacement level plus the league\'s market rate × % of purse'],
+      ['Surplus Value', 'surplus', 1, 'Live RA minus Price Par']],
     career: [['#'], ['Player', 'name', 1], ['Span', 'first', 1], ['Seasons', 'n', 1, 'Priced seasons inside the filters'], ['Teams', null, 0],
-      ['Purses used', 'pct', 1, 'Each season\'s share of the purse, added up in whole purses: 3.2 = about three full team budgets over the career. Hover a row for the average per season.'], ['Runs Added', 'ra', 1], ['Fair Price', 'exp', 1],
+      ['Purses used', 'pct', 1, 'Each season\'s share of the purse, added up in whole purses: 3.2 = about three full team budgets over the career. Hover a row for the average per season.'], ['Live RA', 'ra', 1], ['Price Par', 'exp', 1],
       ['Surplus Value', 'surplus', 1], ['Per season', 'per', 1, 'Surplus Value per priced season']],
     team: [['#'], ['Franchise', 'name', 1], ['Seasons', 'seasons', 1], ['Player-seasons', 'n', 1, 'Priced player-seasons inside the filters'],
-      ['Purses spent', 'pct', 1, 'Sum of its players\' % of purse, in whole purses (1.0 = one season\'s full purse)'], ['Runs Added', 'ra', 1],
-      ['Runs Added per purse', 'ra_purse', 1, 'Runs Added bought for each full purse spent'], ['Surplus Value', 'surplus', 1], ['Per season', 'per', 1, 'Surplus Value per season']]
+      ['Purses spent', 'pct', 1, 'Sum of its players\' % of purse, in whole purses (1.0 = one season\'s full purse)'], ['Live RA', 'ra', 1],
+      ['Live RA per purse', 'ra_purse', 1, 'Live Runs Added bought for each full purse spent'], ['Surplus Value', 'surplus', 1], ['Per season', 'per', 1, 'Surplus Value per season']]
   };
-  const SORTS = {surplus: 'Surplus Value', ra: 'Runs Added', pct: 'Purse %'};
+  const SORTS = {surplus: 'Surplus Value', ra: 'Live RA', pct: 'Purse %'};
   const lowFirst = (key) => ['name', 'fr', 'first'].includes(key);
 
   function board() {
@@ -155,7 +155,7 @@
     if (st.sort === key) st.dir = -st.dir; else { st.sort = key; st.dir = lowFirst(key) ? 1 : -1; }
     st.shown = 25; ['av_head', 'av_rows', 'av_foot'].forEach((n) => dash.draw(n));
   }
-  // Player Lab as a batter or a bowler, whichever side of his game carried more of his Runs Added
+  // Player Lab as a batter or a bowler, whichever side of his game carried more of his live Runs Added
   function openPlayer(name, bat, bowl) {
     if (window.getSelection && window.getSelection().toString().trim()) return;
     const has = (role) => WB.rows(role, true).some((r) => r.player === name);
@@ -259,13 +259,13 @@
     const r2 = m ? m.r2 : 0.018;
     el.replaceChildren();
     const b = document.createElement('b'); b.textContent = `Purse % explains just ~${Math.max(1, Math.round(r2 * 100))}% of season impact.`;
-    el.append(b, ` A straight-line fit of Runs Added on price has R² ${r2.toFixed(3)}${m ? ` over ${int(m.n_priced)} priced player-seasons` : ''}: ` +
+    el.append(b, ` A straight-line fit of live Runs Added on price has R² ${r2.toFixed(3)}${m ? ` over ${int(m.n_priced)} priced player-seasons` : ''}: ` +
       'paying more buys a little more on average, but a single season is mostly about the player, not the price.');
   });
   dash.draw('av_sc_sub', (el) => {
     const m = meta(), s = scopeText();
-    el.textContent = 'Each dot is one player-season. Above the Fair Price line is a steal, below it a bust' +
-      (m ? ` (the line: ${sgn(m.r0)} Runs Added at the minimum price, then +${(m.market_rate / 100).toFixed(2)} per 1% of purse)` : '') +
+    el.textContent = 'Each dot is one player-season. Above the Price Par line is a steal, below it a bust' +
+      (m ? ` (the line: ${sgn(m.r0)} live Runs Added at the minimum price, then +${(m.market_rate / 100).toFixed(2)} per 1% of purse)` : '') +
       `. ${s ? 'Showing ' + s + '. ' : ''}Follows the era, team and Budget Buys filters below.`;
   });
   dash.draw('av_scatter', (el) => {
@@ -276,7 +276,7 @@
     if (!rows.length) { el.textContent = 'No priced seasons inside these filters.'; return; }
     const W = el.clientWidth || 640, H = Math.max(340, Math.min(500, W * 0.62));
     const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
-      .attr('aria-label', 'Scatter of IPL player-seasons: share of the purse paid against Runs Added, with the Fair Price line');
+      .attr('aria-label', 'Scatter of IPL player-seasons: share of the purse paid against live Runs Added, with the Price Par line');
     const mg = {t: 18, r: 18, b: 40, l: WB.marginFor(svg, ['−150']) + 30};
     const xmax = Math.max(d3.max(rows, (r) => r.pct) * 1.05, st.budget ? cut() : 5);
     const ye = d3.extent(rows, (r) => r.ra), ypad = (ye[1] - ye[0]) * 0.06 || 10;
@@ -286,13 +286,13 @@
     svg.append('g').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat((v) => v + '%'));
     svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('+,d')));
     svg.append('text').attr('class', 'tc-axlab').attr('x', (mg.l + W - mg.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('% of the team purse paid (dearer →)');
-    svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(mg.t + H - mg.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Runs Added in the season');
+    svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(mg.t + H - mg.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Live Runs Added in the season');
     svg.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');
-    // the Fair Price line: expected = R0 + market_rate × share of purse
+    // the Price Par line: expected = R0 + market_rate × share of purse
     const fair = (p) => m.r0 + m.market_rate * p / 100;
     svg.append('line').attr('class', 'av-fair').attr('x1', x(0)).attr('y1', y(fair(0))).attr('x2', x(xmax)).attr('y2', y(fair(xmax)));
     const lx = x(xmax) - 4, ly = y(fair(xmax)) - 6;
-    svg.append('text').attr('class', 'tc-lab av-fair-lab').attr('x', lx).attr('y', ly).attr('text-anchor', 'end').text('Fair Price');
+    svg.append('text').attr('class', 'tc-lab av-fair-lab').attr('x', lx).attr('y', ly).attr('text-anchor', 'end').text('Price Par');
     const pos = 'var(--color-ok)', neg = 'var(--color-bad)';
     const rr = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.balls) || 1]).range([1.5, W < 500 ? 5 : 7]);
     const dots = svg.append('g').selectAll('circle').data(rows).join('circle')
@@ -320,7 +320,7 @@
     const t = WB.tip(el);
     const del = d3.Delaunay.from(rows, (r) => x(r.pct), (r) => y(r.ra));
     const tipLines = (r) => [`${r.name} · ${r.fr} ${r.season}`, `${r.price}${r.carried ? ' (carried in the cycle)' : ''} · ${pct(r.pct)} of the purse`,
-      `Runs Added ${sgn(r.ra)} (bat ${sgn(r.bat)}, bowl ${sgn(r.bowl)})`, `Fair Price ${sgn(r.exp)} · Surplus Value ${sgn(r.surplus)}`];
+      `Live RA ${sgn(r.ra)} (bat ${sgn(r.bat)}, bowl ${sgn(r.bowl)})`, `Price Par ${sgn(r.exp)} · Surplus Value ${sgn(r.surplus)}`];
     svg.append('rect').attr('x', mg.l).attr('y', mg.t).attr('width', W - mg.l - mg.r).attr('height', H - mg.t - mg.b).attr('fill', 'transparent')
       .on('pointermove', (ev) => {
         const [px, py] = d3.pointer(ev);
@@ -335,7 +335,7 @@
   // ---------- the "?" explainer ----------
   function helpText() {
     const m = meta();
-    const r0 = m ? m.r0 : -6, rate = m ? m.market_rate / 100 : 1.48, r2 = m ? m.r2 : 0.018;
+    const r0 = m ? m.r0 : -5.4, rate = m ? m.market_rate / 100 : 1.34, r2 = m ? m.r2 : 0.017;
     const at = (p) => sgn(r0 + rate * p);
     const cov = m?.coverage || {}, span = (a, b) => {
       const v = Object.entries(cov).filter(([y]) => +y >= a && +y <= b).map(([, c]) => c[0]);
@@ -344,9 +344,10 @@
     return [
       'What a franchise paid for a player, against what it got back. Every IPL season since 2008 with a known contract.',
       '% of purse: each contract divided by that season\'s official team purse (US$5 million in 2008, ₹125 crore in 2026), so a 2008 deal and a 2026 deal sit on one scale. A contract keeps its price until the next mega auction, and a trade in between carries it to the new team.',
-      `Fair Price: a minimum-price player gives about ${sgn(r0)} Runs Added a season, the replacement level. The whole league's spending buys the league's runs above that, at ${rate.toFixed(2)} Runs Added for each 1% of purse. So a 1% player should give ${at(1)}, a 4% player ${at(4)} and a 15% star ${at(15)}.`,
-      'Surplus Value = Runs Added minus Fair Price. Added up over the league it comes to zero: every steal is paid for by a bust somewhere.',
-      `Why not a fitted line? Price explains just ~${Math.max(1, Math.round(r2 * 100))}% of a season's Runs Added (R² ${r2.toFixed(3)}), so a line fitted through that noise is a weak yardstick. The budget line asks instead what the money should buy, and makes steals and busts balance.`,
+      'Live RA: batting plus bowling Runs Added in the season, with garbage time discounted: runs scored or saved once a chase is already decided count 0.2×, as in Balanced impact. A 75* in a chase lost by 65 runs earns little.',
+      `Price Par: the live Runs Added a contract of that size is expected to buy. A cheapest-tier player gives about ${sgn(r0)} a season (replacement level), and the whole league's spending buys the league's runs above that, at ${rate.toFixed(2)} for each 1% of purse. So a cheap 2.5% squad pick has a negative par (${at(2.5)}), a 4% player ${at(4)}, and an expensive 15% star a high positive par (${at(15)}).`,
+      'Surplus Value = Live RA minus Price Par. Added up over the league it comes to zero: every steal is paid for by a bust somewhere.',
+      `Why not a fitted line? Price explains just ~${Math.max(1, Math.round(r2 * 100))}% of a season's live Runs Added (R² ${r2.toFixed(3)}), so a line fitted through that noise is a weak yardstick. The budget line asks instead what the money should buy, and makes steals and busts balance.`,
       `2008–13: contracts and purses in US dollars. Uncapped Indian players then signed off-auction for fees that were never published, so only ${span(2008, 2013) || 'about half'} of 2008–13 player-seasons have a price, against ${span(2014, 2026) || 'over 90%'} from 2014. Unpriced seasons are left out, never guessed. Replacement signings the auction lists miss come from a hand-checked list of ${m ? m.overrides : 27} reported fees.`
     ];
   }
