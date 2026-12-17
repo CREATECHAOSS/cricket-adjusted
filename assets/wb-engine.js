@@ -60,10 +60,13 @@
     for (const r of rows) {
       const k = keyFn(r);
       let a = out.get(k);
-      if (!a) { a = {n: 0, apps: 0, teams: new Map(), tballs: new Map(), y0: 9999, y1: 0}; fields.forEach((f) => { a[f] = 0; }); out.set(k, a); }
+      if (!a) { a = {n: 0, apps: 0, wpa: 0, wn: 0, teams: new Map(), tballs: new Map(), y0: 9999, y1: 0}; fields.forEach((f) => { a[f] = 0; }); out.set(k, a); }
       fields.forEach((f) => { a[f] += r[c[f]]; });
       a.n++;
-      if (c.outs === undefined || r[c.balls] > 0 || r[c.outs] > 0) a.apps++;
+      const app = c.outs === undefined || r[c.balls] > 0 || r[c.outs] > 0;
+      if (app) a.apps++;
+      // Win probability added (percentage points) and the innings it covers: a no-result has wpa null and is left out.
+      if (c.wpa !== undefined && r[c.wpa] != null) { a.wpa += r[c.wpa]; if (app) a.wn++; }
       a.teams.set(r[c.t], (a.teams.get(r[c.t]) || 0) + 1);
       const fr = ML.fr ? ML.fr[r[c.t]] : r[c.t];   // balls per franchise (IPL renames merged)
       a.tballs.set(fr, (a.tballs.get(fr) || 0) + (r[c.balls] || 0) + 1e-6);
@@ -76,6 +79,10 @@
   WB.sumBy = sumBy;
   const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
   const per100 = (v, b) => (b >= 60 ? r1(100 * v / b) : null);
+  // Wins Added: summed win probability added, in whole matches (100 percentage points = one match swung from certain
+  // defeat to certain win). WPA / Inns: the average swing per innings (bowlers: per match bowled), in points.
+  // Both sum only the rows the filters keep, so Setting / Chasing and a franchise stint apply as everywhere else.
+  const wpaCols = (a) => ({wa: r2(a.wpa / 100), wpai: a.wn ? r2(a.wpa / a.wn) : null});
   // IPL: the franchise with the most balls under the filters is the player's team; `teams` lists every franchise in
   // that order, with its balls (`teamBalls`), for the tables' "+N" badge. Internationals keep the joined side names.
   function teamName(ML, a) {
@@ -103,7 +110,7 @@
       const sr = 100 * a.runs / a.balls, avg = a.outs ? a.runs / a.outs : null;
       out.bat.push({fmt, player: ML.players[p], ...teamName(ML, a), span: a.y0 + '–' + a.y1, inns: a.apps, runs: a.runs, balls: a.balls,
         sr: r1(sr), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.f4 + a.f6) / a.balls),
-        f4: a.f4, f6: a.f6, ra: r1(a.v), ra100: r2(100 * a.v / a.balls),
+        f4: a.f4, f6: a.f6, ra: r1(a.v), ra100: r2(100 * a.v / a.balls), ...wpaCols(a),
         ra_pp: per100(a.v_pp, a.b_pp), ra_mid: per100(a.v_mid, a.b_mid), ra_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         b_pp: a.b_pp, b_mid: a.b_mid, b_death: a.b_death,
         mf_sr: a.oF ? r2(sr / (100 * a.oR / a.oF)) : null, mf_avg: avg != null && a.oO ? r2(avg / (a.oR / a.oO)) : null});
@@ -113,7 +120,7 @@
       const econ = 6 * a.conc / a.balls, avg = a.wkts ? a.conc / a.wkts : null;
       out.bowl.push({fmt, player: ML.players[p], ...teamName(ML, a), span: a.y0 + '–' + a.y1, matches: a.n, balls: a.balls, wkts: a.wkts,
         econ: r2(econ), avg: avg == null ? null : r1(avg), dotp: r1(100 * a.dot / a.balls), bdry: r1(100 * (a.c4 + a.c6) / a.balls),
-        wk100: r2(100 * a.wkts / a.balls), rs: r1(a.v), rs100: r2(100 * a.v / a.balls),
+        wk100: r2(100 * a.wkts / a.balls), rs: r1(a.v), rs100: r2(100 * a.v / a.balls), ...wpaCols(a),
         rs_pp: per100(a.v_pp, a.b_pp), rs_mid: per100(a.v_mid, a.b_mid), rs_death: per100(a.v_death, a.b_death), phaseTotals: [a.v_pp, a.v_mid, a.v_death],
         b_pp: a.b_pp, b_mid: a.b_mid, b_death: a.b_death,
         mf_econ: a.oB ? r2((6 * a.oC / a.oB) / econ) : null, mf_avg: avg != null && a.oW ? r2((a.oC / a.oW) / avg) : null});
