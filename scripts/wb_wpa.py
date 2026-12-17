@@ -5,8 +5,8 @@
 
 Reads the Cricsheet ZIPs with the match filters of parse_wb.py / wb_model.py, fits one win probability (WP) model per
 format and prints its held-out calibration and the biggest single-match WPA. With --export it also appends a `wpa`
-column (percentage points, 1 decimal; null for a no-result) to the bat and bowl rows of wb_ml_<fmt>.json. Run that
-after every wb_model.py rebuild, from the same ZIPs.
+column (percentage points, 1 decimal; null for a no-result) and a `v_gt` column to the bat and bowl rows of
+wb_ml_<fmt>.json. Run that after every wb_model.py rebuild, from the same ZIPs.
 
 The model, per format
   par       typical first-innings total for the match: the season's other matches plus a shrunk venue effect.
@@ -22,6 +22,14 @@ Credit
   non-striker is charged the wicket's share. The bowler gets -d on every ball bowled, wides and no-balls included,
   except the share of a wicket that isn't the bowler's (run outs and the like), as in Runs Added.
   Leverage is the swing a typical ball would cause from that state, so it does not depend on what the player did.
+
+Garbage time (`v_gt`, used only by the page's Balanced Match Impact)
+  A chasing ball is confirmed garbage time when the chase was already decided and stayed decided to the end:
+  WP before < 2% and WP never again reaches 10%, or WP before > 98% and WP never again drops below 90% (WP before and
+  after every later ball of the innings, the result included). First-innings balls never are. Balanced uses
+  live Runs Added = Runs Added - v_gt, where v_gt = (1 - GARBAGE_WEIGHT) x the Runs Added the player earned on those
+  balls, batting or bowling; so garbage-time balls count 0.2x. Runs Added itself (`v`) and `wpa` are unchanged.
+  Per-ball Runs Added is rebuilt here with wb_model.py's recipe and checked against each row's `v` before export.
 """
 import argparse
 import json
@@ -44,11 +52,15 @@ NOT_OUT = {'retired hurt', 'retired not out'}
 VENUE_PRIOR = 10.0                       # matches' worth of "no venue effect"
 TAUS = (3.0, 8.0, 20.0, 45.0, 100.0, 300.0)
 SPREADS = (1.0, 1.15, 1.3, 1.45, 1.6, 1.8, 2.0, 2.25)
+GARBAGE_WEIGHT = 0.2                     # a confirmed garbage-time ball's share of Runs Added in Balanced
+DEAD, DEAD_CEIL, LOCK, LOCK_FLOOR = 0.02, 0.10, 0.98, 0.90
+RA_K = 150.0                             # wb_model.py's match-factor prior, in runs
+RA_TOLERANCE = 0.05                      # largest gap allowed between rebuilt and exported Runs Added per row
 NODES, WEIGHTS = np.polynomial.hermite_e.hermegauss(21)
 WEIGHTS = WEIGHTS / WEIGHTS.sum()
 
 INTS = ['m', 'inn', 'over', 'legal_before', 'length', 'score', 'wk_down', 'runs', 'r_bat', 'extras_bowl', 'legal', 'wide',
-        'nw', 'nw_bowler', 'ns_out', 'striker', 'non_striker', 'bowler', 'bat_team', 'target']
+        'nw', 'nw_bowler', 'ns_out', 'striker', 'non_striker', 'bowler', 'bat_team', 'target', 'ra_len']
 
 
 # ---------------------------------------------------------------- reading
@@ -95,6 +107,10 @@ def read_format(src, fmt):
         second = innings[1] if len(innings) > 1 else {}
         tgt = second.get('target', {})
         chase_len = min(int(round((tgt.get('overs') or sched) * bpo)), full)
+        # innings length as parse_wb.py / wb_model.py take it (no first-innings rain cut), for rebuilding Runs Added
+        ra_len = [int(round(sched * bpo)), int(round((tgt.get('overs') or sched) * bpo))]
+        if fmt != 'ODI':
+            ra_len = [min(x, 120) for x in ra_len]
         m = len(matches)
         rec = dict(mid=fmt + ':' + stem, date=str(info['dates'][0]), venue=venue_key(info.get('venue')),
                    teams=tuple(sides), winner=outcome.get('winner'), result=outcome.get('result'),
@@ -120,7 +136,7 @@ def read_format(src, fmt):
                     row = (m, n, ov['over'], legal_n, full if n == 1 else chase_len, score, down, dl['runs']['total'],
                            dl['runs']['batter'], dl['runs']['extras'] - ex.get('byes', 0) - ex.get('legbyes', 0), legal, wide, len(outs),
                            bowlers_wk, ns_out, player(dl['batter']), player(dl['non_striker']), player(dl['bowler']),
-                           team(bat), target)
+                           team(bat), target, ra_len[n - 1])
                     for c, v in zip(INTS, row):
                         cols[c].append(int(v))
                     score += dl['runs']['total']
@@ -424,6 +440,99 @@ def player_matches(bat, bowl):
     return t
 
 
+# ---------------------------------------------------------------- Runs Added per ball and garbage time
+
+def runs_added(a, fmt):
+    """Per-ball Runs Added, rebuilt with wb_model.py's recipe (run expectancy, leave-one-out match factor, centring by
+    phase): the striker's value, the run-out non-striker's, and the bowler's. Summed per player-match it matches `v`."""
+    from scipy.optimize import curve_fit
+    L = BALLS[fmt]
+    key = a['m'] * 2 + a['inn'] - 1
+    nw = a['nw']
+    w_before = np.minimum(a['wk_down'], 9)
+    w_after = np.minimum(w_before + nw, 10)
+    b_before = np.maximum(a['ra_len'] - a['legal_before'], 0)
+    b_after = np.maximum(b_before - a['legal'], 0)
+    r_bat = a['r_bat']
+    # run expectancy, fitted to completed first innings: Z * (1 - exp(-b / T)) per wickets-down count
+    n_key = int(key.max()) + 1
+    used = np.bincount(key, a['legal'], n_key)
+    down = np.bincount(key, nw, n_key)
+    total = np.bincount(key, r_bat, n_key)
+    length = np.zeros(n_key)
+    length[key] = a['ra_len']
+    done = (np.arange(n_key) % 2 == 0) & ((down >= 10) | (used >= length))
+    r_rem = total[key] - pd.Series(r_bat).groupby(key).cumsum().to_numpy() + r_bat
+    fit = done[key] & (a['legal'] == 1)
+    cnt = pd.DataFrame(dict(b_before=b_before[fit], w_before=w_before[fit], r_rem=r_rem[fit])).groupby(
+        ['b_before', 'w_before']).r_rem.agg(['mean', 'count']).reset_index()
+    grid = np.zeros((L + 1, 11))
+    bs = np.arange(L + 1)
+    for ww in range(10):
+        c = cnt[(cnt.w_before == ww) & (cnt['count'] >= 15) & (cnt.b_before <= L)]
+        f = lambda x, Z, T: Z * (1 - np.exp(-x / T))
+        Z0 = max(c['mean'].max(), 1) * 1.3 if len(c) else 10
+        try:
+            (Z, T), _ = curve_fit(f, c.b_before, c['mean'], p0=[Z0, L], sigma=1 / np.sqrt(c['count']),
+                                  bounds=([1, 5], [2000, 5000]), maxfev=20000)
+        except Exception:
+            Z, T = grid[L, ww - 1] * 0.7 if ww else 100, L
+        grid[:, ww] = f(bs, Z, T)
+    for ww in range(1, 10):
+        grid[:, ww] = np.minimum(grid[:, ww], grid[:, ww - 1])
+    grid[:, 10] = 0
+    grid[0, :] = 0
+    E = lambda bb, ww: grid[np.clip(bb, 0, L), ww]
+    e_before, e_after, e_nowkt = E(b_before, w_before), E(b_after, w_after), E(b_after, w_before)
+    xr = e_before - e_after
+    # match conditions factor, leaving out the player being valued
+    A = np.bincount(a['m'], r_bat)
+    X = np.bincount(a['m'], xr)
+
+    def loo(who):
+        g = pd.DataFrame(dict(p=who, m=a['m'], r=r_bat, x=xr)).groupby(['p', 'm'])[['r', 'x']].transform('sum')
+        return ((A[a['m']] - g.r + RA_K) / (X[a['m']] - g.x + RA_K)).to_numpy()
+    m_bat, m_bowl = loo(a['striker']), loo(a['bowler'])
+    d_nowkt, d_wkt = e_nowkt - e_before, e_after - e_nowkt
+    ns = a['ns_out'] == 1
+    striker_out = (nw > 0) & ~ns
+    v_bat = r_bat + m_bat * d_nowkt + np.where(striker_out, m_bat * d_wkt, 0.0)
+    v_ns = np.where(ns, m_bat * d_wkt, 0.0)
+    v_bowl = -(r_bat + m_bowl * d_nowkt) - np.where(a['nw_bowler'] > 0, m_bowl * d_wkt, 0.0) - a['extras_bowl']
+    # centre per phase, so 0 = an average batter or bowler
+    cuts = (9, 39) if fmt == 'ODI' else (5, 14)
+    phase = (a['over'] > cuts[0]).astype(int) + (a['over'] > cuts[1])
+    faced = (a['wide'] == 0).astype(float)
+    for ph in range(3):
+        s = phase == ph
+        v_bat[s] -= faced[s] * (v_bat[s].sum() + v_ns[s].sum()) / max(faced[s].sum(), 1)
+        v_bowl[s] -= a['legal'][s] * v_bowl[s].sum() / max(a['legal'][s].sum(), 1)
+    return v_bat, v_ns, v_bowl
+
+
+def garbage_time(a, before, after):
+    """True for a chasing ball in confirmed garbage time: the chase was already decided and stayed decided."""
+    key = (a['m'] * 2 + a['inn'])[::-1]
+    hi = pd.Series(np.maximum(before, after)[::-1]).groupby(key, sort=False).cummax().to_numpy()[::-1]
+    lo = pd.Series(np.minimum(before, after)[::-1]).groupby(key, sort=False).cummin().to_numpy()[::-1]
+    dead = (before < DEAD) & (hi < DEAD_CEIL)
+    lock = (before > LOCK) & (lo > LOCK_FLOOR)
+    return (a['inn'] == 2) & (dead | lock)
+
+
+def garbage_cut(a, v_bat, v_ns, v_bowl, garbage):
+    """Per player-match: Runs Added (rebuilt) and the part Balanced takes off for garbage time, batting and bowling."""
+    cut = 1 - GARBAGE_WEIGHT
+    ns = a['ns_out'] == 1
+    bat = pd.DataFrame(dict(m=np.concatenate([a['m'], a['m'][ns]]), p=np.concatenate([a['striker'], a['non_striker'][ns]]),
+                            v=np.concatenate([v_bat, v_ns[ns]]),
+                            gt=cut * np.concatenate([v_bat * garbage, (v_ns * garbage)[ns]])))
+    bowl = pd.DataFrame(dict(m=a['m'], p=a['bowler'], v=v_bowl, gt=cut * v_bowl * garbage))
+    bat = bat.groupby(['m', 'p'])[['v', 'gt']].sum()
+    bowl = bowl.groupby(['m', 'p'])[['v', 'gt']].sum()
+    return bat, bowl
+
+
 # ---------------------------------------------------------------- held-out checks
 
 def predictions(model, a, M, par, test):
@@ -491,9 +600,10 @@ def monotonicity_report(model, fmt):
 
 # ---------------------------------------------------------------- export
 
-def add_wpa(doc, fmt, a, M, names, teams, t):
-    """Append `wpa` to a wb_ml document in place. Its match index is the position in the sorted list of matches that
-    have deliveries (wb_model.py). Every match and every row is checked against the ZIP before anything is changed."""
+def add_wpa(doc, fmt, a, M, names, teams, t, gt):
+    """Append `wpa` and `v_gt` to a wb_ml document in place. Its match index is the position in the sorted list of
+    matches that have deliveries (wb_model.py). Every match and every row is checked against the ZIP before anything is
+    changed, the rebuilt Runs Added included."""
     order = sorted(set(a['m'].tolist()), key=lambda m: M.mid.iat[m])
     stale = f'{fmt}: wb_ml_{fmt}.json and the ZIP disagree; rebuild it with wb_model.py from the same ZIPs. '
     if len(order) != len(doc['matches']):
@@ -510,31 +620,43 @@ def add_wpa(doc, fmt, a, M, names, teams, t):
     bowled = bowled.groupby(['m', 'p'])[['balls', 'conc']].sum()
     code = {n: i for i, n in enumerate(names)}
     value = {(int(r.m), int(r.p)): (r.bat, r.bowl) for r in t.itertuples()}
+    worst = 0.0
     for side, which, have, fields in [('bat', 0, faced, ('runs', 'balls')), ('bowl', 1, bowled, ('balls', 'conc'))]:
         cols = doc[side + '_cols']
         c = {name: i for i, name in enumerate(cols)}
         have = {k: (int(x), int(y)) for k, x, y in zip(have.index, have.iloc[:, 0], have.iloc[:, 1])}
+        ra = gt[which]
+        ra = {k: (float(v), float(g)) for k, v, g in zip(ra.index, ra['v'], ra['gt'])}
         out = []
         for row in doc[side]:
-            row = row[:c['wpa']] if 'wpa' in c else row          # wpa is always the last column
+            row = row[:c['wpa']] if 'wpa' in c else row          # wpa and v_gt are always the last columns
             m, p = order[row[c['m']]], code.get(doc['players'][row[c['p']]])
             if (row[c[fields[0]]], row[c[fields[1]]]) != have.get((m, p), (0, 0)):
                 raise SystemExit(stale + f'{side} row for {doc["players"][row[c["p"]]]} in {M.mid.iat[m]} does not match.')
             v = value.get((m, p))
-            out.append(row + [None if v is None else round(float(v[which]), 1) + 0.0])   # + 0.0 turns -0.0 into 0.0
+            mine, cut = ra.get((m, p), (0.0, 0.0))
+            worst = max(worst, abs(mine - row[c['v']]))
+            if abs(mine - row[c['v']]) > RA_TOLERANCE:
+                raise SystemExit(f'{fmt}: rebuilt Runs Added {mine:.3f} for {doc["players"][row[c["p"]]]} ({side}) in '
+                                 f'{M.mid.iat[m]} differs from v = {row[c["v"]]}; wb_model.py and runs_added() disagree.')
+            out.append(row + [None if v is None else round(float(v[which]), 1) + 0.0,   # + 0.0 turns -0.0 into 0.0
+                              round(cut, 2) + 0.0])
         doc[side] = out
-        if 'wpa' not in c:
-            cols.append('wpa')
+        del cols[c.get('wpa', len(cols)):]
+        cols += ['wpa', 'v_gt']
+    print(f'{fmt}: rebuilt Runs Added matches every row\'s v to within {worst:.4f}')
     return doc
 
 
-def export(folder, fmt, a, M, names, teams, t):
+def export(folder, fmt, a, M, names, teams, t, gt):
     path = Path(folder) / f'wb_ml_{fmt}.json'
-    doc = add_wpa(json.loads(path.read_text(encoding='utf-8')), fmt, a, M, names, teams, t)
+    doc = add_wpa(json.loads(path.read_text(encoding='utf-8')), fmt, a, M, names, teams, t, gt)
     with open(path, 'w', encoding='utf-8', newline='\n') as dest:
         json.dump(doc, dest, separators=(',', ':'), allow_nan=False)
-    known = [r[-1] for r in doc['bat'] + doc['bowl'] if r[-1] is not None]
-    print(f'{fmt}: wrote wpa to {path}: {len(known):,} rows, {len(doc["bat"]) + len(doc["bowl"]) - len(known):,} without a result')
+    known = [r[-2] for r in doc['bat'] + doc['bowl'] if r[-2] is not None]
+    cut = sum(r[-1] != 0 for r in doc['bat'] + doc['bowl'])
+    print(f'{fmt}: wrote wpa and v_gt to {path}: {len(known):,} rows, {len(doc["bat"]) + len(doc["bowl"]) - len(known):,} '
+          f'without a result, {cut:,} with a garbage-time cut')
 
 
 # ---------------------------------------------------------------- printing
@@ -627,7 +749,14 @@ def run(raw, fmt, top, check=True):
     print(f'{fmt}: mean WPA per player-match {t.wpa.mean():+.2f}, sd {t.wpa.std():.1f}; mean leverage '
           f'setting {100 * lev[a["inn"] == 1].mean():.2f}, chasing {100 * lev[chased].mean():.2f}')
     report(fmt, t, M, names, side, top)
-    return a, M, names, teams, t
+    a['v_bat'], a['v_ns'], a['v_bowl'] = runs_added(a, fmt)
+    a['garbage'] = garbage_time(a, before, after)
+    a['wp_before'], a['wp_after'] = before, after
+    g = a['garbage'][chased]
+    print(f'{fmt}: garbage time {100 * g.mean():.1f}% of legal chasing balls, in '
+          f'{len(np.unique(a["m"][a["garbage"]])):,} of {len(M):,} matches')
+    gt = garbage_cut(a, a['v_bat'], a['v_ns'], a['v_bowl'], a['garbage'])
+    return a, M, names, teams, t, gt
 
 
 def main(argv=None):

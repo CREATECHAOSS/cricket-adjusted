@@ -9,7 +9,7 @@ import zipfile
 import numpy as np
 from numpy.testing import assert_allclose
 
-from wb_wpa import (WinModel, ball_values, clean_matches, credit, match_par, outcome_for, player_matches,
+from wb_wpa import (WinModel, ball_values, clean_matches, credit, garbage_time, match_par, outcome_for, player_matches,
                     read_format)
 
 RUNS = (0, 1, 2, 4, 6)
@@ -164,6 +164,31 @@ class CreditRules(unittest.TestCase):
         assert_allclose(self.t.loc[3, 'wpa'], -(10 + 2 + 8 + 5 - 30))
         self.assertEqual(self.t.loc[3, 'bowl_n'], 5)
         assert_allclose(self.t.loc[3, 'avg_leverage'], 2.0)
+
+
+class GarbageTime(unittest.TestCase):
+    """A chasing ball is garbage time only when the chase was decided and stayed decided to the end."""
+
+    @staticmethod
+    def flags(inn, wp_after):
+        wp_after = np.asarray(wp_after, float)
+        before = np.concatenate([[0.5], wp_after[:-1]])
+        a = dict(m=np.zeros(len(wp_after), int), inn=np.full(len(wp_after), inn))
+        return garbage_time(a, before, wp_after).tolist()
+
+    def test_dead_chase(self):
+        # each ball is judged on its own WP before: the one starting at 3% isn't flagged, though the chase never revives
+        self.assertEqual(self.flags(2, [0.2, 0.015, 0.03, 0.01, 0.0]), [False, False, True, False, True])
+
+    def test_comeback_is_never_garbage(self):
+        self.assertEqual(self.flags(2, [0.2, 0.015, 0.03, 0.12, 1.0]), [False] * 5)
+
+    def test_locked_chase(self):
+        self.assertEqual(self.flags(2, [0.9, 0.985, 0.95, 0.99, 1.0]), [False, False, True, False, True])
+        self.assertEqual(self.flags(2, [0.9, 0.985, 0.85, 0.99, 1.0]), [False, False, False, False, True])
+
+    def test_first_innings_is_never_garbage(self):
+        self.assertEqual(self.flags(1, [0.2, 0.015, 0.01, 0.0]), [False] * 4)
 
 
 if __name__ == '__main__':
