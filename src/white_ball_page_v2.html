@@ -466,6 +466,7 @@
               <th data-field="sr" class="tc-num">SR</th><th data-field="avg" class="tc-num">Avg</th>
               <th data-field="dotp" class="tc-num" title="Share of balls faced with nothing off the bat">Dot %</th><th data-field="bdry" class="tc-num" title="Share of balls faced hit for four or six">Bdry %</th>
               <th data-field="ra" class="tc-num" aria-sort="descending">Runs Added</th><th data-field="ra100" class="tc-num">Per 100 balls</th>
+              <th data-field="wa" class="tc-num">Wins Added</th><th data-field="wpai" class="tc-num">WPA / Inns</th>
               <th data-field="ra_pp" class="tc-num">Powerplay</th><th data-field="ra_mid" class="tc-num">Middle</th><th data-field="ra_death" class="tc-num">Death</th>
               <th data-field="mf_sr" class="tc-num">Match factor SR</th><th data-field="mf_avg" class="tc-num">Match factor avg</th>
             </tr></thead>
@@ -476,7 +477,7 @@
           <button type="button" class="tc-btn" data-more="b">Show all rows</button>
           <button type="button" class="tc-btn" data-less="b" hidden>Show top 50</button>
         </div>
-        <p class="tc-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Sorting by one of these columns ranks players with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six.</p>
+        <p class="tc-note">Powerplay, Middle and Death are Runs Added per 100 balls in that phase (T20: overs 1–6, 7–15, 16–20; ODI: 1–10, 11–40, 41–50), shown when a player faced 60+ balls there. Sorting by one of these columns ranks players with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of balls with nothing off the bat; Bdry % the share hit for four or six. Wins Added is batting win probability added, in whole matches (+1.0 = one match swung); WPA / Inns is the average swing an innings, leaving out no-results.</p>
       </section>
 
       <section class="tc-card" id="bowling" aria-labelledby="bowl-table-title">
@@ -496,6 +497,7 @@
               <th data-field="econ" class="tc-num">Econ</th><th data-field="avg" class="tc-num">Avg</th>
               <th data-field="dotp" class="tc-num" title="Share of legal balls with no runs against the bowler">Dot %</th><th data-field="bdry" class="tc-num" title="Share of legal balls hit for four or six">Bdry %</th>
               <th data-field="rs" class="tc-num" aria-sort="descending">Runs saved</th><th data-field="rs100" class="tc-num">Per 100 balls</th>
+              <th data-field="wa" class="tc-num">Wins Added</th><th data-field="wpai" class="tc-num">WPA / Inns</th>
               <th data-field="rs_pp" class="tc-num">Powerplay</th><th data-field="rs_mid" class="tc-num">Middle</th><th data-field="rs_death" class="tc-num">Death</th>
               <th data-field="mf_econ" class="tc-num">Match factor econ</th><th data-field="mf_avg" class="tc-num">Match factor avg</th>
             </tr></thead>
@@ -506,7 +508,7 @@
           <button type="button" class="tc-btn" data-more="w">Show all rows</button>
           <button type="button" class="tc-btn" data-less="w" hidden>Show top 50</button>
         </div>
-        <p class="tc-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six.</p>
+        <p class="tc-note">Runs saved counts both economy and wickets, valued by when they came. Sorting by Powerplay, Middle or Death ranks bowlers with 200+ balls in that phase (400+ in ODIs) first; smaller samples follow, dimmed. Hover a figure to see its ball count. Dot % is the share of legal balls with no runs off them (byes and leg byes don't count against a bowler); Bdry % the share hit for four or six. Wins Added is bowling win probability added, in whole matches (+1.0 = one match swung); WPA / Inns is the average swing a match bowled in, leaving out no-results.</p>
       </section>
     </div>
     <!-- All-Time ODIs: the separate box-score layer (scripts/hist_odi.py). ODI mode only; assets/wb-alltime.js fetches its
@@ -1080,10 +1082,12 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
   const COLS = {
     b: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'inns', n: 1}, {k: 'runs', n: 1}, {k: 'balls', n: 1},
       {k: 'sr', n: 1, d: 1}, {k: 'avg', n: 1, d: 1}, {k: 'dotp', n: 1, d: 1}, {k: 'bdry', n: 1, d: 1}, {k: 'ra', n: 1, d: 1, hi: 1, sign: 1}, {k: 'ra100', n: 1, d: 2, sign: 1},
+      {k: 'wa', n: 1, d: 1, sign: 1, plus: 1}, {k: 'wpai', n: 1, d: 1, sign: 1, plus: 1, unit: '%'},
       {k: 'ra_pp', n: 1, d: 1, sign: 1}, {k: 'ra_mid', n: 1, d: 1, sign: 1}, {k: 'ra_death', n: 1, d: 1, sign: 1},
       {k: 'mf_sr', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}],
     w: [{rank: 1}, {k: 'player', hi: 1}, {k: 'team'}, {k: 'span'}, {k: 'matches', n: 1}, {k: 'balls', n: 1}, {k: 'wkts', n: 1},
       {k: 'econ', n: 1, d: 2}, {k: 'avg', n: 1, d: 1}, {k: 'dotp', n: 1, d: 1}, {k: 'bdry', n: 1, d: 1}, {k: 'rs', n: 1, d: 1, hi: 1, sign: 1}, {k: 'rs100', n: 1, d: 2, sign: 1},
+      {k: 'wa', n: 1, d: 1, sign: 1, plus: 1}, {k: 'wpai', n: 1, d: 1, sign: 1, plus: 1, unit: '%'},
       {k: 'rs_pp', n: 1, d: 1, sign: 1}, {k: 'rs_mid', n: 1, d: 1, sign: 1}, {k: 'rs_death', n: 1, d: 1, sign: 1},
       {k: 'mf_econ', n: 1, d: 2}, {k: 'mf_avg', n: 1, d: 2}]
   };
@@ -1142,7 +1146,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
             td.title = `${WB.signed(v, 1)} / 100b · ${n} ${PHASES[ph]} ball${n === 1 ? '' : 's'}` +
               (v == null ? ' (a rate needs 60+)' : '') + (n < min ? ` · small sample, under ${min}` : '');
           }
-          td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
+          td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? (c.plus && v > 0 ? '+' : '') + v.toFixed(c.d) + (c.unit || '') : String(v));
           if (c.n || c.rank) td.classList.add('tc-num');
           if (c.hi) td.classList.add('tc-hi');
           if (c.sign && typeof v === 'number') td.classList.add(v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : 'wb-zero');
