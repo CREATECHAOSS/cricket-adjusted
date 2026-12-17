@@ -21,7 +21,8 @@ Salary sources (all read from --raw, default raw/; none of them is committed):
   ipl_json.zip                       Cricsheet IPL: who played, for whom, with Cricsheet ids
 Committed: data/ipl_salary_overrides.csv, hand-audited replacement signings the sources above miss (Gayle 2011, Patidar
   2022, ...), each with its reported fee and the Wikipedia personnel-changes page it was read from. Beats every source.
-Our own data: data/white-ball/wb_ml_IPL.json (wb_model.py), Runs Added per player per match, batting and bowling.
+Our own data: data/white-ball/wb_ml_IPL.json (wb_model.py, then wb_wpa.py), Runs Added per player per match, batting and
+  bowling, with `v_gt`, the part earned in confirmed garbage time.
 
 Method:
   purse_pct      contract / the season's official per-team purse; USD for 2008-2013 (USD purse), rupees from 2014.
@@ -31,10 +32,13 @@ Method:
   matching       a salary row is matched to a Cricsheet id by name, only among the players who played for the same
                  franchise that season (then that franchise in the same cycle, then any franchise that season with a
                  strict name match). Renamed franchises are one franchise (Delhi, Punjab, Bengaluru, Rising Pune).
-  total_impact   batting Runs Added + bowling Runs Added in the season (wb_model.py; 0 = an average ball)
-  Fair Price     a zero-sum, budget-constrained baseline. Replacement level R0 = -6.0 Runs Added (what a minimum-price
-                 player gives); RAR = total_impact - R0; market_rate = sum(RAR) / sum(purse_pct) over priced
-                 player-seasons, so the league's spend buys exactly the league's runs above replacement.
+  total_impact   live Runs Added in the season, batting + bowling: sum of (v - v_gt) over its matches (0 = an average
+                 ball). Runs and wickets in a chase that was already decided count 0.2x, as in the page's Balanced
+                 impact (wb_wpa.py), so a 75* in a lost-by-65 chase doesn't buy a contract its value.
+  Price Par      a zero-sum, budget-constrained baseline. Replacement level R0 = the mean live Runs Added of the
+                 cheapest tenth of priced player-seasons (what a minimum-price player gives), rounded to 0.1;
+                 RAR = total_impact - R0; market_rate = sum(RAR) / sum(purse_pct) over priced player-seasons, so the
+                 league's spend buys exactly the league's runs above replacement.
                  expected = R0 + market_rate x purse_pct; surplus = total_impact - expected (sums to 0 over the league).
                  The plain OLS fit is reported only for its R2: price explains ~2% of a season's impact.
 
@@ -62,7 +66,7 @@ ROOT = Path(__file__).resolve().parent.parent
 ML = ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json'
 OVERRIDES = ROOT / 'data' / 'ipl_salary_overrides.csv'
 OUT_JSON = ROOT / 'data' / 'white-ball' / 'wb_ipl_value.json'
-R0 = -6.0              # replacement level: a minimum-price player's season (bottom purse decile averages -6.2 RA)
+R0_DECILE = 0.10       # replacement level R0 = mean live RA of the cheapest 10% of priced player-seasons
 BUDGET_CUT = 0.04      # 'Budget Buys': contracts at or under 4% of the purse
 
 PURSE_INR_CR = {2014: 60, 2015: 63, 2016: 66, 2017: 66, 2018: 80, 2019: 82, 2020: 85, 2021: 85, 2022: 90, 2023: 95,
@@ -180,12 +184,14 @@ def load_cricsheet(zpath: Path) -> pd.DataFrame:
 def load_impact() -> pd.DataFrame:
     ml = json.loads(ML.read_text(encoding='utf-8'))
     year = [m[ml['match_cols'].index('year')] for m in ml['matches']]
-    out = defaultdict(lambda: [0.0, 0.0, 0, 0])               # bat RA, bowl RA, balls faced, balls bowled
+    out = defaultdict(lambda: [0.0, 0.0, 0, 0])               # bat live RA, bowl live RA, balls faced, balls bowled
     for key, cols, ra_i, ball_i in (('bat', ml['bat_cols'], 0, 2), ('bowl', ml['bowl_cols'], 1, 3)):
-        ip, im, it, iv, ib = (cols.index(c) for c in ('p', 'm', 't', 'v', 'balls'))
+        if 'v_gt' not in cols:
+            sys.exit(f'{ML.name} has no v_gt column: run scripts/wb_wpa.py on it first.')
+        ip, im, it, iv, ig, ib = (cols.index(c) for c in ('p', 'm', 't', 'v', 'v_gt', 'balls'))
         for r in ml[key]:
             k = (ml['players'][r[ip]], year[r[im]], franchise(ml['teams'][r[it]]))
-            out[k][ra_i] += r[iv]
+            out[k][ra_i] += r[iv] - r[ig]                     # live Runs Added: garbage time counts 0.2x
             out[k][ball_i] += r[ib]
     return pd.DataFrame([{'name': k[0], 'season': k[1], 'fr': k[2], 'bat_ra': v[0], 'bowl_ra': v[1],
                           'bf': v[2], 'bb': v[3]} for k, v in out.items()])
@@ -390,7 +396,8 @@ def export(ps: pd.DataFrame, fit: dict) -> None:
                 coverage_all=[round(ps.purse_pct.notna().mean() * 100, 1),
                               round(ps.balls[ps.purse_pct.notna()].sum() / ps.balls.sum() * 100, 1)],
                 src_codes=['direct', 'carried'], overrides=int(pd.read_csv(OVERRIDES).shape[0]),
-                note='pct is % of that season\'s official purse; 2008-13 contracts in USD against the USD purse')
+                note='pct is % of that season\'s official purse; 2008-13 contracts in USD against the USD purse; '
+                     'ra, bat, bowl are live Runs Added (v - v_gt: garbage time counts 0.2x)')
     OUT_JSON.write_text(json.dumps({'meta': meta, 'players': names, 'cols': cols, 'seasons': rows},
                                    separators=(',', ':'), allow_nan=False), encoding='utf-8')
     print(f'\nwrote {OUT_JSON.relative_to(ROOT)} ({OUT_JSON.stat().st_size / 1024:.0f} KB, {len(rows)} rows)')
@@ -423,6 +430,7 @@ def main():
     (a0, b0), *_ = np.linalg.lstsq(X, pr.total_impact, rcond=None)
     ols = a0 + b0 * pr.purse_pct
     r2 = 1 - ((pr.total_impact - ols) ** 2).sum() / ((pr.total_impact - pr.total_impact.mean()) ** 2).sum()
+    R0 = round(float(pr.total_impact[pr.purse_pct <= pr.purse_pct.quantile(R0_DECILE)].mean()), 1)
     rate = (pr.total_impact - R0).sum() / pr.purse_pct.sum()
     ps['expected'] = R0 + rate * ps.purse_pct
     ps['surplus'] = ps.total_impact - ps.expected
@@ -450,7 +458,8 @@ def main():
     print(ps[ps.purse_pct.isna()].nlargest(15, 'balls')[['season', 'name', 'fr', 'bf', 'bb', 'total_impact']].round(1).to_string(index=False))
 
     print(f'\n== OLS (insight only): total_impact = {a0:.2f} + {b0:.2f} x purse_pct   (R2 {r2:.3f}, n {len(pr)})')
-    print(f'== Fair Price: R0 {R0}, market_rate {rate:.2f} RA per full purse = {rate / 100:.3f} RA per 1% of purse')
+    print(f'== Price Par (live Runs Added): R0 {R0} (cheapest {R0_DECILE:.0%} of priced seasons), '
+          f'market_rate {rate:.2f} RA per full purse = {rate / 100:.3f} RA per 1% of purse')
     print(f'   expected at 1% purse {R0 + rate * 0.01:.2f}, at 4% {R0 + rate * 0.04:.2f}, at 15% {R0 + rate * 0.15:.2f}; '
           f'league surplus sums to {ps.surplus.sum():.1e}')
     print(f'   mean RA: priced {pr.total_impact.mean():.2f}, unpriced {ps[ps.purse_pct.isna()].total_impact.mean():.2f}, '

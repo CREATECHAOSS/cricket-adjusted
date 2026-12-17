@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=c89f4fcb", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=0d663f7c", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=52ed0e4c", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=da1ab6b3", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=c1813986", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=61aabed5", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=198e1f17", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=c89f4fcb", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=0d663f7c", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=52ed0e4c", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=da1ab6b3", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=c1813986", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=61aabed5", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=3e83ee12", "lazy": true}};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
@@ -580,24 +580,24 @@
          assets/wb-auction.js fetches wb_ipl_value.json only once the group is near, so T20I and ODI readers never do. -->
     <div class="tc-group at-group av-group" id="auction-value" data-ipl-only data-offstage hidden>
       <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Auction Value (2008–2026)</h3><span class="tc-badge at-badge av-badge">Bang for the buck</span><button type="button" class="metric-info" id="av-help" data-explain="av" aria-label="How Auction Value works" aria-expanded="false">?</button></header>
-      <p class="tc-note at-sep">What each franchise paid for a player-season, as a share of that season's purse, against the Runs Added it got back. The match filters above don't apply here.</p>
+      <p class="tc-note at-sep">What each franchise paid for a player-season, as a share of that season's purse, against the live Runs Added it got back (garbage time in a decided chase counts 0.2×). The match filters above don't apply here.</p>
       <p class="av-callout" data-draw="av_callout"><b>Purse % explains just ~2% of season impact.</b></p>
       <section class="tc-card" id="av-scatter-card" aria-labelledby="av-scatter-title">
         <div class="tc-card-head">
           <div>
             <h3 class="tc-h3" id="av-scatter-title">Steals vs. Busts</h3>
-            <p class="tc-note" data-draw="av_sc_sub">Each dot is one player-season. Above the Fair Price line is a steal, below it a bust.</p>
+            <p class="tc-note" data-draw="av_sc_sub">Each dot is one player-season. Above the Price Par line is a steal, below it a bust.</p>
           </div>
         </div>
         <div class="tc-chart tc-tall dash-skeleton" id="av-scatter" data-draw="av_scatter"></div>
-        <p class="tc-note">Green: more Runs Added than the price should buy; red: fewer. Dot size is balls faced plus bowled. Hover for the contract, click to open the player.</p>
+        <p class="tc-note">Green: more live Runs Added than Price Par; red: fewer. Dot size is balls faced plus bowled. Hover for the contract, click to open the player.</p>
       </section>
 
       <section class="tc-card" id="av-board" aria-labelledby="av-board-title">
         <div class="tc-card-head">
           <div>
             <h3 class="tc-h3" id="av-board-title">Auction Value Leaderboard</h3>
-            <p class="tc-note">Surplus Value = Runs Added minus Fair Price. Click a column to sort.</p>
+            <p class="tc-note">Surplus Value = Live RA minus Price Par. Click a column to sort.</p>
           </div>
           <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers (3+ yrs)</button><button type="button" data-av-view="team" aria-pressed="false">Franchises (Moneyball)</button></div>
         </div>
@@ -1604,8 +1604,8 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-stories.js?v=addab2f4"></script>
 <script src="../assets/wb-venues.js?v=8a81d1cb"></script>
 <script src="../assets/wb-alltime.js?v=cb7f744c"></script>
-<script src="../assets/wb-auction.js?v=a88c6069"></script>
-<script src="../assets/wb-explainers.js?v=4d764850"></script>
+<script src="../assets/wb-auction.js?v=3c9145d0"></script>
+<script src="../assets/wb-explainers.js?v=ecc85bfb"></script>
 
 <script>
 // View tabs and the URL hash, the global filter bar, and the selected player carried across tabs: the same behaviour

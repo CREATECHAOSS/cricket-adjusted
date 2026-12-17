@@ -558,24 +558,24 @@
          assets/wb-auction.js fetches wb_ipl_value.json only once the group is near, so T20I and ODI readers never do. -->
     <div class="tc-group at-group av-group" id="auction-value" data-ipl-only data-offstage hidden>
       <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Auction Value (2008–2026)</h3><span class="tc-badge at-badge av-badge">Bang for the buck</span><button type="button" class="metric-info" id="av-help" data-explain="av" aria-label="How Auction Value works" aria-expanded="false">?</button></header>
-      <p class="tc-note at-sep">What each franchise paid for a player-season, as a share of that season's purse, against the Runs Added it got back. The match filters above don't apply here.</p>
+      <p class="tc-note at-sep">What each franchise paid for a player-season, as a share of that season's purse, against the live Runs Added it got back (garbage time in a decided chase counts 0.2×). The match filters above don't apply here.</p>
       <p class="av-callout" data-draw="av_callout"><b>Purse % explains just ~2% of season impact.</b></p>
       <section class="tc-card" id="av-scatter-card" aria-labelledby="av-scatter-title">
         <div class="tc-card-head">
           <div>
             <h3 class="tc-h3" id="av-scatter-title">Steals vs. Busts</h3>
-            <p class="tc-note" data-draw="av_sc_sub">Each dot is one player-season. Above the Fair Price line is a steal, below it a bust.</p>
+            <p class="tc-note" data-draw="av_sc_sub">Each dot is one player-season. Above the Price Par line is a steal, below it a bust.</p>
           </div>
         </div>
         <div class="tc-chart tc-tall dash-skeleton" id="av-scatter" data-draw="av_scatter"></div>
-        <p class="tc-note">Green: more Runs Added than the price should buy; red: fewer. Dot size is balls faced plus bowled. Hover for the contract, click to open the player.</p>
+        <p class="tc-note">Green: more live Runs Added than Price Par; red: fewer. Dot size is balls faced plus bowled. Hover for the contract, click to open the player.</p>
       </section>
 
       <section class="tc-card" id="av-board" aria-labelledby="av-board-title">
         <div class="tc-card-head">
           <div>
             <h3 class="tc-h3" id="av-board-title">Auction Value Leaderboard</h3>
-            <p class="tc-note">Surplus Value = Runs Added minus Fair Price. Click a column to sort.</p>
+            <p class="tc-note">Surplus Value = Live RA minus Price Par. Click a column to sort.</p>
           </div>
           <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers (3+ yrs)</button><button type="button" data-av-view="team" aria-pressed="false">Franchises (Moneyball)</button></div>
         </div>
