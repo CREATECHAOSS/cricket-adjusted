@@ -67,6 +67,8 @@
   padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 76px; }
 .tc-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 24px; }
 .tc-card-head > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* a segmented toggle is also a div child of the head: keep its buttons side by side, and scroll rather than clip when narrow */
+.tc-card-head > .tc-seg { flex-direction: row; gap: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 /* A quiet tag for a view that ignores the page's match filters, or any other one-word caveat */
 .tc-badge { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 22px; padding: 0 9px; border-radius: 999px;
   border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted);
