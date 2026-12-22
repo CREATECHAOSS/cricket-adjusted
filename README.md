@@ -4,6 +4,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
+- **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data runs to early December 2026.
@@ -38,6 +39,7 @@ so they filter by team, era and minimums only.
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
+| `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
@@ -76,6 +78,21 @@ The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its
 `wb_model.py` rewrites those files without `wpa`, so run `wb_wpa.py --export` after it, from the same ZIPs; it stops if a match or row doesn't line up. It reads the ZIPs from `raw/` (`--raw` to change), fits one win probability model per format, and prints held-out calibration and the top single matches (`--no-check` skips the calibration). The chase is a logistic model in monotone terms of runs needed (scaled by the match's par), balls left and wickets in hand; the first innings averages that model over the totals still reachable. Held-out chasing deciles are mostly within 3 points of outcomes, and the last over or two can be off by about 10. Matches without a result get `null`.
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
+
+### T20 Leagues layer
+
+`scripts/t20_global_ridge.py` reads `raw/ipl_json.zip` and ten men's competition ZIPs from [Cricsheet](https://cricsheet.org/downloads/) in `raw/leagues/` (kept out of git): `bbl`, `psl`, `cpl`, `sat`, `ilt`, `mlc`, `ntb`, `bpl`, `lpl` and `sma`, each as `<code>_male_json.zip`. It changes nothing on the IPL, T20I or ODI pages.
+
+- **Ratings (Model B).** The `wb_ridge_model.py` ridge on all 11 leagues at once, plus a league effect (IPL = 0), a talent mean per league for batters and for bowlers, and a league × season deviation. League strength is the mean True Talent on the field compared with the IPL. Model A, without the talent means, is fitted for comparison in the printed audit; it understates how much weaker SMAT is.
+- **`t20_global.json`** loads with the page: `ladder` (strength, batters, bowlers and conditions with 90% margins, runs an over) and `players` (everyone with 300+ balls in a role: raw and True RAA per 100 balls, 90% range, floor, `ipl_balls`, and `lg`, their balls per league as `[index into leagues, balls]`).
+- **`lg_<CODE>.json`** is fetched when a league is picked: batting and bowling leaderboards (60+ balls) with phase splits (null under 30 balls in a phase) and the 25 best single matches. Runs Added is `wb_model.py`'s measure refitted inside that league, so it is not comparable between leagues. `--export` first rebuilds the IPL and stops if it doesn't match `wb_ml_IPL.json`, and it refuses to write a NaN.
+- **Known gaps.** No SMAT matches are dated 2017, 2020 or 2025, and only 8 are from 2024. Bowling style is known for only 53% of Blast balls and 39% of SMAT balls. Talent is constant over a career. Players seen only in SMAT are pulled hard toward its average, so don't use their ratings to project them into the IPL.
+- **On the page.** `src/leagues_page.html` and `assets/leagues.js`, with the shared `assets/theme.css` and `assets/explain.js`.
+
+```sh
+python scripts/t20_global_ridge.py            # the audit: inventory, ladder, transfer test, top players (about a minute)
+python scripts/t20_global_ridge.py --export   # writes data/leagues/
+```
 
 ### Box-score ODI layer (1971–2026)
 

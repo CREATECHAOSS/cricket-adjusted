@@ -1,0 +1,190 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<!-- T20 Leagues: the shared editorial theme (assets/theme.css) and "?" explainers (assets/explain.js); the page's own
+     drawing is assets/leagues.js. Data: data/leagues/, written by scripts/t20_global_ridge.py in its export mode. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.tc .tc-table th,.tc .tc-table td{padding-inline:8px}
+.tc .tc-wrap{scrollbar-gutter:stable}
+.tc .tc-table th[data-field]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tc .tc-table small{color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.lg-neg{color:var(--color-fg-muted)}
+@media (max-width:600px){.tc .tc-card{padding:14px}.tc .tc-search{width:100%}}
+
+/* 01 Ladder: one row per league, talent on the left scale, conditions on the right one */
+.ld{--ld-bat:var(--accent);--ld-bowl:var(--color-ok);--ld-cond:var(--series-2)}
+.ld-chart{position:relative;min-height:420px}
+.ld-row,.ld-head{display:grid;grid-template-columns:52px minmax(0,1.5fr) 66px minmax(0,1fr) 50px;align-items:center;column-gap:24px}  /* px, not em: the head has a smaller font and must share the rows' columns */
+.ld-head{font:600 11.5px/1.3 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted);padding-bottom:4px}
+.ld-head{align-items:end}.ld-head .ld-side{display:block;margin-bottom:4px}
+.ld-axis{position:relative;height:20px}
+.ld-axis span{position:absolute;transform:translateX(-50%);font-size:11.5px;color:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.ld-row{min-height:40px;border-top:1px solid var(--color-border-line);font-size:13.5px}
+.ld-row:hover,.ld-row:focus-visible{background:var(--color-bg)}
+.ld-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ld-row b{font-weight:600}
+.ld-num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ld-track{position:relative;height:40px}
+.ld-track i{position:absolute;display:block}
+.ld-grid{top:0;bottom:0;width:1px;background:var(--cds-chart-grid)}
+.ld-zero{top:0;bottom:0;border-left:1.5px dashed var(--cds-chart-reference)}
+.ld-moe{height:4px;margin-top:-2px;border-radius:4px}
+.ld-dot{width:12px;height:12px;margin:-6px 0 0 -6px;box-shadow:0 0 0 2px var(--color-panel)}
+.ld-bat{background:var(--ld-bat);border-radius:50%}
+.ld-bowl{background:var(--ld-bowl);border-radius:2px;transform:rotate(45deg) scale(.86)}
+.ld-moe.ld-bat,.ld-moe.ld-bowl{opacity:.35;transform:none;border-radius:4px}
+.ld-bar{top:50%;height:12px;margin-top:-6px;background:var(--ld-cond)}
+.ld-bar.is-pos{border-radius:0 4px 4px 0}.ld-bar.is-neg{border-radius:4px 0 0 4px}
+.ld-cap{top:50%;height:1.5px;margin-top:-.75px;background:var(--color-fg);opacity:.55}
+.ld-legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:12.5px;align-items:center}
+.ld-legend>span{display:inline-flex;align-items:center;gap:8px}
+.ld-legend i{display:inline-block;flex:none}
+.ld-key{width:11px;height:11px}.ld-key-moe{width:24px;height:4px;border-radius:4px;background:var(--color-fg-muted);opacity:.5}
+.ld-key-bar{width:18px;height:11px;border-radius:0 4px 4px 0;background:var(--ld-cond)}
+@media (max-width:640px){
+  .ld-row,.ld-head{grid-template-columns:44px minmax(0,1fr) 46px;column-gap:12px}
+  .ld-head{font-size:10.5px;letter-spacing:.02em;row-gap:8px}.ld-axis span{font-size:10.5px}
+  .ld-head>:nth-child(1),.ld-head>:nth-child(3){visibility:hidden}
+  .ld-row{padding:4px 0}
+  .ld-row>:nth-child(4),.ld-head>:nth-child(4){grid-column:2}
+  .ld-track{height:32px}.ld-row>:nth-child(4){height:20px}
+}
+
+/* 02 True Talent: the same range plot as the Tests and white-ball pages */
+#gt{--tt-hue:var(--accent)}
+#gt[data-tt-role="bowl"]{--tt-hue:var(--color-ok)}
+.tt-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg));font-size:12.5px}
+.tt-legend>span{display:inline-flex;align-items:center;gap:8px}
+.tt-legend i{display:inline-block;flex:none}
+.tt-key-dot{width:11px;height:11px;border-radius:50%;background:var(--tt-hue)}
+.tt-key-raw{width:11px;height:11px;border-radius:50%;border:2px solid var(--color-fg);box-sizing:border-box;background:var(--color-panel)}
+.tt-key-bar{width:26px;height:12px;border-radius:999px;background:color-mix(in srgb,var(--tt-hue) 20%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tt-hue) 40%,transparent)}
+.tt-key-cons{width:3px;height:16px;border-radius:2px;background:var(--color-fg)}
+.tt-chart{position:relative;min-height:240px}
+.tt-head,.tt-row{display:grid;grid-template-columns:28px minmax(100px,156px) minmax(0,1fr) 56px 62px;align-items:center;column-gap:14px}
+.tt-head{min-height:34px;font:600 11.5px/1.25 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted);border-bottom:1px solid var(--color-border-line)}
+.tt-row{min-height:36px;border-bottom:1px solid var(--color-border-line);font-size:13.5px}
+.tt-row:hover,.tt-row:focus-visible{background:color-mix(in srgb,var(--tt-hue) 5%,var(--color-bg))}
+.tt-row:focus-visible{outline:2px solid var(--tt-hue);outline-offset:-2px}
+.tt-rank{text-align:right;color:var(--color-fg-muted)}
+.tt-name{min-width:0;line-height:1.25;overflow-wrap:anywhere}
+.tt-val,.tt-val2{text-align:right;white-space:nowrap}
+.tt-row .tt-val{font-weight:700}
+.tt-row .tt-val2{color:var(--color-fg-muted)}
+.tt-axis{position:relative;align-self:stretch;min-height:18px}
+.tt-tick{position:absolute;bottom:7px;transform:translateX(-50%);font-weight:500;letter-spacing:0;color:var(--cds-text-secondary)}
+.tt-track{position:relative;height:26px}
+.tt-track span{position:absolute}
+.tt-grid{top:-5px;bottom:-5px;width:1px;background:var(--cds-chart-grid)}
+.tt-ref{top:-5px;bottom:-5px;border-left:1.5px dashed var(--cds-chart-reference)}
+.tt-ci{top:50%;height:14px;margin-top:-7px;border-radius:999px;background:color-mix(in srgb,var(--tt-hue) 18%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tt-hue) 34%,transparent)}
+.tt-link{top:50%;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--color-fg) 45%,transparent)}
+.tt-raw{top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-sizing:border-box;border-radius:50%;border:2px solid var(--color-fg);background:var(--color-panel)}
+.tt-cons{top:50%;width:3px;height:20px;margin:-10px 0 0 -1.5px;border-radius:2px;background:var(--color-fg)}
+.tt-dot{top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--tt-hue);box-shadow:0 0 0 2px var(--color-panel)}
+@media (max-width:640px){
+  .tt-head,.tt-row{grid-template-columns:26px minmax(0,1fr) 52px 56px;column-gap:8px;row-gap:4px}
+  .tt-row{padding:8px 0}
+  .tt-head .tt-axis,.tt-row .tt-track{grid-column:1/-1;grid-row:2;margin-inline:8px}
+}
+.lg-chip{display:inline-flex;align-items:center;height:36px}
+.tc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tc-btn[aria-pressed="true"]:hover:not(:disabled){background:var(--accent-strong)}
+
+/* 03 League pills */
+.lg-pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lg-pills .tc-note{margin-left:4px}
+.lg-empty{padding:28px 16px;text-align:center;border:1px dashed var(--color-border-line);border-radius:10px;color:var(--color-fg-muted)}
+</style>
+
+<div class="tc lg" data-theme="editorial">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">T20 Leagues</p>
+    <h1 class="tc-title">Eleven leagues, one scale</h1>
+    <p class="tc-lede">The IPL and ten other men’s T20 leagues, 6,132 matches ball by ball. Players who move between leagues tie them together, so a run in the Big Bash and a run in the IPL can be <b>compared fairly</b>.</p>
+  </header>
+
+  <section class="tc-group" id="ladder" aria-labelledby="ladder-h">
+    <header class="tc-group-head"><span class="tc-group-num">01</span><h2 class="tc-group-title" id="ladder-h">League Strength Ladder</h2><span class="tc-badge">IPL = 0</span></header>
+    <div class="tc-card ld">
+      <div class="tc-card-head"><div>
+        <h3 class="tc-h3" id="ladder-title">How strong is each league, and how flat?</h3>
+        <p class="tc-note">Left: how good the players are. Right: how easy the conditions make scoring. A high-scoring league can be strong, flat, or both. Runs per 100 balls against the IPL.</p>
+      </div></div>
+      <div class="ld-legend" id="ladder-legend">
+        <span><i class="ld-key ld-bat"></i><span class="ld-term">Batters</span></span>
+        <span><i class="ld-key ld-bowl"></i><span class="ld-term">Bowlers</span></span>
+        <span><i class="ld-key-moe"></i><span class="ld-term">90% margin</span></span>
+        <span><i class="ld-key-bar"></i><span class="ld-term">Pitch conditions</span></span>
+      </div>
+      <div class="ld-chart dash-skeleton" id="ladder-chart" data-draw="lg_ladder"></div>
+      <div class="tc-wrap"><table class="tc-table" id="ladder-table"><caption class="tc-vh">League strength and conditions, runs per 100 balls against the IPL</caption></table></div>
+      <p class="tc-note">± is the 90% margin. Leagues whose margins overlap, such as ILT20, SA20 and PSL, are too close to rank with confidence.</p>
+    </div>
+  </section>
+
+  <section class="tc-group" id="talent" aria-labelledby="talent-h">
+    <header class="tc-group-head"><span class="tc-group-num">02</span><h2 class="tc-group-title" id="talent-h">Global T20 True Talent</h2><span class="tc-badge">11 leagues</span></header>
+    <div class="tc-card" id="gt" data-tt-role="bat">
+      <div class="tc-card-head">
+        <div>
+          <h3 class="tc-h3" id="gt-title">Raw to True, across every league</h3>
+          <p class="tc-note" id="gt-sub"></p>
+        </div>
+        <div class="tc-seg" id="gt-role" role="group" aria-label="Discipline"><button type="button" data-role="bat" aria-pressed="true">Batting</button><button type="button" data-role="bowl" aria-pressed="false">Bowling</button></div>
+      </div>
+      <form class="tc-controls" id="gt-controls" aria-label="True Talent filters">
+        <span class="lg-chip"><button type="button" class="tc-btn" id="gt-gems" aria-pressed="false">Non-IPL Gems (&lt; 300 IPL balls)</button></span>
+        <label>League <select class="dash-select" name="league"><option value="">All leagues</option></select></label>
+        <label>Min balls <select class="dash-select" name="min"><option value="300">300</option><option value="500" selected>500</option><option value="1000">1,000</option><option value="2000">2,000</option><option value="4000">4,000</option></select></label>
+        <label>Player <input class="tc-search" type="search" name="q" placeholder="Search a player" autocomplete="off"></label>
+      </form>
+      <div class="tt-legend" id="gt-legend">
+        <span><i class="tt-key-raw"></i><span class="tt-term">Raw</span></span>
+        <span><i class="tt-key-dot"></i><span class="tt-term">True Talent</span></span>
+        <span><i class="tt-key-bar"></i><span class="tt-term">90% range</span></span>
+        <span><i class="tt-key-cons"></i><span class="tt-term">Proven Floor</span></span>
+      </div>
+      <p class="tc-note" id="gt-status" role="status"></p>
+      <div class="tt-chart dash-skeleton" id="gt-chart" data-draw="lg_talent"></div>
+      <div class="tc-wrap"><table class="tc-table" id="gt-table"><caption class="tc-vh">Global T20 True Talent ratings</caption></table></div>
+      <p class="tc-note" id="gt-smat">SMAT is patchy on Cricsheet (no matches dated 2017, 2020 or 2025, only 8 in 2024), and players seen only in SMAT are pulled hard toward SMAT’s own average, so treat their ratings as cautious.</p>
+    </div>
+  </section>
+
+  <section class="tc-group" id="explorer" aria-labelledby="explorer-h">
+    <header class="tc-group-head"><span class="tc-group-num">03</span><h2 class="tc-group-title" id="explorer-h">Individual League Explorer</h2><span class="tc-badge">One league at a time</span></header>
+    <div class="lg-pills" id="lg-pills" role="group" aria-label="Choose a league"></div>
+    <div data-draw="lg_league"></div>
+    <p class="lg-empty" id="lg-empty">Pick a league to see its leaderboards and its 25 best individual matches.</p>
+    <div class="tc-card" id="lg-board" hidden>
+      <div class="tc-card-head">
+        <div><h3 class="tc-h3" id="lg-title"><span></span></h3><p class="tc-note" id="lg-sub"></p></div>
+        <div class="tc-seg" id="lg-role" role="group" aria-label="Discipline"><button type="button" data-role="bat" aria-pressed="true">Batting</button><button type="button" data-role="bowl" aria-pressed="false">Bowling</button></div>
+      </div>
+      <form class="tc-controls" id="lg-controls" aria-label="League table filters">
+        <label>Min balls <select class="dash-select" name="min"><option value="60">60</option><option value="150" selected>150</option><option value="300">300</option><option value="600">600</option><option value="1000">1,000</option></select></label>
+        <label>Player or team <input class="tc-search" type="search" name="q" placeholder="Search" autocomplete="off"></label>
+      </form>
+      <p class="tc-note" id="lg-status" role="status"></p>
+      <div class="tc-wrap"><table class="tc-table" id="lg-table"><caption class="tc-vh">League leaderboard</caption></table></div>
+      <p class="tc-note">Powerplay is overs 1–6, middle 7–15, death 16–20. A dash means fewer than 30 balls in that phase. These figures compare players with their own league’s average, so don’t compare them between leagues; use True Talent above for that.</p>
+    </div>
+    <div class="tc-card" id="lg-top" hidden>
+      <div class="tc-card-head"><div><h3 class="tc-h3" id="lg-top-title"><span></span></h3><p class="tc-note">Batting and bowling in the same match added together, in Runs Added.</p></div></div>
+      <div class="tc-wrap"><table class="tc-table" id="lg-top-table"><caption class="tc-vh">Top 25 single matches</caption></table></div>
+    </div>
+  </section>
+
+  <details class="tc-details">
+    <summary>How these numbers work</summary>
+    <ul>
+      <li><b>True Talent</b> explains every ball in all 11 leagues at once by the batter, the bowler, the ground, the season, the league and the match situation. Batting is runs added, bowling is runs saved, per 100 balls, and 0 is the average player across the 11 leagues.</li>
+      <li><b>League strength</b> is the average True Talent of the players on the field there, compared with the IPL. It rests on players who appear in more than one league, and treats a player’s talent as constant through a career.</li>
+      <li><b>Runs Added</b> in the league explorer is the white-ball page’s measure, worked out inside one league.</li>
+      <li>The Hundred is left out: its innings are 100 balls. A renamed franchise appears under each name it has used. The equations are on <a href="../nerds/#m-leagues">For Nerds</a>.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/explain.js"></script>
+<script src="../assets/leagues.js"></script>
