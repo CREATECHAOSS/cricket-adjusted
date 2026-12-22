@@ -14,13 +14,14 @@ FOOT = """<footer class="site-foot">
 NAV = """<nav class="site-nav">
   <a class="brand" href="{root}">Cricket, adjusted</a>
   <a class="nav" href="{root}tests/"{t}>Tests</a>
-  <a class="nav" href="{root}white-ball/"{w}>IPL, T20Is and ODIs</a>
+  <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
+  <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), n=cur('n'))
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -28,7 +29,7 @@ def page(title, body, sources, which, repo):
                   'assets/tests-stories.js', 'assets/tests-venues.js', 'assets/tests-alltime.js',
                   'assets/explain.js', 'assets/tests-explainers.js', 'assets/wb-explainers.js',
                   'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
-                  'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js', 'assets/wb-auction.js'):
+                  'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js', 'assets/wb-auction.js', 'assets/leagues.js'):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
@@ -116,6 +117,15 @@ if __name__ == '__main__':
                  # IPL Auction Value (scripts/ipl_value.py --json): fetched only in IPL mode, by assets/wb-auction.js.
                  ipl_value=lazy('wb_ipl_value'))
     open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
+    # T20 Leagues (scripts/t20_global_ridge.py --export): the ladder and global ratings load with the page, each
+    # league's file only when its pill is clicked.
+    L = ('BBL', 'PSL', 'CPL', 'SA20', 'ILT20', 'MLC', 'BLAST', 'BPL', 'LPL', 'SMAT')
+    lg_url = lambda f: f'../data/leagues/{f}.json?v=' + ver(f'data/leagues/{f}.json')
+    L_SRC = {'global': lg_url('t20_global'), **{f'lg_{c}': {'url': lg_url(f'lg_{c}'), 'lazy': True} for c in L}}
+    os.makedirs('leagues', exist_ok=True)
+    lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'l', repo)
+    lg = lg.replace('Data to early December 2026.', 'League data to 21 December 2026.')
+    open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(lg)
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(nerds_page(n, repo))

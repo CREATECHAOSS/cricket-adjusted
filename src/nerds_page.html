@@ -256,6 +256,27 @@
       <p class="n-src" style="margin:0">Source: <code>scripts/wb_wpa.py</code> docstring, <code>assets/wb-match.js</code> (the multiplier, <code>LEVERAGE = 0.6</code>), and counts from the <code>wpa</code> and <code>v_gt</code> (garbage-time) columns of <code>wb_ml_ODI.json</code>. Matches without a result are excluded.</p>
     </article>
 
+    <!-- T20 Leagues -->
+    <article class="n-card is-wide" id="m-leagues">
+      <span class="n-tag">T20 Leagues · 11 leagues</span>
+      <h3>One ridge across leagues, tied by the players who travel</h3>
+      <p class="n-why">The same ridge as above, fitted once on 1,382,898 balls from 6,132 matches. A league effect alone measures how high-scoring a league is, not how strong: weaker batters against weaker bowlers cancel out. Strength shows only through players who appear in several leagues, so each league gets its own talent mean.</p>
+      <div class="n-eq" role="group" aria-label="T20 Leagues model equations">
+        <div class="row"><span class="lbl">Ball value</span><var>y</var> <span class="op">~</span> batter <span class="op">+</span> bowler <span class="op">+</span> league <span class="op">+</span> league×season <span class="op">+</span> venue <span class="op">+</span> season <span class="op">+</span> match <span class="op">+</span> state  <span class="op">,</span> IPL <span class="op">=</span> 0</div>
+        <div class="row"><span class="lbl">Player prior</span>player<sub><var>i</var></sub> <span class="op">~</span> N(Σ<sub><var>g</var></sub> share<sub><var>ig</var></sub> <var>μ</var><sub><var>g</var></sub>, <var>τ</var>²)  <span class="op">·</span>  <span class="note">share = the player’s balls in league <var>g</var>; τ = 11.8 (batters), 7.7 (frontline bowlers) runs/100</span></div>
+        <div class="row"><span class="lbl">Strength</span>mean True Talent on the field in <var>g</var> <span class="op">−</span> the same in the IPL  <span class="op">·</span>  <span class="note">averaged over batters and bowlers</span></div>
+        <div class="row"><span class="lbl">Conditions</span>league scoring <span class="op">−</span> what its batters and bowlers explain  <span class="op">·</span>  <span class="note">pitches, but also era and playing rules</span></div>
+        <div class="note">Why per-league means: with one worldwide mean, SMAT batters come out 12 runs/100 below the IPL. A check with no priors, comparing how far 141 shared batters stand out in each league, says 21.0 ± 2.8. This model says 24.7 ± 1.8, so it may slightly overstate SMAT’s gap.</div>
+      </div>
+      <ul>
+        <li><b>Hidden-ball test.</b> Hiding the IPL balls of 222 batters and 264 bowlers who also play elsewhere, then predicting them, it beats the one-mean model only very slightly, and only when told the player reached the IPL. Without that it underrates SMAT-based batters by about 19 runs/100, so it should not be used to project SMAT players with no IPL record.</li>
+        <li><b>Not modelled.</b> Ageing: talent is one number per career. Bowling style is unknown for 47% of Blast balls and 61% of SMAT balls, which then get no pace/spin term.</li>
+        <li><b>Coverage.</b> No SMAT matches are dated 2017, 2020 or 2025, and only 8 are from 2024. The Hundred is left out because its innings are 100 balls.</li>
+        <li><b>League leaderboards</b> use the white-ball page’s Runs Added, refitted inside each league. The same code rebuilds the IPL’s published figures in all but 2 of 33,505 player-matches (both a 5-run penalty).</li>
+      </ul>
+      <p class="n-src" style="margin:0">Source: <code>scripts/t20_global_ridge.py</code> (docstring and printed audit), <code>data/leagues/t20_global.json</code>.</p>
+    </article>
+
     <!-- IPL Auction Value -->
     <article class="n-card is-wide" id="m-auction">
       <span class="n-tag">IPL · contracts</span>
