@@ -343,7 +343,8 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
   color: var(--tt-hue); border-bottom: 1px solid var(--color-border-line); }
 @media (max-width: 640px) {
   .tt-legend { gap: 6px 14px; padding: 8px 10px; font-size: 12px; }
-  .tt-head, .tt-row { grid-template-columns: 26px minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 4px; }
+  .tt-head, .tt-row { grid-template-columns: 26px minmax(0, 1fr) 50px 62px; column-gap: 10px; row-gap: 4px; }
+  .tt-head .tt-val, .tt-head .tt-val2 { font-size: 10.5px; letter-spacing: 0; line-height: 1.2; }
   .tt-row { padding: 8px 0; }
   .tt-head { padding-bottom: 4px; }
   .tt-row .tt-track, .tt-head .tt-axis { grid-column: 2 / -1; grid-row: 2; }
