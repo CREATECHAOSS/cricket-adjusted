@@ -9,7 +9,7 @@ import zipfile
 import numpy as np
 from numpy.testing import assert_allclose
 
-from wb_wpa import (WinModel, ball_values, clean_matches, credit, garbage_time, match_par, outcome_for, player_matches,
+from wb_wpa import (WinModel, ball_values, clean_matches, credit, fit_logistic, garbage_time, match_par, outcome_for, player_matches,
                     read_format)
 
 RUNS = (0, 1, 2, 4, 6)
@@ -68,6 +68,22 @@ def match(rng, k):
     return dict(info=dict(gender='male', match_type='T20', overs=20, teams=[a, b], venue=f'Ground {k % 3}',
                           dates=[f'{2015 + k % 4}-0{1 + k % 9}-10'], outcome=outcome, registry=dict(people={})),
                 innings=[first, second])
+
+
+class Fit(unittest.TestCase):
+    def test_reaches_the_optimum_with_near_duplicate_features(self):
+        rng = np.random.default_rng(3)
+        z = rng.normal(size=4000)
+        X = np.column_stack([np.ones(4000), z, np.tanh(z), z + 1e-4 * rng.normal(size=4000), -z, rng.normal(size=4000)])
+        y = (rng.random(4000) < 1 / (1 + np.exp(-1.2 * z))).astype(float)
+        beta, _ = fit_logistic(X, y)
+        order = rng.permutation(4000)                     # other rounding, same matches
+        assert_allclose(fit_logistic(X[order], y[order])[0], beta, atol=1e-6)
+        sd = np.r_[1, X[:, 1:].std(axis=0)]
+        g = (X.T @ (1 / (1 + np.exp(-X @ beta)) - y) / 4000 + np.r_[0, np.full(5, 2e-6)] * beta * sd ** 2) / sd
+        held = np.r_[False, beta[1:] <= np.r_[1e-3 / sd[1], np.zeros(4)]]
+        self.assertLess(np.abs(g[~held]).max(), 1e-9)     # flat wherever a coefficient is free to move
+        self.assertGreater(g[held].min(), -1e-9)          # and only a bound stops the others
 
 
 class Fitted(unittest.TestCase):
