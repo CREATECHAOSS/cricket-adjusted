@@ -124,11 +124,10 @@ class Sources(unittest.TestCase):
         self.assertEqual(h.result_text({'result': 'draw'}), 'Match drawn')
 
 
-KAGGLE = next((p / 'historical' / 'archive (2).zip' for p in [Path(__file__).resolve().parent.parent / 'raw',
-               *[q / 'raw' for q in Path(__file__).resolve().parents]] if (p / 'historical' / 'archive (2).zip').exists()), None)
+KAGGLE = Path(__file__).resolve().parent.parent / 'data' / 'baselines' / 'kaggle_tests.zip'
 
 
-@unittest.skipUnless(KAGGLE, 'Kaggle Test scorecard ZIP not found')
+@unittest.skipUnless(KAGGLE.exists(), 'Kaggle Test scorecard ZIP not found')
 class Legends(unittest.TestCase):
     def test_kaggle_careers_match_statsguru(self):
         km, kb, kw, ka, kn, rep = h.load_kaggle(KAGGLE)

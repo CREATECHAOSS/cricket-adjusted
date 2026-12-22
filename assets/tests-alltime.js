@@ -106,9 +106,10 @@ window.HT_CORE = (function () {
   const C = window.HT_CORE;
   const DRAWS = ['ht_sub', 'ht_head', 'ht_rows', 'ht_foot', 'ht_top', 'ht_top_note'];
   const redraw = () => DRAWS.forEach((n) => dash.draw(n));
-  const ERAS = [['', 'All eras (1877–2026)'], ['1877-2000', 'Before ball-by-ball (1877–2000)'], ['2001-2026', 'Ball-by-ball era (2001–2026)'],
+  const LAST_YEAR = window.DATA_YEARS?.tests || 2026;   // set by build.py from data/refresh.json
+  const ERAS = [['', `All eras (1877–${LAST_YEAR})`], ['1877-2000', 'Before ball-by-ball (1877–2000)'], [`2001-${LAST_YEAR}`, `Ball-by-ball era (2001–${LAST_YEAR})`],
     ...[1870, 1880, 1890, 1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020]
-      .map((d) => [`${Math.max(d, 1877)}-${Math.min(d + 9, 2026)}`, `${d}s`])];
+      .map((d) => [`${Math.max(d, 1877)}-${Math.min(d + 9, LAST_YEAR)}`, `${d}s`])];
   const SORTS = {pni: 'Career PNI', pni_test: 'PNI per Test', mf_avg: 'Match Factor (Avg)', avg: 'Raw Avg'};
   const ROLE_SORTS = {bat: ['pni', 'pni_test', 'mf_avg', 'avg'], bowl: ['pni', 'pni_test', 'mf_avg', 'avg'], all: ['pni', 'pni_test']};
   // Every column sorts; a column outside the menu shows in it as "Column: …".
@@ -272,7 +273,7 @@ window.HT_CORE = (function () {
       if (r.cs && (!known.size || known.has(r.cs))) {
         tr.dataset.cs = r.cs; tr.tabIndex = 0; tr.className = 'ht-link';
         tr.dataset.role = role === 'all' ? (r.bat_pni >= r.bowl_pni ? 'bat' : 'bowl') : role;
-        tr.title = `Select ${r.cs} for Player Lab (ball-by-ball, 2001–2026)`;
+        tr.title = `Select ${r.cs} for Player Lab (ball-by-ball, 2001–${LAST_YEAR})`;
       }
       const head = [i + 1, r.name, r.teams.slice(0, 2).join(' / ') + (r.teams.length > 2 ? ' +' : ''),
         r.first === r.last ? String(r.first) : `${r.first}–${r.last}`, int(r.tests)];
@@ -352,7 +353,7 @@ window.HT_CORE = (function () {
     const tests = ck.tests ? int(ck.tests) : '2,642', paired = ck.paired_tests ? int(ck.paired_tests) : '801';
     const agree = xc?.runs_exact != null ? (100 * xc.runs_exact).toFixed(2) + '%' : '99.99%';
     return [
-      `Box-score · 1877–2026. Built from the full scorecard of all ${tests} men's Tests since 1877 (runs and dismissals; wickets and runs conceded): ESPNcricinfo scorecards to March 2024, Cricsheet after. On the ${paired} Tests both hold, ${agree} of players' match runs agree.`,
+      `Box-score · 1877–${window.DATA_YEARS?.tests || 2026}. Built from the full scorecard of all ${tests} men's Tests since 1877 (runs and dismissals; wickets and runs conceded): ESPNcricinfo scorecards to March 2024, Cricsheet after. On the ${paired} Tests both hold, ${agree} of players' match runs agree.`,
       'There is no ball-by-ball record before 2001, so this is a separate measure from the ball-by-ball figures, shown apart from them and never mixed in.',
       'Match Factor (Avg), leave-one-out: a batter\'s average divided by everyone else\'s in the same Tests (bowlers the other way round). 1.20 = 20% better than the rest of the field.',
       'Pitch-Normalized Impact (PNI): runs above the Test\'s own par (the rest of the match\'s runs per wicket), put on a neutral 31-par pitch. Each out costs 31 and each wicket earns 31; a run is worth 31 ÷ par, so a run on a 20-par pitch counts for more. A par below 16 is held at 16, so freak low-scoring Tests can\'t blow up.',

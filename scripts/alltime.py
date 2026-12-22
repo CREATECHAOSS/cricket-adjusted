@@ -1,8 +1,8 @@
 """All-time era-adjusted Test batting.
 
 Inputs
-- ICC Test Batting Figures.csv: Cricinfo Statsguru career batting for every Test player,
-  covering Tests up to the 2019 Boxing Day Test (verified: S Smith 130 inns / 7164 runs).
+- data/baselines/test_batting_2019.csv: career batting for every Test player, in the layout of the Cricinfo Statsguru
+  export, covering Tests up to the 2019 Boxing Day Test (verified: S Smith 130 inns / 7164 runs; see freeze_baselines.py).
 - inns.parquet: innings built from Cricsheet ball-by-ball Tests; every innings dated
   2020 or later is added on top of the 2019 careers.
 
@@ -13,11 +13,13 @@ Method
    5-year window centred on Y. Years with no Tests (wars) take no weight.
 3. A batter's era par = the era runs-per-wicket of their years, weighted by their own innings.
 4. Era-adjusted average = average x (all-time runs-per-wicket / their era par).
+
+    python scripts/alltime.py data/baselines/test_batting_2019.csv scratch/inns.parquet data/tests
 """
 import pandas as pd, numpy as np, json, sys, re
 csv, inns_path, out = sys.argv[1], sys.argv[2], sys.argv[3]
 
-c = pd.read_csv(csv, encoding='latin1')
+c = pd.read_csv(csv, encoding='utf-8')
 c['name'] = c.Player.str.replace('\xa0', ' ').str.replace(r'\s*\(.*\)\s*$', '', regex=True).str.strip()
 c['teams'] = c.Player.str.extract(r'\((.*)\)')[0].str.replace('ICC/', '', regex=False)
 c['start'] = c.Span.str[:4].astype(int)
@@ -124,7 +126,7 @@ TEAM_NAMES = {'INDIA': 'India', 'AUS': 'Australia', 'ENG': 'England', 'SA': 'Sou
 df['team'] = df.teams.map(lambda s: '/'.join(TEAM_NAMES.get(t, t) for t in str(s).split('/') if t != 'ICC'))
 
 keep = df[df.Inn >= 20].copy()
-code = open(__file__).read()
+code = open(__file__, encoding='utf-8').read()
 out_rows = []
 for r in keep.itertuples():
     out_rows.append(dict(player=r.name, team=r.team, span=r.span, first=int(r.first), last=int(r.last), decade=int(r.decade),
@@ -135,7 +137,7 @@ for r in keep.itertuples():
                          era_index=round(r.era_index, 1) if pd.notna(r.era_index) else None,
                          adj_runs=int(round(r.adj_runs)), through_2025=int(r.extended)))
 meta = [dict(label='alltime.py', value=code, type='code', lang='python'),
-        dict(label='Input', value='Cricinfo Statsguru career Test batting (all players, Tests to Dec 2019) + Cricsheet ball-by-ball Tests 2020–Nov 2025'),
+        dict(label='Input', value='Cricinfo Statsguru career Test batting (all players, Tests to Dec 2019) + Cricsheet ball-by-ball Tests from 2020 to ' + str(i.date.max())),
         dict(label='All-time runs per wicket', value=round(ALL_RPW, 2)),
         dict(label='Qualification', value='20+ innings')]
 json.dump(dict(rows=out_rows, meta=meta), open(out + '/alltime_batting.json', 'w'))

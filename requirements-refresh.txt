@@ -1,0 +1,6 @@
+# Pinned, so the weekly refresh gives the same numbers as a local run. Used by .github/workflows/refresh-data.yml.
+numpy==2.4.4
+pandas==3.0.2
+scipy==1.18.0
+pyarrow==26.0.1
+playwright==1.61.0

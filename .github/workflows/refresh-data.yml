@@ -1,0 +1,91 @@
+name: Refresh data
+
+# Every Monday: fetch Cricsheet's archives, rebuild what has new matches, check it, and commit it to main.
+# Nothing is committed when a step fails or no match is new. Run by hand from the Actions tab ("Run workflow").
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild everything, even with no new matches
+        type: boolean
+        default: false
+      allow_fewer:
+        description: Accept fewer matches than are published (Cricsheet withdrew some)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # push the refreshed files
+  pages: write      # ask GitHub Pages to rebuild (a push made with the workflow token doesn't)
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'
+      FORCE: ${{ inputs.force && '--force' || '' }}
+      FEWER: ${{ inputs.allow_fewer && '--allow-fewer' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-refresh.txt
+
+      - name: Install Python packages
+        run: pip install -r requirements-refresh.txt
+
+      - name: Refresh
+        run: python scripts/refresh_all.py --jobs 2 $FORCE $FEWER
+
+      - name: Did any data file change?
+        id: changed
+        run: |
+          if [ -n "$(git status --porcelain -- data)" ]; then echo "data=true" >> "$GITHUB_OUTPUT"
+          else echo "data=false" >> "$GITHUB_OUTPUT"; echo "No data file changed: nothing to check or commit."; fi
+
+      - name: Install Chromium
+        if: steps.changed.outputs.data == 'true'
+        run: playwright install --with-deps --only-shell chromium
+
+      - name: Verify
+        if: steps.changed.outputs.data == 'true'
+        run: python scripts/verify_refresh.py $FEWER
+
+      - name: Commit and push
+        if: steps.changed.outputs.data == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data index.html tests/index.html white-ball/index.html leagues/index.html nerds/index.html
+          git commit --file .refresh/summary.md --cleanup=verbatim
+          git pull --rebase origin main   # stops here, pushing nothing, if someone edited the same files meanwhile
+          git push origin HEAD:main
+
+      - name: Rebuild GitHub Pages
+        if: steps.changed.outputs.data == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+      - name: Keep the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: refresh-logs
+          path: .refresh/logs
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 14

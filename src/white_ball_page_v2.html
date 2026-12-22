@@ -333,7 +333,7 @@
 
 <div class="tc wb" data-theme="editorial">
   <header id="top" class="tc-masthead">
-    <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs</p>
+    <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs · Data through {{white_ball.through}}</p>
     <h1 class="tc-title">White-ball cricket, adjusted</h1>
     <p class="tc-lede" data-read lang="en">
       In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
@@ -415,7 +415,7 @@
     </header>
 
     <div class="tc-group" id="true-talent">
-      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every ball · ignores filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–2026</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every ball · ignores filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–{{ODI.year}}</span></header>
       <section class="tc-card" id="wb-tt" data-tt-role="bat" aria-labelledby="wb-tt-title">
         <div class="tc-card-head">
           <div class="tt-card-intro">
@@ -448,7 +448,7 @@
     </div>
 
     <div class="tc-group" id="tables">
-      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Full tables</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–2026</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Full tables</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge wb-bbb" data-odi-only hidden>Ball-by-ball · 2003–{{ODI.year}}</span></header>
       <section class="tc-card" id="batting" aria-labelledby="bat-table-title">
         <div class="tc-card-head">
           <div>
@@ -514,12 +514,12 @@
     <!-- All-Time ODIs: the separate box-score layer (scripts/hist_odi.py). ODI mode only; assets/wb-alltime.js fetches its
          files only once ODIs are picked and the group is near, so IPL and T20I readers never download them. -->
     <div class="tc-group at-group" id="alltime-odi" data-odi-only data-offstage hidden>
-      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">All-Time ODIs</h3><span class="tc-badge at-badge">Box-score · 1971–2026</span><button type="button" class="metric-info" id="at-help" data-explain="at" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">All-Time ODIs</h3><span class="tc-badge at-badge">Box-score · 1971–{{ODI.year}}</span><button type="button" class="metric-info" id="at-help" data-explain="at" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
       <p class="tc-note at-sep">A separate layer, built from the scorecard of every men's ODI since 1971 rather than ball by ball. It is not Runs Added or WPA, is never mixed with them, and the match filters above don't apply to it.</p>
       <section class="tc-card" id="at-board" aria-labelledby="at-board-title">
         <div class="tc-card-head">
           <div>
-            <h3 class="tc-h3" id="at-board-title">All-Time ODI Leaderboard (1971–2026)</h3>
+            <h3 class="tc-h3" id="at-board-title">All-Time ODI Leaderboard (1971–{{ODI.year}})</h3>
             <p class="tc-note" data-draw="at_sub">Every men's ODI since 1971, ranked by career Pitch-Normalized Impact.</p>
           </div>
           <div class="tc-seg" role="group" aria-label="Batting or bowling leaderboard"><button type="button" data-at-role="bat" aria-pressed="true">Batting</button><button type="button" data-at-role="bowl" aria-pressed="false">Bowling</button></div>
@@ -546,7 +546,7 @@
       <section class="tc-card" id="at-greatest" aria-labelledby="at-greatest-title">
         <div class="tc-card-head">
           <div>
-            <h3 class="tc-h3" id="at-greatest-title">Greatest Single ODI Performances (1971–2026)</h3>
+            <h3 class="tc-h3" id="at-greatest-title">Greatest Single ODI Performances (1971–{{ODI.year}})</h3>
             <p class="tc-note" data-draw="at_top_note">Top 25 by single-match Pitch-Normalized Impact.</p>
           </div>
           <div class="tc-seg" role="group" aria-label="Batting innings or bowling spells"><button type="button" data-atg-role="bat" aria-pressed="true">Batting</button><button type="button" data-atg-role="bowl" aria-pressed="false">Bowling</button></div>
@@ -929,7 +929,7 @@
   <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to early December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
+      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match from 2008 to {{IPL.through}}, and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to {{white_ball.through}}. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
       <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
       <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>

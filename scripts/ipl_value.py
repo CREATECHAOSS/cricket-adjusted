@@ -3,7 +3,8 @@
 Step 1 of the feature: builds the 2008-2026 salary table, matches it to our Cricsheet IPL player-seasons and prints a
 verification report. It writes nothing unless --out is given (a CSV of the player-season table, for review).
 
-Salary sources (all read from --raw, default raw/; none of them is committed):
+Salary table: data/baselines/ipl_salaries.csv, one row per contract, frozen from the sources below by freeze_baselines.py.
+Those originals are not committed; read_sources() reads them from raw/:
   supplemental/wikipedia/ipl_2008_signings.wikitext   2008 in original USD: icons, auction 1 and 2, the Under-19 draft
                                                        (Wikipedia, "List of 2008 Indian Premier League auctions and
                                                        personnel signings"). Replaces outside-edge's hand-typed 2008
@@ -65,6 +66,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 ML = ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json'
 OVERRIDES = ROOT / 'data' / 'ipl_salary_overrides.csv'
+SALARIES = ROOT / 'data' / 'baselines' / 'ipl_salaries.csv'
 OUT_JSON = ROOT / 'data' / 'white-ball' / 'wb_ipl_value.json'
 R0_DECILE = 0.10       # replacement level R0 = mean live RA of the cheapest 10% of priced player-seasons
 BUDGET_CUT = 0.04      # 'Budget Buys': contracts at or under 4% of the purse
@@ -227,7 +229,8 @@ def parse_2008(path: Path) -> pd.DataFrame:
     return df
 
 
-def load_salaries(raw: Path) -> tuple[pd.DataFrame, list[str]]:
+def read_sources(raw: Path) -> tuple[pd.DataFrame, list[str]]:
+    """Every contract in the original files, in the columns of data/baselines/ipl_salaries.csv."""
     A = raw / 'supplemental' / 'ipl_auction'
     notes = []
     parts = [parse_2008(raw / 'supplemental' / 'wikipedia' / 'ipl_2008_signings.wikitext')]
@@ -264,16 +267,20 @@ def load_salaries(raw: Path) -> tuple[pd.DataFrame, list[str]]:
     k25 = k25[k25.cr.notna() & (k25.Team != '-')]
     parts.append(pd.DataFrame({'year': 2025, 'player': k25.Players, 'team': k25.Team, 'usd': np.nan, 'lakh': k25.cr * 100,
                                'kind': np.where(k25.Base == '-', 'retained', 'auction'), 'source': 'kaggle_2025'}))
+    return pd.concat(parts, ignore_index=True), notes
+
+
+def load_salaries() -> pd.DataFrame:
     ov = pd.read_csv(OVERRIDES)
-    parts.append(pd.DataFrame({'year': ov.season, 'player': ov.player, 'team': ov.team, 'usd': ov.price_usd,
-                               'lakh': ov.price_lakh, 'kind': ov.kind, 'source': 'override'}))
-    sal = pd.concat(parts, ignore_index=True)
+    sal = pd.concat([pd.read_csv(SALARIES), pd.DataFrame({
+        'year': ov.season, 'player': ov.player, 'team': ov.team, 'usd': ov.price_usd, 'lakh': ov.price_lakh, 'kind': ov.kind,
+        'source': 'override'})], ignore_index=True)
     sal['fr'] = sal.team.map(franchise)
     sal['year'] = sal.year.astype(int)
     sal['purse_pct'] = np.where(sal.year <= 2013, sal.usd / sal.year.map(PURSE_USD_M).astype(float) / 1e6,
                                 sal.lakh / sal.year.map(PURSE_INR_CR).astype(float) / 100)
     sal = sal[sal.purse_pct.notna() & (sal.purse_pct > 0)].reset_index(drop=True)
-    return sal, notes
+    return sal
 
 
 # ---------------------------------------------------------------- matching
@@ -333,11 +340,17 @@ def match(sal: pd.DataFrame, cs: pd.DataFrame) -> pd.DataFrame:
 
 def build(raw: Path):
     cs = load_cricsheet(raw / 'ipl_json.zip')
+    notes = []
+    late = sorted(set(cs.season[cs.season > max(PURSE_INR_CR)]))
+    if late:                                               # a new season has no official purse or contracts here yet
+        notes.append(f'IPL {", ".join(map(str, late))} left out: add its purse (PURSE_INR_CR), cycle (CYCLES) and contracts '
+                     '(data/ipl_salary_overrides.csv) to value it')
+        cs = cs[cs.season <= max(PURSE_INR_CR)]
     imp = load_impact()
     ps = cs.merge(imp, on=['name', 'season', 'fr'], how='left').fillna({'bat_ra': 0, 'bowl_ra': 0, 'bf': 0, 'bb': 0})
     ps['balls'] = ps.bf + ps.bb
     ps['total_impact'] = ps.bat_ra + ps.bowl_ra
-    sal, notes = load_salaries(raw)
+    sal = load_salaries()
     sal = match(sal, cs)
     # one contract per (player, season): best source, then the dearer row
     con = (sal[sal.cid.notna()].sort_values(['cid', 'year', 'rank', 'purse_pct'], ascending=[True, True, True, False])

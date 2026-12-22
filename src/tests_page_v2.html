@@ -47,7 +47,7 @@
 
 <div class="tc" data-theme="editorial">
   <header id="top" class="tc-masthead">
-    <p class="tc-eyebrow">Test cricket · 1877–2026</p>
+    <p class="tc-eyebrow">Test cricket · 1877–{{tests.year}} · Data through {{tests.through}}</p>
     <h1 class="tc-title">Test cricket, adjusted</h1>
     <div class="viz-intro" data-draw="intro_state" role="status" aria-label="Loading Test cricket summary"><span class="dash-skeleton"></span><span class="dash-skeleton"></span><span class="dash-skeleton"></span></div>
     <p class="tc-lede" data-read lang="en" hidden>
@@ -129,7 +129,7 @@
 
   <!-- ===================================== Rankings ===================================== -->
   <section class="tc-panel" id="panel-rankings" role="tabpanel" aria-labelledby="tab-rankings" tabindex="-1" data-tab-panel="rankings"
-    data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–2026 sections have their own team, era and minimum filters.">
+    data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–{{tests.year}} sections have their own team, era and minimum filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
       <h2 class="tc-h2">Who rates highest once the context is stripped out</h2>
@@ -137,7 +137,7 @@
     </header>
 
     <div class="tc-group" id="grp-true-talent">
-      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every Test since 2001</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–2026</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">01</span><h3 class="tc-group-title">True Talent</h3><span class="tc-badge">Every Test since 2001</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–{{tests.year}}</span></header>
       <section class="tc-card" id="true-talent" data-tt-role="bat" aria-labelledby="true-talent-title">
         <div class="tc-card-head">
           <div>
@@ -164,12 +164,12 @@
         <p class="tc-note tt-filtered" id="tt-filtered" hidden><span></span> <button type="button" class="tc-btn tc-btn-ghost">Clear filters</button></p>
         <div class="tt-chart dash-skeleton" data-draw="true_talent" data-source="ridge"></div>
         <p class="tc-note" id="tt-status" role="status"></p>
-        <p class="tc-note">Top 20 by the chosen order. Hover a row to see Raw → True; select it to carry the player to Player Lab. The selected player is pinned at the bottom if they fall outside the top 20. These ratings use every recorded Test from 2001 to 2026, so the match filters don't change them, apart from <b>Full 2001+ careers only</b>, which works in both places. Without it, players who debuted before 2001 are rated on their later years only. <b>Team</b>, <b>Role</b> and <b>Style</b> only choose who is listed: a rating covers the player's whole Test record, not just the Tests for that side. Team means any side they have played for; Role is the batting position where they faced the most balls; Style is the bowling type recorded for them.</p>
+        <p class="tc-note">Top 20 by the chosen order. Hover a row to see Raw → True; select it to carry the player to Player Lab. The selected player is pinned at the bottom if they fall outside the top 20. These ratings use every recorded Test from 2001 to {{tests.year}}, so the match filters don't change them, apart from <b>Full 2001+ careers only</b>, which works in both places. Without it, players who debuted before 2001 are rated on their later years only. <b>Team</b>, <b>Role</b> and <b>Style</b> only choose who is listed: a rating covers the player's whole Test record, not just the Tests for that side. Team means any side they have played for; Role is the batting position where they faced the most balls; Style is the bowling type recorded for them.</p>
       </section>
     </div>
 
     <details class="tc-group tc-fold" id="alltime" open>
-      <summary class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Era-adjusted careers, 1877–2026</h3><span class="tc-badge">Own filters</span></summary>
+      <summary class="tc-group-head"><span class="tc-group-num">02</span><h3 class="tc-group-title">Era-adjusted careers, 1877–{{tests.year}}</h3><span class="tc-badge">Own filters</span></summary>
       <div class="tc-fold-body">
         <p class="tc-p">A 40 average meant more in the 1950s than in the 2000s. <b>Era par</b> is the runs per wicket in Tests (every batter, tail included) across the years a player batted, weighted by their innings. <b>Adjusted avg</b> rescales their average to the all-time par, so batters from different eras can be compared directly. <b>Era index</b> is their average over their era par, where 100 is an average Test player of the time.</p>
         <div class="tc-card" id="era-card">
@@ -233,7 +233,7 @@
           </div>
           <button type="button" class="tc-btn" data-more="at">Show all rows</button>
           <button type="button" class="tc-btn" data-less="at" disabled>Show top 50</button>
-          <p class="tc-note">Careers to the end of 2019 are Cricinfo's official figures. Innings from 2020 to early December 2026 (the Christchurch Test) are added from ball-by-ball records, which miss a few Tests, so recent totals can run slightly short.</p>
+          <p class="tc-note">Careers to the end of 2019 are Cricinfo's official figures. Innings from 2020 to {{tests.through}} are added from ball-by-ball records, which miss a few Tests, so recent totals can run slightly short.</p>
         </div>
         <div class="tc-card" id="alltime-bowl-card">
           <h3 class="tc-h3">Every Test bowler with 100+ wickets, adjusted for era</h3>
@@ -259,13 +259,13 @@
           </div>
           <button type="button" class="tc-btn" data-more="ab">Show all rows</button>
           <button type="button" class="tc-btn" data-less="ab" disabled>Show top 50</button>
-          <p class="tc-note">Cricinfo's official career figures for all 436 bowlers with 50+ wickets, up to the Perth Test starting 9 December 2026. Each career is spread evenly over its span to work out the era par. Bowling averages include wides and no-balls but the par doesn't, so bowlers from after about 1980 look about one run per wicket worse than they are. A few 5w/10w counts couldn't be read cleanly from the saved pages and show as —.</p>
+          <p class="tc-note">All {{alltime.bowlers}} bowlers with 50+ wickets: Cricinfo's official career figures to 8 December 2026, with later Tests (to {{tests.through}}) added from Cricsheet's ball-by-ball records. Each career is spread evenly over its span to work out the era par. Bowling averages include wides and no-balls but the par doesn't, so bowlers from after about 1980 look about one run per wicket worse than they are. A few 5w/10w counts couldn't be read cleanly from the saved pages and show as —.</p>
         </div>
       </div>
     </details>
 
     <div class="tc-group" id="grp-tables">
-      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Full ball-by-ball tables, 2001–2026</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–2026</span></header>
+      <header class="tc-group-head"><span class="tc-group-num">03</span><h3 class="tc-group-title">Full ball-by-ball tables, 2001–{{tests.year}}</h3><span class="tc-badge tc-badge-live">Follows match filters</span><span class="tc-badge ht-bbb">Ball-by-ball · 2001–{{tests.year}}</span></header>
       <div class="tc-card" id="xbat-card">
         <h3 class="tc-h3">Batters: actual vs expected</h3>
         <div class="tc-controls tc-search-row"><label>Search <input class="tc-search" id="xb-q" type="search" placeholder="Player name" aria-label="Search a batter"></label></div>
@@ -312,12 +312,12 @@
     <!-- All-Time Tests: the separate box-score layer (scripts/hist_tests.py). assets/tests-alltime.js fetches its careers
          file only once the group is near the screen, and the 6 MB match-by-match file only when an era or team filter needs it. -->
     <div class="tc-group ht-group" id="alltime-tests">
-      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">All-Time Tests</h3><span class="tc-badge ht-badge">Box-score · 1877–2026</span><button type="button" class="metric-info" id="ht-help" data-explain="ht" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
+      <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">All-Time Tests</h3><span class="tc-badge ht-badge">Box-score · 1877–{{tests.year}}</span><button type="button" class="metric-info" id="ht-help" data-explain="ht" aria-label="What the box-score layer is" aria-expanded="false">?</button></header>
       <p class="tc-note ht-sep">A separate layer, built from the scorecard of every men's Test since 1877 rather than ball by ball. It is not the ball-by-ball figures above, is never mixed with them, and the match filters don't apply to it.</p>
       <section class="tc-card" id="ht-board" aria-labelledby="ht-board-title">
         <div class="tc-card-head">
           <div>
-            <h3 class="tc-h3" id="ht-board-title">All-Time Test Leaderboard (1877–2026)</h3>
+            <h3 class="tc-h3" id="ht-board-title">All-Time Test Leaderboard (1877–{{tests.year}})</h3>
             <p class="tc-note" data-draw="ht_sub">Every men's Test since 1877, ranked by career Pitch-Normalized Impact.</p>
           </div>
           <div class="tc-seg" role="group" aria-label="Batting, bowling or all-round leaderboard"><button type="button" data-ht-role="bat" aria-pressed="true">Batting</button><button type="button" data-ht-role="bowl" aria-pressed="false">Bowling</button><button type="button" data-ht-role="all" aria-pressed="false">All-Round (Total PNI)</button></div>
@@ -344,7 +344,7 @@
       <section class="tc-card" id="ht-greatest" aria-labelledby="ht-greatest-title">
         <div class="tc-card-head">
           <div>
-            <h3 class="tc-h3" id="ht-greatest-title">Greatest Single-Test Performances (1877–2026)</h3>
+            <h3 class="tc-h3" id="ht-greatest-title">Greatest Single-Test Performances (1877–{{tests.year}})</h3>
             <p class="tc-note" data-draw="ht_top_note">Top 25 by single-Test Pitch-Normalized Impact.</p>
           </div>
           <div class="tc-seg" role="group" aria-label="Combined, batting or bowling performances"><button type="button" data-htg-kind="combined" aria-pressed="true">Combined</button><button type="button" data-htg-kind="bat" aria-pressed="false">Batting</button><button type="button" data-htg-kind="bowl" aria-pressed="false">Bowling</button></div>
@@ -454,10 +454,10 @@
   <section class="tc-panel" id="panel-scouting" role="tabpanel" aria-labelledby="tab-scouting" tabindex="-1" data-tab-panel="scouting" hidden
     data-filter-scope="&lt;b&gt;Every map here follows the match filters&lt;/b&gt; and the player qualification minimums in the filter panel.">
     <header class="tc-panel-head">
-      <p class="tc-eyebrow">Scouting Maps · Ball-by-ball model, 2001–2026</p>
+      <p class="tc-eyebrow">Scouting Maps · Ball-by-ball model, 2001–{{tests.year}}</p>
       <h2 class="tc-h2">How players beat expectation</h2>
       <aside class="viz-coverage" aria-label="Ball-by-ball coverage">
-        <strong>Ball-by-ball data covers 906 Tests from 2001–2026.</strong>
+        <strong>Ball-by-ball data covers {{tests.n}} Tests from 2001–{{tests.year}}.</strong>
         Coverage is much broader from 2006 and patchy in 2001–05. Pre-2001 legends aren’t included below, and careers that span the 1990s and 2000s, such as Tendulkar, Lara, Warne, McGrath and Muralitharan, are only partially covered.
         <a href="#era-volume">Explore all-time careers</a>
       </aside>
@@ -586,7 +586,7 @@
       <section class="tc-card" id="ground-stories" aria-labelledby="ground-stories-title">
         <div class="gs-intro">
           <h3 class="tc-h3" id="ground-stories-title">Ground Stories: how Test grounds changed over time</h3>
-          <p class="tc-note">Pick a ground to see how its batting has moved against the rest of Test cricket, whether pace or spin gets more out of it, how much the pitch wears, and who has ruled it. Grounds with 8+ Tests in the ball-by-ball data (2001–2026). It uses every Test at the ground, so the match filters don't apply here.</p>
+          <p class="tc-note">Pick a ground to see how its batting has moved against the rest of Test cricket, whether pace or spin gets more out of it, how much the pitch wears, and who has ruled it. Grounds with 8+ Tests in the ball-by-ball data (2001–{{tests.year}}). It uses every Test at the ground, so the match filters don't apply here.</p>
         </div>
         <div class="gs-picker">
           <div class="gs-pills dash-skeleton" role="group" aria-label="Famous grounds" data-draw="gs_pick"></div>
@@ -658,10 +658,10 @@
   <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>All-time table.</b> Cricinfo Statsguru career batting for every Test player to the 2019 Boxing Day Test, extended to early December 2026 with Cricsheet ball-by-ball data. Each pre-2020 career is spread evenly over its span (world-war years skipped), so era par is approximate for long careers with big gaps. Opposition strength and home/away are not adjusted.</li>
-      <li><b>Expected model.</b> 906 men's Tests with ball-by-ball records from Cricsheet, up to the Christchurch Test of 27 November 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
+      <li><b>All-time table.</b> Cricinfo Statsguru career batting for every Test player to the 2019 Boxing Day Test, extended to {{tests.through}} with Cricsheet ball-by-ball data. Each pre-2020 career is spread evenly over its span (world-war years skipped), so era par is approximate for long careers with big gaps. Opposition strength and home/away are not adjusted.</li>
+      <li><b>Expected model.</b> {{tests.n}} men's Tests with ball-by-ball records from Cricsheet, up to {{tests.through}} (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
-      <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
+      <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–{{tests.year}}.</li>
       <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
       <li><b>Team, Role and Style; Career and Ground Stories.</b> No model is refitted for these. <code>scripts/tests_meta.py</code> reads the Cricsheet Tests archive again for each player's batting position and 3rd/4th-innings figures and each Test's ground, adds teams, batting role and bowling style (from <code>data/bowler_styles.csv</code>) to the True Talent file, and writes <code>data/tests/tests_meta.json</code>. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
       <li>Both scripts and their inputs are in Sources beside the page.</li>
@@ -714,7 +714,7 @@ window.TC = {
   }
 };
 
-// View tabs. Only the active panel is shown, and the 1877–2026 section can fold away. A drawing whose element sits in a
+// View tabs. Only the active panel is shown, and the 1877–{{tests.year}} section can fold away. A drawing whose element sits in a
 // hidden panel or a folded section is skipped and remembered, then drawn the moment it comes into view: a chart is
 // never measured, and sized, while it has no width. This wraps dash.draw for this page only, before any drawing
 // registers, so the shared loader (assets/dash.js) is unchanged.

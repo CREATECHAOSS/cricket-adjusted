@@ -13,8 +13,9 @@
   const redraw = () => DRAWS.forEach((n) => dash.draw(n));
   const FULL = new Set(['Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
     'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe']);
-  const ERAS = [['', 'All eras (1971–2026)'], ['1971-2002', 'Before ball-by-ball (1971–2002)'], ['2003-2026', 'Ball-by-ball era (2003–2026)'],
-    ['1971-1979', '1970s'], ['1980-1989', '1980s'], ['1990-1999', '1990s'], ['2000-2009', '2000s'], ['2010-2019', '2010s'], ['2020-2026', '2020s']];
+  const LAST_YEAR = window.DATA_YEARS?.odi || 2026;   // set by build.py from data/refresh.json
+  const ERAS = [['', `All eras (1971–${LAST_YEAR})`], ['1971-2002', 'Before ball-by-ball (1971–2002)'], [`2003-${LAST_YEAR}`, `Ball-by-ball era (2003–${LAST_YEAR})`],
+    ['1971-1979', '1970s'], ['1980-1989', '1980s'], ['1990-1999', '1990s'], ['2000-2009', '2000s'], ['2010-2019', '2010s'], [`2020-${Math.min(LAST_YEAR, 2029)}`, '2020s']];
   const SORTS = {pni: 'Career PNI', mf_avg: 'Match Factor (Avg)', mf_rate: null, avg: 'Raw Avg'};
   const RATE = {bat: 'Match Factor (SR)', bowl: 'Match Factor (Econ)'};
   // Names, teams and span read A to Z and oldest first; so do a bowler's average and economy, where lower is better.
@@ -233,7 +234,7 @@
       const tr = document.createElement('tr');
       if (r.cs && (!known.size || known.has(r.cs))) {
         tr.dataset.cs = r.cs; tr.tabIndex = 0; tr.className = 'at-link';
-        tr.title = `Open ${r.cs} in Player Lab (ball-by-ball, 2002–2026)`;
+        tr.title = `Open ${r.cs} in Player Lab (ball-by-ball, 2002–${LAST_YEAR})`;
       }
       const cells = [i + 1, r.name, r.teams.slice(0, 2).join(' / ') + (r.teams.length > 2 ? ' +' : ''),
         r.first === r.last ? String(r.first) : `${r.first}–${r.last}`, int(r.inns), int(bat ? r.runs : r.wkts),
@@ -310,7 +311,7 @@
     const r = cal?.bat?.r_innings != null ? cal.bat.r_innings.toFixed(2) : '0.90';
     const L = m?.L_bat != null ? m.L_bat.toFixed(1) : '28.1', Lw = m?.L_bowl != null ? m.L_bowl.toFixed(1) : '32.2';
     return [
-      'Box-score · 1971–2026. Built from full match scorecards (runs, balls and dismissals; balls, runs conceded and wickets) for every men\'s ODI since 1971: ESPNcricinfo scorecards to March 2024, Cricsheet after.',
+      'Box-score · 1971–' + (window.DATA_YEARS?.odi || 2026) + '. Built from full match scorecards (runs, balls and dismissals; balls, runs conceded and wickets) for every men\'s ODI since 1971: ESPNcricinfo scorecards to March 2024, Cricsheet after.',
       'There is no ball-by-ball record before 2003, so 1971–2002 has no Runs Added or WPA. This is a separate measure, shown apart from them and never mixed in.',
       'Match Factor: a player\'s average (or strike rate, or economy) against everyone else\'s in the same matches. 1.20 = 20% better than the rest of the field.',
       `Pitch-Normalized Impact (PNI): runs above what the rest of the match's average and strike rate would give for the same outs and balls, scaled to a standard pitch (${L} runs per wicket for batting, ${Lw} for bowling). A run above par in a low-scoring match counts for more.`,
