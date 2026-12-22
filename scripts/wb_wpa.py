@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from scipy.optimize import minimize, nnls
+from scipy.optimize import lsq_linear, nnls
 from scipy.special import expit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -255,40 +255,51 @@ def chase_features(res, need, balls_left, wk_in, shape):
                             *[np.minimum(wk, c) / c * np.minimum(balls, 36) / 36 for c in (3, 6)]])
 
 
-def fit_logistic(X, y, ridge=1e-6, exact=False):
-    """Logistic regression with a free intercept and every other coefficient >= 0. `exact` runs it to the optimum itself."""
-    n = len(y)
+def fit_logistic(X, y, ridge=1e-6):
+    """Logistic regression with a free intercept and every other coefficient >= 0, solved to the optimum: (coefficients, loss).
+
+    Newton's method, each step a small least-squares problem under the same bounds. The features overlap so much that
+    L-BFGS-B stalls short of the (unique) optimum, at a point that depends on the machine's rounding, which gave the same
+    matches a different chase shape and WPA on different computers."""
+    n, k = X.shape
     scale = np.maximum(X.std(axis=0), 1e-9)
     scale[0] = 1.0
     Z = X / scale
+    penalty = np.full(k, ridge)
+    penalty[0] = 0
+    low = np.zeros(k)
+    low[0] = -np.inf
+    low[1] = 1e-3                                    # the z term stays on, so WP is strictly monotone
 
     def loss(beta):
         eta = Z @ beta
-        p = expit(eta)
-        f = (np.logaddexp(0, eta) - y * eta).sum() / n + ridge * (beta[1:] ** 2).sum()
-        g = Z.T @ (p - y) / n
-        g[1:] += 2 * ridge * beta[1:]
-        return f, g
+        return (np.logaddexp(0, eta) - y * eta).sum() / n + (penalty * beta ** 2).sum()
 
-    bounds = [(None, None)] + [(0, None)] * (X.shape[1] - 1)
-    bounds[1] = (1e-3, None)                         # the z term stays on, so WP is strictly monotone
-    start = np.zeros(X.shape[1])
-    start[1] = 0.5
-    fit = minimize(loss, start, jac=True, bounds=bounds, method='L-BFGS-B', options=dict(maxiter=3000, maxcor=40))
-    if exact:
-        # The features overlap so much that L-BFGS-B can stall well short of the (unique) optimum, at a point that depends on
-        # the machine's rounding: the same matches then got a different WPA on every computer. Restart it from where it
-        # stopped until the gradient is gone.
-        for _ in range(60):
-            g = loss(fit.x)[1]
-            held = np.array([lo is not None and x <= lo and s > 0 for (lo, _), x, s in zip(bounds, fit.x, g)])
-            if np.abs(g[~held]).max() < 1e-8:
+    beta = np.zeros(k)
+    beta[1] = 0.5
+    now = loss(beta)
+    for _ in range(100):
+        p = expit(Z @ beta)
+        g = Z.T @ (p - y) / n + 2 * penalty * beta
+        free = (beta > low) | (g < 0)                # a coefficient held at its bound may keep a positive slope
+        if np.abs(g[free]).max() < 1e-10:
+            break
+        H = (Z * (p * (1 - p))[:, None]).T @ Z / n + np.diag(2 * penalty + 1e-14)
+        R = np.linalg.cholesky(H).T
+        step = lsq_linear(R, -np.linalg.solve(R.T, g), (np.minimum(low - beta, 0), np.inf), method='bvls', tol=1e-14).x
+        size = 1.0
+        while size > 1e-8:
+            trial = np.maximum(beta + size * step, low)
+            after = loss(trial)
+            if after <= now + 1e-4 * size * min(g @ step, 0) + 1e-15:
                 break
-            fit = minimize(loss, fit.x, jac=True, bounds=bounds, method='L-BFGS-B',
-                           options=dict(maxiter=3000, maxcor=40, ftol=1e-16, gtol=1e-9))
+            size /= 2
         else:
-            raise RuntimeError('fit_logistic did not converge')
-    return fit.x / scale, fit.fun
+            raise RuntimeError('fit_logistic: no downhill step')
+        beta, now = trial, after
+    else:
+        raise RuntimeError(f'fit_logistic did not converge (slope {np.abs(g[free]).max():.1e})')
+    return beta / scale, now
 
 
 class WinModel:
@@ -314,7 +325,7 @@ class WinModel:
         m0, k, al, _ = min([(m0, k, al, 0.05) for m0 in (3.0, 10.0) for k in (0.5, 0.7, 0.9) for al in (5.0, 20.0)],
                            key=score)
         self.shape = min([(m0, k, al, c) for c in (0.0, 0.05, 0.1, 0.15, 0.2)], key=score)
-        self.beta, _ = fit_logistic(chase_features(self.res, need, bl, wk, self.shape), y, exact=True)
+        self.beta, _ = fit_logistic(chase_features(self.res, need, bl, wk, self.shape), y)
         # chance of the chasing side at the start, tabulated so the setting innings can average over it
         self.start_need = np.linspace(0, 700 if L == 300 else 450, 2801)
         full = np.full(len(self.start_need), L)

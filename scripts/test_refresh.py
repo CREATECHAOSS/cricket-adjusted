@@ -1,4 +1,6 @@
 """Checks for refresh_all.py and verify_refresh.py: python -m unittest discover -s scripts -p test_refresh.py"""
+from email.message import Message
+import io
 import json
 from pathlib import Path
 import tempfile
@@ -28,6 +30,34 @@ class Verify(unittest.TestCase):
         self.assertEqual(len(compare(before, {**before, 'Tests': (905, '2026-11-27')})), 1)
         self.assertEqual(len(compare(before, {**before, 'IPL': (1243, '2026-05-30')})), 1)
         self.assertEqual(len(compare(before, {k: v for k, v in before.items() if k != 'IPL'})), 1)
+
+
+class Reply(io.BytesIO):
+    def __init__(self, body, **headers):
+        super().__init__(body)
+        self.headers = Message()
+        for k, v in headers.items():
+            self.headers[k.replace('_', '-')] = v
+
+
+class Download(unittest.TestCase):
+    def fetch(self, body, **headers):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ra.time, 'sleep'), \
+                mock.patch.object(ra.urllib.request, 'urlopen', side_effect=lambda *a, **k: Reply(body, **headers)):
+            got = ra.download('Tests', ra.head('Tests'), Path(tmp))
+            return got, (Path(tmp) / 'tests_json.zip').read_bytes() == body
+
+    def test_size_and_date_are_optional_but_the_zip_must_be_whole(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, 'w') as z:
+            z.writestr('1.json', '{}' * 500)
+        body = buffer.getvalue()
+        date = 'Tue, 22 Dec 2026 05:00:00 GMT'
+        self.assertEqual(self.fetch(body), (True, True))
+        self.assertEqual(self.fetch(body, Last_Modified=date, Content_Length=str(len(body))), (True, True))
+        for bad, headers in ((body[:600], {}), (b'<html>', {}), (body, dict(Content_Length='99'))):
+            with self.subTest(headers), self.assertRaises(RuntimeError):
+                self.fetch(bad, **headers)
 
 
 class Refresh(unittest.TestCase):

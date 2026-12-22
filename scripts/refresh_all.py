@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 import urllib.request
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, is_zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -99,18 +99,24 @@ def retry(work, what, tries=4):
             time.sleep(5 * 3 ** k)
 
 
+def size_and_date(headers):
+    """What the server says about a file. Either can be missing: Cricsheet leaves them out of some replies."""
+    size = headers['Content-Length']
+    return dict(modified=headers['Last-Modified'], size=int(size) if size else None)
+
+
 def head(name):
     def go():
         with urllib.request.urlopen(request(URL + Path(ARCHIVES[name]).name, 'HEAD'), timeout=60) as r:
-            return dict(modified=r.headers['Last-Modified'], size=int(r.headers['Content-Length']))
+            return size_and_date(r.headers)
     return retry(go, f'checking {name}')
 
 
 def download(name, info, raw):
     """Fetch one archive unless the copy in `raw` has the server's size and date. True when it was fetched."""
     dest = raw / ARCHIVES[name]
-    stamp = parsedate_to_datetime(info['modified']).timestamp()
-    if dest.exists() and dest.stat().st_size == info['size'] and abs(dest.stat().st_mtime - stamp) < 2:
+    stamp = parsedate_to_datetime(info['modified']).timestamp() if info['modified'] else None
+    if stamp and info['size'] and dest.exists() and dest.stat().st_size == info['size'] and abs(dest.stat().st_mtime - stamp) < 2:
         return False
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_suffix('.part')
@@ -118,16 +124,19 @@ def download(name, info, raw):
     def go():
         with urllib.request.urlopen(request(URL + dest.name), timeout=120) as r, open(part, 'wb') as f:
             shutil.copyfileobj(r, f, 1 << 20)
-            want = int(r.headers['Content-Length'])
-        if part.stat().st_size != want:
+            want, kind = size_and_date(r.headers)['size'], r.headers['Content-Type']
+        if want and part.stat().st_size != want:
             raise IOError(f'got {part.stat().st_size:,} of {want:,} bytes')
+        if not is_zipfile(part):       # a cut-off file fails here too: a ZIP's index is at its end
+            raise IOError(f'not a complete ZIP ({part.stat().st_size:,} bytes, {kind})')
         with ZipFile(part) as z:
             bad = z.testzip()          # reads every entry against its CRC
         if bad:
             raise IOError(f'{bad} is corrupt')
     retry(go, f'downloading {dest.name}')
     os.replace(part, dest)
-    os.utime(dest, (stamp, stamp))
+    if stamp:
+        os.utime(dest, (stamp, stamp))
     return True
 
 
