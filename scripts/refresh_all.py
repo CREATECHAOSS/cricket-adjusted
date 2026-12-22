@@ -1,0 +1,438 @@
+"""Refresh every data file and page from Cricsheet: download, rebuild what changed, stamp the dates.
+
+    python scripts/refresh_all.py              # download, then rebuild whatever has new matches
+    python scripts/refresh_all.py --dry-run    # download and compare only; nothing in the repo changes
+    python scripts/refresh_all.py --local raw  # use ZIPs already on disk (tests_json.zip ..., leagues/bbl_male_json.zip ...)
+    python scripts/verify_refresh.py           # afterwards, before committing
+
+Needs no files outside the repo: whatever Cricsheet doesn't hold is frozen in data/baselines/ (scripts/freeze_baselines.py).
+Downloads, scratch files and logs go to .refresh/ (git-ignored). Peak memory is about 4 GB (wb_model.py).
+
+data/refresh.json is the record of the last refresh. `facts` (counts and last day of play) fills the {{...}} tokens in src/ when
+build.py runs. `groups` holds a hash of each group's matches, scripts and baselines: a group whose hash hasn't moved is skipped.
+A failed run puts the data files and pages back as they were.
+"""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import datetime
+from email.utils import parsedate_to_datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from zipfile import ZIP_DEFLATED, ZipFile
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+from bowler_styles import load_styles  # noqa: E402
+from cricsheet_io import eligible, matches  # noqa: E402
+from venues import CITY_COUNTRY  # noqa: E402
+
+URL = 'https://cricsheet.org/downloads/'
+MAIN = {'Tests': 'tests_json.zip', 'ODIs': 'odis_json.zip', 'T20Is': 't20s_json.zip', 'IPL': 'ipl_json.zip'}
+LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'ilt', 'MLC': 'mlc', 'BLAST': 'ntb', 'BPL': 'bpl',
+           'LPL': 'lpl', 'SMAT': 'sma'}
+ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
+MANIFEST = ROOT / 'data' / 'refresh.json'
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'nerds/index.html')
+SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
+GROUPS = {   # what each group is made from; any change here rebuilds it
+    'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
+        'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta')] + [
+        f'data/baselines/{f}' for f in ('kaggle_tests.zip', 'test_batting_2019.csv', 'test_bowling_50w.csv')]),
+    'white-ball': dict(archives=['IPL', 'T20Is', 'ODIs'], files=SHARED + [f'scripts/{s}.py' for s in (
+        'parse_wb', 'wb_model', 'wb_wpa', 'wb_ridge_model', 'wb_ipl_stints', 'ipl_value', 'hist_odi')] + [
+        'data/ipl_salary_overrides.csv'] + [f'data/baselines/{f}' for f in (
+            'kaggle_odis.zip', 'ipl_salaries.csv', 'supplemental/odis_json.zip', 'supplemental/t20s_json.zip')]),
+    'leagues': dict(archives=['IPL', *LEAGUES], files=SHARED + ['scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py']),
+}
+
+
+# ---- what is published ------------------------------------------------------------------------------------------------
+
+def published(read):
+    """{name: (count, last match date or None)} from the exported files. `read(path)` returns a parsed file, or None when it
+    doesn't exist; verify_refresh.py calls this on the working tree and on the last commit."""
+    out = {}
+    tables = [('Tests', 'data/tests/tests_matchlevel.json'), ('Tests (scorecards)', 'data/tests/hist_tests_box.json'),
+              ('ODIs (scorecards)', 'data/white-ball/hist_odi_box.json')]
+    tables += [(name, f'data/white-ball/wb_ml_{fmt}.json') for name, fmt in (('ODIs', 'ODI'), ('T20Is', 'T20I'), ('IPL', 'IPL'))]
+    for name, path in tables:
+        d = read(path)
+        if d:
+            col = d['match_cols'].index('date')
+            out[name] = (len(d['matches']), max(m[col] for m in d['matches']))
+    for code in LEAGUES:
+        d = read(f'data/leagues/lg_{code}.json')
+        if d:
+            out[code] = (d['meta']['matches'], d['meta']['last'])
+    for name, path in (('All-time batters', 'data/tests/alltime_batting.json'), ('All-time bowlers', 'data/tests/alltime_bowling.json')):
+        d = read(path)
+        if d:
+            out[name] = (len(d['rows']), None)
+    return out
+
+
+def read_disk(path):
+    p = ROOT / path
+    return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+
+
+# ---- download ---------------------------------------------------------------------------------------------------------
+
+def request(url, method='GET'):
+    return urllib.request.Request(url, method=method, headers={'User-Agent': 'cricket-data-refresh/1.0'})
+
+
+def retry(work, what, tries=4):
+    for k in range(tries):
+        try:
+            return work()
+        except Exception as e:
+            if k == tries - 1:
+                raise RuntimeError(f'{what}: {e}') from e
+            time.sleep(5 * 3 ** k)
+
+
+def head(name):
+    def go():
+        with urllib.request.urlopen(request(URL + Path(ARCHIVES[name]).name, 'HEAD'), timeout=60) as r:
+            return dict(modified=r.headers['Last-Modified'], size=int(r.headers['Content-Length']))
+    return retry(go, f'checking {name}')
+
+
+def download(name, info, raw):
+    """Fetch one archive unless the copy in `raw` has the server's size and date. True when it was fetched."""
+    dest = raw / ARCHIVES[name]
+    stamp = parsedate_to_datetime(info['modified']).timestamp()
+    if dest.exists() and dest.stat().st_size == info['size'] and abs(dest.stat().st_mtime - stamp) < 2:
+        return False
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_suffix('.part')
+
+    def go():
+        with urllib.request.urlopen(request(URL + dest.name), timeout=120) as r, open(part, 'wb') as f:
+            shutil.copyfileobj(r, f, 1 << 20)
+            want = int(r.headers['Content-Length'])
+        if part.stat().st_size != want:
+            raise IOError(f'got {part.stat().st_size:,} of {want:,} bytes')
+        with ZipFile(part) as z:
+            bad = z.testzip()          # reads every entry against its CRC
+        if bad:
+            raise IOError(f'{bad} is corrupt')
+    retry(go, f'downloading {dest.name}')
+    os.replace(part, dest)
+    os.utime(dest, (stamp, stamp))
+    return True
+
+
+# ---- inventory -------------------------------------------------------------------------------------------------------
+
+def crcs(path):
+    with ZipFile(path) as z:
+        return {Path(i.filename).stem: i.CRC for i in z.infolist()}
+
+
+def wanted(name, info):
+    """(does a rebuild read this match, does it count as one of the format's modelled matches)"""
+    if info.get('gender') != 'male' or len(info.get('teams', [])) != 2:
+        return False, False
+    if name == 'Tests':
+        return (info.get('match_type') == 'Test',) * 2
+    if name == 'ODIs':                 # hist_odi.py reads every men's ODI, the models only the eligible ones
+        odi = info.get('match_type') == 'ODI'
+        return odi, odi and eligible(info, 'ODI')
+    if name == 'T20Is':
+        return (info.get('match_type') == 'T20' and eligible(info, 'T20I'),) * 2
+    return True, True
+
+
+def prune_supplemental(raw, keys):
+    """Copy the frozen Afghanistan ZIPs beside the downloads, without any match Cricsheet itself now has (a day's slip allowed)."""
+    dropped = 0
+    (raw / 'supplemental').mkdir(parents=True, exist_ok=True)
+    for name in ('ODIs', 'T20Is'):
+        have = keys[name]
+        with ZipFile(ROOT / 'data' / 'baselines' / 'supplemental' / MAIN[name]) as src, \
+                ZipFile(raw / 'supplemental' / MAIN[name], 'w', ZIP_DEFLATED) as dest:
+            for item in src.infolist():
+                if item.filename.endswith('.json'):
+                    info = json.loads(src.read(item))['info']
+                    day = datetime.date.fromisoformat(info['dates'][0])
+                    if any(((day + datetime.timedelta(k)).isoformat(), tuple(sorted(info['teams']))) in have for k in (-1, 0, 1)):
+                        dropped += 1
+                        continue
+                dest.writestr(item, src.read(item))
+    return dropped
+
+
+def take_stock(raw):
+    """Read every archive once: match counts, last day of play, content hashes and bowlers without a style."""
+    styles, stock, unlisted, keys = load_styles(), {}, {}, {}
+    today = datetime.date.today().isoformat()
+
+    def add(name, entry, match, crc):
+        info = match['info']
+        used, counted = wanted(name, info)
+        if not used:
+            return
+        keys[name].add((info['dates'][0], tuple(sorted(info['teams']))))
+        entry['hash'].append(crc)
+        if not counted:
+            return
+        entry['n'] += 1
+        entry['last'] = max(entry['last'], min(info['dates'][-1], today))
+        entry['matches'].append((info['dates'][0], ' v '.join(info['teams']), info.get('city') or info.get('venue', '')))
+        people = info.get('registry', {}).get('people', {})
+        for innings in match.get('innings', []):
+            if innings.get('super_over'):
+                continue
+            for over in innings.get('overs', []):
+                for ball in over['deliveries']:
+                    extras = ball.get('extras', {})
+                    entry['balls'] += not ('wides' in extras or 'noballs' in extras)
+                    pid = people.get(ball['bowler'], ball['bowler'])
+                    if pid not in styles:
+                        who = unlisted.setdefault(pid, dict(name=ball['bowler'], balls={}))
+                        who['balls'][name] = who['balls'].get(name, 0) + 1
+
+    for name, file in ARCHIVES.items():
+        crc, entry = crcs(raw / file), dict(n=0, last='', balls=0, hash=[], matches=[])
+        keys[name] = set()
+        stock[name] = entry
+        for stem, match in matches(raw / file, supplemental=False):
+            add(name, entry, match, f'{stem}:{crc[stem]}')
+    dropped = prune_supplemental(raw, keys)
+    for name in ('ODIs', 'T20Is'):
+        crc = crcs(raw / 'supplemental' / MAIN[name])
+        for stem, match in matches(raw / 'supplemental' / MAIN[name], supplemental=False):
+            add(name, stock[name], match, f'{stem}:{crc[stem]}')
+    for entry in stock.values():
+        entry['hash'] = hashlib.sha256('\n'.join(sorted(entry['hash'])).encode()).hexdigest()[:16]
+    return stock, unlisted, dropped
+
+
+def group_hash(group, stock):
+    h = hashlib.sha256()
+    for name in GROUPS[group]['archives']:
+        h.update(f'{name}={stock[name]["hash"]}\n'.encode())
+    for file in GROUPS[group]['files']:
+        body = (ROOT / file).read_bytes()
+        h.update(file.encode() + (body if file.endswith('.zip') else body.replace(b'\r\n', b'\n')))   # same hash on Windows and Linux
+    return h.hexdigest()[:16]
+
+
+# ---- rebuild ---------------------------------------------------------------------------------------------------------
+
+class Runner:
+    def __init__(self, work):
+        self.logs = work / 'logs'
+        self.logs.mkdir(parents=True, exist_ok=True)
+        self.times = []
+        # Fixed thread and hash settings, so the same matches always give the same files.
+        self.env = dict(os.environ, PYTHONUTF8='1', PYTHONHASHSEED='0', PYTHONDONTWRITEBYTECODE='1',
+                        OPENBLAS_NUM_THREADS='4', OMP_NUM_THREADS='4', MKL_NUM_THREADS='4')
+
+    def __call__(self, script, *args):
+        name = Path(script).stem
+        t, log = time.perf_counter(), self.logs / f'{name}.log'
+        with open(log, 'w', encoding='utf-8') as out:
+            code = subprocess.run([sys.executable, str(ROOT / script), *map(str, args)], cwd=ROOT, env=self.env, stdout=out,
+                                  stderr=subprocess.STDOUT).returncode
+        took = time.perf_counter() - t
+        self.times.append((name, took))
+        print(f'  {name:18} {took:6.0f}s' + ('' if code == 0 else f'   FAILED (exit {code})'), flush=True)
+        if code:
+            tail = '\n'.join(log.read_text(encoding='utf-8', errors='replace').splitlines()[-30:])
+            raise RuntimeError(f'{script} failed (exit {code}). End of {log}:\n{tail}')
+
+    def notes(self):
+        return [line.strip() for name, _ in self.times for line in
+                (self.logs / f'{name}.log').read_text(encoding='utf-8', errors='replace').splitlines() if line.startswith('note:')]
+
+
+def rebuild(todo, raw, scratch, run, jobs):
+    base, tests, wb = ROOT / 'data' / 'baselines', ROOT / 'data' / 'tests', ROOT / 'data' / 'white-ball'
+    balls, inns = scratch / 'balls.parquet', scratch / 'inns.parquet'
+
+    def do_tests():
+        run('scripts/parse.py', raw / 'tests_json.zip', scratch)
+        run('scripts/innings.py', scratch)
+        run('scripts/alltime.py', base / 'test_batting_2019.csv', inns, tests)
+        run('scripts/hist_tests.py', '--raw', raw)
+        run('scripts/alltime_bowl2.py', base / 'test_bowling_50w.csv', balls, tests)   # reads hist_tests' careers
+        run('scripts/xmodel.py', scratch)
+        for f in ('x_batting', 'x_batting_years', 'x_bowling', 'x_bowling_years', 'x_phases', 'tests_matchlevel'):
+            shutil.copyfile(scratch / f'{f}.json', tests / f'{f}.json')
+        run('scripts/ridge_model.py', '--raw-dir', raw)
+        run('scripts/tests_meta.py', raw / 'tests_json.zip')                           # joins xmodel's and ridge_model's files
+
+    def do_white_ball():
+        run('scripts/parse_wb.py', raw / 'ipl_json.zip', raw / 't20s_json.zip', raw / 'odis_json.zip', scratch)
+        run('scripts/wb_model.py', scratch, wb)
+        run('scripts/wb_wpa.py', '--raw', raw, '--no-check', '--export', wb)           # adds WPA to wb_model's files
+        run('scripts/wb_ridge_model.py', '--raw-dir', raw)
+        run('scripts/wb_ipl_stints.py')
+        run('scripts/ipl_value.py', '--raw', raw, '--json')
+        run('scripts/hist_odi.py', '--raw', raw)                                       # calibrated on wb_ml_ODI.json
+
+    def do_leagues():
+        run('scripts/t20_global_ridge.py', '--raw-dir', raw, '--workers', 2, '--export')   # checked against wb_ml_IPL.json
+
+    def white_then_leagues():
+        if 'white-ball' in todo:
+            do_white_ball()
+        if 'leagues' in todo:
+            do_leagues()
+
+    if {'tests', 'white-ball'} & set(todo):
+        run('scripts/match_info.py', *(raw / MAIN[k] for k in ('Tests', 'IPL', 'T20Is', 'ODIs')), scratch / 'match_info.csv')
+    chains = ([do_tests] if 'tests' in todo else []) + [white_then_leagues]
+    with ThreadPoolExecutor(jobs) as pool:
+        for done in [pool.submit(c) for c in chains]:
+            done.result()
+
+
+def make_facts(stock, now):
+    """The numbers the pages print. Every count comes from an exported file; the dates are last days of play."""
+    white = {'IPL': 'IPL', 'T20I': 'T20Is', 'ODI': 'ODIs'}
+    facts = {'tests': dict(n=now['Tests'][0], last=stock['Tests']['last'], balls=stock['Tests']['balls'])}
+    facts.update({k: dict(n=now[v][0], last=stock[v]['last']) for k, v in white.items()})
+    facts['white_ball'] = dict(last=max(stock[v]['last'] for v in white.values()))
+    facts['leagues'] = dict(n=now['IPL'][0] + sum(now[c][0] for c in LEAGUES), last=max(stock[c]['last'] for c in ('IPL', *LEAGUES)))
+    facts['all'] = dict(last=max(s['last'] for s in stock.values()))
+    facts['box_tests'] = dict(n=now['Tests (scorecards)'][0])
+    facts['box_odis'] = dict(n=now['ODIs (scorecards)'][0])
+    facts['alltime'] = dict(bowlers=now['All-time bowlers'][0])
+    return facts
+
+
+# ---- summary --------------------------------------------------------------------------------------------------------
+
+def summary(stock, before, unlisted, known_unlisted, dropped, notes):
+    lines, added = ['| | Matches | New | Last day of play |', '|---|---:|---:|---|'], 0
+    for name, s in stock.items():
+        new = s['n'] - before.get(name, (0,))[0]
+        added += max(new, 0)
+        lines.append(f'| {name} | {s["n"]:,} | {f"{new:+,}" if new else "0"} | {s["last"]} |')
+    fresh = [(d, t, place) for d, t, place in sorted(stock['Tests']['matches']) if d > before.get('Tests', (0, ''))[1]]
+    if fresh:
+        lines += ['', 'New Tests: ' + '; '.join(f'{t}, {place} ({d})' for d, t, place in fresh) + '.']
+    places = sorted({p for name in ('Tests', 'ODIs', 'T20Is') for d, _, p in stock[name]['matches']
+                     if d > before.get(name, (0, ''))[1] and p not in CITY_COUNTRY})
+    if places:
+        lines += ['', 'New grounds missing from `scripts/venues.py` (shown as "Other", neutral): ' + ', '.join(places) + '.']
+    new_ids = [pid for pid in unlisted if pid not in known_unlisted]
+    if new_ids:
+        new_ids.sort(key=lambda p: -sum(unlisted[p]['balls'].values()))
+        major = [p for p in new_ids if set(unlisted[p]['balls']) & set(MAIN)]
+        show = (major + [p for p in new_ids if p not in major])[:max(25, len(major))]
+        lines += ['', f'{len(new_ids)} bowlers missing from `data/bowler_styles.csv` for the first time ({len(major)} in Tests, '
+                  'internationals or the IPL). They are rated, but their bowling type counts as unknown until a row is added:', '']
+        lines += [f'- {unlisted[p]["name"]} (`{p}`): ' + ', '.join(f'{k} {v} balls' for k, v in unlisted[p]['balls'].items()) for p in show]
+        if len(new_ids) > len(show):
+            lines.append(f'- and {len(new_ids) - len(show)} more, in domestic leagues only')
+    else:
+        lines += ['', f'No new bowlers missing from `data/bowler_styles.csv` ({len(unlisted)} known ones, in domestic leagues).']
+    if dropped:
+        lines += ['', f'{dropped} supplemental Afghanistan matches left out: Cricsheet has them now.']
+    lines += [f'\n{n[:1].upper() + n[1:]}' for n in notes]
+    return added, '\n'.join(lines) + '\n'
+
+
+def publish_summary(work, title, body):
+    text = f'{title}\n\n{body}'
+    (work / 'summary.md').write_text(text, encoding='utf-8', newline='\n')      # the workflow's commit message
+    print('\n' + text)
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+            f.write(f'## {title}\n\n{body}\n')
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--dry-run', action='store_true', help='download and compare, print the plan, change nothing in the repo')
+    ap.add_argument('--local', type=Path, metavar='DIR', help='use the ZIPs in DIR instead of downloading')
+    ap.add_argument('--force', action='store_true', help='rebuild every group even if nothing changed')
+    ap.add_argument('--allow-fewer', action='store_true', help='go on when an archive holds fewer matches than are published')
+    ap.add_argument('--jobs', type=int, default=1, choices=(1, 2), help='2 = Tests beside white-ball (needs about 6 GB free)')
+    ap.add_argument('--workdir', type=Path, default=ROOT / '.refresh')
+    ap.add_argument('--repo', default=os.environ.get('GITHUB_REPOSITORY', 'CREATECHAOSS/cricket-adjusted'), help='owner/name for page links')
+    a = ap.parse_args(argv)
+    sys.stdout.reconfigure(line_buffering=True)      # show progress as it happens, also in a log file
+    t0 = time.perf_counter()
+    work = a.workdir.resolve()
+    raw, scratch = work / 'raw', work / 'scratch'
+    for d in (raw / 'leagues', scratch):
+        d.mkdir(parents=True, exist_ok=True)
+    old = read_disk('data/refresh.json') or {}
+    before = published(read_disk)
+
+    if a.local:
+        print(f'Using the ZIPs in {a.local}')
+        remote = {}
+        for file in ARCHIVES.values():
+            shutil.copy2(a.local / file, raw / file)
+    else:
+        with ThreadPoolExecutor(3) as pool:
+            remote = dict(zip(ARCHIVES, pool.map(head, ARCHIVES)))
+            fetched = list(pool.map(lambda n: download(n, remote[n], raw), ARCHIVES))
+        print(f'Downloaded {sum(fetched)} of {len(ARCHIVES)} archives ({len(fetched) - sum(fetched)} already here) '
+              f'in {time.perf_counter() - t0:.0f}s')
+
+    t = time.perf_counter()
+    stock, unlisted, dropped = take_stock(raw)
+    print(f'Read {sum(s["n"] for s in stock.values()):,} matches in {time.perf_counter() - t:.0f}s')
+    short = [f'{k}: {s["n"]:,} matches, {before[k][0]:,} published' for k, s in stock.items() if k in before and s['n'] < before[k][0]]
+    if short and not a.allow_fewer:
+        sys.exit('Stopped, nothing changed: archives with fewer matches than are published.\n  ' + '\n  '.join(short)
+                 + '\nIf Cricsheet really withdrew them, run again with --allow-fewer.')
+
+    hashes = {g: group_hash(g, stock) for g in GROUPS}
+    todo = [g for g in GROUPS if a.force or hashes[g] != old.get('groups', {}).get(g)]
+    known = set(old.get('unlisted_bowlers', []))
+    print('Rebuild: ' + (', '.join(todo) or 'nothing, every group is up to date'))
+    if a.dry_run or not todo:
+        added, body = summary(stock, before, unlisted, known, dropped, [])
+        publish_summary(work, f'Dry run: {added} new matches' if a.dry_run else 'No new matches', body)
+        return
+
+    backup = work / 'backup'
+    keep = [p for p in (ROOT / 'data').rglob('*.json')] + [ROOT / p for p in PAGES]
+    for p in keep:
+        (backup / p.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, backup / p.relative_to(ROOT))
+    run = Runner(work)
+    try:
+        rebuild(todo, raw, scratch, run, a.jobs)
+        now = published(read_disk)
+        wrong = [f'{k}: {now[k][0]:,} exported, {s["n"]:,} in the archive' for k, s in stock.items() if now[k][0] != s['n']]
+        if wrong:
+            raise RuntimeError('Exported match counts disagree with the archives:\n  ' + '\n  '.join(wrong))
+        manifest = dict(
+            note='Written by scripts/refresh_all.py. facts: what the pages print. groups: hash of matches + scripts + baselines.',
+            facts=make_facts(stock, now), groups=hashes,
+            archives={k: dict(matches=s['n'], last=s['last'], content=s['hash']) for k, s in stock.items()},
+            unlisted_bowlers=sorted(unlisted))
+        MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+        run('build.py', a.repo)
+    except BaseException:
+        for p in keep:
+            shutil.copy2(backup / p.relative_to(ROOT), p)
+        if not old:
+            MANIFEST.unlink(missing_ok=True)
+        print('Failed: data files and pages put back as they were.', file=sys.stderr)
+        raise
+    added, body = summary(stock, before, unlisted, known, dropped, run.notes())
+    through = manifest['facts']['all']['last']
+    publish_summary(work, f'Data refresh: {added} new matches, through {through}' if added else f'Data refresh: rebuilt, through {through}', body)
+    print(f'Total {(time.perf_counter() - t0) / 60:.1f} min. Next: python scripts/verify_refresh.py')
+
+
+if __name__ == '__main__':
+    main()

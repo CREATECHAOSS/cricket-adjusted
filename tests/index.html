@@ -6,7 +6,7 @@
 <title>Test cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=c40d4a23", "era": "../data/tests/era_par.json?v=251f1665", "xphases": "../data/tests/x_phases.json?v=463fb6c0", "alltimebowl": "../data/tests/alltime_bowling.json?v=f777df28", "ml": "../data/tests/tests_matchlevel.json?v=9237d0eb", "ridge": "../data/tests/tests_ridge.json?v=03f37ef9", "meta": {"url": "../data/tests/tests_meta.json?v=fff6841b", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=dc250927", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=7f7a9c62", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=258d5bb6", "ridge": "../data/tests/tests_ridge.json?v=6e59e851", "meta": {"url": "../data/tests/tests_meta.json?v=c9ecc8a6", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=f64824c8", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=2b291158", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
@@ -70,7 +70,7 @@
 
 <div class="tc" data-theme="editorial">
   <header id="top" class="tc-masthead">
-    <p class="tc-eyebrow">Test cricket · 1877–2026</p>
+    <p class="tc-eyebrow">Test cricket · 1877–2026 · Data through 21 December 2026</p>
     <h1 class="tc-title">Test cricket, adjusted</h1>
     <div class="viz-intro" data-draw="intro_state" role="status" aria-label="Loading Test cricket summary"><span class="dash-skeleton"></span><span class="dash-skeleton"></span><span class="dash-skeleton"></span></div>
     <p class="tc-lede" data-read lang="en" hidden>
@@ -256,7 +256,7 @@
           </div>
           <button type="button" class="tc-btn" data-more="at">Show all rows</button>
           <button type="button" class="tc-btn" data-less="at" disabled>Show top 50</button>
-          <p class="tc-note">Careers to the end of 2019 are Cricinfo's official figures. Innings from 2020 to early December 2026 (the Christchurch Test) are added from ball-by-ball records, which miss a few Tests, so recent totals can run slightly short.</p>
+          <p class="tc-note">Careers to the end of 2019 are Cricinfo's official figures. Innings from 2020 to 21 December 2026 are added from ball-by-ball records, which miss a few Tests, so recent totals can run slightly short.</p>
         </div>
         <div class="tc-card" id="alltime-bowl-card">
           <h3 class="tc-h3">Every Test bowler with 100+ wickets, adjusted for era</h3>
@@ -282,7 +282,7 @@
           </div>
           <button type="button" class="tc-btn" data-more="ab">Show all rows</button>
           <button type="button" class="tc-btn" data-less="ab" disabled>Show top 50</button>
-          <p class="tc-note">Cricinfo's official career figures for all 436 bowlers with 50+ wickets, up to the Perth Test starting 9 December 2026. Each career is spread evenly over its span to work out the era par. Bowling averages include wides and no-balls but the par doesn't, so bowlers from after about 1980 look about one run per wicket worse than they are. A few 5w/10w counts couldn't be read cleanly from the saved pages and show as —.</p>
+          <p class="tc-note">All 437 bowlers with 50+ wickets: Cricinfo's official career figures to 8 December 2026, with later Tests (to 21 December 2026) added from Cricsheet's ball-by-ball records. Each career is spread evenly over its span to work out the era par. Bowling averages include wides and no-balls but the par doesn't, so bowlers from after about 1980 look about one run per wicket worse than they are. A few 5w/10w counts couldn't be read cleanly from the saved pages and show as —.</p>
         </div>
       </div>
     </details>
@@ -480,7 +480,7 @@
       <p class="tc-eyebrow">Scouting Maps · Ball-by-ball model, 2001–2026</p>
       <h2 class="tc-h2">How players beat expectation</h2>
       <aside class="viz-coverage" aria-label="Ball-by-ball coverage">
-        <strong>Ball-by-ball data covers 906 Tests from 2001–2026.</strong>
+        <strong>Ball-by-ball data covers 909 Tests from 2001–2026.</strong>
         Coverage is much broader from 2006 and patchy in 2001–05. Pre-2001 legends aren’t included below, and careers that span the 1990s and 2000s, such as Tendulkar, Lara, Warne, McGrath and Muralitharan, are only partially covered.
         <a href="#era-volume">Explore all-time careers</a>
       </aside>
@@ -681,8 +681,8 @@
   <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>All-time table.</b> Cricinfo Statsguru career batting for every Test player to the 2019 Boxing Day Test, extended to early December 2026 with Cricsheet ball-by-ball data. Each pre-2020 career is spread evenly over its span (world-war years skipped), so era par is approximate for long careers with big gaps. Opposition strength and home/away are not adjusted.</li>
-      <li><b>Expected model.</b> 906 men's Tests with ball-by-ball records from Cricsheet, up to the Christchurch Test of 27 November 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
+      <li><b>All-time table.</b> Cricinfo Statsguru career batting for every Test player to the 2019 Boxing Day Test, extended to 21 December 2026 with Cricsheet ball-by-ball data. Each pre-2020 career is spread evenly over its span (world-war years skipped), so era par is approximate for long careers with big gaps. Opposition strength and home/away are not adjusted.</li>
+      <li><b>Expected model.</b> 909 men's Tests with ball-by-ball records from Cricsheet, up to 21 December 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
       <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
@@ -1388,11 +1388,11 @@ dash.draw('phase_chart', (el) => {
 </script>
 
 <script src="../assets/explain.js?v=43369348"></script>
-<script src="../assets/tests-viz.js?v=131169c8"></script>
+<script src="../assets/tests-viz.js?v=66f9dc93"></script>
 <script src="../assets/tests-geography.js?v=c5098e19"></script>
 <script src="../assets/tests-stories.js?v=4d142152"></script>
 <script src="../assets/tests-venues.js?v=c7f73e92"></script>
-<script src="../assets/tests-alltime.js?v=059acda3"></script>
+<script src="../assets/tests-alltime.js?v=6cd70aa1"></script>
 
 <script>
 // True Talent: joint ridge model ratings (data/tests/tests_ridge.json) as a range plot of 90% intervals.
@@ -1898,7 +1898,7 @@ dash.draw('phase_chart', (el) => {
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
   Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data to early December 2026.
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
 </footer>
 </main>
 </body>

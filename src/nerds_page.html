@@ -19,29 +19,29 @@
   <div class="n-head">
     <p class="n-num">01 · Pipeline</p>
     <h2 id="h-pipeline">The data ledger</h2>
-    <p>Ball-by-ball records from Cricsheet, men's matches only. Tests use every Test since the archive begins; the T20I and ODI files keep matches between ICC full members and every men's World Cup match; the IPL file keeps them all.</p>
+    <p>Ball-by-ball records from Cricsheet, men's matches only. Tests use every Test since the archive begins; the T20I and ODI files keep matches between ICC full members and every men's World Cup match; the IPL file keeps them all. The four counts and the box-score totals below update with every data refresh; fitted values and worked examples further down were read in December 2026.</p>
   </div>
 
   <div class="n-strip" role="list">
     <div class="n-cell is-accent" role="listitem">
-      <span class="n-big">906</span>
+      <span class="n-big">{{tests.n}}</span>
       <span class="n-lab">Tests, ball by ball</span>
-      <span class="n-sub">1,728,521 legal balls (~1.73M)<br>19 Dec 2001 → 27 Nov 2026</span>
+      <span class="n-sub">{{tests.balls}} legal balls<br>19 Dec 2001 → {{tests.short}}</span>
     </div>
     <div class="n-cell" role="listitem">
-      <span class="n-big">1,243</span>
+      <span class="n-big">{{IPL.n}}</span>
       <span class="n-lab">IPL matches</span>
-      <span class="n-sub">18 Apr 2008 → 31 May 2026</span>
+      <span class="n-sub">18 Apr 2008 → {{IPL.short}}</span>
     </div>
     <div class="n-cell" role="listitem">
-      <span class="n-big">1,290</span>
+      <span class="n-big">{{T20I.n}}</span>
       <span class="n-lab">T20I matches</span>
-      <span class="n-sub">17 Feb 2005 → 2 Dec 2026</span>
+      <span class="n-sub">17 Feb 2005 → {{T20I.short}}</span>
     </div>
     <div class="n-cell" role="listitem">
-      <span class="n-big">2,173</span>
+      <span class="n-big">{{ODI.n}}</span>
       <span class="n-lab">ODI matches</span>
-      <span class="n-sub">27 Jun 2002 → 7 Dec 2026</span>
+      <span class="n-sub">27 Jun 2002 → {{ODI.short}}</span>
     </div>
   </div>
 
@@ -63,8 +63,8 @@
         <li><span class="k">Bowlers</span><span class="t"><span class="f alt" style="width:35.7%"></span></span><b>436</b></li>
       </ul>
       <p class="n-figcap">Era-par table: 139 Test seasons, 1877 to 2026. Batters need 20+ innings, bowlers 50+ Test wickets.</p>
-      <p><b>ODIs, 1971–2026 (box-score layer).</b> Full scorecards for all 5,048 men's ODIs (ESPNcricinfo to March 2024, Cricsheet after) give Match Factors and Pitch-Normalized Impact back to 1971, in <code>scripts/hist_odi.py</code>.<br>It stays apart from Runs Added and WPA. As a check, for the same player in the same ODI since 2003 its Impact correlates with Runs Added at r = 0.90 (batting) and 0.89 (bowling).</p>
-      <p><b>Tests, 1877–2026 (box-score layer).</b> Full scorecards for all 2,642 men's Tests (ESPNcricinfo to March 2024, Cricsheet after) give leave-one-out Match Factors and Pitch-Normalized Impact on a 31-par pitch back to 1877, in <code>scripts/hist_tests.py</code>; on the 801 Tests both sources hold, 99.9% of innings lines agree.<br>It stays apart from the ball-by-ball layer. Par has a floor of 16 but no ceiling, so each wicket earns exactly 31 runs even on a road, and ten legends' career totals match Statsguru exactly.</p>
+      <p><b>ODIs, 1971–{{ODI.year}} (box-score layer).</b> Full scorecards for all {{box_odis.n}} men's ODIs (ESPNcricinfo to March 2024, Cricsheet after) give Match Factors and Pitch-Normalized Impact back to 1971, in <code>scripts/hist_odi.py</code>.<br>It stays apart from Runs Added and WPA. As a check, for the same player in the same ODI since 2003 its Impact correlates with Runs Added at r = 0.90 (batting) and 0.89 (bowling).</p>
+      <p><b>Tests, 1877–{{tests.year}} (box-score layer).</b> Full scorecards for all {{box_tests.n}} men's Tests (ESPNcricinfo to March 2024, Cricsheet after) give leave-one-out Match Factors and Pitch-Normalized Impact on a 31-par pitch back to 1877, in <code>scripts/hist_tests.py</code>; on the 801 Tests both sources hold, 99.9% of innings lines agree.<br>It stays apart from the ball-by-ball layer. Par has a floor of 16 but no ceiling, so each wicket earns exactly 31 runs even on a road, and ten legends' career totals match Statsguru exactly.</p>
     </div>
   </div>
 

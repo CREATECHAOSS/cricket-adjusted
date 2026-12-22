@@ -6,7 +6,7 @@
 <title>White-ball cricket, adjusted</title>
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
-<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=059b08e6", "levels": "../data/white-ball/wb_levels.json?v=4d760810", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=c89f4fcb", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=0d663f7c", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=52ed0e4c", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=9714d6bc", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=e313142a", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=5cc6a66b", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=2e2bad54", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=cb196aaa", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=da1ab6b3", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=c1813986", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=61aabed5", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=3e83ee12", "lazy": true}};</script>
+<script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=33827b2e", "levels": "../data/white-ball/wb_levels.json?v=f9dfdb70", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=208abad3", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=51d6cd56", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=4c864b92", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=c4db0237", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=8ab3f5f4", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=3a290e50", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=36e018d9", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=d4d9539f", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=da1ab6b3", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=0ceb98ae", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=6f8669d8", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=4b4f9f2e", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
 </head>
 <body>
@@ -356,7 +356,7 @@
 
 <div class="tc wb" data-theme="editorial">
   <header id="top" class="tc-masthead">
-    <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs</p>
+    <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs · Data through 19 December 2026</p>
     <h1 class="tc-title">White-ball cricket, adjusted</h1>
     <p class="tc-lede" data-read lang="en">
       In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
@@ -952,7 +952,7 @@
   <details class="tc-details" id="method">
     <summary>How this was built, and its limits</summary>
     <ul>
-      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match 2008–2026 (to the 2026 final), and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to early December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
+      <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match from 2008 to 31 May 2026, and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to 19 December 2026. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
       <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
       <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>
@@ -1604,7 +1604,7 @@ dash.draw('level_chart', (el) => {
 <script src="../assets/wb-match.js?v=080ac5a3"></script>
 <script src="../assets/wb-stories.js?v=addab2f4"></script>
 <script src="../assets/wb-venues.js?v=8a81d1cb"></script>
-<script src="../assets/wb-alltime.js?v=cb7f744c"></script>
+<script src="../assets/wb-alltime.js?v=75424a4b"></script>
 <script src="../assets/wb-auction.js?v=3c9145d0"></script>
 <script src="../assets/wb-explainers.js?v=ecc85bfb"></script>
 
@@ -1963,7 +1963,7 @@ dash.draw('level_chart', (el) => {
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
   Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data to early December 2026.
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
 </footer>
 </main>
 </body>

@@ -255,8 +255,8 @@ def chase_features(res, need, balls_left, wk_in, shape):
                             *[np.minimum(wk, c) / c * np.minimum(balls, 36) / 36 for c in (3, 6)]])
 
 
-def fit_logistic(X, y, ridge=1e-6):
-    """Logistic regression with a free intercept and every other coefficient >= 0."""
+def fit_logistic(X, y, ridge=1e-6, exact=False):
+    """Logistic regression with a free intercept and every other coefficient >= 0. `exact` runs it to the optimum itself."""
     n = len(y)
     scale = np.maximum(X.std(axis=0), 1e-9)
     scale[0] = 1.0
@@ -275,6 +275,19 @@ def fit_logistic(X, y, ridge=1e-6):
     start = np.zeros(X.shape[1])
     start[1] = 0.5
     fit = minimize(loss, start, jac=True, bounds=bounds, method='L-BFGS-B', options=dict(maxiter=3000, maxcor=40))
+    if exact:
+        # The features overlap so much that L-BFGS-B can stall well short of the (unique) optimum, at a point that depends on
+        # the machine's rounding: the same matches then got a different WPA on every computer. Restart it from where it
+        # stopped until the gradient is gone.
+        for _ in range(60):
+            g = loss(fit.x)[1]
+            held = np.array([lo is not None and x <= lo and s > 0 for (lo, _), x, s in zip(bounds, fit.x, g)])
+            if np.abs(g[~held]).max() < 1e-8:
+                break
+            fit = minimize(loss, fit.x, jac=True, bounds=bounds, method='L-BFGS-B',
+                           options=dict(maxiter=3000, maxcor=40, ftol=1e-16, gtol=1e-9))
+        else:
+            raise RuntimeError('fit_logistic did not converge')
     return fit.x / scale, fit.fun
 
 
@@ -301,7 +314,7 @@ class WinModel:
         m0, k, al, _ = min([(m0, k, al, 0.05) for m0 in (3.0, 10.0) for k in (0.5, 0.7, 0.9) for al in (5.0, 20.0)],
                            key=score)
         self.shape = min([(m0, k, al, c) for c in (0.0, 0.05, 0.1, 0.15, 0.2)], key=score)
-        self.beta, _ = fit_logistic(chase_features(self.res, need, bl, wk, self.shape), y)
+        self.beta, _ = fit_logistic(chase_features(self.res, need, bl, wk, self.shape), y, exact=True)
         # chance of the chasing side at the start, tabulated so the setting innings can average over it
         self.start_need = np.linspace(0, 700 if L == 300 else 450, 2801)
         full = np.full(len(self.start_need), L)

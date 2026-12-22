@@ -2,7 +2,7 @@
 kept apart from the ball-by-ball Test layer (xmodel.py, ridge_model.py: 2001-2026) so the two are never mixed.
 
 Sources
-  K  Kaggle ESPNcricinfo scorecard set (raw/historical/archive (2).zip): test_Matches_Data, test_Batting_Card,
+  K  Kaggle ESPNcricinfo scorecard set (data/baselines/kaggle_tests.zip): test_Matches_Data, test_Batting_Card,
      test_Bowling_Card and players_info. Every men's Test from No. 1 (15 Mar 1877) to No. 2537 (30 Mar 2024): runs,
      balls (often unrecorded before 1990), out for each batting innings; balls, runs conceded and wickets for each spell.
   C  Cricsheet (raw/tests_json.zip) for the men's Tests after K's last one, turned into the same box score (balls faced
@@ -58,9 +58,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import matches as cricsheet_matches  # noqa: E402
 
-LAYER = 'Box-score · 1877–2026'
+LAYER = 'Box-score · 1877–{}'                # the year of the latest Test goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, outs, wickets, runs conceded) for every men\'s Test since 1877. '
-         'Not comparable to the ball-by-ball figures (2001–2026), which see every delivery.')
+         'Not comparable to the ball-by-ball figures (2001 on), which see every delivery.')
 PAR, PAR_LO = 31.0, 16.0                  # neutral Test pitch and the floor on a Test's par
 K_OUTS = 5.0                               # shrinkage prior (wickets) for the rest-of-match par
 BOWLER_KINDS = {'bowled', 'caught', 'lbw', 'stumped', 'caught and bowled', 'hit wicket'}
@@ -459,7 +459,7 @@ def find_test(matches, start):
 def main():
     ap = argparse.ArgumentParser()
     root = Path(__file__).resolve().parent.parent
-    ap.add_argument('--kaggle', default=None, help='Kaggle Test scorecard ZIP (default: raw/historical/archive (2).zip)')
+    ap.add_argument('--kaggle', default=None, help='Kaggle Test scorecard ZIP (default: data/baselines/kaggle_tests.zip, see freeze_baselines.py)')
     ap.add_argument('--raw', default=None, help='folder holding tests_json.zip (default: raw/ of the main checkout)')
     ap.add_argument('--out', default=str(root / 'data' / 'tests'))
     ap.add_argument('--no-export', action='store_true')
@@ -467,7 +467,7 @@ def main():
     sys.stdout.reconfigure(encoding='utf-8')
     raw = Path(a.raw) if a.raw else next(p for p in [root / 'raw', *[q / 'raw' for q in root.parents]]
                                          if (p / 'tests_json.zip').exists())
-    kz = Path(a.kaggle) if a.kaggle else raw / 'historical' / 'archive (2).zip'
+    kz = Path(a.kaggle) if a.kaggle else root / 'data' / 'baselines' / 'kaggle_tests.zip'
     pd.set_option('display.width', 200)
 
     km, kb_i, kw_i, ka, knames, rep = load_kaggle(kz)
@@ -594,7 +594,7 @@ def main():
 
     if a.no_export:
         return
-    meta = dict(layer=LAYER, badge=BADGE, script='scripts/hist_tests.py',
+    meta = dict(layer=LAYER.format(matches.date.max()[:4]), badge=BADGE, script='scripts/hist_tests.py',
                 sources=['Kaggle ESPNcricinfo Test scorecards (No. 1, Mar 1877, to No. 2537, Mar 2024)',
                          'Cricsheet Tests after No. 2537, as box scores'],
                 par=PAR, par_floor=PAR_LO, prior_wickets=K_OUTS, L_bat=round(Lb, 3), L_bowl=round(Lw, 3),

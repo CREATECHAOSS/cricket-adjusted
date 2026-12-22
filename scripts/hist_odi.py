@@ -2,7 +2,7 @@
 the ball-by-ball Runs Added / WPA layer (wb_model.py, wb_wpa.py) so the two are never mixed.
 
 Sources
-  K  Kaggle ESPNcricinfo scorecard set (raw/historical/archive (3).zip): odi_Matches_Data, odi_Batting_Card,
+  K  Kaggle ESPNcricinfo scorecard set (data/baselines/kaggle_odis.zip): odi_Matches_Data, odi_Batting_Card,
      odi_Bowling_Card and players_info. Every men's ODI from No. 1 (5 Jan 1971) to 18 Mar 2024: runs, balls, out for each
      batting innings, balls, runs conceded and wickets for each bowling spell.
   C  Cricsheet (raw/odis_json.zip and its supplemental twin) for the men's ODIs after K's last date, turned into the same
@@ -52,9 +52,9 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import matches as cricsheet_matches  # noqa: E402
 
-LAYER = 'Box-score · 1971–2026'
+LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, balls, outs, wickets) for every men\'s ODI since 1971. '
-         'Not comparable to Runs Added or WPA, which come from ball-by-ball data (2003–2026).')
+         'Not comparable to Runs Added or WPA, which come from ball-by-ball data (2003 on).')
 K_OUTS, K_BALLS = 5.0, 150.0          # shrinkage priors for the rest-of-match level
 W_OUTS = 0.5                          # share of par charged on outs (the rest on balls)
 TEAM_ALIAS = {'P.N.G.': 'Papua New Guinea', 'U.A.E.': 'United Arab Emirates', 'U.S.A.': 'United States of America'}
@@ -331,13 +331,13 @@ def compact(bat, bowl, matches, careers_, cs_name):
 def main():
     ap = argparse.ArgumentParser()
     root = Path(__file__).resolve().parent.parent
-    ap.add_argument('--kaggle', default=None, help='Kaggle ODI scorecard ZIP (default: raw/historical/archive (3).zip)')
+    ap.add_argument('--kaggle', default=None, help='Kaggle ODI scorecard ZIP (default: data/baselines/kaggle_odis.zip, see freeze_baselines.py)')
     ap.add_argument('--raw', default=None, help='folder holding odis_json.zip (default: raw/ of the main checkout)')
     ap.add_argument('--out', default=str(root / 'data' / 'white-ball'))
     ap.add_argument('--no-export', action='store_true')
     a = ap.parse_args()
     raw = Path(a.raw) if a.raw else next(p for p in [root / 'raw', *[q / 'raw' for q in root.parents]] if (p / 'odis_json.zip').exists())
-    kz = Path(a.kaggle) if a.kaggle else raw / 'historical' / 'archive (3).zip'
+    kz = Path(a.kaggle) if a.kaggle else root / 'data' / 'baselines' / 'kaggle_odis.zip'
 
     km, kb, kw, knames, report = load_kaggle(kz)
     cm, cb, cw, cnames = load_cricsheet(raw / 'odis_json.zip')
@@ -390,7 +390,7 @@ def main():
 
     if a.no_export:
         return
-    meta = dict(layer=LAYER, badge=BADGE, script='scripts/hist_odi.py',
+    meta = dict(layer=LAYER.format(matches.date.max()[:4]), badge=BADGE, script='scripts/hist_odi.py',
                 sources=['Kaggle ESPNcricinfo ODI scorecards (No. 1, Jan 1971, to Mar 2024)',
                          'Cricsheet ODIs after Mar 2024, as box scores'],
                 L_bat=round(Lb, 3), L_bowl=round(Lw, 3), priors=dict(outs=K_OUTS, balls=K_BALLS), w_outs=W_OUTS,

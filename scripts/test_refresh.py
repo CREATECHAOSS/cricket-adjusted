@@ -1,0 +1,62 @@
+"""Checks for refresh_all.py and verify_refresh.py: python -m unittest discover -s scripts -p test_refresh.py"""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+import zipfile
+
+import refresh_all as ra
+from verify_refresh import compare, strict
+
+
+def match(date='2026-12-20', teams=('India', 'Australia'), **info):
+    return dict(info=dict(dict(gender='male', match_type='T20', dates=[date], teams=list(teams), city='Mumbai'), **info), innings=[])
+
+
+class Verify(unittest.TestCase):
+    def test_refuses_what_json_does_not_allow(self):
+        for text in ('{"a": NaN}', '[Infinity]', '[-Infinity]', '[1e999]', '[1, 2'):
+            with self.subTest(text), self.assertRaises(ValueError):
+                strict(text)
+        self.assertEqual(strict('{"a": [1.5, null, -2]}'), {'a': [1.5, None, -2]})
+
+    def test_counts_and_dates_may_only_grow(self):
+        before = {'Tests': (906, '2026-11-27'), 'IPL': (1243, '2026-05-31'), 'All-time bowlers': (436, None)}
+        self.assertEqual(compare(before, dict(before)), [])
+        self.assertEqual(compare(before, {**before, 'Tests': (909, '2026-12-17')}), [])
+        self.assertEqual(len(compare(before, {**before, 'Tests': (905, '2026-11-27')})), 1)
+        self.assertEqual(len(compare(before, {**before, 'IPL': (1243, '2026-05-30')})), 1)
+        self.assertEqual(len(compare(before, {k: v for k, v in before.items() if k != 'IPL'})), 1)
+
+
+class Refresh(unittest.TestCase):
+    def test_which_matches_count(self):
+        self.assertEqual(ra.wanted('T20Is', match()['info']), (True, True))
+        self.assertEqual(ra.wanted('T20Is', match(gender='female')['info']), (False, False))
+        self.assertEqual(ra.wanted('T20Is', match(teams=('India', 'Nepal'))['info']), (False, False))
+        # hist_odi.py uses associate ODIs, the models don't
+        self.assertEqual(ra.wanted('ODIs', match(teams=('Nepal', 'Oman'), match_type='ODI')['info']), (True, False))
+
+    def test_supplemental_match_is_dropped_once_cricsheet_has_it(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ra, 'ROOT', Path(tmp)):
+            src = Path(tmp) / 'data' / 'baselines' / 'supplemental'
+            src.mkdir(parents=True)
+            for f in ('odis_json.zip', 't20s_json.zip'):
+                with zipfile.ZipFile(src / f, 'w') as z:
+                    z.writestr('x1.json', json.dumps(match('2024-01-11', ('India', 'Afghanistan'))))
+                    z.writestr('x2.json', json.dumps(match('2024-01-14', ('India', 'Afghanistan'))))
+            raw = Path(tmp) / 'raw'
+            have = {('2024-01-12', ('Afghanistan', 'India'))}        # one day later than x1, two earlier than x2
+            self.assertEqual(ra.prune_supplemental(raw, {'ODIs': set(), 'T20Is': have}), 1)
+            with zipfile.ZipFile(raw / 'supplemental' / 't20s_json.zip') as z:
+                self.assertEqual(z.namelist(), ['x2.json'])
+
+    def test_every_script_and_baseline_a_group_names_exists(self):
+        for group in ra.GROUPS.values():
+            for f in group['files']:
+                self.assertTrue((ra.ROOT / f).exists(), f)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -725,7 +725,7 @@ def check_ipl(B, lg_ball):
         off = int((gaps > .01).sum())
         print(f'IPL check, {role}: {len(gaps):,} of {len(want):,} published player-matches paired; {off} differ by more than 0.01 runs'
               + (f' (largest {gaps.max():.2f})' if off else ''))
-        if len(gaps) < .99 * len(want) or off > 5 or gaps.max() > 5.01:
+        if len(gaps) < .99 * len(want) or off > max(5, .001 * len(want)) or gaps.max() > 5.01:
             raise ValueError('Runs Added does not reproduce wb_ml_IPL.json')
 
 

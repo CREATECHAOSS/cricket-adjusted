@@ -207,7 +207,7 @@
     const name = findName([...records.keys()], query);
     const years = records.get(name);
     return years?.last < 2001
-      ? name + ' (' + years.first + '–' + years.last + ') falls outside the 2001–2026 ball-by-ball window. Explore this career in the All-Time player map on the Rankings tab.'
+      ? name + ' (' + years.first + '–' + years.last + ') falls outside the 2001–' + (window.DATA_YEARS?.tests || 2026) + ' ball-by-ball window. Explore this career in the All-Time player map on the Rankings tab.'
       : '';
   };
 
@@ -333,7 +333,7 @@
     const x = d3.scaleLinear(domain, [m.l, w - m.r]);
     const y = d3.scaleLinear([10, d3.max(data.data, (r) => Math.max(r.raw, r.runs_per_wicket)) + 2],
       [h - m.b, m.t]).nice();
-    const svg = chart(el, h, 'Runs per wicket by calendar year, 1877–2026');
+    const svg = chart(el, h, 'Runs per wicket by calendar year, 1877–' + (window.DATA_YEARS?.tests || 2026));
     axes(svg, w, h, m, x, y, ['Calendar year', 'Runs per wicket'], d3.format('d'));
     for (const [start, end, label] of [[1914, 1920, 'WWI'], [1939, 1946, 'WWII']]) {
       svg.append('rect').attr('class', 'viz-baseline-band').attr('x', x(start)).attr('y', m.t)

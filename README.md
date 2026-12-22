@@ -7,7 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data runs to early December 2026.
+Data refreshes every Monday (below); each page says how far it runs.
 
 ## Local preview
 
@@ -20,6 +20,29 @@ home / away / neutral, host country, years, series type and series name (white-b
 Leaderboards, scatter charts and the season-by-season charts all recompute from one-row-per-player-per-match files
 (`data/tests/tests_matchlevel.json`, `data/white-ball/wb_ml_*.json`). The all-time era tables come from career totals,
 so they filter by team, era and minimums only.
+
+## Weekly refresh
+
+`.github/workflows/refresh-data.yml` runs every Monday at 06:00 UTC, or on demand from the Actions tab (**Refresh data → Run workflow**). It runs `refresh_all.py`, then `verify_refresh.py`, and commits to `main` only if both pass and a data file changed. To do the same by hand:
+
+```sh
+pip install -r requirements-refresh.txt
+python -m playwright install chromium   # once, for the browser check
+python scripts/refresh_all.py --dry-run # what is new? changes nothing in the repo
+python scripts/refresh_all.py           # about 20-25 minutes, 4 GB of memory
+python scripts/verify_refresh.py
+```
+
+- **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
+- **`verify_refresh.py`** refuses NaN or Infinity, match counts or latest dates below the last commit's, a failing unit test, and any console error, failed download or blank view in headless Chromium. If Cricsheet really withdraws a match, use `--allow-fewer` (a tick box in the workflow).
+- **`data/refresh.json`** records counts and dates; `build.py` fills the `{{tests.through}}`-style tokens in `src/` from it.
+- **`data/baselines/`** (2.5 MB) freezes what Cricsheet doesn't have: Kaggle scorecards for older Tests and ODIs, Statsguru career figures, the supplemental Afghanistan matches and IPL salaries. `scripts/freeze_baselines.py` made it once and records how; the refresh never needs `raw/`.
+
+Three things still need a person:
+
+- **New bowlers** are rated straight away, but count as unknown pace/spin until a row is added to `data/bowler_styles.csv`. The refresh lists them.
+- **A new IPL auction**: Auction Value leaves a season out until its purse and cycle are in `ipl_value.py` and its fees in `data/ipl_salary_overrides.csv`, each with a source.
+- **New Afghanistan matches**, which Cricsheet withholds, need `load_supplemental.py` and a copy of its ZIPs in `data/baselines/supplemental/`.
 
 ## How it's built
 
@@ -50,7 +73,7 @@ The pages are plain HTML + [d3](https://d3js.org). `assets/dash.js` is a small l
 
 ### White-ball rebuild
 
-The white-ball scripts read the Cricsheet ZIPs directly. With `pandas`, `numpy`, `scipy` and `pyarrow` installed and an existing scratch folder:
+`refresh_all.py` runs all of this; the steps are here for working on one part. The white-ball scripts read the Cricsheet ZIPs directly. With `pandas`, `numpy`, `scipy` and `pyarrow` installed and an existing scratch folder:
 
 ```sh
 python scripts/load_supplemental.py --fetch   # once: shallow-clones the two public datasets, keeps the CSVs it needs in raw/supplemental/
@@ -61,7 +84,7 @@ python scripts/wb_model.py scratch data/white-ball
 python scripts/wb_wpa.py --export data/white-ball
 python scripts/wb_ridge_model.py
 python scripts/wb_ipl_stints.py
-python scripts/ipl_value.py --json            # also needs raw/supplemental/ipl_auction/ (below)
+python scripts/ipl_value.py --json            # salaries from data/baselines/
 python -m unittest discover -s scripts -p "test_wb_ridge_model.py"
 python -m unittest discover -s scripts -p "test_wb_wpa.py"
 python build.py OWNER/REPO
@@ -71,7 +94,7 @@ python build.py OWNER/REPO
 
 `wb_ridge_model.py` reads the three ZIPs from `raw/` itself (about a minute in all; add `--cache-dir scratch` to keep a parse cache, or `--no-export` to print the rankings and diagnostics without writing). It fits one ridge regression per format on Runs Added per ball and writes `wb_ridge_IPL.json`, `wb_ridge_T20I.json` and `wb_ridge_ODI.json`: every batter and bowler with at least 250 balls (500 in ODIs) with raw and True RAA per 100 balls, the 90% range, the proven floor and career True RAA, and the format's venue scoring effects in `meta`. The page fetches only the active format's file, once the True Talent card is near the screen. These ratings use every match in the format, so the page filters don't change them. Afghanistan's matches come from `load_supplemental.py` (below). Each row also carries `teams`, `bat_role` (the batting positions the player has filled most often), `bowl_style` and `bowl_type`, which drive the True Talent card's Team, Role and Style menus; `--meta-only` refreshes just those, without refitting.
 
-`ipl_value.py` builds the IPL Auction Value layer (`assets/wb-auction.js`, IPL mode only, fetched when the section is near). Its salary inputs are not committed: a clone of [outside-edge/ipl_auction](https://github.com/outside-edge/ipl_auction) in `raw/supplemental/ipl_auction/` (2009–13 Wikipedia USD buys, 2014–23 and 2026 auctions and retentions), two Kaggle CSVs dropped in that folder (`auction.csv`, the 2024 buys; `ipl_2025_auction_players.csv`, 2025 squads with retentions) and the cached Wikipedia page of 2008 signings in `raw/supplemental/wikipedia/`. `data/ipl_salary_overrides.csv` (committed) adds 27 replacement signings the lists miss, each with its reported fee and source page. A contract is divided by that season's official purse (US$ to 2013, rupees from 2014) and carried through its mega-auction cycle. Impact is live Runs Added, `v - v_gt` from `wb_ml_IPL.json` (garbage time in an already-decided chase counts 0.2×, as in Balanced impact). Price Par is zero-sum: replacement level `R0` is the mean live RA of the cheapest tenth of priced player-seasons (−5.4), and the league's spend buys the league's runs above it, so `expected = R0 + market_rate * purse_pct` with `market_rate = sum(live_RA - R0) / sum(purse_pct)`; Surplus Value is live RA minus Price Par. Before 2014 uncapped Indian players' fees were not published, so only about half of 2008–13 player-seasons carry a price (over 90% after).
+`ipl_value.py` builds the IPL Auction Value layer (`assets/wb-auction.js`, IPL mode only, fetched when the section is near). It reads the merged contracts from `data/baselines/ipl_salaries.csv`. The originals behind that file are not committed: a clone of [outside-edge/ipl_auction](https://github.com/outside-edge/ipl_auction) in `raw/supplemental/ipl_auction/` (2009–13 Wikipedia USD buys, 2014–23 and 2026 auctions and retentions), two Kaggle CSVs dropped in that folder (`auction.csv`, the 2024 buys; `ipl_2025_auction_players.csv`, 2025 squads with retentions) and the cached Wikipedia page of 2008 signings in `raw/supplemental/wikipedia/`. `data/ipl_salary_overrides.csv` (committed) adds 27 replacement signings the lists miss, each with its reported fee and source page. A contract is divided by that season's official purse (US$ to 2013, rupees from 2014) and carried through its mega-auction cycle. Impact is live Runs Added, `v - v_gt` from `wb_ml_IPL.json` (garbage time in an already-decided chase counts 0.2×, as in Balanced impact). Price Par is zero-sum: replacement level `R0` is the mean live RA of the cheapest tenth of priced player-seasons (−5.4), and the league's spend buys the league's runs above it, so `expected = R0 + market_rate * purse_pct` with `market_rate = sum(live_RA - R0) / sum(purse_pct)`; Surplus Value is live RA minus Price Par. Before 2014 uncapped Indian players' fees were not published, so only about half of 2008–13 player-seasons carry a price (over 90% after).
 
 The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its own: for each player and match it adds the batting and bowling values in the `wb_ml_<fmt>.json` rows, in any of three measures. **Greatest Matches (Balanced)**, the default, is Runs Added scaled by a capped pressure multiplier, `runs_added * (1 + 0.6 * clamp(wpa / 100, -0.5, 1))` (with `-wpa` when `runs_added` is negative, so bad performances in lost matches rank worst), computed per side (batting, bowling) and summed, so a ranking needs both volume and a match that was on the line. Balanced uses live Runs Added, `v - v_gt`: `wb_wpa.py` rebuilds Runs Added ball by ball (checked against `v`) and weights a chasing ball 0.2x when it is confirmed garbage time, WP before under 2% and never again 10% or more, or over 98% and never again 90% or less; **Runs Added** is the `v` column and **Thrillers (WPA)** the `wpa` column. Every row shows Runs Added and WPA together. The main Batting and Bowling tables sum the same `wpa` column per player as **Wins Added** (sum / 100, so +1.0 is one match swung) and **WPA / Inns** (sum / innings with a result, in points), batting on the Batting table and bowling on the Bowling table; like every table figure they follow the filters, Setting / Chasing and a franchise picked in Team included.
 
@@ -98,7 +121,7 @@ python scripts/t20_global_ridge.py --export   # writes data/leagues/
 
 A second, separate ODI layer built from scorecards instead of balls, so careers that began before Cricsheet's ODI data (2003) can be measured: every men's ODI since No. 1 in January 1971. It never feeds Runs Added, WPA or the ridge ratings, and both its files carry `meta.layer = "Box-score · 1971–2026"` and a `meta.badge` sentence for the page to show beside its figures.
 
-- **Sources.** A Kaggle export of ESPNcricinfo ODI scorecards (`raw/historical/archive (3).zip`, kept out of git): every ODI from 5 Jan 1971 to 18 Mar 2024, with runs, balls and dismissal for each batting innings and balls, runs and wickets for each bowling spell. ODIs after that come from Cricsheet, summed into the same box score. In 99.5% of team innings the batters' runs plus extras equal the official total.
+- **Sources.** A Kaggle export of ESPNcricinfo ODI scorecards (`data/baselines/kaggle_odis.zip`, trimmed to the columns used): every ODI from 5 Jan 1971 to 18 Mar 2024, with runs, balls and dismissal for each batting innings and balls, runs and wickets for each bowling spell. ODIs after that come from Cricsheet, summed into the same box score. In 99.5% of team innings the batters' runs plus extras equal the official total.
 - **One player, two ids.** The 2,332 ODIs held by both sources are paired by date and teams. A batting or bowling line that is unique on both sides links the Cricinfo id to the Cricsheet id (1,786 players linked). In those matches, 99.8% of Cricsheet batting lines and 99.6% of bowling lines equal the Kaggle line exactly.
 - **Match Factor** (Kimber style): average, or strike rate, divided by the rest of the match's (every other batter, both sides), summed over a career; bowlers the other way round.
 - **Impact** (match runs): batting `runs − ½·outs·A − ½·balls·S`; bowling `½·wickets·A + ½·balls·S − conceded`, where A and S are the rest of the match's runs per wicket and per ball, shrunk toward that year's ODI level (priors: 5 wickets, 150 balls). An innings at the match's own average and strike rate scores 0. **Pitch-Normalized Impact (PNI)** is Impact × L / A, with L the runs per wicket of all ODIs 1971–2026 (28.1 for batting, 32.2 for bowling), so a run above par on a low-scoring pitch counts for more.
@@ -108,15 +131,15 @@ A second, separate ODI layer built from scorecards instead of balls, so careers 
 - **Known gaps.** Without the `raw/supplemental/` ZIPs, Afghanistan's ODIs after March 2024 are missing (Cricsheet withholds them). Players who first appear after March 2024 keep a Cricsheet id.
 
 ```sh
-python scripts/hist_odi.py                 # reads raw/historical and raw/odis_json.zip; writes data/white-ball/hist_odi_*.json
+python scripts/hist_odi.py                 # reads data/baselines and raw/odis_json.zip; writes data/white-ball/hist_odi_*.json
 python -m unittest discover -s scripts -p "test_hist_odi.py"
 ```
 
 ### Box-score Test layer (1877–2026)
 
-The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, March 1877) to the Christchurch Test of 27 November 2026, measured from scorecards rather than balls. It never feeds the ball-by-ball figures (xAvg, Bat+, True Talent), and both files carry `meta.layer = "Box-score · 1877–2026"` and a `meta.badge` sentence.
+The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, March 1877) to the latest refresh, measured from scorecards rather than balls. It never feeds the ball-by-ball figures (xAvg, Bat+, True Talent), and both files carry `meta.layer = "Box-score · 1877–2026"` and a `meta.badge` sentence.
 
-- **Sources.** A Kaggle export of ESPNcricinfo Test scorecards (`raw/historical/archive (2).zip`, kept out of git): Tests No. 1 to No. 2537 (30 March 2024), with no gaps, and the playing XIs. Balls faced are missing for most Tests before 1990, so the layer uses runs, dismissals, wickets and runs conceded only. The 105 Tests after No. 2537 come from Cricsheet (`raw/tests_json.zip`), summed into the same box score; Cricsheet lacks Tests 2573, 2574, 2604, 2621, 2636, 2642 and 2644, so they are missing.
+- **Sources.** A Kaggle export of ESPNcricinfo Test scorecards (`data/baselines/kaggle_tests.zip`, trimmed to the columns used): Tests No. 1 to No. 2537 (30 March 2024), with no gaps, and the playing XIs. Balls faced are missing for most Tests before 1990, so the layer uses runs, dismissals, wickets and runs conceded only. The 105 Tests after No. 2537 come from Cricsheet (`raw/tests_json.zip`), summed into the same box score; Cricsheet lacks Tests 2573, 2574, 2604, 2621, 2636, 2642 and 2644, so they are missing.
 - **One player, two ids.** Cricsheet names its files by ESPNcricinfo match id and records the Test number, so the 801 Tests both sources hold pair exactly. An innings line unique on both sides links the Cricsheet id to the Cricinfo id (971 players); there, 99.9% of batting and 99.3% of bowling innings lines agree exactly, and after linking 99.99% of players' match runs and 100% of their wickets do. Career Tests, innings, not-outs, runs and wickets match Statsguru exactly for Bradman, Sobers, Gavaskar, Tendulkar, Lara, Warne, McGrath, Muralidaran, Marshall and Hadlee (a unit test checks it).
 - **Par.** A Test's par A is the rest of the match's runs per wicket (every other batter, both sides; for a bowler, every other bowler's runs conceded per wicket), shrunk toward that year's Test level with a prior of 5 wickets.
 - **Match Factor (Avg)**, leave-one-out: average divided by the rest of the same Tests' average, summed over a career as ratios of sums; bowlers the other way round.
@@ -126,7 +149,7 @@ The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, M
 - **Known gaps.** 41 early players have no name in the Kaggle set and show as "Unnamed (ESPNcricinfo player N)". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
 
 ```sh
-python scripts/hist_tests.py               # reads raw/historical and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report
+python scripts/hist_tests.py               # reads data/baselines and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report
 python -m unittest discover -s scripts -p "test_hist_tests.py"
 ```
 
@@ -165,7 +188,7 @@ Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/
 ## Sources
 
 - Ball-by-ball data: [Cricsheet](https://cricsheet.org), under the Open Data Commons Attribution License.
-- Career batting to Dec 2019 and career bowling (50+ wickets, to 9 Dec 2026): ESPNcricinfo Statsguru.
+- Career batting to Dec 2019 and career bowling (50+ wickets, to 8 Dec 2026): ESPNcricinfo Statsguru. Later Tests come from Cricsheet.
 - Box-score layers: ESPNcricinfo Test (1877–Mar 2024) and ODI (1971–Mar 2024) scorecards, via a Kaggle export.
 
 ## Limits

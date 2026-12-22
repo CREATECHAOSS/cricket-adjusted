@@ -1,5 +1,5 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
-import json, os, re, hashlib
+import datetime, json, os, re, hashlib
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -8,8 +8,26 @@ def ver(path):
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
   Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/{repo}">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data to early December 2026.
+  <a href="https://github.com/{repo}">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through {{{{{page}.through}}}}.
 </footer>"""
+
+def facts():
+    """data/refresh.json (scripts/refresh_all.py): match counts and the last day of play behind each page. Each entry also
+    gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
+    replaced by it."""
+    out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
+    for f in out.values():
+        if 'last' in f:
+            d = datetime.date.fromisoformat(f['last'])
+            month = 'January February March April May June July August September October November December'.split()[d.month - 1]
+            f.update(through=f'{d.day} {month} {d.year}', short=f'{d.day} {month[:3]} {d.year}', year=str(d.year))
+    return out
+
+def stamp(html, known):
+    def value(m):
+        v = known[m[1]][m[2]]                      # a KeyError here names a token the refresh doesn't fill
+        return f'{v:,}' if isinstance(v, int) else v
+    return re.sub(r'\{\{(\w+)\.(\w+)\}\}', value, html)
 
 NAV = """<nav class="site-nav">
   <a class="brand" href="{root}">Cricket, adjusted</a>
@@ -22,6 +40,8 @@ NAV = """<nav class="site-nav">
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
     return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), n=cur('n'))
+
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -45,7 +65,7 @@ def page(title, body, sources, which, repo):
 <title>{title}</title>
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
-<script>window.DASH_SOURCES = {json.dumps(sources)};</script>
+<script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
 <script src="../assets/dash.js?v={ver("assets/dash.js")}"></script>
 </head>
 <body>
@@ -58,7 +78,7 @@ def page(title, body, sources, which, repo):
 <div id="dash-root">
 {body}
 </div>
-{FOOT.format(repo=repo)}
+{FOOT.format(repo=repo, page=PAGE_FACTS[which])}
 </main>
 </body>
 </html>
@@ -81,7 +101,7 @@ def nerds_page(body, repo):
 {nav_html('n')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo)}
+{FOOT.format(repo=repo, page='all')}
 </main>
 </body>
 </html>
@@ -90,6 +110,7 @@ def nerds_page(body, repo):
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
+    known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',
@@ -102,7 +123,7 @@ if __name__ == '__main__':
     # group is near, the match-by-match file only when an era or team filter needs it.
     for k, f in (('hist_careers', 'hist_tests_careers'), ('hist_box', 'hist_tests_box')):
         T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(page('Test cricket, adjusted', t, T_SRC, 't', repo))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 't', repo), known))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.
@@ -116,7 +137,7 @@ if __name__ == '__main__':
                  hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'),
                  # IPL Auction Value (scripts/ipl_value.py --json): fetched only in IPL mode, by assets/wb-auction.js.
                  ipl_value=lazy('wb_ipl_value'))
-    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo))
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo), known))
     # T20 Leagues (scripts/t20_global_ridge.py --export): the ladder and global ratings load with the page, each
     # league's file only when its pill is clicked.
     L = ('BBL', 'PSL', 'CPL', 'SA20', 'ILT20', 'MLC', 'BLAST', 'BPL', 'LPL', 'SMAT')
@@ -124,9 +145,12 @@ if __name__ == '__main__':
     L_SRC = {'global': lg_url('t20_global'), **{f'lg_{c}': {'url': lg_url(f'lg_{c}'), 'lazy': True} for c in L}}
     os.makedirs('leagues', exist_ok=True)
     lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'l', repo)
-    lg = lg.replace('Data to early December 2026.', 'League data to 21 December 2026.')
-    open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(lg)
+    open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(lg, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
-    open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(nerds_page(n, repo))
-    print('built')
+    open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
+    home = open('index.html', encoding='utf-8').read()
+    home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
+    assert n_stamps == 1, 'index.html lost its data-through stamp'
+    open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
+    print('built; data through', known['all']['through'])

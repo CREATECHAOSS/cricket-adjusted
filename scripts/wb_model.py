@@ -162,7 +162,7 @@ lv = b[b.inn == 1].groupby(['fmt', 'year']).agg(runs=('r_total', 'sum'), balls=(
 lv_rows = [dict(fmt=r.fmt, year=int(r.year), run_rate=round(6 * r.runs / r.balls, 2), matches=int(r.matches)) for r in lv.itertuples() if r.matches >= 5]
 
 meta = [dict(label='Model', value='scripts/wb_model.py in the GitHub repo'),
-        dict(label='Input', value='Cricsheet ball-by-ball: IPL 2008–2026, men\'s T20Is and ODIs between ICC full members and every men\'s World Cup match (Afghanistan from supplemental data), to Dec 2026')]
+        dict(label='Input', value=f'Cricsheet ball-by-ball: IPL 2008–{b.year[b.fmt == "IPL"].max()}, men\'s T20Is and ODIs between ICC full members and every men\'s World Cup match (Afghanistan from supplemental data), to {b.date.max()}')]
 for name, rows in [('wb_exp_table', et_rows), ('wb_levels', lv_rows)]:
     with open(out_dir + '/' + name + '.json', 'w', encoding='utf-8', newline='\n') as dest:
         json.dump(dict(rows=rows, meta=meta), dest, allow_nan=False)

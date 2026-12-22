@@ -1,17 +1,18 @@
-"""Parse Cricsheet-format Test JSONs into a ball-level table (men's Tests only)."""
-import json, glob, sys
-from pathlib import Path
+"""Parse Cricsheet-format Test JSONs into a ball-level table (men's Tests only). The source is the Cricsheet ZIP or its
+extracted folder.
+
+    python scripts/parse.py raw/tests_json.zip scratch
+"""
+import sys
 import pandas as pd
+from cricsheet_io import matches as read_matches
 
 src, out = sys.argv[1], sys.argv[2]
 rows, matches = [], []
-for f in sorted(glob.glob(src + '/*.json')):
-    with open(f, encoding='utf-8') as source:
-        d = json.load(source)
+for mid, d in read_matches(src):
     info = d['info']
     if info.get('gender') != 'male':
         continue
-    mid = Path(f).stem
     people = info.get('registry', {}).get('people', {})
     date = info['dates'][0]
     teams = info['teams']
