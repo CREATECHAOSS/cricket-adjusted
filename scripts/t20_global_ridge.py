@@ -175,7 +175,7 @@ def inventory(B, lg_ball):
 _gram = {}
 
 
-def fit_pcg(design, n, s1, s2, family, pen, phi=1., warm=None, gtol=1e-7, maxiter=5000):
+def fit_pcg(design, n, s1, s2, family, pen, phi=1., warm=None, gtol=1e-7, maxiter=5000, tol=1e-9):
     """Same penalised Gaussian mode as ridge_model.fit_glm, from the normal equations by preconditioned conjugate
     gradients (H = X'NX / phi + penalty). X'NX is cached per weight vector, which makes the tuning grid fast."""
     key = (id(design), float(n.sum()), float(n @ np.arange(len(n))))
@@ -194,7 +194,7 @@ def fit_pcg(design, n, s1, s2, family, pen, phi=1., warm=None, gtol=1e-7, maxite
     r = b - (G @ x) / phi - p0 * x
     z = M * r
     q, rz = z.copy(), r @ z
-    stop = 1e-9 * np.sqrt(b @ (M * b))
+    stop = tol * np.sqrt(b @ (M * b))
     it = 0
     while np.sqrt(rz) > stop and it < maxiter:
         Hq = (G @ q) / phi + p0 * q
@@ -596,6 +596,543 @@ def run(B, args):
     return dict(d=d, G=G, C=C, res=res, lams=lams, V=V, rpo=rpo, last=last)
 
 
+# ----------------------------------------------------------------------------- era-linked talent (audit only so far)
+#
+# talent(player, era) = prior mean + base + walk(era). The walk starts at 0 in the player's first active era and moves by
+# independent N(0, s^2 x years between block midpoints) steps between the eras he plays in: the random walk penalty on
+# delta(t) - delta(t - 1), written in steps so that every penalty stays diagonal. s is one SD for batters and one
+# for bowlers, chosen by 5-fold cross-validation (the EB rule treats linked steps as independent and shrinks them too far); s = 0 with a single block is exactly Model B.
+# The prior mean averages (league, era) talent means over the balls he has in each, with IPL = 0 in every era. A
+# league's means are linked across eras too (POOL_SD), so an era with few or no balls leans on its neighbours. The mean is fixed
+# over his career: only the walk moves him, so changing league does not by itself change his talent.
+# Only gaps between players or leagues inside one era are identified. Era-wide drift is not: ratings are against the
+# average player on the field in that era's IPL.
+
+ERA_SETS = {'blocks': (2008, 2014, 2018, 2021, 2023), '3-year': (2008, 2011, 2014, 2017, 2020, 2023),
+            '2-year': tuple(range(2009, 2027, 2)), 'yearly': tuple(range(2008, 2027))}
+WALK = ('bat_walk', 'bowl_walk')
+WALK_SD = (0., .5, 1., 2., 3., 4.5, 6.5, 9.)     # runs/100 per sqrt(year), tried for batters and for bowlers
+POOL_SD = 2.                                   # league talent mean, runs/100 per sqrt(year)
+SPOT_ERA = (('bat', 'AD Russell'), ('bowl', 'AD Russell'), ('bat', 'DA Warner'), ('bowl', 'SP Narine'), ('bat', 'SP Narine'),
+            ('bat', 'V Kohli'), ('bowl', 'JJ Bumrah'), ('bowl', 'Rashid Khan'), ('bat', 'GJ Maxwell'))
+
+
+def era_labels(edges, last):
+    ends = [e - 1 for e in edges[1:]] + [max(last, edges[-1])]
+    return [str(a) if a == b else f'{a}-{b % 100:02d}' for a, b in zip(edges, ends)], np.array([(a + b) / 2 for a, b in zip(edges, ends)])
+
+
+def era_of(edges, year):
+    return np.maximum(np.searchsorted(edges, year, side='right') - 1, 0)
+
+
+def era_design(G, C, n_share, edges, season='random'):
+    """wb_ridge_model's design plus league, league x season, (league, era) talent means and the player walks."""
+    _gram.clear()   # it is keyed by id(design)
+    d = wb.make_design(G, C['venue'], C['year'], C['home'], C['tail'], C['part'], C['style'], C['vnames'])
+    lg, year = C['league'][G.match], C['year'][G.match]
+    T, L, rows = len(edges), len(NAMES), len(G.n)
+    d.era_row, d.mid = era_of(edges, year), era_labels(edges, C['year'].max())[1]
+    r = np.arange(rows)
+    ls_lab, ls = np.unique(lg * 10000 + year, return_inverse=True)
+    extra = [('league', sparse.csr_matrix((np.ones(rows), (r, lg)), (rows, L))[:, 1:], NAMES[1:], 'fixed'),
+             ('league_season', sparse.csr_matrix((np.ones(rows), (r, ls)), (rows, len(ls_lab))), list(ls_lab),
+              'fixed' if season == 'fixed' else 'league_season')]
+    d.lev, d.pool, d.walk = {}, {}, {}
+    # talent mean of (league, era) = the league's first-era mean + its steps so far; IPL (the first T cells) = 0
+    first_cell = sparse.csr_matrix((np.ones((L - 1) * T), (np.arange(T, L * T), np.repeat(np.arange(L - 1), T))), (L * T, L - 1))
+    steps = sparse.kron(sparse.identity(L, format='csr')[:, 1:], np.tril(np.ones((T, T)), -1)[:, :-1] * np.sqrt(np.diff(d.mid)), format='csr')
+    for role, who in (('bat', G.bat), ('bowl', G.bowl)):
+        S = np.bincount(who * L * T + lg * T + d.era_row, weights=n_share, minlength=C['P'] * L * T).reshape(C['P'], -1)
+        S = sparse.csr_matrix(S / np.maximum(S.sum(1, keepdims=True), 1e-300))
+        d.pool[role], d.pool[role + 'step'] = (S @ first_cell).tocsr(), (S @ steps).tocsr()
+        extra.append((role + '_pool', d.pool[role][who], NAMES[1:], role + '_pool'))
+        if T > 1:
+            extra.append((role + '_poolstep', d.pool[role + 'step'][who], [(g, t) for g in NAMES[1:] for t in range(1, T)], 'pool_step'))
+        lev, row = np.unique(who * T + d.era_row, return_inverse=True)
+        p, e = lev // T, lev % T
+        step = np.flatnonzero(p[1:] == p[:-1]) + 1      # levels that follow an earlier era of the same player
+        ii, jj, vv = [], [], []
+        first = np.searchsorted(p, p)                   # first level of each level's player
+        size = np.sqrt(np.maximum(d.mid[e[step]] - d.mid[e[step - 1]], 0))
+        for j, (s, v) in enumerate(zip(step, size)):
+            end = np.searchsorted(p, p[s], side='right')
+            ii.extend(range(s, end)); jj.extend([j] * (end - s)); vv.extend([v] * (end - s))
+        K = sparse.csr_matrix((vv, (ii, jj)), (len(lev), len(step)))
+        d.lev[role] = dict(player=p, era=e, row=row, first=first)
+        d.walk[role] = K
+        if len(step):
+            extra.append((role + '_walk', K[row], list(lev[step]), role + '_walk'))
+    off, prior = d.X.shape[1], [d.prior]
+    for name, M, labels, pri in extra:
+        d.blocks[name], d.levels[name] = slice(off, off + M.shape[1]), labels
+        prior.append(np.full(M.shape[1], pri, dtype=object))
+        off += M.shape[1]
+    d.X = sparse.hstack([d.X] + [M for _, M, _, _ in extra], format='csr')
+    d.X2 = d.X.multiply(d.X).tocsr()
+    d.prior = np.concatenate([np.asarray(q, dtype=object) for q in prior])
+    return d
+
+
+def walk_lam(sd):
+    return wb.OFF if sd <= 0 else (100 / sd) ** 2
+
+
+def era_tune(d, n, s1, s2, train, rng, matches, label, folds=5):
+    """EB penalties and held-out multipliers as in tune(); then the two walk SDs by cross-validation over matches."""
+    ids = np.unique(matches[train])
+    inner = np.isin(matches, rng.permutation(ids)[:int(round(.15 * len(ids)))]) & train
+    w = (train & ~inner).astype(float)
+    walks = [g for g in WALK if g in d.blocks]
+    held = {g: walk_lam(2.) for g in walks} | ({'pool_step': walk_lam(POOL_SD)} if walks else {})
+    lam, phi = wb.eb_tune(d, n * w, s1 * w, s2 * w, 25, label, tuple(g for g in GROUPS if (d.prior == g).any())) if not walks else (None, None)
+    if walks:
+        pv = wb.penalty_vector
+        wb.penalty_vector = lambda des, la, o=None: pv(des, la, {**held, **(o or {})})
+        try:
+            lam, phi = wb.eb_tune(d, n * w, s1 * w, s2 * w, 25, label, tuple(g for g in GROUPS if (d.prior == g).any()))
+        finally:
+            wb.penalty_vector = pv
+    best, warm = None, None
+    for pm in wb.PM:
+        for cm in wb.CM:
+            tr = {**{g: v * (pm if g in wb.PLAYER_GROUPS else cm) for g, v in lam.items()}, **held}
+            warm = fit_pcg(d, n * w, s1 * w, s2 * w, 'gaussian', wb.penalty_vector(d, tr), phi, warm=warm)
+            e = wb.mse(warm, d, n, s1, s2, inner)
+            if best is None or e < best[0]:
+                best = (e, tr)
+    lam = best[1]
+    if walks:
+        part = np.full(matches.max() + 1, -1)
+        part[ids] = rng.permutation(len(ids)) % folds
+        err = {g: np.zeros((folds, len(WALK_SD))) for g in walks}
+        for k in range(folds):                      # one normal matrix per fold serves the whole grid
+            out = train & (part[matches] == k)
+            v = (train & ~out).astype(float)
+            warm = None
+            for g in walks:
+                for j, sd in enumerate(WALK_SD):
+                    warm = fit_pcg(d, n * v, s1 * v, s2 * v, 'gaussian', wb.penalty_vector(d, {**lam, g: walk_lam(sd)}), phi, warm=warm, tol=1e-6)
+                    eta = warm.eta(d)[out]
+                    err[g][k, j] = np.sum(n[out] * eta ** 2 - 2 * eta * s1[out])
+        N = n[train].sum()
+        for g in walks:
+            e = err[g].sum(0)
+            print(f'    {g} SD: ' + ', '.join(f'{sd:g} {1e4 * (x - e[0]) / N:+.2f}' for sd, x in zip(WALK_SD, e))
+                  + f'  (CV MSE change x1e-4 against no walk; folds better at the minimum: {(err[g][:, e.argmin()] < err[g][:, 0]).sum()}/{folds})')
+            lam = {**lam, g: walk_lam(WALK_SD[e.argmin()])}
+    print('    prior SD, runs/100: ' + ', '.join(f'{g} {100 * v ** -.5:.2f}' for g, v in lam.items() if v < wb.COLLAPSED)
+          + ('  (walk: per sqrt year)' if walks else ''), flush=True)
+    return lam, phi
+
+
+def era_solve(d, n, s1, s2, lam, phi, side, G, lg, with_sd=True):
+    """Ratings per (player, era) and league strength per era, runs/100 against that era's IPL average."""
+    pen = wb.penalty_vector(d, lam)
+    fit = fit_pcg(d, n, s1, s2, 'gaussian', pen, phi)
+    phi = wb.residual_var(n, s1, s2, fit.eta(d))
+    chol, keep = schur_cholesky(d, n, phi, pen) if with_sd else (None, None)
+    T, L = len(d.mid), len(NAMES)
+    out, gaps = dict(fit=fit, phi=phi, size=0 if chol is None else len(keep)), {}
+    for role, sign in (('bat', 1.), ('bowl', -1.)):
+        base = wb.rating_contrasts(d, n, role)[0]
+        codes = d.bat_codes if role == 'bat' else d.bowl_codes
+        v = d.lev[role]
+        D = base[:, np.searchsorted(codes, v['player'])].tocsc()
+        for name, M in ((role + '_pool', d.pool[role][v['player']]), (role + '_poolstep', d.pool[role + 'step'][v['player']]), (role + '_walk', d.walk[role])):
+            if name in d.blocks:
+                Q = sparse.coo_matrix(M)
+                D = D + sparse.csc_matrix((Q.data, (Q.col + 1 + d.blocks[name].start, Q.row)), D.shape)
+        post, var = side[role]
+        val = sign * (D.T @ fit.theta + post[v['player']])
+        W = np.bincount(v['row'] * L + lg, weights=n, minlength=len(val) * L).reshape(-1, L)
+        balls = W.sum(1)
+        level, level_sd = np.full((L, T), np.nan), np.full((L, T), np.nan)
+        true, sd, cols, where = np.empty(len(val)), np.full(len(val), np.nan), [], []
+        for t in range(T):
+            s = v['era'] == t
+            ref = np.where(s, W[:, 0], 0.) / max(W[s, 0].sum(), 1e-12)
+            true[s] = val[s] - ref @ val
+            if with_sd:
+                ubar = D @ ref
+                q = np.flatnonzero(s & (balls >= 100))
+                for part in np.array_split(q, max(len(q) // 400, 1)):
+                    sd[part] = np.sqrt(wb.contrast_sd(chol, keep, D[:, part], ubar) ** 2 + var[v['player'][part]])
+            for g in range(L):
+                tot = W[s, g].sum()
+                if tot:
+                    gap = np.where(s, W[:, g], 0.) / tot - ref
+                    level[g, t] = 100 * (val @ gap)
+                    cols.append(D @ gap); where.append((g, t))
+        gaps[role] = np.array(cols).T
+        if with_sd:
+            level_sd[tuple(np.array(where).T)] = 100 * wb.contrast_sd(chol, keep, sparse.csc_matrix(gaps[role]), np.zeros(D.shape[0]))
+        out[role] = dict(player=v['player'], era=v['era'], balls=balls, by_league=W, true=100 * true, sd=100 * sd, level=level, level_sd=level_sd)
+    if with_sd:
+        out['strength_sd'] = np.full((L, T), np.nan)
+        M = (gaps['bat'] - gaps['bowl']) / 2
+        out['strength_sd'][tuple(np.array(where).T)] = 100 * wb.contrast_sd(chol, keep, sparse.csc_matrix(M), np.zeros(M.shape[0]))
+    return out
+
+
+def role_parts(d, fit):
+    """Each row's batter and bowler terms."""
+    c = fit.coef(d.era)
+    return [sum(d.X[:, d.blocks[r + b]] @ c[d.blocks[r + b]] for b in ('', '_role', '_pool', '_poolstep', '_walk', '_xp') if r + b in d.blocks) for r in ('bat', 'bowl')]
+
+
+def compare(title, G, C, test, base, others, phi, parts=None):
+    """Error of each model on the test rows, and whether its changes to the base model's predictions were right.
+
+    'adjusted' first removes each league-season's mean error, which no model could know in advance. +/- are 90%, by match."""
+    n, s1, s2 = G.n[test], G.s1[test], G.s2[test]
+    ls = np.unique(C['league'][G.match[test]] * 10000 + C['year'][G.match[test]], return_inverse=True)[1]
+    m = np.unique(G.match[test], return_inverse=True)[1]
+
+    def errors(eta, adjust):
+        if adjust:
+            eta = eta + (np.bincount(ls, s1 - n * eta) / np.bincount(ls, n))[ls]
+        return s2 - 2 * eta * s1 + n * eta ** 2, eta
+    N = n.sum()
+    print(f'\n  {title}: {int(N):,} unseen balls, {m.max() + 1} matches')
+    for adjust in (False, True):
+        b, eb = errors(base[test], adjust)
+        mse = b.sum() / N
+        print(f'    {"adjusted" if adjust else "raw":8} Model B RMSE {mse ** .5:.5f}, log-loss {.5 * (np.log(2 * np.pi * phi) + mse / phi):.5f}')
+        for name, eta in others.items():
+            x, ee = errors(eta[test], adjust)
+            diff = np.bincount(m, x - b)
+            se = np.sqrt(np.sum((diff - diff.mean()) ** 2)) / N
+            move = ee - eb
+            den = n @ move ** 2
+            res = np.bincount(m, move * (s1 - n * eb))
+            slope = res.sum() / max(den, 1e-12)
+            sse = np.sqrt(np.sum((res - slope * np.bincount(m, n * move ** 2)) ** 2)) / max(den, 1e-12)
+            q = x.sum() / N
+            print(f'      {name:20} RMSE {q ** .5:.5f} ({q ** .5 - mse ** .5:+.5f}), log-loss {(q - mse) / (2 * phi):+.6f}; MSE x1e-4 '
+                  f'{1e4 * (q - mse):+6.2f} +/-{1e4 * Z90 * se:.2f}; its moves (SD {100 * (den / N) ** .5:.1f} runs/100) were {slope:.0%} +/-{Z90 * sse:.0%} right')
+            if adjust and parts and name in parts:      # which player changes were right? regressed together, league-seasons removed
+                X = np.stack([a[test] - q_[test] for a, q_ in zip(parts[name], parts['Model B'])], 1)
+                X = X - np.stack([np.bincount(ls, n * X[:, j])[ls] / np.bincount(ls, n)[ls] for j in (0, 1)], 1)
+                I = np.linalg.inv(X.T @ (n[:, None] * X))
+                rs = s1 - n * eb
+                k = I @ (X.T @ rs)
+                U = np.stack([np.bincount(m, X[:, j] * (rs - n * (X @ k))) for j in (0, 1)], 1)
+                se2 = np.sqrt(np.diag(I @ (U.T @ U) @ I))
+                print('        ' + '; '.join(f'{r} changes (SD {100 * (n @ X[:, j] ** 2 / N) ** .5:.1f}) {k[j]:.0%} +/-{Z90 * se2[j]:.0%} right' for j, r in enumerate(('batter', 'bowler'))))
+
+
+def era_forward(G, C, first, last, names):
+    """Train on every season before `first`, predict first..last. Penalties are tuned on the training seasons only."""
+    lg, year = C['league'][G.match], C['year'][G.match]
+    n, s1, s2 = G.n, G.s1, G.s2
+    train, test = year < first, (year >= first) & (year <= last)
+    era_check(G, C, train, test, names, f'TRAIN to {first - 1}, PREDICT {first}-{last % 100:02d}')
+
+
+def era_check(G, C, train, test, names, title):
+    n, s1, s2 = G.n, G.s1, G.s2
+    share = n * train                             # a player with no training balls takes the mix of the league he turns up in
+    for who in (G.bat, G.bowl):
+        new = np.bincount(who, weights=n * train, minlength=C['P']) == 0
+        share = share + 1e-9 * n * (test & new[who])
+    keep, etas, parts = train.astype(float), {}, {}
+    print(f'\n{title}')
+    for name in ['Model B', *names]:
+        d, lam, phi = model_setup(name, G, C, share, train)
+        fit = fit_pcg(d, n * keep, s1 * keep, s2 * keep, 'gaussian', wb.penalty_vector(d, lam), phi)
+        etas[name], parts[name] = fit.eta(d), role_parts(d, fit)
+        if name == 'Model B':
+            phi_b = phi
+            off = {g: wb.OFF for g in wb.PLAYER_GROUPS}
+            pen = wb.penalty_vector(d, {**lam, **off})
+            for r in ('bat_pool', 'bowl_pool'):
+                pen[d.blocks[r]] = wb.OFF
+            blank = fit_pcg(d, n * keep, s1 * keep, s2 * keep, 'gaussian', pen, phi).eta(d)
+    b = etas.pop('Model B')
+    compare(title, G, C, test, b, {'no players at all': blank, **etas}, phi_b, parts)
+
+
+def era_bridge(G, C, names, folds=3, min_balls=120):
+    """Hide the 2023+ IPL balls of a third of the players who have 120+ balls there and 120+ balls anywhere else, predict them
+    from everything else (their earlier IPL seasons and their other leagues), and compare. The league mix stays known."""
+    n, s1, s2, lg, year = G.n, G.s1, G.s2, C['league'][G.match], C['year'][G.match]
+    ipl = (lg == 0) & (year >= 2023)
+    rng, fold = np.random.default_rng(1), {}
+    for role, who in (('bat', G.bat), ('bowl', G.bowl)):
+        a, b = (np.bincount(who, weights=n * s, minlength=C['P']) for s in (ipl, ~ipl))
+        i = np.flatnonzero((a >= min_balls) & (b >= min_balls))
+        f = np.full(C['P'], -1); f[i] = rng.permutation(len(i)) % folds
+        fold[role] = f, len(i)
+    every, etas, seen, phi_b = np.ones(len(n), bool), {}, np.zeros(len(n), bool), None
+    print(f'\nHIDDEN 2023-26 IPL BALLS of {fold["bat"][1]} batters and {fold["bowl"][1]} bowlers')
+    for name in ['Model B', *names]:
+        d, lam, phi = model_setup(name, G, C, n, ~ipl)   # tuning never sees the hidden balls
+        phi_b = phi_b or phi
+        etas[name] = np.zeros(len(n))
+        for k in range(folds):
+            h = ipl & ((fold['bat'][0][G.bat] == k) | (fold['bowl'][0][G.bowl] == k))
+            w = (~h).astype(float)
+            if name == 'forecast':
+                d = forecast_design(G, C, n, ~h)      # his hidden balls are not experience either
+            e = fit_pcg(d, n * w, s1 * w, s2 * w, 'gaussian', wb.penalty_vector(d, lam), phi).eta(d)
+            for role, who, other in (('bat', G.bat, 'bowl'), ('bowl', G.bowl, 'bat')):
+                mine = ipl & (fold[role][0][who] == k) & (fold[other][0][G.bowl if role == 'bat' else G.bat] != k)
+                etas[name + role] = etas.get(name + role, np.zeros(len(n))) + np.where(mine, e, 0)
+                if name == 'Model B':
+                    fold[role + 'rows'] = fold.get(role + 'rows', np.zeros(len(n), bool)) | mine
+    for role in ('bat', 'bowl'):
+        compare(f'Hidden {"batters" if role == "bat" else "bowlers"}', G, C, fold[role + 'rows'], etas['Model B' + role],
+                {m: etas[m + role] for m in names}, phi_b)
+
+
+def era_report(B, G, C, V, name):
+    t0 = time.perf_counter()
+    n, s1, s2, lg = G.n, G.s1, G.s2, C['league'][G.match]
+    base, _, season = name.partition('+')
+    edges = ERA_SETS[base]
+    lab, _ = era_labels(edges, C['year'].max())
+    d = era_design(G, C, n, edges, season or 'random')
+    print(f'\nERA MODEL "{name}": {int(n.sum()):,} balls, {d.X.shape[1]:,} parameters')
+    every = np.ones(len(n), bool)
+    lam, phi = era_tune(d, n, s1, s2, every, np.random.default_rng(2718), G.match, '  ' + name)
+    t1 = time.perf_counter()
+    R = era_solve(d, n, s1, s2, lam, phi, side_terms(B, V), G, lg)
+    print(f'  tuning {t1 - t0:.0f}s; fit and exact posterior ({R["size"]:,} x {R["size"]:,}) {time.perf_counter() - t1:.0f}s')
+    T, L, W = len(edges), len(NAMES), max(len(x) for x in lab)
+    st = (R['bat']['level'] + R['bowl']['level']) / 2
+    for title, M, sd in (('OVERALL (mean of batters and bowlers)', st, R['strength_sd']), ('BATTERS', R['bat']['level'], R['bat']['level_sd']),
+                         ('BOWLERS', R['bowl']['level'], R['bowl']['level_sd'])):
+        print(f'\nLEAGUE STRENGTH BY ERA, {title}: runs/100 vs that era\'s IPL, +/- 90%')
+        print(f'  {"League":7}' + ''.join(f'{x:>15}' for x in lab))
+        for g in np.argsort(-np.nan_to_num(M[:, -1], nan=-99), kind='stable'):
+            print(f'  {NAMES[g]:7}' + ''.join(f'{"-":>15}' if np.isnan(M[g, t]) else f'{"0.0":>15}' if g == 0
+                                              else f'{M[g, t]:+8.1f} +/-{Z90 * sd[g, t]:4.1f}' for t in range(T)))
+    name_of = {B.names[k]: k for k in np.argsort(np.bincount(np.r_[G.bat, G.bowl], weights=np.r_[n, n], minlength=C['P']), kind='stable')}
+    print('\nTRAJECTORIES: talent vs that era\'s IPL average, runs/100, +/- 90% (balls in the era)')
+    print(f'  {"Player":20}' + ''.join(f'{x:>21}' for x in lab))
+    for role, who in SPOT_ERA:
+        Q = R[role]
+        s = np.flatnonzero(Q['player'] == name_of[who])
+        cell = {Q['era'][i]: f'{Q["true"][i]:+.1f}' + (f' +/-{Z90 * Q["sd"][i]:.0f}' if np.isfinite(Q['sd'][i]) else '') + f' ({int(Q["balls"][i])})' for i in s}
+        print(f'  {who + " " + role:20}' + ''.join(f'{cell.get(t, "-"):>21}' for t in range(T)))
+    for role in ('bat', 'bowl'):
+        Q = R[role]
+        floor = np.where((Q['balls'] >= 300) & np.isfinite(Q['sd']), Q['true'] - Z90 * Q['sd'], -np.inf)
+        order = np.argsort(-floor, kind='stable')
+        now = [i for i in order if Q['era'][i] == T - 1][:15]
+        best, seen = [], set()
+        for i in order:
+            if Q['player'][i] not in seen:
+                seen.add(Q['player'][i]); best.append(i)
+        f = lambda i, era: (f'{B.names[Q["player"][i]][:20]:20} {(lab[Q["era"][i]] if era else ""):>{W if era else 0}} {Q["true"][i]:+6.1f} '
+                            f'{floor[i]:+6.1f} {int(Q["balls"][i]):5,d}b')
+        print(f'\nTOP 15 {"BATTERS" if role == "bat" else "BOWLERS"} by floor (>= 300 balls in the era): talent, floor, balls')
+        print(f'      {"CURRENT, " + lab[-1]:46}   PEAK ERA, all time')
+        for k, (i, j) in enumerate(zip(now, best[:15]), 1):
+            print(f'  {k:2}  {f(i, False):46}   {f(j, True)}')
+    return R
+
+
+# ---- forecasting model
+#
+# The random walk above carries a player's latest form forward in full, which forecasts no better than Model B. Here
+#   talent(player, year) = prior mean + base + form(year) + experience(year)
+# form is a mean-reverting AR(1): SD FORM_SD, and only FORM_KEEP of it survives each year. The base gets BASE_SHRINK times
+# Model B's penalty, since form now explains part of the spread. Experience is known before the season starts: log balls in the
+# previous two calendar years (all 11 leagues), and whether he has no earlier balls here at all.
+# The constants were chosen on one-year-ahead forecasts of 2019-2024; 2025-26 was kept out of that choice.
+
+FORM_SD, FORM_KEEP, BASE_SHRINK = 7., .85, 3.
+XP_SD = 100.                                  # experience effects, runs/100: almost unpenalised
+
+
+def form_block(who, year):
+    """Levels (player x 10000 + year), each row's level, and K: unit-variance AR(1) levels = K @ independent yearly shocks."""
+    lev, row = np.unique(who * 10000 + year, return_inverse=True)
+    p, y = lev // 10000, lev % 10000
+    ii, jj, vv = [], [], []
+    for i in range(len(lev)):
+        if i == 0 or p[i] != p[i - 1]:
+            start, c = i, [1.]
+        else:
+            r = FORM_KEEP ** (y[i] - y[i - 1])
+            c = [r * x for x in c] + [(1 - r * r) ** .5]
+        ii += [i] * len(c); jj += range(start, i + 1); vv += c
+    return lev, row, sparse.csr_matrix((vv, (ii, jj)), (len(lev), len(lev)))
+
+
+def experience(who, year, balls, P):
+    """f(players, seasons) -> [log balls in the two previous years, no earlier balls], from the balls given."""
+    first = int(year.min())
+    H = np.zeros((P, int(year.max()) - first + 3))
+    np.add.at(H, (who, year - first + 1), balls)
+    cum = np.cumsum(H, 1)                      # cum[:, k]: balls up to and including year first + k - 1
+
+    def f(players, seasons):
+        k = np.asarray(seasons) - first
+        before = cum[players, k]
+        return np.stack([np.log1p((before - cum[players, np.maximum(k - 2, 0)]) / 50), 1. * (before < .5)], 1)
+    return f
+
+
+def forecast_design(G, C, n_share, train):
+    """Model B's design plus yearly form and experience. Seasons after the last training one see experience as it stood then."""
+    d = era_design(G, C, n_share, (2008,))
+    year = C['year'][G.match]
+    seen = np.minimum(year, year[train].max() + 1)
+    d.form, d.xp, extra = {}, {}, []
+    for role, who in (('bat', G.bat), ('bowl', G.bowl)):
+        lev, row, K = form_block(who, year)
+        d.form[role], d.xp[role] = (lev, K), experience(who, year, G.n * train, C['P'])
+        extra += [(role + '_walk', K[row], list(lev), 'form'),
+                  (role + '_xp', sparse.csr_matrix(d.xp[role](who, seen)), ['log balls, last 2 years', 'no earlier balls'], 'xp')]
+    off, prior = d.X.shape[1], [d.prior]
+    for name, M, labels, pri in extra:
+        d.blocks[name], d.levels[name] = slice(off, off + M.shape[1]), labels
+        prior.append(np.full(M.shape[1], pri, dtype=object))
+        off += M.shape[1]
+    d.X = sparse.hstack([d.X] + [M for _, M, _, _ in extra], format='csr')
+    d.X2 = d.X.multiply(d.X).tocsr()
+    d.prior = np.concatenate(prior)
+    _gram.clear()
+    return d
+
+
+def forecast_lam(lam):
+    """Model B's penalties -> the forecasting model's."""
+    return {**{g: v * (BASE_SHRINK if g in wb.PLAYER_GROUPS else 1) for g, v in lam.items()},
+            'form': (100 / FORM_SD) ** 2, 'xp': (100 / XP_SD) ** 2}
+
+
+def posterior_draws(d, n, phi, pen, draws, rng, tol=1e-3):
+    """Exact Gaussian posterior noise by perturb-and-solve, all draws at once: no dense matrix. Params x draws."""
+    G, diag = next(iter(_gram.values()))
+    e = np.sqrt(n / phi)[:, None] * rng.standard_normal((len(n), draws))
+    g = d.X.T @ e
+    g[d.era] = np.cumsum(g[d.era][::-1], 0)[::-1]
+    p0 = np.r_[0., pen][:, None]
+    R = np.vstack([e.sum(0), g]) + np.sqrt(p0) * rng.standard_normal((len(p0), draws))
+    del e, g
+    A = (G / phi + sparse.diags(p0[:, 0])).tocsr()
+    M = 1 / A.diagonal()[:, None]
+    X, Z = np.zeros_like(R), M * R
+    Q, rz = Z.copy(), np.sum(R * Z, 0)
+    stop = tol * np.sqrt(rz)
+    for _ in range(2000):
+        AQ = A @ Q
+        a = rz / np.sum(Q * AQ, 0)
+        X += a * Q
+        R -= a * AQ
+        Z = M * R
+        rz, old = np.sum(R * Z, 0), rz
+        if (np.sqrt(rz) <= stop).all():
+            return X
+        Q = Z + (rz / old) * Q
+    raise RuntimeError('posterior draws did not converge')
+
+
+def forecast_report(B, G, C, V, draws=100):
+    """Projected talent for the next season, against the projected average of the latest IPL's players."""
+    t0 = time.perf_counter()
+    n, s1, s2, lg, year = G.n, G.s1, G.s2, C['league'][G.match], C['year'][G.match]
+    every, last, side = np.ones(len(n), bool), int(year.max()), side_terms(B, V)
+    b = era_design(G, C, n, (2008,))
+    lam, phi = era_tune(b, n, s1, s2, every, np.random.default_rng(2718), G.match, '  Model B')
+    fb = fit_pcg(b, n, s1, s2, 'gaussian', wb.penalty_vector(b, lam), phi)
+    d = forecast_design(G, C, n, every)
+    pen = wb.penalty_vector(d, forecast_lam(lam))
+    t1 = time.perf_counter()
+    fit = fit_pcg(d, n, s1, s2, 'gaussian', pen, phi)
+    t2 = time.perf_counter()
+    noise = posterior_draws(d, n, phi, pen, draws, np.random.default_rng(7))
+    print(f'  tuning {t1 - t0:.0f}s, fit {t2 - t1:.0f}s, {draws} posterior draws {time.perf_counter() - t2:.0f}s; {d.X.shape[1]:,} parameters')
+    out, level = {}, {}
+    for role, sign, who in (('bat', 1., G.bat), ('bowl', -1., G.bowl)):
+        codes = d.bat_codes if role == 'bat' else d.bowl_codes
+        post, var = side[role]
+        D, D0 = (wb.rating_contrasts(x, n, role)[0].tocsc() for x in (d, b))
+        P_ = sparse.coo_matrix(d.pool[role][codes])
+        D0 = D0 + sparse.csc_matrix((P_.data, (P_.col + 1 + b.blocks[role + '_pool'].start, P_.row)), D0.shape)
+        lev, K = d.form[role]
+        end = np.searchsorted(lev // 10000, codes, side='right') - 1            # his latest season
+        fade = FORM_KEEP ** (last + 1. - lev[end] % 10000)
+        for name, M in ((role + '_pool', d.pool[role][codes]), (role + '_walk', sparse.diags(fade) @ K[end]),
+                        (role + '_xp', d.xp[role](codes, np.full(len(codes), last + 1)))):
+            M = sparse.coo_matrix(M)
+            D = D + sparse.csc_matrix((M.data, (M.col + 1 + d.blocks[name].start, M.row)), D.shape)
+        row = np.searchsorted(codes, who)
+        W = np.stack([np.bincount(row, weights=n * (lg == g) * (year == last), minlength=len(codes)) for g in range(len(NAMES))], 1)
+        tot = W.sum(0)
+        S = W / np.maximum(tot, 1e-12)
+        val, old = (sign * (Q.T @ f.theta + post[codes]) for Q, f in ((D, fit), (D0, fb)))
+        E = sign * (D.T @ noise)
+        E += np.sqrt(var[codes])[:, None] * np.random.default_rng(8).standard_normal(E.shape)
+        sd = (E - S[:, 0] @ E).std(1)
+        level[role] = np.where(tot > 0, S.T @ val - S[:, 0] @ val, np.nan), S.T @ E - S[:, 0] @ E, S.T @ old - S[:, 0] @ old
+        recent = np.bincount(row, weights=n * (year >= last - 1), minlength=len(codes))
+        out[role] = dict(codes=codes, true=100 * (val - S[:, 0] @ val), old=100 * (old - S[:, 0] @ old), sd=100 * sd, recent=recent,
+                         balls=np.bincount(row, weights=n, minlength=len(codes)))
+        xp = 100 * sign * fit.coef(d.era)[d.blocks[role + '_xp']]
+        print(f'  experience, {role}: {xp[0] * np.log(9):+.1f} runs/100 for 400 balls in the last two years against none; {xp[1]:+.1f} for a newcomer')
+    st = [(level['bat'][i] + level['bowl'][i]) / 2 for i in range(3)]
+    print(f'\nLEAGUE STRENGTH, players of {last}, projected to {last + 1}: runs/100 vs the IPL, +/- 90%; Model B on the same players')
+    for g in np.argsort(-np.nan_to_num(st[0], nan=-9)):
+        if np.isfinite(st[0][g]):
+            print(f'  {NAMES[g]:7} {100 * st[0][g]:+6.1f} +/-{100 * Z90 * st[1][g].std():4.1f}   Model B {100 * st[2][g]:+6.1f}')
+    for role in ('bat', 'bowl'):
+        Q = out[role]
+        ok = Q['recent'] >= 300
+        floor = np.where(ok, Q['true'] - Z90 * Q['sd'], -np.inf)
+        rank = {i: k for k, i in enumerate(np.argsort(np.where(ok, -Q['old'], np.inf), kind='stable'), 1)}
+        print(f'\nTOP 15 {"BATTERS" if role == "bat" else "BOWLERS"} for {last + 1} by floor (>= 300 balls in {last - 1}-{last % 100}): '
+              'projected, floor, Model B (its rank by talent), balls')
+        for k, i in enumerate(np.argsort(-floor)[:15], 1):
+            print(f'  {k:2} {B.names[Q["codes"][i]][:22]:22} {Q["true"][i]:+6.1f} {floor[i]:+6.1f}   {Q["old"][i]:+6.1f} ({rank[i]:3}) {int(Q["balls"][i]):6,d}')
+        q = ok
+        print(f'  spread of ratings: projected SD {Q["true"][q].std():.1f}, Model B {Q["old"][q].std():.1f}; correlation {np.corrcoef(Q["true"][q], Q["old"][q])[0, 1]:.2f} ({q.sum()} players)')
+        name_of = {B.names[c]: j for j, c in sorted(enumerate(Q['codes']), key=lambda x: Q['balls'][x[0]])}
+        print('  ' + '; '.join(f'{w} {Q["true"][name_of[w]]:+.1f} (B {Q["old"][name_of[w]]:+.1f})' for r, w in SPOT_ERA if r == role))
+    return out
+
+
+def model_setup(name, G, C, share, train):
+    """Design of a named model and the function that tunes it."""
+    n, s1, s2 = G.n, G.s1, G.s2
+    if name == 'forecast':
+        b = era_design(G, C, share, (2008,))
+        lam, phi = era_tune(b, n, s1, s2, train, np.random.default_rng(2718), G.match, '  forecast (from Model B)')
+        return forecast_design(G, C, share, train), forecast_lam(lam), phi
+    base, _, season = name.partition('+')
+    d = era_design(G, C, share, (2008,) if base == 'Model B' else ERA_SETS[base], season or 'random')
+    return (d, *era_tune(d, n, s1, s2, train, np.random.default_rng(2718), G.match, '  ' + name))
+
+
+def era_audit(B, args):
+    V = wb.ball_values(B)
+    G = wb.contest_groups(B, V)
+    tail, part, style = wb.player_roles(B, 'IPL')
+    vnames = sorted({m['venue'] for m in B.matches})
+    code = {v: i for i, v in enumerate(vnames)}
+    C = dict(P=len(B.names), tail=tail, part=part, style=style, vnames=vnames,
+             venue=np.array([code[m['venue']] for m in B.matches]), year=np.array([m['year'] for m in B.matches]),
+             home=np.array([m['home'] for m in B.matches], float), league=np.array([m['league'] for m in B.matches]))
+    models = args.era_models.split(',')
+    for job in args.era_audit.split(','):
+        t0 = time.perf_counter()
+        if job == 'report':
+            forecast_report(B, G, C, V) if models[0] == 'forecast' else era_report(B, G, C, V, models[0])
+        elif job == 'bridge':
+            era_bridge(G, C, models)
+        elif job == 'random':
+            pick = np.random.default_rng(99).random(len(B.matches)) < .15
+            era_check(G, C, ~pick[G.match], pick[G.match], models, 'UNSEEN MATCHES at random (15%)')
+        else:
+            first, _, last = job.partition('-')
+            era_forward(G, C, int(first), int(last), models)
+        print(f'\n  [{job}: {time.perf_counter() - t0:.0f}s]', flush=True)
+
+
 # ----------------------------------------------------------------------------- export
 
 def num(x, digits=1):
@@ -811,11 +1348,16 @@ def main(argv=None):
     ap.add_argument('--check-solver', action='store_true')
     ap.add_argument('--export', action='store_true', help='Write data/leagues/*.json')
     ap.add_argument('--out-dir', type=Path, default=wb.ROOT / 'data' / 'leagues')
+    ap.add_argument('--era-audit', metavar='JOBS', help='Era-linked talent, print only: report, bridge, random or FIRST-LAST (predict '
+                    'those seasons from earlier ones), comma-separated')
+    ap.add_argument('--era-models', default='blocks', help=f'Comma-separated from {", ".join(ERA_SETS)}; add +fixed for fixed league x season effects; or forecast (mean-reverting form and experience)')
     args = ap.parse_args(argv)
     t0 = time.perf_counter()
     B = load_all(args.raw_dir, args.cache_dir, args.workers)
     m_league = np.array([m['league'] for m in B.matches])
     print(f'Read {len(B.matches):,} matches, {len(B["match"]):,} deliveries, {len(B.ids):,} players in {time.perf_counter() - t0:.0f}s')
+    if args.era_audit:
+        return era_audit(B, args)
     inventory(B, m_league[B['match']])
     if args.inventory:
         return B
