@@ -2,17 +2,21 @@
 // No page code in here, so scripts/test_draft_season.js can test it. assets/draft-season-page.js draws it.
 //
 // A season is one plain object `s` that holds player ids, never players, so saving it is JSON.stringify(s).
-// Tiredness and knocks are invented: nothing in the ball data supports them. They are mild and can be switched off.
+// Tiredness, knocks and (from a career's second season) form are invented: nothing in the ball data supports them. They are mild and
+// share one switch. assets/draft-career.js carries the clubs from one season to the next.
 (function (root, make) {
-  if (typeof module === 'object' && module.exports) module.exports = make(); else root.DraftSeason = make();
-})(typeof self !== 'undefined' ? self : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = make(require('./draft-engine.js')); else root.DraftSeason = make(root.DraftEngine);
+})(typeof self !== 'undefined' ? self : this, function (Dice) {
   'use strict';
+  const random = Dice.random;
   const TEAMS = 8, SQUAD = 15, PICKS = TEAMS * SQUAD, ROUNDS = 2 * (TEAMS - 1), VERSION = 1;
   const SKILL = {analyst: 0, selector: 1.2, fan: 3.5};               // how loosely a computer team picks (runs a match)
   const RIVALS = ['analyst', 'analyst', 'selector', 'selector', 'selector', 'fan', 'fan'];
   const FINALS = ['q1', 'el', 'q2', 'final'];
   // Invented: matches tire a player and a match off rests him. At his most tired he is worth about 2 runs a match less.
   const LOAD = {match: 10, ball: 0.5, rest: 45, fresh: 45, full: 100, worst: 0.012}, KNOCK = {fresh: 0.02, tired: 0.03};
+  // Invented: form drifts from season to season and fades back. One step is worth about a run a match, and nobody goes beyond two.
+  const FORM = {step: 0.006, keep: 0.6, most: 2};
   const NAMES = {
     'Wankhede Stadium': 'Mumbai Tides', 'Chinnaswamy Stadium': 'Bengaluru Monsoons', Chepauk: 'Chennai Mariners', 'Eden Gardens': 'Kolkata Trams',
     'Narendra Modi Stadium': 'Ahmedabad Kites', 'Arun Jaitley Stadium': 'Delhi Lanterns', MCG: 'Melbourne Larrikins', SCG: 'Sydney Ferries',
@@ -21,6 +25,20 @@
     'Sharjah Cricket Stadium': 'Sharjah Dhows', 'Gaddafi Stadium': 'Lahore Minarets', 'Providence Stadium': 'Guyana Rivers', 'Warner Park': 'St Kitts Volcanoes',
     'Premadasa Stadium': 'Colombo Catamarans', 'Shere Bangla Stadium': 'Dhaka Rickshaws', 'Grand Prairie Stadium': 'Dallas Drovers',
   };
+
+  // The same small random number every time for the same words: form needs no saving, only the career's seed.
+  function dice(text) {
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+    const rng = random(h);
+    return Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
+  }
+  // A player's form in season `no`: 0 in the first, then 0.6 of last season's plus a fresh draw, with a spread of about one step.
+  function form(seed, id, no) {
+    let f = 0;
+    for (let k = Math.max(2, no - 12); k <= no; k++) f = FORM.keep * f + 0.8 * dice(`${seed}:${id}:${k}`);
+    return Math.max(-FORM.most, Math.min(FORM.most, f));
+  }
 
   function shuffle(list, rng) {
     const l = list.slice();
@@ -84,6 +102,7 @@
       const gone = new Set(s.squads.flat());
       return data.players.filter((q) => !gone.has(q.id) && POOLS[s.pool](q));
     }
+    const everyone = (s) => data.players.filter(POOLS[s.pool]);
     const mayTake = (s, t, q) => E.allowed(men(s.squads[t]), q, SQUAD);
     function take(s, q, rng) {
       const t = turn(s);
@@ -97,6 +116,14 @@
       const t = turn(s);
       return E.pick(men(s.squads[t]), pool(s), wait(s), rng, looseness == null ? SKILL[s.skill[t]] || 0 : looseness, SQUAD);
     }
+    // The next season of a career: the same clubs, their squads still whole. The career trims and refills them, then calls kickOff.
+    function next(s, rng) {
+      const n = {v: VERSION, stage: 'keep', pool: s.pool, knocks: s.knocks, names: s.names.slice(), homes: s.homes.slice(), skill: s.skill.slice(), order: shuffle(s.order, rng),
+        squads: s.squads.map((l) => l.slice()), called: {}, xi: [], round: 0, league: [], finals: [], stats: {}, load: {}, out: {}, swaps: [], news: [], best: null,
+        no: (s.no || 1) + 1, seed: s.seed == null ? Math.floor(rng() * 1e9) : s.seed};
+      n.squads.flat().forEach((id) => { n.called[id] = s.called[id]; });
+      return n;
+    }
     function kickOff(s, rng) {
       s.stage = 'league';
       s.league = fixtures(shuffle(s.order, rng)).map((games) => games.map(([h, a]) => ({h, a})));
@@ -107,12 +134,23 @@
     const tired = (s, id) => (s.knocks ? Math.min(1, Math.max(0, ((s.load[id] || 0) - LOAD.fresh) / (LOAD.full - LOAD.fresh))) : 0);
     const missing = (s, id) => (s.knocks ? s.out[id] || 0 : 0);
     const ready = (s, t) => s.squads[t].filter((id) => !missing(s, id));
-    // The player as he is today: every ending of a ball tilted against him by its value, a little, if he is tired.
-    function today(s, id) {
-      const q = get(id), x = 100 * LOAD.worst * tired(s, id);
-      if (!x) return q;
+    // Every ending of a ball tilted against a player by its value; a negative x helps him.
+    function tilted(q, x) {
       const tilt = (f, by) => f.map((v, k) => v + by * value[k]);
       return Object.assign({}, q, {ready: false, batf: q.batf && q.batf.map((f, i) => (i < 3 ? tilt(f, -x) : f)), bowlf: q.bowlf && q.bowlf.map((f) => tilt(f, x))});
+    }
+    const formOf = (s, id) => (s.knocks && s.no > 1 ? form(s.seed, id, s.no) : 0);
+    // The player this season, with his form but rested; and as he is today, tired or not. His file entry itself if neither changes him.
+    let kept = new Map(), keptFor = '';
+    function fresh(s, id) {
+      if (!s.knocks || !(s.no > 1)) return get(id);
+      if (keptFor !== `${s.seed}:${s.no}`) { kept = new Map(); keptFor = `${s.seed}:${s.no}`; }
+      if (!kept.has(id)) kept.set(id, tilted(get(id), -100 * FORM.step * formOf(s, id)));
+      return kept.get(id);
+    }
+    function today(s, id) {
+      const x = 100 * LOAD.worst * tired(s, id);
+      return x ? tilted(get(id), x - 100 * FORM.step * formOf(s, id)) : fresh(s, id);
     }
     function setKnocks(s, on) { s.knocks = on; s.load = {}; s.out = {}; }
     function afterMatch(s, games, rng) {            // games: [{teams, innings}] just played
@@ -276,8 +314,31 @@
       if (!s.squads[t].includes(out) || s.squads.some((l) => l.includes(q.id)) || !POOLS[s.pool](q)) return 'He isn’t available.';
       return legal(men(squad)) && legal(men(squad.filter((id) => !missing(s, id)))) ? null : 'You would be short of five bowlers or a keeper.';
     }
+    // What a man who changes teams half-way had done for the one he leaves, so a club's records stay its own.
+    function leave(s, t, id) {
+      const x = s.stats[id];
+      s.half = s.half || {};
+      if (x && !s.half[id]) s.half[id] = {t, m: x.m, r: x.r, w: x.w, v: x.v};
+    }
+    // What each man did for team t this season: [{id, m, r, w, v}].
+    function doneFor(s, t) {
+      const ids = new Set([...s.squads[t], ...s.swaps.filter((x) => x.t === t).map((x) => x.out), ...Object.keys(s.half || {})]), where = new Map();
+      s.squads.forEach((l, i) => l.forEach((id) => where.set(id, i)));
+      return [...ids].map((id) => {
+        const x = s.stats[id] || {m: 0, r: 0, w: 0, v: 0}, h = (s.half || {})[id], now = where.has(id) ? where.get(id) === t : !h, row = {id, m: 0, r: 0, w: 0, v: 0};
+        for (const k of ['m', 'r', 'w', 'v']) row[k] = (h && h.t === t ? h[k] : 0) + (now ? x[k] - (h ? h[k] : 0) : 0);
+        return row;
+      }).filter((x) => x.m || where.get(x.id) === t);
+    }
+    // Two clubs exchange men, as many each way. The caller has checked that both may (draft-career.js).
+    function trade(s, t, give, get_) {
+      const change = (team, from, to) => { from.forEach((id) => leave(s, team, id)); s.squads[team] = s.squads[team].map((id) => (from.includes(id) ? to[from.indexOf(id)] : id)); };
+      change(0, give, get_); change(t, get_, give);
+      if (s.xi.length) mend(s);
+    }
     function swap(s, t, out, q) {
       if (swapFault(s, t, out, q)) return false;
+      leave(s, t, out);
       s.squads[t][s.squads[t].indexOf(out)] = q.id;
       s.called[q.id] = q.name;
       s.swaps.push({t, out, in: q.id});
@@ -286,9 +347,9 @@
       return true;
     }
     function computerSwap(s, t, rng) {               // lets go of whoever is missed least, if the pool has better
-      const squad = men(s.squads[t]), worth = (l) => { const w = E.teamWorth(l); return w.bat + w.bowl; }, xi = E.bestXI(squad), bench = squad.filter((q) => !xi.includes(q));
+      const now = (id) => fresh(s, id), squad = s.squads[t].map(now), worth = (l) => { const w = E.teamWorth(l); return w.bat + w.bowl; }, xi = E.bestXI(squad), bench = squad.filter((q) => !xi.includes(q));
       const out = bench.reduce((a, b) => (worth([b]) < worth([a]) ? b : a)), left = squad.filter((q) => q !== out);
-      const q = E.pick(left, pool(s), 0, rng, SKILL[s.skill[t]] || 0, SQUAD);
+      const q = E.pick(left, pool(s).map((x) => now(x.id)), 0, rng, SKILL[s.skill[t]] || 0, SQUAD);
       if (q && worth([q]) > worth([out]) + 0.5) swap(s, t, out.id, q);
     }
     function closeWindow(s, rng) { (s.after || []).forEach((t) => computerSwap(s, t, rng)); delete s.after; s.stage = 'league'; }
@@ -296,7 +357,7 @@
     // ---------- figures ----------
     // The season's best by a figure: 'r' runs, 'w' wickets, 'v' runs above an average player.
     function leaders(s, k, n) {
-      const team = new Map();
+      const team = new Map(Object.entries(s.half || {}).map(([id, h]) => [id, h.t]));
       s.swaps.forEach((x) => team.set(x.out, x.t));
       s.squads.forEach((l, t) => l.forEach((id) => team.set(id, t)));
       const tie = {r: (x) => -x.b, w: (x) => -x.c, v: () => 0}[k];
@@ -322,33 +383,36 @@
     function restore(v, rng) {
       try {
         const s = JSON.parse(JSON.stringify(v)), whole = (l, n) => Array.isArray(l) && l.length === n;
-        if (s.v !== VERSION || !['draft', 'league', 'window', 'finals', 'done'].includes(s.stage) || !POOLS[s.pool] || !whole(s.squads, TEAMS) || !whole(s.names, TEAMS) || !whole(s.homes, TEAMS) || !whole(s.skill, TEAMS)) return null;
+        if (s.v !== VERSION || !['draft', 'keep', 'auction', 'league', 'window', 'finals', 'done'].includes(s.stage) || !POOLS[s.pool] || !whole(s.squads, TEAMS) || !whole(s.names, TEAMS) || !whole(s.homes, TEAMS) || !whole(s.skill, TEAMS)) return null;
         if (!whole(s.order, TEAMS) || new Set(s.order).size !== TEAMS || s.order.some((t) => !(t >= 0 && t < TEAMS))) return null;
         const all = s.squads.flat();
         if (new Set(all).size !== all.length || !['called', 'stats', 'load', 'out'].every((k) => s[k] && typeof s[k] === 'object') || !['news', 'swaps', 'finals', 'xi'].every((k) => Array.isArray(s[k]))) return null;
-        if (s.stage !== 'draft' && (!whole(s.league, ROUNDS) || s.squads.some((l) => l.length !== SQUAD))) return null;
+        const early = ['draft', 'keep', 'auction'].includes(s.stage);
+        if (s.no != null && !(s.no >= 1 && Number.isFinite(s.seed))) return null;
+        if ((!early && !whole(s.league, ROUNDS)) || s.squads.some((l) => (early && s.stage !== 'keep' ? l.length > SQUAD : l.length !== SQUAD))) return null;
         if (all.some((id) => !get(id))) s.news = [];
         s.squads.forEach((l, t) => {
           const lost = l.filter((id) => !get(id));
           for (const id of lost) {
             const at = l.indexOf(id), left = men(l.filter((x) => get(x))), q = E.pick(left, pool(s), 0, rng, 0, SQUAD);
+            if (s.stats[id]) leave(s, t, id);
             l[at] = q.id; s.called[q.id] = q.name;
             delete s.out[id]; delete s.load[id];
             if (t === 0) s.news.push(`${s.called[id] || 'One of your players'} is no longer in the player file. ${q.name} takes his place.`);
           }
         });
-        if (s.stage !== 'draft' && s.stage !== 'done') {
+        if (!early && s.stage !== 'done') {
           mend(s);
           if (s.squads.some((l, t) => !legal(men(ready(s, t))))) s.out = {};
         }
         if ((s.stage === 'finals' && !games(s).length) || (s.stage === 'done' && s.finals.length !== FINALS.length)) return null;
-        if (s.stage !== 'draft') standings(s);
+        if (!early) standings(s);
         return s;
       } catch (e) { return null; }
     }
 
-    return {create, turn, wait, pool, mayTake, take, choose, picked, get, men, today, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
+    return {create, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
       champion, finish, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
-  return {Season, fixtures, table, snake, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
+  return {Season, fixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });

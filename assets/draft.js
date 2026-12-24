@@ -28,26 +28,31 @@
   let DATA, E, byId, rng, S = null, timer = null, season = null;
   const LEVELS = {easy: 3.5, fair: 1.2, hard: 0};
 
-  function step(name, inSeason) {
+  function step(name, inSeason, second) {
     clearTimeout(timer);
+    $('#df-steps [data-step="draft"]').textContent = second || '2. Draft';
     $('#df-steps [data-step="sheets"]').textContent = inSeason ? '3. The season' : '3. Team sheets';
     document.querySelectorAll('#df-steps li').forEach((li) => { if (li.dataset.step === name) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   }
   const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
 
   // ---------- ratings: 60 is a typical regular, 99 the ceiling ----------
+  let rated;                                         // the same marks for a player whose form has changed him (career mode)
   function rate() {
     const scale = (score, regular) => {
       const l = DATA.players.filter(regular).map(score), m = l.reduce((a, b) => a + b, 0) / l.length, sd = Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length);
       return (q) => Math.max(1, Math.min(99, Math.round(60 + 15 * (score(q) - m) / sd)));
     };
     const bat = scale(E.batScore, (q) => q.balls[0] >= 500 && q.pos <= 7), bowl = scale(E.bowlScore, (q) => q.bowlf && q.balls[1] >= 500);
+    const none = E.teamWorth([]), marks = (q) => {
+      const w = E.teamWorth([q]);
+      q.rBat = bat(q); q.rBowl = q.bowlf ? bowl(q) : null; q.worth = w.bat + w.bowl - none.bat - none.bowl;
+    }, done = new WeakSet();
+    rated = (q) => { if (!done.has(q)) { done.add(q); marks(q); } return q; };
     for (const q of DATA.players) {
-      q.rBat = bat(q); q.rBowl = q.bowlf ? bowl(q) : null;
+      marks(q);
       const both = q.bowlf && q.rBat >= 45 && q.pos <= 8;
       q.role = both ? 'All-rounder' : q.bowlf && (q.pos > 7 || q.rBowl > q.rBat) ? 'Bowler' : q.keep ? 'Keeper' : 'Batter';
-      const w = E.teamWorth([q]), none = E.teamWorth([]);
-      q.worth = w.bat + w.bowl - none.bat - none.bowl;
     }
   }
   const chip = (v, title) => (v == null ? make('span.df-none', null, '–') : make('span.df-rate', {style: `--v:${Math.max(0, (v - 40) * 0.9)}`, title}, String(v)));
@@ -126,7 +131,7 @@
       make('p.df-need', null, xi.length === size ? 'Complete' : want.length ? `Still needs ${want.join(' and ')}` : 'Free choice from here'));
   }
   // The table of players to choose from, with its search and role filter. view: {sort, role, find}, kept by the caller;
-  // o: {all() the pool, fits(q), mine() may he pick now, take(q), why, verb}. Returns its parts and fill(), which redraws the rows.
+  // o: {all() the pool, fits(q), mine() may he pick now, take(q), why, verb, price(q) for a last column, on(q) whether his button is pressed}. Returns its parts and fill(), which redraws the rows.
   function poolTable(view, o) {
     const body = make('tbody'), head = make('tr'), info = make('p.tc-note'), verb = o.verb || 'Pick';
     const cols = [['Player'], ['Role', '', 'df-hide'], ['Bat', 'rBat'], ['Bowl', 'rBowl'], ['Value', 'worth']];
@@ -136,14 +141,15 @@
         .sort((a, b) => (b[view.sort] == null ? -99 : b[view.sort]) - (a[view.sort] == null ? -99 : a[view.sort]) || b.worth - a.worth);
       head.replaceChildren(...cols.map(([t, k, c]) => make(`th${k ? '.tc-num' : ''}${c ? '.' + c : ''}`, {scope: 'col', 'data-field': k || null, tabIndex: k ? 0 : -1, 'aria-sort': k && view.sort === k ? 'descending' : null,
         title: k === 'worth' ? 'Runs a match he adds to an average side, batting and bowling together' : null,
-        onclick: k ? () => { view.sort = k; fill(); } : null, onkeydown: k ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); view.sort = k; fill(); } } : null}, t)), make('th', {scope: 'col'}, make('span.tc-vh', null, verb)));
+        onclick: k ? () => { view.sort = k; fill(); } : null, onkeydown: k ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); view.sort = k; fill(); } } : null}, t)), ...(o.price ? [make('th.tc-num', {scope: 'col', title: 'What his value usually fetches'}, 'Price')] : []), make('th', {scope: 'col'}, make('span.tc-vh', null, verb)));
       body.replaceChildren(...rows.slice(0, 80).map((q) => {
-        const fits = o.fits(q);
+        const fits = o.fits(q), on = o.on && o.on(q);
         return make('tr', null,
           make('td.df-who', null, make('b', null, q.name), make('small', null, [q.style, q.keep && 'keeps wicket', q.last < YEAR - 1 && `last seen ${q.last}`].filter(Boolean).join(' · ') || DATA.meta.leagues[q.lg[0]])),
           make('td.df-hide', null, q.role), make('td.tc-num', null, chip(q.rBat, tells(q, 0))), make('td.tc-num', null, chip(q.rBowl, tells(q, 1))),
           make('td.tc-num', null, `${q.worth >= 0 ? '+' : '−'}${Math.abs(q.worth).toFixed(1)}`),
-          make('td', null, make('button.tc-btn.df-pick', {type: 'button', disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, verb)));
+          o.price && make('td.tc-num', null, o.price(q)),
+          make('td', null, make(`button.tc-btn.df-pick${on ? '.tc-btn-primary' : ''}`, {type: 'button', 'aria-pressed': o.on ? String(on) : null, 'data-key': o.on ? `mark-${q.id}` : null, disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, on ? 'Marked' : verb)));
       }));
       info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.` : 'Nobody matches. Try another role or name.';
     }
@@ -430,7 +436,7 @@
     YEAR = +d.meta.last.slice(0, 4);
     rate();
     season = DraftSeasonPage({$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
-      later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
+      rated, later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
     const link = shared();
     if (link) { S = link; sheets(); } else setup();
   }).catch((err) => {
