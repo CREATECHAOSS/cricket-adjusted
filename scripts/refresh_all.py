@@ -313,6 +313,7 @@ def rebuild(todo, raw, scratch, run, jobs):
     with ThreadPoolExecutor(jobs) as pool:
         for done in [pool.submit(c) for c in chains]:
             done.result()
+    run('scripts/number_pictures.py')                                                  # reads all three groups, for the home page
 
 
 def make_facts(stock, now):

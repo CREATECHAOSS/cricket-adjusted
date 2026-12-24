@@ -365,6 +365,8 @@ A new Test player to guess every day. `assets/mystery-core.js` holds the rules a
 
 The home page shows a great performance from a Test that began on today's date. `scripts/on_this_day.py` takes every batter's and bowler's Test from `data/tests/hist_tests_box.json`, ranks them on a normal pitch, and keeps up to three a day, from different Tests, in `data/onthisday/01.json` to `12.json`. Scorecards don't say on which day of the match a man did what, so days are when the Test began: 361 of the 366 have one, and the page uses the day before for the rest. "Runs better than par" is `hist_tests.py`'s Impact.
 
+The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
+
 ## Posters
 
 `assets/poster.js` draws a 1080 × 1350 picture of an eleven, a squad or a match-up on a canvas in the reader's browser, over `assets/pics/ground-tall.webp`. The Timeless Test, its cup, the Draft's team sheets and a season's last page each have a button for one. The reader can save it, or send it where the browser allows sharing files. Nothing is uploaded.
