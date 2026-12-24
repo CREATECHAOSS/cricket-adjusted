@@ -180,6 +180,19 @@ const tests = {
       while (s.stage !== 'done') step(s, rng);
     }
   },
+  'headlines: at most three, and true'() {
+    const names = ['Me', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], pair = (h, a, x, y, starFor = '40 (30)', star = 'p') => ({h, a, inn: [x, y], won: x[0] === y[0] ? null : x[0] > y[0] ? h : a, first: h, star, starFor});
+    const quiet = () => [pair(0, 1, [160, 5, 120], [150, 6, 120]), pair(2, 3, [160, 5, 120], [150, 6, 120]), pair(4, 5, [160, 5, 120], [150, 6, 120]), pair(6, 7, [160, 5, 120], [150, 6, 120])];
+    const s = {names, round: 1, finals: [], league: [quiet(), ...Array(13).fill().map(() => [])], squads: [['x'], ['p'], ...Array(6).fill([])], called: {p: 'P Star', x: 'X Man'}};
+    assert.deepStrictEqual(L.headlines(s), []);
+    assert.deepStrictEqual(L.headlines(Object.assign({}, s, {round: 0})), []);
+    s.league[0][0] = pair(0, 1, [240, 3, 120], [80, 10, 70], '110* (50)', 'x');
+    assert.deepStrictEqual(L.headlines(s), ['X Man starred with 110* (50) for you.', 'B were bowled out for 80 by you.', 'You made 240/3 against B.']);
+    for (let n = 1; n < 5; n++) s.league[n] = quiet();
+    s.round = 5; const l = L.headlines(s);
+    assert(l.length === 3 && l[0] === 'You have won 5 in a row.' && l.every((x) => / have (won|lost) 5 in a row\.$/.test(x)));
+    assert.deepStrictEqual(L.headlines(Object.assign({}, s, {finals: [{inn: []}]})), []);
+  },
   'a saved season carries on where it stopped, at every stage'() {
     let {s, rng} = drafted(50);
     const seen = new Set();

@@ -117,8 +117,10 @@
       const rounds = s.league.map((l, i) => [`Round ${i + 1}`, l]);
       if (s.finals.length) rounds.push(['Play-offs', s.finals]);
       const last = s.stage === 'finals' || s.stage === 'done' ? ROUNDS : Math.max(0, s.round - 1), at = shown == null ? last : shown;
+      const talk = at === last ? L.headlines(s) : [];
       return make('section.tc-card', null, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Results and fixtures'),
         make('label', null, 'Round', make('select.dash-select', {'data-key': 'round', onchange: (e) => { shown = +e.target.value; hub(); }}, rounds.map(([t], i) => make('option', {value: i, selected: i === at}, t))))),
+        talk.length ? make('ul.df-news', {'aria-label': 'Talking points'}, talk.map((t) => make('li', null, t))) : null,
         make('ul.df-games', null, rounds[at][1].map(gameRow)));
     }
     function statsCards() {
