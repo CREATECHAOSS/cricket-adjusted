@@ -24,7 +24,7 @@ export function toCircle(p, d, r) {
   return -b + Math.sqrt(Math.max(b * b - c, 0));
 }
 
-// e: {kind: run|wide|noball|bye|wicket|runout, bat, runs}. Returns {segs, contact, chaser, chase, runs, out, over, end}: segs is the
+// e: {kind: run|wide|noball|bye|wicket|runout, bat, runs}, plus how: bowled|lbw|caught for a wicket if it is known. Returns {segs, contact, chaser, chase, runs, out, over, end}: segs is the
 // ball's path from the bowler's hand as arcs {a, b, h, d, slow}; times are seconds after release.
 export function plan(e, rng, spin) {
   const between = (a, b) => a + (b - a) * rng(), pick = (l) => l[Math.floor(rng() * l.length)];
@@ -34,7 +34,7 @@ export function plan(e, rng, spin) {
   const wide = e.kind === 'wide', line = wide ? pick([-1, 1]) * between(1.25, 1.6) : between(-0.25, 0.3), pace = spin ? 1.5 : 1;
   const bounce = spin ? between(3.6, 6) : between(1.5, 6.5);
   add([line * 0.7, 0.1, bounce], 0.25, 0.5 * pace);
-  const how = e.kind !== 'wicket' ? null : rng() < 0.27 ? 'bowled' : rng() < 0.1 ? 'lbw' : 'caught';
+  const how = e.kind !== 'wicket' ? null : e.how ? e.how : rng() < 0.27 ? 'bowled' : rng() < 0.1 ? 'lbw' : 'caught';
   const angle = (l) => { const a = pick(l) + between(-0.2, 0.2); return [Math.sin(a), Math.cos(a)]; };
   const all = [0.75, 1.35, 1.75, 2.2, 2.7, 3.5, 4.1, 4.5, 4.9, 5.5];        // round the ground from fine third to fine leg
   const front = [1.9, 2.3, 2.8, 3.4, 3.9, 4.4, 4.8];

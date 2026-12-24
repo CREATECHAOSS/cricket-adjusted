@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css?v=a19dd16c">
+<link rel="stylesheet" href="assets/site.css?v=5390c529">
 </head>
 <body>
 <nav class="site-nav">
@@ -26,9 +26,42 @@
   <a class="nav" href="replay/">Change One Ball</a>
   <a class="nav nav-nerds" href="nerds/">For Nerds</a>
 </nav>
+<section class="hero" id="hero" aria-label="Cricket, adjusted">
+  <picture><source media="(max-width: 700px)" srcset="assets/pics/ground-tall.webp?v=e3181d5b"><img src="assets/pics/ground.webp?v=b3c45a67" width="1920" height="860" alt="" fetchpriority="high"></picture>
+  <div class="hero-text">
+    <h1>Cricket, adjusted</h1>
+    <p>Who was really the best? Numbers that compare players fairly across eras, pitches and match situations, and games you can play with them.</p>
+    <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
+  </div>
+</section>
 <main class="site-wrap home">
-  <h1>Cricket, adjusted</h1>
-  <p>Nerdy cricket numbers that try to compare players fairly: across eras, across pitches, and across the situations they batted and bowled in. Built from free ball-by-ball data and official career figures. <span id="data-through">Data through 21 December 2026.</span></p>
+  <h2 class="home-h">Famous last balls</h2>
+  <div class="moments" id="moments">
+    <button type="button" aria-pressed="false" disabled><b>Malinga wins the final</b> <span>2019</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Rinku Singh’s five sixes</b> <span>2023</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Run out for the title</b> <span>2017</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Dhoni finishes it</b> <span>2016</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Bharat clears the rope</b> <span>2021</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Bravo at Eden Gardens</b> <span>2012</span></button>
+  </div>
+  <p class="hero-note" id="hero-note" role="status"></p>
+  <p class="home-small">How each ball ended is real. The shots and the fielding are made up to fit.</p>
+
+  <h2 class="home-h">Play</h2>
+  <div class="cards" id="play-cards">
+    <a class="card card-pic" href="draft/">
+      <img src="assets/pics/draft.webp?v=e69b0e10" width="960" height="540" alt="" loading="lazy">
+      <h2>The Draft</h2>
+      <p>Take turns with a rival to pick a side from the world’s T20 players, then play the match ball by ball on their real records. One match, a whole career, or a friend on another phone.</p>
+    </a>
+    <a class="card card-pic" href="replay/">
+      <img src="assets/pics/replay.webp?v=e02dc7d5" width="960" height="540" alt="" loading="lazy">
+      <h2>Change One Ball</h2>
+      <p>Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.</p>
+    </a>
+  </div>
+
+  <h2 class="home-h">The numbers</h2>
   <div class="cards">
     <a class="card" href="tests/">
       <h2>Test cricket</h2>
@@ -42,18 +75,14 @@
       <h2>T20 Leagues</h2>
       <p>The IPL and ten other leagues on one scale: how strong and how flat each league is, who the best T20 players are across all of them, and leaderboards for each league.</p>
     </a>
-    <a class="card" href="draft/">
-      <h2>The Draft</h2>
-      <p>A game: take turns with a rival to pick an XI from the world’s T20 players, then play the match ball by ball on their real records.</p>
-    </a>
-    <a class="card" href="replay/">
-      <h2>Change One Ball</h2>
-      <p>Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.</p>
-    </a>
   </div>
+  <p class="home-small">Built from free ball-by-ball data and official career figures. <span id="data-through">Data through 21 December 2026.</span></p>
   <footer class="site-foot">
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
   </footer>
 </main>
+<script>window.STADIUM = {"module": "assets/stadium.mjs?v=fabc2c69", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"};</script>
+<script src="assets/stadium-panel.js?v=2da8e606"></script>
+<script src="assets/home.js?v=cac24589"></script>
 </body>
 </html>

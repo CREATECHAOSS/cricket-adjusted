@@ -1,4 +1,4 @@
-// The 3D stadium as a box a page can show. Nothing 3D is fetched until open() is called. Used by assets/draft.js and assets/replay.js.
+// The 3D stadium as a box a page can show. Nothing 3D is fetched until open() is called. Used by assets/draft.js, assets/replay.js and assets/home.js.
 (function () {
   'use strict';
   const CSS = `.st{position:relative;aspect-ratio:16/9;max-height:78vh;width:100%;border-radius:12px;overflow:hidden;background:#0b1430;color:#fff;isolation:isolate}
@@ -18,7 +18,7 @@
     if (!document.getElementById('st-css')) { const s = document.createElement('style'); s.id = 'st-css'; s.textContent = CSS; document.head.append(s); }
     const el = document.createElement('div'), bar = document.createElement('div'), say = document.createElement('p'), line = document.createElement('span');
     el.className = 'st'; bar.className = 'st-bar'; say.className = 'st-say'; say.append(line); el.append(bar, say);
-    let ground = null, loading = null, spin = new Set();
+    let ground = null, loading = null, spin = new Set(), turn = null;
     const button = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); bar.append(b); return b; };
     const views = VIEWS.map(([id, text]) => { const b = button(text, () => { ground && ground.view(id); views.forEach((v) => v.setAttribute('aria-pressed', String(v === b))); }); b.setAttribute('aria-pressed', String(id === 'tv')); return b; });
     button('Skip', () => ground && ground.skip());
@@ -29,7 +29,7 @@
       open() {
         if (loading) return loading;
         line.textContent = 'Opening the ground…';
-        const u = window.STADIUM, mine = loading = Promise.all([import(u.module), fetch(u.spinners).then((r) => (r.ok ? r.json() : [])).catch(() => [])])
+        const u = Object.fromEntries(Object.entries(window.STADIUM).map(([k, v]) => [k, new URL(v, document.baseURI).href])), mine = loading = Promise.all([import(u.module), fetch(u.spinners).then((r) => (r.ok ? r.json() : [])).catch(() => [])])
           .then(([m, ids]) => { spin = new Set(ids); return m.mount(el, u.three); })
           .then((g) => { if (loading !== mine) { g.close(); return false; } ground = g; line.textContent = ''; return true; }, (err) => { console.error(err); if (loading === mine) loading = null; return false; });
         return mine;
@@ -39,8 +39,23 @@
         line.textContent = '';
         return ground.play(e, Object.assign({spin: spin.has(i.bowler)}, i), rate).then(() => { line.textContent = i.text || ''; });
       },
+      // Balls one after the other: [{e, info, before}]. Resolves to true at the end, false if the box was closed on the way.
+      async reel(list, winner) {
+        const mine = turn = {}, gone = () => turn !== mine || !ground || !el.isConnected;
+        ground && ground.skip();
+        for (const x of list) {
+          if (gone()) return false;
+          ground.board(x.before || x.info);
+          await api.play(x.e, x.info, 1.15);
+          if (gone()) return false;
+          await new Promise((next) => setTimeout(next, 1100));
+        }
+        if (gone()) return false;
+        if (winner != null) ground.win(winner);
+        return true;
+      },
       note(text) { line.textContent = text; }, board: (i) => ground && ground.board(i), win: (side) => ground && ground.win(side),
-      close() { loading = null; if (ground) { const g = ground; ground = null; g.close(); } },
+      close() { loading = null; turn = null; if (ground) { const g = ground; ground = null; g.close(); } },
     };
     return api;
   };
