@@ -69,7 +69,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data index.html tests/index.html white-ball/index.html leagues/index.html draft/index.html replay/index.html skyline/index.html galaxy/index.html globe/index.html nerds/index.html
+          git add -- data index.html tests/index.html white-ball/index.html leagues/index.html draft/index.html replay/index.html timeless/index.html skyline/index.html galaxy/index.html globe/index.html nerds/index.html
           git commit --file .refresh/summary.md --cleanup=verbatim
           git pull --rebase origin "$GITHUB_REF_NAME"   # stops here, pushing nothing, if someone edited the same files meanwhile
           git push origin "HEAD:$GITHUB_REF_NAME"

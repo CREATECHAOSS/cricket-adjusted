@@ -61,6 +61,26 @@ def replay(page, shot):
         shot(f'ball{i}')
 
 
+def timeless(page, shot):
+    page.get_by_text('times in 100').first.wait_for()
+    page.wait_for_timeout(6000)
+    shot('sides')
+    shot('all', full_page=True)
+    page.locator('.tt-swap').first.click()
+    page.locator('.tt-find input').fill('tendulkar')
+    page.locator('.tt-find button').first.click()
+    page.wait_for_timeout(3000)
+    press(page, 'Play one Test', 1)
+    press(page, 'Next wicket', 1)
+    shot('match')
+    press(page, 'To the end', 2)
+    shot('result', full_page=True)
+    press(page, 'Watch the last wickets in 3D')
+    page.locator('.st canvas').wait_for(timeout=60_000)
+    page.wait_for_timeout(3000)
+    shot('ball')
+
+
 def skyline(page, shot):
     page.wait_for_timeout(9000)
     shot('city')
@@ -94,7 +114,7 @@ def plain(page, shot):
     shot('top')
 
 
-PAGES = {'home': ('', home), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+PAGES = {'home': ('', home), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain)}
 
 

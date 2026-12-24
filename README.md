@@ -9,6 +9,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
+- **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
@@ -78,6 +79,7 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
+| `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -340,6 +342,20 @@ python scripts/xmodel.py scratch
 ```
 
 Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/tests_meta.py` (standard library only; it reads `raw/tests_json.zip`) so `tests_meta.json` and the True Talent metadata line up with the new match indexes. Run it again after `ridge_model.py` too. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
+
+## The Timeless Test
+
+`scripts/timeless.py` rates everyone who has played a Test from `data/tests/hist_tests_box.json`: runs a wicket and runs a ball for batters and bowlers, against the opposition and the match, pulled toward what's usual for the kind of player and centred on the typical man of each time. It also lists the eleven of every Test (the scorecards leave out men who neither batted nor bowled; `test_idle.csv` puts them back). `assets/timeless-core.js` turns each pair of ratings into the seven endings of a ball and plays them on `assets/test-engine.js` with no clock, no declarations and no home side.
+
+- **No draws, on purpose.** The Test engine's draw odds failed their check (see `ROADMAP.md`); a match without a clock doesn't need them.
+- **Eras.** Ratings say how far a player stood above his own time. `era_ladder.py` showed that scorecards can't say how much the standard rose, so the reader sets it: 0 to 50% every hundred years.
+- **The check** replays every Test since 1877 that somebody won, with ratings fitted without that Test. The page quotes `data/timeless/check.json`. The odds are a little cautious (calibration slope 1.37); real Tests also had a home side and a clock.
+
+```bash
+python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
+python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
+python -m unittest discover -s scripts -p "test_timeless.py"
+```
 
 ## Sources
 

@@ -16,6 +16,8 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 2 | **Era Ladder experiment** (`scripts/era_ladder.py`, 24 December 2026): how strong was Test cricket in each decade? | Done: it can't be told from scorecards, even with birth dates, because ageing and a rising standard look the same. Written up in the README; no rating published | – |
 | 3 | **Change One Ball** (`replay/`, built 24 December 2026): open an IPL match, change one delivery, replay the rest in the browser | Done: its win odds differ from the WPA model by 7 points on average and fit results as well. Still open: a look in a real browser | 1 |
 | 3b | **The 3D stadium** (`assets/stadium.mjs`, built 25 December 2026): Draft matches and changed IPL balls played out on a floodlit ground | Done: whole matches play through both pages in jsdom, and every shader compiles in an offline checker. Still open: a look in a real browser, on a phone too | 1, 3 |
+| 3c | **Skyline, The Galaxy, Test Grounds** (built 25 December 2026): an IPL match as a city, Test players as stars, Test grounds on a globe | Done: every page opens on a computer and a phone in a real browser on each pull request (`scripts/look.py`). Speed on real devices not measured. |
+| 3d | **The Timeless Test** (built 25 December 2026, was “The Impossible XI”): any two Test elevens since 1877, no clock, the reader sets how much the standard rose | Done: on 1,817 decided Tests, with ratings fitted without each one, the favourite won 69%. Slightly cautious: sides given 70–80% won 80%. |
 | 4 | **Links and share cards** (24 December 2026) | Done: every page has a preview card. Players on the Tests and White-Ball pages, Draft teams and changed balls have their own links. A picture for each player would need a page file each, so all links to a page share its card | – |
 | 5 | **Living Talent**: ageing curves and ratings that move through a career | Beats the fixed ratings a season ahead | Birth dates |
 | 6 | **The Oracle**: dated forecasts for tournaments, with a scorecard of hits and misses | IPL 2027 forecasts are published before its first ball | 1 |
@@ -23,7 +25,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 8 | **Test engine** (`assets/test-engine.js`, tried 24 December 2026): declarations, draws, wearing pitches | **Not passed, not published.** On 384 held-out Tests (2012–2017 and 2024–2026) innings, the share of draws and the odds of a win passed (its result odds are level with Elo's), but it can't tell which Tests will be drawn (README, Test engine). Next try: draw odds, perhaps from a rain forecast, judged on Tests from 2027 on | 1 |
 | 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | 1, 6 |
 
-Later: **The Impossible XI** (players from any era in one match, where the reader sets how much the standard rose, because 2 can't) and **Auction War Room** (1c's auction as a game of its own, with a purse and rival bidders).
+Later: **Auction War Room** (1c's auction as a game of its own, with a purse and rival bidders).
 
 ## Not doing
 
