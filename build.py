@@ -42,6 +42,7 @@ NAV = """<nav class="site-nav">
     <div>
       <a href="{root}draft/"{d}>The Draft</a>
       <a href="{root}replay/"{r}>Change One Ball</a>
+      <a href="{root}skyline/"{s}>Skyline</a>
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
     </div>
@@ -51,10 +52,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrxgn'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drxg') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrsxgn'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drsxg') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -251,6 +252,34 @@ def globe_page(body, repo):
 </html>
 """
 
+def skyline_page(body, repo):
+    """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
+    script = lambda path: f'../{path}?v={ver(path)}'
+    years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
+    data = dict(matches=url('matches'), seasons={y: url(y) for y in years}, three=script('assets/vendor/three.min.js'), scene=script('assets/skyline-scene.js'))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyline: any IPL match as a city at night</title>
+<meta name="description" content="Pick any full IPL match since 2008 and watch it rise as a 3D city at night, one building for every ball.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SKYLINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('s')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['s'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -300,6 +329,9 @@ if __name__ == '__main__':
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
     open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
+    os.makedirs('skyline', exist_ok=True)
+    s = skyline_page(open('src/skyline_page.html', encoding='utf-8').read(), repo)
+    open('skyline/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(s, known))
     os.makedirs('globe', exist_ok=True)
     g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
     open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
