@@ -268,6 +268,17 @@ python -m unittest discover -s scripts -p "test_globe.py"          # positions, 
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
 
+### Living Talent: moving ratings don't predict better
+
+`scripts/living.py` asks whether a Test rating that moves through a career sees a player's next Test coming better than his plain record so far. **It doesn't**, so none is published. (Audit only: it writes nothing.) Ratings are `timeless.py`'s, rebuilt before each Test from the Tests already played, with older ones fading; half-life, pull and an age curve are chosen on Tests before 1990 and judged on Tests since, for men with five Tests behind them. Figures are log-likelihood × 1000 a dismissal (batters) or an expected wicket (bowlers), against the fixed rating, with 90% ranges from resampling Tests.
+
+| | half-life chosen | moving | moving + age | what the fixed rating adds over “usual for his place” |
+|---|---|---|---|---|
+| Batters, 25,486 rows | 14 years | −0.04 (−0.15 to +0.07) | −0.36 (−0.61 to −0.12) | 13.45 |
+| Bowlers, 13,251 rows | 2.5 years | +0.04 (−0.26 to +0.37) | +0.13 (−0.20 to +0.44) | 6.49 |
+
+Batters with faded records get worse the faster the fade (a half-life of 1.5 years costs 1.08 on the tuning years). Men who are dropped can't be judged, so a collapse that ends a career is seen only up to its last Test. Match level and opposition use whole careers, for every version alike.
+
 ### Frozen T20 forecasts
 
 `data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.

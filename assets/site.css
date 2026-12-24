@@ -205,3 +205,5 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
   .comparison-chart th:nth-child(2) { width: 29%; }
 }
 :root .hero .hero-do a[href] { color: #fff; }
+@media (min-width: 1000px) { #play-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 999px) { #play-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

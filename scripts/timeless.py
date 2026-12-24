@@ -136,7 +136,7 @@ def fit(box, people, roles, leave=None):
         whole[p] += team[s]
     share = add(cp, np.nan_to_num(sent), P) / np.maximum(whole, 1)
     return dict(bat=bat, rate=rate, bowl=bowl, econ=econ, place=place, tests=tests, share=share, usual=dict(bat=ub, rate=ur, bowl=uc, econ=ue),
-                overs=add(cp, np.nan_to_num(sent), P) / 6 / tests)
+                overs=add(cp, np.nan_to_num(sent), P) / 6 / tests, level=level, attack=attack, order=order)
 
 
 def read():

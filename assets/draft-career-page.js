@@ -70,7 +70,7 @@
         el.classList.toggle('is-sold', !!sale);
         paddles.forEach((p, t) => {
           p.classList.toggle('is-up', t === holder); p.classList.toggle('is-full', !C.open(s, t));
-          p.lastChild.textContent = C.open(s, t) ? `${cash(o.purse[t])} · ${plural(C.open(s, t), 'place')}` : 'Squad full';
+          p.lastChild.textContent = C.open(s, t) ? `${cash(o.purse[t])}, ${C.open(s, t)} to buy` : 'Squad full';
         });
         if (was !== null && was !== at && !still() && price.animate) price.animate([{transform: 'scale(1.18)'}, {transform: 'none'}], {duration: 260, easing: 'ease-out'});
         was = at;
@@ -131,7 +131,7 @@
         later(() => { if (hall.el.isConnected) on(null, from); }, o.sales[from].t === 0 ? 1900 : 1100);
       }
 
-      draw(make('div.df-clock', null, make('strong', null, `Your purse: ${cash(o.purse[0])}`), make('span', null, `${plural(places, 'place')} to fill. Most you can bid: ${cash(C.most(c, 0))}`), make('span', null, `${plural(o.lots.length, 'player')} still to come`)),
+      draw(make('div.df-clock.is-still', null, make('strong', null, `Your purse: ${cash(o.purse[0])}`), make('span', null, `${plural(places, 'place')} to fill. Most you can bid: ${cash(C.most(c, 0))}`), make('span', null, `${plural(o.lots.length, 'player')} still to come`)),
         hall.el,
         make('div.df-row', null, btn(v.live ? 'Stop the clock' : 'Start the clock', () => { v.live = !v.live; say(v.live ? 'The clubs bid in turn, and the hammer won’t wait.' : 'Take as long as you like over each player.'); auctionPage(); }, '', {'data-key': 'clock', title: v.live ? 'Take as long as you like over each player' : 'Bid live, before the hammer falls'}),
           btn('Skip to my next marked player', () => { C.pass(c); on(marked); }, '', {disabled: !ahead, title: ahead ? null : 'Mark somebody in the list below first'}),

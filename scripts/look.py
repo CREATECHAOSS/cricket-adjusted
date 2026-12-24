@@ -56,6 +56,10 @@ def draft(page, shot):
     shot('bid')
     page.wait_for_timeout(5000)
     shot('auction-later', full_page=True)
+    press(page, 'Buy the rest for me', 2)
+    shot('season', full_page=True)
+    press(page, 'Play it ball by ball', 1)
+    shot('toss')
 
 
 def replay(page, shot):
