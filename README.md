@@ -7,6 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
+- **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -64,6 +65,7 @@ Three things still need a person:
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
 | `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
+| `galaxy_data.py` (+ `test_galaxy.py`), `galaxy_card.py` | `data/galaxy/players.json`, from `hist_tests_careers.json`; the galaxy's preview picture |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
 | `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
@@ -221,6 +223,12 @@ The second command holds its odds to the WPA model, which is built quite differe
 - The home page (`index.html`, `assets/home.js`) acts out six famous last balls from `data/replay/famous.json`, which `node scripts/famous_balls.js` writes from the published matches. A test checks the file against them.
 - `python scripts/stadium_pictures.py` draws `assets/pics/*.webp` from the same scene, with a small renderer of its own that needs no graphics card. Run it by hand after changing the stadium.
 - `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
+
+### The Galaxy
+
+`scripts/galaxy_data.py` copies each career of 10 or more Tests from `hist_tests_careers.json`. No new rating is made: a star's height is career batting PNI per Test, its place across is career bowling PNI per Test, and the two add up to the PNI per Test in the All-Round table of All-Time Tests. Its place along is the middle of the career, its area the number of Tests, its colour the team. PNI compares a player with the others in the same Tests, so the page says how far ahead of his own time someone was and nothing about whether the standard rose (next section).
+
+`assets/galaxy-core.js` holds the positions, the cameras, what is lit, clicks, search and the card's figures, without drawing code (`node scripts/test_galaxy_core.js`). `assets/galaxy-scene.js` draws with three.js (`assets/vendor/three.min.js`, loaded only with WebGL); `assets/galaxy.js` runs the page. Without WebGL the table says the same. `galaxy/?star=donald-bradman` opens one player. `python scripts/galaxy_card.py view.png 1400 800 1935` draws a view (a player's link name, a year, or nothing for the whole galaxy) without a browser.
 
 ### Era Ladder: why there is no all-time standard
 

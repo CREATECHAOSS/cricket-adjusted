@@ -17,6 +17,7 @@ CARDS = {
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
+    'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }
 PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'
@@ -73,7 +74,11 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (_, headline, under, over) in CARDS.items():
         path = OUT / f'{name}.png'
-        draw_card(headline, under, over, fonts).quantize(64).save(path, optimize=True)
+        if name == 'galaxy':
+            from galaxy_card import draw_galaxy
+            draw_galaxy(headline, under, fonts).save(path, optimize=True)
+        else:
+            draw_card(headline, under, over, fonts).quantize(64).save(path, optimize=True)
         print(f'{path.name}: {path.stat().st_size / 1024:.0f} KB')
 
 
