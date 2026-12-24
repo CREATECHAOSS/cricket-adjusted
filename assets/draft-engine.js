@@ -291,19 +291,53 @@
       bat.sort((a, b) => b - a); bowl.sort((a, b) => b - a);
       return {bat: bat.reduce((s, x, i) => s + x * FACED[i], 0), bowl: bowl.slice(0, 5).reduce((s, x) => s + 24 * x, 0) + (bowl[5] ? 3 * bowl[5] : 0)};
     }
-    // What the XI still must have: five men who can bowl and one who has kept wicket.
-    function needs(xi) {
-      return {bowlers: Math.max(5 - xi.filter(canBowl).length, 0), keeper: xi.some((q) => q.keep) ? 0 : 1, left: 11 - xi.length};
+    // What the side still must have: five men who can bowl and one who has kept wicket. size: 11, or a season squad's 15.
+    function needs(xi, size) {
+      return {bowlers: Math.max(5 - xi.filter(canBowl).length, 0), keeper: xi.some((q) => q.keep) ? 0 : 1, left: (size || 11) - xi.length};
     }
     // Can he be picked and still leave room for what is missing? One man may fill both needs, but don't count on it.
-    function allowed(xi, q) {
-      const n = needs(xi.concat([q]));
+    function allowed(xi, q, size) {
+      const n = needs(xi.concat([q]), size);
       return n.left >= n.bowlers + n.keeper;
     }
+    // The strongest legal eleven in a squad of up to 15, by trying them all (1,365 at most). Null if there isn't one.
+    function bestXI(squad) {
+      const l = squad.map((q) => ({q, bat: batScore(q), bowl: bowlScore(q), out: false})).sort((a, b) => b.bat - a.bat);
+      const bowl = l.filter((r) => r.bowl != null).sort((a, b) => b.bowl - a.bowl);
+      let top = -Infinity, best = null;
+      const go = (from, drop) => {
+        if (drop) { for (let i = from; i <= l.length - drop; i++) { l[i].out = true; go(i + 1, drop - 1); l[i].out = false; } return; }
+        let v = 0, n = 0, m = 0, keep = false;
+        for (const r of l) if (!r.out) { v += r.bat * FACED[n++]; keep = keep || !!r.q.keep; }
+        for (const r of bowl) if (!r.out) { v += m < 5 ? 24 * r.bowl : m === 5 ? 3 * r.bowl : 0; m++; }
+        if (keep && m >= 5 && v > top) { top = v; best = l.filter((r) => !r.out).map((r) => r.q); }
+      };
+      if (l.length >= 11) go(0, l.length - 11);
+      return best;
+    }
+    // Picks 12 to 15 of a squad: does he improve the eleven, or cover for a regular better than those already on the bench?
+    function benchPick(squad, pool, rng, looseness, size) {
+      const xi = bestXI(squad), n = needs(squad), fits = pool.filter((q) => allowed(squad, q, size));
+      if (!xi) return fits.filter((q) => (n.bowlers && canBowl(q)) || (n.keeper && q.keep)).sort((a, b) => solo(b) - solo(a))[0] || fits[0];
+      const top = (l, score, k) => l.slice().sort((a, b) => score(b) - score(a)).slice(0, k);
+      const some = new Set([...top(fits, batScore, 40), ...top(fits.filter(canBowl), bowlScore, 40), ...top(fits.filter((q) => q.keep), batScore, 15)]);
+      const whole = (l) => { const m = needs(l), t = teamWorth(l); return m.bowlers || m.keeper ? -Infinity : t.bat + t.bowl; };
+      const now = whole(xi), bench = squad.filter((q) => !xi.includes(q)), short = xi.map((q) => xi.filter((x) => x !== q));
+      const cover = short.map((l) => Math.max(now - 12, ...bench.map((q) => whole(l.concat([q])))));     // a hole costs 12 runs
+      return [...some].map((q) => {
+        const with_ = short.map((l) => whole(l.concat([q])));
+        return {q, score: Math.max(0, Math.max(...with_) - now) + 0.3 * with_.reduce((s, w, i) => s + Math.max(0, w - cover[i]), 0) / 11 + 0.3 * (looseness || 0) * normal(rng)};
+      }).sort((a, b) => b.score - a.score)[0].q;
+    }
+    const solo = (q) => { const t = teamWorth([q]); return t.bat + t.bowl; };
     // The rival's pick: the biggest gain in team worth, over how good a man for the same job will still be there next time.
-    function pick(xi, pool, wait, rng, looseness) {
+    // For a squad (size 15) the first eleven are picked as a side, then the bench.
+    function pick(xi, pool, wait, rng, looseness, size) {
+      if (xi.length >= 11) return benchPick(xi, pool, rng, looseness, size);
+      let fits = pool.filter((q) => allowed(xi, q));
+      if (!fits.length) fits = pool.filter((q) => allowed(xi, q, size));      // a squad can still put this right on the bench
       const now = teamWorth(xi), total = now.bat + now.bowl;
-      const rows = pool.filter((q) => allowed(xi, q)).map((q) => {
+      const rows = fits.map((q) => {
         const t = teamWorth(xi.concat([q]));
         return {q, gain: t.bat + t.bowl - total, job: canBowl(q) ? (batScore(q) > 0.05 ? 'both' : 'bowl') : q.keep ? 'keep' : 'bat'};
       }).sort((a, b) => b.gain - a.gain);
@@ -315,7 +349,7 @@
     }
 
     return {innings, ball, match, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
-      pick, batScore, bowlScore, canBowl, phaseOf};
+      bestXI, pick, batScore, bowlScore, canBowl, phaseOf};
   }
 
   return {Engine, random, RUNS};

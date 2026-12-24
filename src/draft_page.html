@@ -1,5 +1,5 @@
-<!-- The Draft: pick an XI in turn with a rival, then play the match ball by ball. Drawn by assets/draft.js, played by
-     assets/draft-engine.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
+<!-- The Draft: pick an XI in turn with a rival and play the match ball by ball, or draft a squad and play a season. Drawn by
+     assets/draft.js and assets/draft-season-page.js, played by assets/draft-engine.js and assets/draft-season.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
 <link rel="stylesheet" href="../assets/theme.css">
 <style>
 .df{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
@@ -83,20 +83,66 @@
 .df .df-card td:first-child{color:var(--color-fg)}
 .df .df-card td:first-child small{color:var(--color-fg-muted);display:block;white-space:normal}
 .df-scroll{overflow-x:auto}
-@media (max-width:980px){.df-room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-mainpool{grid-column:1/-1;grid-row:1}}
+
+/* season mode */
+.df-teams{display:flex;flex-direction:column;gap:20px}
+.df-hub{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.df-hub>:only-child{grid-column:1/-1}
+.df-col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.df-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;align-items:start}
+.df-eleven li{padding:5px 0;min-height:46px}
+.df-eleven li>span:nth-child(2){min-width:0;overflow-wrap:anywhere;font-weight:500}
+.df-eleven li>span>small{display:block;font-weight:400}
+.df-eleven small b{color:var(--a);font-weight:600}
+.df-move button{padding:0 4px}
+.df-move button:not(:disabled):hover{border-color:var(--a)}
+.df-eleven .df-move button[data-key^="rest"],.df-eleven .df-move button[data-key^="play"]{width:46px;font:inherit;font-size:12px}
+.df .df-league td:first-child,.df .df-board td:first-child{color:var(--color-fg)}
+.df .df-league td:first-child{white-space:normal}
+.df .df-board td{height:44px}
+.df .df-board td small{display:block;color:var(--color-fg-muted);font-weight:400}
+.df tr.is-you td{font-weight:600;background:var(--accent-soft)}
+.df tr.is-cut td{box-shadow:inset 0 -2px 0 var(--color-fg-muted)}
+.df-games{list-style:none;margin:0;padding:0;font-size:13.5px}
+.df-games li{padding:9px 0;border-bottom:1px solid var(--color-border-line);display:flex;flex-direction:column;gap:3px}
+.df-games li.is-you{padding-left:10px;border-left:3px solid var(--a)}
+.df-games span{display:flex;justify-content:space-between;gap:12px;color:var(--color-fg-muted)}
+.df-games span small{font-size:13.5px;white-space:nowrap}
+.df-games .is-won{color:var(--color-fg);font-weight:600}
+.df-games li>small{color:var(--color-fg-muted);font-size:12px}
+.df-games .df-tag{color:var(--a);font-weight:600}
+.df-news{margin:0;padding:10px 14px 10px 30px;border-left:3px solid var(--a);background:var(--color-bg);font-size:13.5px;line-height:1.55}
+.df-front{padding:clamp(26px,5vw,56px) clamp(18px,5vw,56px);text-align:center;border-block:4px double var(--color-fg);display:flex;flex-direction:column;align-items:center;gap:16px}
+.df-front h2{margin:0;font:600 clamp(38px,8vw,84px)/.98 var(--font-anthropic-serif);letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
+.df-front p{margin:0}
+.df-kicker{font-size:13px;font-weight:600;color:var(--a)}
+.df-deck{max-width:44rem;font:400 clamp(17px,2.2vw,21px)/1.5 var(--font-anthropic-serif)}
+.df-final{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:16px;font-weight:600}
+.df-final span{color:var(--color-fg-muted);font-weight:400}
+.df-front.is-yours{background:var(--color-fg);color:var(--color-bg);border:0;border-radius:12px;box-shadow:inset 0 0 0 6px var(--color-fg),inset 0 0 0 8px var(--a);animation:df-up .7s cubic-bezier(.2,.8,.3,1)}
+.df-front.is-yours .df-kicker,.df-front.is-yours .df-final span{color:inherit;opacity:.75}
+.df-front:focus-visible,.df h2:focus{outline:none}
+@keyframes df-up{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.df-awards{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px 24px}
+.df-awards dt{font-size:12.5px;color:var(--color-fg-muted)}
+.df-awards dd{margin:3px 0 0;font:600 20px/1.25 var(--font-anthropic-serif)}
+.df-awards dd small{display:block;margin-top:3px;font:400 12.5px/1.45 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+@media (max-width:980px){.df-hub{grid-template-columns:minmax(0,1fr)}.df-room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-mainpool{grid-column:1/-1;grid-row:1}}
 @media (max-width:640px){
   .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
   .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:6px}
   .df-xi li small{display:none}
+  .df-teams li{flex-wrap:wrap;gap:0 8px;padding:4px 0}.df-teams li small{display:inline;white-space:normal}
+  .df-eleven li{gap:6px}.df-eleven li>small:nth-child(3){display:none}
 }
-@media (prefers-reduced-motion:reduce){.df-odds i{transition:none}}
+@media (prefers-reduced-motion:reduce){.df-odds i{transition:none}.df-front.is-yours{animation:none}}
 </style>
 
 <div class="tc df" data-theme="editorial" id="df">
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Draft · Data through {{leagues.through}}</p>
     <h1 class="tc-title">You pick, they pick, then it’s settled on the pitch</h1>
-    <p class="tc-lede">Take turns choosing from the world’s T20 players until both sides have eleven. Then play the match, <b>ball by ball</b>, on their real records.</p>
+    <p class="tc-lede">Take turns choosing from the world’s T20 players until both sides have eleven. Then play the match, <b>ball by ball</b>, on their real records. Or draft a squad of 15 and play a <b>whole season</b> against seven computer teams.</p>
   </header>
   <ol class="df-steps" id="df-steps"><li data-step="setup">1. Set up</li><li data-step="draft">2. Draft</li><li data-step="sheets">3. Team sheets</li><li data-step="match">4. Match</li></ol>
   <p class="tc-vh" id="df-live" role="status" aria-live="polite"></p>
@@ -105,8 +151,11 @@
     <summary class="tc-h3">How the match works</summary>
     <p class="tc-p">Every ball is drawn from chances built on {{leagues.n}} real matches in 11 leagues: how the batter’s balls usually end, how the bowler’s do, the over, wickets down, the required rate, how long the batter has been in, and the ground. Each player’s overall value equals his True Talent rating on the <a href="../leagues/">T20 Leagues</a> page, so runs against weak attacks don’t flatter him. Players are at their career level, not their age today.</p>
     <p class="tc-p"><b>Does it play like real cricket?</b> We replayed 422 matches from 2026 using only what was known before that year. First innings averaged 171 (really 174), spread by 35 runs (really 36), with 6.9 wickets falling (really 6.9). It is much worse at naming winners: its favourites won 56% of the time, little better than a coin toss. Good for a game, no good for a bet.</p>
-    <p class="tc-p">Ratings run up to 99, and 60 is a typical regular. A keeper is anyone with two or more T20 stumpings. Fielding, injuries, captaincy and the bench aren’t modelled.</p>
+    <p class="tc-p">Ratings run up to 99, and 60 is a typical regular. A keeper is anyone with two or more T20 stumpings. Fielding and captaincy aren’t modelled.</p>
+    <p class="tc-p"><b>In a season,</b> eight teams of 15 meet home and away, and the top four play off as in the IPL. A home ground sets how easy scoring is; it gives the home side no other help. A tied league match shares the points, and a tied play-off goes to the side that finished higher. Tiredness and knocks are invented to make the bench matter: the data measures neither, and you can switch them off.</p>
   </details>
 </div>
 <script src="../assets/draft-engine.js"></script>
+<script src="../assets/draft-season.js"></script>
+<script src="../assets/draft-season-page.js"></script>
 <script src="../assets/draft.js"></script>
