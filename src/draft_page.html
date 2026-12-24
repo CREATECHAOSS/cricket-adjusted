@@ -85,6 +85,11 @@
 .df .df-card td:first-child small{color:var(--color-fg-muted);display:block;white-space:normal}
 .df-scroll{overflow-x:auto}
 
+/* a friend on another device */
+.df-net{margin:0;padding:9px 14px;border-left:3px solid var(--color-fg-muted);background:var(--color-panel);font-size:13.5px;color:var(--color-fg-muted)}
+.df-net[data-line="together"]{border-left-color:var(--a)}
+.df-invite input{flex:1 1 260px;min-width:0}
+
 /* career mode */
 .df-lot{display:flex;flex-direction:column;gap:14px}
 .df-lot h2{margin:0}
@@ -148,7 +153,7 @@
 @media (max-width:640px){
   .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
   .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:6px}
-  .df-xi li small{display:none}
+  .df-xi li small{display:none}.df-sheet li small{display:inline}
   .df-teams li{flex-wrap:wrap;gap:0 8px;padding:4px 0}.df-teams li small{display:inline;white-space:normal}
   .df-eleven li{gap:6px}.df-eleven li>small:nth-child(3){display:none}
 }
@@ -159,10 +164,11 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Draft · Data through {{leagues.through}}</p>
     <h1 class="tc-title">You pick, they pick, then it’s settled on the pitch</h1>
-    <p class="tc-lede">Take turns choosing from the world’s T20 players until both sides have eleven, against the computer or <b>a friend beside you</b>. Then play the match, <b>ball by ball</b>, on their real records. Or draft a squad of 15 and play a <b>whole season</b> against seven computer teams, then the next one, with an auction in between.</p>
+    <p class="tc-lede">Take turns choosing from the world’s T20 players until both sides have eleven, against the computer or <b>a friend</b>, beside you or on another device. Then play the match, <b>ball by ball</b>, on their real records. Or draft a squad of 15 and play a <b>whole season</b> against seven computer teams, then the next one, with an auction in between.</p>
   </header>
   <ol class="df-steps" id="df-steps"><li data-step="setup">1. Set up</li><li data-step="draft">2. Draft</li><li data-step="sheets">3. Team sheets</li><li data-step="match">4. Match</li></ol>
   <p class="tc-vh" id="df-live" role="status" aria-live="polite"></p>
+  <p class="df-net" id="df-net" role="status" hidden></p>
   <div id="df-stage"><p class="tc-note" id="df-loading">Loading players…</p></div>
   <details class="tc-card">
     <summary class="tc-h3">How the match works</summary>
@@ -178,4 +184,5 @@
 <script src="../assets/draft-career.js"></script>
 <script src="../assets/draft-career-page.js"></script>
 <script src="../assets/draft-season-page.js"></script>
+<script src="../assets/draft-online.js"></script>
 <script src="../assets/draft.js"></script>
