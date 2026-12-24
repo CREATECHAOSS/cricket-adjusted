@@ -10,7 +10,7 @@ import os
 import subprocess
 import tempfile
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 SIX, FOUR = dict(kind='run', bat=6, runs=6), dict(kind='run', bat=4, runs=4)
@@ -35,6 +35,32 @@ def then_and_now(im):
     return out
 
 
+def auction(w, h):
+    """The auction room's picture: a spotlight, the price and eight paddles, one of them up."""
+    import numpy as np
+    k = 2
+    y, x = np.mgrid[0:h * k, 0:w * k]
+    d = np.clip(np.hypot((x / (w * k) - .5) / .55, y / (h * k) / .95), 0, 1)[..., None]
+    im = Image.fromarray((np.array([64, 80, 134]) * (1 - d) ** 1.3 + np.array([12, 17, 34])).clip(0, 255).astype('uint8'))
+    draw, serif, sans = ImageDraw.Draw(im), 'C:/Windows/Fonts/georgiab.ttf', 'C:/Windows/Fonts/segoeuib.ttf'
+    font = lambda f, size: ImageFont.truetype(f, size * k)
+    draw.text((w * k / 2, 168 * k), '$2.6m', font=font(serif, 150), fill='#ffffff', anchor='mm')
+    draw.text((w * k / 2, 292 * k), 'Going twice…', font=font(serif, 36), fill='#ffb27a', anchor='mm')
+    for i in range(8):
+        up = i == 5
+        cx, cy, r = (120 + i * (w - 240) / 7) * k, (386 if up else 432) * k, 37 * k
+        col = '#ffb27a' if up else '#46527c'
+        if up:
+            glow = Image.new('L', im.size, 0)
+            ImageDraw.Draw(glow).ellipse([cx - 2 * r, cy - 2 * r, cx + 2 * r, cy + 2 * r], fill=120)
+            im.paste('#ffb27a', (0, 0, *im.size), glow.filter(ImageFilter.GaussianBlur(26 * k)))
+            draw = ImageDraw.Draw(im)
+        draw.rounded_rectangle([cx - 6 * k, cy, cx + 6 * k, cy + r + 34 * k], 5 * k, fill=col)
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=col)
+        draw.text((cx, cy), str(i + 1), font=font(sans, 34), fill='#1b1220' if up else '#ffffff', anchor='mm')
+    return im.resize((w, h), Image.LANCZOS)
+
+
 def main():
     out = ROOT / 'assets' / 'pics'
     out.mkdir(exist_ok=True)
@@ -47,6 +73,7 @@ def main():
             print(name, (out / f'{name}.webp').stat().st_size // 1024, 'KB')
             if name == 'timeless':
                 then_and_now(Image.open(png).convert('RGB')).save(out / 'timeless.webp', quality=82, method=6)
+    auction(960, 540).save(out / 'auction.webp', quality=86, method=6)
     from galaxy_card import sky
     from globe_card import globe
     for name, picture in (('galaxy', sky(1920, 1080)[0]), ('globe', globe(1920, 1080))):
