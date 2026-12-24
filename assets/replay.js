@@ -14,7 +14,8 @@
     return e;
   }
   const stage = document.getElementById('co-stage'), live = document.getElementById('co-live');
-  const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
+  let ground3d = null;                               // the open 3D stadium: a new screen closes it
+  const show = (...kids) => { if (ground3d) { ground3d.close(); ground3d = null; } stage.replaceChildren(...kids.flat().filter(Boolean)); };
   const overs = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`, many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const pct = (p) => (p <= 0 ? '0%' : p >= 1 ? '100%' : p < 0.01 ? 'under 1%' : p > 0.99 ? 'over 99%' : `${Math.round(100 * p)}%`);
   const day = (iso) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
@@ -97,8 +98,7 @@
       make(`button.co-ball${isOut(q) ? '.is-w' : q.bat === 6 ? '.is-6' : q.bat === 4 ? '.is-4' : ''}`, {type: 'button', 'data-n': q.n, 'aria-pressed': String(q.n === S.n), 'aria-label': `Over ${o + 1}, ball ${q.ball}: ${inWords(q)}`,
         onclick: () => { S.n = q.n; S.change = null; draw(); const e = stage.querySelector(`[data-n="${q.n}"]`); if (e) e.focus({preventScroll: true}); }}, mark(q)))))));
     const top = stage.querySelector('.co-overs') && S.shown === S.tab ? stage.querySelector('.co-overs').scrollTop : null;
-    if (S.ground && S.ground.panel) S.ground.panel.close();
-    const ground = S.ground = make('div'), same = sameAs(b), out = make('div', {id: 'co-out', style: 'display:flex;flex-direction:column;gap:18px'});
+    const ground = make('div'), same = sameAs(b), out = make('div', {id: 'co-out', style: 'display:flex;flex-direction:column;gap:18px'});
     show(make('section.tc-card', null, make('div.co-row', {style: 'justify-content:space-between'}, make('h2.co-title', null, headline(m)), make('button.tc-btn', {type: 'button', onclick: choose}, 'Another match')),
       make('p.tc-note', null, [m.stage, day(m.date), m.ground].filter(Boolean).join(' · ')),
       make('div.co-sides', null, m.sides.map((t, k) => make('p', null, make('span', null, t), make('b', null, `${score(m.totals[k])} (${overs(m.totals[k][2])})`)))), make('p.tc-p', null, `${resultOf(m)}.`)),
@@ -141,21 +141,15 @@
   // ---------- the 3D ground (assets/stadium-panel.js) ----------
   // list: [{e, info}], shown one after the other. The last ball of a match is followed by fireworks for the winner.
   function watch(box, list, winner) {
-    if (box.panel) { box.panel.close(); box.panel = null; }
+    if (ground3d) ground3d.close();
     let over = false;
-    const p = box.panel = window.StadiumPanel({closed: () => { over = true; box.panel = null; box.replaceChildren(); }}), gone = () => over || !box.isConnected;
+    const p = ground3d = window.StadiumPanel({closed: () => { over = true; if (ground3d === p) ground3d = null; box.replaceChildren(); }}), gone = () => over || ground3d !== p || !box.isConnected;
     box.replaceChildren(p.el);
     p.el.scrollIntoView({block: 'nearest'});
     p.open().then(async (ok) => {
       if (gone()) { p.close(); return; }
-      if (!ok) { box.panel = null; box.replaceChildren(make('p.tc-note', {role: 'status'}, 'The 3D stadium didn’t open in this browser.')); return; }
-      for (const x of list) {
-        p.board(x.before || x.info);
-        await p.play(x.e, x.info, 1.15);
-        await new Promise((next) => setTimeout(next, 1100));
-        if (gone()) { p.close(); return; }
-      }
-      if (winner != null) p.win(winner);
+      if (!ok) { if (ground3d === p) ground3d = null; box.replaceChildren(make('p.tc-note', {role: 'status'}, 'The 3D stadium didn’t open in this browser.')); return; }
+      if (!await p.reel(list, winner)) { if (gone()) p.close(); return; }
       live.textContent = 'The balls have all been shown.';
     });
   }
@@ -182,8 +176,7 @@
       if (e.end || inn.done) talk.push(['', `${m.sides[inn.target ? 1 : 0]} ${inn.runs}/${inn.wickets} after ${overs(inn.balls)}`, '']);
     });
     const [a, b] = r.innings, left = 120 - b.balls, film = make('div');
-    if (box.film && box.film.panel) box.film.panel.close();
-    box.film = film;
+    if (ground3d && box.contains(ground3d.el)) { ground3d.close(); ground3d = null; }
     const text = r.winner === null ? 'This time it’s a tie' : r.winner === 0 ? `This time ${m.sides[0]} win by ${many(a.runs - b.runs, 'run')}` : `This time ${m.sides[1]} win by ${many(10 - b.wickets, 'wicket')}${left ? ` with ${many(left, 'ball')} to spare` : ''}`;
     live.textContent = text;
     box.replaceChildren(make('section.tc-card', null, make('h3.co-win', null, text), make('p.tc-note', null, 'One of the 2,000 or so ways it could go. Press again for another.'),

@@ -220,6 +220,8 @@ The second command holds its odds to the WPA model, which is built quite differe
 - `assets/stadium-plan.mjs` turns a result into a path for the ball, a fielder and runs. **Only the result is real or comes from the engine.** Where the ball went, who fielded it and how a batter was out are invented to fit, because the data doesn't record them ball by ball. Everyone bats right-handed.
 - `assets/stadium-figures.mjs` holds the poses. `assets/stadium-panel.js` is the box both pages use.
 - `build.py` writes `data/draft/spinners.json` from `data/bowler_styles.csv`, so that spinners bowl slower.
+- The home page (`index.html`, `assets/home.js`) acts out six famous last balls from `data/replay/famous.json`, which `node scripts/famous_balls.js` writes from the published matches. A test checks the file against them.
+- `python scripts/stadium_pictures.py` draws `assets/pics/*.webp` from the same scene, with a small renderer of its own that needs no graphics card. Run it by hand after changing the stadium.
 - `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
 
 ### Test Grounds

@@ -1,0 +1,273 @@
+[
+ {
+  "id": "1181768",
+  "n": 246,
+  "title": "Malinga wins the final",
+  "stake": "IPL final, 2019. Chennai need 2 from the last ball.",
+  "winner": 0,
+  "result": "Mumbai Indians win by 1 run.",
+  "balls": [
+   {
+    "e": {
+     "kind": "wicket",
+     "bat": 0,
+     "runs": 0,
+     "how": "lbw"
+    },
+    "before": {
+     "side": 1,
+     "team": "Chennai Super Kings",
+     "score": "148/6",
+     "note": "Need 2 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Chennai Super Kings",
+     "score": "148/7",
+     "note": "Fell 1 short",
+     "bowler": "a12e1d51",
+     "text": "SL Malinga to SN Thakur: OUT!"
+    }
+   }
+  ]
+ },
+ {
+  "id": "1359487",
+  "n": 249,
+  "title": "Rinku Singh’s five sixes",
+  "stake": "Ahmedabad, 2023. Kolkata need 28 from 5 balls.",
+  "winner": 1,
+  "result": "Kolkata Knight Riders win by 3 wickets.",
+  "balls": [
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "177/7",
+     "note": "Need 28 from 5"
+    },
+    "info": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "183/7",
+     "note": "Need 22 from 4",
+     "bowler": "7210d461",
+     "text": "Yash Dayal to RK Singh: SIX"
+    }
+   },
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "183/7",
+     "note": "Need 22 from 4"
+    },
+    "info": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "189/7",
+     "note": "Need 16 from 3",
+     "bowler": "7210d461",
+     "text": "Yash Dayal to RK Singh: SIX"
+    }
+   },
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "189/7",
+     "note": "Need 16 from 3"
+    },
+    "info": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "195/7",
+     "note": "Need 10 from 2",
+     "bowler": "7210d461",
+     "text": "Yash Dayal to RK Singh: SIX"
+    }
+   },
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "195/7",
+     "note": "Need 10 from 2"
+    },
+    "info": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "201/7",
+     "note": "Need 4 from 1",
+     "bowler": "7210d461",
+     "text": "Yash Dayal to RK Singh: SIX"
+    }
+   },
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "201/7",
+     "note": "Need 4 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Kolkata Knight Riders",
+     "score": "207/7",
+     "note": "Target reached",
+     "bowler": "7210d461",
+     "text": "Yash Dayal to RK Singh: SIX"
+    }
+   }
+  ]
+ },
+ {
+  "id": "1082650",
+  "n": 247,
+  "title": "Run out for the title",
+  "stake": "IPL final, 2017. Pune need 4 from the last ball.",
+  "winner": 0,
+  "result": "Mumbai Indians win by 1 run.",
+  "balls": [
+   {
+    "e": {
+     "kind": "runout",
+     "bat": 2,
+     "runs": 2
+    },
+    "before": {
+     "side": 1,
+     "team": "Rising Pune Supergiant",
+     "score": "126/5",
+     "note": "Need 4 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Rising Pune Supergiant",
+     "score": "128/6",
+     "note": "Fell 1 short",
+     "bowler": "f5180fe6",
+     "text": "MG Johnson to DT Christian: RUN OUT!"
+    }
+   }
+  ]
+ },
+ {
+  "id": "981005",
+  "n": 249,
+  "title": "Dhoni finishes it",
+  "stake": "2016. Pune need 6 from the last ball.",
+  "winner": 1,
+  "result": "Rising Pune Supergiants win by 4 wickets.",
+  "balls": [
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Rising Pune Supergiants",
+     "score": "167/6",
+     "note": "Need 6 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Rising Pune Supergiants",
+     "score": "173/6",
+     "note": "Target reached",
+     "bowler": "2e171977",
+     "text": "AR Patel to MS Dhoni: SIX"
+    }
+   }
+  ]
+ },
+ {
+  "id": "1254101",
+  "n": 250,
+  "title": "Bharat clears the rope",
+  "stake": "2021. Bangalore need 5 from the last ball.",
+  "winner": 1,
+  "result": "Royal Challengers Bangalore win by 7 wickets.",
+  "balls": [
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Royal Challengers Bangalore",
+     "score": "160/3",
+     "note": "Need 5 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Royal Challengers Bangalore",
+     "score": "166/3",
+     "note": "Target reached",
+     "bowler": "eef2536f",
+     "text": "Avesh Khan to KS Bharat: SIX"
+    }
+   }
+  ]
+ },
+ {
+  "id": "548368",
+  "n": 241,
+  "title": "Bravo at Eden Gardens",
+  "stake": "2012. Chennai need 5 from the last ball.",
+  "winner": 1,
+  "result": "Chennai Super Kings win by 5 wickets.",
+  "balls": [
+   {
+    "e": {
+     "kind": "run",
+     "bat": 6,
+     "runs": 6
+    },
+    "before": {
+     "side": 1,
+     "team": "Chennai Super Kings",
+     "score": "154/5",
+     "note": "Need 5 from 1"
+    },
+    "info": {
+     "side": 1,
+     "team": "Chennai Super Kings",
+     "score": "160/5",
+     "note": "Target reached",
+     "bowler": "33a364a6",
+     "text": "R Bhatia to DJ Bravo: SIX"
+    }
+   }
+  ]
+ }
+]

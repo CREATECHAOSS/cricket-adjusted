@@ -113,15 +113,15 @@ def nerds_page(body, repo):
 </html>
 """
 
-def stadium_script():
+def stadium_script(up='../'):
     """Where assets/stadium-panel.js finds the 3D ground, which loads only when a reader opens it."""
     import csv
     ids = {p['id'] for f in ('data/draft/profiles.json', 'data/replay/matches.json') for p in json.load(open(f, encoding='utf-8'))['players']}
     with open('data/bowler_styles.csv', encoding='utf-8', newline='') as f:
         spin = sorted(r['cricsheet_id'] for r in csv.DictReader(f) if r['style'] == 'Spin' and r['cricsheet_id'] in ids)
     open('data/draft/spinners.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(spin, separators=(',', ':')) + '\n')
-    url = lambda f: f'../{f}?v={ver(f)}'
-    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json')))};"
+    url = lambda f: f'{up}{f}?v={ver(f)}'
+    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json'), famous=url('data/replay/famous.json')))};"
 
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
@@ -271,6 +271,9 @@ if __name__ == '__main__':
     home = open('index.html', encoding='utf-8').read()
     home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
     assert n_stamps == 1, 'index.html lost its data-through stamp'
+    home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')}</script>", home)
+    assert n_urls == 1, 'index.html lost its stadium addresses'
+    home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
     for name in CARDS:
         add_share_tags(name, repo)
