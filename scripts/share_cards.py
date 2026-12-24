@@ -17,6 +17,7 @@ CARDS = {
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
+    'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
     'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
@@ -87,7 +88,7 @@ def draw_picture_card(picture, headline, under, fonts):
     return im.resize((1200, 630), Image.LANCZOS)
 
 
-PICTURES = {'home': 'ground', 'draft': 'draft', 'replay': 'replay', 'globe': 'globe', 'skyline': 'skyline'}
+PICTURES = {'home': 'ground', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline'}
 
 
 def main():

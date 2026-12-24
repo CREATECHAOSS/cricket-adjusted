@@ -42,6 +42,7 @@ NAV = """<nav class="site-nav">
     <div>
       <a href="{root}draft/"{d}>The Draft</a>
       <a href="{root}replay/"{r}>Change One Ball</a>
+      <a href="{root}timeless/"{m}>The Timeless Test</a>
       <a href="{root}skyline/"{s}>Skyline</a>
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
@@ -52,10 +53,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrsxgn'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drsxg') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgn'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxg') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -200,6 +201,34 @@ def replay_page(body, repo):
 </html>
 """
 
+def timeless_page(body, repo):
+    """The Timeless Test: assets/timeless.js fetches the players and the engine's tables. The page quotes scripts/timeless_check.py --write."""
+    for asset in ('assets/theme.css', 'assets/test-engine.js', 'assets/timeless-core.js', 'assets/stadium-panel.js', 'assets/timeless.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    check = json.load(open('data/timeless/check.json', encoding='utf-8'))
+    for k in ('tests', 'favourite', 'seventies'):
+        body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
+    data = {k: f'../data/timeless/{k}.json?v=' + ver(f'data/timeless/{k}.json') for k in ('players', 'tables')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Timeless Test: any two Test sides since 1877</title>
+<meta name="description" content="Could Bradman's Invincibles beat Viv Richards's West Indies? Pick any two Test elevens since 1877, or build your own, and play it to a finish.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.TIMELESS_DATA = {json.dumps(data)}; {stadium_script()}</script>
+</head>
+<body>
+{nav_html('m')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['m'])}
+</main>
+</body>
+</html>
+"""
+
 def galaxy_page(body, repo):
     """The Galaxy: full width, no d3. assets/galaxy.js fetches the players, and three.js only when the browser has WebGL."""
     for asset in ('assets/theme.css', 'assets/galaxy-core.js', 'assets/galaxy-scene.js', 'assets/galaxy.js'):
@@ -325,6 +354,9 @@ if __name__ == '__main__':
     os.makedirs('replay', exist_ok=True)
     r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
     open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
+    os.makedirs('timeless', exist_ok=True)
+    m = timeless_page(open('src/timeless_page.html', encoding='utf-8').read(), repo)
+    open('timeless/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(m, known))
     os.makedirs('galaxy', exist_ok=True)
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
     open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))

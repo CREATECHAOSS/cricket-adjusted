@@ -1,0 +1,327 @@
+test,team,id
+71,England,k:165
+71,England,k:212
+71,England,k:216
+71,England,k:232
+71,England,k:241
+71,England,k:243
+71,England,k:252
+103,England,k:243
+123,Australia,k:346
+126,Australia,k:138
+126,Australia,k:303
+126,Australia,k:310
+126,Australia,k:346
+126,Australia,k:355
+142,England,k:306
+143,England,k:364
+150,South Africa,k:410
+154,England,k:431
+154,England,k:438
+156,South Africa,k:327
+156,South Africa,k:352
+156,South Africa,k:357
+156,South Africa,k:361
+156,South Africa,k:432
+163,England,k:316
+163,England,k:324
+163,England,k:336
+163,England,k:375
+163,England,k:417
+163,England,k:431
+163,England,k:433
+163,England,k:437
+163,England,k:451
+164,England,k:324
+164,England,k:417
+166,England,k:324
+166,England,k:417
+184,England,k:440
+190,England,k:521
+190,England,k:525
+190,New Zealand,k:527
+190,New Zealand,k:528
+201,West Indies,k:489
+204,England,k:375
+204,England,k:431
+204,England,k:440
+204,England,k:533
+211,England,k:453
+211,England,k:461
+211,England,k:516
+211,England,k:559
+211,England,k:576
+211,England,k:577
+216,Australia,k:492
+254,England,k:440
+266,Australia,k:586
+269,England,k:629
+270,South Africa,k:721
+278,England,k:758
+311,India,k:800
+319,Australia,k:830
+339,India,k:904
+350,West Indies,k:914
+357,India,k:944
+358,India,k:946
+405,Australia,k:794
+408,Australia,k:794
+408,Australia,k:909
+416,India,k:1002
+418,India,k:1002
+418,New Zealand,k:1024
+420,India,k:1002
+420,India,k:1030
+420,India,k:1032
+450,West Indies,k:1056
+456,England,k:758
+456,England,k:998
+463,West Indies,k:1056
+516,England,k:1151
+530,England,k:1177
+533,England,k:1151
+552,England,k:1190
+567,Australia,k:1088
+586,New Zealand,k:1169
+589,Australia,k:1057
+593,England,k:994
+597,Australia,k:1057
+601,Australia,k:1057
+604,England,k:1203
+650,England,k:1284
+650,England,k:1296
+688,England,k:1301
+693,West Indies,k:1333
+696,New Zealand,k:1338
+710,New Zealand,k:1408
+718,West Indies,k:1386
+737,West Indies,k:1204
+741,England,k:1203
+741,England,k:1301
+744,Pakistan,k:1299
+758,England,k:1301
+758,England,k:1316
+774,India,k:1490
+825,England,k:1376
+851,England,k:1376
+853,India,k:1584
+878,Pakistan,k:1515
+883,West Indies,k:1286
+918,India,k:1490
+922,Australia,k:1361
+922,Australia,k:1530
+922,Australia,k:1572
+930,India,k:1378
+936,Pakistan,k:1299
+937,Pakistan,k:1299
+946,Pakistan,k:1299
+946,Pakistan,k:1672
+947,India,k:1352
+947,India,k:1490
+948,Pakistan,k:1672
+953,India,k:1490
+955,Australia,k:1709
+1026,Pakistan,k:1350
+1026,Pakistan,k:1672
+1026,Pakistan,k:1675
+1034,India,k:1490
+1035,New Zealand,k:1633
+1051,England,k:1839
+1052,Australia,k:1802
+1053,Australia,k:1528
+1053,Australia,k:1572
+1053,Australia,k:1689
+1053,Australia,k:1747
+1053,India,k:1353
+1060,Australia,k:1854
+1061,India,k:1838
+1063,India,k:1838
+1074,New Zealand,k:1633
+1075,Pakistan,k:1673
+1094,England,k:1839
+1094,England,k:1865
+1116,Pakistan,k:1673
+1117,India,k:1491
+1117,India,k:1774
+1117,India,k:1838
+1117,India,k:1869
+1130,Pakistan,k:1936
+1137,Australia,k:1754
+1137,Australia,k:1795
+1137,Australia,k:1917
+1138,New Zealand,k:1633
+1138,New Zealand,k:1669
+1138,New Zealand,k:1882
+1148,England,k:1915
+1162,Sri Lanka,k:1810
+1178,Pakistan,k:1980
+1179,Pakistan,k:1383
+1179,Pakistan,k:1672
+1179,Pakistan,k:1775
+1179,Pakistan,k:1853
+1179,Pakistan,k:1923
+1179,Pakistan,k:1935
+1179,Pakistan,k:1980
+1189,Pakistan,k:1980
+1224,Australia,k:1773
+1224,Australia,k:1917
+1226,Sri Lanka,k:1803
+1226,Sri Lanka,k:1881
+1226,Sri Lanka,k:1945
+1226,Sri Lanka,k:2040
+1226,Sri Lanka,k:2041
+1226,Sri Lanka,k:2079
+1227,Australia,k:1917
+1242,South Africa,k:2016
+1249,Pakistan,k:1849
+1249,Pakistan,k:2038
+1259,West Indies,k:2070
+1285,Zimbabwe,k:2180
+1293,New Zealand,k:1777
+1309,India,k:1774
+1309,India,k:1947
+1309,India,k:1973
+1309,India,k:1997
+1309,India,k:2072
+1309,India,k:2073
+1309,India,k:2116
+1310,New Zealand,k:2121
+1317,Australia,k:1917
+1318,England,k:2161
+1364,India,k:1774
+1364,India,k:1934
+1364,India,k:2116
+1364,West Indies,k:5331
+1365,West Indies,k:2131
+1365,West Indies,k:2182
+1381,Pakistan,k:1860
+1381,Pakistan,k:1980
+1381,Pakistan,k:2034
+1381,Pakistan,k:4183
+1396,England,k:1927
+1396,England,k:1984
+1396,England,k:2086
+1396,England,k:2161
+1396,England,k:3401
+1396,England,k:3403
+1420,South Africa,k:3947
+1446,South Africa,k:3947
+1449,South Africa,k:2062
+1449,South Africa,k:2069
+1449,South Africa,k:3947
+1461,Sri Lanka,k:2039
+1478,West Indies,k:7406
+1498,Zimbabwe,k:2045
+1498,Zimbabwe,k:2180
+1502,Sri Lanka,k:2041
+1502,Sri Lanka,k:2166
+1502,Sri Lanka,k:5413
+1502,Sri Lanka,k:8192
+1515,India,k:7631
+1522,South Africa,k:3947
+1522,South Africa,k:4060
+1530,Sri Lanka,k:7419
+1540,New Zealand,k:1971
+1540,New Zealand,k:1975
+1560,Pakistan,k:2038
+1562,South Africa,k:3947
+1579,New Zealand,k:1971
+1619,South Africa,k:3947
+1640,South Africa,k:3947
+1640,South Africa,k:4060
+1652,Australia,k:4176
+1675,Sri Lanka,k:1979
+1684,Zimbabwe,k:10421
+1693,India,k:9900
+1699,Sri Lanka,k:7419
+1699,Sri Lanka,k:8192
+1703,West Indies,k:2279
+1737,South Africa,k:3947
+1737,South Africa,k:4086
+1745,West Indies,k:2187
+1751,England,k:34719
+1751,England,k:6981
+1753,England,k:34719
+1775,Sri Lanka,k:8203
+1781,India,k:7593
+1781,India,k:7716
+1793,West Indies,k:10451
+1793,West Indies,k:17837
+1793,West Indies,k:45554
+1793,West Indies,k:45774
+1793,West Indies,k:47111
+1799,Australia,k:4176
+1810,Sri Lanka,k:8192
+1834,West Indies,k:6405
+1839,Sri Lanka,k:8192
+1845,Australia,k:4176
+1860,South Africa,k:3947
+1907,England,k:10782
+1907,England,k:10829
+1907,England,k:11120
+1907,England,k:2314
+1907,England,k:4271
+1907,England,k:4647
+1907,England,k:48440
+1907,England,k:6377
+1907,England,k:8107
+1912,Pakistan,k:19596
+1912,Pakistan,k:7160
+1912,Pakistan,k:9257
+1966,Sri Lanka,k:8192
+1982,West Indies,k:49033
+1985,South Africa,k:3947
+1985,South Africa,k:4086
+1994,England,k:11120
+2009,Pakistan,k:11645
+2027,Australia,k:6426
+2028,South Africa,k:3947
+2045,England,k:11120
+2049,South Africa,k:46533
+2049,South Africa,k:9630
+2056,South Africa,k:45222
+2144,Pakistan,k:53493
+2174,Bangladesh,k:54674
+2174,Bangladesh,k:70880
+2185,Australia,k:35816
+2188,India,k:17752
+2188,India,k:49752
+2188,India,k:51096
+2188,India,k:51216
+2193,Australia,k:35816
+2195,Australia,k:35816
+2198,Australia,k:12400
+2198,Australia,k:48671
+2198,Australia,k:50281
+2218,West Indies,k:56471
+2218,West Indies,k:59339
+2218,West Indies,k:59349
+2218,West Indies,k:61416
+2218,West Indies,k:61417
+2218,West Indies,k:61982
+2218,West Indies,k:67512
+2219,New Zealand,k:47492
+2219,New Zealand,k:66842
+2223,India,k:51216
+2265,Sri Lanka,k:57410
+2315,England,k:49427
+2364,India,k:51216
+2372,Australia,k:34747
+2372,Australia,k:66190
+2373,Pakistan,k:54018
+2392,England,k:71499
+2394,West Indies,k:61416
+2415,Afghanistan,k:60460
+2434,West Indies,k:70951
+2453,Pakistan,k:47099
+2461,South Africa,k:53648
+2461,South Africa,k:63632
+2464,England,k:62431
+2467,England,k:52241
+2471,Sri Lanka,k:57982
+2477,Australia,k:54314
+2488,Australia,k:54314
+2503,Sri Lanka,k:70890
+2504,England,k:52161
+2504,England,k:53320
+2520,South Africa,k:58190
