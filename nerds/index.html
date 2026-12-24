@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="How the numbers are made: The data, models, checks and limits behind Cricket, adjusted.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
-<link rel="stylesheet" href="../assets/site.css?v=e1fc63ca">
+<link rel="stylesheet" href="../assets/site.css?v=db0058e9">
 <link rel="stylesheet" href="../assets/nerds.css?v=3f4d1597">
 </head>
 <body>
@@ -503,6 +503,10 @@
       <h3>ODIs begin in 2002</h3>
       <p>The first ODI in the archive is 27 June 2002. <b>171 of 846</b> rated ODI players started before the archive does, so their career figures are partial and flagged.</p>
     </li>
+    <li id="l-form" style="grid-column:1/-1">
+      <h3>Form and age tell you almost nothing about the next Test</h3>
+      <p>We let Test ratings move through a career, with recent Tests counting for more, and asked whether they saw a man’s next Test coming any better than his plain record so far. Settings were chosen on Tests before 1990 and judged on the 37 years since. <b>For batters they did no better</b>, and allowing for age made them slightly worse. For bowlers the gain was too small to tell from none. A run of low scores says little about the next one, so ratings here stay one number per career. Source: <code>scripts/living.py</code>.</p>
+    </li>
     <li id="l-eras" style="grid-column:1/-1">
       <h3>Nobody can say how much Test cricket improved</h3>
       <p>Ratings compare a player with his own time. We tried to join the eras up through players whose careers overlapped, and <b>it can’t be done from scorecards</b>. A batter who slips against his peers may be getting older or may be facing better ones, and he ages exactly one year every year, so the two can’t be told apart. If batters peak 3 years after their debut, the standard <em>fell</em> by 6.4 runs a dismissal every ten years; if they peak after 9, it <em>rose</em> by 2.4. Both fit 437 regular batters equally well, and birth dates don’t help. So we publish no all-time standard, and The Timeless Test asks you to set it. Source: <code>scripts/era_ladder.py</code>.</p>
@@ -516,7 +520,7 @@
   <div class="n-also">
     <b>Also on the list</b>
     <ul>
-      <li>No ageing curve in either ridge: a player is one number across their career (career stories on the white-ball page show the drift).</li>
+      <li>No ageing curve in either ridge: a player is one number across their career (career stories on the white-ball page show the drift). For Tests we tried, and it didn’t help (above).</li>
       <li>Tests do not model an individual's run-out propensity, and Pakistan's home games in the UAE count as neutral.</li>
       <li>White-ball ratings have no chase-pressure (required rate) term.</li>
       <li>Win probability knows nothing of bonus points or a match's stakes, is approximate in rain-affected games, and credits only batting and bowling, not fielding.</li>

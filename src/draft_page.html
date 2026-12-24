@@ -90,7 +90,12 @@
 .df-net[data-line="together"]{border-left-color:var(--a)}
 .df-invite input{flex:1 1 260px;min-width:0}
 
+/* every screen: room between its parts */
+.df #df-stage{display:flex;flex-direction:column;gap:20px}
+.df #df-stage>*{min-width:0}
+
 /* the auction room */
+.df-clock.is-still{position:static}
 .df-gavel{display:grid;justify-items:center;gap:6px;padding:26px 20px 22px;border-radius:14px;background:radial-gradient(ellipse 62% 74% at 50% 0,#33406b 0,#18203c 48%,#0c1122 100%);color:#fff;text-align:center;overflow:hidden}
 .df-gavel p{margin:0}
 .df-up{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffb27a}
@@ -106,7 +111,7 @@
 .df-paddle{display:grid;justify-items:center;gap:2px;min-width:0;padding:0 2px;color:#c5cee6;font-size:12.5px;line-height:1.3;transition:transform .22s ease-out,color .22s}
 .df-paddle i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:50%;background:#46527c;color:#fff;font:600 18px/1 var(--font-anthropic-sans);position:relative;transition:background .22s,box-shadow .22s}
 .df-paddle i::after{content:"";position:absolute;top:100%;left:50%;width:7px;height:15px;margin-left:-3.5px;border-radius:0 0 4px 4px;background:inherit}
-.df-paddle b{font-weight:600;overflow-wrap:anywhere}
+.df-paddle b{font-weight:600}
 .df-paddle small{font-size:11.5px;color:#a9b4d0}
 .df-paddle[data-team="0"] b{color:#ffb27a}
 .df-paddle.is-up{transform:translateY(-16px);color:#fff}
@@ -118,7 +123,7 @@
 .df .df-tools .df-raise{min-width:170px;border-color:transparent;background:#ffb27a;color:#1b1220;font-weight:600}
 .df .df-tools .tc-btn:disabled{opacity:.5}
 .df-tools .tc-note{color:#c5cee6}
-@media (max-width:760px){.df-paddles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}.df-gavel{padding:20px 12px 18px}}
+@media (max-width:760px){.df-paddle{font-size:11px}.df-paddle small{font-size:11px}.df-paddles{column-gap:4px;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}.df-gavel{padding:20px 12px 18px}}
 @media (prefers-reduced-motion:reduce){.df-paddle,.df-paddle i{transition:none}}
 
 /* career mode */
