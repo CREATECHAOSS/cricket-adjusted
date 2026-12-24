@@ -278,6 +278,11 @@
       return list;
     }
 
+    // Everyone's place after each league round so far: race(s)[round][team] = 1 to 8.
+    function race(s) {
+      const played = s.league.findIndex((l) => !l.length || l.some((g) => !g.inn)), n = played < 0 ? s.league.length : played;
+      return Array.from({length: n}, (_, i) => { const at = []; table(s.league.slice(0, i + 1).flat(), TEAMS).forEach((r, j) => { at[r.team] = j + 1; }); return at; });
+    }
     // What people are talking about after a league round: at most three lines, the biggest first, each true of matches that were played.
     function headlines(s) {
       const n = s.round, out = [], add = (size, text) => out.push({size, text});
@@ -442,7 +447,7 @@
     }
 
     return {create, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
-      champion, finish, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
+      champion, finish, race, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
   return {Season, fixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });

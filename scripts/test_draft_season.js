@@ -180,6 +180,19 @@ const tests = {
       while (s.stage !== 'done') step(s, rng);
     }
   },
+  'the race: every club has a place after each round, ending with the final table'() {
+    const rng = random(31), s = L.create({name: 'Me', ground: 'MCG', pool: 'now'}, rng);
+    while (s.stage === 'draft') L.take(s, L.choose(s, rng, 0), rng);
+    assert.deepStrictEqual(L.race(s), []);
+    while (s.stage !== 'done') {
+      if (s.stage === 'window') { L.closeWindow(s, rng); continue; }
+      if (L.yours(s)) s.xi = L.pickXI(s, 0);
+      const n = s.round, league = s.stage === 'league';
+      L.play(s, rng);
+      if (league) { const at = L.race(s); assert.strictEqual(at.length, n + 1); L.standings(s).forEach((r, i) => assert.strictEqual(at[n][r.team], i + 1)); }
+    }
+    assert(L.race(s).length === 14 && L.race(s).every((l) => l.slice().sort().join() === '1,2,3,4,5,6,7,8'));
+  },
   'headlines: at most three, and true'() {
     const names = ['Me', 'B', 'C', 'D', 'E', 'F', 'G', 'H'], pair = (h, a, x, y, starFor = '40 (30)', star = 'p') => ({h, a, inn: [x, y], won: x[0] === y[0] ? null : x[0] > y[0] ? h : a, first: h, star, starFor});
     const quiet = () => [pair(0, 1, [160, 5, 120], [150, 6, 120]), pair(2, 3, [160, 5, 120], [150, 6, 120]), pair(4, 5, [160, 5, 120], [150, 6, 120]), pair(6, 7, [160, 5, 120], [150, 6, 120])];
