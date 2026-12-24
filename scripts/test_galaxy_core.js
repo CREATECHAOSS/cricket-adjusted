@@ -85,6 +85,15 @@ const tests = {
       out.forEach((a, i) => { assert(a.x >= 0 && a.x + a.w <= w + 1, a.p.name); out.slice(0, i).forEach((b) => assert(a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h)); });
     }
   },
+  'nothing is written behind the controls, or across the words along the axes'() {
+    for (const [w, h, taken] of [[1280, 730, [{x: 30, y: 15, w: 390, h: 340}, {x: 30, y: 550, w: 1220, h: 180}, {x: 1200, y: 440, w: 60, h: 95}]], [390, 630, [{x: 8, y: 8, w: 374, h: 145}, {x: 8, y: 480, w: 374, h: 150}, {x: 330, y: 360, w: 56, h: 100}]]]) {
+      const cam = {...C.overview(g, w / h), aspect: w / h}, seen = C.onScreen(g.players, cam, w, h), pick = man('Donald Bradman');
+      const words = C.axes(g, cam, w, h, taken), boxes = words.map((a) => a.box), held = taken.concat(words.filter((a) => a.kind === 'axis').map((a) => a.box)), out = C.labels(seen, {pick}, w, h, 18, held);
+      boxes.forEach((a, i) => assert(!taken.some((b) => C.clash(a, b)) && !boxes.slice(0, i).some((b) => C.clash(a, b)), words[i].text));
+      assert(out[0].p === pick && out.length > 5 && out.slice(1).every((l) => !held.some((b) => C.clash(l, b))));
+      for (const t of ['better batting', 'better bowling', 'average']) assert(words.some((a) => a.text === t), `${t} at ${w} wide`);
+    }
+  },
   'the axes are named in every main view'() {
     for (const [w, h] of [[1400, 800], [390, 640]]) for (const cam of [C.overview(g, w / h), C.atYear(1935, w / h)]) {
       const text = C.axes(g, {...cam, aspect: w / h}, w, h).map((a) => a.text);
