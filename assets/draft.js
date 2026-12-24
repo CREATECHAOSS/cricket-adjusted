@@ -225,13 +225,15 @@
       run();
       return;
     }
+    const poster = window.Poster.poster(() => ({kicker: 'THE DRAFT', title: `${S.names[0]} v ${S.names[1]}`, line: 'Picked in turn from the world’s T20 players, then settled on the pitch.', cols: ['Bat', 'Bowl'],
+      sides: S.order.map((l, k) => ({name: S.names[k], rows: l.map((q) => ({name: q.name, note: q.role, a: q.rBat, b: q.rBowl}))}))}));
     show(make('div.tc-card', null, make('h2.tc-h2', null, 'Who comes out on top?'), odds,
       make('div.df-row', null, make('label', null, 'Ground', ground), make('label', null, captain, 'I’ll choose my bowlers and who bats next'),
         make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: toss}, 'Toss the coin'),
         make('button.tc-btn', {type: 'button', onclick: () => {
           const url = `${location.origin}${location.pathname}#xi=${S.order.map((l) => l.map((q) => q.id).join('.')).join('~')}`;
           (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { copied.textContent = 'Link copied. It opens these two teams.'; }, () => { copied.replaceChildren('Copy this link: ', make('a', {href: url}, 'these two teams')); });
-        }}, 'Copy a link to these teams'), make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { store.set(null); history.replaceState(null, '', location.pathname); S = null; setup(); }}, 'New draft'), copied)),
+        }}, 'Copy a link to these teams'), make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { store.set(null); history.replaceState(null, '', location.pathname); S = null; setup(); }}, 'New draft'), poster.open, copied), poster.box),
     make('div.df-two', null, sheet(0), sheet(1)), make('p.tc-note', null, '† can keep wicket. Overs shown are the plan; whoever captains can change it.'));
     run();
   }

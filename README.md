@@ -356,6 +356,10 @@ python scripts/xmodel.py scratch
 
 Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/tests_meta.py` (standard library only; it reads `raw/tests_json.zip`) so `tests_meta.json` and the True Talent metadata line up with the new match indexes. Run it again after `ridge_model.py` too. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
 
+## Posters
+
+`assets/poster.js` draws a 1080 × 1350 picture of an eleven, a squad or a match-up on a canvas in the reader's browser, over `assets/pics/ground-tall.webp`. The Timeless Test, its cup, the Draft's team sheets and a season's last page each have a button for one. The reader can save it, or send it where the browser allows sharing files. Nothing is uploaded.
+
 ## The Timeless Test
 
 `scripts/timeless.py` rates everyone who has played a Test from `data/tests/hist_tests_box.json`: runs a wicket and runs a ball for batters and bowlers, against the opposition and the match, pulled toward what's usual for the kind of player and centred on the typical man of each time. It also lists the eleven of every Test (the scorecards leave out men who neither batted nor bowled; `test_idle.csv` puts them back). `assets/timeless-core.js` turns each pair of ratings into the seven endings of a ball and plays them on `assets/test-engine.js` with no clock, no declarations and no home side.

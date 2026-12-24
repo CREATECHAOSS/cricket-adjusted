@@ -134,7 +134,7 @@ def stadium_script(up='../'):
 
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/stadium-panel.js', 'assets/draft.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/poster.js', 'assets/stadium-panel.js', 'assets/draft.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     data = 'data/draft/profiles.json'
     return f"""<!doctype html>
@@ -145,7 +145,7 @@ def draft_page(body, repo):
 <title>The Draft: pick a T20 side and play the match</title>
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()}</script>
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()} {poster_script()}</script>
 </head>
 <body>
 {nav_html('d')}
@@ -201,6 +201,10 @@ def replay_page(body, repo):
 </html>
 """
 
+def poster_script():
+    """Where assets/poster.js finds its backdrop."""
+    return f"window.POSTER_DATA = {json.dumps(dict(back='../assets/pics/ground-tall.webp?v=' + ver('assets/pics/ground-tall.webp')))};"
+
 def quote_check(body):
     """Fills in what scripts/timeless_check.py --write found."""
     check = json.load(open('data/timeless/check.json', encoding='utf-8'))
@@ -210,7 +214,7 @@ def quote_check(body):
 
 def timeless_page(body, repo):
     """The Timeless Test: assets/timeless.js fetches the players and the engine's tables. The page quotes scripts/timeless_check.py --write."""
-    for asset in ('assets/theme.css', 'assets/test-engine.js', 'assets/timeless-core.js', 'assets/stadium-panel.js', 'assets/timeless.js'):
+    for asset in ('assets/theme.css', 'assets/test-engine.js', 'assets/timeless-core.js', 'assets/stadium-panel.js', 'assets/poster.js', 'assets/timeless.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = quote_check(body)
     data = {k: f'../data/timeless/{k}.json?v=' + ver(f'data/timeless/{k}.json') for k in ('players', 'tables')}
@@ -222,7 +226,7 @@ def timeless_page(body, repo):
 <title>The Timeless Test: any two Test sides since 1877</title>
 <meta name="description" content="Could Bradman's Invincibles beat Viv Richards's West Indies? Pick any two Test elevens since 1877, or build your own, and play it to a finish.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.TIMELESS_DATA = {json.dumps(data)}; {stadium_script()}</script>
+<script>window.TIMELESS_DATA = {json.dumps(data)}; {stadium_script()} {poster_script()}</script>
 </head>
 <body>
 {nav_html('m')}
