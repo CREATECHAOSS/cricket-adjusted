@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Grounds: every men's Test on a globe</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Where are Test runs hard to get?">
+<meta property="og:description" content="Every men&#x27;s Test ground since 1877, on a globe.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/globe/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/globe.png?v=02c4ea2b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Where are Test runs hard to get: Every men&#x27;s Test ground since 1877, on a globe.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every ground that has hosted a men's Test since 1877 on a 3D globe: where runs are hard to get, who wins at home and how the game spread.">
+<link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
+<script>window.GLOBE_DATA = {"grounds": "../data/globe/globe.json?v=ab95b06f", "land": "../data/globe/land.json?v=53b3f184", "three": "../assets/vendor/three.min.js?v=ac5c7564", "scene": "../assets/globe-scene.js?v=bc1ff361"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <a class="nav" href="../draft/">The Draft</a>
+  <a class="nav" href="../replay/">Change One Ball</a>
+  <a class="nav" href="../globe/" aria-current="page">Test Grounds</a>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<main class="site-wrap">
+<!-- Test Grounds: every men's Test ground on a globe. assets/globe.js runs the page, assets/globe-core.js does the sums and
+     assets/globe-scene.js draws with three.js, from data/globe (scripts/globe.py, scripts/globe_land.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
+<style>
+.gl{display:flex;flex-direction:column;gap:22px}
+.gl [hidden]{display:none!important}
+.gl-app{--ink:#E9EEF8;--dim:#9AA8C2;--edge:#1D2942;--hot:#FFB24D;overflow:hidden;border:1px solid var(--edge);border-radius:14px;background:#04070F;color:var(--ink);color-scheme:dark}
+.gl-bar,.gl-time{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px}
+.gl-bar{justify-content:space-between;border-bottom:1px solid var(--edge)}
+.gl-time{border-top:1px solid var(--edge)}
+.gl-app button,.gl-app input{font:inherit;color:inherit}
+.gl-app button{cursor:pointer}
+.gl-app :is(button,input,canvas):focus-visible{outline:2px solid var(--hot)!important;outline-offset:2px}
+.gl-app canvas:focus-visible{outline-offset:-3px}
+.gl-by{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;border:0}
+.gl-by button{min-height:36px;padding:0 13px;border:1px solid transparent;border-radius:999px;background:none;color:var(--dim);font-size:13.5px}
+.gl-by button:hover{color:var(--ink)}
+.gl-by button[aria-pressed=true]{border-color:var(--hot);color:var(--ink)}
+.gl-find{position:relative;flex:0 1 260px;min-width:190px}
+.gl-find input{width:100%;height:38px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:#0A1122;font-size:14px}
+.gl-find input::placeholder{color:var(--dim)}
+.gl-find ul{position:absolute;z-index:6;top:42px;left:0;right:0;margin:0;padding:4px;list-style:none;border:1px solid var(--edge);border-radius:8px;background:#0A1122}
+.gl-find li button{display:block;width:100%;padding:8px 9px;border:0;border-radius:6px;background:none;font-size:13.5px;text-align:left}
+.gl-find li button:hover,.gl-find li button:focus-visible{background:#16213A}
+.gl-find small,.gl-dim{color:var(--dim)}
+.gl-stage{position:relative;height:clamp(380px,74vh,760px)}
+.gl-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.gl-stage canvas.is-held{cursor:grabbing}
+.gl-stage canvas.is-over{cursor:pointer}
+.gl-names{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gl-names span{position:absolute;top:0;left:0;padding:0 5px;color:#D5DEEF;font:500 11.5px/17px var(--font-anthropic-sans);white-space:nowrap;text-align:center;text-shadow:0 0 4px #04070F,0 0 8px #04070F}
+.gl-names .is-main{color:#fff;font-weight:600}
+.gl-when{position:absolute;left:18px;bottom:14px;pointer-events:none}
+.gl-when b{display:block;font:600 clamp(44px,8vw,92px)/.95 var(--font-anthropic-serif);letter-spacing:-.03em}
+.gl-when span{display:block;font-size:13px;color:var(--dim)}
+.gl-when .gl-new{min-height:1.5em;color:var(--hot)}
+.gl-key{position:absolute;left:18px;top:14px;width:210px;font-size:12px;pointer-events:none}
+.gl-key i{display:block;height:7px;margin:6px 0 4px;border-radius:4px}
+.gl-key p{display:flex;justify-content:space-between;gap:8px;margin:0;color:var(--dim)}
+.gl-key p+p{margin-top:6px;justify-content:flex-start;align-items:center}
+.gl-key p+p::before{content:"";width:3px;height:12px;border-radius:2px;background:#8091AD}
+.gl-zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px}
+.gl-zoom button{width:40px;height:40px;border:1px solid var(--edge);border-radius:10px;background:rgba(10,17,34,.85);font-size:19px;line-height:1}
+.gl-card{position:absolute;top:14px;right:14px;width:min(320px,calc(100% - 28px));max-height:calc(100% - 124px);overflow:auto;padding:16px 18px;border:1px solid var(--edge);border-radius:12px;background:rgba(8,13,27,.93);font-size:13.5px;line-height:1.5}
+.gl-card h2{margin:0;padding-right:34px;font:600 21px/1.2 var(--font-anthropic-serif)}
+.gl-card p{margin:6px 0 0}
+.gl-card .gl-shut{position:absolute;top:9px;right:9px;width:36px;height:36px;border:0;border-radius:8px;background:none;font-size:20px;line-height:1}
+.gl-card dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0 0}
+.gl-card dt{color:var(--dim)}
+.gl-card dd{margin:0;text-align:right}
+.gl-card svg{display:block;width:100%;height:auto;margin-top:12px}
+.gl-card svg text{fill:var(--dim);font:10px var(--font-anthropic-sans)}
+.gl-warn{color:var(--hot)}
+.gl-play{min-width:92px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--hot);color:#1A1204!important;font-weight:600!important;font-size:14px!important}
+.gl-time input[type=range]{flex:1 1 220px;height:32px;margin:0;accent-color:var(--hot)}
+#gl-app label.gl-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;height:40px;font-size:13.5px;color:var(--ink)}
+.gl-app label.gl-check input{accent-color:var(--hot)}
+.gl-tours{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px;min-height:1.6em;margin:0;color:var(--dim);font-size:12.5px}
+.gl-tours i{display:inline-block;width:14px;height:3px;margin-right:6px;border-radius:2px;vertical-align:middle}
+.gl-app.is-flat .gl-stage{height:auto}
+.gl-app.is-flat :is(canvas,.gl-names,.gl-key,.gl-zoom,.gl-check,.gl-tours){display:none}
+.gl-app.is-flat .gl-when,.gl-app.is-flat .gl-card{position:static;width:auto;max-height:none;margin:14px 16px}
+.gl-app.is-flat .gl-card{position:relative}
+.gl-flat{margin:0;padding:14px 16px 0;font-size:14px}
+.gl-ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.gl-ends button{padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:15px;font-weight:600;line-height:1.35;text-align:left;cursor:pointer}
+.gl-ends button:hover{border-color:var(--accent)}
+.gl-ends small{display:block;color:var(--color-fg-muted);font-size:12.5px;font-weight:400}
+.gl .tc-table th button{padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.gl .tc-table td button{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.gl .tc-table td button:hover{color:var(--accent)}
+.gl .tc-table tr.is-few td{color:var(--color-fg-muted)}
+.gl .tc-table tr.is-few td button{color:var(--color-fg-muted);font-weight:400}
+.gl .tc-table tr.is-on td{background:var(--accent-soft)}
+@media (max-width:760px){
+  .gl-stage{height:auto}
+  .gl-stage canvas,.gl-names{height:clamp(340px,62vh,520px)}
+  .gl-names{inset:0 0 auto}
+  .gl-find{flex:1 1 100%}
+  .gl-by{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .gl-by button{white-space:nowrap}
+  .gl-key{width:150px}
+  .gl-when{bottom:auto;top:calc(clamp(340px,62vh,520px) - 108px)}
+  .gl-zoom{bottom:auto;top:calc(clamp(340px,62vh,520px) - 100px)}
+  .gl-card{position:relative;inset:auto;width:auto;max-height:none;margin:0 12px 12px}
+}
+</style>
+
+<div class="tc gl" data-theme="editorial" id="gl">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Test Grounds · Data through 21 December 2026</p>
+    <h1 class="tc-title">Where are Test runs hard to get?</h1>
+    <p class="tc-lede">Every ground that has hosted a men’s Test, from Melbourne in 1877 to today. <b>Tall and orange</b> means runs come easily. <b>Short and blue</b> means they don’t.</p>
+  </header>
+  <p class="tc-vh" id="gl-live" role="status" aria-live="polite"></p>
+  <section class="gl-app" id="gl-app" aria-label="Globe of Test grounds">
+    <div class="gl-bar">
+      <div class="gl-by" id="gl-by" role="group" aria-label="What the pillars show"></div>
+      <div class="gl-find">
+        <input id="gl-q" type="text" placeholder="Find a ground or city" aria-label="Find a ground or city" autocomplete="off" spellcheck="false">
+        <ul id="gl-hits" hidden></ul>
+      </div>
+    </div>
+    <p class="gl-flat" id="gl-flat" hidden></p>
+    <div class="gl-stage" id="gl-stage">
+      <canvas id="gl-canvas" tabindex="0" role="application" aria-label="Globe. Arrow keys turn it, plus and minus zoom, N and P go through the grounds, Escape closes a ground. The table below has the same figures."></canvas>
+      <div class="gl-names" id="gl-names" aria-hidden="true"></div>
+      <div class="gl-key" id="gl-key"></div>
+      <div class="gl-when"><span class="gl-new" id="gl-new"></span><b id="gl-year"></b><span id="gl-count">Loading…</span></div>
+      <div class="gl-zoom"><button type="button" id="gl-in" aria-label="Zoom in">+</button><button type="button" id="gl-out" aria-label="Zoom out">−</button></div>
+      <div class="gl-card" id="gl-card" role="region" aria-label="Chosen ground" hidden></div>
+    </div>
+    <div class="gl-time">
+      <button type="button" class="gl-play" id="gl-play">Play</button>
+      <input type="range" id="gl-slide" min="1877" max="2026" value="2026" step="1" aria-label="Show Tests up to this year">
+      <label class="gl-check"><input type="checkbox" id="gl-tour" checked> Tours</label>
+      <p class="gl-tours" id="gl-tours"></p>
+    </div>
+  </section>
+  <div class="gl-ends" id="gl-ends"></div>
+  <section class="tc-card">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h3">All grounds</h2>
+      <p class="tc-note" id="gl-note"></p>
+    </div></div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="All grounds, table"><table class="tc-table"><thead><tr id="gl-head"></tr></thead><tbody id="gl-rows"></tbody></table></div>
+  </section>
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>Runs against the time.</b> Scores have changed a lot since 1877, so a ground’s runs per wicket are set against all Tests played within five years. 100 is normal, 110 is 10% more. It doesn’t allow for who played there: a ground with strong home bowlers will look harder than its pitch is.</p>
+    <p class="tc-p"><b>Few Tests.</b> A ground with fewer than 10 Tests is a short grey pillar, whatever its figures, because a handful of matches says little. Those grounds come last when the table is sorted by a rate.</p>
+    <p class="tc-p"><b>Home wins</b> are a share of the Tests in which the home side played, draws included. Nobody is at home in the Emirates or in other neutral Tests. Dhaka’s Tests before 1971 were Pakistan’s home Tests.</p>
+    <p class="tc-p"><b>Tours.</b> A side leaves its most used home ground, then goes from Test to Test while the next one abroad starts within 35 days. The stops are real; the routes between them are drawn.</p>
+    <p class="tc-p"><b>Sources.</b> <span id="gl-source"></span> Runs are runs off the bat, without extras. A ground that changed its name is one ground, but a new ground in the same city is another. Positions were set by hand. Land and coast: <a href="https://www.naturalearthdata.com/">Natural Earth</a>, public domain. Drawn with <a href="https://threejs.org/">three.js</a>.</p>
+  </details>
+</div>
+<script src="../assets/globe-core.js?v=c006a7bd"></script>
+<script src="../assets/globe.js?v=2cc68979"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

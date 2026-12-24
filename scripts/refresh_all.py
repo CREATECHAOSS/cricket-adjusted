@@ -39,11 +39,11 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'globe/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
-        'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta')] + [
+        'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta', 'globe')] + ['data/globe/grounds.csv'] + [
         f'data/baselines/{f}' for f in ('kaggle_tests.zip', 'test_batting_2019.csv', 'test_bowling_50w.csv')]),
     'white-ball': dict(archives=['IPL', 'T20Is', 'ODIs'], files=SHARED + [f'scripts/{s}.py' for s in (
         'parse_wb', 'wb_model', 'wb_wpa', 'wb_ridge_model', 'wb_ipl_stints', 'ipl_value', 'hist_odi')] + [
@@ -276,6 +276,7 @@ def rebuild(todo, raw, scratch, run, jobs):
         run('scripts/innings.py', scratch)
         run('scripts/alltime.py', base / 'test_batting_2019.csv', inns, tests)
         run('scripts/hist_tests.py', '--raw', raw)
+        run('scripts/globe.py')                                                        # hist_tests' matches, by ground
         run('scripts/alltime_bowl2.py', base / 'test_bowling_50w.csv', balls, tests)   # reads hist_tests' careers
         run('scripts/xmodel.py', scratch)
         for f in ('x_batting', 'x_batting_years', 'x_bowling', 'x_bowling_years', 'x_phases', 'tests_matchlevel'):

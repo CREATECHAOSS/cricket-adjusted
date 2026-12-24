@@ -39,14 +39,15 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
   <a class="nav" href="{root}draft/"{d}>The Draft</a>
   <a class="nav" href="{root}replay/"{r}>Change One Ball</a>
+  <a class="nav" href="{root}globe/"{g}>Test Grounds</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), g=cur('g'), n=cur('n'))
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'g': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -181,6 +182,31 @@ def replay_page(body, repo):
 </html>
 """
 
+def globe_page(body, repo):
+    """Test Grounds: assets/globe.js fetches the grounds and the land, then three.js if the browser has WebGL."""
+    for asset in ('assets/theme.css', 'assets/globe-core.js', 'assets/globe.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = dict(grounds='data/globe/globe.json', land='data/globe/land.json', three='assets/vendor/three.min.js', scene='assets/globe-scene.js')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Grounds: every men's Test on a globe</title>
+<meta name="description" content="Every ground that has hosted a men's Test since 1877 on a 3D globe: where runs are hard to get, who wins at home and how the game spread.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GLOBE_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
+</head>
+<body>
+{nav_html('g')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['g'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -226,6 +252,9 @@ if __name__ == '__main__':
     os.makedirs('replay', exist_ok=True)
     r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
     open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
+    os.makedirs('globe', exist_ok=True)
+    g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
+    open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
