@@ -367,6 +367,8 @@ The home page shows a great performance from a Test that began on today's date. 
 
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 
+`scripts/icons.py` draws the site's icon, and `src/404_page.html` is what GitHub Pages shows at any missing address, so it uses no other file.
+
 ## Posters
 
 `assets/poster.js` draws a 1080 × 1350 picture of an eleven, a squad or a match-up on a canvas in the reader's browser, over `assets/pics/ground-tall.webp`. The Timeless Test, its cup, the Draft's team sheets and a season's last page each have a button for one. The reader can save it, or send it where the browser allows sharing files. Nothing is uploaded.

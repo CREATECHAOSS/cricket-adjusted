@@ -1,0 +1,2 @@
+{"name": "Cricket, adjusted", "short_name": "Cricket", "description": "Players compared fairly across eras, pitches and match situations, and games to play with them.", "start_url": "../../", "scope": "../../", "display": "minimal-ui", "background_color": "#0D1A2B", "theme_color": "#0D1A2B",
+ "icons": [{"src": "ball-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "ball-512.png", "sizes": "512x512", "type": "image/png"}]}
