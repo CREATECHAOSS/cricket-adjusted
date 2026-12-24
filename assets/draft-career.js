@@ -2,8 +2,8 @@
 // back to the pool, and an auction refills the squads to 15. Trades run before the first round and at the half-way window.
 // No page code in here, so scripts/test_draft_career.js can test it. assets/draft-career-page.js draws it.
 //
-// A career is one plain object `c` = {v, season, off, log, club, best}: the season being played (draft-season.js), the auction while it
-// runs, one line for each season finished, and the club's totals by player id. Saving it is JSON.stringify(c). A save from before
+// A career is one plain object `c` = {v, season, off, log, club, best, owner}: the season being played (draft-season.js), the auction while
+// it runs, one line for each season finished, the club's totals by player id, and what the owner thinks of the user. Saving it is JSON.stringify(c). A save from before
 // careers is a season on its own, and open() takes it as the career's first.
 //
 // Money is in whole units of $0.1m, so purses add up exactly.
@@ -15,6 +15,10 @@
   const PURSE = 100, MIN = 1, KEEP = 5, DEALS = 3;         // a purse of $10.0m, bids from $0.1m, five kept at most, three trades a window
   const FEE = 1.15;                                        // keeping a man costs this much of his price
   const TUNE = {loyal: 1.3, taste: 0.5, lots: 1, pow: 1.3, lean: 0.75, flush: 2, bench: 0.1, gain: 0.3};
+  // The owner. By how his squad ranks among the eight when the season starts, he asks for a place in the first four, six or seven. Trust starts
+  // at `start`; meeting the target adds `met`, missing it costs `miss` and `each` for every place short, and a title or an unexpected
+  // play-off place adds more. At nothing he sacks you, but never before `grace` seasons with him.
+  const OWNER = {asks: [4, 4, 6, 6, 6, 7, 7, 7], start: 50, met: 12, miss: 18, each: 6, title: 30, extra: 10, grace: 2};
   const step = (p) => (p < 10 ? 1 : p < 20 ? 2 : 3);       // how much the next bid adds
 
   function Career(E, data, L, options) {
@@ -73,6 +77,7 @@
     function close(c) {
       const s = c.season, n = no(s);
       if (s.stage !== 'done' || c.log.some((x) => x.no === n)) return c;
+      judge(c);
       const row = L.standings(s).find((r) => r.team === 0);
       c.log.push({no: n, at: s.names.map((x, t) => L.finish(s, t)), won: row.w, lost: row.l, tied: row.t});
       L.doneFor(s, 0).forEach((x) => {
@@ -83,14 +88,52 @@
       if (s.best && (!c.best || s.best.v > c.best.v)) c.best = Object.assign({no: n}, s.best);
       return c;
     }
-    function next(c, rng) {
+    // job: the club that takes a sacked manager on. Without one he stays, and there is no owner any more.
+    function next(c, rng, job) {
       if (c.season.stage !== 'done') return false;
       close(c);
+      const sacked = c.owner && c.owner.sacked, move = sacked && jobs(c).includes(job);
+      if (sacked && !move) c.owner = {off: true};
       const was = {};                                      // last season's figures, to help choose who stays
       L.doneFor(c.season, 0).forEach((x) => { was[x.id] = [x.m, x.r, x.w]; });
       c.season = Object.assign(L.next(c.season, rng), {was});
       c.off = null;
+      if (move) change(c, job);
       return true;
+    }
+
+    // ---------- the owner ----------
+    // What he wants this season: {no, place}. Set once, when the squads are full, so trades and luck don't move it.
+    function target(c) {
+      const s = c.season, o = c.owner || (c.owner = {trust: OWNER.start, terms: 0, goal: null, sacked: false});
+      if (o.off || ['draft', 'keep', 'auction'].includes(s.stage)) return null;
+      if (!o.goal || o.goal.no !== no(s)) {
+        const w = s.squads.map((l) => strength(l.map((id) => L.fresh(s, id))));
+        o.goal = {no: no(s), place: OWNER.asks[w.filter((x) => x > w[0]).length]};
+      }
+      return o.goal;
+    }
+    function judge(c) {
+      const goal = target(c), o = c.owner;
+      if (!goal) return;
+      const at = L.finish(c.season, 0), miss = at - goal.place, was = o.trust;
+      const add = miss > 0 ? -OWNER.miss - OWNER.each * (miss - 1) : OWNER.met + (at === 1 ? OWNER.title : at <= 4 && goal.place > 4 ? OWNER.extra : 0);
+      o.trust = Math.max(0, Math.min(100, was + add)); o.terms++;
+      o.last = {no: goal.no, place: goal.place, at, was};
+      o.sacked = !o.trust && o.terms >= OWNER.grace;
+    }
+    // Who would have a sacked manager: the three other clubs that finished lowest.
+    const jobs = (c) => { const x = c.log[c.log.length - 1]; return x ? x.at.map((p, t) => t).filter((t) => t).sort((a, b) => x.at[b] - x.at[a]).slice(0, 3) : []; };
+    // The user is always team 0, so he and club t change seats: players, name, ground and past finishes. The computer runs his old club.
+    function change(c, t) {
+      const s = c.season, swap = (l) => { [l[0], l[t]] = [l[t], l[0]]; }, seat = (x) => (x === 0 ? t : x === t ? 0 : x);
+      if (c.best && !c.best.them) c.best.them = s.names[c.best.h === 0 ? c.best.a : c.best.h];
+      c.log.forEach((x) => { if (!x.club) x.club = s.names[0]; swap(x.at); x.me = seat(x.me || 0); });
+      [s.squads, s.names, s.homes].forEach(swap);
+      s.order = s.order.map(seat);
+      s.was = {};
+      c.club = {};
+      c.owner = {trust: OWNER.start, terms: 0, goal: null, sacked: false};
     }
 
     // ---------- keeping players ----------
@@ -309,7 +352,7 @@
     // ---------- the records ----------
     function records(c) {
       const l = Object.entries(c.club).map(([id, k]) => Object.assign({id}, k)), top = (k, n) => l.filter((x) => x[k] > 0).sort((a, b) => b[k] - a[k] || b.m - a.m).slice(0, n);
-      return {seasons: c.log.length, titles: c.log.filter((x) => x.at[0] === 1).length, runs: top('r', 8), wickets: top('w', 8),
+      return {seasons: c.log.length, titles: c.log.filter((x) => x.at[x.me || 0] === 1).length, runs: top('r', 8), wickets: top('w', 8),
         served: l.slice().sort((a, b) => b.s - a.s || b.m - a.m)[0] || null,
         champions: c.season.names.map((x, t) => c.log.filter((y) => y.at[t] === 1).length)};
     }
@@ -325,6 +368,10 @@
       const c = start(s), copy = JSON.parse(JSON.stringify(v)), n = (x) => typeof x === 'number' && Number.isFinite(x);
       if (Array.isArray(copy.log)) c.log = copy.log.filter((x) => x && n(x.no) && Array.isArray(x.at) && x.at.length === TEAMS && x.at.every(n) && [x.won, x.lost, x.tied].every(n));
       for (const [id, k] of Object.entries(copy.club && typeof copy.club === 'object' ? copy.club : {})) if (k && typeof k.n === 'string' && [k.s, k.m, k.r, k.w, k.v, k.last].every(n)) c.club[id] = k;
+      if (c.log.some((x) => x.me != null && !(Number.isInteger(x.me) && x.me >= 0 && x.me < TEAMS))) c.log = [];
+      const o = copy.owner;
+      if (o && o.off) c.owner = {off: true};
+      else if (o && n(o.trust) && n(o.terms) && (!o.goal || (n(o.goal.no) && n(o.goal.place))) && (!o.last || [o.last.no, o.last.place, o.last.at, o.last.was].every(n))) c.owner = o;
       if (copy.best && n(copy.best.v) && Array.isArray(copy.best.inn) && copy.best.inn.length === 2) c.best = copy.best;
       if (s.stage === 'auction') c.off = auction(s, copy.off, n);
       return close(c);
@@ -341,7 +388,7 @@
     }
 
     return {start, opening, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, rival, rest, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
-      money, trading, dealsLeft, tradeFault, trade, strength, view, records, restore, no};
+      money, trading, dealsLeft, tradeFault, trade, strength, view, records, target, jobs, restore, no};
   }
-  return {Career, PURSE, MIN, KEEP, DEALS, VERSION};
+  return {Career, PURSE, MIN, KEEP, DEALS, OWNER, VERSION};
 });

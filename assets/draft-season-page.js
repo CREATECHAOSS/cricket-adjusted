@@ -172,7 +172,7 @@
       if (!g) {
         const t = s.finals.filter((x) => x.inn && (x.h === 0 || x.a === 0)).pop();
         const ready = !t ? `Your season is over: you finished ${nth(me + 1)}` : t.won === 0 ? 'You are in the final, and wait to see who joins you' : `Your season is over: you went out in the ${t.k === 'el' ? 'eliminator' : 'second qualifier'}`;
-        return make('section.tc-card', null, make('p.tc-eyebrow', null, what), make('h2.tc-h2', null, ready), news, make('ul.df-games', null, list.map(gameRow)),
+        return make('section.tc-card', null, make('p.tc-eyebrow', null, what), make('h2.tc-h2', null, ready), news, extra.ownerLine(), make('ul.df-games', null, list.map(gameRow)),
           make('div.df-row', null, btn('Play this round', () => round(), '.tc-btn-primary'), jump), warn);
       }
       const them = g.h === 0 ? g.a : g.h, r = row.find((x) => x.team === them), l = fault ? null : L.sides(s, g), env = L.env(s, g);
@@ -186,7 +186,7 @@
       const box = make('input', {type: 'checkbox', 'data-key': 'captain', checked: captain, onchange: (e) => { captain = e.target.checked; }});
       return make('section.tc-card', null, make('p.tc-eyebrow', null, what), make('h2.tc-h2', null, `${s.names[0]} v ${s.names[them]}`),
         make('p.tc-note', null, `${g.h === 0 ? 'At home' : 'Away'}: ${place(s, g)}. You are ${nth(me + 1)}${row[me].form.length ? ` (${row[me].form.slice(-5).join('').toUpperCase()})` : ''}; they are ${nth(row.indexOf(r) + 1)}${r.form.length ? ` (${r.form.slice(-5).join('').toUpperCase()})` : ''}, picked by ${CALLED[s.skill[them]]}.`),
-        news, odds, fault && make('p.tc-p', {role: 'alert'}, make('b', null, `Your eleven isn’t ready. ${fault}`)),
+        news, extra.ownerLine(), odds, fault && make('p.tc-p', {role: 'alert'}, make('b', null, `Your eleven isn’t ready. ${fault}`)),
         make('div.df-row', null, btn('Play it ball by ball', () => match(g, them), '.tc-btn-primary', {disabled: !!fault}), btn('Simulate it', () => round(), '', {disabled: !!fault}), jump,
           make('label', null, box, 'I’ll choose my bowlers and who bats next')), warn);
     }
@@ -245,6 +245,7 @@
     function lastPage() {
       step('sheets', true);
       C.close(c); save();
+      const sacked = !!(c.owner && c.owner.sacked), go = (job) => { C.next(c, rng, job); opened(); hub(); };
       const champ = L.champion(s), final = s.finals[3], mine = champ === 0, beaten = final.won === final.h ? final.a : final.h, at = L.finish(s, 0), row = L.standings(s), me = row.findIndex((r) => r.team === 0);
       const how = final.tied ? `tied the final with ${s.names[beaten]} and take the title for finishing higher in the league` : `beat ${s.names[beaten]} ${margin(final)} in the final`;
       const fate = {1: `You won the title from ${nth(me + 1)} in the league.`, 2: 'You lost the final.', 3: 'You went out in the second qualifier, one match from the final.', 4: 'You went out in the eliminator.'}[at] || `You finished ${nth(me + 1)} in the league and missed the play-offs.`;
@@ -257,7 +258,8 @@
         make('h2', null, mine ? `${s.names[0]} are champions` : `${s.names[champ]} are champions`),
         make('p.df-deck', null, `${mine ? 'You' : 'They'} ${how} at ${place(s, final)}. ${who(final.star)} was the player of the match: ${final.starFor}.`),
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
-        btn('Next season', () => { C.next(c, rng); opened(); hub(); }, '.tc-btn-primary'), make('p.tc-note', null, 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
+        sacked ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
+      extra.verdict(go),
       c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
         award('Most valuable player', top('v').name, `${s.names[top('v').team]} · ${signed(top('v').x.v, 0)} runs above average`), award('Most runs', top('r').name, `${s.names[top('r').team]} · ${top('r').x.r} runs`),

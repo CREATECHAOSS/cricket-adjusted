@@ -74,6 +74,19 @@ def draft(page, shot):
     shot('season', full_page=True)
     press(page, 'Play it ball by ball', 1)
     shot('toss')
+    page.reload()
+    press(page, 'Carry on with your season', 2)
+    for _ in range(12):
+        if page.locator('.df-front').count():
+            break
+        for name in ('Skip to the end', 'Skip to', 'Simulate it', 'Play this round', 'Keep my squad'):
+            b = page.get_by_role('button', name=name)
+            if b.count() and b.first.is_enabled():
+                b.first.click()
+                page.wait_for_timeout(800)
+                break
+    page.locator('.df-front').wait_for()
+    shot('season-end', full_page=True)
 
 
 def replay(page, shot):
