@@ -21,7 +21,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 8 | **Test engine**: declarations, draws, wearing pitches | Held-out draw rate and result odds are calibrated | 1 |
 | 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | 1, 6 |
 
-Later: **The Impossible XI** (players from any era in one match, where the reader sets how much the standard rose, because 2 can't), **The Captain's Court** (each bowling change against the alternatives) and **Auction War Room** (1c's auction as a game of its own, with a purse and rival bidders).
+Later: **The Impossible XI** (players from any era in one match, where the reader sets how much the standard rose, because 2 can't) and **Auction War Room** (1c's auction as a game of its own, with a purse and rival bidders).
 
 ## Not doing
 
@@ -29,6 +29,7 @@ Later: **The Impossible XI** (players from any era in one match, where the reade
 - Betting tips.
 - Full fielding ratings: Cricsheet doesn't record dropped catches.
 - More leaderboards for their own sake.
+- The Captain's Court (who should have bowled this over?): in 700 random IPL overs the captain's choice cost a median of 0.08 runs against the engine's best, and over 2 runs in only 1 over in 100. Almost every verdict would be noise.
 
 ## Rules for the work
 
