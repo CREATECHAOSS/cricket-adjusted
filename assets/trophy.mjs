@@ -78,7 +78,7 @@ export async function mount(host, three, name) {
   if (paper) scene.add(paper.mesh);
   camera.position.set(0, 2.5, 9.6); camera.lookAt(0, 1.72, 0);
 
-  let raf = 0, was = 0, t = 0, seen = true, spin = 0.5, drag = null, closed = false;
+  let raf = 0, was = 0, t = 0, seen = true, spin = calm ? 0 : 0.5, drag = null, closed = false;
   function draw(now) {
     raf = 0;
     if (closed) return;
