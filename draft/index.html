@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v=b89ead38">
-<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
+<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "trophy": "../assets/trophy.mjs?v=70b6214f", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -248,6 +248,9 @@
 .df-front{padding:clamp(26px,5vw,56px) clamp(18px,5vw,56px);text-align:center;border-block:4px double var(--color-fg);display:flex;flex-direction:column;align-items:center;gap:16px}
 .df-front h2{margin:0;font:600 clamp(38px,8vw,84px)/.98 var(--font-anthropic-serif);letter-spacing:-.03em;overflow-wrap:anywhere;text-wrap:balance}
 .df-front p{margin:0}
+.df-cup{width:min(100%,560px);height:clamp(270px,44vh,400px);margin-bottom:-6px}
+.df-cup canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.df-cup canvas:active{cursor:grabbing}
 .df-kicker{font-size:13px;font-weight:600;color:var(--a)}
 .df-deck{max-width:44rem;font:400 clamp(17px,2.2vw,21px)/1.5 var(--font-anthropic-serif)}
 .df-final{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:16px;font-weight:600}
@@ -297,7 +300,7 @@
 <script src="../assets/draft-season.js?v=bcd38d4c"></script>
 <script src="../assets/draft-career.js?v=f02bca15"></script>
 <script src="../assets/draft-career-page.js?v=b243809a"></script>
-<script src="../assets/draft-season-page.js?v=cd8ae8ac"></script>
+<script src="../assets/draft-season-page.js?v=dc1e09cd"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
 <script src="../assets/stadium-panel.js?v=6e2be41b"></script>
 <script src="../assets/poster.js?v=91f5fdbf"></script>

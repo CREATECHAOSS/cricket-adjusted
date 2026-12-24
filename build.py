@@ -131,7 +131,7 @@ def stadium_script(up='../'):
         spin = sorted(r['cricsheet_id'] for r in csv.DictReader(f) if r['style'] == 'Spin' and r['cricsheet_id'] in ids)
     open('data/draft/spinners.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(spin, separators=(',', ':')) + '\n')
     url = lambda f: f'{up}{f}?v={ver(f)}'
-    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json'), famous=url('data/replay/famous.json')))};"
+    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), trophy=url('assets/trophy.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json'), famous=url('data/replay/famous.json')))};"
 
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""

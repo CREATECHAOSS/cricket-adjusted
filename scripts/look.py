@@ -88,6 +88,20 @@ def draft(page, shot):
     page.locator('.df-front').wait_for()
     page.wait_for_timeout(2500)             # the race draws itself
     shot('season-end', full_page=True)
+    page.evaluate('''() => {                // the same season, had the final gone the reader's way
+      const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner), f = c.season.finals[3];
+      window.name = JSON.stringify(v);
+      if (f.a) f.h = 0; else f.a = 0;
+      f.won = 0;
+      localStorage.setItem('draft-season', JSON.stringify(v));
+    }''')
+    page.reload()
+    press(page, 'Carry on with your season', 1)
+    page.locator('.df-cup canvas').wait_for()
+    page.wait_for_timeout(5000)
+    page.locator('.df-front').scroll_into_view_if_needed()
+    shot('champions')
+    page.evaluate("localStorage.setItem('draft-season', window.name)")
     page.evaluate('''() => {
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner);
       Object.assign(c.owner, {trust: 0, terms: 2, sacked: true});
