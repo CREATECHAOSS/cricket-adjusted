@@ -12,16 +12,18 @@ ${cell.replace(' tr', ' tr.viz-selected')}{background:linear-gradient(var(--acce
 
   function follow(table) {
     const wrap = table.closest('.tc-wrap') || table.parentElement;
-    let done = null, put = 0;                          // the column shown and where that left the table; once the reader moves it, it is his
+    // The column shown, and whether the reader has touched the table since: then it stays where he puts it. Its position alone can't tell,
+    // because a table redrawn with fewer rows is narrower for a moment, and the browser pulls it back.
+    let done = null, his = false;
+    for (const e of ['pointerdown', 'touchstart', 'wheel', 'keydown']) wrap.addEventListener(e, () => { his = true; }, {passive: true});
     function look() {
       const heads = [...table.querySelectorAll('thead tr:last-child > th')];
       const name = heads.findIndex((th) => /^(player|name)$/.test(th.dataset.field || '') || /^(player|batter|bowler|league)\b/i.test(th.textContent.trim()));
       for (const n of [1, 2, 3]) table.classList.toggle(`pin-${n}`, name === n - 1);
       const at = heads.findIndex((th) => th.hasAttribute('aria-sort') && th.getAttribute('aria-sort') !== 'none');
-      if (!small.matches || name < 0 || at < 0 || (at === done && Math.abs(wrap.scrollLeft - put) > 2) || !wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return;
-      done = at;
+      if (!small.matches || name < 0 || at < 0 || (at === done && his) || !wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return;
+      done = at; his = false;
       if (at > name) wrap.scrollLeft = Math.max(0, heads[at].offsetLeft + heads[at].offsetWidth + 10 - wrap.clientWidth);
-      put = wrap.scrollLeft;
     }
     let due = 0;
     const soon = () => { if (!due) due = requestAnimationFrame(() => { due = 0; look(); }); };

@@ -278,6 +278,41 @@
       return list;
     }
 
+    // Everyone's place after each league round so far: race(s)[round][team] = 1 to 8.
+    function race(s) {
+      const played = s.league.findIndex((l) => !l.length || l.some((g) => !g.inn)), n = played < 0 ? s.league.length : played;
+      return Array.from({length: n}, (_, i) => { const at = []; table(s.league.slice(0, i + 1).flat(), TEAMS).forEach((r, j) => { at[r.team] = j + 1; }); return at; });
+    }
+    // What people are talking about after a league round: at most three lines, the biggest first, each true of matches that were played.
+    function headlines(s) {
+      const n = s.round, out = [], add = (size, text) => out.push({size, text});
+      if (n < 1 || n > ROUNDS || s.finals.some((g) => g.inn)) return [];
+      const was = table(s.league.slice(0, n - 1).flat(), TEAMS).map((r) => r.team), is = standings(s), You = (t) => (t ? s.names[t] : 'You'), you = (t) => (t ? s.names[t] : 'you');
+      if (n > 2 && was[0] !== is[0].team) add(60, `${You(is[0].team)} go top of the table.`);
+      for (const {team, form} of is) {
+        const last = form[form.length - 1], run = form.length - 1 - form.findLastIndex((x) => x !== last);
+        if (run >= 4 && last !== 't') add((last === 'w' ? 40 : 34) + 5 * run, `${You(team)} have ${last === 'w' ? 'won' : 'lost'} ${run} in a row.`);
+      }
+      let star = null;
+      for (const g of s.league[n - 1]) {
+        if (!g.inn) continue;
+        const beaten = g.won == null ? null : lost(g);
+        if (g.won == null) add(48, `${You(g.h)} and ${you(g.a)} tied on ${g.inn[0][0]}.`);
+        else if (n > 5 && beaten === was[0] && g.won === was[TEAMS - 1]) add(75, `Bottom of the table, ${you(g.won)} beat the leaders, ${you(beaten)}.`);
+        [[g.h, g.a, g.inn[0]], [g.a, g.h, g.inn[1]]].forEach(([t, them, [runs, wickets]]) => {
+          if (runs >= 225) add(40 + (runs - 225) / 2, `${You(t)} made ${runs}${wickets < 10 ? `/${wickets}` : ''} against ${you(them)}.`);
+          if (wickets === 10 && runs <= 95) add(40 + (95 - runs), `${You(t)} were bowled out for ${runs} by ${you(them)}.`);
+        });
+        const [, made] = /^(\d+)\*? \(/.exec(g.starFor) || [0, 0], [, took] = /(\d+)\/\d+$/.exec(g.starFor) || [0, 0], size = Math.max(+made, 22 * took);
+        if (size >= 80 && (!star || size > star.size)) star = {size, g};
+      }
+      if (star) {
+        const id = star.g.star, t = s.squads.findIndex((l) => l.includes(id));
+        add(20 + star.size / 3, `${s.called[id]} starred with ${star.g.starFor}${t < 0 ? '' : ` for ${you(t)}`}.`);
+      }
+      return out.sort((a, b) => b.size - a.size).slice(0, 3).map((x) => x.text);
+    }
+
     // ---------- play-offs: 1 v 2 (winner to the final), 3 v 4, loser v winner, final ----------
     const standings = (s) => table(s.league.flat(), TEAMS);
     const seed = (s, t) => standings(s).findIndex((r) => r.team === t);
@@ -412,7 +447,7 @@
     }
 
     return {create, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
-      champion, finish, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
+      champion, finish, race, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
   return {Season, fixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });

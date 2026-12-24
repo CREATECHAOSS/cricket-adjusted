@@ -76,7 +76,8 @@
 .df-xi li small{color:var(--color-fg-muted);font-size:11.5px;white-space:nowrap}
 .df-xi li.is-empty{color:var(--color-fg-muted);opacity:.55}
 .df-need{margin:0;font-size:12px;color:var(--color-fg-muted);min-height:1.5em}
-.df .tc-table td{white-space:nowrap}
+.df .tc-table td{white-space:nowrap;height:32px}
+.df .tc-table thead th{height:28px}
 .df .tc-table td.df-who{white-space:normal;min-width:130px;color:var(--color-fg);line-height:1.25}
 .df-who b{font-weight:600}.df-who small{display:block;color:var(--color-fg-muted);font-size:11.5px}
 .df-pool{--row:46px;max-height:min(70vh,640px)!important}
@@ -93,7 +94,11 @@
 .df-move button{width:30px;height:28px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .df-move button:disabled{opacity:.3;cursor:default}
 .df-move button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.df-odds{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600;color:#fff}
+.df-odds{font-size:13px;font-weight:600}
+.df-names{display:flex;justify-content:space-between;gap:16px;margin-bottom:5px}
+.df-names b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.df-names b:last-child{text-align:right}
+.df-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;color:#fff}
 .df-odds i{display:flex;align-items:center;padding:0 10px;font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;transition:width .35s}
 .df-odds i:first-child{background:var(--accent-strong)}
 .df-odds i:last-child{background:#4D5C68;flex:1;justify-content:flex-end}
@@ -124,6 +129,21 @@
 .df-ask .tc-btn{height:auto;min-height:36px;padding:6px 13px;white-space:normal;text-align:left}
 .df-ask small{color:var(--color-fg-muted);margin-left:4px}
 .df-chart svg{display:block;width:100%;height:auto}
+.df-race svg{display:block;width:100%;height:auto}
+.df-race text{font-size:13px;fill:var(--color-fg-muted)}
+.df-race .df-tick{font-size:11.5px}
+.df-race .df-cut{stroke:var(--color-fg-muted);stroke-dasharray:3 4;opacity:.7}
+.df-run path{fill:none;stroke:#B5BBC0;stroke-width:2;stroke-linecap:round}
+.df-run circle{fill:#B5BBC0}
+.df-run .df-hit{stroke:transparent;stroke-width:16}
+.df-run:hover path:not(.df-hit){stroke:#4D5C68;stroke-width:3}
+.df-run:hover circle{fill:#4D5C68}
+.df-run:hover text{fill:var(--color-fg);font-weight:600}
+.df-race .df-run.is-you path:not(.df-hit){stroke:var(--a);stroke-width:3.5}
+.df-race .df-run.is-you circle{fill:var(--a);stroke:var(--a);stroke-width:2}
+.df-race .df-run.is-you .is-loss{fill:var(--color-panel)}
+.df-race .df-run.is-you text{fill:var(--color-fg);font-weight:700}
+@media (prefers-reduced-motion:no-preference){.is-drawn .df-run path:not(.df-hit){stroke-dasharray:1;animation:df-draw 1.6s ease-out both}.is-drawn .is-you path:not(.df-hit){animation-delay:.4s}@keyframes df-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}}
 .df-chart text{font:11px var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
 .df-win{margin:0;font:600 clamp(26px,4vw,38px)/1.12 var(--font-anthropic-serif);letter-spacing:-.015em}
 .df .df-card td:first-child{color:var(--color-fg)}
@@ -211,6 +231,7 @@
 .df-eleven .df-move button[data-key^="rest"],.df-eleven .df-move button[data-key^="play"]{width:46px;font:inherit;font-size:12px}
 .df .df-league td:first-child,.df .df-board td:first-child{color:var(--color-fg)}
 .df .df-league td:first-child{white-space:normal}
+.df .df-league td{height:36px}
 .df .df-board td{height:44px}
 .df .df-board td small{display:block;color:var(--color-fg-muted);font-weight:400}
 .df tr.is-you td{font-weight:600;background:var(--accent-soft)}
@@ -273,14 +294,14 @@
   </details>
 </div>
 <script src="../assets/draft-engine.js?v=185c9e8f"></script>
-<script src="../assets/draft-season.js?v=94c34a45"></script>
+<script src="../assets/draft-season.js?v=bcd38d4c"></script>
 <script src="../assets/draft-career.js?v=f02bca15"></script>
 <script src="../assets/draft-career-page.js?v=b243809a"></script>
-<script src="../assets/draft-season-page.js?v=4d7e8ba3"></script>
+<script src="../assets/draft-season-page.js?v=cd8ae8ac"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
 <script src="../assets/stadium-panel.js?v=6e2be41b"></script>
 <script src="../assets/poster.js?v=91f5fdbf"></script>
-<script src="../assets/draft.js?v=2663be70"></script>
+<script src="../assets/draft.js?v=a5642faa"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

@@ -83,11 +83,20 @@
     });
     for (let i = marks.length; i < pool.length; i++) pool[i].hidden = true;
   }
+  // Where the controls are, so nothing is written behind them. Measured when one changes size, not on every frame.
+  const solid = [...stage.querySelectorAll('.gx-top, .gx-dock, .gx-zoom, .gx-card')];
+  let taken = null;
+  function room() {
+    const o = stage.getBoundingClientRect();
+    return solid.map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => ({x: r.left - o.left - 6, y: r.top - o.top - 4, w: r.width + 12, h: r.height + 8}));
+  }
+  if ('ResizeObserver' in window) { const watch = new ResizeObserver(() => { taken = null; }); [stage, ...solid].forEach((e) => watch.observe(e)); }
   let hover = null;
   function frame(now, w, h) {
     cam = now; seen = C.onScreen(g.players, cam, w, h);
-    const marks = C.axes(g, cam, w, h).map((a) => ({text: a.text, cls: `is-${a.kind}`, x: C.clamp(a.x + 5, 4, w - 90), y: a.y - (a.kind === 'year' ? 2 : 20)}));
-    const said = C.labels(seen, view, w, h, w < 700 ? 9 : 18);
+    if (!taken) taken = room();
+    const words = C.axes(g, cam, w, h, taken), said = C.labels(seen, view, w, h, w < 700 ? 9 : 18, taken.concat(words.filter((a) => a.kind === 'axis').map((a) => a.box)));      // a year gives way to a name
+    const marks = words.filter((a) => !said.some((l) => C.clash(l, a.box))).map((a) => ({text: a.text, cls: `is-${a.kind}`, x: a.box.x, y: a.box.y}));
     if (hover && !said.some((l) => l.p === hover)) { const s = seen.find((q) => q.p === hover); if (s) marks.push({text: hover.name, cls: 'is-pick', x: Math.min(s.x + 14, w - 150), y: s.y - 9}); }
     write(marks.concat(said.map((l) => ({text: l.p.name, cls: l.p === view.pick || l.p === hover ? 'is-pick' : 'is-name', x: l.x, y: l.y}))));
     const at = view.pick && seen.find((s) => s.p === view.pick);

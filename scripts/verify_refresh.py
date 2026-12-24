@@ -198,7 +198,8 @@ def check_browser():
                         errors.append('the "data could not load" notice is showing')
                     seen.append(f'{name.strip("/") or "home"} {views}')
                 except Exception as e:             # a missing control or a timeout is a failure of this page, not of the script
-                    errors.append(str(e).splitlines()[0])
+                    log = [x.strip(' -') for x in str(e).splitlines() if x.strip()]
+                    errors.append('; '.join(dict.fromkeys(log[:1] + log[1:][-6:]))[:700])      # the end of Playwright's log says what was in the way
                 finally:
                     browser.close()
                 bad += [f'{name or "home"} {e}' for e in dict.fromkeys(errors)]

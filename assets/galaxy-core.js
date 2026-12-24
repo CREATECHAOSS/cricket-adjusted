@@ -137,40 +137,47 @@
     }
     return best;
   }
+  const clash = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h, covered = (b, l) => l.some((o) => clash(b, o));
   // Names to write: the picked man first, then those with the most career runs above the rest, nearer ones favoured, none overlapping.
-  function labels(seen, view, w, h, most) {
+  // taken: boxes already in use, by the page's controls or the words along the axes. Only the picked man may be written over them.
+  function labels(seen, view, w, h, most, taken = []) {
     const lit = seen.filter((s) => s.x > 4 && s.x < w - 4 && s.y > 12 && s.y < h - 12 && light(s.p, view) >= 0.6);
     const worth = (s) => (s.p === view.pick ? 1e9 : (Math.abs(s.p.total) * s.p.tests + 60 * Math.max(s.p.bat, s.p.bowl)) / (s.depth + 120));
     const out = [];
     for (const s of lit.sort((a, b) => worth(b) - worth(a))) {
       const wide = 14 + 6.8 * s.p.name.length, off = 5 + clamp(s.r, 0, 26), left = s.x + off + wide > w ? s.x - off - wide : s.x + off;
       const b = {p: s.p, x: left, y: s.y - 9, w: wide, h: 18};
-      if (left < 0 || out.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h)) continue;
+      if (left < 0 || covered(b, out) || (s.p !== view.pick && covered(b, taken))) continue;
       out.push(b);
       if (out.length >= most) break;
     }
     return out;
   }
 
-  // Words along the axes: a year at the foot of each decade's frame, and on the nearest whole frame what up, across and the middle mean.
-  function axes(g, cam, w, h) {
+  // Words along the axes: what up, across and the middle mean, each on the nearest frame where there is room, and a year at the foot of
+  // each decade's frame. Each has a box, clear of the others and of `taken`.
+  function axes(g, cam, w, h, taken = []) {
     const see = eye(cam), {x, y} = g.box, out = [];
     const at = (p) => { const s = see(p); return {x: (s.x + 1) / 2 * w, y: (1 - s.y) / 2 * h, ok: s.depth > 20 && Math.abs(s.x) < 0.97 && Math.abs(s.y) < 0.97, depth: s.depth}; };
-    const frames = [];
+    const frames = [], box = (a, wide, up) => ({x: clamp(a.x + 5, 4, w - wide - 4), y: a.y - up, w: wide, h: 18});
     for (let d = Math.ceil(g.first / 10) * 10; d <= g.last; d += 10) {
       const foot = at([x[1], y[0], zOf(d)]);
       frames.push({d, depth: foot.depth});
-      if (foot.ok) out.push({kind: 'year', text: `${d}`, ...foot});
+      if (foot.ok) out.push({kind: 'year', text: `${d}`, ...foot, box: box(foot, 36, 2)});
     }
     out.sort((a, b) => a.depth - b.depth);
-    const apart = out.filter((a, i) => (a.clear = !out.slice(0, i).some((b) => b.clear && Math.abs(a.x - b.x) < 44 && Math.abs(a.y - b.y) < 18)));
-    for (const f of frames.sort((a, b) => a.depth - b.depth)) {
-      const Z = zOf(f.d), up = at([0, y[1], Z]), side = at([x[1], 0, Z]), mid = at([0, 0, Z]);
-      if (!up.ok || !side.ok || !mid.ok) continue;
-      apart.push({kind: 'axis', text: 'better batting', ...up}, {kind: 'axis', text: 'better bowling', ...side}, {kind: 'axis', text: 'average', ...mid});
-      break;
+    frames.sort((a, b) => a.depth - b.depth);
+    const words = [];
+    for (const [text, X, Y, wide] of [['better batting', 0, y[1], 88], ['better bowling', x[1], 0, 90], ['average', 0, 0, 52]]) {
+      for (const f of frames) {
+        const a = at([X, Y, zOf(f.d)]), b = box(a, wide, 20);
+        if (!a.ok || covered(b, taken) || covered(b, words.map((o) => o.box))) continue;
+        words.push({kind: 'axis', text, ...a, box: b});
+        break;
+      }
     }
-    return apart;
+    for (const a of out) if (!covered(a.box, taken) && !covered(a.box, words.map((o) => o.box))) words.push(a);
+    return words;
   }
 
   // ---------- finding and describing ----------
@@ -232,6 +239,6 @@
     return line[at < 0 ? (by > 0 ? 0 : line.length - 1) : (at + by + line.length) % line.length];
   }
 
-  return {YEAR, FOV, COLOURS, colour, rgb, fold, clamp, zOf, yearOf, load, during, light, constellation, eye, overview, closeUp, atYear, flight, onScreen, hit, labels, axes,
+  return {YEAR, FOV, COLOURS, colour, rgb, fold, clamp, zOf, yearOf, load, during, light, constellation, eye, overview, closeUp, atYear, flight, onScreen, hit, labels, axes, clash,
     search, stops, yearNote, years, facts, playerLink, rows, step, signed, count, gap};
 });

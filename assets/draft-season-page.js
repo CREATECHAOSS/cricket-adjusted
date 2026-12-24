@@ -113,12 +113,37 @@
         make('tbody', null, L.standings(s).map((r, i) => make(`tr${r.team === 0 ? '.is-you' : ''}${i === 3 ? '.is-cut' : ''}`, null, make('td', null, `${i + 1}  `, s.names[r.team]), num(r.p, r.w, r.l), make('td.tc-num.df-hide', null, String(r.t)), num(r.p ? signed(r.nrr, 2) : '–', r.pts)))))),
         make('p.tc-note', null, 'Two points for a win, one each for a tie. A side bowled out is charged its full 20 overs in net run rate. The top four go through.'));
     }
+    // Every club's place after each round, yours picked out. Drawn at the card's own width, so the names stay readable on a phone.
+    function raceCard(grand) {
+      const at = L.race(s), n = at.length;
+      if (n < 3) return null;
+      const NS = 'http://www.w3.org/2000/svg', el = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
+      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? 18 : 26;
+      const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && new Set(towns).size === TEAMS ? towns : s.names;      // "Perth Swans" is Perth on a phone
+      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * 7.4 + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * TEAMS + 14;
+      const x = (i) => L0 + 8 + i * (W - L0 - names - 8) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
+      const line = (t) => at.map((l, i) => { const [a, b] = [x(i), y(l[t])]; if (!i) return `M${a.toFixed(1)},${b}`; const m = (x(i - 1) + a) / 2; return `C${m.toFixed(1)},${y(at[i - 1][t])} ${m.toFixed(1)},${b} ${a.toFixed(1)},${b}`; }).join('');
+      const club = (t) => el('g', {class: t ? 'df-run' : 'df-run is-you'}, el('path', {d: line(t), class: 'df-hit'}), el('path', {d: line(t), pathLength: 1}),
+        ...(t ? [el('circle', {cx: x(n - 1), cy: y(end[t]), r: 3.5})] : at.map((l, i) => el('circle', {cx: x(i), cy: y(l[0]), r: slim ? 3.4 : 4.5, class: form[i] === 'w' ? '' : 'is-loss'}))),
+        el('text', {x: x(n - 1) + 14, y: y(end[t]) + 4}, called[t]));
+      const high = Math.min(...mine), low = Math.max(...mine), top = mine.filter((p) => p <= 4).length, when = (p) => mine.indexOf(p) + 1;
+      const story = high === low ? `${nth(high)} after every round.` : `Highest: ${nth(high)}, after round ${when(high)}. Lowest: ${nth(low)}, after round ${when(low)}. In the top four after ${top} of ${n} rounds.`;
+      const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Your place after each round: ${mine.map(nth).join(', ')}`},
+        ...[1, 4, 8].map((p) => el('text', {x: L0 - 6, y: y(p) + 4, 'text-anchor': 'end', class: 'df-tick'}, String(p))),
+        el('line', {x1: L0, x2: W, y1: T + 4 * gap, y2: T + 4 * gap, class: 'df-cut'}),
+        ...at.map((l, i) => (i === 0 || i === n - 1 || (!slim && i % 2 === 0 && i < n - 2) ? el('text', {x: x(i), y: H - 1, 'text-anchor': 'middle', class: 'df-tick'}, String(i + 1)) : '')),
+        ...[...Array(TEAMS).keys()].reverse().map(club));
+      return make('section.tc-card', null, make('h3.tc-h3', null, 'The race, round by round'), make('p.tc-p', null, story), make(`div.df-race${grand ? '.is-drawn' : ''}`, null, svg),
+        make('p.tc-note', null, 'Place in the league after each round. On your line a full dot is a win and a hollow one isn’t. The dashed line is the cut for the play-offs.'));
+    }
     function resultsCard() {
       const rounds = s.league.map((l, i) => [`Round ${i + 1}`, l]);
       if (s.finals.length) rounds.push(['Play-offs', s.finals]);
       const last = s.stage === 'finals' || s.stage === 'done' ? ROUNDS : Math.max(0, s.round - 1), at = shown == null ? last : shown;
+      const talk = at === last ? L.headlines(s) : [];
       return make('section.tc-card', null, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Results and fixtures'),
         make('label', null, 'Round', make('select.dash-select', {'data-key': 'round', onchange: (e) => { shown = +e.target.value; hub(); }}, rounds.map(([t], i) => make('option', {value: i, selected: i === at}, t))))),
+        talk.length ? make('ul.df-news', {'aria-label': 'Talking points'}, talk.map((t) => make('li', null, t))) : null,
         make('ul.df-games', null, rounds[at][1].map(gameRow)));
     }
     function statsCards() {
@@ -213,7 +238,7 @@
       if (s.stage === 'auction') { extra.auctionPage(); return; }
       step('sheets', true);
       if (s.stage === 'window') { swapPage(); return; }
-      draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(),
+      draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), raceCard(), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(),
         make('div.df-row', null, btn('Leave the season', setup, '.tc-btn-ghost'), make('span.tc-note', null, saving ? 'It is saved in this browser after every round.' : '')));
     }
 
@@ -260,7 +285,7 @@
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
         sacked ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
       extra.verdict(go),
-      c.log.length > 1 && extra.recordCard(),
+      raceCard(true), c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
         award('Most valuable player', top('v').name, `${s.names[top('v').team]} · ${signed(top('v').x.v, 0)} runs above average`), award('Most runs', top('r').name, `${s.names[top('r').team]} · ${top('r').x.r} runs`),
         award('Most wickets', top('w').name, `${s.names[top('w').team]} · ${top('w').x.w} wickets`), award('Highest score', who(hs[0]), `${hs[1].hs[0]}${hs[1].hs[1] ? '*' : ''} off ${hs[1].hs[2]} v ${s.names[hs[1].hs[3]]}`),

@@ -1,5 +1,5 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
-import datetime, html, json, os, re, sys, hashlib
+import datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
@@ -218,11 +218,12 @@ def on_this_day_script():
     return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
 
 def quote_check(body):
-    """Fills in what scripts/timeless_check.py --write found."""
+    """Fills in what scripts/timeless_check.py --write found, and how many tests there are."""
     check = json.load(open('data/timeless/check.json', encoding='utf-8'))
     for k in ('tests', 'favourite', 'seventies', 'slope'):
         body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
-    return body
+    files = [open(f, encoding='utf-8').read() for f in sorted(glob.glob('scripts/test_*.py'))]
+    return body.replace('{{TEST_FILES}}', str(len(files))).replace('{{TESTS}}', str(sum(len(re.findall(r'^ +def test_', f, re.M)) for f in files)))
 
 def timeless_page(body, repo):
     """The Timeless Test: assets/timeless.js fetches the players and the engine's tables. The page quotes scripts/timeless_check.py --write."""
