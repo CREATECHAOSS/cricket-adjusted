@@ -344,7 +344,7 @@ if __name__ == '__main__':
     assert n_nav == 1, 'index.html lost its menu'
     home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')}</script>", home)
     assert n_urls == 1, 'index.html lost its stadium addresses'
-    home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
+    home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
     for name in CARDS:
         add_share_tags(name, repo)

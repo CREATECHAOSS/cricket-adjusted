@@ -41,6 +41,9 @@
 :root:has([data-theme="editorial"]) .site-nav .brand { font-family: var(--font-anthropic-serif); font-weight: 600; }
 :root:has([data-theme="editorial"]) .site-nav a.nav[aria-current="page"] { border-bottom-color: var(--accent); }
 :root:has([data-theme="editorial"]) a { color: var(--accent); }
+:root:has([data-theme="editorial"]) .site-nav a.nav:not([aria-current]) { color: var(--color-fg-muted); }
+:root:has([data-theme="editorial"]) .site-nav a.nav[aria-current], :root:has([data-theme="editorial"]) .site-nav .brand, :root:has([data-theme="editorial"]) .nav-more > div a { color: var(--color-fg); }
+:root:has([data-theme="editorial"]) .site-nav a.nav:hover, :root:has([data-theme="editorial"]) .nav-more > div a:hover { color: var(--accent); }
 :root:has([data-theme="editorial"]) .site-wrap { padding-top: 40px; }
 
 /* ---------- Type ---------- */

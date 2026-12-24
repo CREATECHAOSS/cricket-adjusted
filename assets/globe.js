@@ -64,11 +64,12 @@
   }
   const marks = () => (scene ? scene.marks() : []);
   const tags = [];
+  const keyBox = () => { const k = $('key').getBoundingClientRect(), c = $('canvas').getBoundingClientRect(); return {x: k.left - c.left, y: k.top - c.top, w: k.width, h: k.height}; };   // the legend: no names under it
   let over = null;
   function names() {                                       // names beside the pillars, after every frame
     const box = $('canvas').getBoundingClientRect(), z = scene.view().zoom, most = Math.round((box.width < 700 ? 5 : 9) + 6 * z);
     const weight = (i) => (i === S.g ? 1e6 : i === over ? 1e5 : stats[i].tests), said = (i) => data.grounds[i].name;
-    const list = C.labels(marks(), weight, (i) => said(i).length * 6.5 + 12, most, [box.width, box.height]);
+    const list = C.labels(marks(), weight, (i) => said(i).length * 6.5 + 12, most, [box.width, box.height], [keyBox()]);
     while (tags.length < list.length) tags.push($('names').appendChild(document.createElement('span')));
     tags.forEach((t, k) => {
       const l = list[k];

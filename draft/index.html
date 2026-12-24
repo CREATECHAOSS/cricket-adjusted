@@ -9,14 +9,14 @@
 <meta property="og:title" content="You pick, they pick, then you play">
 <meta property="og:description" content="Draft a T20 side from real players and play it ball by ball.">
 <meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/draft/">
-<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/draft.png?v=1a508dbe">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/draft.png?v=32bf9669">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="You pick, they pick, then you play: Draft a T20 side from real players and play it ball by ball.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v=c68f4c40">
-<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=fabc2c69", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
+<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -41,7 +41,7 @@
 <!-- The Draft: pick an XI in turn with a rival and play the match ball by ball, or draft a squad and play a season. Drawn by
      assets/draft.js, assets/draft-season-page.js and assets/draft-career-page.js, played by assets/draft-engine.js, assets/draft-season.js and
      assets/draft-career.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
-<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
+<link rel="stylesheet" href="../assets/theme.css?v=65669d34">
 <style>
 .df{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
 .df [hidden]{display:none!important}
@@ -51,7 +51,7 @@
 .df-choice{border:0;margin:0;padding:0;min-width:0}
 .df-choice legend{padding:0;margin-bottom:8px;font-weight:600;font-size:14px}
 .df-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
-.df .df-opt{position:relative;display:block;height:auto;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;line-height:1.45;color:var(--color-fg-muted)}
+.df .df-opts label.df-opt{position:relative;display:block;height:auto;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;line-height:1.45;color:var(--color-fg-muted)}
 .df-opt b{display:block;font-size:14.5px;font-weight:600;color:var(--color-fg)}
 .df-opt input{position:absolute;opacity:0;pointer-events:none}
 .df-opt:has(:checked){border-color:var(--a);background:var(--accent-soft)}
@@ -192,7 +192,8 @@
 @media (max-width:980px){.df-hub{grid-template-columns:minmax(0,1fr)}.df-room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-mainpool{grid-column:1/-1;grid-row:1}}
 @media (max-width:640px){
   .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
-  .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:6px}
+  .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:5px}.df .df-pool{overflow-x:hidden}
+  .df .df-pool td.df-who{min-width:0}.df .df-pool th{letter-spacing:0;font-size:11px}.df .df-pool .df-pick{padding:0 9px}
   .df-xi li small{display:none}.df-sheet li small{display:inline}
   .df-teams li{flex-wrap:wrap;gap:0 8px;padding:4px 0}.df-teams li small{display:inline;white-space:normal}
   .df-eleven li{gap:6px}.df-eleven li>small:nth-child(3){display:none}
@@ -226,7 +227,7 @@
 <script src="../assets/draft-career-page.js?v=8f4610ff"></script>
 <script src="../assets/draft-season-page.js?v=25b1f141"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
-<script src="../assets/stadium-panel.js?v=2da8e606"></script>
+<script src="../assets/stadium-panel.js?v=6e2be41b"></script>
 <script src="../assets/draft.js?v=7344bc71"></script>
 
 <footer class="site-foot">

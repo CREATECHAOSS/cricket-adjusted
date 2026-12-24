@@ -62,13 +62,13 @@
     }
     return best;
   }
-  function labels(marks, weight, wide, most, size) {       // which names fit: the weightiest first, none over another
+  function labels(marks, weight, wide, most, size, taken = []) {   // which names fit: the weightiest first, none over another or over a box in `taken`
     const out = [];
     for (const m of marks.slice().sort((a, b) => weight(b.i) - weight(a.i) || a.i - b.i)) {
       if (out.length >= most || weight(m.i) <= 0) break;
       const w = wide(m.i), box = {i: m.i, x: m.x1 - w / 2, y: m.y1 - 22, w, h: 17};
       if (box.x < 4 || box.x + w > size[0] - 4 || box.y < 4 || box.y + box.h > size[1] - 4) continue;
-      if (out.every((o) => box.x > o.x + o.w || box.x + w < o.x || box.y > o.y + o.h || box.y + box.h < o.y)) out.push(box);
+      if ([...taken, ...out].every((o) => box.x > o.x + o.w || box.x + w < o.x || box.y > o.y + o.h || box.y + box.h < o.y)) out.push(box);
     }
     return out;
   }
@@ -141,7 +141,7 @@
   // ---- what the pillars show ----
   const COLD = [0.24, 0.72, 1], PALE = [0.93, 0.93, 0.9], WARM = [1, 0.55, 0.13], GREY = [0.5, 0.57, 0.68];
   const blend = (a, b, t) => a.map((x, k) => mix(x, b[k], t));
-  const both = (t) => (t < 0.5 ? blend(COLD, PALE, Math.pow(t * 2, 1.15)) : blend(PALE, WARM, Math.pow(t * 2 - 1, 0.85)));
+  const both = (t) => (t < 0.5 ? blend(COLD, PALE, Math.pow(t * 2, 2.6)) : blend(PALE, WARM, Math.pow(t * 2 - 1, 0.4)));
   const n1 = (x) => x.toFixed(1), pc = (x) => `${Math.round(x)}%`;
   const METRICS = {
     vs: {label: 'Runs against the time', lo: 80, hi: 120, say: (v) => Math.round(v) + '', ends: ['Runs hard to get', 'Runs easy to get'], paint: both,
