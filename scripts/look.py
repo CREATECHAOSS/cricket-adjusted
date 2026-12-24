@@ -23,6 +23,12 @@ DEVICES = {
     'phone': dict(viewport=dict(width=390, height=780), is_mobile=True, has_touch=True, device_scale_factor=2),
 }
 WIDE = 'document.documentElement.scrollWidth - document.documentElement.clientWidth'
+TALL = 7000                                 # Chromium repeats a picture from the top after 16,384 dots, so longer pages are saved in parts
+# Tables that keep the name in place (assets/phone-tables.js) and hide the column they are sorted by.
+UNSEEN = '''[...document.querySelectorAll('.tc-table th[aria-sort]')].filter((th) => {
+  const t = th.closest('table'), w = (t.closest('.tc-wrap') || t.parentElement).getBoundingClientRect(), r = th.getBoundingClientRect();
+  return /pin-/.test(t.className) && w.width && r.width && (r.right > w.right + 1 || r.left < w.left - 1);
+}).map((th) => th.textContent.trim())'''
 
 
 def press(page, name, wait=0):
@@ -219,7 +225,12 @@ def main():
                         page.goto(f'http://127.0.0.1:{server.server_port}/{folder}', wait_until='load')
 
                         def shot(what, **more):
-                            page.screenshot(path=a.out / f'{name}-{what}-{device}.jpg', type='jpeg', quality=80, scale='css', **more)
+                            tall = page.evaluate('document.documentElement.scrollHeight') if more.get('full_page') else 0
+                            for n, y in enumerate(range(0, max(tall, 1), TALL)):
+                                part = dict(more, clip=dict(x=0, y=y, width=DEVICES[device]['viewport']['width'], height=min(TALL, tall - y))) if tall > TALL else more
+                                page.screenshot(path=a.out / f'{name}-{what}{f"-{n + 1}" if n else ""}-{device}.jpg', type='jpeg', quality=80, scale='css', **part)
+                            if device == 'phone' and (cut := page.evaluate(UNSEEN)):
+                                errors.append(f'{what}: a table hides the column it is sorted by: {", ".join(cut)}')
                             if (over := page.evaluate(WIDE)) > 1:
                                 errors.append(f'{what}: the page is {over}px wider than the screen')
                         try:
