@@ -87,6 +87,15 @@ def draft(page, shot):
                 break
     page.locator('.df-front').wait_for()
     shot('season-end', full_page=True)
+    page.evaluate('''() => {
+      const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner);
+      Object.assign(c.owner, {trust: 0, terms: 2, sacked: true});
+      localStorage.setItem('draft-season', JSON.stringify(v));
+    }''')
+    page.reload()
+    press(page, 'Carry on with your season', 1)
+    page.locator('.df-jobs').scroll_into_view_if_needed()
+    shot('sacked')
 
 
 def replay(page, shot):

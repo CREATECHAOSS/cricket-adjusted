@@ -239,7 +239,9 @@
   }
   function oddsBar(a, names) {
     names = names || S.names;
-    return make('div.df-odds', {role: 'img', 'aria-label': `${names[0]} ${pct(a)}, ${names[1]} ${pct(1 - a)}`}, make('i', {style: `width:${(100 * a).toFixed(1)}%`}, a > 0.12 ? `${names[0]} ${pct(a)}` : ''), make('i', null, a < 0.88 ? `${pct(1 - a)} ${names[1]}` : ''));
+    return make('div.df-odds', {role: 'img', 'aria-label': `${names[0]} ${pct(a)}, ${names[1]} ${pct(1 - a)}`}, 
+      make('span.df-names', null, make('b', null, names[0]), make('b', null, names[1])),
+      make('span.df-bar', null, make('i', {style: `width:${(100 * a).toFixed(1)}%`}, a > 0.16 ? pct(a) : ''), make('i', null, a < 0.84 ? pct(1 - a) : '')));
   }
 
   // ---------- 4. the match ----------

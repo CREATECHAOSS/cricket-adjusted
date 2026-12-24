@@ -93,7 +93,11 @@
 .df-move button{width:30px;height:28px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg);cursor:pointer}
 .df-move button:disabled{opacity:.3;cursor:default}
 .df-move button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
-.df-odds{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600;color:#fff}
+.df-odds{font-size:13px;font-weight:600}
+.df-names{display:flex;justify-content:space-between;gap:16px;margin-bottom:5px}
+.df-names b{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.df-names b:last-child{text-align:right}
+.df-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;color:#fff}
 .df-odds i{display:flex;align-items:center;padding:0 10px;font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;transition:width .35s}
 .df-odds i:first-child{background:var(--accent-strong)}
 .df-odds i:last-child{background:#4D5C68;flex:1;justify-content:flex-end}
@@ -211,6 +215,7 @@
 .df-eleven .df-move button[data-key^="rest"],.df-eleven .df-move button[data-key^="play"]{width:46px;font:inherit;font-size:12px}
 .df .df-league td:first-child,.df .df-board td:first-child{color:var(--color-fg)}
 .df .df-league td:first-child{white-space:normal}
+.df .df-league td{height:36px}
 .df .df-board td{height:44px}
 .df .df-board td small{display:block;color:var(--color-fg-muted);font-weight:400}
 .df tr.is-you td{font-weight:600;background:var(--accent-soft)}
@@ -280,7 +285,7 @@
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
 <script src="../assets/stadium-panel.js?v=6e2be41b"></script>
 <script src="../assets/poster.js?v=91f5fdbf"></script>
-<script src="../assets/draft.js?v=2663be70"></script>
+<script src="../assets/draft.js?v=a5642faa"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
