@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change One Ball: replay any IPL match</title>
+<meta name="description" content="Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.">
+<link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
+<script>window.REPLAY_DATA = {"matches": "../data/replay/matches.json?v=c475581c", "seasons": {"2008": "../data/replay/2008.json?v=e77091f2", "2009": "../data/replay/2009.json?v=9348614f", "2010": "../data/replay/2010.json?v=e91f7b71", "2011": "../data/replay/2011.json?v=32951357", "2012": "../data/replay/2012.json?v=34673f7b", "2013": "../data/replay/2013.json?v=98779733", "2014": "../data/replay/2014.json?v=4ab46199", "2015": "../data/replay/2015.json?v=eaa84017", "2016": "../data/replay/2016.json?v=cb7f48b0", "2017": "../data/replay/2017.json?v=501786a7", "2018": "../data/replay/2018.json?v=1917beb2", "2019": "../data/replay/2019.json?v=6ec22811", "2020": "../data/replay/2020.json?v=5176311a", "2021": "../data/replay/2021.json?v=f5fdc44d", "2022": "../data/replay/2022.json?v=710d3205", "2023": "../data/replay/2023.json?v=dbd3f140", "2024": "../data/replay/2024.json?v=aa214a74", "2025": "../data/replay/2025.json?v=d8be5fcc", "2026": "../data/replay/2026.json?v=7704dc05"}};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <a class="nav" href="../draft/">The Draft</a>
+  <a class="nav" href="../replay/" aria-current="page">Change One Ball</a>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<main class="site-wrap">
+<!-- Change One Ball: open a real IPL match, let one ball end differently and play the rest. Drawn by assets/replay.js, played by
+     assets/replay-engine.js and assets/draft-engine.js, from data/replay (scripts/ball_matches.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
+<style>
+.co{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
+.co [hidden]{display:none!important}
+.co #co-stage{display:flex;flex-direction:column;gap:22px}
+.co-row{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.co-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.co-game{display:block;width:100%;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:13.5px;line-height:1.45;text-align:left;cursor:pointer}
+.co-game:hover{border-color:var(--a)}
+.co-game:focus-visible,.co-ball:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.co-game b{display:block;font-size:14.5px;font-weight:600}
+.co-game small{display:block;color:var(--color-fg-muted);font-size:12.5px}
+.co-title{margin:0;font:600 clamp(22px,3.4vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em}
+.co-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 24px;margin:0}
+.co-sides p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:8px 0;border-bottom:3px solid var(--a);font-size:14.5px}
+.co-sides p+p{border-bottom-color:var(--b)}
+.co-sides b{font-weight:600;white-space:nowrap}
+.co-overs{max-height:330px;overflow:auto;border:1px solid var(--color-border-line);border-radius:10px;padding:4px 12px}
+.co-over{display:flex;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--color-border-line)}
+.co-over:last-child{border-bottom:0}
+.co-over>span{flex:0 0 22px;color:var(--color-fg-muted);font-size:12.5px;text-align:right}
+.co-over>div{display:flex;flex-wrap:wrap;gap:6px}
+.co-ball{display:inline-grid;place-items:center;min-width:36px;height:34px;padding:0 6px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);color:var(--color-fg);font:600 13px/1 var(--font-anthropic-sans);cursor:pointer}
+.co-ball.is-4{background:var(--accent-soft);border-color:var(--a);color:var(--a)}
+.co-ball.is-6{background:var(--a);border-color:var(--a);color:var(--color-panel)}
+.co-ball.is-w{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.co-ball[aria-pressed=true]{box-shadow:0 0 0 2px var(--color-panel),0 0 0 4px var(--a)}
+.co-real{margin:0;font-size:17px;line-height:1.5}
+.co-real small{display:block;color:var(--color-fg-muted);font-size:13.5px}
+.co-to{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0;min-width:0}
+.co-to legend{padding:0;margin-bottom:8px;font-weight:600;font-size:14px}
+.co .co-to .tc-btn{min-width:52px;height:40px}
+.co-win{margin:0;font:600 clamp(24px,4vw,36px)/1.15 var(--font-anthropic-serif);letter-spacing:-.015em}
+.co-bar{display:grid;gap:5px}
+.co-bar>span{font-size:13px;color:var(--color-fg-muted)}
+.co-odds{display:flex;height:32px;border-radius:8px;overflow:hidden;color:#fff;font-size:13px;font-weight:600}
+.co-odds i{display:flex;align-items:center;min-width:0;padding:0 10px;font-style:normal;white-space:nowrap;overflow:hidden}
+.co-odds i:first-child{background:var(--accent-strong)}
+.co-odds i:last-child{flex:1;justify-content:flex-end;background:#4D5C68}
+.co-odds i.is-empty{padding:0}
+.co-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.co-talk{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;font-size:13.5px;line-height:1.5}
+.co-talk li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--color-border-line)}
+.co-talk li>span:first-child{color:var(--color-fg-muted)}
+.co-talk .is-big{font-weight:600}.co-talk .is-w{font-weight:600;color:var(--a)}
+.co-scroll{overflow-x:auto}
+@media (max-width:640px){.co .tc-card{padding:14px}.co .tc-table th,.co .tc-table td{padding-inline:6px}}
+</style>
+
+<div class="tc co" data-theme="editorial" id="co">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Change One Ball · Data through 31 May 2026</p>
+    <h1 class="tc-title">What if that ball had gone for six?</h1>
+    <p class="tc-lede">Open any full IPL match since 2008, <b>change one ball</b>, and see how the rest might have gone.</p>
+  </header>
+  <p class="tc-vh" id="co-live" role="status" aria-live="polite"></p>
+  <div id="co-stage"><p class="tc-note">Loading matches…</p></div>
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p">Up to your ball, everything is as it happened. After it, the match is played 2,000 times by the same engine as <a href="../draft/">The Draft</a>, on the players’ real records, the ground, the season and how that day’s balls had gone so far. Batters come in in their real order and bowlers keep their real overs.</p>
+    <p class="tc-p"><b>Can you trust the odds?</b> On 4,800 balls picked at random, they were on average 7 points from this site’s separate win-probability model, and as close to the real results. They lean about 2 points towards the side batting first. With 2,000 plays, odds move by a point or so by chance, so ignore tiny differences.</p>
+    <p class="tc-p">Players are rated on their whole careers, including what came after the match. Fielding changes, injuries, nerves and dew aren’t modelled. Matches that were shortened or had no result are left out.</p>
+  </details>
+</div>
+<script src="../assets/draft-engine.js?v=9cd684a0"></script>
+<script src="../assets/replay-engine.js?v=5532e6f4"></script>
+<script src="../assets/replay.js?v=1a8f4b43"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 31 May 2026.
+</footer>
+</main>
+</body>
+</html>

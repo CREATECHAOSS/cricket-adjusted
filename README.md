@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend on the same screen) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season.
+- **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -134,6 +135,17 @@ On 422 matches of 2026 (140 with too many unknown players were left out), first 
 **Season mode.** `assets/draft-season.js` holds the rules and has no page code; `assets/draft-season-page.js` draws the screens and borrows the match screen from `draft.js`. Eight teams draft 15 players each in snake order; the seven computer teams pick at three skill levels. They play a double round robin (14 matches each), then the top four meet in the IPL's play-off format. A win is two points and a tie one each; level teams are split by wins, then net run rate, in which a side bowled out is charged 20 overs. A tied play-off goes to the side that finished higher. The higher finisher hosts each play-off, but a ground only sets how easy scoring is: there is no other home advantage. Half-way, every team may swap one player for an undrafted one, bottom of the table first. The season is saved in the reader's browser (`localStorage`), and a saved player who has since left `profiles.json` is replaced.
 
 Tiredness and knocks are **invented** to make the bench matter, and the page says so and can switch them off. At his most tired a player is worth about two runs a match less; about one in 40 picks up a knock in a match and misses one to three. In 130 simulated seasons, a user who always took the best pick and rested tired players won 25% of titles; in another 130, one who never rested anybody won 19%. An equal share would be 12.5%.
+
+### Change One Ball
+
+`scripts/ball_matches.py` writes `data/replay/matches.json` (the match list, player and situation factors) and one file of deliveries per season, which the page loads when a match from it is opened. Shortened, abandoned and Duckworth-Lewis matches are left out: 1,201 of 1,243 remain. `assets/replay-engine.js` rebuilds the match up to a ball and has `assets/draft-engine.js` play the rest, with the real batting order and the real bowler for each over. The balls already bowled also nudge how easy scoring is that day.
+
+```sh
+python scripts/ball_matches.py --raw-dir raw --wp wp.json
+node scripts/replay_check.js wp.json 4 120
+```
+
+The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
 
 ### Frozen T20 forecasts
 

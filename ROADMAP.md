@@ -13,7 +13,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 1b | **Season mode** (built 24 December 2026): draft a squad of 15, play a league of eight and play-offs, with one swap half-way | Done: whole seasons play through the page's code in a simulated browser (jsdom). Still open: a look in a real browser, on a phone too | 1 |
 | 1c | **Career mode**: keep a squad from one season to the next, with trades between teams and an auction | Three seasons in a row play through, and no team runs away with every title | 1b |
 | 2 | **Era Ladder experiment**: treat decades as leagues, linked by players whose careers overlap, and estimate how strong Test cricket was in each | It recovers planted era gaps on simulated careers with ageing, or we publish that it can't be told | Birth dates |
-| 3 | **Change One Ball**: open a match, change one delivery, replay the rest in the browser | Win odds with nothing changed agree with the WPA model | 1 |
+| 3 | **Change One Ball** (`replay/`, built 24 December 2026): open an IPL match, change one delivery, replay the rest in the browser | Done: its win odds differ from the WPA model by 7 points on average and fit results as well. Still open: a look in a real browser | 1 |
 | 4 | **Links and share cards**: every player and match has its own address and preview image | A pasted link opens that player or match and shows a card | – |
 | 5 | **Living Talent**: ageing curves and ratings that move through a career | Beats the fixed ratings a season ahead | Birth dates |
 | 6 | **The Oracle**: dated forecasts for tournaments, with a scorecard of hits and misses | IPL 2027 forecasts are published before its first ball | 1 |
