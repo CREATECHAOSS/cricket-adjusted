@@ -204,3 +204,4 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
   .performance-card { padding-inline: 12px; }
   .comparison-chart th:nth-child(2) { width: 29%; }
 }
+:root .hero .hero-do a[href] { color: #fff; }
