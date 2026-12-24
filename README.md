@@ -66,6 +66,7 @@ Three things still need a person:
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
 | `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
+| `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
@@ -155,6 +156,41 @@ In 112 simulated careers of ten seasons each, with the user's club run by the ru
 ```sh
 node scripts/test_draft_career.js measure 28 10 1000   # 28 careers of ten seasons; the figures above are seeds 1000, 2000, 3000 and 4000
 ```
+
+### Test engine (experiment, not published)
+
+`assets/test-engine.js` plays a five-day Test ball by ball: four innings, the second new ball, bowling changes without a quota, declarations, the follow-on, and a limit on overs. `scripts/fiveday_profiles.py` makes its tables. **It failed its backtest, so it writes nothing to `data/`, no page uses it and the weekly refresh leaves it out.**
+
+- **Balls**: the Draft's seven endings, by batter (against pace and spin), bowler, ball age, innings, overs bowled in the match (spin separately, and Asia separately), balls faced, wickets down, the lead or target against the overs left, home side, the bowler's spell and workload, ground, host country and season. Players are then moved to their True Talent on the Tests page (r = 0.999 for batters, 0.998 for bowlers).
+- **Overs lost**: Cricsheet doesn't record them. A draw shows how many overs there were, and a win on day four after 300 overs means there were at least 375, so each host country gets a distribution. The average is about 405 of 450.
+- **Captains**: who bowls next, when to declare and whether to enforce the follow-on are regressions on what real captains did. There are no nightwatchmen.
+
+```sh
+python scripts/fiveday_profiles.py --raw-dir raw --backtest 2024 2026 --out bt     # each season from earlier Tests only
+python scripts/fiveday_profiles.py --raw-dir raw --ratings 2008 2026 --out bt/ratings.json
+python scripts/fiveday_backtest.py bt 2024 2026 --plays 400
+```
+
+It was built on 2018–2023, where it passed. The rules for passing were committed before it was run, once, on the 120 Tests of 2024 to mid-December 2026:
+
+| Real / engine | Runs | SD | Wickets | Overs | Declared |
+|---|---|---|---|---|---|
+| Innings 1 | 318 / 332 | 141 / 140 | 9.7 / 9.4 | 90 / 94 | 12.5% / 16.8% |
+| Innings 2 | 308 / 311 | 145 / 146 | 9.7 / 9.7 | 84 / 90 | 9.2% / 9.5% |
+| Innings 3 | 251 / 256 | 104 / 112 | 9.1 / 8.7 | 70 / 73 | 18.3% / 25.3% |
+| Innings 4 | 169 / 187 | 89 / 102 | 6.5 / 6.9 | 48 / 55 | – |
+
+Matches lasted 282 overs against the engine's 298. Captains enforced the follow-on 8 times in 16 chances; the engine did 11.4 times in 22.5.
+
+| Rule | 2018–2023 (223 Tests) | 2024–2026 (120 Tests) |
+|---|---|---|
+| Share of draws inside the engine's 90% range | pass: 14.3%, range 13.5–21.1% | pass: 9.2%, range 7.5–17.5% |
+| Calibration slope range contains 1: home wins, away wins | pass, pass | pass, pass |
+| Calibration slope range contains 1: draws | pass: 0.98 (0.43 to 1.63) | **fail: −0.07 (−0.46 to 0.35)** |
+| Log-loss beats the plain shares of home wins, away wins and draws | pass: 0.903 to 0.990 | **fail: 0.938 to 0.981, gain 0.043 (−0.027 to 0.112)** |
+| Log-loss no worse than those shares plus an Elo rating gap | pass: 0.903 to 0.919 | **fail: 0.938 to 0.901, gain −0.036 (−0.093 to 0.022)** |
+
+So its scorecards look like Test cricket and it draws about the right share of matches, but it can't say which ones will be drawn, and a simple Elo from past results gave better odds. With 11 draws the sample is small: had its odds been exactly right, it would still have missed the draw rule in 12% of such samples and the shares rule in 23%. That may be part of it, but it isn't evidence that it works. These seasons have now been looked at, so a changed engine needs Tests from 2027 on to pass.
 
 ### Change One Ball
 
