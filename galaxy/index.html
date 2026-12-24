@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Galaxy: every star is a Test cricketer</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Every star is a Test cricketer">
+<meta property="og:description" content="Fly through 150 years of batting and bowling in 3D.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/galaxy/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/galaxy.png?v=17110976">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Every star is a Test cricketer: Fly through 150 years of batting and bowling in 3D.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Fly through 150 years of Test cricket in 3D. Every player with 10 or more Tests is a star, placed by batting, bowling and time.">
+<link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
+<script>window.GALAXY_DATA = {"players": "../data/galaxy/players.json?v=bb52dcd7", "three": "../assets/vendor/three.min.js?v=ac5c7564"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <a class="nav" href="../draft/">The Draft</a>
+  <a class="nav" href="../replay/">Change One Ball</a>
+  <a class="nav" href="../galaxy/" aria-current="page">The Galaxy</a>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<main class="gx-main">
+<!-- The player galaxy: every man with 10 or more Tests as a star. Page code in assets/galaxy.js, drawing in assets/galaxy-scene.js,
+     rules in assets/galaxy-core.js, players from data/galaxy/players.json (scripts/galaxy_data.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
+<style>
+.gx-main{--sky:#05070d;--ink:#eef1f7;--dim:#a9b3c6;--line:rgba(170,190,235,.26);--warm:#ffb38f}
+.gx-main [hidden]{display:none!important}
+.gx-stage{position:relative;height:calc(100svh - 92px);min-height:520px;overflow:hidden;background:var(--sky);color:var(--ink);color-scheme:dark;isolation:isolate}
+.gx-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.gx-stage canvas:active{cursor:grabbing}
+.gx-stage canvas.is-star{cursor:pointer}
+.gx-stage canvas:focus-visible{outline:2px solid var(--warm);outline-offset:-3px}
+.gx-stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,7,13,.72),transparent 24%,transparent 66%,rgba(5,7,13,.9))}
+.gx-names{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.gx-names span{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;line-height:18px;text-shadow:0 0 4px var(--sky),0 0 4px var(--sky),0 1px 2px var(--sky);will-change:transform}
+.gx-names .is-year{color:#8fa3d0;font:400 13px/18px var(--font-anthropic-serif)}
+.gx-names .is-axis{color:var(--warm);font-size:12px;letter-spacing:.02em}
+.gx-names .is-pick{font-weight:650;font-size:14px}
+.gx-ring{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.gx-ring::after{content:"";position:absolute;inset:calc(var(--r,20px)*-1);border:1.5px solid var(--warm);border-radius:50%;opacity:.9}
+.gx-top,.gx-dock,.gx-card,.gx-zoom{position:absolute;z-index:2}
+.gx-top{left:clamp(16px,3vw,40px);top:clamp(14px,3vh,30px);width:min(380px,calc(100% - 32px));pointer-events:none}
+.gx-top>*{pointer-events:auto}
+.gx-top h1{margin:0;font:600 clamp(25px,3.3vw,42px)/1.06 var(--font-anthropic-serif);letter-spacing:-.018em;text-shadow:0 0 18px var(--sky);pointer-events:none}
+.gx-top p{margin:10px 0 0;color:var(--dim);font-size:14.5px;line-height:1.5;text-shadow:0 0 8px var(--sky);pointer-events:none}
+.gx-find{position:relative;margin-top:14px}
+.gx-find input{width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:9px;background:rgba(12,17,30,.86);color:var(--ink);font:inherit;font-size:16px}
+.gx-find input::placeholder{color:#96a1b8}
+.gx-find input:focus{outline:2px solid var(--warm);outline-offset:1px}
+.gx-find ul{position:absolute;left:0;right:0;top:46px;margin:0;padding:4px;list-style:none;border:1px solid var(--line);border-radius:9px;background:#0d1322;z-index:4;max-height:min(330px,48vh);overflow:auto}
+.gx-find li{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:6px;font-size:14.5px;cursor:pointer}
+.gx-find li small{color:var(--dim);white-space:nowrap}
+.gx-find li[aria-selected="true"],.gx-find li:hover{background:#22304f}
+.gx-find li.is-none{color:var(--dim);cursor:default;background:none}
+.gx-row{display:flex;gap:7px;flex-wrap:wrap}
+.gx-btn{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:rgba(12,17,30,.78);color:var(--ink);font:inherit;font-size:13px;white-space:nowrap;text-decoration:none;cursor:pointer}
+.gx-btn:hover{border-color:var(--ink)}
+.gx-btn[aria-pressed="true"]{border-color:var(--warm);background:#3a2320}
+.gx-main .gx-btn:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.gx-btn i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.gx-btn.is-main{background:var(--warm);border-color:var(--warm);color:#23120c;font-weight:650;min-height:40px;padding:0 18px;font-size:14px}
+.gx-stops{margin-top:10px}
+.gx-dock{left:clamp(16px,3vw,40px);right:clamp(16px,3vw,40px);bottom:16px;display:grid;gap:12px}
+.gx-time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+.gx-year{grid-row:1/3;min-width:2.1em;font:400 clamp(40px,6vw,76px)/.95 var(--font-anthropic-serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gx-time:has(.gx-year[hidden]){column-gap:0}
+.gx-note,.gx-play{grid-column:2}
+.gx-note{margin:0;min-height:1.45em;color:var(--dim);font-size:14px;line-height:1.45}
+.gx-note b{color:var(--ink);font-weight:600}
+.gx-play{display:flex;gap:12px;align-items:center}
+.gx-play input{flex:1;min-width:60px;height:32px;accent-color:var(--warm);cursor:pointer}
+.gx-zoom{right:clamp(12px,2vw,28px);bottom:200px;display:grid;gap:7px}
+@media (max-height:760px){.gx-stage.has-card .gx-zoom{display:none}}
+.gx-zoom .gx-btn{width:40px;height:40px;padding:0;justify-content:center;font-size:20px;line-height:1}
+.gx-card{right:clamp(16px,3vw,40px);top:clamp(14px,3vh,30px);width:min(350px,calc(100% - 32px));padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:rgba(11,16,29,.93);z-index:3}
+.gx-card h2{margin:0;padding-right:34px;font:600 25px/1.12 var(--font-anthropic-serif);letter-spacing:-.01em}
+.gx-card p{margin:5px 0 0;color:var(--dim);font-size:13.5px;line-height:1.45}
+.gx-card .gx-why{color:var(--ink);font-size:14.5px}
+.gx-card dl{display:grid;gap:11px;margin:15px 0}
+.gx-card dl div{display:grid;grid-template-columns:1fr auto;gap:1px 12px;align-items:baseline}
+.gx-card dt{font-size:14px;font-weight:600}
+.gx-card dd{margin:0}
+.gx-card dd.is-value{font:400 25px/1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.gx-card dd.is-small{grid-column:1/3;color:var(--dim);font-size:13px}
+.gx-shut{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:none;color:var(--dim);font-size:22px;line-height:1;cursor:pointer}
+.gx-shut:hover{color:var(--ink)}
+.gx-off{position:relative;z-index:2;padding:26px clamp(16px,3vw,40px)}
+.gx-stage.is-off{height:auto;min-height:0}
+.gx-stage.is-off .gx-top{position:static;padding:26px clamp(16px,3vw,40px) 0;width:auto}
+.gx-stage.is-off :is(canvas,.gx-names,.gx-ring,.gx-dock,.gx-card,.gx-zoom,.gx-find,.gx-stops){display:none}
+.gx-read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 36px;margin:0}
+.gx-read dt{font-weight:650;margin-bottom:3px}
+.gx-read dd{margin:0;line-height:1.6;color:var(--color-fg)}
+.gx-table td .tc-btn{height:28px;padding:0 4px;font-size:13px;justify-content:flex-start}
+.gx-table td a{color:var(--accent)}
+@media (max-width:760px){
+  .gx-stage{height:calc(100svh - 150px);min-height:500px}
+  .gx-top p{display:none}
+  .gx-find{margin-top:10px}
+  .gx-stops,.gx-teams{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+  .gx-dock{gap:9px;bottom:10px}
+  .gx-time{gap:2px 12px}
+  .gx-note{font-size:13px;min-height:2.9em}
+  .gx-zoom{bottom:176px}
+  .gx-card{left:10px;right:10px;top:auto;bottom:10px;width:auto;padding:15px 16px}
+  .gx-card dl{grid-template-columns:1fr 1fr;margin:11px 0;gap:14px}
+  .gx-card dl div{align-content:start}
+  .gx-stage.has-card :is(.gx-dock,.gx-zoom,.gx-stops){display:none}
+}
+</style>
+
+<section class="gx-stage" id="gx-stage" aria-labelledby="gx-title">
+  <canvas id="gx-sky" tabindex="0" role="application" aria-label="The galaxy of Test cricketers" aria-describedby="gx-help"></canvas>
+  <div class="gx-names" id="gx-names" aria-hidden="true"></div>
+  <div class="gx-ring" id="gx-ring" hidden></div>
+  <div class="gx-top">
+    <h1 id="gx-title">Every star is a Test cricketer</h1>
+    <p>Up is better batting, across is better bowling, and the long way is time: 1877 to 2026.</p>
+    <div class="gx-find" id="gx-find">
+      <input id="gx-q" type="text" role="combobox" aria-expanded="false" aria-controls="gx-hits" aria-autocomplete="list" aria-label="Find a player" placeholder="Find a player" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+      <ul id="gx-hits" role="listbox" aria-label="Players" hidden></ul>
+    </div>
+    <div class="gx-row gx-stops" id="gx-stops" role="group" aria-label="Places to fly to"></div>
+  </div>
+  <div class="gx-zoom" role="group" aria-label="Zoom">
+    <button class="gx-btn" type="button" id="gx-in" aria-label="Zoom in">+</button>
+    <button class="gx-btn" type="button" id="gx-out" aria-label="Zoom out">−</button>
+  </div>
+  <aside class="gx-card" id="gx-card" aria-label="Player" aria-live="polite" hidden></aside>
+  <div class="gx-dock">
+    <div class="gx-row gx-teams" id="gx-teams" role="group" aria-label="Light up one team"></div>
+    <div class="gx-time">
+      <output class="gx-year" id="gx-year" for="gx-slide" hidden></output>
+      <p class="gx-note" id="gx-note" role="status">Loading the players…</p>
+      <div class="gx-play">
+        <button class="gx-btn is-main" type="button" id="gx-go">Fly through time</button>
+        <input type="range" id="gx-slide" aria-label="Year" min="1877" max="2026" step="1" value="1877">
+        <button class="gx-btn" type="button" id="gx-every" hidden>All years</button>
+      </div>
+    </div>
+  </div>
+  <p class="gx-off" id="gx-off" role="status" hidden></p>
+</section>
+
+<div class="site-wrap tc" data-theme="editorial">
+  <section class="tc-card" aria-labelledby="gx-how">
+    <h2 class="tc-h2" id="gx-how">How to read it</h2>
+    <dl class="gx-read">
+      <div><dt>Height is batting</dt><dd>How many runs a Test a player’s batting was worth, compared with everyone else in the same matches. The line through the middle is average.</dd></div>
+      <div><dt>Across is bowling</dt><dd>The same for bowling: further out on the bowling side means more runs saved each Test. Players who never bowled sit at zero.</dd></div>
+      <div><dt>Length is time</dt><dd>A star sits at the middle of a career. The streak through it runs from the year of the first Test to the year of the last.</dd></div>
+      <div><dt>Size is Tests, colour is team</dt><dd>Twice the area means twice as many Tests. Pick a team to light it up: the line joins its best player of each decade, batting and bowling together.</dd></div>
+    </dl>
+    <p class="tc-p"><b>What it can’t tell you.</b> Everyone is measured against their own matches, so a higher star was further ahead of cricket at the time. It doesn’t show whether cricket itself got better or worse, and it can’t say how anyone would have done in another era. We tried to measure that, and <a href="https://github.com/CREATECHAOSS/cricket-adjusted#era-ladder-why-there-is-no-all-time-standard">the records can’t settle it</a>.</p>
+    <p class="tc-p" id="gx-help">Drag to look round. Click the sky, then scroll to zoom; on a phone, pinch. Click a star to open it. On a keyboard: arrows turn, + and − zoom, comma and full stop go to the previous and next star, Escape closes.</p>
+    <p class="tc-note">Players with 10 or more Tests, from the scorecards of all 2,645 men’s Tests (data through 21 December 2026). The figures are the batting and bowling Impact per Test from <a href="../tests/#alltime-tests">All-Time Tests</a>, on a pitch where a wicket costs 31 runs. Playing weaker sides helps; it isn’t corrected for.</p>
+  </section>
+  <section class="tc-card" id="gx-list" aria-labelledby="gx-list-title">
+    <h2 class="tc-h2" id="gx-list-title">The same players as a table</h2>
+    <form class="tc-controls" id="gx-controls">
+      <label>Search <input class="tc-search" name="text" type="search" placeholder="Search a player"></label>
+      <label>Team <select class="dash-select" name="team"><option value="">All teams</option></select></label>
+    </form>
+    <div class="tc-wrap" tabindex="0" role="region" aria-labelledby="gx-list-title"><table class="tc-table gx-table"><thead id="gx-head"></thead><tbody id="gx-body"></tbody></table></div>
+    <p class="tc-note" id="gx-foot" role="status"></p>
+    <button class="tc-btn" type="button" id="gx-more" hidden>Show 100 more</button>
+  </section>
+</div>
+<script src="../assets/galaxy-core.js?v=8da1ad3d"></script>
+<script src="../assets/galaxy-scene.js?v=efaa9ff6"></script>
+<script src="../assets/galaxy.js?v=45f0b5e9"></script>
+
+<div class="site-wrap">
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</div>
+</main>
+</body>
+</html>

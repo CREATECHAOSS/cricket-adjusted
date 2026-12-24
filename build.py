@@ -39,14 +39,15 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
   <a class="nav" href="{root}draft/"{d}>The Draft</a>
   <a class="nav" href="{root}replay/"{r}>Change One Ball</a>
+  <a class="nav" href="{root}galaxy/"{x}>The Galaxy</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), x=cur('x'), n=cur('n'))
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'x': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -181,6 +182,33 @@ def replay_page(body, repo):
 </html>
 """
 
+def galaxy_page(body, repo):
+    """The Galaxy: full width, no d3. assets/galaxy.js fetches the players, and three.js only when the browser has WebGL."""
+    for asset in ('assets/theme.css', 'assets/galaxy-core.js', 'assets/galaxy-scene.js', 'assets/galaxy.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda path: f'../{path}?v={ver(path)}'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Galaxy: every star is a Test cricketer</title>
+<meta name="description" content="Fly through 150 years of Test cricket in 3D. Every player with 10 or more Tests is a star, placed by batting, bowling and time.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GALAXY_DATA = {json.dumps(dict(players=url('data/galaxy/players.json'), three=url('assets/vendor/three.min.js')))};</script>
+</head>
+<body>
+{nav_html('x')}
+<main class="gx-main">
+{body}
+<div class="site-wrap">
+{FOOT.format(repo=repo, page=PAGE_FACTS['x'])}
+</div>
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -226,6 +254,9 @@ if __name__ == '__main__':
     os.makedirs('replay', exist_ok=True)
     r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
     open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
+    os.makedirs('galaxy', exist_ok=True)
+    x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
+    open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
