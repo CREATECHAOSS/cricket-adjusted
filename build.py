@@ -113,9 +113,19 @@ def nerds_page(body, repo):
 </html>
 """
 
+def stadium_script():
+    """Where assets/stadium-panel.js finds the 3D ground, which loads only when a reader opens it."""
+    import csv
+    ids = {p['id'] for f in ('data/draft/profiles.json', 'data/replay/matches.json') for p in json.load(open(f, encoding='utf-8'))['players']}
+    with open('data/bowler_styles.csv', encoding='utf-8', newline='') as f:
+        spin = sorted(r['cricsheet_id'] for r in csv.DictReader(f) if r['style'] == 'Spin' and r['cricsheet_id'] in ids)
+    open('data/draft/spinners.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(spin, separators=(',', ':')) + '\n')
+    url = lambda f: f'../{f}?v={ver(f)}'
+    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json')))};"
+
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/draft.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/stadium-panel.js', 'assets/draft.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     data = 'data/draft/profiles.json'
     return f"""<!doctype html>
@@ -126,7 +136,7 @@ def draft_page(body, repo):
 <title>The Draft: pick a T20 side and play the match</title>
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}";</script>
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()}</script>
 </head>
 <body>
 {nav_html('d')}
@@ -158,7 +168,7 @@ def add_share_tags(name, repo):
 
 def replay_page(body, repo):
     """Change One Ball: assets/replay.js fetches the match list, then one season's balls at a time."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/replay.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/stadium-panel.js', 'assets/replay.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
     years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
@@ -170,7 +180,7 @@ def replay_page(body, repo):
 <title>Change One Ball: replay any IPL match</title>
 <meta name="description" content="Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))};</script>
+<script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))}; {stadium_script()}</script>
 </head>
 <body>
 {nav_html('r')}

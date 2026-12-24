@@ -56,6 +56,10 @@ SDS = dict(
     scoring=dict(bat_spec=.17796, bat_tail=.29915, bowl_front=.12819, bowl_part=.12449, match=.08163, venue=4e-5, host=3e-5, era=3e-5, style_host=.04048),
     hazard=dict(bat_spec=.23902, bat_tail=.3772, bowl_front=.10906, bowl_part=.10515, match=.12267, venue=.00106, host=8e-5, era=6e-5, style_host=.06491),
     phi=2.3587)
+SDS_EARLY = dict(                                 # the same on Tests before 2012, for backtests of 2012-2017
+    scoring=dict(bat_spec=0.17774, bat_tail=0.31351, bowl_front=0.12727, bowl_part=0.11184, match=0.0772, venue=0.00026, host=0.00014, era=3e-05, style_host=0.02999),
+    hazard=dict(bat_spec=0.25067, bat_tail=0.37289, bowl_front=0.11669, bowl_part=0.12179, match=0.12178, venue=0.0044, host=0.06018, era=5e-05, style_host=0.00012),
+    phi=2.3619)
 PRIOR = dict(age=30., inn=30., wear=30., set=30., wickets=30., state=60., home=30., spell=60., load=60., host=150., ground=250., season=100.)
 
 
@@ -682,7 +686,7 @@ def main(argv=None):
         publish(B, build(B, np.ones(len(B.matches), bool), styles, SDS), a.out)
         return
     for season in range(a.backtest[0], a.backtest[1] + 1):
-        D = build(B, year < season, styles, SDS)
+        D = build(B, year < season, styles, SDS if season >= 2018 else SDS_EARLY)
         games = []
         for m in (m for m in B.matches if m['year'] == season):
             home = next((s for s in (0, 1) if rm.TEAM_COUNTRY.get(m['teams'][s]) == m['host']), -1)

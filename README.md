@@ -171,31 +171,36 @@ node scripts/test_draft_career.js measure 28 10 1000   # 28 careers of ten seaso
 - **Captains**: who bowls next, when to declare and whether to enforce the follow-on are regressions on what real captains did. There are no nightwatchmen.
 
 ```sh
-python scripts/fiveday_profiles.py --raw-dir raw --backtest 2024 2026 --out bt     # each season from earlier Tests only
+python scripts/fiveday_profiles.py --raw-dir raw --backtest 2012 2017 --out bt     # each season from earlier Tests only
+python scripts/fiveday_profiles.py --raw-dir raw --backtest 2024 2026 --out bt
 python scripts/fiveday_profiles.py --raw-dir raw --ratings 2008 2026 --out bt/ratings.json
-python scripts/fiveday_backtest.py bt 2024 2026 --plays 400
+python scripts/fiveday_backtest.py bt 2012-2017 2024-2026
 ```
 
-It was built on 2018–2023, where it passed. The rules for passing were committed before it was run, once, on the 120 Tests of 2024 to mid-December 2026:
+It was built on 2018–2023, where it passed. The rules for passing were committed before any other season was run, and it was then judged twice:
+
+1. **2024 to mid-December 2026, 120 Tests: failed** three of six rules: the odds of a draw, beating the plain shares of results, and matching Elo. With 11 draws that is too few to tell a weak engine from bad luck.
+2. **Those plus 2012–2017, never run before, 384 Tests: failed** two. The engine was unchanged: fixes tried on 2018–2026 (a nudge towards Elo, one distribution of overs for every country, more wickets) gained nothing beyond noise. The plan was committed first, and this result is the verdict.
+
+| Rule, on the 384 Tests | Result |
+|---|---|
+| Share of draws inside the engine's 90% range | pass: 16.4%, range 15.6–21.9% |
+| Calibration slope range contains 1: home wins | pass: 0.94 (0.69 to 1.25) |
+| Calibration slope range contains 1: away wins | pass: 0.93 (0.62 to 1.23) |
+| Calibration slope range contains 1: draws | **fail: 0.30 (−0.05 to 0.64)** |
+| Log-loss beats the plain shares of home wins, away wins and draws | pass: 0.954 to 1.011, gain 0.057 (0.018 to 0.095) |
+| Log-loss no worse than those shares plus an Elo rating gap | **fail, narrowly: 0.954 to 0.950, gain −0.004 (−0.037 to 0.028)** |
 
 | Real / engine | Runs | SD | Wickets | Overs | Declared |
 |---|---|---|---|---|---|
-| Innings 1 | 318 / 332 | 141 / 140 | 9.7 / 9.4 | 90 / 94 | 12.5% / 16.8% |
-| Innings 2 | 308 / 311 | 145 / 146 | 9.7 / 9.7 | 84 / 90 | 9.2% / 9.5% |
-| Innings 3 | 251 / 256 | 104 / 112 | 9.1 / 8.7 | 70 / 73 | 18.3% / 25.3% |
-| Innings 4 | 169 / 187 | 89 / 102 | 6.5 / 6.9 | 48 / 55 | – |
+| Innings 1 | 346 / 340 | 138 / 137 | 9.4 / 9.4 | 103 / 101 | 18.8% / 17.4% |
+| Innings 2 | 320 / 319 | 144 / 141 | 9.7 / 9.6 | 97 / 97 | 9.2% / 9.7% |
+| Innings 3 | 253 / 260 | 102 / 109 | 8.4 / 8.5 | 76 / 79 | 30.5% / 27.4% |
+| Innings 4 | 177 / 187 | 88 / 101 | 6.7 / 6.5 | 56 / 58 | – |
 
-Matches lasted 282 overs against the engine's 298. Captains enforced the follow-on 8 times in 16 chances; the engine did 11.4 times in 22.5.
+Matches lasted 317 overs against the engine's 320. Captains enforced the follow-on 31 times in 71 chances; the engine did 40.7 times in 70.8.
 
-| Rule | 2018–2023 (223 Tests) | 2024–2026 (120 Tests) |
-|---|---|---|
-| Share of draws inside the engine's 90% range | pass: 14.3%, range 13.5–21.1% | pass: 9.2%, range 7.5–17.5% |
-| Calibration slope range contains 1: home wins, away wins | pass, pass | pass, pass |
-| Calibration slope range contains 1: draws | pass: 0.98 (0.43 to 1.63) | **fail: −0.07 (−0.46 to 0.35)** |
-| Log-loss beats the plain shares of home wins, away wins and draws | pass: 0.903 to 0.990 | **fail: 0.938 to 0.981, gain 0.043 (−0.027 to 0.112)** |
-| Log-loss no worse than those shares plus an Elo rating gap | pass: 0.903 to 0.919 | **fail: 0.938 to 0.901, gain −0.036 (−0.093 to 0.022)** |
-
-So its scorecards look like Test cricket and it draws about the right share of matches, but it can't say which ones will be drawn, and a simple Elo from past results gave better odds. With 11 draws the sample is small: had its odds been exactly right, it would still have missed the draw rule in 12% of such samples and the shares rule in 23%. That may be part of it, but it isn't evidence that it works. These seasons have now been looked at, so a changed engine needs Tests from 2027 on to pass.
+So the cricket is right on average and the odds of a win are sound, about as good as Elo's. But it can't tell which Tests will be drawn: the quarter it called likeliest, at 32%, were drawn 22% of the time, and the quarter it called least likely, at 8%, were drawn 15% of the time. Every season since 2012 has now been looked at, so a changed engine needs Tests from 2027 on to pass.
 
 ### Change One Ball
 
@@ -207,6 +212,15 @@ node scripts/replay_check.js wp.json 4 120
 ```
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
+
+### The 3D stadium
+
+`assets/stadium.mjs` draws a floodlit ground in three.js (`assets/vendor/three.min.js`, r188, MIT) and acts out one delivery at a time. The Draft offers it during a match, and Change One Ball offers it for a single ball and for the highlights of a replay. Nothing 3D is downloaded until a reader opens it, and a browser without WebGL gets a message and carries on without it. Every shape is made in code; there are no model or picture files.
+
+- `assets/stadium-plan.mjs` turns a result into a path for the ball, a fielder and runs. **Only the result is real or comes from the engine.** Where the ball went, who fielded it and how a batter was out are invented to fit, because the data doesn't record them ball by ball. Everyone bats right-handed.
+- `assets/stadium-figures.mjs` holds the poses. `assets/stadium-panel.js` is the box both pages use.
+- `build.py` writes `data/draft/spinners.json` from `data/bowler_styles.csv`, so that spinners bowl slower.
+- `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
 
 ### Test Grounds
 
