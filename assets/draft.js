@@ -19,11 +19,11 @@
   const last = (q) => q.name;
   const overs = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const keep = (key) => ({
-    get() { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } },
-    set(v) { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); return true; } catch (e) { return false; /* private window: play on without saving */ } },
+  const keep = (key, box = () => localStorage) => ({
+    get() { try { return JSON.parse(box().getItem(key)); } catch (e) { return null; } },
+    set(v) { try { if (v) box().setItem(key, JSON.stringify(v)); else box().removeItem(key); return true; } catch (e) { return false; /* private window: play on without saving */ } },
   });
-  const store = keep('draft'), netStore = keep('draft-online');
+  const store = keep('draft'), netStore = keep('draft-online'), tabStore = keep('draft-online', () => sessionStorage);
 
   let DATA, E, byId, rng, S = null, timer = null, season = null;
   const LEVELS = {easy: 3.5, fair: 1.2, hard: 0};
@@ -83,7 +83,7 @@
       make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), season.fields()),
     make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Start the draft'),
       saved && saved.xi && make('button.tc-btn', {type: 'button', onclick: () => resume(saved)}, 'Carry on with your last draft'),
-      away && make('button.tc-btn', {type: 'button', onclick: () => connect(away)}, 'Carry on with your online match'),
+      away && make('button.tc-btn', {type: 'button', onclick: async () => { if (await elsewhere(away)) say('That match is open in another tab.'); else connect(away); }}, 'Carry on with your online match'),
       season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
     season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
     form.addEventListener('change', () => {
@@ -189,9 +189,9 @@
     if (!S.order || S.order.some((l, i) => l.length !== 11 || l.some((q) => !S.xi[i].includes(q)))) S.order = S.xi.map(E.battingOrder);
     S.ground = S.ground || 0;
     const odds = make('div'), run = () => {
-      const t = [0, 1].map((i) => E.side(S.order[i], true)), env = DATA.grounds[S.ground].env, won = [0, 0, 0], N = 1000, made = [0, 0];
+      const t = [0, 1].map((i) => E.side(S.order[i], true)), env = DATA.grounds[S.ground].env, won = [0, 0, 0], N = 1000, made = [0, 0], dice = NET ? DraftEngine.random(1) : rng;      // online, both screens show the same odds
       for (let j = 0; j < N; j++) {
-        const f = j % 2, m = E.match(t[f], t[1 - f], env, rng);
+        const f = j % 2, m = E.match(t[f], t[1 - f], env, dice);
         made[f] += m.innings[0].runs; made[1 - f] += m.innings[1].runs;
         won[m.winner === null ? 2 : m.winner ^ f]++;
       }
@@ -269,7 +269,7 @@
   const batting = () => (M.n ? 1 - M.first : M.first);
   // side 0's chance of winning from here
   function chance() {
-    const inn = now(), p = E.winChance(inn, {bat: S.order[1 - batting()]}, 240, rng);
+    const inn = now(), p = E.winChance(inn, {bat: S.order[1 - batting()]}, 240, NET ? DraftEngine.random(M.n * 1000 + inn.balls + 1) : rng);
     return batting() === 0 ? p : 1 - p;
   }
 
@@ -463,7 +463,11 @@
   let NET = null;                                    // {side, host, act, ready, plan, toss, ...} while an online match is on
   const twoWords = (i) => (/s$/i.test(S.names[i]) ? '' : 's');
   const version = () => [window.DRAFT_DATA, ...[...document.querySelectorAll('script[src*="draft"]')].map((x) => x.getAttribute('src'))].join('|').replace(/[^\w.=|-]/g, '');
-  const unfinished = () => { const v = netStore.get(); return v && DraftOnline.valid(v.id) && typeof v.who === 'string' && Array.isArray(v.log) && v.version === version() && Date.now() - v.at < 864e5 ? v : null; };
+  // Both sides may be tabs of one browser, so each tab keeps its own copy, and a lock says which side is already open somewhere.
+  const unfinished = () => [tabStore, netStore].map((s) => s.get()).find((v) => v && DraftOnline.valid(v.id) && typeof v.who === 'string' && Array.isArray(v.log) && v.version === version() && Date.now() - v.at < 864e5) || null;
+  const lockName = (o) => `draft-${o.id}-${o.who}`;
+  const elsewhere = async (o) => { try { return (await navigator.locks.query()).held.some((l) => l.name === lockName(o)); } catch (e) { return false; /* an old browser */ } };
+  function lock(net, o) { if (navigator.locks) navigator.locks.request(lockName(o), () => new Promise((free) => { net.free = free; if (NET !== net) free(); })).catch(() => {}); }
   const invite = (id) => `${location.origin}${location.pathname}#room=${id}`;
   function hangUp() {
     if (NET) { const n = NET; NET = null; S = null; M = null; n.stop(); history.replaceState(null, '', location.pathname); }
@@ -471,9 +475,9 @@
   }
   const host = (o) => connect({id: `xi-${DraftOnline.code(16)}`, host: true, who: DraftOnline.code(16), name: o.name, pool: o.pool, log: []});
   // The friend's side of the link: a name, then in.
-  function join(id) {
+  function join(id, second) {
     step('setup');
-    show(make('form.tc-card', {onsubmit(e) { e.preventDefault(); connect({id, host: false, who: DraftOnline.code(16), name: (new FormData(e.target).get('name') || '').trim() || 'Player 2', log: []}); }},
+    show(make('form.tc-card', {onsubmit(e) { e.preventDefault(); connect({id, second, host: false, who: DraftOnline.code(16), name: (new FormData(e.target).get('name') || '').trim() || 'Player 2', log: []}); }},
       make('h2.tc-h2', null, 'You’ve been challenged'), make('p.tc-p', null, 'A friend wants to draft against you. Pick eleven players each, in turn, then play the match.'),
       make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Join the match'),
         make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { history.replaceState(null, '', location.pathname); setup(); }}, 'No thanks'))));
@@ -485,12 +489,13 @@
   }));
   function connect(o) {                              // o: {id, host, who, name, pool, log}, new or saved
     hangUp();
-    const net = NET = {side: o.host ? 0 : 1, host: o.host, id: o.id, name: o.name, ready: [null, null], plan: [false, false], toss: null, line: 'connecting', stop() { clearTimeout(net.soon); if (net.wire) net.wire.stop(); }};
+    const net = NET = {side: o.host ? 0 : 1, host: o.host, id: o.id, name: o.name, ready: [null, null], plan: [false, false], toss: null, line: 'connecting', stop() { clearTimeout(net.soon); if (net.free) net.free(); if (net.wire) net.wire.stop(); }};
     S = null; M = null;
     history.replaceState(null, '', `#room=${o.id}`);
     const room = net.room = DraftOnline.Room({host: o.host, who: o.who, name: o.name, version: version(), log: o.log, ok: allowed, busy: () => NET !== net || !!(M && M.rolling),
       send: (m) => net.wire && net.wire.send(m), apply: (e, live) => { if (NET === net) happen(e, live && net.live); },
-      saved: (log) => { net.saves = netStore.set({id: o.id, host: o.host, who: o.who, name: o.name, pool: o.pool, log, version: version(), at: Date.now()}); }, state: (x) => status(x === 'together' ? 'together' : x)});
+      saved: (log) => { const v = {id: o.id, second: o.second, host: o.host, who: o.who, name: o.name, pool: o.pool, log, version: version(), at: Date.now()}; tabStore.set(v); if (!o.second) netStore.set(v); }, state: (x) => status(x === 'together' ? 'together' : x)});
+    lock(net, o);
     net.act = (e) => { if (!o.host && !net.wire?.up()) { say('You aren’t connected. Try again in a moment.'); status(net.line); return; } room.act(e); };
     status('connecting');
     if (o.host && !o.log.length) room.act({t: 'open', pool: o.pool, name: o.name}); else room.pump();
@@ -617,15 +622,15 @@
     if (xi.some((l) => l.length !== 11 || E.needs(l).bowlers) || new Set(all).size !== 22) return null;
     return {pool: 'all', rival: 'fair', first: 0, names: ['Your XI', 'The Rivals'], xi, order: xi.map((l) => l.slice()), sort: 'worth', role: '', find: ''};
   }
-  fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
+  fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(async (d) => {
     DATA = d; E = DraftEngine.Engine(d.tables); E.weigh(d.players); byId = new Map(d.players.map((q) => [q.id, q]));
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();
     season = DraftSeasonPage({$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
       rated, later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
-    const link = shared(), room = (/^#room=([\w-]+)$/.exec(location.hash) || [])[1], mine = unfinished();
-    if (room && mine && mine.id === room) connect(mine); else if (room && DraftOnline.valid(room)) join(room); else if (link) { S = link; sheets(); } else setup();
+    const link = shared(), room = (/^#room=([\w-]+)$/.exec(location.hash) || [])[1], mine = unfinished(), here = !!room && !!mine && mine.id === room, taken = here && await elsewhere(mine);
+    if (here && !taken) connect(mine); else if (room && DraftOnline.valid(room)) join(room, taken); else if (link) { S = link; sheets(); } else setup();
   }).catch((err) => {
     console.error(err);
     show(make('div.tc-card', null, make('p.tc-p', null, 'The player file didn’t load. Check your connection and try again.'), make('button.tc-btn', {type: 'button', onclick: () => location.reload()}, 'Try again')));
