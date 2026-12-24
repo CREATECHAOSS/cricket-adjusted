@@ -31,3 +31,26 @@
   row.querySelectorAll('button').forEach((b, i) => { b.disabled = false; b.addEventListener('click', () => show(i)); });
   document.getElementById('hero-go').addEventListener('click', () => show(0));
 })();
+
+// On this day: a great performance in a Test that began on today's date, or on the nearest day before it that has one.
+(async function () {
+  'use strict';
+  const card = document.getElementById('past'), day = document.getElementById('past-day'), text = document.getElementById('past-text'), more = document.getElementById('past-more');
+  const two = (n) => String(n).padStart(2, '0'), got = {};
+  const month = (m) => got[m] || (got[m] = fetch(window.ON_THIS_DAY.replace('{month}', m)).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));
+  try {
+    const now = new Date(), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+    let rows = null;
+    for (let i = 0; i < 10 && !rows; i++) { if (i) at.setDate(at.getDate() - 1); rows = (await month(two(at.getMonth() + 1)))[two(at.getDate())]; }
+    if (!rows) return;
+    let k = 0;
+    const tell = () => {
+      const [year, ground, team, against, who, score, worth, bowling, result] = rows[k];
+      day.textContent = `${at.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'})} ${year}`;
+      text.textContent = `A Test began at ${ground}. ${who} ${bowling ? 'took' : 'made'} ${score} for ${team} against ${against}, about ${worth} runs better than par for that match.${result ? ` ${result}.` : ''}`;
+    };
+    more.hidden = rows.length < 2;
+    more.addEventListener('click', () => { k = (k + 1) % rows.length; tell(); });
+    tell(); card.hidden = false;
+  } catch (err) { console.error(err); }       // the card stays hidden
+})();

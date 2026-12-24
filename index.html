@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css?v=bfc83308">
+<link rel="stylesheet" href="assets/site.css?v=ed401033">
 <link rel="stylesheet" href="assets/theme.css?v=65669d34">
 </head>
 <body>
@@ -60,10 +60,16 @@
   <p class="home-small">How each ball ended is real. The shots and the fielding are made up to fit.</p>
 
   <h2 class="home-h">Play</h2>
+  <div class="daily">
   <a class="card today" href="mystery/">
     <span class="today-tiles" aria-hidden="true"><i class="hit">✓</i><i class="near">↑</i><i>↓</i><i class="hit">✓</i><i class="near">↓</i><i>?</i></span>
     <span><b>Mystery Cricketer</b> <span>A new Test player to guess every day. Eight guesses, six clues.</span></span>
   </a>
+  <section class="card past" id="past" aria-labelledby="past-day" hidden>
+    <p class="past-top"><b id="past-day"></b> <button type="button" id="past-more">Another</button></p>
+    <p id="past-text" role="status"></p>
+  </section>
+  </div>
   <div class="cards" id="play-cards">
     <a class="card card-pic" href="draft/">
       <img src="assets/pics/draft.webp?v=797bb539" width="960" height="540" alt="" loading="lazy">
@@ -126,8 +132,8 @@
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
   </footer>
 </main>
-<script>window.STADIUM = {"module": "assets/stadium.mjs?v=7874d633", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"};</script>
+<script>window.STADIUM = {"module": "assets/stadium.mjs?v=7874d633", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/onthisday/{month}.json?v=6dc88725";</script>
 <script src="assets/stadium-panel.js?v=6e2be41b"></script>
-<script src="assets/home.js?v=cac24589"></script>
+<script src="assets/home.js?v=2614dc12"></script>
 </body>
 </html>

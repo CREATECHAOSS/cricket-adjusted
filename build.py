@@ -206,6 +206,11 @@ def poster_script():
     """Where assets/poster.js finds its backdrop."""
     return f"window.POSTER_DATA = {json.dumps(dict(back='../assets/pics/ground-tall.webp?v=' + ver('assets/pics/ground-tall.webp')))};"
 
+def on_this_day_script():
+    """Where assets/home.js finds a month of data/onthisday (scripts/on_this_day.py)."""
+    months = ''.join(ver(f'data/onthisday/{i:02d}.json') for i in range(1, 13))
+    return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
+
 def quote_check(body):
     """Fills in what scripts/timeless_check.py --write found."""
     check = json.load(open('data/timeless/check.json', encoding='utf-8'))
@@ -412,7 +417,7 @@ if __name__ == '__main__':
     assert n_stamps == 1, 'index.html lost its data-through stamp'
     home, n_nav = re.subn(r'<nav class="site-nav">.*?</nav>\n(?:<script>document\.addEventListener.*?</script>\n)?', lambda m: nav_html('', './') + '\n', home, flags=re.S)
     assert n_nav == 1, 'index.html lost its menu'
-    home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')}</script>", home)
+    home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')} {on_this_day_script()}</script>", home)
     assert n_urls == 1, 'index.html lost its stadium addresses'
     home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
