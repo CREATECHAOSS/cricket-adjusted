@@ -7,7 +7,7 @@
 .my #my-stage{display:flex;flex-direction:column;gap:20px;max-width:720px;width:100%}
 .my-ask{display:grid;gap:8px}
 .my-ask label{font-weight:600}
-.my-ask input{width:100%;min-height:48px;font-size:16px}
+.my-ask input{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:16px;box-sizing:border-box}
 .my-list{display:grid;gap:6px}
 .my-list button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}
 .my-list button:hover,.my-list button:focus-visible{border-color:var(--accent)}
@@ -19,7 +19,8 @@
 .my-tiles li{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:62px;padding:6px 4px;border-radius:8px;color:#fff;background:var(--miss);text-align:center}
 .my-tiles .is-hit{background:var(--hit)}.my-tiles .is-near{background:var(--near)}
 .my-tiles small{font-size:11px;line-height:1.2}
-.my-tiles b{font-size:clamp(13px,3.7vw,18px);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.my-tiles b{font-size:clamp(12.5px,3.5vw,18px);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.my-tiles li:not(.is-long) b{white-space:nowrap}
 .my-tiles .is-long b{font-size:clamp(11.5px,3.1vw,15px)}
 .my-new .my-tiles li{animation:my-turn .45s both;animation-delay:calc(var(--i)*90ms)}
 @keyframes my-turn{from{transform:rotateX(88deg);opacity:0}}

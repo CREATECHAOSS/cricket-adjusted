@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M890 36V504" stroke="#33446e" stroke-width="2"/>
+<path d="M150 58H890" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="67" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">IPL</text>
+<path d="M890 58H890" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="890.0" cy="58.0" r="11" fill="#ffb27a"/>
+<path d="M150 99H813" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="108" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">ILT20</text>
+<path d="M766 99H861" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="813.2" cy="98.7" r="11" fill="#8fa6d8"/>
+<path d="M150 139H784" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="148" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">SA20</text>
+<path d="M726 139H842" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="784.0" cy="139.5" r="11" fill="#8fa6d8"/>
+<path d="M150 180H769" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="189" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">PSL</text>
+<path d="M718 180H821" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="769.4" cy="180.2" r="11" fill="#8fa6d8"/>
+<path d="M150 221H729" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="230" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">MLC</text>
+<path d="M674 221H784" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="729.2" cy="220.9" r="11" fill="#8fa6d8"/>
+<path d="M150 262H700" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="271" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">BBL</text>
+<path d="M656 262H744" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="699.9" cy="261.6" r="11" fill="#8fa6d8"/>
+<path d="M150 302H678" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="311" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">CPL</text>
+<path d="M634 302H722" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="678.0" cy="302.4" r="11" fill="#8fa6d8"/>
+<path d="M150 343H634" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="352" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">LPL</text>
+<path d="M565 343H704" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="634.2" cy="343.1" r="11" fill="#8fa6d8"/>
+<path d="M150 384H440" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="393" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">BPL</text>
+<path d="M386 384H495" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="440.5" cy="383.8" r="11" fill="#8fa6d8"/>
+<path d="M150 425H437" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="434" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">Blast</text>
+<path d="M389 425H484" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="436.8" cy="424.5" r="11" fill="#8fa6d8"/>
+<path d="M150 465H218" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<text x="48" y="474" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">SMAT</text>
+<path d="M170 465H265" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="217.5" cy="465.3" r="11" fill="#8fa6d8"/>
+</svg>
