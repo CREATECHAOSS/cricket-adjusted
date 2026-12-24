@@ -5,7 +5,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
-- **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend on the same screen) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season.
+- **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend on the same screen) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
@@ -122,7 +122,7 @@ python scripts/t20_global_ridge.py --export   # writes data/leagues/
 
 ### The Draft
 
-`scripts/draft_profiles.py` writes `data/draft/profiles.json`: how each player's balls end (0, 1, 2, 3, 4, 6 or a wicket) by phase, and against pace and spin for batters, adjusted for opponents, ground, season and match situation, then tilted so that his overall value equals his True Talent rating on the T20 Leagues page. It checks itself against `t20_global.json` and stops if they disagree. `assets/draft-engine.js` plays matches from that file and has no page code; `assets/draft.js` is the page. `python -m unittest discover -s scripts -p "test_draft_engine.py"` tests the engine and season mode (it needs Node). The weekly refresh rebuilds the profiles after the leagues.
+`scripts/draft_profiles.py` writes `data/draft/profiles.json`: how each player's balls end (0, 1, 2, 3, 4, 6 or a wicket) by phase, and against pace and spin for batters, adjusted for opponents, ground, season and match situation, then tilted so that his overall value equals his True Talent rating on the T20 Leagues page. It checks itself against `t20_global.json` and stops if they disagree. `assets/draft-engine.js` plays matches from that file and has no page code; `assets/draft.js` is the page. `python -m unittest discover -s scripts -p "test_draft_engine.py"` tests the engine, season mode and career mode (it needs Node). The weekly refresh rebuilds the profiles after the leagues.
 
 The engine is tested on real matches, using only players' records from earlier seasons:
 
@@ -136,6 +136,20 @@ On 422 matches of 2026 (140 with too many unknown players were left out), first 
 **Season mode.** `assets/draft-season.js` holds the rules and has no page code; `assets/draft-season-page.js` draws the screens and borrows the match screen from `draft.js`. Eight teams draft 15 players each in snake order; the seven computer teams pick at three skill levels. They play a double round robin (14 matches each), then the top four meet in the IPL's play-off format. A win is two points and a tie one each; level teams are split by wins, then net run rate, in which a side bowled out is charged 20 overs. A tied play-off goes to the side that finished higher. The higher finisher hosts each play-off, but a ground only sets how easy scoring is: there is no other home advantage. Half-way, every team may swap one player for an undrafted one, bottom of the table first. The season is saved in the reader's browser (`localStorage`), and a saved player who has since left `profiles.json` is replaced.
 
 Tiredness and knocks are **invented** to make the bench matter, and the page says so and can switch them off. At his most tired a player is worth about two runs a match less; about one in 40 picks up a knock in a match and misses one to three. In 130 simulated seasons, a user who always took the best pick and rested tired players won 25% of titles; in another 130, one who never rested anybody won 19%. An equal share would be 12.5%.
+
+**Career mode.** Every season is the first of a career: its last page has `Next season`. `assets/draft-career.js` holds the rules and has no page code; `assets/draft-career-page.js` draws the screens. Between seasons:
+
+- **Who stays.** Each club keeps up to five players and pays for them from a purse of $10.0m; the rest go back to the pool. A player's usual price shares out the money the eight purses can spare among the pool's best 120, by runs above the 121st (to the power 1.3). Keeping him costs 15% more.
+- **The auction.** Players come up one at a time, best groups first. A computer team bids up to what the player adds to its own squad, scaled by the money left in the room and misjudged by its skill level. Nobody may bid money needed for the remaining places at the lowest bid ($0.1m), and the rule about leaving room for five bowlers and a keeper always applies, so every squad can be completed. Places left at the end are filled from unsold players for the lowest bid, last season's bottom club first.
+- **Trades.** One for one or two for two, at most three before the first round and three more half-way. A computer team agrees only if its own valuation of its squad rises by at least 0.3 runs a match, and never gives more solo value than it gets. The first rule means a trade can't be undone or cycled; the second means no run of trades can raise the total value of the user's players.
+- **Form** is **invented**, mild (about a run a match) and under the same switch as tiredness and knocks. It is worked out from the career's seed, so it isn't saved. Nobody ages: the player file has no birth dates.
+- **Saving.** The same `localStorage` key holds `{v: 2, season, off, log, club, best}`: only the current season in full, one line for each finished season, and the club's totals. A season saved before careers existed opens as a career's first. A career's save is about 40 KB and grows by under 2.5 KB a season.
+
+In 112 simulated careers of ten seasons each, with the user's club run by the rules of the best computer teams and making no trades, that club won 17.9% of titles, each analyst's club 16.4%, each decent selector's 13.4% and each fan's 4.5%. An equal share would be 12.5%. The champion won again the next season 16.0% of the time, against 12.5% by chance. The most successful club won 3.3 of its ten seasons on average (3.0 if titles were drawn at random), and six at most. The fee was set the same way: over 70 auctions for each choice, a user who kept nobody ended with as strong a squad as one who kept the best bargains (39.8 and 39.9 runs a match), while one who always kept his most expensive five was a little weaker (38.3).
+
+```sh
+node scripts/test_draft_career.js measure 28 10 1000   # 28 careers of ten seasons; the figures above are seeds 1000, 2000, 3000 and 4000
+```
 
 ### Test engine (experiment, not published)
 
@@ -182,6 +196,16 @@ node scripts/replay_check.js wp.json 4 120
 ```
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
+
+### Era Ladder: why there is no all-time standard
+
+`scripts/era_ladder.py` asks whether overlapping Test careers can show how much the standard of batting has risen since 1877. **They can't**, so no era rating is published. (Audit only: it writes nothing.)
+
+- **The trend is invisible.** A batter who slips against his peers may be ageing or may be facing better peers, and he ages exactly one year per calendar year. On the 437 regular batters' careers the two trends are identical to 12 decimal places. Birth dates don't help, because the same holds for age.
+- **So the answer is whatever peak you assume.** If batters are at their best 3 years after their debut, the standard *fell* by 6.4 runs per dismissal a decade (90% range 3.5 to 9.4). If they are at their best after 9 years, it *rose* by 2.4 (from a fall of 0.5 to a rise of 5.5). Both fit the data equally well.
+- **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
+
+Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
 
 ### Frozen T20 forecasts
 

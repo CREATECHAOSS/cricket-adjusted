@@ -1,4 +1,4 @@
-"""Runs test_draft_engine.js and test_draft_season.js: python -m unittest discover -s scripts -p test_draft_engine.py (needs Node; skipped without it)"""
+"""Runs test_draft_engine.js, test_draft_season.js and test_draft_career.js: python -m unittest discover -s scripts -p test_draft_engine.py (needs Node; skipped without it)"""
 
 from pathlib import Path
 import shutil
@@ -14,6 +14,10 @@ class DraftEngine(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'), 'Node is not installed')
     def test_season(self):
         self.run_node('test_draft_season.js')
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is not installed')
+    def test_career(self):
+        self.run_node('test_draft_career.js')
 
     def run_node(self, name):
         r = subprocess.run([shutil.which('node'), str(Path(__file__).with_name(name))], capture_output=True, text=True, encoding='utf-8')

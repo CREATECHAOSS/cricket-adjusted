@@ -1,18 +1,21 @@
 // Season mode's screens for The Draft: the squad draft, the hub between rounds, the swap window and the last page.
+// A season is the first of a career: draft-career-page.js draws what happens between seasons, the trades and the club's records.
 // assets/draft-season.js keeps the season; assets/draft.js lends the pool table, match screen and scorecard (`kit`).
 (function (root) {
   'use strict';
   root.DraftSeasonPage = function (kit) {
-    const {$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, later, overs, store, DATA, E, rng} = kit;
-    const {Season, SQUAD, PICKS, ROUNDS, TEAMS} = DraftSeason, L = Season(E, DATA);
+    const {$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, later, overs, store, rated, DATA, E, rng} = kit;
+    const {Season, SQUAD, PICKS, ROUNDS, TEAMS} = DraftSeason, L = Season(E, DATA), C = DraftCareer.Career(E, DATA, L);
     const TITLES = {q1: 'Qualifier 1', el: 'Eliminator', q2: 'Qualifier 2', final: 'The final'};
     const CALLED = {analyst: 'an analyst', selector: 'a decent selector', fan: 'a fan'};
-    let s = null, view, saving = true, captain = true, shown = null;
+    let c = null, s = null, view, saving = true, captain = true, shown = null;
 
     const nth = (n) => `${n}${[, 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th'}`;
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
     const signed = (x, d) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(d)}`;
-    const save = () => { saving = store.set(s); };
+    const save = () => { saving = store.set(c); };
+    const now = (id) => rated(L.fresh(s, id));             // the player with this season's form in his ratings
+    const mood = (id) => { const f = L.formOf(s, id); return f > 0.7 ? 'in form' : f < -0.7 ? 'out of form' : ''; };
     const btn = (text, fn, cls, props) => make(`button.tc-btn${cls || ''}`, Object.assign({type: 'button', onclick: fn, 'data-key': text}, props), text);
     const place = (s, g) => { const x = DATA.grounds[L.groundOf(s, g.h)]; return x.city ? `${x.name}, ${x.city}` : x.name; };
     const num = (...l) => l.map((x) => make('td.tc-num', null, String(x)));
@@ -28,18 +31,18 @@
     }
 
     // ---------- set-up ----------
-    const saved = () => { const v = store.get(); return !!(v && v.squads); };
+    const saved = () => { const v = store.get(); return !!(v && (v.squads || v.season)); };
     const fields = () => make('div.df-row', {id: 'df-season', hidden: true},
       make('label', null, 'Your home ground', make('select.dash-select', {name: 'ground'}, DATA.grounds.filter((g) => g.city).map((g) => make('option', {value: g.name}, `${g.name}, ${g.city}`)))),
-      make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness and knocks (invented, mild)'));
-    function begin(o) { s = L.create(o, rng); opened(); draft(); }
+      make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness, knocks and form (invented, mild)'));
+    function begin(o) { c = C.start(L.create(o, rng)); opened(); draft(); }
     function resume() {
-      s = L.restore(store.get(), rng);
-      if (!s) { store.set(null); say('That season could not be opened, so it was cleared.'); setup(); return; }
+      c = C.restore(store.get(), rng);
+      if (!c) { store.set(null); say('That season could not be opened, so it was cleared.'); setup(); return; }
       opened();
-      try { if (s.stage === 'draft') draft(); else hub(); } catch (e) { console.error(e); s = null; store.set(null); setup(); }
+      try { if (s.stage === 'draft') draft(); else hub(); } catch (e) { console.error(e); c = s = null; store.set(null); setup(); }
     }
-    function opened() { view = {sort: 'worth', role: '', find: '', team: 1}; shown = null; save(); }
+    function opened() { s = c.season; view = {sort: 'worth', role: '', find: '', team: 1}; shown = null; save(); }
 
     // ---------- the draft: one screen, redrawn in parts so the search box keeps its place ----------
     function draft() {
@@ -135,7 +138,7 @@
     function squadCard() {
       const fault = L.fault(s), plan = fault ? [] : E.side(s.xi.map((id) => L.today(s, id)), true).plan, bench = s.squads[0].filter((id) => !s.xi.includes(id));
       const legs = (id) => { const out = L.missing(s, id), t = L.tired(s, id); return out ? `out for ${plural(out, 'match')}` : t > 0.6 ? 'tired' : t > 0 ? 'tiring' : ''; };
-      const about = (id) => { const q = L.get(id), x = legs(id); return make('span', null, q.name, q.keep ? ' †' : '', make('small', null, `${q.role} · bat ${q.rBat}${q.rBowl == null ? '' : ` · bowl ${q.rBowl}`}`, x && make('b', null, ` · ${x}`))); };
+      const about = (id) => { const q = now(id), x = [legs(id), mood(id)].filter(Boolean).join(', '); return make('span', null, q.name, q.keep ? ' †' : '', make('small', null, `${q.role} · bat ${q.rBat}${q.rBowl == null ? '' : ` · bowl ${q.rBowl}`}`, x && make('b', null, ` · ${x}`))); };
       const change = (f, words) => { f(); save(); if (words) say(words); hub(); };
       const move = (i, d) => change(() => { [s.xi[i], s.xi[i + d]] = [s.xi[i + d], s.xi[i]]; });
       const small = (key, label, text, fn, off) => make('button', {type: 'button', 'data-key': key, 'aria-label': label, disabled: off, onclick: fn}, text);
@@ -150,14 +153,14 @@
           s.xi.splice(at, 0, id);
         }, `${L.get(id).name} is in.`), s.xi.length >= 11 || L.missing(s, id) > 0))))),
         make('p.tc-note', {role: 'status'}, fault || (s.xi.length === 11 ? '† can keep wicket. Rest somebody to make room for a man on the bench.' : '')),
-        make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => change(() => L.setKnocks(s, e.target.checked))}), 'Tiredness and knocks'),
-        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three.'));
+        make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => change(() => L.setKnocks(s, e.target.checked))}), 'Tiredness, knocks and form'),
+        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three. From a second season on, form drifts a little from year to year, by about a run a match.'));
     }
 
     // What comes next: the user's match, or a round he isn't in.
     function nextCard() {
       const g = L.yours(s), list = L.games(s), fault = L.fault(s), row = L.standings(s), me = row.findIndex((r) => r.team === 0);
-      const what = s.stage === 'league' ? `Round ${s.round + 1} of ${ROUNDS}` : g ? TITLES[g.k] : list.map((x) => TITLES[x.k]).join(' and ');
+      const what = (c.log.length ? `Season ${C.no(s)} · ` : '') + (s.stage === 'league' ? `Round ${s.round + 1} of ${ROUNDS}` : g ? TITLES[g.k] : list.map((x) => TITLES[x.k]).join(' and '));
       const news = s.news.length ? make('ul.df-news', null, s.news.map((t) => make('li', null, t))) : null;
       const warn = !saving && make('p.tc-note', null, 'This browser isn’t saving the season, so keep this tab open until you finish.');
       const jump = s.stage === 'league' ? btn(s.round < ROUNDS / 2 ? 'Skip to half-way' : 'Skip to the play-offs', () => { shown = null; const half = s.round < ROUNDS / 2; do { s.xi = L.pickXI(s, 0); L.play(s, rng); } while (s.stage === 'league' && half === s.round < ROUNDS / 2); save(); say('Played.'); hub(); }, '', {title: 'Plays every round up to then, with the best eleven picked for you each time'})
@@ -194,7 +197,7 @@
     }
     function round() { finishRound(); hub(); }
     function match(g, them) {
-      const l = L.sides(s, g), home = g.h === 0;
+      const l = L.sides(s, g).map((x) => x.map((q) => Object.assign(q, {rBowl: now(q.id).rBowl}))), home = g.h === 0;
       playFor({names: [s.names[0], s.names[them]], order: home ? l : [l[1], l[0]], ground: L.groundOf(s, g.h), captain, leave: hub, after(m) {
         finishRound({innings: m.innings, homeFirst: (m.first === 0) === home});
         return g.tied ? `${s.names[g.won]} go through, having finished higher in the league.` : g.k && g.won === 0 ? (g.k === 'final' ? 'You are the champions.' : g.k === 'el' ? 'You are in the second qualifier.' : 'You are in the final.') : null;
@@ -202,15 +205,17 @@
     }
     function hub() {
       if (s.stage === 'done') { lastPage(); return; }
+      if (s.stage === 'keep') { extra.keepPage(); return; }
+      if (s.stage === 'auction') { extra.auctionPage(); return; }
       step('sheets', true);
       if (s.stage === 'window') { swapPage(); return; }
-      draw(nextCard(), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), s.round > 0 && statsCards(), s.round > 0 && squadFigures(),
+      draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(),
         make('div.df-row', null, btn('Leave the season', setup, '.tc-btn-ghost'), make('span.tc-note', null, saving ? 'It is saved in this browser after every round.' : '')));
     }
 
     // ---------- the swap window ----------
     function swapPage() {
-      let out = view.out && s.squads[0].includes(view.out) ? view.out : s.squads[0].slice().sort((a, b) => L.get(a).worth - L.get(b).worth)[0];
+      let out = view.out && s.squads[0].includes(view.out) ? view.out : s.squads[0].slice().sort((a, b) => now(a).worth - now(b).worth)[0];
       const close = (q) => {
         const gone = L.get(out);
         if (q && !L.swap(s, 0, out, q)) return;
@@ -220,31 +225,34 @@
         view.find = ''; view.role = ''; view.out = null;
         save(); say(q ? `${q.name} joins you.` : 'Squad unchanged.'); hub();
       };
-      const t = poolTable(view, {all: () => L.pool(s), fits: (q) => !L.swapFault(s, 0, out, q), mine: () => true, take: close, verb: 'Sign', why: 'You would be short of five bowlers or a keeper'});
+      const t = poolTable(view, {all: () => L.pool(s).map((q) => now(q.id)), fits: (q) => !L.swapFault(s, 0, out, q), mine: () => true, take: close, verb: 'Sign', why: 'You would be short of five bowlers or a keeper'});
       const leaving = make('select.dash-select', {'data-key': 'out', onchange: (e) => { out = view.out = e.target.value; t.fill(); }}, s.squads[0].map((id) => {
         const q = L.get(id), x = s.stats[id];
         return make('option', {value: id, selected: id === out}, `${q.name} (${q.role.toLowerCase()}, ${x ? `${plural(x.m, 'match')}, value ${signed(x.v, 0)}` : 'not played'})`);
       }));
       draw(make('section.tc-card', null, make('p.tc-eyebrow', null, 'Half-way'), make('h2.tc-h2', null, 'One swap, if you want it'),
-        make('p.tc-p', null, 'Every team may trade one player for somebody nobody drafted, bottom of the table first. Choose who leaves, then sign his replacement. It lasts the season.'),
+        make('p.tc-p', null, 'Every team may trade one player for somebody nobody drafted, bottom of the table first. Choose who leaves, then sign his replacement. You can also trade with another team below, but do that first: the swap ends the window.'),
         s.news.length > 0 && make('ul.df-news', null, s.news.map((x) => make('li', null, x))),
-        make('div.df-row', null, make('label', null, 'Who leaves?', leaving), t.filters, btn('Keep my squad as it is', () => close(null))), t.table, t.info),
+        make('div.df-row', null, make('label', null, 'Who leaves?', leaving), t.filters, btn('Keep my squad as it is', () => close(null))), t.table, t.info), extra.tradeCard(hub),
       make('div.df-hub', null, squadFigures(), make('div.df-col', null, tableCard(), resultsCard())), statsCards());
     }
 
     // ---------- the last page ----------
     function lastPage() {
       step('sheets', true);
+      C.close(c); save();
       const champ = L.champion(s), final = s.finals[3], mine = champ === 0, beaten = final.won === final.h ? final.a : final.h, at = L.finish(s, 0), row = L.standings(s), me = row.findIndex((r) => r.team === 0);
       const how = final.tied ? `tied the final with ${s.names[beaten]} and take the title for finishing higher in the league` : `beat ${s.names[beaten]} ${margin(final)} in the final`;
       const fate = {1: `You won the title from ${nth(me + 1)} in the league.`, 2: 'You lost the final.', 3: 'You went out in the second qualifier, one match from the final.', 4: 'You went out in the eliminator.'}[at] || `You finished ${nth(me + 1)} in the league and missed the play-offs.`;
       const hs = L.best(s, 'hs'), bf = L.best(s, 'bf'), top = (k) => L.leaders(s, k, 1)[0], who = (id) => s.called[id] || 'Unknown';
       const award = (title, name, note) => make('div', null, make('dt', null, title), make('dd', null, name, make('small', null, note)));
       const b = s.best, bestTitle = b && `${s.names[0]} v ${s.names[b.h === 0 ? b.a : b.h]}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}`;
-      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, 'The Draft · End of season'),
+      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, C.no(s) > 1 ? `The Draft · End of season ${C.no(s)}` : 'The Draft · End of season'),
         make('h2', null, mine ? `${s.names[0]} are champions` : `${s.names[champ]} are champions`),
         make('p.df-deck', null, `${mine ? 'You' : 'They'} ${how} at ${place(s, final)}. ${who(final.star)} was the player of the match: ${final.starFor}.`),
-        make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate)),
+        make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
+        btn('Next season', () => { C.next(c, rng); opened(); hub(); }, '.tc-btn-primary'), make('p.tc-note', null, 'Carry your club on: keep up to five players, then fill the squad at an auction.')),
+      c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
         award('Most valuable player', top('v').name, `${s.names[top('v').team]} · ${signed(top('v').x.v, 0)} runs above average`), award('Most runs', top('r').name, `${s.names[top('r').team]} · ${top('r').x.r} runs`),
         award('Most wickets', top('w').name, `${s.names[top('w').team]} · ${top('w').x.w} wickets`), award('Highest score', who(hs[0]), `${hs[1].hs[0]}${hs[1].hs[1] ? '*' : ''} off ${hs[1].hs[2]} v ${s.names[hs[1].hs[3]]}`),
@@ -253,10 +261,11 @@
         make('p.tc-note', null, 'By runs above average, with five bowlers and a keeper.')), make('div.df-col', null, tableCard(), resultsCard())),
       b && make('section.tc-card', null, make('h3.tc-h3', null, 'Your best match'), make('p.tc-p', null, `${bestTitle}: the win your men were worth most in.`),
         make('div.df-two', null, b.inn.map((inn, i) => scorecard(inn, s.names[i ? (b.first === b.h ? b.a : b.h) : b.first])))),
-      statsCards(), squadFigures(), make('div.df-row', null, btn('Start another season', () => { store.set(null); s = null; setup(); }, '.tc-btn-primary'), btn('Back to the set-up page', setup, '.tc-btn-ghost')));
+      statsCards(), squadFigures(), make('div.df-row', null, btn('Start another season', () => { store.set(null); c = s = null; setup(); }, '', {title: 'A new club and a new draft. This one is cleared.'}), btn('Back to the set-up page', setup, '.tc-btn-ghost')));
       say(mine ? 'You are the champions.' : `${s.names[champ]} are champions.`);
     }
 
+    const extra = root.DraftCareerPage(Object.assign({}, kit, {L, C, btn, draw, now, mood, plural, nth, signed, num, heads, save, hub, TITLES, CALLED, career: () => c, view: () => view}));
     return {fields, saved, begin, resume};
   };
 })(window);
