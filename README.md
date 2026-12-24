@@ -161,6 +161,16 @@ node scripts/replay_check.js wp.json 4 120
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
 
+### Era Ladder: why there is no all-time standard
+
+`scripts/era_ladder.py` asks whether overlapping Test careers can show how much the standard of batting has risen since 1877. **They can't**, so no era rating is published. (Audit only: it writes nothing.)
+
+- **The trend is invisible.** A batter who slips against his peers may be ageing or may be facing better peers, and he ages exactly one year per calendar year. On the 437 regular batters' careers the two trends are identical to 12 decimal places. Birth dates don't help, because the same holds for age.
+- **So the answer is whatever peak you assume.** If batters are at their best 3 years after their debut, the standard *fell* by 6.4 runs per dismissal a decade (90% range 3.5 to 9.4). If they are at their best after 9 years, it *rose* by 2.4 (from a fall of 0.5 to a rise of 5.5). Both fit the data equally well.
+- **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
+
+Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
 ### Frozen T20 forecasts
 
 `data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
