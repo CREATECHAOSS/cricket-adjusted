@@ -7,6 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
+- **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -205,6 +206,10 @@ node scripts/replay_check.js wp.json 4 120
 ```
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
+
+### Skyline
+
+`/skyline/` reads the same files as Change One Ball. `assets/skyline-plan.js` turns an opened match into buildings, camera places and the ribbon of odds, with no drawing code, and `scripts/test_skyline.js` checks that the city of every published match adds up to its real scores and wickets. `assets/skyline-scene.js` draws it with `assets/vendor/three.min.js`; `assets/skyline.js` runs the page. The ribbon's odds are 400 plays of Change One Ball's engine at the end of each over.
 
 ### Era Ladder: why there is no all-time standard
 

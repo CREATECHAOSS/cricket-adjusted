@@ -39,14 +39,15 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
   <a class="nav" href="{root}draft/"{d}>The Draft</a>
   <a class="nav" href="{root}replay/"{r}>Change One Ball</a>
+  <a class="nav" href="{root}skyline/"{s}>Skyline</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), s=cur('s'), n=cur('n'))
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 's': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -181,6 +182,34 @@ def replay_page(body, repo):
 </html>
 """
 
+def skyline_page(body, repo):
+    """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
+    script = lambda path: f'../{path}?v={ver(path)}'
+    years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
+    data = dict(matches=url('matches'), seasons={y: url(y) for y in years}, three=script('assets/vendor/three.min.js'), scene=script('assets/skyline-scene.js'))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyline: any IPL match as a city at night</title>
+<meta name="description" content="Pick any full IPL match since 2008 and watch it rise as a 3D city at night, one building for every ball.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SKYLINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('s')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['s'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -226,6 +255,9 @@ if __name__ == '__main__':
     os.makedirs('replay', exist_ok=True)
     r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
     open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
+    os.makedirs('skyline', exist_ok=True)
+    s = skyline_page(open('src/skyline_page.html', encoding='utf-8').read(), repo)
+    open('skyline/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(s, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
