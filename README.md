@@ -63,6 +63,7 @@ Three things still need a person:
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
+| `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
 | `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
@@ -104,6 +105,8 @@ The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its
 `wb_model.py` rewrites those files without `wpa`, so run `wb_wpa.py --export` after it, from the same ZIPs; it stops if a match or row doesn't line up. It reads the ZIPs from `raw/` (`--raw` to change), fits one win probability model per format, and prints held-out calibration and the top single matches (`--no-check` skips the calibration). The chase is a logistic model in monotone terms of runs needed (scaled by the match's par), balls left and wickets in hand; the first innings averages that model over the totals still reachable. Held-out chasing deciles are mostly within 3 points of outcomes, and the last over or two can be off by about 10. Matches without a result get `null`.
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
+
+**Links to a player.** `assets/player-link.js` adds a Copy link button to Player Lab on the Tests and White-Ball pages, and opens links such as `white-ball/?player=JJ%20Bumrah&role=bowl&format=IPL#player`. The name goes through the page's own search, which only picks players in the data.
 
 ### T20 Leagues layer
 
@@ -207,6 +210,15 @@ node scripts/replay_check.js wp.json 4 120
 ```
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
+
+### The 3D stadium
+
+`assets/stadium.mjs` draws a floodlit ground in three.js (`assets/vendor/three.min.js`, r188, MIT) and acts out one delivery at a time. The Draft offers it during a match, and Change One Ball offers it for a single ball and for the highlights of a replay. Nothing 3D is downloaded until a reader opens it, and a browser without WebGL gets a message and carries on without it. Every shape is made in code; there are no model or picture files.
+
+- `assets/stadium-plan.mjs` turns a result into a path for the ball, a fielder and runs. **Only the result is real or comes from the engine.** Where the ball went, who fielded it and how a batter was out are invented to fit, because the data doesn't record them ball by ball. Everyone bats right-handed.
+- `assets/stadium-figures.mjs` holds the poses. `assets/stadium-panel.js` is the box both pages use.
+- `build.py` writes `data/draft/spinners.json` from `data/bowler_styles.csv`, so that spinners bowl slower.
+- `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
 
 ### Era Ladder: why there is no all-time standard
 

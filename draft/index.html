@@ -4,9 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Draft: pick a T20 side and play the match</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="You pick, they pick, then you play">
+<meta property="og:description" content="Draft a T20 side from real players and play it ball by ball.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/draft/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/draft.png?v=a24b1e57">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="You pick, they pick, then you play: Draft a T20 side from real players and play it ball by ball.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
-<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f";</script>
+<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=c243c3b1", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -196,6 +206,7 @@
     <p class="tc-p">Every ball is drawn from chances built on 6,132 real matches in 11 leagues: how the batter’s balls usually end, how the bowler’s do, the over, wickets down, the required rate, how long the batter has been in, and the ground. Each player starts from his True Talent rating on the <a href="../leagues/">T20 Leagues</a> page, so runs against weak attacks don’t flatter him, and a short career is marked down. Players are at their career level, not their age today.</p>
     <p class="tc-p"><b>Does it play like real cricket?</b> Before marking short careers down, we replayed 422 matches from 2026 using only what was known before that year. First innings averaged 171 (really 174), spread by 35 runs (really 36), with 6.9 wickets falling (really 6.9). It is much worse at naming winners: its favourites won 56% of the time, little better than a coin toss. Good for a game, no good for a bet.</p>
     <p class="tc-p">Ratings run up to 99, the best in the file, and 70 is a typical regular. They weigh how good a player is per ball by how much he has done, in leagues and T20Is: a few hundred fine balls can’t put a newcomer above somebody who has kept it up for years. A keeper is anyone with two or more T20 stumpings. Fielding and captaincy aren’t modelled.</p>
+    <p class="tc-p"><b>In the 3D stadium,</b> how each ball ends comes from the match. Where it was hit, who fielded it and how a batter was out are made up to fit, and everyone bats right-handed.</p>
     <p class="tc-p"><b>In a season,</b> eight teams of 15 meet home and away, and the top four play off as in the IPL. A home ground sets how easy scoring is; it gives the home side no other help. A tied league match shares the points, and a tied play-off goes to the side that finished higher. Tiredness and knocks are invented to make the bench matter: the data measures neither, and you can switch them off.</p>
     <p class="tc-p"><b>From one season to the next,</b> each club keeps up to five players and refills to 15 at an auction with a purse of $10.0m. Keeping a player costs 15% more than his usual price, which comes from his value. Clubs can trade before the first round and half-way: a computer team agrees only if the trade helps its own side and the players it gets are worth at least as much as those it gives. Form is invented too: it drifts by about a run a match from year to year, under the same switch. Nobody ages, because the player file has no birth dates.</p>
   </details>
@@ -206,7 +217,8 @@
 <script src="../assets/draft-career-page.js?v=8f4610ff"></script>
 <script src="../assets/draft-season-page.js?v=25b1f141"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
-<script src="../assets/draft.js?v=ea4e92b4"></script>
+<script src="../assets/stadium-panel.js?v=08076507"></script>
+<script src="../assets/draft.js?v=e1bbfaa7"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

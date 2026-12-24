@@ -1,5 +1,8 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
-import datetime, json, os, re, hashlib
+import datetime, html, json, os, re, sys, hashlib
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
+from share_cards import CARDS
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -49,7 +52,7 @@ def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     for asset in ('assets/theme.css', 'assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
                   'assets/tests-stories.js', 'assets/tests-venues.js', 'assets/tests-alltime.js',
-                  'assets/explain.js', 'assets/tests-explainers.js', 'assets/wb-explainers.js',
+                  'assets/explain.js', 'assets/player-link.js', 'assets/tests-explainers.js', 'assets/wb-explainers.js',
                   'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
                   'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js', 'assets/wb-auction.js', 'assets/leagues.js'):
         if f'../{asset}"' in body:
@@ -109,9 +112,19 @@ def nerds_page(body, repo):
 </html>
 """
 
+def stadium_script():
+    """Where assets/stadium-panel.js finds the 3D ground, which loads only when a reader opens it."""
+    import csv
+    ids = {p['id'] for f in ('data/draft/profiles.json', 'data/replay/matches.json') for p in json.load(open(f, encoding='utf-8'))['players']}
+    with open('data/bowler_styles.csv', encoding='utf-8', newline='') as f:
+        spin = sorted(r['cricsheet_id'] for r in csv.DictReader(f) if r['style'] == 'Spin' and r['cricsheet_id'] in ids)
+    open('data/draft/spinners.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(spin, separators=(',', ':')) + '\n')
+    url = lambda f: f'../{f}?v={ver(f)}'
+    return f"window.STADIUM = {json.dumps(dict(module=url('assets/stadium.mjs'), three=url('assets/vendor/three.min.js'), spinners=url('data/draft/spinners.json')))};"
+
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/draft.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/stadium-panel.js', 'assets/draft.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     data = 'data/draft/profiles.json'
     return f"""<!doctype html>
@@ -122,7 +135,7 @@ def draft_page(body, repo):
 <title>The Draft: pick a T20 side and play the match</title>
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}";</script>
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()}</script>
 </head>
 <body>
 {nav_html('d')}
@@ -134,9 +147,27 @@ def draft_page(body, repo):
 </html>
 """
 
+def share_tags(name, repo):
+    """What a chat app or social site shows for a link to the page (scripts/share_cards.py draws the picture)."""
+    folder, headline, under, _ = CARDS[name]
+    owner, project = repo.split('/')
+    site = f'https://{owner.lower()}.github.io/{project}/'
+    tags = [('og:type', 'website'), ('og:site_name', 'Cricket, adjusted'), ('og:title', headline), ('og:description', under), ('og:url', site + folder),
+            ('og:image', f'{site}assets/cards/{name}.png?v={ver(f"assets/cards/{name}.png")}'), ('og:image:width', '1200'), ('og:image:height', '630'),
+            ('og:image:alt', f'{headline.rstrip("?")}: {under}')]
+    return ''.join(f'<meta property="{k}" content="{html.escape(v)}">\n' for k, v in tags) + '<meta name="twitter:card" content="summary_large_image">\n'
+
+def add_share_tags(name, repo):
+    path = CARDS[name][0] + 'index.html'
+    text = open(path, encoding='utf-8').read()
+    text = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n', '', text)        # index.html keeps last week's
+    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + share_tags(name, repo), text, count=1)
+    assert n == 1, f'{path} has no title line'
+    open(path, 'w', encoding='utf-8', newline='\n').write(text)
+
 def replay_page(body, repo):
     """Change One Ball: assets/replay.js fetches the match list, then one season's balls at a time."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/replay.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/stadium-panel.js', 'assets/replay.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
     years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
@@ -148,7 +179,7 @@ def replay_page(body, repo):
 <title>Change One Ball: replay any IPL match</title>
 <meta name="description" content="Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))};</script>
+<script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))}; {stadium_script()}</script>
 </head>
 <body>
 {nav_html('r')}
@@ -212,4 +243,6 @@ if __name__ == '__main__':
     home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
     assert n_stamps == 1, 'index.html lost its data-through stamp'
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
+    for name in CARDS:
+        add_share_tags(name, repo)
     print('built; data through', known['all']['through'])
