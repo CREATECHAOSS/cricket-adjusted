@@ -40,6 +40,7 @@ NAV = """<nav class="site-nav">
   <details class="nav-more"{on}>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}draft/"{d}>The Draft</a>
       <a href="{root}replay/"{r}>Change One Ball</a>
       <a href="{root}timeless/"{m}>The Timeless Test</a>
@@ -53,10 +54,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgn'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxg') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgny'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgy') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'y': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -238,6 +239,31 @@ def timeless_page(body, repo):
 </html>
 """
 
+def mystery_page(body, repo):
+    """Mystery Cricketer: assets/mystery.js fetches the players and the order of answers (scripts/mystery.py)."""
+    for asset in ('assets/theme.css', 'assets/mystery-core.js', 'assets/mystery.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/timeless/players.json'), ('answers', 'data/mystery/answers.json'))}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery Cricketer: guess today's Test player</title>
+<meta name="description" content="A new Test cricketer to guess every day. Name any player since 1877 and six clues show how close you are.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.MYSTERY_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('y')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['y'])}
+</main>
+</body>
+</html>
+"""
+
 def galaxy_page(body, repo):
     """The Galaxy: full width, no d3. assets/galaxy.js fetches the players, and three.js only when the browser has WebGL."""
     for asset in ('assets/theme.css', 'assets/galaxy-core.js', 'assets/galaxy-scene.js', 'assets/galaxy.js'):
@@ -366,6 +392,9 @@ if __name__ == '__main__':
     os.makedirs('timeless', exist_ok=True)
     m = timeless_page(open('src/timeless_page.html', encoding='utf-8').read(), repo)
     open('timeless/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(m, known))
+    os.makedirs('mystery', exist_ok=True)
+    y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
+    open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('galaxy', exist_ok=True)
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
     open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))

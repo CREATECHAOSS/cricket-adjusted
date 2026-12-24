@@ -28,7 +28,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from refresh_all import ROOT, published, read_disk  # noqa: E402
 
-PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'nerds/': 'all'}   # page -> its date in facts
+PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'nerds/': 'all'}   # page -> its date in facts
 
 
 def strict(text):
