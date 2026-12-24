@@ -18,7 +18,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 5 | **Living Talent**: ageing curves and ratings that move through a career | Beats the fixed ratings a season ahead | Birth dates |
 | 6 | **The Oracle**: dated forecasts for tournaments, with a scorecard of hits and misses | IPL 2027 forecasts are published before its first ball | 1 |
 | 7 | **Women's cricket**: the same pipeline for women's internationals, WBBL and WPL | Own ratings, own page, in the weekly refresh | Bowling styles |
-| 8 | **Test engine** (`assets/test-engine.js`, tried 24 December 2026): declarations, draws, wearing pitches | **Not passed, not published.** On 120 held-out Tests (2024–2026) innings, the share of draws and the odds of a win passed, but its odds of a draw were uncalibrated and Elo gave better result odds (README, Test engine). Next try: match odds that start from Elo, judged on Tests from 2027 on | 1 |
+| 8 | **Test engine** (`assets/test-engine.js`, tried 24 December 2026): declarations, draws, wearing pitches | **Not passed, not published.** On 384 held-out Tests (2012–2017 and 2024–2026) innings, the share of draws and the odds of a win passed (its result odds are level with Elo's), but it can't tell which Tests will be drawn (README, Test engine). Next try: draw odds, perhaps from a rain forecast, judged on Tests from 2027 on | 1 |
 | 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | 1, 6 |
 
 Later: **The Impossible XI** (players from any era in one match, where the reader sets how much the standard rose, because 2 can't) and **Auction War Room** (1c's auction as a game of its own, with a purse and rival bidders).

@@ -17,6 +17,7 @@ The engine passes if all three hold on seasons that played no part in building i
 First look, 24 December 2026: 2024-2026, 120 Tests, failed. Too few to tell a weak engine from bad luck, so there is a second and
 last look, set down before it was run: the same engine, unchanged, the same rules, on every Test that had no say in building it,
 2012-2017 (never run before) and 2024-2026 together, 1,000 plays each. That result stands whatever 2012-2017 says on its own.
+It failed rule 2 for draws and, by 0.004, rule 3 against `ratings`. The results are in the README.
 """
 
 from __future__ import annotations
