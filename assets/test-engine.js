@@ -1,5 +1,5 @@
 // Plays a five-day Test ball by ball from the tables of scripts/fiveday_profiles.py. No page code in here, so
-// scripts/fiveday_play.js runs the very same file against real matches.
+// scripts/fiveday_play.js runs the very same file against real matches. It failed that test (README, "Test engine"), so no page uses it.
 //
 // A ball that isn't a wide ends in 0, 1, 2, 3, 4, 6 or a wicket. The chance of each is proportional to
 //   base x ball age x innings x wear x how long he has been in x wickets down x state of the match x home x the bowler's spell

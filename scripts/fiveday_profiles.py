@@ -1,7 +1,7 @@
 """Player profiles and match tables for the five-day engine (assets/test-engine.js): how each Test player's balls end, and how
 captains use their bowlers, declare and enforce the follow-on.
 
-  python scripts/fiveday_profiles.py --raw-dir raw [--cache-dir DIR] [--out FILE]     # every Test in the archive
+  python scripts/fiveday_profiles.py --raw-dir raw [--cache-dir DIR] --out FILE       # every Test, for trying the engine out
   python scripts/fiveday_profiles.py --raw-dir raw --backtest 2018 2023 --out DIR     # per season: profiles from earlier seasons
                                                                                       # only, plus that season's real matches
 
@@ -13,6 +13,8 @@ ending k is proportional to a product of factors:
 Factors are fitted as in draft_profiles.py: observed / expected events, shrunk toward 1 by a gamma prior.
 Each player's are then moved so that his runs and wickets a ball in average conditions are those of his Test True Talent rating
 (ridge_model.py's two models, refitted here on the same matches), and the other factors are fitted again around them.
+
+An experiment: the engine failed its backtest (README, "Test engine"), so nothing here writes to data/ and no page reads it.
 
 The overs a match really had (rain, bad light, slow over rates) aren't recorded. A draw shows them; a win on day d after T overs
 says they were about 5T/d to 5T/(d-1). overs_available() turns that into a distribution for each host country.
@@ -47,6 +49,7 @@ STATES = 3 + 9 + 21 + 24
 ASIA = {'India', 'Sri Lanka', 'Bangladesh', 'Pakistan', 'UAE'}
 FULL = 460                                        # the most overs a match can have; bins of ten
 RECENT = 5                                        # seasons behind the rates of extras and run-outs
+MIN_BALLS = 500                                   # batted or bowled, to be in the published file
 LEVEL = 2                                         # seasons whose scoring the next one is expected to have
 # ridge_model.py's prior SDs, tuned as there but on Tests before 2018, so no test season has any say in them
 SDS = dict(
@@ -605,6 +608,45 @@ def player_rows(D, B, codes):
     return out
 
 
+def publish(B, D, path):
+    """Everyone with a real record, the grounds in use, and the tables. Stops if the ratings aren't those on the Tests page."""
+    page = json.loads((rm.ROOT / 'data' / 'tests' / 'tests_ridge.json').read_text(encoding='utf-8'))['rows']
+    code, true = {i: p for p, i in enumerate(B.ids)}, {}
+    for role in ('bat', 'bowl'):
+        rows = [(r['true_avg'], D['T'][role]['avg'][code[r['id']]]) for r in page if r['role'] == role and r['id'] in code]
+        x = np.array(rows, float)
+        r, gap = np.corrcoef(np.log(x).T)[0, 1], np.abs(x[:, 0] / x[:, 1] - 1)
+        print(f'  {role}: True Avg against the Tests page, {len(rows)} players, r = {r:.4f}, typical gap {100 * np.median(gap):.1f}%, largest {100 * gap.max():.1f}%')
+        if r < .97:
+            raise SystemExit('Ratings do not match data/tests/tests_ridge.json; run ridge_model.py first.')
+        true.update({(r['id'], role): r['true_avg'] for r in page if r['role'] == role})
+    balls = {k: D['T'][k]['balls'] for k in ('bat', 'bowl')}
+    last, teams, stumped = {}, {}, Counter(p for m in B.matches for p in m['stumped'])
+    for m in B.matches:
+        for t, xi in zip(m['teams'], m['xi']):
+            for p in xi:
+                last[p] = m['year']
+                teams.setdefault(p, Counter())[t] += 1
+    pool = [p for p in range(len(B.ids)) if balls['bat'][p] >= MIN_BALLS or balls['bowl'][p] >= MIN_BALLS]
+    rows = player_rows(D, B, pool)
+    for r, p in zip(rows, pool):
+        r.update(last=last[p], teams=[t for t, _ in teams[p].most_common()], balls=[int(balls[k][p]) for k in ('bat', 'bowl')],
+                 true=[true.get((r['id'], k)) for k in ('bat', 'bowl')])      # as the Tests page prints them; none under 1,000 balls
+        if stumped[p]:
+            r['keep'] = stumped[p]
+    seen = Counter(m['venue'] for m in B.matches)
+    recent = {m['venue']: m for m in B.matches if m['year'] >= B.matches[-1]['year'] - 9}
+    grounds = [dict(name=v, city=m['city'], host=m['host'], matches=seen[v], asia=int(m['host'] in ASIA), env=ground_env(D, m['host'], v))
+               for v, m in sorted(recent.items()) if seen[v] >= 5]
+    write(path, dict(tables=tables(D), players=rows, clocks={h: clock_of(D, h) for h in sorted({g['host'] for g in grounds})},
+                     grounds=[dict(name='Neutral ground', city='', host='', matches=0, asia=0, env=ground_env(D, '', ''), clock=np.round(D['clock'], 4).tolist()), *grounds],
+                     meta=dict(script='scripts/fiveday_profiles.py', matches=len(B.matches), last=B.matches[-1]['date'],
+                               note='Log factors x 100 on seven endings of a ball (0, 1, 2, 3, 4, 6, wicket); batf: against pace, then spin. bat and bowl: runs '
+                                    'per 100 balls above the average Test player, after True Talent; true: True Avg as on the Tests page. share: log of his usual share of '
+                                    'the overs; opens: how often he takes the new ball. clocks: chance of 0-9, 10-19... overs being possible in a Test there.')))
+    print(f'Wrote {path} ({path.stat().st_size / 1024:.0f} KB): {len(rows)} players, {len(grounds)} grounds')
+
+
 def write(path, d):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(d, separators=(',', ':'), ensure_ascii=False, allow_nan=False), encoding='utf-8', newline='\n')
@@ -621,6 +663,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if not a.out and not a.tune_priors:
         ap.error('--out is needed')
+    if a.out and (rm.ROOT / 'data') in a.out.resolve().parents:
+        ap.error('The engine failed its backtest: its files stay out of data/')
     t0 = time.perf_counter()
     B = fiveday_read.read(a.raw_dir, a.cache_dir)
     listed = load_styles()
@@ -633,6 +677,9 @@ def main(argv=None):
     if a.ratings:
         old = json.loads(a.out.read_text()) if a.out.exists() else {}
         write(a.out, {**old, **ratings_only(B, *a.ratings, styles)})
+        return
+    if not a.backtest:
+        publish(B, build(B, np.ones(len(B.matches), bool), styles, SDS), a.out)
         return
     for season in range(a.backtest[0], a.backtest[1] + 1):
         D = build(B, year < season, styles, SDS)

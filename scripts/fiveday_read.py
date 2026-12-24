@@ -23,7 +23,7 @@ class Balls(dict):
 def read(raw, cache=None):
     path = Path(raw) / 'tests_json.zip'
     store = Path(cache) / 'fiveday_balls.npz' if cache else None
-    stamp = f'{path.stat().st_size}-2'
+    stamp = f'{path.stat().st_size}-3'
     if store and store.exists():
         with np.load(store, allow_pickle=False) as z:
             extra = json.loads(str(z['extra']))
@@ -71,7 +71,7 @@ def _match(item, rows, code, names):
             names.append(name)
         return code[i]
     out = {k: [] for k in COLS}
-    innings, subs = [], set()
+    innings, subs, stumped = [], set(), []
     for n, inn in enumerate([i for i in d.get('innings', []) if not i.get('super_over')][:4]):
         total, wickets, order = 0, 0, []
         for over in inn.get('overs', []):
@@ -85,6 +85,8 @@ def _match(item, rows, code, names):
                     if w['kind'] in NOT_OUTS:
                         continue
                     wickets += 1
+                    if w['kind'] == 'stumped':
+                        stumped += [pid(f['name']) for f in w.get('fielders', []) if 'name' in f and not f.get('substitute')]
                     kind, striker = (1 if w['kind'] in BOWLER_OUTS else 2), int(w['player_out'] == b['batter'])
                 for who in (b['batter'], b['non_striker']):
                     if who not in order:
@@ -101,5 +103,5 @@ def _match(item, rows, code, names):
     o, venue = info.get('outcome', {}), info.get('venue') or 'Unknown'
     result = teams.index(o['winner']) if 'winner' in o else {'draw': 2, 'tie': 3}.get(o.get('result'), 4)
     xi = [[pid(n) for n in info['players'][t] if n not in subs] for t in teams]
-    return dict(id=stem, date=date, year=int(date[:4]), days=len(info['dates']), teams=teams, venue=venue.split(',')[0].strip(),
-                host=host_country(info.get('city'), venue), result=result, innings=innings, xi=xi)
+    return dict(id=stem, date=date, year=int(date[:4]), days=len(info['dates']), teams=teams, venue=venue.split(',')[0].strip(), city=info.get('city') or '',
+                host=host_country(info.get('city'), venue), result=result, innings=innings, xi=xi, stumped=stumped)
