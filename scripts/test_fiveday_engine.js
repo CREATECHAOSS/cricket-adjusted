@@ -189,8 +189,8 @@ if (process.argv[2] === 'states') {
     }
   }
   console.log(JSON.stringify({T, players: sides[0], states: out}));
-  process.exit(0);
+} else {                                         // not process.exit(): it would cut long output short on Linux
+  let failed = 0;
+  for (const [name, run] of Object.entries(tests)) { try { run(); console.log(`ok  ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.stack}`); } }
+  process.exit(failed ? 1 : 0);
 }
-let failed = 0;
-for (const [name, run] of Object.entries(tests)) { try { run(); console.log(`ok  ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.stack}`); } }
-process.exit(failed ? 1 : 0);

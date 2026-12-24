@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Test cricket, adjusted: Every Test batter and bowler since 1877, measured against their own time.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=5390c529">
+<link rel="stylesheet" href="../assets/site.css?v=e1fc63ca">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=258d5bb6", "ridge": "../data/tests/tests_ridge.json?v=da637bb4", "meta": {"url": "../data/tests/tests_meta.json?v=c9ecc8a6", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=f64824c8", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=2b291158", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
@@ -25,10 +25,19 @@
   <a class="nav" href="../tests/" aria-current="page">Tests</a>
   <a class="nav" href="../white-ball/">White-Ball</a>
   <a class="nav" href="../leagues/">T20 Leagues</a>
-  <a class="nav" href="../draft/">The Draft</a>
-  <a class="nav" href="../replay/">Change One Ball</a>
+  <details class="nav-more">
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+    </div>
+  </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <main class="site-wrap">
 <div class="dashboard-notice" id="dashboard-notice" role="status" hidden>
   <p id="dashboard-notice-text"></p>
@@ -38,7 +47,7 @@
 <link rel="stylesheet" href="../assets/tests-viz.css?v=d0ced2b0">
 <!-- The shared editorial theme (tokens, type, cards, controls, tables, "?" popovers). Linked after the chart styles so it
      keeps the precedence these rules had when they were inline. -->
-<link rel="stylesheet" href="../assets/theme.css?v=ae6e109d">
+<link rel="stylesheet" href="../assets/theme.css?v=65669d34">
 <style>
 /* ---------- Tests page layout. Type, cards, controls, tables, buttons and "?" popovers are in assets/theme.css. ---------- */
 

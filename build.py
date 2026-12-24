@@ -37,16 +37,25 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}tests/"{t}>Tests</a>
   <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
-  <a class="nav" href="{root}draft/"{d}>The Draft</a>
-  <a class="nav" href="{root}replay/"{r}>Change One Ball</a>
+  <details class="nav-more"{on}>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="{root}draft/"{d}>The Draft</a>
+      <a href="{root}replay/"{r}>Change One Ball</a>
+      <a href="{root}skyline/"{s}>Skyline</a>
+      <a href="{root}galaxy/"{x}>The Galaxy</a>
+      <a href="{root}globe/"{g}>Test Grounds</a>
+    </div>
+  </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
-</nav>"""
+</nav>
+<script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
-def nav_html(which):
-    cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), n=cur('n'))
+def nav_html(which, root='../'):
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrsxgn'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drsxg') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -191,6 +200,86 @@ def replay_page(body, repo):
 </html>
 """
 
+def galaxy_page(body, repo):
+    """The Galaxy: full width, no d3. assets/galaxy.js fetches the players, and three.js only when the browser has WebGL."""
+    for asset in ('assets/theme.css', 'assets/galaxy-core.js', 'assets/galaxy-scene.js', 'assets/galaxy.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda path: f'../{path}?v={ver(path)}'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Galaxy: every star is a Test cricketer</title>
+<meta name="description" content="Fly through 150 years of Test cricket in 3D. Every player with 10 or more Tests is a star, placed by batting, bowling and time.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GALAXY_DATA = {json.dumps(dict(players=url('data/galaxy/players.json'), three=url('assets/vendor/three.min.js')))};</script>
+</head>
+<body>
+{nav_html('x')}
+<main class="gx-main">
+{body}
+<div class="site-wrap">
+{FOOT.format(repo=repo, page=PAGE_FACTS['x'])}
+</div>
+</main>
+</body>
+</html>
+"""
+
+def globe_page(body, repo):
+    """Test Grounds: assets/globe.js fetches the grounds and the land, then three.js if the browser has WebGL."""
+    for asset in ('assets/theme.css', 'assets/globe-core.js', 'assets/globe.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = dict(grounds='data/globe/globe.json', land='data/globe/land.json', three='assets/vendor/three.min.js', scene='assets/globe-scene.js')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Grounds: every men's Test on a globe</title>
+<meta name="description" content="Every ground that has hosted a men's Test since 1877 on a 3D globe: where runs are hard to get, who wins at home and how the game spread.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GLOBE_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
+</head>
+<body>
+{nav_html('g')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['g'])}
+</main>
+</body>
+</html>
+"""
+
+def skyline_page(body, repo):
+    """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
+    script = lambda path: f'../{path}?v={ver(path)}'
+    years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
+    data = dict(matches=url('matches'), seasons={y: url(y) for y in years}, three=script('assets/vendor/three.min.js'), scene=script('assets/skyline-scene.js'))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skyline: any IPL match as a city at night</title>
+<meta name="description" content="Pick any full IPL match since 2008 and watch it rise as a 3D city at night, one building for every ball.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SKYLINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('s')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['s'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -236,15 +325,26 @@ if __name__ == '__main__':
     os.makedirs('replay', exist_ok=True)
     r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
     open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
+    os.makedirs('galaxy', exist_ok=True)
+    x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
+    open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
+    os.makedirs('skyline', exist_ok=True)
+    s = skyline_page(open('src/skyline_page.html', encoding='utf-8').read(), repo)
+    open('skyline/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(s, known))
+    os.makedirs('globe', exist_ok=True)
+    g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
+    open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
     home = open('index.html', encoding='utf-8').read()
     home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
     assert n_stamps == 1, 'index.html lost its data-through stamp'
+    home, n_nav = re.subn(r'<nav class="site-nav">.*?</nav>\n(?:<script>document\.addEventListener.*?</script>\n)?', lambda m: nav_html('', './') + '\n', home, flags=re.S)
+    assert n_nav == 1, 'index.html lost its menu'
     home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')}</script>", home)
     assert n_urls == 1, 'index.html lost its stadium addresses'
-    home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
+    home = re.sub(r'(assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
     for name in CARDS:
         add_share_tags(name, repo)

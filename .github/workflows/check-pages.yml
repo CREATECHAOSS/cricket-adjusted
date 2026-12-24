@@ -1,0 +1,50 @@
+name: Check pages
+
+# On every pull request: the site's own checks in a real browser, and pictures of the pages on a computer and a phone.
+# It only reads: nothing is committed or published.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [verify, computer, phone]
+    name: ${{ matrix.run }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-refresh.txt
+      - run: pip install -r requirements-refresh.txt
+      - run: playwright install --with-deps --only-shell chromium
+      - name: Verify
+        if: matrix.run == 'verify'
+        run: python scripts/verify_refresh.py
+      - name: Look
+        if: matrix.run != 'verify'
+        run: python scripts/look.py --device ${{ matrix.run }} --out look
+      - name: Keep the pictures
+        if: always() && matrix.run != 'verify'
+        uses: actions/upload-artifact@v7
+        with:
+          name: look-${{ matrix.run }}
+          path: look
+          if-no-files-found: ignore
+          retention-days: 14

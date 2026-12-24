@@ -9,23 +9,33 @@
 <meta property="og:title" content="Cricket, adjusted">
 <meta property="og:description" content="Players compared fairly across eras, pitches and match situations.">
 <meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/">
-<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/home.png?v=9eee4955">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/home.png?v=47a60368">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css?v=5390c529">
+<link rel="stylesheet" href="assets/site.css?v=e1fc63ca">
+<link rel="stylesheet" href="assets/theme.css?v=65669d34">
 </head>
 <body>
 <nav class="site-nav">
   <a class="brand" href="./">Cricket, adjusted</a>
-  <a class="nav" href="tests/">Tests</a>
-  <a class="nav" href="white-ball/">White-Ball</a>
-  <a class="nav" href="leagues/">T20 Leagues</a>
-  <a class="nav" href="draft/">The Draft</a>
-  <a class="nav" href="replay/">Change One Ball</a>
-  <a class="nav nav-nerds" href="nerds/">For Nerds</a>
+  <a class="nav" href="./tests/">Tests</a>
+  <a class="nav" href="./white-ball/">White-Ball</a>
+  <a class="nav" href="./leagues/">T20 Leagues</a>
+  <details class="nav-more">
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="./draft/">The Draft</a>
+      <a href="./replay/">Change One Ball</a>
+      <a href="./skyline/">Skyline</a>
+      <a href="./galaxy/">The Galaxy</a>
+      <a href="./globe/">Test Grounds</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="./nerds/">For Nerds</a>
 </nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <section class="hero" id="hero" aria-label="Cricket, adjusted">
   <picture><source media="(max-width: 700px)" srcset="assets/pics/ground-tall.webp?v=e3181d5b"><img src="assets/pics/ground.webp?v=b3c45a67" width="1920" height="860" alt="" fetchpriority="high"></picture>
   <div class="hero-text">
@@ -34,7 +44,7 @@
     <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
   </div>
 </section>
-<main class="site-wrap home">
+<main class="site-wrap home" data-theme="editorial">
   <h2 class="home-h">Famous last balls</h2>
   <div class="moments" id="moments">
     <button type="button" aria-pressed="false" disabled><b>Malinga wins the final</b> <span>2019</span></button>
@@ -50,14 +60,33 @@
   <h2 class="home-h">Play</h2>
   <div class="cards" id="play-cards">
     <a class="card card-pic" href="draft/">
-      <img src="assets/pics/draft.webp?v=e69b0e10" width="960" height="540" alt="" loading="lazy">
+      <img src="assets/pics/draft.webp?v=797bb539" width="960" height="540" alt="" loading="lazy">
       <h2>The Draft</h2>
       <p>Take turns with a rival to pick a side from the world’s T20 players, then play the match ball by ball on their real records. One match, a whole career, or a friend on another phone.</p>
     </a>
     <a class="card card-pic" href="replay/">
-      <img src="assets/pics/replay.webp?v=e02dc7d5" width="960" height="540" alt="" loading="lazy">
+      <img src="assets/pics/replay.webp?v=8984fe0b" width="960" height="540" alt="" loading="lazy">
       <h2>Change One Ball</h2>
       <p>Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.</p>
+    </a>
+  </div>
+
+  <h2 class="home-h">Explore in 3D</h2>
+  <div class="cards">
+    <a class="card card-pic" href="skyline/">
+      <img src="assets/pics/skyline.webp?v=80b8d5af" width="960" height="540" alt="" loading="lazy">
+      <h2>Skyline</h2>
+      <p>Pick any full IPL match since 2008 and watch it rise as a 3D city at night, one building for every ball.</p>
+    </a>
+    <a class="card card-pic" href="galaxy/">
+      <img src="assets/pics/galaxy.webp?v=61045a41" width="960" height="540" alt="" loading="lazy">
+      <h2>The Galaxy</h2>
+      <p>Fly through 150 years of Test cricket. Every star is a player, placed by batting, bowling and time.</p>
+    </a>
+    <a class="card card-pic" href="globe/">
+      <img src="assets/pics/globe.webp?v=aa78130f" width="960" height="540" alt="" loading="lazy">
+      <h2>Test Grounds</h2>
+      <p>Every ground that has hosted a men’s Test since 1877, on a globe: where runs are hard to get, who wins at home and how the game spread.</p>
     </a>
   </div>
 
@@ -81,8 +110,8 @@
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
   </footer>
 </main>
-<script>window.STADIUM = {"module": "assets/stadium.mjs?v=fabc2c69", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"};</script>
-<script src="assets/stadium-panel.js?v=2da8e606"></script>
+<script>window.STADIUM = {"module": "assets/stadium.mjs?v=7874d633", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"};</script>
+<script src="assets/stadium-panel.js?v=6e2be41b"></script>
 <script src="assets/home.js?v=cac24589"></script>
 </body>
 </html>

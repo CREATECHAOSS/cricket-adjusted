@@ -2,7 +2,7 @@
 
     python scripts/share_cards.py [--fonts C:/Windows/Fonts]
 
-Run by hand after changing CARDS and commit the pictures: they need Pillow, Georgia and Segoe UI, which the weekly refresh
+Run by hand after changing CARDS and commit the pictures: they need Pillow, Georgia, Segoe UI and assets/pics, which the weekly refresh
 doesn't have. build.py puts the same words in each page's tags and refuses a page without a picture.
 """
 import argparse
@@ -17,6 +17,9 @@ CARDS = {
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
+    'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
+    'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
+    'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }
 PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'
@@ -66,6 +69,27 @@ def draw_card(headline, under, over, fonts):
     return im.resize((1200, 630), Image.LANCZOS)
 
 
+def draw_picture_card(picture, headline, under, fonts):
+    """The words over one of the 3D pictures (assets/pics, scripts/stadium_pictures.py)."""
+    from PIL import Image, ImageDraw, ImageFont, ImageOps
+    font = lambda name, size: ImageFont.truetype(str(fonts / name), size * 2)
+    im = ImageOps.fit(Image.open(OUT.parent / 'pics' / f'{picture}.webp').convert('RGB'), (2400, 1260), Image.LANCZOS, centering=(.5, .35))
+    shade = Image.linear_gradient('L').resize((2400, 1260)).point(lambda v: int(max(0, v - 70) / 185 * 235))
+    im.paste('#070C22', (0, 0, 2400, 1260), shade)
+    d, big = ImageDraw.Draw(im), font('georgiab.ttf', 68)
+    lines = wrap(d, headline, big, 2160)
+    y = 1070 - 160 * len(lines)
+    d.text((122, 74), 'CRICKET, ADJUSTED', font=font('segoeuib.ttf', 24), fill='#FFFFFF', stroke_width=6, stroke_fill='#070C22')
+    for line in lines:
+        d.text((116, y), line, font=big, fill='#FFFFFF')
+        y += 160
+    d.text((122, y + 26), under, font=font('segoeui.ttf', 31), fill='#DDE4F5')
+    return im.resize((1200, 630), Image.LANCZOS)
+
+
+PICTURES = {'home': 'ground', 'draft': 'draft', 'replay': 'replay', 'globe': 'globe', 'skyline': 'skyline'}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--fonts', type=Path, default=Path('C:/Windows/Fonts'))
@@ -73,7 +97,13 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for name, (_, headline, under, over) in CARDS.items():
         path = OUT / f'{name}.png'
-        draw_card(headline, under, over, fonts).quantize(64).save(path, optimize=True)
+        if name == 'galaxy':
+            from galaxy_card import draw_galaxy
+            draw_galaxy(headline, under, fonts).save(path, optimize=True)
+        elif name in PICTURES:
+            draw_picture_card(PICTURES[name], headline, under, fonts).quantize(256).save(path, optimize=True)
+        else:
+            draw_card(headline, under, over, fonts).quantize(64).save(path, optimize=True)
         print(f'{path.name}: {path.stat().st_size / 1024:.0f} KB')
 
 

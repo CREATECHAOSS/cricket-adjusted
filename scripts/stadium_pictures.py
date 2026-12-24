@@ -1,6 +1,7 @@
-"""Draws assets/pics/*.webp from the 3D stadium (scripts/stadium_pictures.mjs). Run by hand after changing assets/stadium*.mjs.
+"""Draws assets/pics/*.webp, the home page's pictures, from the 3D scenes. Run by hand after changing a scene.
 
-Needs Node and Pillow: python scripts/stadium_pictures.py
+The stadium comes from scripts/stadium_pictures.mjs, the galaxy and the globe from galaxy_card.py and globe_card.py.
+Needs Node, numpy and Pillow: python scripts/stadium_pictures.py
 """
 
 from pathlib import Path
@@ -31,6 +32,11 @@ def main():
             subprocess.run(['node', str(ROOT / 'scripts' / 'stadium_pictures.mjs'), ROOT.as_posix(), str(png), json.dumps([shot])], check=True, env=env)
             Image.open(png).save(out / f'{name}.webp', quality=80, method=6)
             print(name, (out / f'{name}.webp').stat().st_size // 1024, 'KB')
+    from galaxy_card import sky
+    from globe_card import globe
+    for name, picture in (('galaxy', sky(1920, 1080)[0]), ('globe', globe(1920, 1080))):
+        Image.fromarray((picture * 255).astype('uint8')).resize((960, 540), Image.LANCZOS).save(out / f'{name}.webp', quality=84, method=6)
+        print(name, (out / f'{name}.webp').stat().st_size // 1024, 'KB')
 
 
 if __name__ == '__main__':

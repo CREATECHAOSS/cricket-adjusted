@@ -275,6 +275,10 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   const N = 420, sparks = {p: new Float32Array(N * 3), c: new Float32Array(N * 3), v: new Float32Array(N * 3), left: 0, next: []}, sg = new T.BufferGeometry();
   sg.setAttribute('position', new T.BufferAttribute(sparks.p, 3)); sg.setAttribute('color', new T.BufferAttribute(sparks.c, 3));
   const fire = new T.Points(sg, new T.PointsMaterial({size: 1.7, vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false}));
+  fire.material.onBeforeCompile = (s) => {                                   // round sparks, never big ones near the camera
+    s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n\tgl_PointSize = min(gl_PointSize, 16.0);');
+    s.fragmentShader = s.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5));');
+  };
   fire.frustumCulled = false; fire.visible = false; scene.add(fire);
   function burst(k, col) {                                                  // one of six groups of 70 sparks
     const a = rng() * TAU, at = [Math.sin(a) * 100, 58 + rng() * 22, Math.cos(a) * 100];
@@ -290,6 +294,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   // ---------- one delivery ----------
   let now = null, clock = 0, idle = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
   const pos = [0, 60, -130], look = [0, 0, 0];
+  const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
   let fov = 40;
   const face = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
   const UMPS = [[[1.5, -13.2], 0], [[-24, 9], Math.PI / 2]];
@@ -395,7 +400,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     const tv = [2.5, 15, -61], pitch = [0, 1.1, 1.5];
     if (!now) {
       if (calm) aim([0, 46, -118], [0, 0, 6], 38, 1);
-      else { drone += dt * 0.07; aim([Math.sin(drone) * 122, 66 + 8 * Math.sin(drone * 1.7), Math.cos(drone) * 122], [0, 4, 0], 40, 1 - Math.exp(-dt * 1.4)); }
+      else if (idle > HOLD) { drone += dt * 0.07; aim([Math.sin(drone) * 98, 64 + 6 * Math.sin(drone * 1.7), Math.cos(drone) * 98], [0, 2, 0], 42, 1 - Math.exp(-dt * 1.4)); }       // inside the roof, which would hide the front of the ground
     } else if (calm) aim([0, 40, -96], [0, 0, 6], 40, 1);
     else if (mode === 'eyes' && now.t < now.contact + 0.05) aim([-0.35, 2.15, CREASE - 0.45], now.t < 0 ? [-0.6, 1.9, -12] : [lerp(-0.6, o[0], 0.5), Math.max(o[1], 0.9), Math.min(o[2] - 4, 2)], 62, 1);
     else {
@@ -423,9 +428,9 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
       if (now.t >= now.p.end) { now = null; idle = 0; ball.visible = false; }
     } else idle += dt;
     physics(dt); shoot(dt);
-    const size = Math.max(0.065, camera.position.distanceTo(ball.position) * 0.0021 * Math.tan(camera.fov * TAU / 720) / Math.tan(0.13));
+    const gap = camera.position.distanceTo(ball.position), size = Math.max(0.065, gap * 0.0021 * Math.tan(camera.fov * TAU / 720) / Math.tan(0.13));
     ball.scale.setScalar(size);
-    if (now) { const l = now.flown; tail.count = l.length; l.forEach((v, i) => { X.position.copy(v); X.scale.setScalar(size * 0.85 * (i + 1) / l.length); X.updateMatrix(); tail.setMatrixAt(i, X.matrix); }); X.scale.setScalar(1); tail.instanceMatrix.needsUpdate = true; } else tail.count = 0;
+    if (now) { const l = now.flown; tail.count = l.length; l.forEach((v, i) => { X.position.copy(v); X.scale.setScalar(Math.min(size, camera.position.distanceTo(v) * size / Math.max(gap, 1)) * 0.85 * (i + 1) / l.length); X.updateMatrix(); tail.setMatrixAt(i, X.matrix); }); X.scale.setScalar(1); tail.instanceMatrix.needsUpdate = true; } else tail.count = 0;
     draw();
   }
   return {scene, camera, bowl, frame, board, skip: () => { if (now) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); idle = 0; },

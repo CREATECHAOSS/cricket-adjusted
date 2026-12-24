@@ -7,6 +7,9 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
+- **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
+- **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
+- **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -46,6 +49,10 @@ Three things still need a person:
 - **A new IPL auction**: Auction Value leaves a season out until its purse and cycle are in `ipl_value.py` and its fees in `data/ipl_salary_overrides.csv`, each with a source.
 - **New Afghanistan matches**, which Cricsheet withholds, need `load_supplemental.py` and a copy of its ZIPs in `data/baselines/supplemental/`.
 
+## Checks on a pull request
+
+`.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
+
 ## How it's built
 
 `scripts/` holds the Python that produced every file in `data/`:
@@ -64,11 +71,13 @@ Three things still need a person:
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
 | `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
+| `galaxy_data.py` (+ `test_galaxy.py`), `galaxy_card.py` | `data/galaxy/players.json`, from `hist_tests_careers.json`; the galaxy's preview picture |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
 | `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
+| `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -211,6 +220,10 @@ node scripts/replay_check.js wp.json 4 120
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
 
+### Skyline
+
+`/skyline/` reads the same files as Change One Ball. `assets/skyline-plan.js` turns an opened match into buildings, camera places and the ribbon of odds, with no drawing code, and `scripts/test_skyline.js` checks that the city of every published match adds up to its real scores and wickets. `assets/skyline-scene.js` draws it with `assets/vendor/three.min.js`; `assets/skyline.js` runs the page. The ribbon's odds are 400 plays of Change One Ball's engine at the end of each over. The home page's picture, `assets/pics/skyline.webp`, came from an approximate offline render of the 2019 final; the page's Save picture button makes a true one to replace it with.
+
 ### The 3D stadium
 
 `assets/stadium.mjs` draws a floodlit ground in three.js (`assets/vendor/three.min.js`, r188, MIT) and acts out one delivery at a time. The Draft offers it during a match, and Change One Ball offers it for a single ball and for the highlights of a replay. Nothing 3D is downloaded until a reader opens it, and a browser without WebGL gets a message and carries on without it. Every shape is made in code; there are no model or picture files.
@@ -221,6 +234,25 @@ The second command holds its odds to the WPA model, which is built quite differe
 - The home page (`index.html`, `assets/home.js`) acts out six famous last balls from `data/replay/famous.json`, which `node scripts/famous_balls.js` writes from the published matches. A test checks the file against them.
 - `python scripts/stadium_pictures.py` draws `assets/pics/*.webp` from the same scene, with a small renderer of its own that needs no graphics card. Run it by hand after changing the stadium.
 - `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
+
+### The Galaxy
+
+`scripts/galaxy_data.py` copies each career of 10 or more Tests from `hist_tests_careers.json`. No new rating is made: a star's height is career batting PNI per Test, its place across is career bowling PNI per Test, and the two add up to the PNI per Test in the All-Round table of All-Time Tests. Its place along is the middle of the career, its area the number of Tests, its colour the team. PNI compares a player with the others in the same Tests, so the page says how far ahead of his own time someone was and nothing about whether the standard rose (next section).
+
+`assets/galaxy-core.js` holds the positions, the cameras, what is lit, clicks, search and the card's figures, without drawing code (`node scripts/test_galaxy_core.js`). `assets/galaxy-scene.js` draws with three.js (`assets/vendor/three.min.js`, loaded only with WebGL); `assets/galaxy.js` runs the page. Without WebGL the table says the same. `galaxy/?star=donald-bradman` opens one player. `python scripts/galaxy_card.py view.png 1400 800 1935` draws a view (a player's link name, a year, or nothing for the whole galaxy) without a browser.
+
+### Test Grounds
+
+`scripts/globe.py` turns `data/tests/hist_tests_box.json` (every men's Test since 1877) into `data/globe/globe.json`: one row per Test with its ground, winner, home side, runs and wickets. The page adds them up to any year (`assets/globe-core.js`) and draws them (`assets/globe-scene.js`, three.js). Without WebGL it shows the table alone.
+
+- **Grounds.** `data/globe/grounds.csv` is written by hand: a position, and every name the source has used, so 202 spellings become 126 grounds. Renamed or rebuilt grounds are one; a new ground in the same city is another. A Test at a ground that isn't listed is left off, counted on the page and named in the refresh summary: add a row and run the script again.
+- **Runs against the time** is a ground's runs off the bat over what its wickets would have cost at the average of all Tests within five years, times 100. It doesn't allow for who played there. Grounds with fewer than 10 Tests are grey stubs.
+- **Land** comes from [Natural Earth](https://www.naturalearthdata.com/) (public domain), cut down to dots and a coarse coast by `scripts/globe_land.py`, which needs running only if the grid or the list of countries changes.
+
+```sh
+python scripts/globe.py                                            # after hist_tests.py; refresh_all.py runs it too
+python -m unittest discover -s scripts -p "test_globe.py"          # positions, totals, the page's sums
+```
 
 ### Era Ladder: why there is no all-time standard
 

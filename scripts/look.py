@@ -1,0 +1,151 @@
+"""Opens the site in Chromium, uses it a little and saves pictures: what a reader sees on a computer and on a phone.
+
+    python scripts/look.py --out .refresh/look [--device phone] [--only home,globe]
+
+Runs on GitHub for every pull request (.github/workflows/check-pages.yml), which keeps the pictures for two weeks. There 3D is drawn
+without a graphics card, so the pictures are right but the speed says nothing about a real device. Fails on a script error, a file
+that doesn't load, a page wider than its screen, or a step that can't be done.
+"""
+import argparse
+from functools import partial
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+import sys
+import threading
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from refresh_all import ROOT  # noqa: E402
+from verify_refresh import Quiet  # noqa: E402
+
+DEVICES = {
+    'computer': dict(viewport=dict(width=1280, height=800)),
+    'phone': dict(viewport=dict(width=390, height=780), is_mobile=True, has_touch=True, device_scale_factor=2),
+}
+WIDE = 'document.documentElement.scrollWidth - document.documentElement.clientWidth'
+
+
+def press(page, name, wait=0):
+    page.get_by_role('button', name=name).first.click()
+    page.wait_for_timeout(wait * 1000)
+
+
+def home(page, shot):
+    shot('top')
+    page.locator('.nav-more summary').click()
+    shot('menu')
+    page.keyboard.press('Escape')
+    shot('all', full_page=True)
+    press(page, 'Watch a last ball in 3D')
+    page.locator('#hero canvas').wait_for(timeout=60_000)
+    for i in range(4):
+        page.wait_for_timeout(3000)
+        shot(f'ball{i}')
+
+
+def draft(page, shot):
+    shot('start', full_page=True)
+    press(page, 'Start the draft', 1)
+    shot('pick')
+
+
+def replay(page, shot):
+    page.locator('.co-game').first.wait_for()
+    shot('list')
+    page.locator('.co-game').first.click()
+    page.wait_for_timeout(1500)
+    press(page, 'Watch it in 3D')
+    page.locator('.st canvas').wait_for(timeout=60_000)
+    for i in range(3):
+        page.wait_for_timeout(2500)
+        shot(f'ball{i}')
+
+
+def skyline(page, shot):
+    page.wait_for_timeout(9000)
+    shot('city')
+    page.locator('#sk-play').click()
+    page.wait_for_timeout(6000)
+    shot('play')
+    shot('all', full_page=True)
+
+
+def galaxy(page, shot):
+    page.wait_for_timeout(4000)
+    shot('all')
+    page.locator('#gx-q').fill('bradman')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(6000)
+    shot('bradman')
+
+
+def globe(page, shot):
+    page.wait_for_timeout(5000)
+    shot('globe')
+    page.locator('#gl-q').fill('lord')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(5000)
+    shot('lords')
+    shot('page', full_page=True)
+
+
+def plain(page, shot):
+    page.wait_for_timeout(1500)
+    shot('top')
+
+
+PAGES = {'home': ('', home), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+         'globe': ('globe/', globe), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain)}
+
+
+def main():
+    from playwright.sync_api import sync_playwright
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--out', type=Path, default=ROOT / '.refresh' / 'look')
+    ap.add_argument('--device', choices=DEVICES, action='append')
+    ap.add_argument('--only', default=','.join(PAGES))
+    a = ap.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    bad = []
+    try:
+        with sync_playwright() as p:
+            for device in a.device or DEVICES:
+                for name in a.only.split(','):
+                    folder, steps = PAGES[name]
+                    errors, began = [], time.perf_counter()
+                    browser = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+                    try:
+                        page = browser.new_context(**DEVICES[device]).new_page()
+                        page.set_default_timeout(45_000)
+                        page.on('console', lambda m, e=errors: m.type == 'error' and e.append(f'console: {m.text[:400]}'))
+                        page.on('pageerror', lambda x, e=errors: e.append(f'script error: {x}'))
+                        page.on('response', lambda r, e=errors: r.status >= 400 and e.append(f'HTTP {r.status}: {r.url}'))
+                        page.goto(f'http://127.0.0.1:{server.server_port}/{folder}', wait_until='load')
+
+                        def shot(what, **more):
+                            page.screenshot(path=a.out / f'{name}-{what}-{device}.jpg', type='jpeg', quality=80, scale='css', **more)
+                            if (over := page.evaluate(WIDE)) > 1:
+                                errors.append(f'{what}: the page is {over}px wider than the screen')
+                        try:
+                            steps(page, shot)
+                        except Exception as e:
+                            errors.append(' '.join(str(e).split())[:400])
+                            shot('stuck')
+                    except Exception as e:
+                        errors.append(' '.join(str(e).split())[:400])
+                    finally:
+                        browser.close()
+                    print(f'{device:9}{name:11}{"ok" if not errors else "PROBLEM":8}{time.perf_counter() - began:4.0f}s', flush=True)
+                    for e in dict.fromkeys(errors):
+                        print(f'    {e}', flush=True)
+                        bad.append(e)
+    finally:
+        server.shutdown()
+        server.server_close()
+    return int(bool(bad))
+
+
+if __name__ == '__main__':
+    sys.exit(main())
