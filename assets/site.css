@@ -207,9 +207,15 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 :root .hero .hero-do a[href] { color: #fff; }
 @media (min-width: 1000px) { #play-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 640px) and (max-width: 999px) { #play-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-bottom: 16px; }
+.daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.home .past[hidden] { display: none; }
+.home .past p { margin: 0; }
+.home .past .past-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
+.past-top button { min-height: 36px; padding: 0 14px; border: 1px solid var(--color-border-line); border-radius: 999px; background: none; color: var(--color-fg); font: inherit; font-size: 14px; cursor: pointer; }
+.past-top button:hover { border-color: var(--accent, currentColor); }
 .today-tiles { display: flex; gap: 5px; }
 .today-tiles i { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 7px; background: #59636D; color: #fff; font: 600 19px/1 var(--font-anthropic-sans, system-ui, sans-serif); }
 .today-tiles .hit { background: #2B7349; }
 .today-tiles .near { background: #8A5A10; }
-.home .today b { display: block; font: 600 21px/1.3 var(--font-anthropic-serif); }
+.home .today b, .home .past b { display: block; font: 600 21px/1.3 var(--font-anthropic-serif); }

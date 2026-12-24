@@ -1,4 +1,5 @@
 // Checks for assets/draft-career.js on the published players. Run by test_draft_engine.py, or: node scripts/test_draft_career.js
+// node scripts/test_draft_career.js part 0 3 runs a third of them, so that the three thirds can run side by side.
 // node scripts/test_draft_career.js measure [careers] [seasons] [first seed] plays whole careers and prints who wins the titles.
 'use strict';
 const assert = require('assert'), path = require('path');
@@ -313,5 +314,6 @@ function measure(careers, years, first) {
 }
 if (process.argv[2] === 'measure') { measure(+process.argv[3] || 10, +process.argv[4] || 10, +process.argv[5] || 1000); process.exit(0); }
 let failed = 0;
-for (const [name, run] of Object.entries(tests)) { try { run(); console.log(`ok  ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.stack.split('\n').slice(0, 6).join('\n')}`); } }
+const part = process.argv[2] === 'part' ? process.argv.slice(3).map(Number) : [0, 1];     // part 0 3: the first, fourth, seventh ... test
+for (const [name, run] of Object.entries(tests).filter((x, i) => i % part[1] === part[0])) { try { run(); console.log(`ok  ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.stack.split('\n').slice(0, 6).join('\n')}`); } }
 process.exit(failed ? 1 : 0);

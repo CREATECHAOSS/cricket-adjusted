@@ -361,6 +361,10 @@ Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/
 
 A new Test player to guess every day. `assets/mystery-core.js` holds the rules and `assets/mystery.js` the page; players come from `data/timeless/players.json`. The order of answers, `data/mystery/answers.json`, was drawn once by `scripts/mystery.py --write` from the 445 men with 40 Tests or more, starting 25 December 2026, and never changes, so a weekly refresh can't alter a day already played. It opens with a fortnight of men with 90 Tests or more. The day turns at the reader's own midnight, and records stay in the browser. Whoever reads the file can see the answers. `scripts/test_mystery.js` plays every answer with a player who always respects the clues and checks he needs no more than eight guesses.
 
+## On this day
+
+The home page shows a great performance from a Test that began on today's date. `scripts/on_this_day.py` takes every batter's and bowler's Test from `data/tests/hist_tests_box.json`, ranks them on a normal pitch, and keeps up to three a day, from different Tests, in `data/onthisday/01.json` to `12.json`. Scorecards don't say on which day of the match a man did what, so days are when the Test began: 361 of the 366 have one, and the page uses the day before for the rest. "Runs better than par" is `hist_tests.py`'s Impact.
+
 ## Posters
 
 `assets/poster.js` draws a 1080 × 1350 picture of an eleven, a squad or a match-up on a canvas in the reader's browser, over `assets/pics/ground-tall.webp`. The Timeless Test, its cup, the Draft's team sheets and a season's last page each have a button for one. The reader can save it, or send it where the browser allows sharing files. Nothing is uploaded.
