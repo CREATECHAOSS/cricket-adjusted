@@ -13,6 +13,16 @@
 @media (max-width:640px){.st{aspect-ratio:4/3}.st-say span{font-size:13.5px}.st-bar{left:6px;right:6px;gap:4px}.st .st-bar button{padding:0 9px;font-size:12px}}`;
   const VIEWS = [['tv', 'TV'], ['eyes', 'Batter’s view'], ['free', 'Look round']];
 
+  // The champions' cup in 3D with their name on it (assets/trophy.mjs), as a box to put in the page. It is fetched only when this is called;
+  // where 3D won't start the box hides itself.
+  window.TrophyBox = function (name) {
+    const box = document.createElement('div'), url = (f) => new URL(f, document.baseURI).href;
+    if (!document.getElementById('cup-css')) { const s = document.createElement('style'); s.id = 'cup-css'; s.textContent = '.cup3d{width:min(100%,560px);height:clamp(270px,44vh,400px);margin:0 auto -6px}.cup3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.cup3d canvas:active{cursor:grabbing}'; document.head.append(s); }
+    box.className = 'cup3d'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', `A gold cup with ${name} written round its base`);
+    import(url(window.STADIUM.trophy)).then((m) => box.isConnected && m.mount(box, url(window.STADIUM.three), name)).catch(() => { box.hidden = true; });
+    return box;
+  };
+
   // o: {closed} is called when the reader shuts the box
   window.StadiumPanel = function (o) {
     if (!document.getElementById('st-css')) { const s = document.createElement('style'); s.id = 'st-css'; s.textContent = CSS; document.head.append(s); }

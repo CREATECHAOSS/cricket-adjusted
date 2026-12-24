@@ -100,7 +100,7 @@ def draft(page, shot):
     }''')
     page.reload()
     press(page, 'Carry on with your season', 1)
-    page.locator('.df-cup canvas').wait_for()
+    page.locator('.cup3d canvas').wait_for()
     page.wait_for_timeout(5000)
     page.locator('.df-front').scroll_into_view_if_needed()
     shot('champions')
@@ -152,6 +152,8 @@ def timeless(page, shot):
     shot('cup')
     for step in ('Play the round of sixteen', 'Play the quarter-finals', 'Play the semi-finals', 'Play the final'):
         press(page, step, 1)
+    page.locator('.cup3d canvas').wait_for(timeout=60_000)
+    page.wait_for_timeout(4000)
     shot('cup-won', full_page=True)
     poster(page, shot, 'cup-poster')
 

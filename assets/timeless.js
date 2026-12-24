@@ -306,7 +306,7 @@
     const note = left === 1 ? (alive ? 'Four Tests, four wins.' : `${cupName(you)} went out in the ${ROUNDS[out].toLowerCase().replace('the ', '')}.`) : n === 0 ? `${cupName(you)} and fifteen famous sides. Lose once and you’re out.` : `Next: ${ROUNDS[n].toLowerCase()}.`;
     const best = k.odds && n === 0 ? k.all.map((s, i) => ({s, p: k.odds[i]})).sort((a, b) => b.p - a.p) : null, pc = (p) => (p ? `${Math.max(1, Math.round(100 * p))}%` : 'under 1%');
     const poster = left === 1 && window.Poster.poster(() => cupPoster(k, k.in[0]), 'Make a poster of the winners');
-    stage.replaceChildren(make('section.tt-board', {'aria-label': 'The Timeless Cup'}, make('h2.tt-now', null, head), make('p', null, note),
+    stage.replaceChildren(make('section.tt-board', {'aria-label': 'The Timeless Cup'}, left === 1 && window.TrophyBox ? window.TrophyBox(cupName(k.in[0])) : '', make('h2.tt-now', null, head), make('p', null, note),
         n === 0 ? make('p', null, best ? `From this draw, ${best[0].s === you ? 'you are favourites' : `${cupName(best[0].s)} are favourites`} at ${pc(best[0].p)}.${best[0].s === you ? '' : ` You have ${pc(best.find((x) => x.s === you).p)}.`}` : 'Working out who the favourites are…') : ''),
       make('div.tt-row', null, left > 1 ? button(n === 3 ? 'Play the final' : `Play the ${ROUNDS[n].toLowerCase()}`, nextRound, true, {'data-step': 'round'}) : button('Play another cup', cup, true, {'data-step': 'round'}), left === 1 ? poster.open : '', button('Back to the elevens', () => { S.cup = null; setup(); stage.scrollIntoView({block: 'start'}); })),
       left === 1 ? poster.box : '',
