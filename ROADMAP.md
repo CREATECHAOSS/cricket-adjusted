@@ -14,7 +14,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 1c | **Career mode**: keep a squad from one season to the next, with trades between teams and an auction | Three seasons in a row play through, and no team runs away with every title | 1b |
 | 2 | **Era Ladder experiment** (`scripts/era_ladder.py`, 24 December 2026): how strong was Test cricket in each decade? | Done: it can't be told from scorecards, even with birth dates, because ageing and a rising standard look the same. Written up in the README; no rating published | – |
 | 3 | **Change One Ball** (`replay/`, built 24 December 2026): open an IPL match, change one delivery, replay the rest in the browser | Done: its win odds differ from the WPA model by 7 points on average and fit results as well. Still open: a look in a real browser | 1 |
-| 4 | **Links and share cards**: every player and match has its own address and preview image | A pasted link opens that player or match and shows a card | – |
+| 4 | **Links and share cards** (24 December 2026) | Done: every page has a preview card. Players on the Tests and White-Ball pages, Draft teams and changed balls have their own links. A picture for each player would need a page file each, so all links to a page share its card | – |
 | 5 | **Living Talent**: ageing curves and ratings that move through a career | Beats the fixed ratings a season ahead | Birth dates |
 | 6 | **The Oracle**: dated forecasts for tournaments, with a scorecard of hits and misses | IPL 2027 forecasts are published before its first ball | 1 |
 | 7 | **Women's cricket**: the same pipeline for women's internationals, WBBL and WPL | Own ratings, own page, in the weekly refresh | Bowling styles |
