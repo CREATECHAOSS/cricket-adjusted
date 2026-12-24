@@ -35,14 +35,15 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
   <a class="nav" href="{root}draft/"{d}>The Draft</a>
+  <a class="nav" href="{root}replay/"{r}>Change One Ball</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), r=cur('r'), n=cur('n'))
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -133,6 +134,32 @@ def draft_page(body, repo):
 </html>
 """
 
+def replay_page(body, repo):
+    """Change One Ball: assets/replay.js fetches the match list, then one season's balls at a time."""
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/replay.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    url = lambda name: f'../data/replay/{name}.json?v=' + ver(f'data/replay/{name}.json')
+    years = sorted(f[:-5] for f in os.listdir('data/replay') if f[:4].isdigit())
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change One Ball: replay any IPL match</title>
+<meta name="description" content="Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))};</script>
+</head>
+<body>
+{nav_html('r')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['r'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -175,6 +202,9 @@ if __name__ == '__main__':
     os.makedirs('draft', exist_ok=True)
     d = draft_page(open('src/draft_page.html', encoding='utf-8').read(), repo)
     open('draft/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(d, known))
+    os.makedirs('replay', exist_ok=True)
+    r = replay_page(open('src/replay_page.html', encoding='utf-8').read(), repo)
+    open('replay/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(r, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
