@@ -206,6 +206,15 @@ node scripts/replay_check.js wp.json 4 120
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
 
+### The 3D stadium
+
+`assets/stadium.mjs` draws a floodlit ground in three.js (`assets/vendor/three.min.js`, r188, MIT) and acts out one delivery at a time. The Draft offers it during a match, and Change One Ball offers it for a single ball and for the highlights of a replay. Nothing 3D is downloaded until a reader opens it, and a browser without WebGL gets a message and carries on without it. Every shape is made in code; there are no model or picture files.
+
+- `assets/stadium-plan.mjs` turns a result into a path for the ball, a fielder and runs. **Only the result is real or comes from the engine.** Where the ball went, who fielded it and how a batter was out are invented to fit, because the data doesn't record them ball by ball. Everyone bats right-handed.
+- `assets/stadium-figures.mjs` holds the poses. `assets/stadium-panel.js` is the box both pages use.
+- `build.py` writes `data/draft/spinners.json` from `data/bowler_styles.csv`, so that spinners bowl slower.
+- `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
+
 ### Era Ladder: why there is no all-time standard
 
 `scripts/era_ladder.py` asks whether overlapping Test careers can show how much the standard of batting has risen since 1877. **They can't**, so no era rating is published. (Audit only: it writes nothing.)
