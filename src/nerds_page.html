@@ -85,7 +85,7 @@
   <div class="n-head">
     <p class="n-num">02 · Under the hood</p>
     <h2 id="h-models">The models</h2>
-    <p>Four ideas do almost all the work: a coupled pair of models for Tests, one run-expectancy model for white-ball, an honest error bar on every rating, and a win-probability model for single matches.</p>
+    <p>Five ideas do almost all the work: a coupled pair of models for Tests, one run-expectancy model for white-ball, an honest error bar on every rating, a win-probability model for single matches, and two ball-by-ball engines that play the games.</p>
   </div>
 
   <div class="n-models">
@@ -277,6 +277,26 @@
       <p class="n-src" style="margin:0">Source: <code>scripts/t20_global_ridge.py</code> (docstring and printed audit), <code>data/leagues/t20_global.json</code>.</p>
     </article>
 
+    <!-- The games -->
+    <article class="n-card is-wide" id="m-games">
+      <span class="n-tag">The Draft · Change One Ball · The Timeless Test</span>
+      <h3>Two engines that play cricket one ball at a time</h3>
+      <p class="n-why">Each delivery is drawn from seven endings: a dot, 1, 2, 3, 4, 6 or a wicket. An average ball’s odds are multiplied by what the batter, the bowler and the situation do to each ending, then scaled to add up to one. Whole matches follow from that, so nothing about a total or a collapse is written in.</p>
+      <div class="n-eq" role="group" aria-label="Ball engine equations">
+        <div class="row"><span class="lbl">One ball</span>P(<var>k</var>) <span class="op">∝</span> base<sub><var>k</var></sub> <span class="op">×</span> batter<sub><var>k</var></sub> <span class="op">×</span> bowler<sub><var>k</var></sub> <span class="op">×</span> situation<sub><var>k</var></sub>  <span class="op">·</span>  <span class="note">k = the seven endings</span></div>
+        <div class="row"><span class="lbl">T20 situation</span>phase <span class="op">·</span> time at the crease <span class="op">·</span> wickets down <span class="op">·</span> the chase <span class="op">·</span> ground</div>
+        <div class="row"><span class="lbl">Test situation</span>ball age <span class="op">·</span> wear <span class="op">·</span> time at the crease <span class="op">·</span> the bowler’s spell <span class="op">·</span> state of the match</div>
+        <div class="row"><span class="lbl">Past players</span>runs a wicket and runs a ball against their own time  <span class="op">→</span>  the seven endings that give both</div>
+      </div>
+      <ul>
+        <li><b>T20 totals are right, T20 winners aren’t much of a guide.</b> On 422 matches of 2026 it had never seen, first innings averaged 171.2 against 174.4 in reality, with the same spread. Its match odds barely beat a coin toss (log-loss 0.688 against 0.693): one T20 is close to a lottery.</li>
+        <li><b>Tests to a finish.</b> On {{CHECK_TESTS}} decided Tests since 1877, with ratings fitted without each one, the favourite won {{CHECK_FAVOURITE}}%. The odds are too cautious: the calibration slope is {{CHECK_SLOPE}}, where 1 is right.</li>
+        <li><b>No draws on offer.</b> The Test engine gets the share of draws right but can’t tell which Tests will be drawn, so no page gives odds of a draw. The Timeless Test has no clock and doesn’t need them.</li>
+        <li><b>Invented:</b> tiredness, knocks, form, crowds and the shots you see in 3D. The pages say so where they appear.</li>
+      </ul>
+      <p class="n-src" style="margin:0">Source: <code>scripts/draft_profiles.py</code>, <code>scripts/fiveday_profiles.py</code>, <code>scripts/timeless.py</code> and <code>scripts/timeless_check.py</code>; the engines are <code>assets/draft-engine.js</code> and <code>assets/test-engine.js</code>.</p>
+    </article>
+
     <!-- IPL Auction Value -->
     <article class="n-card is-wide" id="m-auction">
       <span class="n-tag">IPL · contracts</span>
@@ -316,7 +336,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Numerical and input-contract checks, three files, run on simulated matches</td><td class="num"><b>29</b> pass in 7.5 s</td><td>Run when this page was built · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 14 files</td><td class="num"><b>80</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -441,6 +461,10 @@
     <li>
       <h3>ODIs begin in 2002</h3>
       <p>The first ODI in the archive is 27 June 2002. <b>171 of 846</b> rated ODI players started before the archive does, so their career figures are partial and flagged.</p>
+    </li>
+    <li id="l-eras" style="grid-column:1/-1">
+      <h3>Nobody can say how much Test cricket improved</h3>
+      <p>Ratings compare a player with his own time. We tried to join the eras up through players whose careers overlapped, and <b>it can’t be done from scorecards</b>. A batter who slips against his peers may be getting older or may be facing better ones, and he ages exactly one year every year, so the two can’t be told apart. If batters peak 3 years after their debut, the standard <em>fell</em> by 6.4 runs a dismissal every ten years; if they peak after 9, it <em>rose</em> by 2.4. Both fit 437 regular batters equally well, and birth dates don’t help. So we publish no all-time standard, and The Timeless Test asks you to set it. Source: <code>scripts/era_ladder.py</code>.</p>
     </li>
     <li style="grid-column:1/-1">
       <h3>No ball tracking, no expected-edge data</h3>

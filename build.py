@@ -201,13 +201,18 @@ def replay_page(body, repo):
 </html>
 """
 
+def quote_check(body):
+    """Fills in what scripts/timeless_check.py --write found."""
+    check = json.load(open('data/timeless/check.json', encoding='utf-8'))
+    for k in ('tests', 'favourite', 'seventies', 'slope'):
+        body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
+    return body
+
 def timeless_page(body, repo):
     """The Timeless Test: assets/timeless.js fetches the players and the engine's tables. The page quotes scripts/timeless_check.py --write."""
     for asset in ('assets/theme.css', 'assets/test-engine.js', 'assets/timeless-core.js', 'assets/stadium-panel.js', 'assets/timeless.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    check = json.load(open('data/timeless/check.json', encoding='utf-8'))
-    for k in ('tests', 'favourite', 'seventies'):
-        body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
+    body = quote_check(body)
     data = {k: f'../data/timeless/{k}.json?v=' + ver(f'data/timeless/{k}.json') for k in ('players', 'tables')}
     return f"""<!doctype html>
 <html lang="en">
@@ -368,7 +373,7 @@ if __name__ == '__main__':
     g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
     open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
     os.makedirs('nerds', exist_ok=True)
-    open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))
+    open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()
     home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
     assert n_stamps == 1, 'index.html lost its data-through stamp'

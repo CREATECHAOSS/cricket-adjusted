@@ -40,6 +40,15 @@ const tests = {
     for (const team of [null, 'Australia', 'England', 'India', 'Zimbabwe', 'Bangladesh', 'Ireland']) { const xi = T.best({team: team && T.teams.indexOf(team), tests: team === 'Ireland' ? 1 : 20}); assert.equal(T.wrong(xi), null, String(team)); }
     assert(T.best({}).some((q) => q.name === 'Donald Bradman')); assert(T.best({team: T.teams.indexOf('India')}).every((q) => q.team === 'India'));
   },
+  'a cup of sixteen: one winner, nobody through on a tie, and better sides win more'() {
+    const xis = C.FAMOUS.map(([team, date]) => side(team, date)), rng = C.random(12), won = xis.map(() => 0);
+    assert.equal(xis.length, 16);
+    let now = xis;
+    for (const n of [8, 4, 2, 1]) { const g = T.round(now, {}, rng); assert.equal(g.length, n); g.forEach((x, i) => assert(x.won >> 1 === i && x.m.result < 2 && x.m.totals[x.won % 2] > x.m.totals[1 - x.won % 2])); now = g.map((x) => now[x.won]); }
+    const weak = T.best({team: T.teams.indexOf('Zimbabwe')}), strong = T.best({}), field = [strong, ...xis.slice(1, 15), weak];
+    for (let i = 0; i < 80; i++) won[T.champion(field, {}, rng)]++;
+    assert(won[0] > 20 && won[0] > 4 * won[15], won.join(' '));
+  },
   'search finds people'() { assert.equal(T.find('bradman')[0].name, 'Donald Bradman'); assert.equal(T.find('viv rich')[0].name, 'Viv Richards'); assert.deepEqual(T.find('   '), []); assert.deepEqual(T.find('zzzz'), []); },
   'links open the same match-up, and bad ones are refused'() {
     const o = {rise: 0.25, decade: 1930}, p = T.unpack(T.pack([inv(), windies()], o));

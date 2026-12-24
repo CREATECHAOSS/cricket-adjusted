@@ -44,6 +44,16 @@
 .tt-talk li>span:first-child{color:var(--color-fg-muted);font-size:13px}
 .tt-talk .is-big{font-weight:600}
 .tt-scroll{overflow-x:auto}
+.tt-draw,.tt-ties{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px 18px;font-size:14.5px}
+.tt-draw li{padding:7px 0;border-bottom:1px solid var(--color-border-line)}
+.tt-draw b{font-weight:600}.tt-draw span{color:var(--color-fg-muted)}
+.tt-ties{gap:12px}
+.tt-tie{padding:10px 14px;border:1px solid var(--color-border-line);border-radius:10px}
+.tt-tie p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:4px 0;color:var(--color-fg-muted)}
+.tt-tie b{font-weight:400}.tt-tie span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt-tie .is-won{color:var(--color-fg)}.tt-tie .is-won b{font-weight:600}
+.tt .is-you b,.tt b.is-you{color:var(--a)}
+.tt-tie small{display:block;margin-top:4px;color:var(--color-fg-muted);font-size:12.5px;line-height:1.45}
 .tt-card small{display:block;color:var(--color-fg-muted)}
 .tt .tt-card td{padding-block:6px;line-height:1.3}
 .tt .tt-set label{font-size:14.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--color-fg)}
@@ -65,7 +75,7 @@
     <p class="tc-p"><b>The ratings.</b> 100 is the typical batter, tail-enders included, or the typical bowler of a man’s own time. A batter on 150 made half as many runs again for each time he was out; a bowler on 125 took his wickets for a fifth fewer runs. Both allow for the opposition and the match, and men who played little are pulled towards what’s usual for their kind.</p>
     <p class="tc-p"><b>The matches.</b> Every ball is played by the site’s Test engine, built from every ball of Tests since 2001: the new ball, tiring bowlers, wearing pitches and batters who get set. Neither side is at home. Each bats first half the time.</p>
     <p class="tc-p"><b>Can you trust it?</b> We replayed {{CHECK_TESTS}} real Tests that somebody won, with ratings that hadn’t seen the match. The favourite really won {{CHECK_FAVOURITE}}% of them. When the game gave a side 70 to 80 chances in 100, it won {{CHECK_SEVENTIES}} times in 100, so its odds are a little cautious.</p>
-    <p class="tc-p"><b>What nobody knows</b> is how much better cricketers have become. Scorecards can’t say: <a href="../nerds/">we looked</a>. So the game starts by treating a man who stood out in 1930 like one who stands out as much now, and you set the rest with the slider.</p>
+    <p class="tc-p"><b>What nobody knows</b> is how much better cricketers have become. Scorecards can’t say: <a href="../nerds/#l-eras">we looked</a>. So the game starts by treating a man who stood out in 1930 like one who stands out as much now, and you set the rest with the slider.</p>
     <p class="tc-p">Real timeless Tests were played, mostly in Australia, up to 1939. Fielding, captaincy, injuries, helmets and weather aren’t modelled. A man is rated on his whole career, not on his form that year.</p>
   </details>
 </div>
