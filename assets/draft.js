@@ -1,4 +1,5 @@
-// The Draft page: set-up, draft room, team sheets and the match. assets/draft-engine.js does the cricket.
+// The Draft page: set-up, draft room, team sheets and the match. assets/draft-engine.js does the cricket; assets/draft-season-page.js
+// adds season mode and borrows this file's match screen, pool table and scorecard.
 (function () {
   'use strict';
   const $ = (s, el) => (el || document).querySelector(s);
@@ -18,16 +19,18 @@
   const last = (q) => q.name;
   const overs = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const store = {
-    get() { try { return JSON.parse(localStorage.getItem('draft')); } catch (e) { return null; } },
-    set(v) { try { if (v) localStorage.setItem('draft', JSON.stringify(v)); else localStorage.removeItem('draft'); } catch (e) { /* private window: play on without saving */ } },
-  };
+  const keep = (key) => ({
+    get() { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } },
+    set(v) { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); return true; } catch (e) { return false; /* private window: play on without saving */ } },
+  });
+  const store = keep('draft');
 
-  let DATA, E, byId, rng, S = null, timer = null;
+  let DATA, E, byId, rng, S = null, timer = null, season = null;
   const LEVELS = {easy: 3.5, fair: 1.2, hard: 0};
 
-  function step(name) {
+  function step(name, inSeason) {
     clearTimeout(timer);
+    $('#df-steps [data-step="sheets"]').textContent = inSeason ? '3. The season' : '3. Team sheets';
     document.querySelectorAll('#df-steps li').forEach((li) => { if (li.dataset.step === name) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   }
   const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
@@ -58,19 +61,29 @@
     const form = make('form.tc-card', {onsubmit(e) {
       e.preventDefault();
       const f = new FormData(form), friend = f.get('rival') === 'friend';
+      if (f.get('mode') === 'season') { season.begin({name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
       begin({pool: f.get('pool'), rival: f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
     make('h2.tc-h2', null, 'Set up your draft'),
+    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against one rival, then settle it'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
     pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
       ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']]),
-    pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
-      ['easy', 'A fan', 'Picks with the heart'], ['friend', 'A friend', 'Take turns on this screen']]),
+    make('div', {id: 'df-one'}, pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
+      ['easy', 'A fan', 'Picks with the heart'], ['friend', 'A friend', 'Take turns on this screen']])),
     make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Your XI', autocomplete: 'off'})),
-      make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'}))),
+      make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), season.fields()),
     make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Start the draft'),
-      saved && saved.xi && make('button.tc-btn', {type: 'button', onclick: () => resume(saved)}, 'Carry on with your last draft')));
-    form.addEventListener('change', () => { $('#df-name2', form).hidden = new FormData(form).get('rival') !== 'friend'; });
+      saved && saved.xi && make('button.tc-btn', {type: 'button', onclick: () => resume(saved)}, 'Carry on with your last draft'),
+      season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
+    season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
+    form.addEventListener('change', () => {
+      const f = new FormData(form), league = f.get('mode') === 'season', note = $('#df-replace', form);
+      $('#df-one', form).hidden = league;
+      $('#df-season', form).hidden = !league;
+      $('#df-name2', form).hidden = league || f.get('rival') !== 'friend';
+      if (note) note.hidden = !league;
+    });
     show(form);
   }
   let YEAR = 2026;
@@ -105,44 +118,52 @@
     while (n + 1 + wait < 22 && turnAt(n + 1 + wait) !== 1) wait++;
     take(1, E.pick(S.xi[1], pool(), wait, rng, LEVELS[S.rival]));
   }
-  function xiList(side) {
-    const xi = S.xi[side], n = E.needs(xi), want = [n.bowlers && `${n.bowlers} more who can bowl`, n.keeper && 'a keeper'].filter(Boolean);
-    return make('section.df-xi', {'data-side': side}, make('h3', null, S.names[side]),
-      make('ol', null, Array.from({length: 11}, (_, i) => (xi[i] ? make('li', null, make('span', null, xi[i].name), make('small', null, xi[i].role)) : make('li.is-empty', null, `Pick ${i + 1}`)))),
-      make('p.df-need', null, xi.length === 11 ? 'Complete' : want.length ? `Still needs ${want.join(' and ')}` : 'Free choice from here'));
+  const xiList = (side) => squadList(S.names[side], S.xi[side], 11, side);
+  function squadList(name, xi, size, side) {
+    const n = E.needs(xi, size), want = [n.bowlers && `${n.bowlers} more who can bowl`, n.keeper && 'a keeper'].filter(Boolean);
+    return make('section.df-xi', {'data-side': side}, make('h3', null, name),
+      make('ol', null, Array.from({length: size}, (_, i) => (xi[i] ? make('li', null, make('span', null, xi[i].name), make('small', null, xi[i].role)) : make('li.is-empty', null, `Pick ${i + 1}`)))),
+      make('p.df-need', null, xi.length === size ? 'Complete' : want.length ? `Still needs ${want.join(' and ')}` : 'Free choice from here'));
+  }
+  // The table of players to choose from, with its search and role filter. view: {sort, role, find}, kept by the caller;
+  // o: {all() the pool, fits(q), mine() may he pick now, take(q), why, verb}. Returns its parts and fill(), which redraws the rows.
+  function poolTable(view, o) {
+    const body = make('tbody'), head = make('tr'), info = make('p.tc-note'), verb = o.verb || 'Pick';
+    const cols = [['Player'], ['Role', '', 'df-hide'], ['Bat', 'rBat'], ['Bowl', 'rBowl'], ['Value', 'worth']];
+    function fill() {
+      const all = o.all(), find = view.find.trim().toLowerCase(), mine = o.mine();
+      const rows = all.filter((q) => (!view.role || q.role === view.role || (view.role === 'Keeper' && q.keep)) && (!find || q.name.toLowerCase().includes(find)))
+        .sort((a, b) => (b[view.sort] == null ? -99 : b[view.sort]) - (a[view.sort] == null ? -99 : a[view.sort]) || b.worth - a.worth);
+      head.replaceChildren(...cols.map(([t, k, c]) => make(`th${k ? '.tc-num' : ''}${c ? '.' + c : ''}`, {scope: 'col', 'data-field': k || null, tabIndex: k ? 0 : -1, 'aria-sort': k && view.sort === k ? 'descending' : null,
+        title: k === 'worth' ? 'Runs a match he adds to an average side, batting and bowling together' : null,
+        onclick: k ? () => { view.sort = k; fill(); } : null, onkeydown: k ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); view.sort = k; fill(); } } : null}, t)), make('th', {scope: 'col'}, make('span.tc-vh', null, verb)));
+      body.replaceChildren(...rows.slice(0, 80).map((q) => {
+        const fits = o.fits(q);
+        return make('tr', null,
+          make('td.df-who', null, make('b', null, q.name), make('small', null, [q.style, q.keep && 'keeps wicket', q.last < YEAR - 1 && `last seen ${q.last}`].filter(Boolean).join(' · ') || DATA.meta.leagues[q.lg[0]])),
+          make('td.df-hide', null, q.role), make('td.tc-num', null, chip(q.rBat, tells(q, 0))), make('td.tc-num', null, chip(q.rBowl, tells(q, 1))),
+          make('td.tc-num', null, `${q.worth >= 0 ? '+' : '−'}${Math.abs(q.worth).toFixed(1)}`),
+          make('td', null, make('button.tc-btn.df-pick', {type: 'button', disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, verb)));
+      }));
+      info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.` : 'Nobody matches. Try another role or name.';
+    }
+    const search = make('input.tc-search', {type: 'search', value: view.find, placeholder: 'e.g. Bumrah', oninput: (e) => { view.find = e.target.value; fill(); }});
+    const role = make('select.dash-select', {onchange: (e) => { view.role = e.target.value; fill(); }}, [['', 'Everyone'], ['Batter', 'Batters'], ['Keeper', 'Keepers'], ['All-rounder', 'All-rounders'], ['Bowler', 'Bowlers']].map(([v, t]) => make('option', {value: v, selected: view.role === v}, t)));
+    fill();
+    return {fill, info, filters: [make('label', null, 'Find a player', search), make('label', null, 'Role', role)],
+      table: make('div.tc-wrap.df-pool', {tabIndex: 0}, make('table.tc-table', null, make('caption.tc-vh', null, 'Players still available'), make('thead', null, head), body))};
   }
   function draft() {
     step('draft');
     const n = count(), side = turnAt(n), mine = human(side);
     const clock = make('div.df-clock', {'data-turn': side}, make('strong', null, mine ? (S.rival === 'friend' ? `${S.names[side]} to pick` : 'Your pick') : `${S.names[1]} are thinking…`),
       make('span', null, S.latest ? `${S.names[S.latest.side]} took ${S.latest.q.name}` : `${S.names[side]} won the toss and pick first`), make('span', null, `Round ${Math.floor(n / 2) + 1} of 11`));
-    const body = make('tbody'), head = make('tr'), info = make('p.tc-note');
-    const cols = [['Player'], ['Role', '', 'df-hide'], ['Bat', 'rBat'], ['Bowl', 'rBowl'], ['Value', 'worth']];
-    function fill() {
-      const all = pool(), find = S.find.trim().toLowerCase();
-      const rows = all.filter((q) => (!S.role || q.role === S.role || (S.role === 'Keeper' && q.keep)) && (!find || q.name.toLowerCase().includes(find)))
-        .sort((a, b) => (b[S.sort] == null ? -99 : b[S.sort]) - (a[S.sort] == null ? -99 : a[S.sort]) || b.worth - a.worth);
-      head.replaceChildren(...cols.map(([t, k, c]) => make(`th${k ? '.tc-num' : ''}${c ? '.' + c : ''}`, {scope: 'col', 'data-field': k || null, tabIndex: k ? 0 : -1, 'aria-sort': k && S.sort === k ? 'descending' : null,
-        title: k === 'worth' ? 'Runs a match he adds to an average side, batting and bowling together' : null,
-        onclick: k ? () => { S.sort = k; fill(); } : null, onkeydown: k ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); S.sort = k; fill(); } } : null}, t)), make('th', {scope: 'col'}, make('span.tc-vh', null, 'Pick')));
-      body.replaceChildren(...rows.slice(0, 80).map((q) => {
-        const fits = E.allowed(S.xi[side], q);
-        return make('tr', null,
-          make('td.df-who', null, make('b', null, q.name), make('small', null, [q.style, q.keep && 'keeps wicket', q.last < YEAR - 1 && `last seen ${q.last}`].filter(Boolean).join(' · ') || DATA.meta.leagues[q.lg[0]])),
-          make('td.df-hide', null, q.role), make('td.tc-num', null, chip(q.rBat, tells(q, 0))), make('td.tc-num', null, chip(q.rBowl, tells(q, 1))),
-          make('td.tc-num', null, `${q.worth >= 0 ? '+' : '−'}${Math.abs(q.worth).toFixed(1)}`),
-          make('td', null, make('button.tc-btn.df-pick', {type: 'button', disabled: !mine || !fits, title: fits ? null : 'You must leave room for five bowlers and a keeper', 'aria-label': `Pick ${q.name}`, onclick: () => take(side, q)}, 'Pick')));
-      }));
-      info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.` : 'Nobody matches. Try another role or name.';
-    }
-    const search = make('input.tc-search', {type: 'search', value: S.find, placeholder: 'e.g. Bumrah', oninput: (e) => { S.find = e.target.value; fill(); }});
-    const role = make('select.dash-select', {onchange: (e) => { S.role = e.target.value; fill(); }}, [['', 'Everyone'], ['Batter', 'Batters'], ['Keeper', 'Keepers'], ['All-rounder', 'All-rounders'], ['Bowler', 'Bowlers']].map(([v, t]) => make('option', {value: v, selected: S.role === v}, t)));
-    fill();
+    const t = poolTable(S, {all: pool, fits: (q) => E.allowed(S.xi[side], q), mine: () => mine, take: (q) => take(side, q)});
     show(clock, make('div.df-room', null, xiList(0),
-      make('section.tc-card.df-mainpool', null, make('div.df-row', null, make('label', null, 'Find a player', search), make('label', null, 'Role', role),
+      make('section.tc-card.df-mainpool', null, make('div.df-row', null, t.filters,
         mine && make('button.tc-btn', {type: 'button', onclick: () => take(side, E.pick(S.xi[side], pool(), 1, rng, 0))}, 'Pick for me'),
         make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Start over')),
-      make('div.tc-wrap.df-pool', {tabIndex: 0}, make('table.tc-table', null, make('caption.tc-vh', null, 'Players still available'), make('thead', null, head), body)), info), xiList(1)));
+      t.table, t.info), xiList(1)));
     if (!mine) timer = setTimeout(rivalPick, 650);
   }
 
@@ -184,13 +205,17 @@
     make('div.df-two', null, sheet(0), sheet(1)), make('p.tc-note', null, '† can keep wicket. Overs shown are the plan; whoever captains can change it.'));
     run();
   }
-  function oddsBar(a) {
-    return make('div.df-odds', {role: 'img', 'aria-label': `${S.names[0]} ${pct(a)}, ${S.names[1]} ${pct(1 - a)}`}, make('i', {style: `width:${(100 * a).toFixed(1)}%`}, a > 0.12 ? `${S.names[0]} ${pct(a)}` : ''), make('i', null, a < 0.88 ? `${pct(1 - a)} ${S.names[1]}` : ''));
+  function oddsBar(a, names) {
+    names = names || S.names;
+    return make('div.df-odds', {role: 'img', 'aria-label': `${names[0]} ${pct(a)}, ${names[1]} ${pct(1 - a)}`}, make('i', {style: `width:${(100 * a).toFixed(1)}%`}, a > 0.12 ? `${names[0]} ${pct(a)}` : ''), make('i', null, a < 0.88 ? `${pct(1 - a)} ${names[1]}` : ''));
   }
 
   // ---------- 4. the match ----------
+  // A season match: o = {names, order: [your XI, theirs], ground, captain, after(match) once it is over, which may return a line to
+  // show under the result, and leave()}
+  function playFor(o) { S = Object.assign({rival: 'fair'}, o); toss(); }
   function toss() {
-    step('match');
+    step('match', !!S.after);
     const w = Math.floor(rng() * 2);
     if (!human(w)) {
       const bat = rng() < 0.4;
@@ -359,14 +384,14 @@
   }
 
   // ---------- the scorecard ----------
-  function card(n) {
-    const inn = M.inn[n], side = n ? 1 - M.first : M.first;
+  const card = (n) => scorecard(M.inn[n], S.names[n ? 1 - M.first : M.first]);
+  function scorecard(inn, name) {
     const how = (i) => (inn.out[i] == null ? (i === inn.striker || i === inn.partner ? 'not out' : null) : inn.out[i] < 0 ? 'run out' : `out to ${inn.bowlers[inn.out[i]].name}`);
     const num = (...l) => l.map((x) => make('td.tc-num', null, String(x)));
     const th = (l) => make('thead', null, make('tr', null, l.map((t, i) => make(`th${i ? '.tc-num' : ''}`, {scope: 'col'}, t))));
     const used = inn.bowled.map((b, i) => i).filter((i) => inn.bowled[i] || inn.conceded[i]);
     const wait = inn.bat.filter((q, i) => how(i) == null);
-    return make('section.tc-card.df-card', null, make('h3.tc-h3', null, `${S.names[side]} ${inn.runs}/${inn.wickets} (${overs(inn.balls)})`),
+    return make('section.tc-card.df-card', null, make('h3.tc-h3', null, `${name} ${inn.runs}/${inn.wickets} (${overs(inn.balls)})`),
       make('div.df-scroll', null, make('table.tc-table', null, th(['Batter', 'R', 'B', '4s', '6s', 'SR']), make('tbody', null, inn.bat.map((q, i) => (how(i) == null ? null : make('tr', null, make('td', null, q.name, make('small', null, how(i))), num(inn.made[i], inn.faced[i], inn.fours[i], inn.sixes[i], inn.faced[i] ? Math.round(100 * inn.made[i] / inn.faced[i]) : '–')))).filter(Boolean)))),
       make('p.tc-note', null, `Extras ${inn.extras}.${wait.length ? ` Did not bat: ${wait.map((q) => q.name).join(', ')}.` : ''}`),
       make('div.df-scroll', null, make('table.tc-table', null, th(['Bowler', 'O', 'R', 'W', 'Dots', 'Econ']), make('tbody', null, used.map((i) => make('tr', null, make('td', null, inn.bowlers[i].name), num(overs(inn.bowled[i]), inn.conceded[i], inn.took[i], inn.dots[i], inn.bowled[i] ? (6 * inn.conceded[i] / inn.bowled[i]).toFixed(1) : '–')))))));
@@ -377,11 +402,13 @@
     const value = new Map();
     [[a, 'bat', 'batValue'], [b, 'bat', 'batValue'], [a, 'bowlers', 'bowlValue'], [b, 'bowlers', 'bowlValue']].forEach(([inn, who, k]) => inn[who].forEach((q, i) => value.set(q, (value.get(q) || 0) + inn[k][i])));
     const [star, runs] = [...value].sort((x, y) => y[1] - x[1])[0];
-    if (!M.counted) { M.counted = true; S.series = S.series || [0, 0, 0]; S.series[w == null ? 2 : w]++; say(margin); }
+    if (!M.counted) { M.counted = true; S.series = S.series || [0, 0, 0]; S.series[w == null ? 2 : w]++; say(margin); if (S.after) M.note = S.after({innings: [a, b], first: M.first}); }
     const n = S.series;
     show(make('div.tc-card', null, make('p.df-win', null, margin),
       make('p.tc-p', null, make('b', null, `Player of the match: ${star.name}`), `, worth ${runs.toFixed(0)} runs more than an average player facing and bowling the same balls.`),
+      M.note && make('p.tc-p', null, M.note),
       n[0] + n[1] + n[2] > 1 && make('p.tc-note', null, `Series so far: ${S.names[0]} ${n[0]}, ${S.names[1]} ${n[1]}${n[2] ? `, ${n[2]} tied` : ''}.`),
+      S.after ? make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: S.leave}, 'Back to the season')) :
       make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: toss}, 'Play again'), make('button.tc-btn', {type: 'button', onclick: sheets}, 'Back to team sheets'),
         make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { store.set(null); history.replaceState(null, '', location.pathname); S = null; setup(); }}, 'New draft')), worm()),
     make('div.df-two', null, card(0), card(1)));
@@ -402,6 +429,8 @@
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();
+    season = DraftSeasonPage({$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
+      later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
     const link = shared();
     if (link) { S = link; sheets(); } else setup();
   }).catch((err) => {
