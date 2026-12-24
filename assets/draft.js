@@ -30,6 +30,7 @@
 
   function step(name, inSeason, second) {
     clearTimeout(timer);
+    if (G && name !== 'match') { const g = G; G = null; g.close(); }
     $('#df-steps [data-step="draft"]').textContent = second || '2. Draft';
     $('#df-steps [data-step="sheets"]').textContent = inSeason ? '3. The season' : '3. Team sheets';
     document.querySelectorAll('#df-steps li').forEach((li) => { if (li.dataset.step === name) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
@@ -263,8 +264,35 @@
     M.inn.push(E.innings(S.order[first].slice(), S.order[1 - first].slice(), M.env, 0));
     M.odds[0][1] = chance();
     paint();
+    if (!G && !NET && window.STADIUM && wants3d.get()) open3d(); else if (G && G.on()) G.board(shown());
   }
   let M = null;
+
+  // ---------- the 3D ground (assets/stadium-panel.js) ----------
+  // The engine has already played the ball; the ground acts it out, and the page shows the score when it is over. Not offered in a
+  // match against another device, where both screens move together.
+  let G = null;
+  const wants3d = keep('draft-3d');
+  function open3d() {
+    wants3d.set(true);
+    const g = G = window.StadiumPanel({closed: () => { G = null; wants3d.set(null); paint(); }});
+    paint();
+    g.open().then((ok) => { if (G !== g) return; if (!ok) { G = null; wants3d.set(null); no3d = true; } else g.board(shown()); if (M && !g.busy()) paint(); });
+  }
+  let no3d = false;
+  function shown() {
+    const inn = now(), side = batting(), need = inn.target - inn.runs, left = 120 - inn.balls;
+    return {side, team: S.names[side], score: `${inn.runs}/${inn.wickets}`, note: !inn.target ? `${overs(inn.balls)} overs` : need <= 0 ? 'Target reached' : inn.done ? (need === 1 ? 'Scores level' : `Fell ${need - 1} short`) : `Need ${need} from ${left}`};
+  }
+  // Shows ball e, which has just been bowled, then the page behind it.
+  function reveal(e) {
+    if (!G || !G.on() || NET || !e) { paint(); return; }
+    clearTimeout(timer);
+    const g = G, m = M, talk = M.talk.find((t) => t.at && (t.cls !== 'is-over'));
+    G.focus = document.activeElement && stage.contains(document.activeElement) && !g.el.contains(document.activeElement) ? document.activeElement.textContent : null;
+    stage.querySelectorAll('button,select').forEach((b) => { if (!g.el.contains(b) && b.textContent !== 'Pause') b.disabled = true; });
+    g.play(e, {...shown(), bowler: now().bowlers[e.bowler].id, text: talk && talk.text}, M.speed > 1000 ? 0.85 : M.speed > 300 ? 1.25 : 2.6).then(() => { if (M === m && G === g) paint(); });
+  }
   const now = () => M.inn[M.n];
   const batting = () => (M.n ? 1 - M.first : M.first);
   // side 0's chance of winning from here
@@ -330,19 +358,17 @@
   function play(until) {
     let e;
     do { if (question()) break; e = bowl(); } while (!now().done && !until(e));
-    paint();
+    reveal(e);
   }
   function tick() {
     if (!M || !M.auto || now().done || question()) { if (M) { paint(); } return; }
-    bowl();
-    paint();
+    reveal(bowl());
   }
 
   function chooseBowler(i) {
     if (NET) { NET.act({t: 'over', id: now().bowlers[i].id, n: overNo()}); return; }
     setBowler(i);
-    bowl({bowler: i});
-    paint();
+    reveal(bowl({bowler: i}));
   }
   function setBowler(i) {
     const inn = now();
@@ -397,13 +423,15 @@
   }
 
   function paint() {
+    if (G && G.busy()) return;                        // it paints when the ball is dead
     clearTimeout(timer);
     const inn = now(), side = batting(), ask = question(), g = DATA.grounds[S.ground];
-    if (M.over22) { result(); return; }
+    if (M.over22) { result(); if (G && G.on() && !NET) { stage.prepend(G.el); if (M.result != null && !M.cheered) { M.cheered = true; G.win(M.result); } } return; }
     const left = 120 - inn.balls, need = inn.target - inn.runs;
     const bowler = inn.bowler != null ? inn.bowler : inn.lastBowler;
     const btn = (text, fn, cls) => make(`button.tc-btn${cls || ''}`, {type: 'button', onclick: fn}, text);
-    const keepFocus = document.activeElement && stage.contains(document.activeElement) ? document.activeElement.textContent : null;
+    const keepFocus = document.activeElement && stage.contains(document.activeElement) ? document.activeElement.textContent : G && G.focus || null;
+    if (G) G.focus = null;
     const speed = make('label', null, 'Speed', make('select.dash-select', {onchange: (e) => { M.speed = +e.target.value; paint(); }}, [[1100, 'Slow'], [550, 'Normal'], [120, 'Fast']].map(([v, t]) => make('option', {value: v, selected: M.speed === v}, t))));
     const controls = NET ? (M.between ? btn('Start the chase', () => NET.act({t: 'chase'}), '.tc-btn-primary') : [!ask && !M.rolling && make('span.tc-note', {role: 'status'}, NET.plan[1 - side] ? 'The next over is coming up.' : `${S.names[1 - side]} to choose who bowls over ${inn.balls / 6 + 1}…`), speed]) : M.between ? btn(`Start the chase`, chase, '.tc-btn-primary') : ask ? null : [
       btn('Next ball', () => { M.auto = false; play(() => true); }, '.tc-btn-primary'), btn('To the end of the over', () => { M.auto = false; play((e) => e.end); }),
@@ -415,6 +443,7 @@
       make('div.df-score', null, make('div', null, make('p.df-side', null, `${S.names[side]} batting`), make('h2', null, `${inn.runs}/${inn.wickets}`)),
         make('div.df-eq', null, make('p.df-side', null, `${overs(inn.balls)} overs`), make('p', null, M.between ? 'Innings break' : inn.target ? `Need ${need} from ${left}` : `Run rate ${(inn.balls ? 6 * inn.runs / inn.balls : 0).toFixed(2)}`), make('p', null, g.city ? `${g.name}, ${g.city}` : g.name))),
       oddsBar(p),
+      !NET && (G ? G.el : window.STADIUM && make('div.df-row', null, btn('Watch in the 3D stadium', open3d), no3d && make('span.tc-note', {role: 'status'}, 'The 3D stadium didn’t open in this browser. The match plays on without it.'))),
       ask === 'bowler' && askBowler(inn), make('div.df-row', null, controls, !M.between && askNext(inn)),
       make('div.df-mid', null,
         make('div', null, make('div.df-balls', {'aria-label': 'This over'}, M.over.length ? M.over.map(ballMark) : make('span.tc-note', null, 'First ball coming up')),
@@ -423,7 +452,7 @@
         make('ol.df-talk', {tabIndex: 0, 'aria-label': 'Commentary'}, M.talk.slice(0, 150).map((t) => make(`li${t.cls ? '.' + t.cls : ''}`, null, make('span', null, t.at), make('span', null, t.text)))))));
     if (keepFocus) { const b = [...stage.querySelectorAll('button')].find((x) => x.textContent === keepFocus); if (b) b.focus({preventScroll: true}); }
     if (M.rolling) timer = setTimeout(roll, M.speed);
-    if (M.auto && !inn.done && !ask) timer = setTimeout(tick, M.speed);
+    if (M.auto && !inn.done && !ask) timer = setTimeout(tick, G && G.on() ? Math.min(M.speed, 350) : M.speed);
   }
 
   // ---------- the scorecard ----------
