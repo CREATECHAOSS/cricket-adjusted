@@ -227,6 +227,42 @@ const tests = {
     assert(r.runs.every((x, i) => !i || r.runs[i - 1].r >= x.r) && r.wickets[0].w > 0 && c.best.no >= 1);
     same(r.runs[0].r, Math.max(...Object.values(c.club).map((x) => x.r)));
   },
+  'the owner: one target a season, judged once, and never the sack before two seasons'() {
+    const {c, rng} = drafted(21);
+    assert(!C.target({season: Object.assign(L.create({name: 'M', ground: 'MCG', pool: 'now'}, random(1)))}));
+    const goal = copy(C.target(c));
+    assert([4, 6, 7].includes(goal.place) && goal.no === 1);
+    c.season.squads[0].reverse(); same(C.target(c), goal);
+    c.owner.trust = 1; c.owner.goal.place = 0;             // nothing is good enough
+    season(c, rng);
+    same([c.owner.trust, c.owner.terms, c.owner.sacked, c.owner.last.was], [0, 1, false, 1]);
+    const once = copy(c.owner); C.close(c); same(c.owner, once);
+    same(copy(C.restore(copy(c), rng).owner), once);
+    C.next(c, rng); assert(C.target(c) === null); C.keep(c, [], rng); C.buy(c); C.settle(c, rng, true);
+    same([C.target(c).no, c.owner.trust], [2, 0]);
+  },
+  'a sacked manager changes clubs: seats swapped, histories intact, or he stays without an owner'() {
+    const x = drafted(22), {c, rng} = x;
+    for (let y = 1; y <= 2; y++) { season(c, rng); if (y < 2) auto(c, rng); }
+    c.owner.sacked = true;
+    const stay = C.restore(copy(c), rng), s = c.season, was = copy({names: s.names, homes: s.homes}), titles = C.records(c).titles, by = Object.fromEntries(C.records(c).champions.map((n, t) => [s.names[t], n])), at = c.log.map((l) => l.at[0]);
+    const job = C.jobs(c)[1], men = L.fresh && s.squads[job].slice();
+    assert(C.jobs(c).length === 3 && !C.jobs(c).includes(0));
+    const best = c.best && was.names[c.best.h === 0 ? c.best.a : c.best.h];
+    assert(C.next(c, rng, job));
+    const n = c.season;
+    same([n.names[0], n.names[job], n.homes[0], n.homes[job]], [was.names[job], was.names[0], was.homes[job], was.homes[0]]);
+    same(n.squads[0].slice().sort(), men.sort()); same(new Set(n.order).size, 8);
+    same([c.owner.trust > 0, c.owner.sacked, Object.keys(c.club).length], [true, false, 0]);
+    same(C.records(c).titles, titles); same(Object.fromEntries(C.records(c).champions.map((k, t) => [n.names[t], k])), by);
+    same(c.log.map((l) => l.at[l.me]), at); assert(c.log.every((l) => l.club === was.names[0]));
+    if (c.best) same(c.best.them, best);
+    const back = C.restore(copy(c), rng); same(copy(back), copy(c));
+    assert(C.keep(c, C.chooseKeep(n, 0), rng)); C.buy(c); C.settle(c, rng, true); season(c, rng); lawful(c.season);
+    same(c.log.length, 3); same(c.log[2].me, undefined);
+    assert(C.next(stay, rng, 0)); same([stay.season.names, stay.owner], [was.names, {off: true}]);
+    C.keep(stay, [], rng); C.buy(stay); C.settle(stay, rng, true); assert(C.target(stay) === null); season(stay, rng); same(C.restore(copy(stay), rng).owner, {off: true});
+  },
   'form: nothing in the first season, mild after it, the same when asked again, gone when switched off'() {
     const {c, rng} = drafted(10), id = c.season.squads[0][0];
     same([L.formOf(c.season, id), L.fresh(c.season, id) === L.get(id)], [0, true]);

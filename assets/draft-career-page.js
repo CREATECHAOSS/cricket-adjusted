@@ -187,6 +187,27 @@
         make('div.df-row', null, left > 0 && btn('Offer the trade', offer), make('p.tc-p', {role: 'status', style: 'margin:0'}, d.word || (left ? '' : 'You have made all your trades for now.'))));
     }
 
+    // ---------- the owner ----------
+    const WANTS = {4: 'a place in the play-offs', 6: 'a finish in the top six', 7: 'anything but last place'};
+    const mind = (x) => (x >= 75 ? 'delighted' : x >= 45 ? 'content' : x >= 25 ? 'uneasy' : 'losing patience');
+    const trust = (x) => make('span.df-trust', null, make('i', {'aria-hidden': 'true'}, make('b', {style: `width:${x}%`})), `Trust in you: ${x} out of 100, ${mind(x)}`);
+    // One line for the hub: what he wants and how you stand.
+    function ownerLine() {
+      const c = career(), goal = C.target(c);
+      return goal && make('p.df-owner', null, make('span', null, 'The owner wants ', make('b', null, WANTS[goal.place]), '.'), trust(c.owner.trust));
+    }
+    // After the season: his verdict, or the sack and who else would have you. go(club) starts the next season there.
+    function verdict(go) {
+      const c = career(), s = c.season, o = c.owner, l = o && o.last;
+      if (!l || o.off || l.no !== C.no(s)) return null;
+      const said = `The owner wanted ${WANTS[l.place]}. You finished ${l.at === 1 ? 'as champions' : nth(l.at)}.`;
+      if (!o.sacked) return make('section.tc-card', null, make('h3.tc-h3', null, 'The owner’s verdict'), make('p.tc-p', null, `${said} ${o.trust > l.was ? 'That went down well.' : o.trust ? 'That went down badly.' : 'One more like that and you’re out.'}`), make('p.df-owner', null, trust(o.trust)));
+      const last = c.log[c.log.length - 1];
+      return make('section.tc-card', null, make('p.tc-eyebrow', null, `After ${plural(o.terms, 'season')}`), make('h2.tc-h2', null, 'You’ve been sacked'), make('p.tc-p', null, `${said} His patience has run out. Three clubs would have you, with their players and their ground. Your record comes with you.`),
+        make('ul.df-jobs', null, C.jobs(c).map((t) => { const top = s.squads[t].map((id) => L.fresh(s, id)).sort((a, b) => b.worth - a.worth)[0]; return make('li', null, make('span', null, make('b', null, s.names[t]), make('small', null, `Finished ${nth(last.at[t])}. Best player: ${top ? top.name : 'nobody'}.`)), btn(`Take charge of ${s.names[t]}`, () => go(t), '.tc-btn-primary')); })),
+        make('div.df-row', null, btn(`Stay at ${s.names[0]}, with no owner`, () => go(null))));
+    }
+
     // ---------- the club's records ----------
     function recordCard() {
       const c = career(), s = c.season, r = C.records(c), b = c.best, last = c.log.slice(-12).reverse();
@@ -195,16 +216,16 @@
         make('tbody', null, l.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, plural(x.s, 'season'))), num(x[k], x.m))))));
       const margin = () => { const [x, y] = b.inn; return b.first === 0 ? (x.runs === y.runs ? 'tied, but you went through' : `by ${plural(x.runs - y.runs, 'run')}`) : x.runs === y.runs ? 'tied, but you went through' : `by ${plural(10 - y.wickets, 'wicket')}`; };
       const rolls = s.names.map((name, t) => [name, r.champions[t]]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${n}`).join(', ');
-      return make('section.tc-card', null, make('h3.tc-h3', null, `${s.names[0]}: the record so far`), make('dl.df-awards', null,
+      return make('section.tc-card', null, make('h3.tc-h3', null, c.log.some((x) => x.club) ? 'Your record as a manager' : `${s.names[0]}: the record so far`), make('dl.df-awards', null,
         award('Titles', String(r.titles), `in ${plural(r.seasons, 'season')}`),
         r.served && award('Longest-serving player', r.served.n, `${plural(r.served.s, 'season')}, ${plural(r.served.m, 'match')}`),
-        b && award('Best win', `v ${s.names[b.h === 0 ? b.a : b.h]}`, `${margin()}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}, season ${b.no}`)),
+        b && award('Best win', `v ${b.them || s.names[b.h === 0 ? b.a : b.h]}`, `${margin()}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}, season ${b.no}`)),
       make('div.df-three.df-years', null, make('section', null, make('h3.tc-h3', null, c.log.length > last.length ? `Last ${last.length} seasons` : 'Season by season'), make('table.tc-table.df-board', null, heads([['Season'], ['Won–lost'], ['Finish']]),
-        make('tbody', null, last.map((x) => make(`tr${x.at[0] === 1 ? '.is-you' : ''}`, null, make('td', null, `Season ${x.no}`, make('small', null, `Champions: ${s.names[x.at.indexOf(1)]}`)), num(`${x.won}–${x.lost}${x.tied ? `–${x.tied}` : ''}`, x.at[0] === 1 ? 'Champions' : nth(x.at[0]))))))),
+        make('tbody', null, last.map((x) => make(`tr${x.at[x.me || 0] === 1 ? '.is-you' : ''}`, null, make('td', null, `Season ${x.no}${x.club ? `, ${x.club}` : ''}`, make('small', null, `Champions: ${s.names[x.at.indexOf(1)]}`)), num(`${x.won}–${x.lost}${x.tied ? `–${x.tied}` : ''}`, x.at[x.me || 0] === 1 ? 'Champions' : nth(x.at[x.me || 0]))))))),
       board('Most runs for the club', 'Runs', r.runs, 'r'), board('Most wickets for the club', 'Wkts', r.wickets, 'w')),
       make('p.tc-note', null, `Champions so far: ${rolls}. Highlighted players are in your squad now. Won–lost is the league; a finish of 1st to 4th counts the play-offs. The best win is the one your men were worth most in.`));
     }
 
-    return {keepPage, auctionPage, tradeCard, recordCard};
+    return {keepPage, auctionPage, tradeCard, recordCard, ownerLine, verdict};
   };
 })(window);
