@@ -105,6 +105,8 @@ The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
 
+**Links to a player.** `assets/player-link.js` adds a Copy link button to Player Lab on the Tests and White-Ball pages, and opens links such as `white-ball/?player=JJ%20Bumrah&role=bowl&format=IPL#player`. The name goes through the page's own search, which only picks players in the data.
+
 ### T20 Leagues layer
 
 `scripts/t20_global_ridge.py` reads `raw/ipl_json.zip` and ten men's competition ZIPs from [Cricsheet](https://cricsheet.org/downloads/) in `raw/leagues/` (kept out of git): `bbl`, `psl`, `cpl`, `sat`, `ilt`, `mlc`, `ntb`, `bpl`, `lpl` and `sma`, each as `<code>_male_json.zip`. It changes nothing on the IPL, T20I or ODI pages.
