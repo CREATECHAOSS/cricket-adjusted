@@ -63,7 +63,7 @@ def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     for asset in ('assets/theme.css', 'assets/tests-viz.css', 'assets/tests-viz.js', 'assets/tests-geography.js', 'assets/tests-polish.js',
                   'assets/tests-stories.js', 'assets/tests-venues.js', 'assets/tests-alltime.js',
-                  'assets/explain.js', 'assets/player-link.js', 'assets/tests-explainers.js', 'assets/wb-explainers.js',
+                  'assets/explain.js', 'assets/player-link.js', 'assets/phone-tables.js', 'assets/tests-explainers.js', 'assets/wb-explainers.js',
                   'assets/wb-engine.js', 'assets/wb-tactics.js', 'assets/wb-talent.js', 'assets/wb-match.js',
                   'assets/wb-stories.js', 'assets/wb-venues.js', 'assets/wb-alltime.js', 'assets/wb-auction.js', 'assets/leagues.js'):
         if f'../{asset}"' in body:

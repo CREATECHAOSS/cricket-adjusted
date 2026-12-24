@@ -213,7 +213,7 @@ def main(argv=None):
     ap.add_argument('--no-browser', action='store_true', help='skip the Chromium pass')
     ap.add_argument('--allow-fewer', action='store_true', help='warn, instead of failing, when a count went down')
     ap.add_argument('--base', default='HEAD', help='commit whose data the counts are compared with')
-    ap.add_argument('--jobs', type=int, default=3, help='test files run at once')
+    ap.add_argument('--jobs', type=int, default=4, help='test files run at once')
     a = ap.parse_args(argv)
     checks = [('Data', lambda: check_data(a.base)), ('Counts', lambda: check_counts(a.base)), ('Stamps', check_stamps),
               ('Tests', lambda: check_tests(a.jobs))]

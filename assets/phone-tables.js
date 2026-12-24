@@ -1,0 +1,36 @@
+// Ranking tables on a phone: the name stays put on the left and the table slides to the column it is sorted by, which would otherwise be off the screen.
+// Works from the header alone (aria-sort), so it doesn't care which script draws the rows.
+(function () {
+  'use strict';
+  const small = window.matchMedia('(max-width: 640px)');
+  const css = document.createElement('style');
+  css.textContent = [1, 2, 3].map((n) => `.pin-${n} tr > :nth-child(${n})`).reduce((out, cell) => `${out}
+${cell}{position:sticky;left:0;z-index:1;background:var(--color-panel);white-space:normal;min-width:92px;max-width:136px;box-shadow:inset 0 -1px 0 var(--color-border-line),7px 0 8px -7px rgb(0 0 0/.35)}
+${cell.replace(' tr', ' thead tr')}{z-index:2;background:var(--color-bg)}
+${cell.replace(' tr', ' tr.viz-selected')}{background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--color-panel)}`, '@media (max-width:640px){') + '\n}';
+  document.head.append(css);
+
+  function follow(table) {
+    const wrap = table.closest('.tc-wrap') || table.parentElement;
+    let done = null, put = 0;                          // the column shown and where that left the table; once the reader moves it, it is his
+    function look() {
+      const heads = [...table.querySelectorAll('thead tr:last-child > th')];
+      const name = heads.findIndex((th) => /^(player|name)$/.test(th.dataset.field || '') || /^(player|batter|bowler|league)\b/i.test(th.textContent.trim()));
+      for (const n of [1, 2, 3]) table.classList.toggle(`pin-${n}`, name === n - 1);
+      const at = heads.findIndex((th) => th.hasAttribute('aria-sort') && th.getAttribute('aria-sort') !== 'none');
+      if (!small.matches || name < 0 || at < 0 || (at === done && Math.abs(wrap.scrollLeft - put) > 2) || !wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return;
+      done = at;
+      if (at > name) wrap.scrollLeft = Math.max(0, heads[at].offsetLeft + heads[at].offsetWidth + 10 - wrap.clientWidth);
+      put = wrap.scrollLeft;
+    }
+    let due = 0;
+    const soon = () => { if (!due) due = requestAnimationFrame(() => { due = 0; look(); }); };
+    new MutationObserver(soon).observe(table, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-sort']});
+    // A table in a closed tab has no width until it opens, and its columns widen as rows and fonts arrive.
+    if (window.ResizeObserver) { const o = new ResizeObserver(soon); o.observe(wrap); o.observe(table); }
+    if (document.fonts) document.fonts.ready.then(soon);
+    small.addEventListener('change', soon);
+    soon();
+  }
+  document.querySelectorAll('.tc-table').forEach(follow);
+})();
