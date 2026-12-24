@@ -1,5 +1,8 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
-import datetime, json, os, re, hashlib
+import datetime, html, json, os, re, sys, hashlib
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
+from share_cards import CARDS
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -134,6 +137,24 @@ def draft_page(body, repo):
 </html>
 """
 
+def share_tags(name, repo):
+    """What a chat app or social site shows for a link to the page (scripts/share_cards.py draws the picture)."""
+    folder, headline, under, _ = CARDS[name]
+    owner, project = repo.split('/')
+    site = f'https://{owner.lower()}.github.io/{project}/'
+    tags = [('og:type', 'website'), ('og:site_name', 'Cricket, adjusted'), ('og:title', headline), ('og:description', under), ('og:url', site + folder),
+            ('og:image', f'{site}assets/cards/{name}.png?v={ver(f"assets/cards/{name}.png")}'), ('og:image:width', '1200'), ('og:image:height', '630'),
+            ('og:image:alt', f'{headline.rstrip("?")}: {under}')]
+    return ''.join(f'<meta property="{k}" content="{html.escape(v)}">\n' for k, v in tags) + '<meta name="twitter:card" content="summary_large_image">\n'
+
+def add_share_tags(name, repo):
+    path = CARDS[name][0] + 'index.html'
+    text = open(path, encoding='utf-8').read()
+    text = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n', '', text)        # index.html keeps last week's
+    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + share_tags(name, repo), text, count=1)
+    assert n == 1, f'{path} has no title line'
+    open(path, 'w', encoding='utf-8', newline='\n').write(text)
+
 def replay_page(body, repo):
     """Change One Ball: assets/replay.js fetches the match list, then one season's balls at a time."""
     for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/replay.js'):
@@ -212,4 +233,6 @@ if __name__ == '__main__':
     home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
     assert n_stamps == 1, 'index.html lost its data-through stamp'
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
+    for name in CARDS:
+        add_share_tags(name, repo)
     print('built; data through', known['all']['through'])
