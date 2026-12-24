@@ -6,6 +6,7 @@ const at = (...p) => path.join(__dirname, '..', ...p);
 const {Engine, random} = require(at('assets', 'draft-engine.js')), {Season, form, SQUAD, PICKS} = require(at('assets', 'draft-season.js'));
 const {Career, PURSE, MIN, KEEP, DEALS} = require(at('assets', 'draft-career.js')), data = require(at('data', 'draft', 'profiles.json'));
 const E = Engine(data.tables), L = Season(E, data), C = Career(E, data, L);
+E.weigh(data.players);                            // as the page does
 const copy = (x) => JSON.parse(JSON.stringify(x)), same = assert.deepStrictEqual, sum = (l) => l.reduce((a, b) => a + b, 0), teams = [...Array(8).keys()];
 
 function drafted(seed, o) {

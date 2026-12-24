@@ -19,11 +19,11 @@
   const last = (q) => q.name;
   const overs = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
   const pct = (x) => `${Math.round(100 * x)}%`;
-  const keep = (key) => ({
-    get() { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } },
-    set(v) { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); return true; } catch (e) { return false; /* private window: play on without saving */ } },
+  const keep = (key, box = () => localStorage) => ({
+    get() { try { return JSON.parse(box().getItem(key)); } catch (e) { return null; } },
+    set(v) { try { if (v) box().setItem(key, JSON.stringify(v)); else box().removeItem(key); return true; } catch (e) { return false; /* private window: play on without saving */ } },
   });
-  const store = keep('draft');
+  const store = keep('draft'), netStore = keep('draft-online'), tabStore = keep('draft-online', () => sessionStorage);
 
   let DATA, E, byId, rng, S = null, timer = null, season = null;
   const LEVELS = {easy: 3.5, fair: 1.2, hard: 0};
@@ -36,14 +36,14 @@
   }
   const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
 
-  // ---------- ratings: 60 is a typical regular, 99 the ceiling ----------
+  // ---------- ratings: 70 is a typical regular, 99 the best in the file ----------
   let rated;                                         // the same marks for a player whose form has changed him (career mode)
   function rate() {
     const scale = (score, regular) => {
-      const l = DATA.players.filter(regular).map(score), m = l.reduce((a, b) => a + b, 0) / l.length, sd = Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length);
-      return (q) => Math.max(1, Math.min(99, Math.round(60 + 15 * (score(q) - m) / sd)));
+      const l = DATA.players.filter(regular).map(score), m = l.reduce((a, b) => a + b, 0) / l.length, top = Math.max(...l);
+      return (q) => Math.max(1, Math.min(99, Math.round(70 + 29 * (score(q) - m) / (top - m))));
     };
-    const bat = scale(E.batScore, (q) => q.balls[0] >= 500 && q.pos <= 7), bowl = scale(E.bowlScore, (q) => q.bowlf && q.balls[1] >= 500);
+    const bat = scale(E.batScore, (q) => E.balls(q, 0) >= 1500), bowl = scale(E.bowlScore, (q) => q.bowlf && E.balls(q, 1) >= 1500);
     const none = E.teamWorth([]), marks = (q) => {
       const w = E.teamWorth([q]);
       q.rBat = bat(q); q.rBowl = q.bowlf ? bowl(q) : null; q.worth = w.bat + w.bowl - none.bat - none.bowl;
@@ -51,49 +51,54 @@
     rated = (q) => { if (!done.has(q)) { done.add(q); marks(q); } return q; };
     for (const q of DATA.players) {
       marks(q);
-      const both = q.bowlf && q.rBat >= 45 && q.pos <= 8;
+      const both = q.bowlf && q.rBat >= 57 && q.pos <= 8;
       q.role = both ? 'All-rounder' : q.bowlf && (q.pos > 7 || q.rBowl > q.rBat) ? 'Bowler' : q.keep ? 'Keeper' : 'Batter';
     }
   }
   const chip = (v, title) => (v == null ? make('span.df-none', null, '–') : make('span.df-rate', {style: `--v:${Math.max(0, (v - 40) * 0.9)}`, title}, String(v)));
-  const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls`);
+  const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls, from ${E.balls(q, k).toLocaleString('en-GB')} balls`);
 
   // ---------- 1. set up ----------
   function setup() {
+    hangUp();
     step('setup');
-    const saved = store.get(), pick = (name, legend, opts) => make('fieldset.df-choice', null, make('legend', null, legend),
+    const saved = store.get(), away = unfinished(), pick = (name, legend, opts) => make('fieldset.df-choice', null, make('legend', null, legend),
       make('div.df-opts', null, opts.map(([v, title, note], i) => make('label.df-opt', null, make('input', {type: 'radio', name, value: v, checked: i === 0}), make('b', null, title), note))));
     const form = make('form.tc-card', {onsubmit(e) {
       e.preventDefault();
-      const f = new FormData(form), friend = f.get('rival') === 'friend';
+      const f = new FormData(form), friend = f.get('mode') === 'friend';
+      if (friend && f.get('where') === 'online') { host({pool: f.get('pool'), name: (f.get('name') || '').trim() || 'Player 1'}); return; }
       if (f.get('mode') === 'season') { season.begin({name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
-      begin({pool: f.get('pool'), rival: f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
+      begin({pool: f.get('pool'), rival: friend ? 'friend' : f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
     make('h2.tc-h2', null, 'Set up your draft'),
-    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against one rival, then settle it'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
+    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against the computer, then settle it'], ['friend', 'A match with a friend', 'Take turns picking, then play it out: on this screen or each on your own'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
     pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
       ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']]),
+    make('div', {id: 'df-where', hidden: true}, pick('where', 'Where is your friend?', [['online', 'On another device', 'You get a link to send. Both of you need to be online at the same time'], ['here', 'Right here', 'Pass this screen back and forth']])),
     make('div', {id: 'df-one'}, pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
-      ['easy', 'A fan', 'Picks with the heart'], ['friend', 'A friend', 'Take turns on this screen']])),
+      ['easy', 'A fan', 'Picks with the heart']])),
     make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Your XI', autocomplete: 'off'})),
       make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), season.fields()),
     make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Start the draft'),
       saved && saved.xi && make('button.tc-btn', {type: 'button', onclick: () => resume(saved)}, 'Carry on with your last draft'),
+      away && make('button.tc-btn', {type: 'button', onclick: async () => { if (await elsewhere(away)) say('That match is open in another tab.'); else connect(away); }}, 'Carry on with your online match'),
       season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
     season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
     form.addEventListener('change', () => {
-      const f = new FormData(form), league = f.get('mode') === 'season', note = $('#df-replace', form);
-      $('#df-one', form).hidden = league;
+      const f = new FormData(form), league = f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
+      $('#df-one', form).hidden = league || friend;
       $('#df-season', form).hidden = !league;
-      $('#df-name2', form).hidden = league || f.get('rival') !== 'friend';
+      $('#df-where', form).hidden = !friend;
+      $('#df-name2', form).hidden = !friend || f.get('where') === 'online';
       if (note) note.hidden = !league;
     });
     show(form);
   }
   let YEAR = 2026;
   function begin(o) { S = Object.assign({sort: 'worth', role: '', find: ''}, o); save(); draft(); }
-  function save() { store.set({pool: S.pool, rival: S.rival, first: S.first, names: S.names, xi: S.xi.map((l) => l.map((q) => q.id))}); }
+  function save() { if (!NET) store.set({pool: S.pool, rival: S.rival, first: S.first, names: S.names, xi: S.xi.map((l) => l.map((q) => q.id))}); }
   function resume(v) {
     const xi = v.xi.map((l) => l.map((i) => byId.get(i)).filter(Boolean));
     if (xi[0].length + xi[1].length !== v.xi[0].length + v.xi[1].length) { store.set(null); setup(); return; }   // a player left the data
@@ -105,7 +110,8 @@
   // Snake order: first, second, second, first, first, ...
   const turnAt = (n) => (Math.floor(n / 2) % 2 ? 1 - n % 2 : n % 2) ^ S.first;
   const count = () => S.xi[0].length + S.xi[1].length;
-  const human = (side) => side === 0 || S.rival === 'friend';
+  const human = (side) => (NET ? side === NET.side : side === 0 || S.rival === 'friend');
+  const twoHere = () => S.rival === 'friend' && !NET;      // two people on this one screen
   function pool() {
     const gone = new Set(S.xi.flat());
     return DATA.players.filter((q) => !gone.has(q) && (S.pool === 'all' || (S.pool === 'ipl' ? q.lg.includes(0) : q.last >= YEAR - 1)));
@@ -117,6 +123,7 @@
     say(`${S.names[side]} picked ${q.name}.`);
     if (count() === 22) sheets(); else draft();
   }
+  const choose = (side, q) => (NET ? NET.act({t: 'pick', id: q.id, n: count()}) : take(side, q));
   function rivalPick() {
     const n = count();
     let wait = 0;                                   // picks the other side makes before this one comes round again
@@ -162,15 +169,17 @@
   function draft() {
     step('draft');
     const n = count(), side = turnAt(n), mine = human(side);
-    const clock = make('div.df-clock', {'data-turn': side}, make('strong', null, mine ? (S.rival === 'friend' ? `${S.names[side]} to pick` : 'Your pick') : `${S.names[1]} are thinking…`),
+    const clock = make('div.df-clock', {'data-turn': side}, make('strong', null, mine ? (twoHere() ? `${S.names[side]} to pick` : 'Your pick') : NET ? `${S.names[side]} to pick…` : `${S.names[1]} are thinking…`),
       make('span', null, S.latest ? `${S.names[S.latest.side]} took ${S.latest.q.name}` : `${S.names[side]} won the toss and pick first`), make('span', null, `Round ${Math.floor(n / 2) + 1} of 11`));
-    const t = poolTable(S, {all: pool, fits: (q) => E.allowed(S.xi[side], q), mine: () => mine, take: (q) => take(side, q)});
+    const t = poolTable(S, {all: pool, fits: (q) => E.allowed(S.xi[side], q), mine: () => mine, take: (q) => choose(side, q)});
+    const was = document.activeElement, typing = was && was.matches('#df-stage input[type=search]') ? was.selectionStart : null;     // a friend's pick mustn't interrupt a search
     show(clock, make('div.df-room', null, xiList(0),
       make('section.tc-card.df-mainpool', null, make('div.df-row', null, t.filters,
-        mine && make('button.tc-btn', {type: 'button', onclick: () => take(side, E.pick(S.xi[side], pool(), 1, rng, 0))}, 'Pick for me'),
-        make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Start over')),
+        mine && make('button.tc-btn', {type: 'button', onclick: () => choose(side, E.pick(S.xi[side], pool(), 1, rng, 0))}, 'Pick for me'),
+        make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, NET ? 'Leave' : 'Start over')),
       t.table, t.info), xiList(1)));
-    if (!mine) timer = setTimeout(rivalPick, 650);
+    if (typing != null) { const box = $('#df-stage input[type=search]'); box.focus({preventScroll: true}); try { box.setSelectionRange(typing, typing); } catch (e) { /* not every browser allows it */ } }
+    if (!mine && !NET) timer = setTimeout(rivalPick, 650);
   }
 
   // ---------- 3. team sheets ----------
@@ -180,9 +189,9 @@
     if (!S.order || S.order.some((l, i) => l.length !== 11 || l.some((q) => !S.xi[i].includes(q)))) S.order = S.xi.map(E.battingOrder);
     S.ground = S.ground || 0;
     const odds = make('div'), run = () => {
-      const t = [0, 1].map((i) => E.side(S.order[i], true)), env = DATA.grounds[S.ground].env, won = [0, 0, 0], N = 1000, made = [0, 0];
+      const t = [0, 1].map((i) => E.side(S.order[i], true)), env = DATA.grounds[S.ground].env, won = [0, 0, 0], N = 1000, made = [0, 0], dice = NET ? DraftEngine.random(1) : rng;      // online, both screens show the same odds
       for (let j = 0; j < N; j++) {
-        const f = j % 2, m = E.match(t[f], t[1 - f], env, rng);
+        const f = j % 2, m = E.match(t[f], t[1 - f], env, dice);
         made[f] += m.innings[0].runs; made[1 - f] += m.innings[1].runs;
         won[m.winner === null ? 2 : m.winner ^ f]++;
       }
@@ -191,7 +200,7 @@
         `Played ${N.toLocaleString('en-GB')} times at ${DATA.grounds[S.ground].name}, half batting first: ${S.names[0]} won ${won[0]}, ${S.names[1]} won ${won[1]}, ${won[2]} tied. Average scores ${Math.round(made[0] / N)} and ${Math.round(made[1] / N)}.`));
     };
     const sheet = (side) => {
-      const l = S.order[side], plan = E.side(l, true).plan, n = {}, mine = human(side);
+      const l = S.order[side], plan = E.side(l, true).plan, n = {}, mine = human(side) && !(NET && NET.ready[side]);
       plan.forEach((i) => { n[i] = (n[i] || 0) + 1; });
       const move = (i, d) => { [l[i], l[i + d]] = [l[i + d], l[i]]; sheets(); const b = document.querySelector(`[data-move="${side}-${i + d}-${d}"]`); if (b && !b.disabled) b.focus(); };
       return make('section.tc-card.df-xi', {'data-side': side}, make('h3', null, S.names[side]), make('ol.df-sheet', null, l.map((q, i) => make('li', null, make('small', null, String(i + 1)),
@@ -201,6 +210,17 @@
     const ground = make('select.dash-select', {onchange: (e) => { S.ground = +e.target.value; run(); }}, DATA.grounds.map((g, i) => make('option', {value: i, selected: i === S.ground}, g.city ? `${g.name}, ${g.city}` : g.name)));
     const captain = make('input', {type: 'checkbox', checked: S.captain !== false, onchange: (e) => { S.captain = e.target.checked; }});
     const copied = make('span.tc-note', {role: 'status'});
+    if (NET) {
+      const me = NET.side, set = NET.ready[me];
+      show(make('div.tc-card', null, make('h2.tc-h2', null, 'Who comes out on top?'), odds,
+        make('div.df-row', null, me === 0 && !set ? make('label', null, 'Ground', ground) : NET.ready[0] ? make('span.tc-note', null, `At ${DATA.grounds[S.ground].name}`) : make('span.tc-note', null, `${S.names[0]} choose${twoWords(0)} the ground.`),
+          make('button.tc-btn.tc-btn-primary', {type: 'button', disabled: !!set, onclick: () => NET.act({t: 'sheet', order: S.order[me].map((q) => q.id), ground: me === 0 ? S.ground : null})}, set ? 'Ready' : 'I’m ready'),
+          make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Leave')),
+        make('p.tc-note', {role: 'status'}, set ? `Waiting for ${S.names[1 - me]} to be ready.` : 'Put your side in batting order, then say you’re ready. The toss follows once you both are.')),
+      make('div.df-two', null, sheet(0), sheet(1)), make('p.tc-note', null, '† can keep wicket. Your friend’s order here is a guess until they are ready.'));
+      run();
+      return;
+    }
     show(make('div.tc-card', null, make('h2.tc-h2', null, 'Who comes out on top?'), odds,
       make('div.df-row', null, make('label', null, 'Ground', ground), make('label', null, captain, 'I’ll choose my bowlers and who bats next'),
         make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: toss}, 'Toss the coin'),
@@ -222,6 +242,12 @@
   function playFor(o) { S = Object.assign({rival: 'fair'}, o); toss(); }
   function toss() {
     step('match', !!S.after);
+    if (NET) {
+      const w = NET.toss.w, call = (f) => NET.act({t: 'call', first: f});
+      show(make('div.tc-card', null, make('p.df-win', null, human(w) ? 'You won the toss' : `${S.names[w]} won the toss`), human(w) ? make('div.df-row', null,
+        make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: () => call(w)}, 'Bat first'), make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: () => call(1 - w)}, 'Bowl first')) : make('p.tc-note', null, 'Waiting for their choice.')));
+      return;
+    }
     const w = Math.floor(rng() * 2);
     if (!human(w)) {
       const bat = rng() < 0.4;
@@ -231,9 +257,9 @@
     show(make('div.tc-card', null, make('p.df-win', null, S.rival === 'friend' ? `${S.names[w]} won the toss` : 'You won the toss'), make('div.df-row', null,
       make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: () => start(w)}, 'Bat first'), make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: () => start(1 - w)}, 'Bowl first'))));
   }
-  function start(first) {
-    const g = DATA.grounds[S.ground];
-    M = {first, env: E.day(g.env, rng), inn: [], n: 0, talk: [], over: [], odds: [[0, null]], auto: false, speed: 550, captain: S.captain !== false, waiting: null};
+  function start(first, seed) {
+    const g = DATA.grounds[S.ground], dice = seed == null ? rng : DraftEngine.random(seed);      // online, both devices roll the same dice
+    M = {first, dice, env: E.day(g.env, dice), inn: [], n: 0, talk: [], over: [], odds: [[0, null]], auto: false, speed: 550, captain: !!NET || S.captain !== false, waiting: null};
     M.inn.push(E.innings(S.order[first].slice(), S.order[1 - first].slice(), M.env, 0));
     M.odds[0][1] = chance();
     paint();
@@ -243,7 +269,7 @@
   const batting = () => (M.n ? 1 - M.first : M.first);
   // side 0's chance of winning from here
   function chance() {
-    const inn = now(), p = E.winChance(inn, {bat: S.order[1 - batting()]}, 240, rng);
+    const inn = now(), p = E.winChance(inn, {bat: S.order[1 - batting()]}, 240, NET ? DraftEngine.random(M.n * 1000 + inn.balls + 1) : rng);
     return batting() === 0 ? p : 1 - p;
   }
 
@@ -251,6 +277,7 @@
   function question() {
     const inn = now();
     if (!M.captain || inn.done) return null;
+    if (NET && NET.plan[1 - batting()]) return null;
     if (inn.bowler == null && human(1 - batting()) && M.asked !== inn.balls) return 'bowler';
     return null;
   }
@@ -266,7 +293,7 @@
   function bowl(opts) {
     const inn = now(), batter = inn.bat[inn.striker], pair = [inn.bat[inn.striker], inn.bat[inn.partner]], scores = new Map(pair.map((q, i) => [q, inn.made[i ? inn.partner : inn.striker]]));
     if (inn.balls % 6 === 0 && inn.bowler == null) M.over = [];
-    const e = E.ball(inn, rng, opts);
+    const e = E.ball(inn, M.dice, opts);
     if (e.kind === 'wicket') { e.gone = batter; e.score = scores.get(batter); }
     if (e.kind === 'runout') { e.gone = pair.find((q) => q === inn.bat[e.out]) || batter; e.score = scores.get(e.gone) + (e.gone === batter ? e.bat : 0); }
     M.over.push(e);
@@ -312,6 +339,12 @@
   }
 
   function chooseBowler(i) {
+    if (NET) { NET.act({t: 'over', id: now().bowlers[i].id, n: overNo()}); return; }
+    setBowler(i);
+    bowl({bowler: i});
+    paint();
+  }
+  function setBowler(i) {
     const inn = now();
     M.asked = inn.balls;
     inn.plan = inn.plan.slice();
@@ -320,23 +353,25 @@
     inn.bowler = i;
     E.replan(inn);
     inn.bowler = keep;
-    bowl({bowler: i});
-    paint();
   }
   function nextMan(i) {                             // moves him to the top of those waiting, in every list of the innings
+    if (NET) { NET.act({t: 'next', id: now().bat[i].id}); return; }
+    sendIn(i);
+    paint();
+  }
+  function sendIn(i) {
     const inn = now(), at = inn.next;
     for (const k of ['bat', 'faced', 'made', 'fours', 'sixes', 'out', 'batValue']) inn[k].splice(at, 0, inn[k].splice(i, 1)[0]);
-    paint();
   }
   const figures = (inn, i) => `${overs(inn.bowled[i])}–${inn.conceded[i]}–${inn.took[i]}`;
 
   function askBowler(inn) {
     const ok = E.mayBowl(inn), plan = inn.plan[inn.balls / 6];
     ok.sort((a, b) => (b === plan) - (a === plan) || inn.bowlers[b].rBowl - inn.bowlers[a].rBowl);
-    return make('div.df-ask', null, make('p', null, `Over ${inn.balls / 6 + 1}: who bowls${S.rival === 'friend' ? ` for ${S.names[1 - batting()]}` : ''}?`),
+    return make('div.df-ask', null, make('p', null, `Over ${inn.balls / 6 + 1}: who bowls${twoHere() ? ` for ${S.names[1 - batting()]}` : ''}?`),
       make('div.df-row', null, ok.map((i) => make(`button.tc-btn${i === plan ? '.tc-btn-primary' : ''}`, {type: 'button', onclick: () => chooseBowler(i)}, inn.bowlers[i].name,
         make('small', {style: i === plan ? 'color:inherit' : null}, `${inn.bowlers[i].rBowl} · ${4 - inn.bowled[i] / 6} left${inn.bowled[i] ? ` · ${inn.conceded[i]}/${inn.took[i]}` : ''}`)))),
-      make('div.df-row', null, make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { M.captain = false; paint(); }}, 'Follow the plan for the rest of the match')));
+      make('div.df-row', null, make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { if (NET) { NET.act({t: 'auto'}); return; } M.captain = false; paint(); }}, 'Follow the plan for the rest of the match')));
   }
   function askNext(inn) {
     if (!M.captain || !human(batting()) || inn.done || inn.wickets >= 9) return null;
@@ -369,11 +404,12 @@
     const bowler = inn.bowler != null ? inn.bowler : inn.lastBowler;
     const btn = (text, fn, cls) => make(`button.tc-btn${cls || ''}`, {type: 'button', onclick: fn}, text);
     const keepFocus = document.activeElement && stage.contains(document.activeElement) ? document.activeElement.textContent : null;
-    const controls = M.between ? btn(`Start the chase`, chase, '.tc-btn-primary') : ask ? null : [
+    const speed = make('label', null, 'Speed', make('select.dash-select', {onchange: (e) => { M.speed = +e.target.value; paint(); }}, [[1100, 'Slow'], [550, 'Normal'], [120, 'Fast']].map(([v, t]) => make('option', {value: v, selected: M.speed === v}, t))));
+    const controls = NET ? (M.between ? btn('Start the chase', () => NET.act({t: 'chase'}), '.tc-btn-primary') : [!ask && !M.rolling && make('span.tc-note', {role: 'status'}, NET.plan[1 - side] ? 'The next over is coming up.' : `${S.names[1 - side]} to choose who bowls over ${inn.balls / 6 + 1}…`), speed]) : M.between ? btn(`Start the chase`, chase, '.tc-btn-primary') : ask ? null : [
       btn('Next ball', () => { M.auto = false; play(() => true); }, '.tc-btn-primary'), btn('To the end of the over', () => { M.auto = false; play((e) => e.end); }),
       btn(M.auto ? 'Pause' : 'Play on', () => { M.auto = !M.auto; paint(); }),
       btn('Finish the innings', () => { M.auto = false; const c = M.captain; M.captain = false; play(() => false); M.captain = c; if (!M.over22) paint(); }),
-      make('label', null, 'Speed', make('select.dash-select', {onchange: (e) => { M.speed = +e.target.value; paint(); }}, [[1100, 'Slow'], [550, 'Normal'], [120, 'Fast']].map(([v, t]) => make('option', {value: v, selected: M.speed === v}, t))))];
+      speed];
     const p = M.odds.filter((o) => o[1] != null).pop()[1];
     show(make('div.tc-card', null,
       make('div.df-score', null, make('div', null, make('p.df-side', null, `${S.names[side]} batting`), make('h2', null, `${inn.runs}/${inn.wickets}`)),
@@ -386,6 +422,7 @@
             bowler != null && make('tr', null, make('td', null, inn.bowlers[bowler].name), make('td', null, figures(inn, bowler)), make('td', null, 'bowling')))), worm()),
         make('ol.df-talk', {tabIndex: 0, 'aria-label': 'Commentary'}, M.talk.slice(0, 150).map((t) => make(`li${t.cls ? '.' + t.cls : ''}`, null, make('span', null, t.at), make('span', null, t.text)))))));
     if (keepFocus) { const b = [...stage.querySelectorAll('button')].find((x) => x.textContent === keepFocus); if (b) b.focus({preventScroll: true}); }
+    if (M.rolling) timer = setTimeout(roll, M.speed);
     if (M.auto && !inn.done && !ask) timer = setTimeout(tick, M.speed);
   }
 
@@ -414,10 +451,165 @@
       make('p.tc-p', null, make('b', null, `Player of the match: ${star.name}`), `, worth ${runs.toFixed(0)} runs more than an average player facing and bowling the same balls.`),
       M.note && make('p.tc-p', null, M.note),
       n[0] + n[1] + n[2] > 1 && make('p.tc-note', null, `Series so far: ${S.names[0]} ${n[0]}, ${S.names[1]} ${n[1]}${n[2] ? `, ${n[2]} tied` : ''}.`),
+      NET ? make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: () => NET.act({t: 'again'})}, 'Play again'), make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Leave')) :
       S.after ? make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: S.leave}, 'Back to the season')) :
       make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: toss}, 'Play again'), make('button.tc-btn', {type: 'button', onclick: sheets}, 'Back to team sheets'),
         make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { store.set(null); history.replaceState(null, '', location.pathname); S = null; setup(); }}, 'New draft')), worm()),
     make('div.df-two', null, card(0), card(1)));
+  }
+
+  // ---------- a friend on another device ----------
+  // assets/draft-online.js carries the events and keeps them in order. Here: which events are allowed, and what each one does.
+  let NET = null;                                    // {side, host, act, ready, plan, toss, ...} while an online match is on
+  const twoWords = (i) => (/s$/i.test(S.names[i]) ? '' : 's');
+  const version = () => [window.DRAFT_DATA, ...[...document.querySelectorAll('script[src*="draft"]')].map((x) => x.getAttribute('src'))].join('|').replace(/[^\w.=|-]/g, '');
+  // Both sides may be tabs of one browser, so each tab keeps its own copy, and a lock says which side is already open somewhere.
+  const unfinished = () => [tabStore, netStore].map((s) => s.get()).find((v) => v && DraftOnline.valid(v.id) && typeof v.who === 'string' && Array.isArray(v.log) && v.version === version() && Date.now() - v.at < 864e5) || null;
+  const lockName = (o) => `draft-${o.id}-${o.who}`;
+  const elsewhere = async (o) => { try { return (await navigator.locks.query()).held.some((l) => l.name === lockName(o)); } catch (e) { return false; /* an old browser */ } };
+  function lock(net, o) { if (navigator.locks) navigator.locks.request(lockName(o), () => new Promise((free) => { net.free = free; if (NET !== net) free(); })).catch(() => {}); }
+  const invite = (id) => `${location.origin}${location.pathname}#room=${id}`;
+  function hangUp() {
+    if (NET) { const n = NET; NET = null; S = null; M = null; n.stop(); history.replaceState(null, '', location.pathname); }
+    $('#df-net').hidden = true;
+  }
+  const host = (o) => connect({id: `xi-${DraftOnline.code(16)}`, host: true, who: DraftOnline.code(16), name: o.name, pool: o.pool, log: []});
+  // The friend's side of the link: a name, then in.
+  function join(id, second) {
+    step('setup');
+    show(make('form.tc-card', {onsubmit(e) { e.preventDefault(); connect({id, second, host: false, who: DraftOnline.code(16), name: (new FormData(e.target).get('name') || '').trim() || 'Player 2', log: []}); }},
+      make('h2.tc-h2', null, 'You’ve been challenged'), make('p.tc-p', null, 'A friend wants to draft against you. Pick eleven players each, in turn, then play the match.'),
+      make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Join the match'),
+        make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: () => { history.replaceState(null, '', location.pathname); setup(); }}, 'No thanks'))));
+  }
+  let peerJs = null;
+  const loadPeer = () => peerJs || (peerJs = new Promise((yes, no) => {
+    if (window.Peer) { yes(window.Peer); return; }
+    document.head.append(make('script', {src: window.DRAFT_PEER, onload: () => yes(window.Peer), onerror: () => { peerJs = null; no(new Error('The connection code didn’t load')); }}));
+  }));
+  function connect(o) {                              // o: {id, host, who, name, pool, log}, new or saved
+    hangUp();
+    const net = NET = {side: o.host ? 0 : 1, host: o.host, id: o.id, name: o.name, ready: [null, null], plan: [false, false], toss: null, line: 'connecting', stop() { clearTimeout(net.soon); if (net.free) net.free(); if (net.wire) net.wire.stop(); }};
+    S = null; M = null;
+    history.replaceState(null, '', `#room=${o.id}`);
+    const room = net.room = DraftOnline.Room({host: o.host, who: o.who, name: o.name, version: version(), log: o.log, ok: allowed, busy: () => NET !== net || !!(M && M.rolling),
+      send: (m) => net.wire && net.wire.send(m), apply: (e, live) => { if (NET === net) happen(e, live && net.live); },
+      saved: (log) => { const v = {id: o.id, second: o.second, host: o.host, who: o.who, name: o.name, pool: o.pool, log, version: version(), at: Date.now()}; tabStore.set(v); if (!o.second) netStore.set(v); }, state: (x) => status(x === 'together' ? 'together' : x)});
+    lock(net, o);
+    net.act = (e) => { if (!o.host && !net.wire?.up()) { say('You aren’t connected. Try again in a moment.'); status(net.line); return; } room.act(e); };
+    status('connecting');
+    if (o.host && !o.log.length) room.act({t: 'open', pool: o.pool, name: o.name}); else room.pump();
+    net.live = true;
+    if (!S || !S.names[1]) lobby(); else if (net.redraw) net.redraw();
+    loadPeer().then((Peer) => {
+      if (NET !== net) return;
+      net.wire = DraftOnline.Wire({Peer, id: o.id, host: o.host, vet: room.vet, hear: room.hear, up: () => { if (!o.host) room.hello(); }, down: (why) => { room.lost(); status(why); }});
+    }, () => { if (NET === net) status('server'); });
+  }
+  window.addEventListener('hashchange', () => { if (/^#room=/.test(location.hash) && !(NET && location.hash === `#room=${NET.id}`)) location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && NET && NET.wire) NET.wire.wake(); });
+  function status(why) {
+    if (!NET) return;
+    const them = S && S.names[1 - NET.side] ? S.names[1 - NET.side] : 'your friend', p = $('#df-net');
+    if (['full', 'version', 'apart'].includes(NET.line)) return;      // these don't mend themselves
+    const text = {connecting: 'Connecting…', together: `Connected to ${them}.`, waiting: NET.host ? `Waiting for ${them}…` : `Looking for ${them}. They need to have the page open.`, lost: `The line to ${them} dropped. Trying again…`,
+      blocked: `Can’t get through to ${them}. If you are both online, one of your networks is probably blocking it. Try another Wi-Fi, or mobile data.`, server: 'Can’t reach the service that connects you. Trying again…',
+      browser: 'This browser can’t play online matches. Try a current Chrome, Firefox or Safari.', full: 'This match already has two players.', apart: `The two screens no longer agree. ${S ? S.names[0] : ''} started the match, so their score counts.`, version: 'One of you has an older copy of this page. Both refresh, then start again.'}[why];
+    NET.line = why;
+    if (why === 'full' || why === 'version') NET.wire.stop();
+    p.hidden = false; p.dataset.line = why;
+    if (p.textContent !== text) p.textContent = text;
+    drive();
+  }
+  function lobby() {
+    step('setup');
+    const url = invite(NET.id), note = make('p.tc-note', {role: 'status'}), box = make('input.tc-search', {type: 'text', readOnly: true, value: url, 'aria-label': 'The link for your friend', onfocus: (e) => e.target.select()});
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { note.textContent = 'Link copied.'; }, () => { box.focus(); note.textContent = 'Copy the link from the box.'; });
+    if (!NET.host) { show(make('div.tc-card', null, make('h2.tc-h2', null, 'Joining the match'), make('p.tc-p', null, 'It starts as soon as your friend’s page answers. Ask them to keep it open.'), make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Leave'))); return; }
+    show(make('div.tc-card.df-invite', null, make('h2.tc-h2', null, 'Send this link to your friend'), make('p.tc-p', null, 'The draft starts when they open it. Only send it to them: whoever opens it first is your opponent.'),
+      make('div.df-row', null, box, make('button.tc-btn.tc-btn-primary', {type: 'button', onclick: copy}, 'Copy the link'),
+        navigator.share && make('button.tc-btn', {type: 'button', onclick: () => navigator.share({title: 'The Draft', text: 'Draft a T20 side against me', url}).catch(() => {})}, 'Share it'), make('button.tc-btn.tc-btn-ghost', {type: 'button', onclick: setup}, 'Leave')), note,
+      make('p.tc-note', null, 'Come back to this page after you send it, and keep it open. A free public service, PeerJS, introduces your two browsers, and Google or Cloudflare tells each its internet address. After that they talk to each other directly, so each can see the other’s address. A few networks don’t allow this.')));
+  }
+
+  const overNo = () => M.n * 20 + now().balls / 6, score = (inn) => `${inn.runs}/${inn.wickets}/${inn.balls}`;
+  // Host only: may this side do this now? n says which pick or over it was meant for, so a second tap can't count for the next one.
+  function allowed(e, side) {
+    const text = (x) => typeof x === 'string', full = S && S.xi && count() === 22;
+    if (e.t === 'open') return !S && side === 0;
+    if (!S) return false;
+    if (e.t === 'join') { e.first = Math.floor(rng() * 2); return side === 1 && !S.names[1] && text(e.who) && text(e.name); }
+    if (!S.names[1]) return false;
+    if (e.t === 'pick') { const q = byId.get(e.id); return !full && e.n === count() && turnAt(count()) === side && !!q && pool().includes(q) && E.allowed(S.xi[side], q); }
+    if (e.t === 'sheet') return full && !M && !NET.ready[side] && Array.isArray(e.order) && e.order.length === 11 && new Set(e.order).size === 11 && S.xi[side].every((q) => e.order.includes(q.id)) && (side === 1 || !!DATA.grounds[e.ground]);
+    if (e.t === 'toss') return side === 0 && !M && !NET.toss && !!NET.ready[0] && !!NET.ready[1];
+    if (e.t === 'call') return !M && !!NET.toss && NET.toss.w === side && (e.first === 0 || e.first === 1);
+    if (!M) return false;
+    const inn = now(), bowls = 1 - batting();
+    if (e.t === 'again') return !!M.over22;
+    if (M.over22) return false;
+    if (e.t === 'chase') return !!M.between;
+    if (M.between) return false;
+    if (e.t === 'auto') return side === bowls && !NET.plan[side];
+    if (e.t === 'next') { const i = inn.bat.findIndex((q) => q.id === e.id); return side === batting() && i >= inn.next; }
+    if (e.t !== 'over' || e.n !== overNo()) return false;
+    e.at = score(inn);                               // the guest checks this against its own
+    return NET.plan[bowls] ? side === 0 && e.id == null : side === bowls && E.mayBowl(inn).some((i) => inn.bowlers[i].id === e.id);
+  }
+  // Both devices: what an event does. live: show it as it happens; otherwise just catch up.
+  function happen(e, live) {
+    const net = NET, view = (f) => { net.redraw = f; if (live) f(); };
+    if (e.t === 'open') { S = {pool: ['now', 'all', 'ipl'].includes(e.pool) ? e.pool : 'now', rival: 'friend', first: 0, names: [String(e.name).slice(0, 24), ''], xi: [[], []], sort: 'worth', role: '', find: ''}; }
+    else if (e.t === 'join') {
+      S.names[1] = e.name.slice(0, 24) || 'Player 2';
+      if (S.names[1] === S.names[0]) S.names[1] += ' 2';
+      S.first = e.first ? 1 : 0;
+      status(net.line);
+      say(`${S.names[1]} joined.`);
+      view(draft);
+    } else if (e.t === 'pick') {
+      const q = byId.get(e.id);
+      S.xi[e.s].push(q);
+      S.latest = {side: e.s, q};
+      if (live) say(`${S.names[e.s]} picked ${q.name}.`);
+      view(count() === 22 ? sheets : draft);
+    } else if (e.t === 'sheet') {
+      if (!S.order) S.order = S.xi.map(E.battingOrder);
+      net.ready[e.s] = true;
+      S.order[e.s] = e.order.map((id) => byId.get(id));
+      if (e.s === 0) S.ground = e.ground;
+      view(sheets);
+    } else if (e.t === 'toss') { net.toss = {w: e.w ? 1 : 0, seed: e.seed >>> 0}; view(toss); }
+    else if (e.t === 'call') { start(e.first, net.toss.seed); view(paint); }
+    else if (e.t === 'auto') { net.plan[e.s] = true; view(paint); }
+    else if (e.t === 'next') { const i = now().bat.findIndex((q) => q.id === e.id); if (i >= now().next) sendIn(i); view(paint); }
+    else if (e.t === 'chase') { chase(); view(paint); }
+    else if (e.t === 'over') {
+      const inn = now(), i = inn.bowlers.findIndex((q) => q.id === e.id);
+      if (e.at !== score(inn)) status('apart');        // never seen; it would take a browser with different arithmetic
+      if (i >= 0) setBowler(i);
+      net.redraw = paint;
+      if (live) { M.rolling = true; roll(); } else { let b; do b = bowl(); while (!b.end && !now().done); }
+    } else if (e.t === 'again') { M = null; net.ready = [null, null]; net.plan = [false, false]; net.toss = null; view(sheets); }
+    drive();
+  }
+  function roll() {                                  // one ball of an over that both devices are watching
+    const b = bowl();
+    if (b.end || now().done) M.rolling = false;
+    paint();
+    if (!M.rolling) { NET.room.pump(); drive(); }
+  }
+  // The host does what nobody chooses: the toss, and overs left to the plan.
+  function drive() {
+    const net = NET;
+    if (!net || !net.host || !net.room || !S) return;
+    clearTimeout(net.soon);
+    if (net.line !== 'together') return;
+    net.soon = setTimeout(() => {
+      if (NET !== net || !net.room.together() || (M && M.rolling)) return;
+      if (!M && !net.toss && net.ready[0] && net.ready[1]) net.act({t: 'toss', w: Math.floor(rng() * 2), seed: Math.floor(rng() * 2 ** 32)});
+      else if (M && !M.over22 && !M.between && net.plan[1 - batting()] && now().bowler == null) net.act({t: 'over', id: null, n: overNo()});
+    }, 300);
   }
 
   // ---------- start ----------
@@ -430,15 +622,15 @@
     if (xi.some((l) => l.length !== 11 || E.needs(l).bowlers) || new Set(all).size !== 22) return null;
     return {pool: 'all', rival: 'fair', first: 0, names: ['Your XI', 'The Rivals'], xi, order: xi.map((l) => l.slice()), sort: 'worth', role: '', find: ''};
   }
-  fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
-    DATA = d; E = DraftEngine.Engine(d.tables); byId = new Map(d.players.map((q) => [q.id, q]));
+  fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(async (d) => {
+    DATA = d; E = DraftEngine.Engine(d.tables); E.weigh(d.players); byId = new Map(d.players.map((q) => [q.id, q]));
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();
     season = DraftSeasonPage({$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
       rated, later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
-    const link = shared();
-    if (link) { S = link; sheets(); } else setup();
+    const link = shared(), room = (/^#room=([\w-]+)$/.exec(location.hash) || [])[1], mine = unfinished(), here = !!room && !!mine && mine.id === room, taken = here && await elsewhere(mine);
+    if (here && !taken) connect(mine); else if (room && DraftOnline.valid(room)) join(room, taken); else if (link) { S = link; sheets(); } else setup();
   }).catch((err) => {
     console.error(err);
     show(make('div.tc-card', null, make('p.tc-p', null, 'The player file didn’t load. Check your connection and try again.'), make('button.tc-btn', {type: 'button', onclick: () => location.reload()}, 'Try again')));

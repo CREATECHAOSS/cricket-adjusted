@@ -111,7 +111,7 @@ def nerds_page(body, repo):
 
 def draft_page(body, repo):
     """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
-    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft.js'):
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft-season.js', 'assets/draft-career.js', 'assets/draft-season-page.js', 'assets/draft-career-page.js', 'assets/draft-online.js', 'assets/draft.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     data = 'data/draft/profiles.json'
     return f"""<!doctype html>
@@ -122,7 +122,7 @@ def draft_page(body, repo):
 <title>The Draft: pick a T20 side and play the match</title>
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.DRAFT_DATA = "../{data}?v={ver(data)}";</script>
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}";</script>
 </head>
 <body>
 {nav_html('d')}

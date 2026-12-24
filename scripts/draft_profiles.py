@@ -346,6 +346,16 @@ def tidy_style(source):
     return s[:1].upper() + s[1:].lower() if s else ''
 
 
+def add_t20i(rows):
+    """Balls in full-member T20Is, [faced, bowled]: experience only, for the game's overalls. Players under 250 there have none."""
+    balls = defaultdict(lambda: [0, 0])
+    for r in json.loads((wb.ROOT / 'data' / 'white-ball' / 'wb_ridge_T20I.json').read_text(encoding='utf-8'))['rows']:
+        balls[r['id']][r['role'] != 'bat'] = r['balls']
+    for r in rows:
+        if r['id'] in balls:
+            r['t20i'] = balls[r['id']]
+
+
 def player_rows(M, B, stumped, ids, rated=None):
     code = {i: p for p, i in enumerate(B.ids)}
     out = []
@@ -437,6 +447,7 @@ def main(argv=None):
         r['true'] = [s[x]['true'] if x in s else None for x in ('bat', 'bowl')]      # as the T20 Leagues page prints them
         r.update(last=max(x['last'] for x in s.values()), lg=[g for g, _ in lg.most_common()],
                  balls=[int(M['counts'][x][code[r['id']]]) for x in ('bat', 'bowl')])
+    add_t20i(rows)
     grounds = []
     for v, shown, town in GROUNDS:
         lgs = Counter(m['league'] for m in B.matches if m['venue'] == v)
@@ -450,7 +461,8 @@ def main(argv=None):
         tables=T, players=rows, grounds=[dict(name='Neutral ground', city='', league='', env=np.round(np.log(neutral), 4).tolist()), *grounds],
         meta=dict(script='scripts/draft_profiles.py', matches=len(B.matches), last=max(m['date'] for m in B.matches), leagues=tg.NAMES,
                   note='Log factors x 100 on seven endings of a ball (0, 1, 2, 3, 4, 6, wicket); batf: powerplay, middle, death, '
-                       'then against pace and spin; bowlf: the three phases. bat and bowl: True Talent without wides and run-outs, runs per 100 balls; true: as on T20 Leagues.')))
+                       'then against pace and spin; bowlf: the three phases. bat and bowl: True Talent without wides and run-outs, runs per 100 balls; true: as on T20 Leagues. '
+                       't20i: balls faced and bowled in T20Is between full members, where there are 250 or more.')))
     print(f'Wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KB): {len(rows)} players, {len(grounds)} grounds; {time.perf_counter() - t0:.0f}s')
 
 
