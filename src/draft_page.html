@@ -1,0 +1,112 @@
+<!-- The Draft: pick an XI in turn with a rival, then play the match ball by ball. Drawn by assets/draft.js, played by
+     assets/draft-engine.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.df{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
+.df [hidden]{display:none!important}
+.df-steps{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--color-fg-muted)}
+.df-steps [aria-current]{color:var(--color-fg);font-weight:600;box-shadow:0 2px 0 var(--a)}
+.df-row{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.df-choice{border:0;margin:0;padding:0;min-width:0}
+.df-choice legend{padding:0;margin-bottom:8px;font-weight:600;font-size:14px}
+.df-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.df .df-opt{position:relative;display:block;height:auto;padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;font-weight:400;line-height:1.45;color:var(--color-fg-muted)}
+.df-opt b{display:block;font-size:14.5px;font-weight:600;color:var(--color-fg)}
+.df-opt input{position:absolute;opacity:0;pointer-events:none}
+.df-opt:has(:checked){border-color:var(--a);background:var(--accent-soft)}
+.df-opt:has(:focus-visible){outline:2px solid var(--a);outline-offset:2px}
+
+/* draft room */
+.df-clock{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:12px 18px;border-radius:12px;background:var(--color-panel);border:1px solid var(--color-border-line);border-left:5px solid var(--a);box-shadow:var(--card-shadow)}
+.df-clock[data-turn="1"]{border-left-color:var(--b)}
+.df-clock strong{font:600 20px/1.2 var(--font-anthropic-serif)}
+.df-clock span{font-size:13px;color:var(--color-fg-muted)}
+.df-room{display:grid;grid-template-columns:210px minmax(0,1fr) 210px;gap:18px;align-items:start}
+.df-xi{display:flex;flex-direction:column;gap:8px;min-width:0}
+.df-xi h3{margin:0;padding-bottom:7px;border-bottom:3px solid var(--a);font:600 17px/1.25 var(--font-anthropic-serif);overflow-wrap:anywhere}
+.df-xi[data-side="1"] h3{border-bottom-color:var(--b)}
+.df-xi ol{list-style:none;margin:0;padding:0}
+.df-xi li{display:flex;justify-content:space-between;gap:8px;min-height:34px;align-items:center;border-bottom:1px solid var(--color-border-line);font-size:13px}
+.df-xi li small{color:var(--color-fg-muted);font-size:11.5px;white-space:nowrap}
+.df-xi li.is-empty{color:var(--color-fg-muted);opacity:.55}
+.df-need{margin:0;font-size:12px;color:var(--color-fg-muted);min-height:1.5em}
+.df .tc-table td{white-space:nowrap}
+.df .tc-table td.df-who{white-space:normal;min-width:130px;color:var(--color-fg);line-height:1.25}
+.df-who b{font-weight:600}.df-who small{display:block;color:var(--color-fg-muted);font-size:11.5px}
+.df-pool{--row:46px;max-height:min(70vh,640px)!important}
+.df-rate{display:inline-block;min-width:30px;padding:3px 0;border-radius:6px;text-align:center;font-weight:600;background:color-mix(in srgb,var(--a) calc(var(--v)*1%),transparent)}
+.df-none{color:var(--color-fg-muted)}
+.df .df-pick{height:30px;padding:0 12px}
+
+/* team sheets */
+.df-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.df-sheet{list-style:none;margin:0;padding:0}
+.df-sheet li{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:10px;align-items:center;min-height:38px;border-bottom:1px solid var(--color-border-line);font-size:13.5px}
+.df-sheet small{color:var(--color-fg-muted);font-size:12px}
+.df-move{display:inline-flex;gap:4px}
+.df-move button{width:30px;height:28px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-panel);color:var(--color-fg);cursor:pointer}
+.df-move button:disabled{opacity:.3;cursor:default}
+.df-move button:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.df-odds{display:flex;height:34px;border-radius:8px;overflow:hidden;font-size:13px;font-weight:600;color:#fff}
+.df-odds i{display:flex;align-items:center;padding:0 10px;font-style:normal;min-width:0;white-space:nowrap;overflow:hidden;transition:width .35s}
+.df-odds i:first-child{background:var(--accent-strong)}
+.df-odds i:last-child{background:#4D5C68;flex:1;justify-content:flex-end}
+
+/* match */
+.df-score{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:end}
+.df-score h2{margin:0;font:600 clamp(40px,8vw,72px)/.95 var(--font-anthropic-serif);letter-spacing:-.03em}
+.df-score p{margin:0;color:var(--color-fg-muted);font-size:14px}
+.df-score .df-side{font-size:15px;font-weight:600;color:var(--color-fg)}
+.df-eq{text-align:right}
+.df-mid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+.df-balls{display:flex;flex-wrap:wrap;gap:7px;min-height:34px;align-items:center}
+.df-b{display:inline-grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:999px;border:1px solid var(--color-border-line);font-size:13px;font-weight:600}
+.df-b.is-4{background:var(--accent-soft);border-color:var(--a);color:var(--a)}
+.df-b.is-6{background:var(--a);border-color:var(--a);color:var(--color-panel)}
+.df-b.is-w{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.df-now{width:100%;border-collapse:collapse;font-size:13.5px}
+.df-now td{padding:6px 0;border-bottom:1px solid var(--color-border-line)}
+.df-now td+td{text-align:right;padding-left:14px;white-space:nowrap}
+.df-talk{list-style:none;margin:0;padding:0;height:290px;overflow:auto;font-size:13.5px;line-height:1.5}
+.df-talk li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;padding:4px 0;border-bottom:1px solid var(--color-border-line)}
+.df-talk li>span:first-child{color:var(--color-fg-muted)}
+.df-talk .is-big{font-weight:600}.df-talk .is-w{font-weight:600;color:var(--a)}
+.df-talk .is-over{color:var(--color-fg-muted);background:var(--color-bg)}
+.df-ask{padding:14px 16px;border:1px solid var(--a);border-radius:10px;background:var(--accent-soft);display:flex;flex-direction:column;gap:10px}
+.df-ask p{margin:0;font-weight:600;font-size:14px}
+.df-ask .df-row{gap:8px}
+.df-ask .tc-btn{height:auto;min-height:36px;padding:6px 13px;white-space:normal;text-align:left}
+.df-ask small{color:var(--color-fg-muted);margin-left:4px}
+.df-chart svg{display:block;width:100%;height:auto}
+.df-chart text{font:11px var(--font-anthropic-sans);fill:var(--cds-text-secondary)}
+.df-win{margin:0;font:600 clamp(26px,4vw,38px)/1.12 var(--font-anthropic-serif);letter-spacing:-.015em}
+.df .df-card td:first-child{color:var(--color-fg)}
+.df .df-card td:first-child small{color:var(--color-fg-muted);display:block;white-space:normal}
+.df-scroll{overflow-x:auto}
+@media (max-width:980px){.df-room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.df-mainpool{grid-column:1/-1;grid-row:1}}
+@media (max-width:640px){
+  .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
+  .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:6px}
+  .df-xi li small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.df-odds i{transition:none}}
+</style>
+
+<div class="tc df" data-theme="editorial" id="df">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Draft · Data through {{leagues.through}}</p>
+    <h1 class="tc-title">You pick, they pick, then it’s settled on the pitch</h1>
+    <p class="tc-lede">Take turns choosing from the world’s T20 players until both sides have eleven. Then play the match, <b>ball by ball</b>, on their real records.</p>
+  </header>
+  <ol class="df-steps" id="df-steps"><li data-step="setup">1. Set up</li><li data-step="draft">2. Draft</li><li data-step="sheets">3. Team sheets</li><li data-step="match">4. Match</li></ol>
+  <p class="tc-vh" id="df-live" role="status" aria-live="polite"></p>
+  <div id="df-stage"><p class="tc-note" id="df-loading">Loading players…</p></div>
+  <details class="tc-card">
+    <summary class="tc-h3">How the match works</summary>
+    <p class="tc-p">Every ball is drawn from chances built on {{leagues.n}} real matches in 11 leagues: how the batter’s balls usually end, how the bowler’s do, the over, wickets down, the required rate, how long the batter has been in, and the ground. Each player’s overall value equals his True Talent rating on the <a href="../leagues/">T20 Leagues</a> page, so runs against weak attacks don’t flatter him. Players are at their career level, not their age today.</p>
+    <p class="tc-p"><b>Does it play like real cricket?</b> We replayed 422 matches from 2026 using only what was known before that year. First innings averaged 171 (really 174), spread by 35 runs (really 36), with 6.9 wickets falling (really 6.9). It is much worse at naming winners: its favourites won 56% of the time, little better than a coin toss. Good for a game, no good for a bet.</p>
+    <p class="tc-p">Ratings run up to 99, and 60 is a typical regular. A keeper is anyone with two or more T20 stumpings. Fielding, injuries, captaincy and the bench aren’t modelled.</p>
+  </details>
+</div>
+<script src="../assets/draft-engine.js"></script>
+<script src="../assets/draft.js"></script>

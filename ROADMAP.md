@@ -9,7 +9,8 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | # | Work | Done when | Needs |
 |---|---|---|---|
 | 0 | **Frozen T20 forecasts for 2027** (`scripts/t20_forecast_freeze.py`) | Committed before 1 January 2027; the scorer reproduces the audit on 2026 | – |
-| 1 | **Ball engine, IPL**: the chance of 0, 1, 2, 3, 4, 6, wicket and extras for a batter, bowler, ground and match situation, chained into whole innings | Beats situation-only averages on held-out log-loss; simulated totals have the right mean *and* spread; win odds are as well calibrated as the WPA model | – |
+| 1 | **The Draft and its T20 ball engine** (`draft/`, built 24 December 2026): pick XIs in turn, then play the match | Done: held-out totals have the right mean and spread. Still open: match odds barely beat a coin toss | – |
+| 1b | **Season mode**: draft a squad, play a league of eight, trade and auction between seasons | A season plays through in the browser | 1 |
 | 2 | **Era Ladder experiment**: treat decades as leagues, linked by players whose careers overlap, and estimate how strong Test cricket was in each | It recovers planted era gaps on simulated careers with ageing, or we publish that it can't be told | Birth dates |
 | 3 | **Change One Ball**: open a match, change one delivery, replay the rest in the browser | Win odds with nothing changed agree with the WPA model | 1 |
 | 4 | **Links and share cards**: every player and match has its own address and preview image | A pasted link opens that player or match and shows a card | – |
@@ -19,7 +20,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 8 | **Test engine**: declarations, draws, wearing pitches | Held-out draw rate and result odds are calibrated | 1 |
 | 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | 1, 6 |
 
-Later, if 1 and 2 hold up: **The Impossible XI** (players from any era in one match), **The Captain's Court** (each bowling change against the alternatives) and **Auction War Room** (build a squad against rival bidders, then play its season).
+Later, if 1 and 2 hold up: **The Impossible XI** (players from any era in one match), **The Captain's Court** (each bowling change against the alternatives) and **Auction War Room** (season mode with a purse and rival bidders).
 
 ## Not doing
 

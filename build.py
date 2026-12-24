@@ -34,14 +34,15 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}tests/"{t}>Tests</a>
   <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
+  <a class="nav" href="{root}draft/"{d}>The Draft</a>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
 </nav>"""
 
 def nav_html(which):
     cur = lambda k: ' aria-current="page"' if which == k else ''
-    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), n=cur('n'))
+    return NAV.format(root='../', t=cur('t'), w=cur('w'), l=cur('l'), d=cur('d'), n=cur('n'))
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -107,6 +108,31 @@ def nerds_page(body, repo):
 </html>
 """
 
+def draft_page(body, repo):
+    """The Draft: no d3 and no dash.js. assets/draft.js fetches the players itself."""
+    for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/draft.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    data = 'data/draft/profiles.json'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Draft: pick a T20 side and play the match</title>
+<meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}";</script>
+</head>
+<body>
+{nav_html('d')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['d'])}
+</main>
+</body>
+</html>
+"""
+
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
@@ -146,6 +172,9 @@ if __name__ == '__main__':
     os.makedirs('leagues', exist_ok=True)
     lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'l', repo)
     open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(lg, known))
+    os.makedirs('draft', exist_ok=True)
+    d = draft_page(open('src/draft_page.html', encoding='utf-8').read(), repo)
+    open('draft/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(d, known))
     n = open('src/nerds_page.html', encoding='utf-8').read()
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(n, repo), known))

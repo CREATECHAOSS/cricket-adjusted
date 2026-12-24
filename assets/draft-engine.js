@@ -1,0 +1,322 @@
+// The Draft page's match engine: plays T20 matches ball by ball from data/draft/profiles.json (scripts/draft_profiles.py).
+// No page code in here, so scripts/draft_backtest.js runs the very same file against real matches.
+//
+// A ball that isn't a wide ends in 0, 1, 2, 3, 4, 6 or a wicket. The chance of each is proportional to
+//   base x over x wickets down x required rate x how long he has been in x ground x day x batter x bowler
+// with every factor read from the profiles. Wides, no-balls, byes and run-outs come at their league-wide rates.
+(function (root, make) {
+  if (typeof module === 'object' && module.exports) module.exports = make(); else root.DraftEngine = make();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const K = 7, W = 6, BALLS = 120, QUOTA = 24;
+  const RUNS = [0, 1, 2, 3, 4, 6, 0];
+  const ZERO = [0, 0, 0, 0, 0, 0, 0];
+
+  // A small seeded generator (mulberry32), so a match can be replayed from its seed.
+  function random(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const normal = (rng) => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
+  const bucket = (cuts, x) => { let i = 0; while (i < cuts.length && x >= cuts[i]) i++; return i; };
+
+  function Engine(tables, options) {
+    const T = tables, opt = Object.assign({daySd: 0.02}, options);
+    const phaseOf = Array.from({length: 20}, (_, o) => bucket(T.cuts.phase, o));
+    const fineOf = Array.from({length: 20}, (_, o) => bucket(T.cuts.fine, o));
+    const value = T.value;                       // what each ending is worth in runs; a wicket is negative
+    const p = new Float64Array(K);
+
+    // ---------- players ----------
+    // Average chances in a phase, for rating one player against average opposition.
+    const phaseBase = [0, 1, 2].map((ph) => {
+      const over = [3, 10, 17][ph];
+      const q = T.base.map((b, k) => Math.exp(b + T.over[over][k] + T.wickets[fineOf[over] * 10 + [1, 3, 5][ph]][k]));
+      const s = q.reduce((a, b) => a + b, 0);
+      return q.map((x) => x / s);
+    });
+    function worth(factors, ph) {                // runs a ball against the average, in one phase
+      const q = phaseBase[ph], f = factors[ph];
+      let s = 0, v = 0, ref = 0;
+      for (let k = 0; k < K; k++) { const x = q[k] * Math.exp(f[k] / 100); s += x; v += x * value[k]; ref += q[k] * value[k]; }
+      return v / s - ref;
+    }
+    function prepare(player) {
+      if (player.ready) return player;
+      player.batWorth = [0, 1, 2].map((ph) => worth(player.batf || [ZERO, ZERO, ZERO], ph));
+      player.bowlWorth = player.bowlf ? [0, 1, 2].map((ph) => -worth(player.bowlf, ph)) : null;
+      player.ready = true;
+      return player;
+    }
+    const canBowl = (player) => !!player.bowlf;
+
+    // ---------- line-ups ----------
+    // Batting order: where each man has usually batted, with better batters nudged up.
+    function battingOrder(xi) {
+      const at = (q) => (q.pos || 11) - 0.045 * (q.bat == null ? -45 : q.bat);
+      return xi.slice().sort((a, b) => at(a) - at(b));
+    }
+
+    // Who bowls each over from `from` on: at most four overs each, never two running, best total worth. Hill climbing from a
+    // legal plan; `used` is balls already bowled per man and `last` the man who bowled the previous over.
+    const weight = [1.05, 0.95, 1.15];
+    function bowlingPlan(xi, from, used, last) {
+      const men = xi.map((q, i) => i).filter((i) => canBowl(xi[i])), n = 20 - from;
+      if (n <= 0) return [];
+      men.forEach((i) => prepare(xi[i]));
+      const left = {};
+      men.forEach((i) => { left[i] = Math.floor((QUOTA - ((used && used[i]) || 0)) / 6); });
+      const gain = (i, o) => xi[i].bowlWorth[phaseOf[from + o]] * weight[phaseOf[from + o]];
+      const total = (i) => gain(i, 0) + gain(i, Math.floor(n / 2)) + gain(i, n - 1);
+      const best = men.slice().sort((a, b) => total(b) - total(a));
+      const pool = [];
+      best.forEach((i) => { for (let j = 0; j < left[i]; j++) pool.push(i); });
+      if (pool.length < n) return null;
+      const spare = pool.splice(n);
+      // a legal start: always the man with most overs left who didn't bowl the last one
+      const count = {}, plan = [];
+      pool.forEach((i) => { count[i] = (count[i] || 0) + 1; });
+      let prev = last == null ? -1 : last;
+      for (let o = 0; o < n; o++) {
+        const next = best.filter((i) => count[i] > 0 && i !== prev).sort((a, b) => count[b] - count[a])[0];
+        if (next == null) return legalSearch(men, left, n, last);
+        plan.push(next); count[next]--; prev = next;
+      }
+      const ok = (o, i) => (o > 0 ? plan[o - 1] !== i : i !== (last == null ? -1 : last)) && (o === n - 1 || plan[o + 1] !== i);
+      for (let pass = 0, moved = true; moved && pass < 30; pass++) {
+        moved = false;
+        for (let a = 0; a < n; a++) {
+          for (let b = a + 1; b < n; b++) {
+            const x = plan[a], y = plan[b];
+            if (x === y || gain(y, a) + gain(x, b) <= gain(x, a) + gain(y, b) + 1e-9) continue;
+            plan[a] = y; plan[b] = x;
+            if (ok(a, y) && ok(b, x)) moved = true; else { plan[a] = x; plan[b] = y; }
+          }
+          for (let s = 0; s < spare.length; s++) {
+            const x = plan[a], y = spare[s];
+            if (x === y || gain(y, a) <= gain(x, a) + 1e-9 || !ok(a, y)) continue;
+            plan[a] = y; spare[s] = x; moved = true;
+          }
+        }
+      }
+      return plan;
+    }
+    // Backtracking, for the rare case where the quick start runs into the no-two-overs-running rule.
+    function legalSearch(men, left, n, last) {
+      const plan = [], count = Object.assign({}, left);
+      let tries = 0;
+      const go = (o, prev) => {
+        if (o === n) return true;
+        if (++tries > 20000) return false;
+        for (const i of men.slice().sort((a, b) => count[b] - count[a])) {
+          if (i === prev || !count[i]) continue;
+          count[i]--; plan.push(i);
+          if (go(o + 1, i)) return true;
+          count[i]++; plan.pop();
+        }
+        return false;
+      };
+      return go(0, last == null ? -1 : last) ? plan : null;
+    }
+    // Men who may bowl the next over and still leave a legal plan for the rest.
+    function mayBowl(inn) {
+      const o = inn.balls / 6;
+      return inn.bowlers.map((q, i) => i).filter((i) => {
+        if (!canBowl(inn.bowlers[i]) || i === inn.lastBowler || inn.bowled[i] + 6 > QUOTA) return false;
+        const used = inn.bowled.slice();
+        used[i] += 6;
+        return bowlingPlan(inn.bowlers, o + 1, used, i) !== null;
+      });
+    }
+
+    // ---------- one innings ----------
+    function innings(batting, bowling, env, target, plan) {
+      batting.forEach(prepare); bowling.forEach(prepare);
+      return {
+        bat: batting, bowlers: bowling, env, target: target || 0, plan: plan || bowlingPlan(bowling, 0), over: 0,
+        runs: 0, wickets: 0, balls: 0, striker: 0, partner: 1, next: 2, bowler: null, lastBowler: null, done: false,
+        faced: batting.map(() => 0), made: batting.map(() => 0), fours: batting.map(() => 0), sixes: batting.map(() => 0), out: batting.map(() => null),
+        bowled: bowling.map(() => 0), conceded: bowling.map(() => 0), took: bowling.map(() => 0), dots: bowling.map(() => 0),
+        extras: 0, batValue: batting.map(() => 0), bowlValue: bowling.map(() => 0),
+      };
+    }
+    const copy = (inn) => {
+      const out = Object.assign({}, inn);
+      for (const k of ['faced', 'made', 'fours', 'sixes', 'out', 'bowled', 'conceded', 'took', 'dots', 'batValue', 'bowlValue']) out[k] = inn[k].slice();
+      return out;
+    };
+
+    function chances(inn) {                       // fills p; returns nothing
+      const over = Math.floor(inn.balls / 6), ph = phaseOf[over], fine = fineOf[over], chase = inn.target > 0;
+      const batter = inn.bat[inn.striker], bowler = inn.bowlers[inn.bowler];
+      const a = T.over[(chase ? 20 : 0) + over], b = T.wickets[fine * 10 + inn.wickets], c = T.set[bucket(T.cuts.set, inn.faced[inn.striker]) * 3 + ph];
+      const d = chase ? T.rate[fine * 8 + bucket(T.cuts.rate, 6 * Math.max(inn.target - inn.runs, 1) / (BALLS - inn.balls))] : ZERO;
+      const f = batter.batf ? batter.batf[ph] : ZERO, s = batter.batf && bowler.type != null ? batter.batf[3 + bowler.type] : ZERO, g = bowler.bowlf[ph];
+      let sum = 0;
+      for (let k = 0; k < K; k++) { p[k] = Math.exp(T.base[k] + a[k] + b[k] + c[k] + d[k] + inn.env[k] + (f[k] + s[k] + g[k]) / 100); sum += p[k]; }
+      for (let k = 0; k < K; k++) p[k] /= sum;
+    }
+
+    function newBatter(inn, end, order) {
+      if (inn.wickets >= 10 || inn.next >= inn.bat.length) { inn.done = true; return; }
+      if (order != null && order > inn.next) {     // the captain sends someone else in: he moves up the order
+        for (const k of ['bat', 'faced', 'made', 'fours', 'sixes', 'out', 'batValue']) { const l = inn[k] = inn[k].slice(); l.splice(inn.next, 0, l.splice(order, 1)[0]); }
+      }
+      inn[end] = inn.next++;
+    }
+
+    // Plays one delivery and returns what happened. opts.bowler: who bowls a new over; opts.next: who comes in after a wicket.
+    function ball(inn, rng, opts) {
+      const over = Math.floor(inn.balls / 6);
+      if (inn.balls % 6 === 0 && inn.bowler == null) inn.bowler = opts && opts.bowler != null ? opts.bowler : inn.plan[over];
+      const i = inn.bowler, who = inn.bowlers[i], s = inn.striker, ph = phaseOf[over], R = T.rare;
+      const e = {over, ball: inn.balls % 6 + 1, bowler: i, striker: s, runs: 0, bat: 0, kind: 'run', legal: true, out: null};
+      if (rng() < R.wide[ph] * (who.wide || 1)) {
+        let r = rng(), n = 0;
+        while (n < 4 && r >= R.wide_runs[n]) r -= R.wide_runs[n++];
+        Object.assign(e, {kind: 'wide', runs: n + 1, legal: false});
+        inn.conceded[i] += e.runs; inn.extras += e.runs; inn.bowlValue[i] -= e.runs;
+        if (n % 2) swap(inn);
+      } else {
+        const noBall = rng() < R.no_ball;
+        chances(inn);
+        let expect = 0;
+        for (let k = 0; k < K; k++) expect += p[k] * value[k];
+        inn.faced[s]++;
+        if (noBall) { e.kind = 'noball'; e.legal = false; e.runs++; inn.extras++; inn.conceded[i]++; inn.bowlValue[i]--; }
+        const runOut = rng() < R.run_out[fineOf[over]];
+        let r = rng(), k = 0;
+        while (k < W && r >= p[k]) r -= p[k++];
+        if (noBall && k === W) k = 0;               // no bowler's wicket off a no-ball
+        if (runOut) {                               // a run-out: any completed runs count
+          let q = rng(), n = 0;
+          while (n < 2 && q >= R.run_out_runs[n]) q -= R.run_out_runs[n++];
+          k = n;
+        }
+        e.bat = RUNS[k]; e.runs += e.bat; e.expect = expect;
+        inn.made[s] += e.bat; inn.conceded[i] += e.bat;
+        const gain = value[k] - expect;
+        inn.batValue[s] += gain; inn.bowlValue[i] -= gain;
+        if (k === 4) inn.fours[s]++; else if (k === 5) inn.sixes[s]++;
+        if (k === W) {
+          e.kind = 'wicket'; e.out = s; inn.took[i]++; inn.wickets++; inn.out[s] = i;
+          newBatter(inn, 'striker', opts && opts.next);
+        } else {
+          if (k === 0 && !runOut) {
+            if (rng() < R.bye / 0.33) {             // byes and leg byes come almost only off balls that miss the bat
+              const n = rng() < R.bye_four ? 4 : 1;
+              e.kind = 'bye'; e.runs += n; inn.extras += n;
+              if (n % 2) swap(inn);
+            } else if (e.legal) inn.dots[i]++;
+          }
+          if (e.bat % 2) swap(inn);
+          if (runOut) {
+            const end = rng() < R.run_out_striker ? 'striker' : 'partner';
+            e.kind = 'runout'; e.out = inn[end]; inn.out[inn[end]] = -1; inn.wickets++;
+            inn.batValue[e.out] += value[W];
+            newBatter(inn, end, opts && opts.next);
+          }
+        }
+      }
+      inn.runs += e.runs;
+      if (e.legal) { inn.balls++; inn.bowled[i]++; }
+      if (inn.target && inn.runs >= inn.target) inn.done = true;
+      if (inn.balls >= BALLS) inn.done = true;
+      if (e.legal && inn.balls % 6 === 0) { e.end = true; inn.lastBowler = i; inn.bowler = null; swap(inn); }
+      return e;
+    }
+    function swap(inn) { const x = inn.striker; inn.striker = inn.partner; inn.partner = x; }
+
+    // How good the pitch is today, the same for both sides: a tilt along the value of each ending.
+    function day(env, rng) {
+      const x = opt.daySd * normal(rng);
+      return env.map((e, k) => e + x * value[k]);
+    }
+
+    // ---------- whole matches ----------
+    // first and second: {bat: order, bowl: men, plan}. Returns both innings and the winner: 0, 1 or null for a tie.
+    function finish(inn, rng) { while (!inn.done) ball(inn, rng); return inn; }
+    const winner = (a, b) => (b.runs > a.runs ? 1 : b.runs === a.runs ? null : 0);
+    function match(first, second, env, rng) {
+      const e = day(env, rng);
+      const a = finish(innings(first.bat, second.bat, e, 0, second.plan), rng);
+      const b = finish(innings(second.bat, first.bat, e, a.runs + 1, first.plan), rng);
+      return {innings: [a, b], winner: winner(a, b)};
+    }
+    // A side ready to play: batting order and a bowling plan against it (indices into the same order).
+    function side(xi, keepOrder) {
+      const bat = (keepOrder ? xi.slice() : battingOrder(xi)).map(prepare);
+      return {bat, plan: bowlingPlan(bat, 0)};
+    }
+    // The chance that the side batting now wins (a tie counts half), by playing the rest n times. waiting: the other side.
+    function winChance(live, waiting, n, rng) {
+      const start = replan(copy(live)), reply = live.target ? null : bowlingPlan(live.bat, 0);
+      let won = 0;
+      for (let j = 0; j < n; j++) {
+        const inn = finish(copy(start), rng);
+        if (inn.target) { won += inn.runs >= inn.target ? 1 : inn.runs === inn.target - 1 ? 0.5 : 0; continue; }
+        const b = finish(innings(waiting.bat, live.bat, live.env, inn.runs + 1, reply), rng);
+        const w = winner(inn, b);
+        won += w === 0 ? 1 : w === null ? 0.5 : 0;
+      }
+      return won / n;
+    }
+    // After a captain's change, the overs still to come are planned again.
+    function replan(inn) {
+      const next = Math.floor(inn.balls / 6) + (inn.bowler != null ? 1 : 0);
+      const used = inn.bowled.slice();
+      if (inn.bowler != null) used[inn.bowler] += 6 - inn.balls % 6;
+      const rest = bowlingPlan(inn.bowlers, next, used, inn.bowler != null ? inn.bowler : inn.lastBowler);
+      if (rest) inn.plan = inn.plan.slice(0, next).concat(rest);
+      return inn;
+    }
+
+    // ---------- drafting ----------
+    // Roughly how many balls each place in the order faces, and what a team is worth: runs a match above average.
+    const FACED = [21, 20, 18, 16, 13, 10, 7, 5, 3, 2, 2];
+    const mean = (w, m) => w[0] * m[0] + w[1] * m[1] + w[2] * m[2];
+    const batScore = (q) => mean(prepare(q).batWorth, [0.35, 0.4, 0.25]);
+    const bowlScore = (q) => (prepare(q).bowlWorth ? mean(q.bowlWorth, [0.3, 0.45, 0.25]) : null);
+    const FILL_BAT = 0.02, FILL_BOWL = 0.03;      // what a late pick usually brings, for places still empty
+    function teamWorth(xi) {
+      const bat = xi.map(batScore), bowl = xi.map(bowlScore).filter((x) => x != null);
+      for (let i = xi.length; i < 11; i++) bat.push(i < 7 ? FILL_BAT : -0.3);
+      while (bowl.length < 5) bowl.push(FILL_BOWL);
+      bat.sort((a, b) => b - a); bowl.sort((a, b) => b - a);
+      return {bat: bat.reduce((s, x, i) => s + x * FACED[i], 0), bowl: bowl.slice(0, 5).reduce((s, x) => s + 24 * x, 0) + (bowl[5] ? 3 * bowl[5] : 0)};
+    }
+    // What the XI still must have: five men who can bowl and one who has kept wicket.
+    function needs(xi) {
+      return {bowlers: Math.max(5 - xi.filter(canBowl).length, 0), keeper: xi.some((q) => q.keep) ? 0 : 1, left: 11 - xi.length};
+    }
+    // Can he be picked and still leave room for what is missing? One man may fill both needs, but don't count on it.
+    function allowed(xi, q) {
+      const n = needs(xi.concat([q]));
+      return n.left >= n.bowlers + n.keeper;
+    }
+    // The rival's pick: the biggest gain in team worth, over how good a man for the same job will still be there next time.
+    function pick(xi, pool, wait, rng, looseness) {
+      const now = teamWorth(xi), total = now.bat + now.bowl;
+      const rows = pool.filter((q) => allowed(xi, q)).map((q) => {
+        const t = teamWorth(xi.concat([q]));
+        return {q, gain: t.bat + t.bowl - total, job: canBowl(q) ? (batScore(q) > 0.05 ? 'both' : 'bowl') : q.keep ? 'keep' : 'bat'};
+      }).sort((a, b) => b.gain - a.gain);
+      const seen = {};
+      rows.forEach((r) => { (seen[r.job] = seen[r.job] || []).push(r.gain); });
+      rows.forEach((r) => { const l = seen[r.job]; r.score = r.gain - 0.6 * l[Math.min(wait + 1, l.length - 1)] + (looseness || 0) * normal(rng); });
+      if (needs(xi).keeper && xi.length < 7) rows.forEach((r) => { if (r.q.keep) r.score += 0.4; });
+      return rows.sort((a, b) => b.score - a.score)[0].q;
+    }
+
+    return {innings, ball, match, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
+      pick, batScore, bowlScore, canBowl, phaseOf};
+  }
+
+  return {Engine, random, RUNS};
+});

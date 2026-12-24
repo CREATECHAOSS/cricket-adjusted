@@ -1,0 +1,83 @@
+// Checks for assets/draft-engine.js on the published players. Run by test_draft_engine.py, or: node scripts/test_draft_engine.js
+'use strict';
+const assert = require('assert'), path = require('path');
+const {Engine, random} = require(path.join(__dirname, '..', 'assets', 'draft-engine.js'));
+const data = require(path.join(__dirname, '..', 'data', 'draft', 'profiles.json'));
+const E = Engine(data.tables), env = data.grounds[0].env, sum = (l) => l.reduce((a, b) => a + b, 0);
+
+function draft(seed, looseness) {
+  const rng = random(seed), xi = [[], []];
+  let pool = data.players;
+  for (let n = 0; n < 22; n++) {
+    const t = Math.floor(n / 2) % 2 ? 1 - n % 2 : n % 2, q = E.pick(xi[t], pool, 1, rng, looseness);
+    xi[t].push(q);
+    pool = pool.filter((x) => x !== q);
+  }
+  return xi;
+}
+function legal(plan, last) {
+  const n = {};
+  plan.forEach((i, o) => { n[i] = (n[i] || 0) + 1; assert(n[i] <= 4, 'over the four-over limit'); assert(i !== (o ? plan[o - 1] : last), 'two overs running'); });
+}
+const tests = {
+  'every drafted side has five bowlers and a keeper'() {
+    for (let s = 0; s < 15; s++) for (const xi of draft(s, s % 3 * 2)) { const n = E.needs(xi); assert.deepStrictEqual([xi.length, n.bowlers, n.keeper], [11, 0, 0]); }
+  },
+  'bowling plans are legal'() {
+    for (let s = 0; s < 15; s++) for (const xi of draft(s, 3)) { const side = E.side(xi); assert.strictEqual(side.plan.length, 20); legal(side.plan, null); }
+  },
+  'any bowler offered leaves a legal finish, whatever the captain does'() {
+    const rng = random(9);
+    for (let s = 0; s < 6; s++) {
+      const [a, b] = draft(s, 2).map((x) => E.side(x)), inn = E.innings(a.bat, b.bat, env, 0);
+      for (let o = 0; o < 20 && !inn.done; o++) {
+        const ok = E.mayBowl(inn);
+        assert(ok.length > 0, 'nobody may bowl');
+        const i = ok[Math.floor(rng() * ok.length)];
+        do E.ball(inn, rng, {bowler: i}); while (!inn.done && inn.bowler != null);
+      }
+      assert(Math.max(...inn.bowled) <= 24);
+    }
+  },
+  'scorecards add up, and a chase stops when it is won'() {
+    const rng = random(3), [a, b] = draft(1, 0).map((x) => E.side(x));
+    for (let j = 0; j < 400; j++) {
+      const m = E.match(a, b, env, rng);
+      for (const i of m.innings) {
+        assert.strictEqual(sum(i.made) + i.extras, i.runs);
+        assert.strictEqual(sum(i.bowled), i.balls);
+        assert.strictEqual(i.out.filter((x) => x != null).length, i.wickets);
+        assert.strictEqual(sum(i.took) + i.out.filter((x) => x === -1).length, i.wickets);
+        assert(i.balls === 120 || i.wickets === 10 || (i.target && i.runs >= i.target));
+        assert(i.balls <= 120 && i.wickets <= 10);
+      }
+      const [x, y] = m.innings;
+      assert.strictEqual(m.winner, y.runs > x.runs ? 1 : y.runs === x.runs ? null : 0);
+    }
+  },
+  'the same seed plays the same match'() {
+    const [a, b] = draft(1, 0).map((x) => E.side(x)), play = () => JSON.stringify(E.match(a, b, env, random(77)).innings.map((i) => [i.runs, i.made, i.took]));
+    assert.strictEqual(play(), play());
+  },
+  'better players win more, and scores look like T20'() {
+    const rng = random(5), regular = data.players.filter((q) => q.balls[0] > 300 || q.balls[1] > 300).sort((x, y) => E.teamWorth([y]).bat + E.teamWorth([y]).bowl - E.teamWorth([x]).bat - E.teamWorth([x]).bowl);
+    const xi = (l) => { const out = []; for (const q of l) if (out.length < 11 && E.allowed(out, q)) out.push(q); return E.side(out); };
+    const best = xi(regular), usual = xi(regular.slice(500));
+    let won = 0, runs = 0;
+    for (let j = 0; j < 600; j++) { const m = j % 2 ? E.match(best, usual, env, rng) : E.match(usual, best, env, rng); won += m.winner === (j % 2 ? 0 : 1); }
+    for (let j = 0; j < 600; j++) runs += E.match(usual, usual, env, rng).innings[0].runs;
+    assert(won / 600 > 0.75, `the best side won only ${won} of 600`);
+    assert(runs / 600 > 140 && runs / 600 < 210, `an average first innings of ${runs / 600}`);
+  },
+  'win chance ends at the result'() {
+    const rng = random(8), [a, b] = draft(2, 0).map((x) => E.side(x));
+    const inn = E.innings(a.bat, b.bat, env, 60);
+    while (!inn.done && inn.runs < 58) E.ball(inn, rng);
+    if (!inn.done && inn.balls < 60) assert(E.winChance(inn, b, 200, rng) > 0.95);
+    const lost = E.innings(a.bat, b.bat, env, 300);
+    assert(E.winChance(lost, b, 200, rng) < 0.03);
+  },
+};
+let failed = 0;
+for (const [name, run] of Object.entries(tests)) { try { run(); console.log(`ok  ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}: ${e.message}`); } }
+process.exit(failed ? 1 : 0);
