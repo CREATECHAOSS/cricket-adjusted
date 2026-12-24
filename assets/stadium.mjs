@@ -14,11 +14,27 @@ function dice(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013
 export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
   const rng = dice(seed), scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 16 / 9, 0.5, 900);
   scene.background = new T.Color('#0b1430');
-  scene.fog = new T.Fog('#0b1430', 220, 620);
+  scene.fog = new T.Fog('#2a2148', 230, 640);
   const mat = (color, o) => new T.MeshLambertMaterial({color, ...o}), glow = (color, o) => new T.MeshBasicMaterial({color, toneMapped: false, ...o});
   const put = (geo, m, name) => { const x = new T.Mesh(geo, m); x.name = name || ''; scene.add(x); return x; };
   scene.add(new T.HemisphereLight('#cfdcff', '#31502c', 1.9));
   for (const [x, z, k] of [[70, -50, 1.7], [-80, 40, 1.1]]) { const l = new T.DirectionalLight('#fff4e0', k); l.position.set(x, 90, z); scene.add(l); }
+
+  { // the sky: dusk at the edge, night overhead
+    const g = new T.SphereGeometry(700, 32, 24), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color(), stops = [[-0.05, '#e08a5c'], [0.06, '#b2577a'], [0.17, '#4f3b86'], [0.36, '#1a2357'], [1, '#070c22']].map(([h, v]) => [h, new T.Color(v)]);
+    for (let i = 0; i < p.count; i++) {
+      const h = clamp(p.getY(i) / 700, -0.05, 1), west = 0.62 + 0.38 * Math.max(p.getZ(i) / 700, 0), k = Math.max(stops.findIndex((s) => h <= s[0]), 1), [a, b] = [stops[k - 1], stops[k]];
+      c.copy(a[1]).lerp(b[1], (h - a[0]) / (b[0] - a[0])).multiplyScalar(lerp(west, 1, clamp(h * 3)));
+      col.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute('color', new T.BufferAttribute(col, 3));
+    const sky = put(g, new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false}), 'sky');
+    sky.renderOrder = -1;
+    const pos = [], shine = [];
+    for (let i = 0; i < 500; i++) { const a = rng() * TAU, y = 0.3 + 0.7 * rng(), r = Math.sqrt(1 - y * y), v = 0.25 + 0.75 * rng() ** 3; pos.push(Math.sin(a) * r * 680, y * 680, Math.cos(a) * r * 680); shine.push(v, v, v); }
+    const s = new T.BufferGeometry(); s.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); s.setAttribute('color', new T.Float32BufferAttribute(shine, 3));
+    scene.add(new T.Points(s, new T.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, fog: false})));
+  }
 
   // ---------- grass ----------
   const flat = (list) => {                                                  // [[x, z, w, d, y, color], ...] as one mesh
@@ -83,6 +99,13 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
     for (let i = 0; i < 1500; i++) { const a = rng() * TAU, r = 150 + 380 * rng() ** 0.7; pos.push(Math.sin(a) * r, 0.5 + rng() * rng() * 26, Math.cos(a) * r); c.set(rng() < 0.75 ? '#ffc37a' : '#a9c6ff').multiplyScalar(0.35 + rng() * 0.65); col.push(c.r, c.g, c.b); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
     scene.add(new T.Points(g, new T.PointsMaterial({size: 1.5, vertexColors: true, fog: false})));
+  }
+  { // lamps under the roof, and phones held up in the seats
+    const pos = [], col = [];
+    for (let i = 0; i < 150; i++) { const a = i / 150 * TAU; pos.push(Math.sin(a) * 104, 42, Math.cos(a) * 104); col.push(1, 0.93, 0.78); }
+    for (let i = 0; i < 260; i++) { const a = rng() * TAU, [r0, y0, r1, y1] = TIERS[rng() < 0.4 ? 0 : 1], q = 0.2 + rng() * 0.75, v = 0.5 + rng() * 0.5; pos.push(Math.sin(a) * lerp(r0, r1, q), lerp(y0, y1, q) + 1.5, Math.cos(a) * lerp(r0, r1, q)); col.push(v, v, v); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+    scene.add(new T.Points(g, new T.PointsMaterial({size: 0.62, vertexColors: true, fog: false, toneMapped: false})));
   }
   for (const s of [-1, 1]) { const m = put(new T.BoxGeometry(15, 6, 0.4), mat('#0c0f18')); m.position.set(0, 3.4, s * 70.6); }     // sight screens
 

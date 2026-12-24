@@ -30,6 +30,7 @@
 
   function step(name, inSeason, second) {
     clearTimeout(timer);
+    if (G && name !== 'match') { const g = G; G = null; g.close(); }
     $('#df-steps [data-step="draft"]').textContent = second || '2. Draft';
     $('#df-steps [data-step="sheets"]').textContent = inSeason ? '3. The season' : '3. Team sheets';
     document.querySelectorAll('#df-steps li').forEach((li) => { if (li.dataset.step === name) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
@@ -290,7 +291,7 @@
     const g = G, m = M, talk = M.talk.find((t) => t.at && (t.cls !== 'is-over'));
     G.focus = document.activeElement && stage.contains(document.activeElement) && !g.el.contains(document.activeElement) ? document.activeElement.textContent : null;
     stage.querySelectorAll('button,select').forEach((b) => { if (!g.el.contains(b) && b.textContent !== 'Pause') b.disabled = true; });
-    g.play(e, {...shown(), bowler: now().bowlers[e.bowler].id, text: talk && talk.text}, M.speed > 1000 ? 0.85 : M.speed > 300 ? 1.25 : 2.6).then(() => { if (M === m) paint(); });
+    g.play(e, {...shown(), bowler: now().bowlers[e.bowler].id, text: talk && talk.text}, M.speed > 1000 ? 0.85 : M.speed > 300 ? 1.25 : 2.6).then(() => { if (M === m && G === g) paint(); });
   }
   const now = () => M.inn[M.n];
   const batting = () => (M.n ? 1 - M.first : M.first);
