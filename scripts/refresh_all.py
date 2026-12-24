@@ -39,7 +39,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -49,7 +49,8 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
         'parse_wb', 'wb_model', 'wb_wpa', 'wb_ridge_model', 'wb_ipl_stints', 'ipl_value', 'hist_odi')] + [
         'data/ipl_salary_overrides.csv'] + [f'data/baselines/{f}' for f in (
             'kaggle_odis.zip', 'ipl_salaries.csv', 'supplemental/odis_json.zip', 'supplemental/t20s_json.zip')]),
-    'leagues': dict(archives=['IPL', *LEAGUES], files=SHARED + ['scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py']),
+    'leagues': dict(archives=['IPL', *LEAGUES], files=SHARED + [
+        'scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py', 'scripts/t20_forecast_freeze.py', 'scripts/draft_profiles.py']),
 }
 
 
@@ -292,6 +293,7 @@ def rebuild(todo, raw, scratch, run, jobs):
 
     def do_leagues():
         run('scripts/t20_global_ridge.py', '--raw-dir', raw, '--workers', 2, '--export')   # checked against wb_ml_IPL.json
+        run('scripts/draft_profiles.py', '--raw-dir', raw)                             # checked against t20_global.json
 
     def white_then_leagues():
         if 'white-ball' in todo:

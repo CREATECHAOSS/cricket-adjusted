@@ -5,6 +5,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
+- **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend on the same screen) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -115,6 +116,28 @@ The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt
 ```sh
 python scripts/t20_global_ridge.py            # the audit: inventory, ladder, transfer test, top players (about a minute)
 python scripts/t20_global_ridge.py --export   # writes data/leagues/
+```
+
+### The Draft
+
+`scripts/draft_profiles.py` writes `data/draft/profiles.json`: how each player's balls end (0, 1, 2, 3, 4, 6 or a wicket) by phase, and against pace and spin for batters, adjusted for opponents, ground, season and match situation, then tilted so that his overall value equals his True Talent rating on the T20 Leagues page. It checks itself against `t20_global.json` and stops if they disagree. `assets/draft-engine.js` plays matches from that file and has no page code; `assets/draft.js` is the page. The weekly refresh rebuilds the profiles after the leagues.
+
+The engine is tested on real matches, using only players' records from earlier seasons:
+
+```sh
+python scripts/draft_profiles.py --raw-dir raw --backtest 2026 --out bt.json
+node scripts/draft_backtest.js bt.json 400
+```
+
+On 422 matches of 2026 (140 with too many unknown players were left out), first innings averaged 171.2 against 174.4 in reality, with an SD of 35.4 against 35.7, 6.9 wickets against 6.9, and 16.8% bowled out against 18.7%. Its match odds are weak: log-loss 0.688, against 0.693 for a coin toss and 0.682 for knowing only how often chases won that season. Its one free setting, how much pitches vary from day to day, was chosen on 2024 and 2025. Scoring rises every year, so a season's totals come out a little low until that season is in the data.
+
+### Frozen T20 forecasts
+
+`data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
+
+```sh
+python scripts/t20_forecast_freeze.py score --season 2027      # once 2027 matches are in raw/: no refitting, only the frozen file
+python scripts/t20_forecast_freeze.py backtest --season 2026   # the same steps a year earlier; must equal the audit ball for ball
 ```
 
 ### Box-score ODI layer (1971–2026)
