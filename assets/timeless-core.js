@@ -63,6 +63,22 @@
       if (m.result === null) setClock(m);
       return e;
     }
+    // A knockout. xis: a power of two of elevens, already drawn: first against second, and so on. Plays one round: who goes through,
+    // and the matches. A tie is played again.
+    function round(xis, opt, rng) {
+      const games = [];
+      for (let i = 0; i < xis.length; i += 2) {
+        let m;
+        do m = match([xis[i], xis[i + 1]], {...opt, first: rng() < 0.5 ? 0 : 1}, rng); while (m.result === TestEngine.TIE);
+        games.push({m, won: i + m.result});
+      }
+      return games;
+    }
+    function champion(xis, opt, rng) {                     // plays the whole cup; the winner's place in xis
+      let at = xis.map((x, i) => i);
+      while (at.length > 1) { const now = at; at = round(now.map((i) => xis[i]), opt, rng).map((g) => now[g.won]); }
+      return at[0];
+    }
     const finish = (m, rng) => { while (m.result === null) ball(m, rng); return m; };
     const match = (xi, opt, rng) => finish(start(xi, opt, rng), rng);
 
@@ -103,15 +119,17 @@
       if (xi.length !== 2 || xi.some((l) => l.some((q) => !q) || wrong(l))) return null;
       return {xi, rise: clamp((+p[2] || 0) / 100, 0, 1), decade: file.decades.some(([d]) => d === +p[3]) ? +p[3] : 0};
     }
-    return {E, players, games, teams: file.teams, name, decades: file.decades, modern, newest, man, start, ball, finish, match, best, find, wrong, pack, unpack, since, bowlers};
+    return {round, champion, E, players, games, teams: file.teams, name, decades: file.decades, modern, newest, man, start, ball, finish, match, best, find, wrong, pack, unpack, since, bowlers};
   }
   // Elevens people still argue about: team, date of the Test, what to call them.
   const FAMOUS = [
     ['Australia', '1948-08-14', 'The Invincibles, 1948'], ['West Indies', '1984-06-14', 'West Indies, 1984'], ['Australia', '2007-01-02', 'Australia, 2007'], ['England', '1953-08-15', 'England, 1953'],
     ['South Africa', '1970-03-05', 'South Africa, 1970'], ['India', '2018-12-26', 'India, 2018'], ['West Indies', '1950-06-24', 'West Indies, 1950'], ['Pakistan', '1987-02-11', 'Pakistan, 1987'],
     ['Australia', '1921-05-28', 'Australia, 1921'], ['Australia', '1975-01-04', 'Australia, 1975'], ['South Africa', '2012-07-19', 'South Africa, 2012'], ['Sri Lanka', '1998-08-27', 'Sri Lanka, 1998'],
-    ['England', '2011-01-03', 'England, 2011'], ['New Zealand', '2021-06-18', 'New Zealand, 2021'], ['Australia', '1902-05-29', 'Australia, 1902'],
+    ['England', '2011-01-03', 'England, 2011'], ['New Zealand', '2021-06-18', 'New Zealand, 2021'], ['Australia', '1902-05-29', 'Australia, 1902'], ['England', '1928-11-30', 'England, 1928'],
   ];
+  // The same number for the same words, so a link gives everyone the same answer.
+  const seedOf = (text) => { let h = 2166136261; for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const dayOf = (m) => Math.floor(m.spent / DAY) + 1;
-  return {Timeless, endings, fold, dayOf, DAY, LEVEL, FAMOUS, random: TestEngine.random, TIE: TestEngine.TIE};
+  return {Timeless, endings, fold, seedOf, dayOf, DAY, LEVEL, FAMOUS, random: TestEngine.random, TIE: TestEngine.TIE};
 });

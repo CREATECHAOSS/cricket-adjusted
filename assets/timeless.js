@@ -1,7 +1,7 @@
 // The Timeless Test page: choose two elevens, see who wins how often, then play one match. assets/timeless-core.js does the cricket.
 (function () {
   'use strict';
-  const {random, TIE, FAMOUS, dayOf} = TimelessCore, PLAYS = 1000, SCAN = [0, 0.1, 0.2, 0.3, 0.4, 0.5], EACH = 300;
+  const {random, TIE, FAMOUS, dayOf, seedOf} = TimelessCore, PLAYS = 1000, SCAN = [0, 0.1, 0.2, 0.3, 0.4, 0.5], EACH = 300;
   // make('button.tc-btn', {onclick, title}, child, ...): text children are always text, never HTML
   function make(tag, props, ...kids) {
     const [name, ...cls] = tag.split('.'), e = document.createElement(name);
@@ -96,8 +96,8 @@
   // ---------- who wins ----------
   const answer = make('section.tc-card', {'aria-label': 'Who wins'});
   function odds(a, n) {
-    const p = a / n, text = (x) => `${Math.round(100 * x)}%`;
-    return make('div.tt-odds', {role: 'img', 'aria-label': `${label(0)} ${text(p)}, ${label(1)} ${text(1 - p)}`}, make(`i${p ? '' : '.is-empty'}`, {style: `width:${(100 * p).toFixed(1)}%`}, p > 0.1 ? text(p) : ''), make(`i${p < 1 ? '' : '.is-empty'}`, null, p < 0.9 ? text(1 - p) : ''));
+    const p = a / n, x = Math.round(100 * p), l = `${x}%`, r = `${100 - x}%`;
+    return make('div.tt-odds', {role: 'img', 'aria-label': `${label(0)} ${l}, ${label(1)} ${r}`}, make(`i${p ? '' : '.is-empty'}`, {style: `width:${(100 * p).toFixed(1)}%`}, p > 0.1 ? l : ''), make(`i${p < 1 ? '' : '.is-empty'}`, null, p < 0.9 ? r : ''));
   }
   function headline(a, n) {
     const p = a / n, k = p >= 0.5 ? 0 : 1, x = Math.round(100 * Math.max(p, 1 - p));
@@ -105,7 +105,7 @@
   }
   // Plays in slices, so the page never freezes. each(match) as they finish; then when all are done.
   function plays(n, opt, each, then) {
-    const mine = run, rng = random(seed());
+    const mine = run, rng = random(seedOf(`${T.pack(S.sides.map((s) => s.xi), S)} ${opt.rise}`));
     let i = 0;
     (function slice() {
       if (mine !== run) return;
@@ -121,7 +121,7 @@
     if (bad.length) { answer.replaceChildren(make('h2.tt-win', null, 'They can’t play yet'), ...bad.map((b) => make('p.tc-p', null, b))); return; }
     let won = 0, done = 0, spent = 0;
     const first = [[0, 0], [0, 0]], head = make('h2.tt-win', null, 'Playing…'), bar = make('div'), note = make('p.tc-note', null, ' '), rise = make('p.tc-p');
-    answer.replaceChildren(head, bar, note, rise, make('div.tt-row', null, button('Play one Test', () => begin(), true), button('Copy a link to this match-up', copy)));
+    answer.replaceChildren(head, bar, note, rise, make('div.tt-row', null, button('Play one Test', () => begin(), true), button('Enter the Timeless Cup', () => cup()), button('Copy a link to this match-up', copy)));
     const mid = (s) => s.xi.reduce((t, q) => t + q.mid / 11, 0), gap = mid(S.sides[0]) - mid(S.sides[1]);
     plays(PLAYS, options(), (m, i) => {
       done += 1; spent += m.spent; won += m.result === TIE ? 0.5 : m.result === 0 ? 1 : 0;
@@ -252,6 +252,57 @@
     return make('section.tc-card.tt-card', null, make('h3.tc-h3', null, `${title}: ${total(inn)}`), make('div.tt-two', null,
       make('div.tt-scroll', null, make('table.tc-table', null, head(['Batter', 'R', 'B', '4s', '6s']), make('tbody', null, inn.bat.map((q, i) => how(i) && make('tr', null, make('td', null, q.name, make('small', null, how(i))), num(inn.made[i], inn.faced[i], inn.fours[i], inn.sixes[i]))))), make('p.tc-note', null, `Extras ${inn.extras}. ${inn.over} overs.`)),
       make('div.tt-scroll', null, make('table.tc-table', null, head(['Bowler', 'O', 'M', 'R', 'W']), make('tbody', null, inn.bowlers.map((q, i) => ({q, i})).filter(({i}) => inn.balls[i] || inn.conceded[i]).sort((a, b) => inn.balls[b.i] - inn.balls[a.i]).map(({q, i}) => make('tr', null, make('td', null, q.name), num(overs(inn, i), inn.maidens[i], inn.conceded[i], inn.took[i]))))))));
+  }
+
+  // ---------- the cup: the first eleven on the page and fifteen famous sides ----------
+  const ROUNDS = ['Round of sixteen', 'Quarter-finals', 'Semi-finals', 'The final'], CUPS = 200;
+  function cup() {
+    run++; closeGround();
+    const rng = random(seed()), mine = S.sides[0], rest = FAMOUS.map(famous).filter((s) => s.title !== mine.title), all = [{...mine, you: true}, ...rest].slice(0, 16);
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    S.cup = {all, rng, rounds: [], in: all, odds: null};
+    drawCup(true);
+    chances();
+  }
+  // How often each side wins the cup from this draw.
+  function chances() {
+    const mine = run, k = S.cup, xis = k.all.map((s) => s.xi), won = xis.map(() => 0), rng = random(seed());
+    let n = 0;
+    (function slice() {
+      if (mine !== run || S.cup !== k) return;
+      const stop = performance.now() + 14;
+      while (n < CUPS && performance.now() < stop) { won[T.champion(xis, options(), rng)]++; n++; }
+      if (n < CUPS) { setTimeout(slice, 0); return; }
+      k.odds = won.map((w) => w / CUPS);
+      if (!k.rounds.length) drawCup();
+    })();
+  }
+  const cupName = (s) => s.title.replace(/ \(changed\)$/, '');
+  function gameLine(g, a, b) {
+    const m = g.m, sum = (t) => m.innings.filter((n) => n.team === t).map((n) => total(n)).join(' and '), by = m.margin, how = by.innings ? `by an innings and ${many(by.runs, 'run')}` : `by ${by.runs ? many(by.runs, 'run') : many(by.wickets, 'wicket')}`;
+    const top = m.innings.flatMap((n) => n.made.map((r, i) => ({r, q: n.bat[i], not: n.out[i] === null}))).sort((x, y) => y.r - x.r)[0];
+    const side = (s, t) => make(`p.tt-tie-side${m.result === t ? '.is-won' : ''}${s.you ? '.is-you' : ''}`, null, make('b', null, cupName(s)), make('span', null, sum(t)));
+    return make('li.tt-tie', null, side(a, 0), side(b, 1), make('small', null, `${cupName(m.result ? b : a)} win ${how}. Top score: ${top.q.name} ${top.r}${top.not ? '*' : ''}.`));
+  }
+  function nextRound() {
+    const k = S.cup, now = k.in, games = T.round(now.map((s) => s.xi), options(), k.rng);
+    k.rounds.push({games, sides: now}); k.in = games.map((g) => now[g.won]);
+    const you = k.in.some((s) => s.you), was = now.some((s) => s.you), left = k.in.length;
+    live.textContent = left === 1 ? `${cupName(k.in[0])} win the cup.` : was ? (you ? 'Your side go through.' : 'Your side are out.') : `${ROUNDS[k.rounds.length - 1]} played.`;
+    drawCup();
+  }
+  function drawCup(fresh) {
+    const k = S.cup, n = k.rounds.length, left = k.in.length, you = k.all.find((s) => s.you), alive = k.in.includes(you), out = k.rounds.findIndex((r, i) => r.sides.includes(you) && !(k.rounds[i + 1] ? k.rounds[i + 1].sides : k.in).includes(you));
+    const head = left === 1 ? (alive ? `${cupName(you)} win the Timeless Cup` : `${cupName(k.in[0])} win the Timeless Cup`) : n === 0 ? 'The Timeless Cup' : alive ? `${cupName(you)} are through` : `${cupName(you)} are out`;
+    const note = left === 1 ? (alive ? 'Four Tests, four wins.' : `${cupName(you)} went out in the ${ROUNDS[out].toLowerCase().replace('the ', '')}.`) : n === 0 ? `${cupName(you)} and fifteen famous sides. Lose once and you’re out.` : `Next: ${ROUNDS[n].toLowerCase()}.`;
+    const best = k.odds && n === 0 ? k.all.map((s, i) => ({s, p: k.odds[i]})).sort((a, b) => b.p - a.p) : null, pc = (p) => (p ? `${Math.max(1, Math.round(100 * p))}%` : 'under 1%');
+    stage.replaceChildren(make('section.tt-board', {'aria-label': 'The Timeless Cup'}, make('h2.tt-now', null, head), make('p', null, note),
+        n === 0 && make('p', null, best ? `From this draw, ${best[0].s === you ? 'you are favourites' : `${cupName(best[0].s)} are favourites`} at ${pc(best[0].p)}.${best[0].s === you ? '' : ` You have ${pc(best.find((x) => x.s === you).p)}.`}` : 'Working out who the favourites are…')),
+      make('div.tt-row', null, left > 1 ? button(n === 3 ? 'Play the final' : `Play the ${ROUNDS[n].toLowerCase()}`, nextRound, true, {'data-step': 'round'}) : button('Play another cup', cup, true, {'data-step': 'round'}), button('Back to the elevens', () => { S.cup = null; setup(); stage.scrollIntoView({block: 'start'}); })),
+      left > 1 && make('section.tc-card', null, make('h3.tc-h3', null, `${ROUNDS[n]}: the draw`), make('ol.tt-draw', null, Array.from({length: left / 2}, (x, i) => make('li', null, ...[k.in[2 * i], k.in[2 * i + 1]].flatMap((s, j) => [j ? make('span', null, ' v ') : null, make(`b${s.you ? '.is-you' : ''}`, null, cupName(s))]))))),
+      ...k.rounds.map((r, i) => make('section.tc-card', null, make('h3.tc-h3', null, ROUNDS[i]), make('ol.tt-ties', null, r.games.map((g, j) => gameLine(g, r.sides[2 * j], r.sides[2 * j + 1]))))).reverse());
+    if (fresh) stage.scrollIntoView({block: 'start'});
+    const f = stage.querySelector('[data-step]'); if (f && !fresh) f.focus({preventScroll: true});
   }
 
   // ---------- start ----------

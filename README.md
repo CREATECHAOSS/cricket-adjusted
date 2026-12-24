@@ -351,6 +351,8 @@ Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/
 
 - **No draws, on purpose.** The Test engine's draw odds failed their check (see `ROADMAP.md`); a match without a clock doesn't need them.
 - **Eras.** Ratings say how far a player stood above his own time. `era_ladder.py` showed that scorecards can't say how much the standard rose, so the reader sets it: 0 to 50% every hundred years.
+- **The Timeless Cup** enters the first eleven on the page in a knockout with fifteen of the sixteen `FAMOUS` sides in `timeless-core.js`. The draw is random and a tie is played again. The odds shown are from 200 cups with the same draw.
+- **The same answer for everyone.** The odds on the main screen are played from a seed made of the match-up's link, so a shared link shows the same figures.
 - **The check** replays every Test since 1877 that somebody won, with ratings fitted without that Test. The page quotes `data/timeless/check.json`. The odds are a little cautious (calibration slope 1.37); real Tests also had a home side and a clock.
 
 ```bash

@@ -88,6 +88,12 @@ def timeless(page, shot):
     page.locator('.st canvas').wait_for(timeout=60_000)
     page.wait_for_timeout(3000)
     shot('ball')
+    press(page, 'Back to the elevens', 1)
+    press(page, 'Enter the Timeless Cup', 5)
+    shot('cup')
+    for step in ('Play the round of sixteen', 'Play the quarter-finals', 'Play the semi-finals', 'Play the final'):
+        press(page, step, 1)
+    shot('cup-won', full_page=True)
 
 
 def skyline(page, shot):
