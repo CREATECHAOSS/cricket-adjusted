@@ -43,6 +43,14 @@ def home(page, shot):
         shot(f'ball{i}')
 
 
+def poster(page, shot, what, name='Make a poster'):
+    press(page, name)
+    page.locator('.po img').wait_for()
+    page.wait_for_timeout(500)
+    page.locator('.po').scroll_into_view_if_needed()
+    shot(what)
+
+
 def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
@@ -79,6 +87,7 @@ def timeless(page, shot):
     page.wait_for_timeout(6000)
     shot('sides')
     shot('all', full_page=True)
+    poster(page, shot, 'poster')
     page.locator('.tt-swap').first.click()
     page.locator('.tt-find input').fill('tendulkar')
     page.locator('.tt-find button').first.click()
@@ -98,6 +107,7 @@ def timeless(page, shot):
     for step in ('Play the round of sixteen', 'Play the quarter-finals', 'Play the semi-finals', 'Play the final'):
         press(page, step, 1)
     shot('cup-won', full_page=True)
+    poster(page, shot, 'cup-poster')
 
 
 def skyline(page, shot):

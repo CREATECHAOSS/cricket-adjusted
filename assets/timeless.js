@@ -121,14 +121,15 @@
     if (bad.length) { answer.replaceChildren(make('h2.tt-win', null, 'They can’t play yet'), ...bad.map((b) => make('p.tc-p', null, b))); return; }
     let won = 0, done = 0, spent = 0;
     const first = [[0, 0], [0, 0]], head = make('h2.tt-win', null, 'Playing…'), bar = make('div'), note = make('p.tc-note', null, ' '), rise = make('p.tc-p');
-    answer.replaceChildren(head, bar, note, rise, make('div.tt-row', null, button('Play one Test', () => begin(), true), button('Enter the Timeless Cup', () => cup()), button('Copy a link to this match-up', copy)));
+    const poster = window.Poster.poster(matchPoster); poster.open.disabled = true;
+    answer.replaceChildren(head, bar, note, rise, make('div.tt-row', null, button('Play one Test', () => begin(), true), button('Enter the Timeless Cup', () => cup()), button('Copy a link to this match-up', copy, false, {id: 'tt-copy'}), poster.open), poster.box);
     const mid = (s) => s.xi.reduce((t, q) => t + q.mid / 11, 0), gap = mid(S.sides[0]) - mid(S.sides[1]);
     plays(PLAYS, options(), (m, i) => {
       done += 1; spent += m.spent; won += m.result === TIE ? 0.5 : m.result === 0 ? 1 : 0;
       const inn = m.innings[0]; first[inn.team][0] += inn.runs; first[inn.team][1]++;
       if (i % 50 === 0) { head.textContent = headline(won, done); bar.replaceChildren(odds(won, done)); }
     }, () => {
-      head.textContent = headline(won, done); bar.replaceChildren(odds(won, done)); live.textContent = headline(won, done);
+      S.odds = won; poster.open.disabled = false; head.textContent = headline(won, done); bar.replaceChildren(odds(won, done)); live.textContent = headline(won, done);
       note.textContent = `From ${PLAYS.toLocaleString('en-GB')} Tests. Batting first, ${label(0)} make ${Math.round(first[0][0] / first[0][1])} on average and ${label(1)} ${Math.round(first[1][0] / first[1][1])}. A match lasts about ${Math.round(spent / done / TimelessCore.DAY)} days.`;
       if (Math.abs(gap) >= 12) level(rise, gap);
     });
@@ -155,8 +156,15 @@
     let ok = true;
     try { await navigator.clipboard.writeText(location.href); } catch (err) { ok = false; }
     live.textContent = ok ? 'Link copied.' : 'Copy the address of this page.';
-    const b = [...answer.querySelectorAll('button')].pop(); if (b) b.textContent = ok ? 'Link copied' : 'Copy the address above';
+    const b = document.getElementById('tt-copy'); if (b) b.textContent = ok ? 'Link copied' : 'Copy the address above';
   }
+
+  // ---------- posters ----------
+  const life = (q) => (q.first === q.last ? String(q.first) : `${q.first}–${q.last}`), old = (s) => s.xi.reduce((t, q) => t + q.mid / 11, 0) < 1960;
+  const matchPoster = () => ({kicker: 'THE TIMELESS TEST', title: `${label(0)} v ${label(1)}`, line: `${headline(S.odds, PLAYS)}.`, old: S.sides.every(old),
+    sides: S.sides.map((s, k) => ({name: plain(k), share: `${k ? 100 - Math.round(100 * S.odds / PLAYS) : Math.round(100 * S.odds / PLAYS)}%`, rows: s.xi.map((q) => ({name: q.name, note: `${q.team}, ${life(q)}`}))}))});
+  const cupPoster = (k, s) => ({kicker: 'THE TIMELESS CUP', title: `${cupName(s)} win the cup`, line: `Beat ${k.rounds.map((r) => { const i = r.sides.indexOf(s); return cupName(r.sides[i ^ 1]); }).join('; ')}.`, old: old(s), cols: ['Bat', 'Bowl'],
+    sides: [{rows: s.xi.map((q) => ({name: q.name, note: `${q.team}, ${life(q)}`, a: q.rBat, b: q.rBowl}))}]});
 
   // ---------- setting up ----------
   function settings() {
@@ -296,10 +304,12 @@
     const head = left === 1 ? (alive ? `${cupName(you)} win the Timeless Cup` : `${cupName(k.in[0])} win the Timeless Cup`) : n === 0 ? 'The Timeless Cup' : alive ? `${cupName(you)} are through` : `${cupName(you)} are out`;
     const note = left === 1 ? (alive ? 'Four Tests, four wins.' : `${cupName(you)} went out in the ${ROUNDS[out].toLowerCase().replace('the ', '')}.`) : n === 0 ? `${cupName(you)} and fifteen famous sides. Lose once and you’re out.` : `Next: ${ROUNDS[n].toLowerCase()}.`;
     const best = k.odds && n === 0 ? k.all.map((s, i) => ({s, p: k.odds[i]})).sort((a, b) => b.p - a.p) : null, pc = (p) => (p ? `${Math.max(1, Math.round(100 * p))}%` : 'under 1%');
+    const poster = left === 1 && window.Poster.poster(() => cupPoster(k, k.in[0]), 'Make a poster of the winners');
     stage.replaceChildren(make('section.tt-board', {'aria-label': 'The Timeless Cup'}, make('h2.tt-now', null, head), make('p', null, note),
-        n === 0 && make('p', null, best ? `From this draw, ${best[0].s === you ? 'you are favourites' : `${cupName(best[0].s)} are favourites`} at ${pc(best[0].p)}.${best[0].s === you ? '' : ` You have ${pc(best.find((x) => x.s === you).p)}.`}` : 'Working out who the favourites are…')),
-      make('div.tt-row', null, left > 1 ? button(n === 3 ? 'Play the final' : `Play the ${ROUNDS[n].toLowerCase()}`, nextRound, true, {'data-step': 'round'}) : button('Play another cup', cup, true, {'data-step': 'round'}), button('Back to the elevens', () => { S.cup = null; setup(); stage.scrollIntoView({block: 'start'}); })),
-      left > 1 && make('section.tc-card', null, make('h3.tc-h3', null, `${ROUNDS[n]}: the draw`), make('ol.tt-draw', null, Array.from({length: left / 2}, (x, i) => make('li', null, ...[k.in[2 * i], k.in[2 * i + 1]].flatMap((s, j) => [j ? make('span', null, ' v ') : null, make(`b${s.you ? '.is-you' : ''}`, null, cupName(s))]))))),
+        n === 0 ? make('p', null, best ? `From this draw, ${best[0].s === you ? 'you are favourites' : `${cupName(best[0].s)} are favourites`} at ${pc(best[0].p)}.${best[0].s === you ? '' : ` You have ${pc(best.find((x) => x.s === you).p)}.`}` : 'Working out who the favourites are…') : ''),
+      make('div.tt-row', null, left > 1 ? button(n === 3 ? 'Play the final' : `Play the ${ROUNDS[n].toLowerCase()}`, nextRound, true, {'data-step': 'round'}) : button('Play another cup', cup, true, {'data-step': 'round'}), left === 1 ? poster.open : '', button('Back to the elevens', () => { S.cup = null; setup(); stage.scrollIntoView({block: 'start'}); })),
+      left === 1 ? poster.box : '',
+      left === 1 ? '' : make('section.tc-card', null, make('h3.tc-h3', null, `${ROUNDS[n]}: the draw`), make('ol.tt-draw', null, Array.from({length: left / 2}, (x, i) => make('li', null, ...[k.in[2 * i], k.in[2 * i + 1]].flatMap((s, j) => [j ? make('span', null, ' v ') : null, make(`b${s.you ? '.is-you' : ''}`, null, cupName(s))]))))),
       ...k.rounds.map((r, i) => make('section.tc-card', null, make('h3.tc-h3', null, ROUNDS[i]), make('ol.tt-ties', null, r.games.map((g, j) => gameLine(g, r.sides[2 * j], r.sides[2 * j + 1]))))).reverse());
     if (fresh) stage.scrollIntoView({block: 'start'});
     const f = stage.querySelector('[data-step]'); if (f && !fresh) f.focus({preventScroll: true});
