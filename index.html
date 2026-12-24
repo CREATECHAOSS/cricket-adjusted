@@ -9,23 +9,31 @@
 <meta property="og:title" content="Cricket, adjusted">
 <meta property="og:description" content="Players compared fairly across eras, pitches and match situations.">
 <meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/">
-<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/home.png?v=9eee4955">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/home.png?v=47a60368">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/site.css?v=5390c529">
+<link rel="stylesheet" href="assets/site.css?v=c68f4c40">
 </head>
 <body>
 <nav class="site-nav">
   <a class="brand" href="./">Cricket, adjusted</a>
-  <a class="nav" href="tests/">Tests</a>
-  <a class="nav" href="white-ball/">White-Ball</a>
-  <a class="nav" href="leagues/">T20 Leagues</a>
-  <a class="nav" href="draft/">The Draft</a>
-  <a class="nav" href="replay/">Change One Ball</a>
-  <a class="nav nav-nerds" href="nerds/">For Nerds</a>
+  <a class="nav" href="./tests/">Tests</a>
+  <a class="nav" href="./white-ball/">White-Ball</a>
+  <a class="nav" href="./leagues/">T20 Leagues</a>
+  <details class="nav-more">
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="./draft/">The Draft</a>
+      <a href="./replay/">Change One Ball</a>
+      <a href="./galaxy/">The Galaxy</a>
+      <a href="./globe/">Test Grounds</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="./nerds/">For Nerds</a>
 </nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <section class="hero" id="hero" aria-label="Cricket, adjusted">
   <picture><source media="(max-width: 700px)" srcset="assets/pics/ground-tall.webp?v=e3181d5b"><img src="assets/pics/ground.webp?v=b3c45a67" width="1920" height="860" alt="" fetchpriority="high"></picture>
   <div class="hero-text">
@@ -58,6 +66,20 @@
       <img src="assets/pics/replay.webp?v=e02dc7d5" width="960" height="540" alt="" loading="lazy">
       <h2>Change One Ball</h2>
       <p>Open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone.</p>
+    </a>
+  </div>
+
+  <h2 class="home-h">Explore in 3D</h2>
+  <div class="cards">
+    <a class="card card-pic" href="galaxy/">
+      <img src="assets/pics/galaxy.webp?v=61045a41" width="960" height="540" alt="" loading="lazy">
+      <h2>The Galaxy</h2>
+      <p>Fly through 150 years of Test cricket. Every star is a player, placed by batting, bowling and time.</p>
+    </a>
+    <a class="card card-pic" href="globe/">
+      <img src="assets/pics/globe.webp?v=655673a3" width="960" height="540" alt="" loading="lazy">
+      <h2>Test Grounds</h2>
+      <p>Every ground that has hosted a men’s Test since 1877, on a globe: where runs are hard to get, who wins at home and how the game spread.</p>
     </a>
   </div>
 

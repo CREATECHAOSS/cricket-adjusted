@@ -9,13 +9,13 @@
 <meta property="og:title" content="You pick, they pick, then you play">
 <meta property="og:description" content="Draft a T20 side from real players and play it ball by ball.">
 <meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/draft/">
-<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/draft.png?v=a24b1e57">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/draft.png?v=1a508dbe">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="You pick, they pick, then you play: Draft a T20 side from real players and play it ball by ball.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
-<link rel="stylesheet" href="../assets/site.css?v=5390c529">
+<link rel="stylesheet" href="../assets/site.css?v=c68f4c40">
 <script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=fabc2c69", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
 </head>
 <body>
@@ -24,11 +24,18 @@
   <a class="nav" href="../tests/">Tests</a>
   <a class="nav" href="../white-ball/">White-Ball</a>
   <a class="nav" href="../leagues/">T20 Leagues</a>
-  <a class="nav" href="../draft/" aria-current="page">The Draft</a>
-  <a class="nav" href="../replay/">Change One Ball</a>
-  <a class="nav" href="../galaxy/">The Galaxy</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../draft/" aria-current="page">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+    </div>
+  </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <main class="site-wrap">
 <!-- The Draft: pick an XI in turn with a rival and play the match ball by ball, or draft a squad and play a season. Drawn by
      assets/draft.js, assets/draft-season-page.js and assets/draft-career-page.js, played by assets/draft-engine.js, assets/draft-season.js and

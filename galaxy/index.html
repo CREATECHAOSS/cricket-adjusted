@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Every star is a Test cricketer: Fly through 150 years of batting and bowling in 3D.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Fly through 150 years of Test cricket in 3D. Every player with 10 or more Tests is a star, placed by batting, bowling and time.">
-<link rel="stylesheet" href="../assets/site.css?v=a19dd16c">
+<link rel="stylesheet" href="../assets/site.css?v=c68f4c40">
 <script>window.GALAXY_DATA = {"players": "../data/galaxy/players.json?v=bb52dcd7", "three": "../assets/vendor/three.min.js?v=ac5c7564"};</script>
 </head>
 <body>
@@ -24,11 +24,18 @@
   <a class="nav" href="../tests/">Tests</a>
   <a class="nav" href="../white-ball/">White-Ball</a>
   <a class="nav" href="../leagues/">T20 Leagues</a>
-  <a class="nav" href="../draft/">The Draft</a>
-  <a class="nav" href="../replay/">Change One Ball</a>
-  <a class="nav" href="../galaxy/" aria-current="page">The Galaxy</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../galaxy/" aria-current="page">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+    </div>
+  </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <main class="gx-main">
 <!-- The player galaxy: every man with 10 or more Tests as a star. Page code in assets/galaxy.js, drawing in assets/galaxy-scene.js,
      rules in assets/galaxy-core.js, players from data/galaxy/players.json (scripts/galaxy_data.py). -->
