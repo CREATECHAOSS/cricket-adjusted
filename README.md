@@ -49,6 +49,10 @@ Three things still need a person:
 - **A new IPL auction**: Auction Value leaves a season out until its purse and cycle are in `ipl_value.py` and its fees in `data/ipl_salary_overrides.csv`, each with a source.
 - **New Afghanistan matches**, which Cricsheet withholds, need `load_supplemental.py` and a copy of its ZIPs in `data/baselines/supplemental/`.
 
+## Checks on a pull request
+
+`.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
+
 ## How it's built
 
 `scripts/` holds the Python that produced every file in `data/`:
