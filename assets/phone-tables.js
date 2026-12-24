@@ -12,20 +12,23 @@ ${cell.replace(' tr', ' tr.viz-selected')}{background:linear-gradient(var(--acce
 
   function follow(table) {
     const wrap = table.closest('.tc-wrap') || table.parentElement;
-    let done = null;                                   // the column already shown; after that the reader scrolls as he likes
+    let done = null, put = 0;                          // the column shown and where that left the table; once the reader moves it, it is his
     function look() {
       const heads = [...table.querySelectorAll('thead tr:last-child > th')];
       const name = heads.findIndex((th) => /^(player|name)$/.test(th.dataset.field || '') || /^(player|batter|bowler|league)\b/i.test(th.textContent.trim()));
       for (const n of [1, 2, 3]) table.classList.toggle(`pin-${n}`, name === n - 1);
       const at = heads.findIndex((th) => th.hasAttribute('aria-sort') && th.getAttribute('aria-sort') !== 'none');
-      if (!small.matches || name < 0 || at < 0 || at === done || !wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return;
+      if (!small.matches || name < 0 || at < 0 || (at === done && Math.abs(wrap.scrollLeft - put) > 2) || !wrap.clientWidth || !table.tBodies[0] || !table.tBodies[0].rows.length) return;
       done = at;
       if (at > name) wrap.scrollLeft = Math.max(0, heads[at].offsetLeft + heads[at].offsetWidth + 10 - wrap.clientWidth);
+      put = wrap.scrollLeft;
     }
     let due = 0;
     const soon = () => { if (!due) due = requestAnimationFrame(() => { due = 0; look(); }); };
     new MutationObserver(soon).observe(table, {childList: true, subtree: true, attributes: true, attributeFilter: ['aria-sort']});
-    if (window.ResizeObserver) new ResizeObserver(soon).observe(wrap);          // a table in a closed tab has no width until it opens
+    // A table in a closed tab has no width until it opens, and its columns widen as rows and fonts arrive.
+    if (window.ResizeObserver) { const o = new ResizeObserver(soon); o.observe(wrap); o.observe(table); }
+    if (document.fonts) document.fonts.ready.then(soon);
     small.addEventListener('change', soon);
     soon();
   }
