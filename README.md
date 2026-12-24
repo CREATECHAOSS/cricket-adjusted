@@ -117,6 +117,15 @@ python scripts/t20_global_ridge.py            # the audit: inventory, ladder, tr
 python scripts/t20_global_ridge.py --export   # writes data/leagues/
 ```
 
+### Frozen T20 forecasts
+
+`data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
+
+```sh
+python scripts/t20_forecast_freeze.py score --season 2027      # once 2027 matches are in raw/: no refitting, only the frozen file
+python scripts/t20_forecast_freeze.py backtest --season 2026   # the same steps a year earlier; must equal the audit ball for ball
+```
+
 ### Box-score ODI layer (1971–2026)
 
 A second, separate ODI layer built from scorecards instead of balls, so careers that began before Cricsheet's ODI data (2003) can be measured: every men's ODI since No. 1 in January 1971. It never feeds Runs Added, WPA or the ridge ratings, and both its files carry `meta.layer = "Box-score · 1971–2026"` and a `meta.badge` sentence for the page to show beside its figures.
