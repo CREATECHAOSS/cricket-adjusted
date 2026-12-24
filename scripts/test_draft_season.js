@@ -106,7 +106,7 @@ const tests = {
       if (t.find((r) => r.team === 0).w) assert(s.best && s.best.inn.length === 2 && JSON.stringify(s).length < 200000);
     }
   },
-  'a tied play-off goes to the side higher in the league, and a tied league match to nobody'() {
+  'a tied play-off goes to a super over, and a tied league match to nobody'() {
     const {s, rng} = drafted(20);
     const tie = (m, homeFirst) => {
       const [h, a] = L.sides(s, m).map((l) => E.side(l, true)), i = [E.innings(homeFirst ? h.bat : a.bat, homeFirst ? a.bat : h.bat, L.env(s, m), 0), E.innings(homeFirst ? a.bat : h.bat, homeFirst ? h.bat : a.bat, L.env(s, m), 1)];
@@ -122,9 +122,10 @@ const tests = {
       const c = copy(s), i = homeFirst ? 0 : 1;
       c.finals.forEach((m) => { if (m.h === 0 || m.a === 0) { const o = seat.find((x) => ![c.finals[0].h, c.finals[0].a, c.finals[1].h, c.finals[1].a].includes(x)); if (m.h === 0) m.h = o; else m.a = o; } });
       c.finals[i].a = 0;
-      const higher = L.standings(c).findIndex((r) => r.team === c.finals[i].h) < L.standings(c).findIndex((r) => r.team === 0) ? c.finals[i].h : 0;
       L.play(c, rng, tie(c.finals[i], homeFirst));
-      same([c.finals[i].won, c.finals[i].tied], [higher, true]);
+      const g = c.finals[i], [h, a] = g.so;
+      same([g.won, g.tied, g.so.length], [h > a ? g.h : g.a, true, 2]);
+      assert(h !== a && h >= 0 && a >= 0 && Math.max(h, a) < 40);
     }
   },
   'tiredness and knocks: mild, rested away, never leaving a side short, and gone when switched off'() {

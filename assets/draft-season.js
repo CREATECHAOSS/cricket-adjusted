@@ -204,12 +204,15 @@
     const games = (s) => (s.stage === 'league' ? s.league[s.round] : s.stage === 'finals' ? s.finals.filter((g) => !g.inn) : []);
     const yours = (s) => games(s).find((g) => g.h === 0 || g.a === 0) || null;
     // Writes a finished match into its fixture and the season's figures. innings: [first, second]; homeFirst: the home side batted first.
-    function record(s, g, innings, homeFirst) {
+    function record(s, g, innings, homeFirst, rng) {
       const w = E.winner(innings[0], innings[1]), first = homeFirst ? g.h : g.a, second = homeFirst ? g.a : g.h, line = (i) => [i.runs, i.wickets, i.balls];
       g.first = first;
       g.inn = homeFirst ? innings.map(line) : innings.map(line).reverse();
       g.won = w == null ? null : w ? second : first;
-      if (g.won == null && g.k) { g.won = seed(s, g.h) < seed(s, g.a) ? g.h : g.a; g.tied = true; }    // no super over: the higher league finish goes through
+      if (g.won == null && g.k) {                    // a tied play-off goes to a super over, whose runs count for nobody
+        const o = E.superOver(innings[1].bat, innings[0].bat, env(s, g), rng);
+        g.won = o.winner ? first : second; g.tied = true; g.so = first === g.h ? o.runs.slice().reverse() : o.runs;
+      }
       const worth = new Map(), add = (q, x) => worth.set(q.id, (worth.get(q.id) || 0) + x);
       innings.forEach((inn, n) => {
         inn.bat.forEach((q, i) => {
@@ -266,7 +269,7 @@
           homeFirst = rng() < 0.5;
           innings = E.match(homeFirst ? h : a, homeFirst ? a : h, env(s, g), rng).innings;
         }
-        record(s, g, innings, homeFirst);
+        record(s, g, innings, homeFirst, rng);
         done.push({innings});
       }
       if (s.knocks) afterMatch(s, done, rng);

@@ -99,13 +99,13 @@
     // A result in words: "beat Perth Swans by 12 runs"
     function margin(g) {
       const first = g.first === g.h ? 0 : 1, [a, b] = [g.inn[first], g.inn[1 - first]];
-      return g.tied || g.won == null ? 'tied' : g.won === g.first ? `by ${plural(a[0] - b[0], 'run')}` : `by ${plural(10 - b[1], 'wicket')}`;
+      return g.so ? `in a super over, ${Math.max(...g.so)}–${Math.min(...g.so)}` : g.tied || g.won == null ? 'tied' : g.won === g.first ? `by ${plural(a[0] - b[0], 'run')}` : `by ${plural(10 - b[1], 'wicket')}`;
     }
     const total = (i) => `${i[0]}/${i[1]}${i[1] >= 10 || i[2] < 120 ? ` (${overs(i[2])})` : ''}`;
     function gameRow(g) {
       const side = (t, i) => make(`span${g.won === t ? '.is-won' : ''}`, null, s.names[t], g.inn ? make('small', null, total(g.inn[i])) : '');
       return make(`li${g.h === 0 || g.a === 0 ? '.is-you' : ''}`, null, g.k && make('small.df-tag', null, TITLES[g.k]), side(g.h, 0), side(g.a, 1),
-        make('small', null, !g.inn ? `at ${place(s, g)}` : `${g.tied ? `Tied: ${s.names[g.won]} go through, having finished higher` : g.won == null ? 'Tied' : `${s.names[g.won]} won ${margin(g)}`}. ${s.called[g.star]}: ${g.starFor}`));
+        make('small', null, !g.inn ? `at ${place(s, g)}` : `${g.tied && !g.so ? `Tied: ${s.names[g.won]} go through, having finished higher` : g.won == null ? 'Tied' : `${s.names[g.won]} won ${margin(g)}`}. ${s.called[g.star]}: ${g.starFor}`));
     }
     function tableCard() {
       return make('section.tc-card', null, make('h3.tc-h3', null, 'Table'), make('div.df-scroll', null, make('table.tc-table.df-league', null, make('caption.tc-vh', null, 'League table'),
@@ -229,7 +229,8 @@
       const l = L.sides(s, g).map((x) => x.map((q) => Object.assign(q, {rBowl: now(q.id).rBowl}))), home = g.h === 0;
       playFor({names: [s.names[0], s.names[them]], order: home ? l : [l[1], l[0]], ground: L.groundOf(s, g.h), captain, leave: hub, after(m) {
         finishRound({innings: m.innings, homeFirst: (m.first === 0) === home});
-        return g.tied ? `${s.names[g.won]} go through, having finished higher in the league.` : g.k && g.won === 0 ? (g.k === 'final' ? 'You are the champions.' : g.k === 'el' ? 'You are in the second qualifier.' : 'You are in the final.') : null;
+        const so = g.so ? `Super over: ${s.names[g.won]} win it ${Math.max(...g.so)}–${Math.min(...g.so)}. ` : '';
+        return g.k && g.won !== 0 ? so || null : g.k && g.won === 0 ? so + (g.k === 'final' ? 'You are the champions.' : g.k === 'el' ? 'You are in the second qualifier.' : 'You are in the final.') : null;
       }});
     }
     function hub() {
@@ -272,7 +273,7 @@
       C.close(c); save();
       const sacked = !!(c.owner && c.owner.sacked), go = (job) => { C.next(c, rng, job); opened(); hub(); };
       const champ = L.champion(s), final = s.finals[3], mine = champ === 0, beaten = final.won === final.h ? final.a : final.h, at = L.finish(s, 0), row = L.standings(s), me = row.findIndex((r) => r.team === 0);
-      const how = final.tied ? `tied the final with ${s.names[beaten]} and take the title for finishing higher in the league` : `beat ${s.names[beaten]} ${margin(final)} in the final`;
+      const how = final.so ? `tied the final with ${s.names[beaten]}, then won the super over ${Math.max(...final.so)}–${Math.min(...final.so)}` : final.tied ? `tied the final with ${s.names[beaten]} and take the title for finishing higher in the league` : `beat ${s.names[beaten]} ${margin(final)} in the final`;
       const fate = {1: `You won the title from ${nth(me + 1)} in the league.`, 2: 'You lost the final.', 3: 'You went out in the second qualifier, one match from the final.', 4: 'You went out in the eliminator.'}[at] || `You finished ${nth(me + 1)} in the league and missed the play-offs.`;
       const hs = L.best(s, 'hs'), bf = L.best(s, 'bf'), top = (k) => L.leaders(s, k, 1)[0], who = (id) => s.called[id] || 'Unknown';
       const award = (title, name, note) => make('div', null, make('dt', null, title), make('dd', null, name, make('small', null, note)));
