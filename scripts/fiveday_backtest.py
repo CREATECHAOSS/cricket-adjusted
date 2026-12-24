@@ -1,4 +1,4 @@
-"""Holds the five-day engine to real Tests: python scripts/fiveday_backtest.py DIR FROM TO [--plays 300] [--swing X]
+"""Holds the five-day engine to real Tests: python scripts/fiveday_backtest.py DIR 2012-2017 2024-2026 [--plays 1000] [--swing X]
 
 DIR has fiveday_<season>.json (fiveday_profiles.py --backtest) and ratings.json (--ratings 2008 <last season>), each season
 from earlier ones only. Plays every match with scripts/fiveday_play.js (needs Node), then compares with what happened:
@@ -14,6 +14,9 @@ The engine passes if all three hold on seasons that played no part in building i
   1. the real share of draws lies in the 90% range of the engine's own seasons,
   2. for home wins, away wins and draws, the 90% range of the calibration slope contains 1,
   3. its log-loss beats `shares` with a 90% range above zero, and is no worse than `ratings` on average.
+First look, 24 December 2026: 2024-2026, 120 Tests, failed. Too few to tell a weak engine from bad luck, so there is a second and
+last look, set down before it was run: the same engine, unchanged, the same rules, on every Test that had no say in building it,
+2012-2017 (never run before) and 2024-2026 together, 1,000 plays each. That result stands whatever 2012-2017 says on its own.
 """
 
 from __future__ import annotations
@@ -92,17 +95,17 @@ def loss_line(name, p, y):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('folder', type=Path)
-    ap.add_argument('first', type=int)
-    ap.add_argument('last', type=int)
-    ap.add_argument('--plays', type=int, default=300)
+    ap.add_argument('seasons', nargs='+', help='2024 or 2012-2017, one or more')
+    ap.add_argument('--plays', type=int, default=1000)
     ap.add_argument('--swing', type=float, default=1.)
     ap.add_argument('--raw-dir', type=Path, default=HERE.parent / 'raw')
     ap.add_argument('--again', action='store_true')
     a = ap.parse_args(argv)
-    games, plays = play(a.folder, range(a.first, a.last + 1), a.plays, a.swing, a.again)
+    seasons = [y for x in a.seasons for y in range(int(x.split('-')[0]), int(x.split('-')[-1]) + 1)]
+    games, plays = play(a.folder, seasons, a.plays, a.swing, a.again)
     facts = json.loads((a.folder / 'ratings.json').read_text())
     n = len(games)
-    print(f'{n} Tests of {a.first}-{a.last}, each played {a.plays} times')
+    print(f'{n} Tests of {", ".join(a.seasons)}, each played {a.plays} times')
 
     # ---- innings and matches
     real = [dict(o=sum(i['overs'] for i in m['innings']), i=m['innings'], r=m['result']) for m in games]
@@ -143,7 +146,7 @@ def main(argv=None):
 
     def baseline(facts, slope):
         out = np.empty((n, 3))
-        for y in range(a.first, a.last + 1):
+        for y in seasons:
             now = np.array([m['year'] == y for m in games])
             gap = lambda m, s: facts[m['id']][s] - facts[m['id']][1 - s]
             rows = [(oriented(m), m) for m in past if SINCE <= m['year'] < y]
@@ -174,7 +177,7 @@ def main(argv=None):
         ok.append(lo <= 1 <= hi)
         print(f'  {name}: said {100 * z.mean():.1f}%, was {100 * y.mean():.1f}%; by quarter ' + ', '.join(f'{100 * z[i].mean():.0f}->{100 * y[i].mean():.0f}' for i in np.array_split(order, 4))
               + f'; calibration slope {c:.2f} ({lo:.2f} to {hi:.2f}, 1 is right)')
-    for y in range(a.first, a.last + 1):
+    for y in seasons:
         now = np.array([m['year'] == y for m in games])
         print(f'    {y}: {now.sum()} Tests, drawn {100 * np.mean(Y[now] == 2):.0f}% engine {100 * P[now, 2].mean():.0f}%; first innings {np.mean([m["innings"][0]["runs"] for m, k in zip(games, now) if k]):.0f} '
               f'{np.mean([x[6] for g, k in zip(plays, now) if k for x in g]):.0f}; log-loss ' + ' '.join(f'{-np.log(p[now, Y[now]]).mean():.3f}' for p in (P, base, rate)))
