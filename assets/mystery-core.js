@@ -5,7 +5,7 @@
   const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   // near: how far off still counts as close
   const CLUES = [
-    {key: 'country', name: 'Country'}, {key: 'first', name: 'First Test', near: 5}, {key: 'tests', name: 'Tests', near: 15},
+    {key: 'country', name: 'Country'}, {key: 'first', name: 'Debut', near: 5}, {key: 'tests', name: 'Tests', near: 15},
     {key: 'pos', name: 'Bats at', near: 1}, {key: 'rBat', name: 'Batting', near: 10}, {key: 'bowls', name: 'Bowls'},
   ];
 

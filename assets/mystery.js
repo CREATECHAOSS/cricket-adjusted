@@ -69,7 +69,7 @@
   function row(pid, fresh) {
     const q = M.byPid[pid], clues = M.compare(q, G.who);
     return make(`li${fresh ? '.my-new' : ''}`, null, make('h3', null, q.name), make('ul.my-tiles', null, clues.map((c, i) => make(`li.is-${c.is}${c.text.length > 8 ? '.is-long' : ''}`, {style: `--i:${i}`, title: heard(c)},
-      make('small', null, c.name), make('b', null, c.text, c.way ? make('span', {'aria-hidden': 'true'}, c.way > 0 ? ' ↑' : ' ↓') : ''), make('span.tc-vh', null, `${SAID[c.is]}${c.way ? `, his is ${c.way > 0 ? 'bigger' : 'smaller'}` : ''}`)))));
+      make('small', null, c.name), make('b', null, c.text, c.way ? make('span', {'aria-hidden': 'true'}, c.way > 0 ? '\u200a↑' : '\u200a↓') : ''), make('span.tc-vh', null, `${SAID[c.is]}${c.way ? `, his is ${c.way > 0 ? 'bigger' : 'smaller'}` : ''}`)))));
   }
   function ending(end) {
     const q = G.who, n = G.guesses.length, note = make('p', {role: 'status'}), url = `${location.origin}${location.pathname}`;
