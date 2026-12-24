@@ -143,7 +143,25 @@ def plain(page, shot):
     shot('top')
 
 
-PAGES = {'home': ('', home), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+def mystery(page, shot):
+    page.locator('#my-name').wait_for()
+    for name in ('tendulkar', 'warne', 'ian botham', 'bradman', 'root'):
+        if page.locator('#my-name').count():
+            page.locator('#my-name').fill(name)
+            page.locator('.my-list button').first.click()
+            page.wait_for_timeout(1500)
+    if page.get_by_text('Give me a hint').count():
+        press(page, 'Give me a hint', 1)
+    shot('guesses', full_page=True)
+    for name in ('hadlee', 'kallis', 'akram', 'gavaskar'):
+        if page.locator('#my-name').count():
+            page.locator('#my-name').fill(name)
+            page.locator('.my-list button').first.click()
+    page.wait_for_timeout(1500)
+    shot('end', full_page=True)
+
+
+PAGES = {'home': ('', home), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain)}
 
 

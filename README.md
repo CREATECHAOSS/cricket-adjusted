@@ -9,6 +9,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
+- **Mystery Cricketer** (`mystery/`): a Test player to guess every day, in eight goes, from six clues.
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
@@ -355,6 +356,10 @@ python scripts/xmodel.py scratch
 ```
 
 Copy `scratch/tests_matchlevel.json` to `data/tests/`, then run `python scripts/tests_meta.py` (standard library only; it reads `raw/tests_json.zip`) so `tests_meta.json` and the True Talent metadata line up with the new match indexes. Run it again after `ridge_model.py` too. The batting rows append Pace, Spin and Unknown buckets in `[balls, runs, outs, xr, xo]` order. Empty buckets are omitted at the end of a row and represented by `null` before a populated bucket. The dashboard pools the totals after applying the global match filters.
+
+## Mystery Cricketer
+
+A new Test player to guess every day. `assets/mystery-core.js` holds the rules and `assets/mystery.js` the page; players come from `data/timeless/players.json`. The order of answers, `data/mystery/answers.json`, was drawn once by `scripts/mystery.py --write` from the 445 men with 40 Tests or more, starting 25 December 2026, and never changes, so a weekly refresh can't alter a day already played. It opens with a fortnight of men with 90 Tests or more. The day turns at the reader's own midnight, and records stay in the browser. Whoever reads the file can see the answers. `scripts/test_mystery.js` plays every answer with a player who always respects the clues and checks he needs no more than eight guesses.
 
 ## Posters
 

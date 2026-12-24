@@ -285,7 +285,8 @@
       if (!k.rounds.length) drawCup();
     })();
   }
-  const cupName = (s) => s.title.replace(/ \(changed\)$/, '');
+  // A famous side with a man changed is yours: the real one may be in the cup too
+  const cupName = (s) => (/ \(changed\)$/.test(s.title) ? 'Your eleven' : s.title);
   function gameLine(g, a, b) {
     const m = g.m, sum = (t) => m.innings.filter((n) => n.team === t).map((n) => total(n)).join(' and '), by = m.margin, how = by.innings ? `by an innings and ${many(by.runs, 'run')}` : `by ${by.runs ? many(by.runs, 'run') : many(by.wickets, 'wicket')}`;
     const top = m.innings.flatMap((n) => n.made.map((r, i) => ({r, q: n.bat[i], not: n.out[i] === null}))).sort((x, y) => y.r - x.r)[0];

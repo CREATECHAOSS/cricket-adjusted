@@ -1,0 +1,58 @@
+<!-- Mystery Cricketer: a Test cricketer to guess every day. Drawn by assets/mystery.js, rules in assets/mystery-core.js,
+     players from data/timeless/players.json, the order of answers from data/mystery/answers.json (scripts/mystery.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.my{--hit:#2B7349;--near:#8A5A10;--miss:#59636D;display:flex;flex-direction:column;gap:22px}
+.my [hidden]{display:none!important}
+.my #my-stage{display:flex;flex-direction:column;gap:20px;max-width:720px;width:100%}
+.my-ask{display:grid;gap:8px}
+.my-ask label{font-weight:600}
+.my-ask input{width:100%;min-height:48px;font-size:16px}
+.my-list{display:grid;gap:6px}
+.my-list button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.my-list button:hover,.my-list button:focus-visible{border-color:var(--accent)}
+.my-list small{color:var(--color-fg-muted);white-space:nowrap}
+.my-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.my-board{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.my-board h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.my-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1.35fr repeat(5,minmax(0,1fr));gap:5px}
+.my-tiles li{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:62px;padding:6px 4px;border-radius:8px;color:#fff;background:var(--miss);text-align:center}
+.my-tiles .is-hit{background:var(--hit)}.my-tiles .is-near{background:var(--near)}
+.my-tiles small{font-size:11px;line-height:1.2}
+.my-tiles b{font-size:clamp(13px,3.7vw,18px);line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.my-tiles .is-long b{font-size:clamp(11.5px,3.1vw,15px)}
+.my-new .my-tiles li{animation:my-turn .45s both;animation-delay:calc(var(--i)*90ms)}
+@keyframes my-turn{from{transform:rotateX(88deg);opacity:0}}
+.my-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:13.5px;color:var(--color-fg-muted)}
+.my-key i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:3px;vertical-align:-1px;background:var(--miss)}
+.my-key .is-hit{background:var(--hit)}.my-key .is-near{background:var(--near)}
+.my-end{display:grid;gap:14px;padding:22px;border-radius:12px;background:#0d1a2b;color:#fff}
+.my-end p{margin:0;color:#c9d4e3;line-height:1.5}
+.my-end h2{margin:0;font:600 clamp(28px,6vw,44px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.my-nums{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0}
+.my-nums div{display:flex;flex-direction:column-reverse}
+.my-nums dt{font-size:12.5px;color:#c9d4e3}.my-nums dd{margin:0;font:600 26px/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.my-bars{display:grid;gap:4px;margin:0;font-size:13px;font-variant-numeric:tabular-nums}
+.my-bars div{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:center}
+.my-bars i{display:block;min-width:22px;padding:2px 8px;border-radius:4px;background:#3c4d66;font-style:normal;text-align:right;color:#fff;box-sizing:border-box}
+.my-bars .is-you i{background:var(--hit)}
+@media (prefers-reduced-motion:reduce){.my-new .my-tiles li{animation:none}}
+</style>
+
+<div class="tc my" data-theme="editorial" id="my">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Mystery Cricketer · Data through {{tests.through}}</p>
+    <h1 class="tc-title">Who is today’s Test cricketer?</h1>
+    <p class="tc-lede">Name any men’s Test player since 1877. Six clues show how close you are. You have <b>eight guesses</b>, and there’s someone new every day.</p>
+  </header>
+  <p class="tc-vh" id="my-live" role="status" aria-live="polite"></p>
+  <div id="my-stage"><p class="tc-note">Loading the players…</p></div>
+  <details class="tc-card">
+    <summary class="tc-h3">What the clues mean</summary>
+    <p class="tc-p">An arrow up means the mystery man’s number is bigger; down means smaller. Yellow is close: within 5 years, 15 Tests, 10 rating points, or one place in the order.</p>
+    <p class="tc-p"><b>Bats at</b> is his usual place in the batting order. <b>Batting</b> is this site’s rating against his own time, where 100 is the typical batter, tail-enders included. <b>Bowls</b> is pace or spin, or “Rarely” for a man who sent down under 3% of his side’s overs. Men who played for two countries match on either.</p>
+    <p class="tc-p">Every answer has played at least 40 Tests. Your record is kept only in this browser. Ratings come from <a href="../timeless/">The Timeless Test</a>.</p>
+  </details>
+</div>
+<script src="../assets/mystery-core.js"></script>
+<script src="../assets/mystery.js"></script>
