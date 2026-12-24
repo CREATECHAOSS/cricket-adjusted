@@ -86,6 +86,7 @@ def draft(page, shot):
                 page.wait_for_timeout(800)
                 break
     page.locator('.df-front').wait_for()
+    page.wait_for_timeout(2500)             # the race draws itself
     shot('season-end', full_page=True)
     page.evaluate('''() => {
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner);

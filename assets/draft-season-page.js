@@ -118,18 +118,20 @@
       const at = L.race(s), n = at.length;
       if (n < 3) return null;
       const NS = 'http://www.w3.org/2000/svg', el = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
-      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), names = W < 520 ? 136 : 190, L0 = 26, T = 12, gap = W < 520 ? 30 : 34, H = T + gap * TEAMS + 14;
-      const x = (i) => L0 + 8 + i * (W - L0 - names - 16) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
+      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? 18 : 26;
+      const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && new Set(towns).size === TEAMS ? towns : s.names;      // "Perth Swans" is Perth on a phone
+      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * 7.4 + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * TEAMS + 14;
+      const x = (i) => L0 + 8 + i * (W - L0 - names - 8) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
       const line = (t) => at.map((l, i) => { const [a, b] = [x(i), y(l[t])]; if (!i) return `M${a.toFixed(1)},${b}`; const m = (x(i - 1) + a) / 2; return `C${m.toFixed(1)},${y(at[i - 1][t])} ${m.toFixed(1)},${b} ${a.toFixed(1)},${b}`; }).join('');
       const club = (t) => el('g', {class: t ? 'df-run' : 'df-run is-you'}, el('path', {d: line(t), class: 'df-hit'}), el('path', {d: line(t), pathLength: 1}),
-        ...(t ? [el('circle', {cx: x(n - 1), cy: y(end[t]), r: 3.5})] : at.map((l, i) => el('circle', {cx: x(i), cy: y(l[0]), r: 4.5, class: form[i] === 'w' ? '' : 'is-loss'}))),
-        el('text', {x: x(n - 1) + 14, y: y(end[t]) + 4}, s.names[t]));
+        ...(t ? [el('circle', {cx: x(n - 1), cy: y(end[t]), r: 3.5})] : at.map((l, i) => el('circle', {cx: x(i), cy: y(l[0]), r: slim ? 3.4 : 4.5, class: form[i] === 'w' ? '' : 'is-loss'}))),
+        el('text', {x: x(n - 1) + 14, y: y(end[t]) + 4}, called[t]));
       const high = Math.min(...mine), low = Math.max(...mine), top = mine.filter((p) => p <= 4).length, when = (p) => mine.indexOf(p) + 1;
       const story = high === low ? `${nth(high)} after every round.` : `Highest: ${nth(high)}, after round ${when(high)}. Lowest: ${nth(low)}, after round ${when(low)}. In the top four after ${top} of ${n} rounds.`;
       const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Your place after each round: ${mine.map(nth).join(', ')}`},
         ...[1, 4, 8].map((p) => el('text', {x: L0 - 6, y: y(p) + 4, 'text-anchor': 'end', class: 'df-tick'}, String(p))),
         el('line', {x1: L0, x2: W, y1: T + 4 * gap, y2: T + 4 * gap, class: 'df-cut'}),
-        ...at.map((l, i) => (i === 0 || i === n - 1 || (W >= 520 && i % 2 === 0 && i < n - 2) ? el('text', {x: x(i), y: H - 1, 'text-anchor': 'middle', class: 'df-tick'}, String(i + 1)) : '')),
+        ...at.map((l, i) => (i === 0 || i === n - 1 || (!slim && i % 2 === 0 && i < n - 2) ? el('text', {x: x(i), y: H - 1, 'text-anchor': 'middle', class: 'df-tick'}, String(i + 1)) : '')),
         ...[...Array(TEAMS).keys()].reverse().map(club));
       return make('section.tc-card', null, make('h3.tc-h3', null, 'The race, round by round'), make('p.tc-p', null, story), make(`div.df-race${grand ? '.is-drawn' : ''}`, null, svg),
         make('p.tc-note', null, 'Place in the league after each round. On your line a full dot is a win and a hollow one isn’t. The dashed line is the cut for the play-offs.'));
