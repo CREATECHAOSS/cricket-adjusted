@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v=b89ead38">
-<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "trophy": "../assets/trophy.mjs?v=676979e8", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
+<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=3a2d314a"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -46,7 +46,7 @@
 <!-- The Draft: pick an XI in turn with a rival and play the match ball by ball, or draft a squad and play a season. Drawn by
      assets/draft.js, assets/draft-season-page.js and assets/draft-career-page.js, played by assets/draft-engine.js, assets/draft-season.js and
      assets/draft-career.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
-<link rel="stylesheet" href="../assets/theme.css?v=f16bebd3">
+<link rel="stylesheet" href="../assets/theme.css?v=519a2938">
 <style>
 .df{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
 .df [hidden]{display:none!important}
@@ -253,7 +253,7 @@
 .df-final{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:16px;font-weight:600}
 .df-final span{color:var(--color-fg-muted);font-weight:400}
 .df-front.is-yours{background:var(--color-fg);color:var(--color-bg);border:0;border-radius:12px;box-shadow:inset 0 0 0 6px var(--color-fg),inset 0 0 0 8px var(--a);animation:df-up .7s cubic-bezier(.2,.8,.3,1)}
-.df-front.is-yours .df-kicker,.df-front.is-yours .df-final span{color:inherit;opacity:.75}
+.df-front.is-yours :is(.df-kicker,.tc-note,.df-final span){color:inherit;opacity:.75}
 .df-front:focus-visible,.df h2:focus{outline:none}
 @keyframes df-up{from{opacity:0;transform:translateY(18px) scale(.985)}}
 .df-awards{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:18px 24px}

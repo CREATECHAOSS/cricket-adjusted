@@ -68,8 +68,8 @@ export async function mount(host, three, name) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   // Gold is only as good as what it mirrors: a dark room with a few bright windows.
   const room = new T.Scene(), panel = (w, h, x, y, z, power, tint = 0xffffff) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: new T.Color(tint).multiplyScalar(power), side: T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 1, 0); room.add(m); };
-  room.background = new T.Color(0x1a130d);
-  panel(5, 8, -9, 5, 4, 7); panel(3, 9, 9, 3, 5, 5, 0xffe2b8); panel(9, 3, 0, 11, 0, 8); panel(7, 4, 0, 2, -10, 2.5, 0xffb077); panel(1.2, 7, 3.5, 3, 10, 6);
+  room.background = new T.Color(0x5a4128);
+  panel(5, 8, -9, 5, 4, 7); panel(3, 9, 9, 3, 5, 5, 0xffe2b8); panel(9, 3, 0, 11, 0, 8); panel(7, 4, 0, 2, -10, 2.5, 0xffb077); panel(1.2, 7, 3.5, 3, 10, 6); panel(4, 6, -8, 1, -5, 3, 0xffd9a0); panel(4, 6, 8, 1, -5, 3, 0xffd9a0);
   const maker = new T.PMREMGenerator(renderer), light = maker.fromScene(room, 0.03);
   scene.environment = light.texture; maker.dispose();
   const key = new T.DirectionalLight(0xfff1d8, 2.2); key.position.set(-3, 6, 6); scene.add(key);
