@@ -4,6 +4,7 @@ const assert = require('assert'), path = require('path');
 const at = (...p) => path.join(__dirname, '..', ...p);
 const {Engine, random} = require(at('assets', 'draft-engine.js')), {Season, fixtures, table, snake, ...N} = require(at('assets', 'draft-season.js'));
 const data = require(at('data', 'draft', 'profiles.json')), E = Engine(data.tables), L = Season(E, data);
+E.weigh(data.players);                            // as the page does
 const copy = (x) => JSON.parse(JSON.stringify(x)), same = assert.deepStrictEqual;
 
 function drafted(seed, o) {

@@ -4,6 +4,7 @@ const assert = require('assert'), path = require('path');
 const {Engine, random} = require(path.join(__dirname, '..', 'assets', 'draft-engine.js'));
 const data = require(path.join(__dirname, '..', 'data', 'draft', 'profiles.json'));
 const E = Engine(data.tables), env = data.grounds[0].env, sum = (l) => l.reduce((a, b) => a + b, 0);
+E.weigh(data.players);                            // as the page does
 
 function draft(seed, looseness) {
   const rng = random(seed), xi = [[], []];
@@ -68,6 +69,22 @@ const tests = {
     for (let j = 0; j < 600; j++) runs += E.match(usual, usual, env, rng).innings[0].runs;
     assert(won / 600 > 0.75, `the best side won only ${won} of 600`);
     assert(runs / 600 > 140 && runs / 600 < 210, `an average first innings of ${runs / 600}`);
+  },
+  'overalls: a long career is not outranked by a short one, nobody is marked up, and doing it twice changes nothing'() {
+    const raw = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'data', 'draft', 'profiles.json'))).players, was = new Map(raw.map((q) => [q.id, q]));
+    for (const q of data.players) for (const [f, i, on] of [[E.batScore, 0, 1], [E.bowlScore, 1, q.bowlf]]) {
+      if (!on) continue;
+      const a = f(was.get(q.id)), b = f(q);
+      assert(b <= a + 1e-6, q.name);
+      if (E.balls(q, i) >= 6000) assert(Math.abs(a - b) < 1e-6, `${q.name} has done enough to count in full`);
+    }
+    for (const [f, i, l] of [[E.batScore, 0, data.players], [E.bowlScore, 1, data.players.filter((q) => q.bowlf)]]) {
+      const top = l.slice().sort((a, b) => f(b) - f(a)).slice(0, 40).filter((q) => E.balls(q, i) < 600).map((q) => q.name);
+      assert.deepStrictEqual(top, [], 'nobody with under 600 balls is among the best 40');
+    }
+    const before = data.players.map(E.batScore);
+    E.weigh(data.players);
+    assert.deepStrictEqual(data.players.map(E.batScore), before);
   },
   'win chance ends at the result'() {
     const rng = random(8), [a, b] = draft(2, 0).map((x) => E.side(x));

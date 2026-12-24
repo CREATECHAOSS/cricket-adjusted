@@ -283,6 +283,30 @@
     const mean = (w, m) => w[0] * m[0] + w[1] * m[1] + w[2] * m[2];
     const batScore = (q) => mean(prepare(q).batWorth, [0.35, 0.4, 0.25]);
     const bowlScore = (q) => (prepare(q).bowlWorth ? mean(q.bowlWorth, [0.3, 0.45, 0.25]) : null);
+    // What the game goes by. A profile is the best guess at how good a player is per ball, so a few hundred fine balls can put a newcomer
+    // above a man who has done it for 15 years. For the game each player's worth above DOUBT (runs a ball) counts only as far as his
+    // career backs it: fully at `full` balls, league and T20I together, half as much or less for a beginner. Nobody is marked up.
+    // His chances are tilted to match, so he plays as well as his overall says. Changes the players, once.
+    const DOUBT = -0.05, CAREER = {bat: {half: 2500, full: 6000}, bowl: {half: 1500, full: 4500}};
+    const backed = (n, c) => Math.min(1, n / (n + c.half) * (c.full + c.half) / c.full);
+    const balls = (q, i) => q.balls[i] + (q.t20i ? q.t20i[i] : 0);
+    function weigh(players) {
+      const mark = (q, key, score, i, c, sign) => {
+        const was = score(q), aim = DOUBT + (was - DOUBT) * backed(balls(q, i), c), f = q[key];
+        if (was <= DOUBT || was - aim < 1e-6) return;
+        const at = (x) => { q[key] = f.map((l, j) => (key === 'batf' && j > 2 ? l : l.map((v, k) => v - sign * x * value[k]))); q.ready = false; return score(q); };
+        let lo = 0, hi = 100;
+        for (let n = 0; n < 30; n++) { const x = (lo + hi) / 2; if (at(x) > aim) lo = x; else hi = x; }
+        at(hi);
+      };
+      for (const q of players) {
+        if (q.weighed) continue;
+        q.weighed = true;
+        if (q.batf) mark(q, 'batf', batScore, 0, CAREER.bat, 1);
+        if (q.bowlf) mark(q, 'bowlf', bowlScore, 1, CAREER.bowl, -1);
+      }
+      return players;
+    }
     const FILL_BAT = 0.02, FILL_BOWL = 0.03;      // what a late pick usually brings, for places still empty
     function teamWorth(xi) {
       const bat = xi.map(batScore), bowl = xi.map(bowlScore).filter((x) => x != null);
@@ -349,7 +373,7 @@
     }
 
     return {innings, ball, match, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
-      bestXI, pick, batScore, bowlScore, canBowl, phaseOf};
+      bestXI, pick, weigh, balls, batScore, bowlScore, canBowl, phaseOf};
   }
 
   return {Engine, random, RUNS};

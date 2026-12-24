@@ -36,14 +36,14 @@
   }
   const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
 
-  // ---------- ratings: 60 is a typical regular, 99 the ceiling ----------
+  // ---------- ratings: 70 is a typical regular, 99 the best in the file ----------
   let rated;                                         // the same marks for a player whose form has changed him (career mode)
   function rate() {
     const scale = (score, regular) => {
-      const l = DATA.players.filter(regular).map(score), m = l.reduce((a, b) => a + b, 0) / l.length, sd = Math.sqrt(l.reduce((a, b) => a + (b - m) ** 2, 0) / l.length);
-      return (q) => Math.max(1, Math.min(99, Math.round(60 + 15 * (score(q) - m) / sd)));
+      const l = DATA.players.filter(regular).map(score), m = l.reduce((a, b) => a + b, 0) / l.length, top = Math.max(...l);
+      return (q) => Math.max(1, Math.min(99, Math.round(70 + 29 * (score(q) - m) / (top - m))));
     };
-    const bat = scale(E.batScore, (q) => q.balls[0] >= 500 && q.pos <= 7), bowl = scale(E.bowlScore, (q) => q.bowlf && q.balls[1] >= 500);
+    const bat = scale(E.batScore, (q) => E.balls(q, 0) >= 1500), bowl = scale(E.bowlScore, (q) => q.bowlf && E.balls(q, 1) >= 1500);
     const none = E.teamWorth([]), marks = (q) => {
       const w = E.teamWorth([q]);
       q.rBat = bat(q); q.rBowl = q.bowlf ? bowl(q) : null; q.worth = w.bat + w.bowl - none.bat - none.bowl;
@@ -51,12 +51,12 @@
     rated = (q) => { if (!done.has(q)) { done.add(q); marks(q); } return q; };
     for (const q of DATA.players) {
       marks(q);
-      const both = q.bowlf && q.rBat >= 45 && q.pos <= 8;
+      const both = q.bowlf && q.rBat >= 57 && q.pos <= 8;
       q.role = both ? 'All-rounder' : q.bowlf && (q.pos > 7 || q.rBowl > q.rBat) ? 'Bowler' : q.keep ? 'Keeper' : 'Batter';
     }
   }
   const chip = (v, title) => (v == null ? make('span.df-none', null, '–') : make('span.df-rate', {style: `--v:${Math.max(0, (v - 40) * 0.9)}`, title}, String(v)));
-  const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls`);
+  const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls, from ${E.balls(q, k).toLocaleString('en-GB')} balls`);
 
   // ---------- 1. set up ----------
   function setup() {
@@ -65,17 +65,17 @@
       make('div.df-opts', null, opts.map(([v, title, note], i) => make('label.df-opt', null, make('input', {type: 'radio', name, value: v, checked: i === 0}), make('b', null, title), note))));
     const form = make('form.tc-card', {onsubmit(e) {
       e.preventDefault();
-      const f = new FormData(form), friend = f.get('rival') === 'friend';
+      const f = new FormData(form), friend = f.get('mode') === 'friend';
       if (f.get('mode') === 'season') { season.begin({name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
-      begin({pool: f.get('pool'), rival: f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
+      begin({pool: f.get('pool'), rival: friend ? 'friend' : f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
     make('h2.tc-h2', null, 'Set up your draft'),
-    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against one rival, then settle it'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
+    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against the computer, then settle it'], ['friend', 'A match with a friend', 'Take turns picking on this screen, then play it out'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
     pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
       ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']]),
     make('div', {id: 'df-one'}, pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
-      ['easy', 'A fan', 'Picks with the heart'], ['friend', 'A friend', 'Take turns on this screen']])),
+      ['easy', 'A fan', 'Picks with the heart']])),
     make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Your XI', autocomplete: 'off'})),
       make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), season.fields()),
     make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Start the draft'),
@@ -83,10 +83,10 @@
       season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
     season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
     form.addEventListener('change', () => {
-      const f = new FormData(form), league = f.get('mode') === 'season', note = $('#df-replace', form);
-      $('#df-one', form).hidden = league;
+      const f = new FormData(form), league = f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
+      $('#df-one', form).hidden = league || friend;
       $('#df-season', form).hidden = !league;
-      $('#df-name2', form).hidden = league || f.get('rival') !== 'friend';
+      $('#df-name2', form).hidden = !friend;
       if (note) note.hidden = !league;
     });
     show(form);
@@ -431,7 +431,7 @@
     return {pool: 'all', rival: 'fair', first: 0, names: ['Your XI', 'The Rivals'], xi, order: xi.map((l) => l.slice()), sort: 'worth', role: '', find: ''};
   }
   fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
-    DATA = d; E = DraftEngine.Engine(d.tables); byId = new Map(d.players.map((q) => [q.id, q]));
+    DATA = d; E = DraftEngine.Engine(d.tables); E.weigh(d.players); byId = new Map(d.players.map((q) => [q.id, q]));
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();
