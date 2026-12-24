@@ -97,13 +97,15 @@
       make(`button.co-ball${isOut(q) ? '.is-w' : q.bat === 6 ? '.is-6' : q.bat === 4 ? '.is-4' : ''}`, {type: 'button', 'data-n': q.n, 'aria-pressed': String(q.n === S.n), 'aria-label': `Over ${o + 1}, ball ${q.ball}: ${inWords(q)}`,
         onclick: () => { S.n = q.n; S.change = null; draw(); const e = stage.querySelector(`[data-n="${q.n}"]`); if (e) e.focus({preventScroll: true}); }}, mark(q)))))));
     const top = stage.querySelector('.co-overs') && S.shown === S.tab ? stage.querySelector('.co-overs').scrollTop : null;
-    const same = sameAs(b), out = make('div', {id: 'co-out', style: 'display:flex;flex-direction:column;gap:18px'});
+    if (S.ground && S.ground.panel) S.ground.panel.close();
+    const ground = S.ground = make('div'), same = sameAs(b), out = make('div', {id: 'co-out', style: 'display:flex;flex-direction:column;gap:18px'});
     show(make('section.tc-card', null, make('div.co-row', {style: 'justify-content:space-between'}, make('h2.co-title', null, headline(m)), make('button.tc-btn', {type: 'button', onclick: choose}, 'Another match')),
       make('p.tc-note', null, [m.stage, day(m.date), m.ground].filter(Boolean).join(' · ')),
       make('div.co-sides', null, m.sides.map((t, k) => make('p', null, make('span', null, t), make('b', null, `${score(m.totals[k])} (${overs(m.totals[k][2])})`)))), make('p.tc-p', null, `${resultOf(m)}.`)),
     make('section.tc-card', null, make('h3.tc-h3', null, 'Pick a ball'), make('div.co-row', null, tab(0), tab(1)), list),
     make('section.tc-card', null, make('p.co-real', null, `Over ${b.over + 1}, ball ${b.ball}: ${x.bowlers[x.bowler].name} to ${x.bat[x.striker].name}. It was `, make('b', null, inWords(b)), '.',
       make('small', null, `${m.sides[b.inn]} were ${x.runs}/${x.wickets}${x.target ? `, needing ${x.target - x.runs} from ${many(left, 'ball')}` : ` with ${many(left, 'ball')} to come`}.`)),
+    window.STADIUM && make('div.co-row', null, make('button.tc-btn', {type: 'button', onclick: () => watch(ground, [thisBall(null)])}, 'Watch it in 3D')), ground,
     make('fieldset.co-to', null, make('legend', null, 'Make it'), CHANGES.map((c) => make(`button.tc-btn${S.change === c ? '.tc-btn-primary' : ''}`, {type: 'button', 'data-to': c, disabled: c === same, 'aria-pressed': String(S.change === c),
       title: c === same ? 'That’s what happened' : null, onclick: () => alter(c)}, {0: 'Dot', W: 'Wicket', wd: 'Wide'}[c] || c)))), out);
     const box = stage.querySelector('.co-overs'), on = box.querySelector('[aria-pressed=true]');
@@ -136,21 +138,56 @@
         }}, 'Copy a link to this'), copied)), once);
   }
 
+  // ---------- the 3D ground (assets/stadium-panel.js) ----------
+  // list: [{e, info}], shown one after the other. The last ball of a match is followed by fireworks for the winner.
+  function watch(box, list, winner) {
+    if (box.panel) { box.panel.close(); box.panel = null; }
+    let over = false;
+    const p = box.panel = window.StadiumPanel({closed: () => { over = true; box.panel = null; box.replaceChildren(); }}), gone = () => over || !box.isConnected;
+    box.replaceChildren(p.el);
+    p.el.scrollIntoView({block: 'nearest'});
+    p.open().then(async (ok) => {
+      if (gone()) { p.close(); return; }
+      if (!ok) { box.panel = null; box.replaceChildren(make('p.tc-note', {role: 'status'}, 'The 3D stadium didn’t open in this browser.')); return; }
+      for (const x of list) {
+        p.board(x.before || x.info);
+        await p.play(x.e, x.info, 1.15);
+        await new Promise((next) => setTimeout(next, 1100));
+        if (gone()) { p.close(); return; }
+      }
+      if (winner != null) p.win(winner);
+      live.textContent = 'The balls have all been shown.';
+    });
+  }
+  const event = (b) => ({kind: b.kind === KIND.WICKET || b.kind === KIND.WIDE_OUT ? 'wicket' : isOut(b) ? 'runout' : b.kind === KIND.WIDE ? 'wide' : b.kind === KIND.NOBALL ? 'noball' : b.kind === KIND.BYE ? 'bye' : 'run', bat: b.bat, runs: b.bat + b.extra});
+  const changed = (c) => (c === 'W' ? {kind: 'wicket', bat: 0, runs: 0} : c === 'wd' ? {kind: 'wide', bat: 0, runs: 1} : {kind: 'run', bat: +c, runs: +c});
+  // What the big screen says about innings `inn` of side k.
+  const screen = (inn, k) => ({side: k, team: S.m.sides[k], score: `${inn.runs}/${inn.wickets}`, note: !inn.target ? `${overs(inn.balls)} overs` : inn.runs >= inn.target ? 'Target reached' : inn.balls >= 120 || inn.wickets >= 10 ? (inn.target - inn.runs === 1 ? 'Scores level' : `Fell ${inn.target - inn.runs - 1} short`) : `Need ${inn.target - inn.runs} from ${120 - inn.balls}`});
+  function thisBall(change) {
+    const {game, n} = S, b = game.balls[n], x = b.before;
+    return {e: change == null ? event(b) : changed(change), before: screen(x, b.inn), info: {...screen(R.after(game, n, change), b.inn), bowler: x.bowlers[x.bowler].id, text: `${x.bowlers[x.bowler].name} to ${x.bat[x.striker].name}: ${change == null ? inWords(b) : WORDS[change]}`}};
+  }
+
   // ---------- one version of what might have been ----------
   function playOnce(box) {
-    const {m, game, n, change} = S, start = R.after(game, n, change), talk = [], rng = DraftEngine.random((Math.random() * 2 ** 31) >>> 0);
+    const {m, game, n, change} = S, start = R.after(game, n, change), talk = [], reel = [thisBall(change)], rng = DraftEngine.random((Math.random() * 2 ** 31) >>> 0);
     // Names come from the innings after the ball, by place in the order: nobody's place changes while it plays.
     const r = R.rest(game, n, start, rng, (inn, e) => {
       const out = e.kind === 'wicket' || e.kind === 'runout', batter = inn.bat[e.striker].name;
       const what = e.kind === 'wicket' ? `OUT for ${inn.made[e.out]}` : e.kind === 'runout' ? `run out: ${inn.bat[e.out].name} goes for ${inn.made[e.out]}` : e.kind === 'wide' ? (e.runs > 1 ? `${e.runs} wides` : 'wide') : e.kind === 'bye' ? many(e.runs, 'extra')
         : `${e.kind === 'noball' ? 'no-ball, ' : ''}${WORDS[e.bat]}`;
       talk.push([`${e.over}.${e.ball}`, `${inn.bowlers[e.bowler].name} to ${batter}: ${what}`, out ? 'is-w' : e.bat >= 4 ? 'is-big' : '']);
+      // The film: every wicket and boundary, and the ball that ends an innings.
+      if (out || e.bat >= 4 || inn.done) reel.push({e: {kind: e.kind, bat: e.bat, runs: e.runs}, info: {...screen(inn, inn.target ? 1 : 0), bowler: inn.bowlers[e.bowler].id, text: `${e.over}.${e.ball}  ${inn.bowlers[e.bowler].name} to ${batter}: ${what}`}});
       if (e.end || inn.done) talk.push(['', `${m.sides[inn.target ? 1 : 0]} ${inn.runs}/${inn.wickets} after ${overs(inn.balls)}`, '']);
     });
-    const [a, b] = r.innings, left = 120 - b.balls;
+    const [a, b] = r.innings, left = 120 - b.balls, film = make('div');
+    if (box.film && box.film.panel) box.film.panel.close();
+    box.film = film;
     const text = r.winner === null ? 'This time it’s a tie' : r.winner === 0 ? `This time ${m.sides[0]} win by ${many(a.runs - b.runs, 'run')}` : `This time ${m.sides[1]} win by ${many(10 - b.wickets, 'wicket')}${left ? ` with ${many(left, 'ball')} to spare` : ''}`;
     live.textContent = text;
     box.replaceChildren(make('section.tc-card', null, make('h3.co-win', null, text), make('p.tc-note', null, 'One of the 2,000 or so ways it could go. Press again for another.'),
+      window.STADIUM && make('div.co-row', null, make('button.tc-btn', {type: 'button', onclick: () => watch(film, reel, r.winner)}, 'Watch the highlights in 3D')), film,
       talk.length ? make('ol.co-talk', {tabIndex: 0, 'aria-label': 'Ball by ball after your change'}, talk.map(([at, t, c]) => make(`li${c ? '.' + c : ''}`, null, make('span', null, at), make('span', null, t)))) : make('p.tc-p', null, 'Your ball ended the match.')),
     make('div.co-two', null, card(m, a, 0), card(m, b, 1)));
   }
