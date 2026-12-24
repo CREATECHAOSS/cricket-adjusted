@@ -47,6 +47,15 @@ def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
     shot('pick')
+    page.goto(page.url.split('#')[0] + '#auction')
+    page.reload()
+    press(page, 'Open the auction', 1)
+    shot('auction')
+    page.wait_for_timeout(2500)
+    page.locator('.df-raise').click()
+    shot('bid')
+    page.wait_for_timeout(5000)
+    shot('auction-later', full_page=True)
 
 
 def replay(page, shot):

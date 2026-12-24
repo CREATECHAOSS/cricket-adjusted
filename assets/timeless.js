@@ -27,7 +27,9 @@
   const inOrder = (xi) => xi.slice().sort((a, b) => a.place - b.place);
   const bestSide = (team) => ({title: team === null ? 'The best ever' : `The best of ${T.name(team)}`, xi: inOrder(T.best({team}))});
   const other = (k) => S.sides[1 - k];
-  const label = (k) => (S.sides[0].title === S.sides[1].title ? `${S.sides[k].title} (${k ? 'second' : 'first'} side)` : S.sides[k].title);
+  // What a side is called in a sentence: "West Indies", or "West Indies, 1984" against another West Indies.
+  const plain = (k) => S.sides[k].title.replace(/ \(changed\)$/, ''), short = (k) => plain(k).split(',')[0];
+  const label = (k) => (short(0) !== short(1) ? short(k) : plain(0) !== plain(1) ? plain(k) : `${plain(k)} (${k ? 'second' : 'first'} side)`);
   const link = () => history.replaceState(null, '', `#${T.pack(S.sides.map((s) => s.xi), S)}`);
 
   function changed() { S.titles = S.sides.map((s) => s.title); link(); setup(); }

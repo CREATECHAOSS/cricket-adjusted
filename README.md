@@ -157,6 +157,8 @@ Tiredness and knocks are **invented** to make the bench matter, and the page say
 
 The site has no server, so this part uses other people's: [PeerJS](https://peerjs.com)'s free public server introduces the two browsers, and a Google or Cloudflare STUN server tells each its own internet address. After that they talk directly. `assets/peerjs.min.js` is PeerJS 1.5.5 (MIT), loaded only for an online match. There is no relay for networks that block direct connections (PeerJS's own have gone), so some pairs can't play; the page says so. `scripts/test_draft_online.js` tests the list and the connection against a stand-in for PeerJS.
 
+**The auction room.** A first season can start from nothing at an auction (`Career.opening`; `draft/#auction` opens the set-up with it chosen) instead of the draft. It is the career's auction with full purses. With the clock running, `rival()` makes one computer bid at a time, by any club still willing, and the hammer falls after three quiet calls; with it stopped, the clubs' bids are settled at once and the game waits for the user. Both end at about the same price, because every club's limit is fixed when the player comes up. Readers who ask for reduced motion start with the clock stopped.
+
 **Career mode.** Every season is the first of a career: its last page has `Next season`. `assets/draft-career.js` holds the rules and has no page code; `assets/draft-career-page.js` draws the screens. Between seasons:
 
 - **Who stays.** Each club keeps up to five players and pays for them from a purse of $10.0m; the rest go back to the pool. A player's usual price shares out the money the eight purses can spare among the pool's best 120, by runs above the 121st (to the power 1.3). Keeping him costs 15% more.

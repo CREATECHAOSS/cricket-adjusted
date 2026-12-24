@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   root.DraftCareerPage = function (kit) {
-    const {$, make, step, say, chip, squadList, poolTable, L, C, E, rng, btn, draw, setup, now, mood, plural, nth, signed, num, heads, save, hub, TITLES, CALLED, career, view} = kit;
+    const {$, make, step, say, chip, squadList, poolTable, L, C, E, rng, btn, draw, setup, now, mood, plural, nth, signed, num, heads, save, hub, later, TITLES, CALLED, career, view} = kit;
     const {PURSE, MIN, KEEP, DEALS} = root.DraftCareer, SQUAD = root.DraftSeason.SQUAD, cash = C.money;
     const facts = (q) => [q.role, q.style, q.keep && 'keeps wicket'].filter(Boolean).join(' · ');
     const who = (q, ...more) => make('td.df-who', null, make('b', null, q.name), make('small', null, [q.role, mood(q.id), ...more].filter(Boolean).join(' · ')));
@@ -54,38 +54,93 @@
     }
     const latest = (o) => o.sales.length > 0 && make('section.tc-card', null, make('h3.tc-h3', null, 'Latest sales'), o.sales.slice(-8).reverse().map((x) => make('p.tc-note', null, sold(x))));
 
+    const still = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // The auction room: who is up, the price and the eight paddles. paint(call) shows the lot as it stands; call: what the auctioneer says.
+    function room(q, lot, tools) {
+      const c = career(), s = c.season, o = c.off, price = make('p.df-price'), by = make('p.df-by'), word = make('p.df-call');
+      const paddles = s.names.map((name, t) => make('li.df-paddle', {'data-team': t}, make('i', {'aria-hidden': 'true'}, String(t + 1)), make('b', null, name), make('small')));
+      const el = make('section.df-gavel', {'aria-label': 'The auction room'}, make('p.df-up', null, o.marks.includes(q.id) ? 'Up now · You marked him' : 'Up now'), make('h2', null, q.name), make('p.df-facts', null, make('span', null, facts(q)), make('span', null, 'Bat ', chip(q.rBat)),
+        make('span', null, 'Bowl ', chip(q.rBowl)), make('span', null, `Value ${signed(q.worth, 1)}`), mood(q.id) && make('span', null, mood(q.id))), price, by, word, make('ol.df-paddles', {'aria-label': 'The clubs'}, paddles), tools);
+      let was = null;
+      function paint(call, sale) {
+        const holder = sale ? sale.t : lot.by, at = sale ? sale.p : lot.price;
+        price.textContent = holder == null ? (sale ? 'Unsold' : cash(MIN)) : cash(at);
+        by.textContent = sale ? (holder == null ? 'Nobody bid. He can be signed at the end.' : `Sold to ${s.names[holder]}`) : holder == null ? `Any bids? He usually fetches ${cash(C.price(s, q.id))}.` : `Bid by ${holder ? s.names[holder] : 'you'}. He usually fetches ${cash(C.price(s, q.id))}.`;
+        word.textContent = call || '\u00a0';
+        el.classList.toggle('is-sold', !!sale);
+        paddles.forEach((p, t) => {
+          p.classList.toggle('is-up', t === holder); p.classList.toggle('is-full', !C.open(s, t));
+          p.lastChild.textContent = C.open(s, t) ? `${cash(o.purse[t])} · ${plural(C.open(s, t), 'place')}` : 'Squad full';
+        });
+        if (was !== null && was !== at && !still() && price.animate) price.animate([{transform: 'scale(1.18)'}, {transform: 'none'}], {duration: 260, easing: 'ease-out'});
+        was = at;
+      }
+      return {el, paint};
+    }
+
     function auctionPage() {
       const c = career(), s = c.season, o = c.off, v = view();
+      if (v.live == null) v.live = !still();
       step('draft', true, '2. Auction');
       const full = () => !C.open(s, 0), able = (id) => !C.bidFault(c, 0, id), marked = (id) => o.marks.includes(id);
       // Goes on to the next man the user could bid for (or has marked), and out of the auction when there is none.
       function on(want, since) {
         const from = since == null ? o.sales.length : since;
-        if (full()) C.skip(c); else C.skip(c, want || able);
+        if (full()) C.skip(c); else C.skip(c, want || able, v.live);
         const l = o.sales.slice(from);
         say([...(l.length > 3 ? [`${l.length} players went by.`] : l.map(sold)), o.lot && `${L.get(o.lot.id).name} is up.`].filter(Boolean).join(' '));
         save();
         auctionPage();
       }
-      if (!o.lot && !C.filling(c)) { if (full()) C.skip(c); else C.skip(c, able); save(); }
+      if (o.lot && !v.live) { C.rest(c); if (o.lot.by === 0) { on(null, (C.pass(c), o.sales.length - 1)); return; } }      // the clock was stopped half-way through his bidding
+      if (!o.lot && !C.filling(c)) { if (full()) C.skip(c); else C.skip(c, able, v.live); save(); }
       if (!o.lot) { lastPlaces(); return; }
-      const lot = o.lot, q = now(lot.id), fault = C.bidFault(c, 0, lot.id), next = C.nextBid(lot), ahead = o.marks.some((id) => o.lots.includes(id)), places = C.open(s, 0);
+      const lot = o.lot, q = now(lot.id), ahead = o.marks.some((id) => o.lots.includes(id)), places = C.open(s, 0);
       const settle = (f) => { const from = o.sales.length; f(); if (o.lot) { save(); say(`${s.names[o.lot.by]} bid ${cash(o.lot.price)}.`); auctionPage(); } else on(null, from); };
       const t = poolTable(v, {all: () => L.pool(s).filter((x) => x.id !== lot.id).map((x) => now(x.id)), fits: (x) => !o.sales.some((y) => y.id === x.id), mine: () => true, verb: 'Mark', why: 'He went unsold. You can sign him at the end.',
         on: (x) => marked(x.id), price: (x) => cash(C.price(s, x.id)), take: (x) => { C.mark(c, x.id); if (marked(x.id)) C.summon(c); save(); say(`${x.name} ${marked(x.id) ? 'marked' : 'unmarked'}.`); auctionPage(); }});
       const table = $('.df-pool'), top = table ? table.scrollTop : 0;
+
+      // ---------- the bidding ----------
+      // With the clock running the clubs bid one at a time, and he is sold when nobody has raised it for three calls.
+      const raise = make('button.tc-btn.df-raise', {type: 'button', 'data-key': 'bid', onclick: mine}), wait = make('p.tc-note'), letGo = btn('Pass', () => (v.live ? hammer() : settle(() => C.pass(c))));
+      const hall = room(q, lot, make('div.df-tools', null, make('div.df-row', null, raise, letGo), wait));
+      let quiet = 0;
+      function paint(sale) {
+        const fault = C.bidFault(c, 0, lot.id), lead = lot.by === 0;
+        hall.paint(sale ? 'Sold!' : v.live ? ['', 'Going once…', 'Going twice…'][quiet] : '', sale);
+        if (sale && sale.t == null) hall.el.querySelector('.df-call').textContent = 'No sale';
+        raise.textContent = lead ? 'You have the bid' : `Bid ${cash(C.nextBid(lot))}`;
+        raise.disabled = !!sale || lead || !!fault; letGo.disabled = !!sale || lead;
+        wait.textContent = sale || lead ? '' : fault || '';
+      }
+      function mine() {
+        if (!v.live) { settle(() => C.bid(c)); return; }
+        if (o.lot !== lot || !C.bid(c, true)) return;
+        quiet = 0; save(); paint(); later(beat, 700 + rng() * 900);
+      }
+      function beat() {
+        if (o.lot !== lot || !hall.el.isConnected) return;
+        if (C.rival(c, rng)) { quiet = 0; save(); paint(); later(beat, 420 + rng() * 780); return; }
+        if (++quiet > 2) { hammer(); return; }
+        paint(); later(beat, lot.by == null ? 800 : 1300);
+      }
+      function hammer() {
+        const from = o.sales.length;
+        C.pass(c); save(); paint(o.sales[from]);
+        later(() => { if (hall.el.isConnected) on(null, from); }, o.sales[from].t === 0 ? 1900 : 1100);
+      }
+
       draw(make('div.df-clock', null, make('strong', null, `Your purse: ${cash(o.purse[0])}`), make('span', null, `${plural(places, 'place')} to fill. Most you can bid: ${cash(C.most(c, 0))}`), make('span', null, `${plural(o.lots.length, 'player')} still to come`)),
-        make('div.df-hub', null, make('section.tc-card.df-lot', null,
-          make('div', null, make('p.tc-eyebrow', null, marked(q.id) ? 'Up now · You marked him' : 'Up now'), make('h2.tc-h2', null, q.name)),
-          make('p.df-facts', null, make('span', null, facts(q)), make('span', null, 'Bat ', chip(q.rBat)), make('span', null, 'Bowl ', chip(q.rBowl)), make('span', null, `Value ${signed(q.worth, 1)}`), mood(q.id) && make('span', null, mood(q.id))),
-          make('p.df-bid', null, lot.by == null ? 'No bids yet' : cash(lot.price), make('small', null, `${lot.by == null ? '' : `bid by ${s.names[lot.by]}. `}He usually fetches ${cash(C.price(s, q.id))}.`)),
-          fault && make('p.tc-note', null, fault),
-          make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'button', 'data-key': 'bid', disabled: !!fault, onclick: () => settle(() => C.bid(c))}, `Bid ${cash(next)}`), btn('Pass', () => settle(() => C.pass(c)))),
-          make('div.df-row', null, btn('Skip to my next marked player', () => { C.pass(c); on(marked); }, '', {disabled: !ahead, title: ahead ? null : 'Mark somebody in the list below first'}),
-            btn('Buy the rest for me', () => { C.buy(c); C.settle(c, rng, true); save(); say('Your squad is complete.'); hub(); }), leave())), purses()),
-        make('section.tc-card', null, make('h3.tc-h3', null, 'Who else is out there'), make('p.tc-note', null, 'Mark the players you want, then skip to them. Anyone you mark who wasn’t due comes up next.'), make('div.df-row', null, t.filters), t.table, t.info),
-        make('section.tc-card', null, squads(auctionPage)), latest(o));
+        hall.el,
+        make('div.df-row', null, btn(v.live ? 'Stop the clock' : 'Start the clock', () => { v.live = !v.live; say(v.live ? 'The clubs bid in turn, and the hammer won’t wait.' : 'Take as long as you like over each player.'); auctionPage(); }, '', {'data-key': 'clock', title: v.live ? 'Take as long as you like over each player' : 'Bid live, before the hammer falls'}),
+          btn('Skip to my next marked player', () => { C.pass(c); on(marked); }, '', {disabled: !ahead, title: ahead ? null : 'Mark somebody in the list below first'}),
+          btn('Buy the rest for me', () => { C.buy(c); C.settle(c, rng, true); save(); say('Your squad is complete.'); hub(); }), leave()),
+        make('div.df-hub', null, make('section.tc-card', null, squads(auctionPage)), make('div.df-col', null, purses(), latest(o))),
+        make('section.tc-card', null, make('h3.tc-h3', null, 'Who else is out there'), make('p.tc-note', null, 'Mark the players you want, then skip to them. Anyone you mark who wasn’t due comes up next.'), make('div.df-row', null, t.filters), t.table, t.info));
       t.table.scrollTop = top;
+      paint();
+      if (v.live) later(beat, 1100);
     }
 
     // ---------- the last places ----------
@@ -96,7 +151,7 @@
       const left = C.open(s, 0), t = poolTable(v, {all: () => L.pool(s).map((q) => now(q.id)), fits: (q) => L.mayTake(s, 0, q), mine: () => true, verb: 'Sign', take: (q) => { if (C.fill(c, q.id)) { say(`${q.name} joins you.`); lastPlaces(); } }});
       draw(make('div.df-clock', null, make('strong', null, `${plural(left, 'place')} to fill`), make('span', null, `Anyone left costs ${cash(MIN)}`)),
         make('div.df-hub', null, make('section.tc-card', null, make('p.tc-eyebrow', null, 'The auction is over'), make('h2.tc-h2', null, 'Fill your last places'),
-          make('p.tc-p', null, 'Clubs take turns to sign from those still unsold, last season’s bottom club first.'),
+          make('p.tc-p', null, C.no(s) > 1 ? 'Clubs take turns to sign from those still unsold, last season’s bottom club first.' : 'Clubs take turns to sign from those still unsold, in an order drawn at the start.'),
           make('div.df-row', null, t.filters, btn('Fill them for me', () => { C.settle(c, rng, true); save(); say('Your squad is complete.'); hub(); })), t.table, t.info),
         make('div.df-col', null, make('section.tc-card', null, squadList(s.names[0], L.men(s.squads[0]), SQUAD, 0)), purses())));
     }

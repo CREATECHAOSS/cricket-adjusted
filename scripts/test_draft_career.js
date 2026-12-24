@@ -90,6 +90,39 @@ const tests = {
       lawful(s);
     }
   },
+  'a first season can start at an auction: full purses, legal squads, and no club left behind'() {
+    const spread = [];
+    for (const seed of [21, 22, 23]) for (const pool of ['now', 'ipl']) {
+      const rng = random(seed), c = C.opening(L.create({name: 'Mine', ground: 'MCG', pool}, rng), rng), s = c.season;
+      same(c.off.purse, teams.map(() => PURSE)); same(s.squads.map((l) => l.length), teams.map(() => 0));
+      for (let i = 0; i < 30 && C.call(c); i++) C.pass(c);
+      const d = C.restore(copy(c), rng); same(d.off, c.off);
+      C.buy(d); solvent(d); C.settle(d, rng, true); lawful(d.season); same(d.season.stage, 'league');
+      const w = d.season.squads.map((l) => C.strength(L.men(l))); spread.push(Math.max(...w) - Math.min(...w));
+      if (seed === 21) { season(d, rng); assert(C.next(d, rng) && d.season.no === 2); assert(C.keep(d, C.chooseKeep(d.season, 0), rng)); }
+    }
+    assert(sum(spread) / spread.length < 30, `strongest to weakest: ${spread.map((x) => x.toFixed(1))} runs`);
+  },
+  'live bidding: one paddle at a time, nobody past his limit, and the user can come in at any moment'() {
+    const {c, rng} = auction(6, []), s = c.season;
+    let raised = 0;
+    for (let n = 0; n < 40 && C.call(c, true); n++) {
+      const lot = c.off.lot, able = !C.bidFault(c, 0, lot.id);
+      same([lot.by, lot.price], [null, MIN]);
+      for (let at = 0; ; at++) {
+        const price = lot.price, by = lot.by;
+        if (n % 4 === 0 && at === 1 && able && lot.by !== 0 && !C.bidFault(c, 0, lot.id)) { assert(C.bid(c, true)); same(lot.by, 0); same(c.off.lot, lot); assert(!C.bid(c, true)); continue; }
+        if (!C.rival(c, rng)) break;
+        assert(lot.by !== by && lot.by !== 0 && lot.price <= lot.max[lot.by] && (by == null || lot.price > price)); raised++;
+      }
+      const by = lot.by, price = lot.price, purse = by == null ? 0 : c.off.purse[by];
+      C.pass(c);                                       // nobody was left to bid, so the hammer changes nothing
+      same(c.off.sales[c.off.sales.length - 1], {id: lot.id, t: by, p: by == null ? 0 : price});
+      if (by != null) same(c.off.purse[by], purse - price);
+      solvent(c);
+    }
+    assert(raised > 60); assert(s.squads.some((l) => l.length > 2));
+  },
   'skipping stops at a marked player, who can be brought forward'() {
     const {c} = auction(5), s = c.season, late = c.off.lots[60], outside = L.pool(s).find((q) => !c.off.lots.includes(q.id)).id;
     C.mark(c, late); C.mark(c, outside); C.summon(c);

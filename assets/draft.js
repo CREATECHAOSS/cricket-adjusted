@@ -69,12 +69,13 @@
       e.preventDefault();
       const f = new FormData(form), friend = f.get('mode') === 'friend';
       if (friend && f.get('where') === 'online') { host({pool: f.get('pool'), name: (f.get('name') || '').trim() || 'Player 1'}); return; }
-      if (f.get('mode') === 'season') { season.begin({name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
+      if (f.get('mode') === 'season' || f.get('mode') === 'auction') { season.begin({auction: f.get('mode') === 'auction', name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
       begin({pool: f.get('pool'), rival: friend ? 'friend' : f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
     make('h2.tc-h2', null, 'Set up your draft'),
-    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against the computer, then settle it'], ['friend', 'A match with a friend', 'Take turns picking, then play it out: on this screen or each on your own'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs']]),
+    pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against the computer, then settle it'], ['friend', 'A match with a friend', 'Take turns picking, then play it out: on this screen or each on your own'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs'],
+      ['auction', 'An auction, then a season', 'Build the squad with $10.0m against seven rival bidders, one hammer at a time']]),
     pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
       ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']]),
     make('div', {id: 'df-where', hidden: true}, pick('where', 'Where is your friend?', [['online', 'On another device', 'You get a link to send. Both of you need to be online at the same time'], ['here', 'Right here', 'Pass this screen back and forth']])),
@@ -88,14 +89,16 @@
       season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
     season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
     form.addEventListener('change', () => {
-      const f = new FormData(form), league = f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
+      const f = new FormData(form), bids = f.get('mode') === 'auction', league = bids || f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
       $('#df-one', form).hidden = league || friend;
       $('#df-season', form).hidden = !league;
       $('#df-where', form).hidden = !friend;
       $('#df-name2', form).hidden = !friend || f.get('where') === 'online';
+      $('[type=submit]', form).textContent = bids ? 'Open the auction' : 'Start the draft';
       if (note) note.hidden = !league;
     });
     show(form);
+    if (location.hash === '#auction') { $('[value=auction]', form).checked = true; form.dispatchEvent(new Event('change')); }
   }
   let YEAR = 2026;
   function begin(o) { S = Object.assign({sort: 'worth', role: '', find: ''}, o); save(); draft(); }

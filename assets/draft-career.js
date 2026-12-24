@@ -114,7 +114,18 @@
     function keep(c, ids, rng) {
       const s = c.season;
       if (s.stage !== 'keep' || keepFault(s, 0, ids)) return false;
-      const kept = s.squads.map((l, t) => (t ? chooseKeep(s, t) : ids.slice()));
+      openRoom(c, s.squads.map((l, t) => (t ? chooseKeep(s, t) : ids.slice())), rng);
+      return true;
+    }
+    // A career whose first squads are bought, not drafted: every club starts with nobody and a full purse.
+    function opening(season, rng) {
+      const c = start(season);
+      season.seed = Math.floor(rng() * 1e9);
+      openRoom(c, season.squads.map(() => []), rng);
+      return c;
+    }
+    function openRoom(c, kept, rng) {
+      const s = c.season;
       c.off = {purse: kept.map((l) => PURSE - fees(s, l)), kept: kept.map((l) => l.length), lots: [], lot: null, marks: [], sales: [], order: ranks(c), turn: 0};
       s.squads = kept;
       s.stage = 'auction';
@@ -122,7 +133,6 @@
       s.called = {};
       s.squads.flat().forEach((id) => { s.called[id] = L.get(id).name; });
       c.off.lots = lots(s, rng);
-      return true;
     }
     const ranks = (c) => { const last = c.log[c.log.length - 1]; return last ? last.at.map((x, t) => t).sort((a, b) => last.at[b] - last.at[a]) : c.season.order.slice(); };
     // Who comes up, best first in groups of 16, shuffled inside each group. Keepers and bowlers are always among them.
@@ -152,7 +162,8 @@
       return s.squads.map((l, t) => (open(s, t) ? heat * Math.max(O.lean, Math.min(O.flush, (spare[t] / open(s, t)) / Math.max(0.01, all / places))) : 0));
     }
     // Brings up the next player and lets the computer teams bid. False when nobody is left or every squad is full.
-    function call(c) {
+    // live: they don't bid yet; rival() makes one bid at a time.
+    function call(c, live) {
       const s = c.season, o = c.off;
       if (s.stage !== 'auction' || o.lot) return !!o.lot;
       if (!o.lots.length || s.squads.every((l, t) => !open(s, t))) return false;
@@ -161,27 +172,31 @@
       const heat = heats(c);
       o.lot.max = s.squads.map((l, t) => (t && open(s, t) && L.mayTake(s, t, L.get(id)) ? Math.min(most(c, t), limit(s, t, id, l, heat[t])) : 0));
       o.lot.max = o.lot.max.map((x) => (x > MIN ? x : 0));      // nobody bids on a man he could have for the lowest bid later
-      contest(o.lot);
+      if (!live) contest(o.lot);
       return true;
     }
     // The computer teams outbid each other, and the user, until only one is willing to go on.
     function contest(lot) {
-      for (;;) {
-        const p = nextBid(lot), who = lot.max.map((x, t) => t).filter((t) => t !== lot.by && lot.max[t] >= p);
-        if (!who.length) return;
-        lot.by = who.reduce((a, b) => (lot.max[b] > lot.max[a] ? b : a));
-        lot.price = p;
-      }
+      while (raise(lot, (who) => who.reduce((a, b) => (lot.max[b] > lot.max[a] ? b : a))));
     }
-    function bid(c) {                                      // the user's bid, at the next price
+    function raise(lot, which) {                           // one more bid, by which of those still willing
+      const p = nextBid(lot), who = lot.max.map((x, t) => t).filter((t) => t !== lot.by && lot.max[t] >= p);
+      if (!who.length) return false;
+      lot.by = which(who); lot.price = p;
+      return true;
+    }
+    const rival = (c, rng) => !!c.off.lot && raise(c.off.lot, (who) => who[Math.floor(rng() * who.length)]);
+    const rest = (c) => { if (c.off.lot) contest(c.off.lot); };       // the bids still to come, at once
+    function bid(c, live) {                                // the user's bid, at the next price
       const lot = c.off.lot;
       if (!lot || lot.by === 0 || bidFault(c, 0, lot.id)) return false;
       lot.price = nextBid(lot); lot.by = 0;
+      if (live) return true;
       contest(lot);
       if (lot.by === 0) sell(c);
       return true;
     }
-    function pass(c) { if (c.off.lot) sell(c); }
+    function pass(c) { rest(c); if (c.off.lot) sell(c); }
     // Ends the bidding: whoever holds the last bid pays it. Returns {id, t, p}, t null if nobody bid.
     function sell(c) {
       const {id, by, price: p} = c.off.lot, sale = {id, t: by, p: by == null ? 0 : p};
@@ -198,9 +213,9 @@
       c.off.marks = c.off.marks.filter((x) => x !== id);
     }
     // Runs the auction on, passing for the user, until want(id) says to stop at the man who is up. Returns whether one is.
-    function skip(c, want) {
-      while (call(c)) {
-        if (want && want(c.off.lot.id)) return true;
+    function skip(c, want, live) {
+      while (call(c, true)) {
+        if (want && want(c.off.lot.id)) { if (!live) rest(c); return true; }
         pass(c);
       }
       return false;
@@ -210,6 +225,7 @@
       const s = c.season;
       while (call(c)) {
         const lot = c.off.lot;
+        rest(c);
         if (open(s, 0) && L.mayTake(s, 0, L.get(lot.id))) {
           const max = Math.min(most(c, 0), limit(s, 0, lot.id, s.squads[0], heats(c)[0]));
           while (c.off.lot && max > MIN && nextBid(lot) <= max && bid(c));
@@ -318,13 +334,13 @@
       const bad = !o || !Array.isArray(o.purse) || o.purse.length !== TEAMS || !o.purse.every((p, t) => Number.isInteger(p) && p >= MIN * open(s, t) && p <= PURSE);
       const purse = bad ? s.squads.map((l, t) => Math.max(MIN * open(s, t), PURSE - fees(s, l))) : o.purse;
       o = o || {};
-      const l = o.lot, lot = !bad && l && free.has(l.id) && Number.isInteger(l.price) && l.price >= MIN && (l.by === null || (l.by > 0 && l.by < TEAMS)) && Array.isArray(l.max) && l.max.length === TEAMS && l.max.every(n) ? l : null;
+      const l = o.lot, lot = !bad && l && free.has(l.id) && Number.isInteger(l.price) && l.price >= MIN && (l.by === null || (l.by >= 0 && l.by < TEAMS)) && Array.isArray(l.max) && l.max.length === TEAMS && l.max.every(n) ? l : null;
       const order = Array.isArray(o.order) && o.order.length === TEAMS && new Set(o.order).size === TEAMS && o.order.every((t) => t >= 0 && t < TEAMS) ? o.order : s.order.slice();
       return {purse, kept: Array.isArray(o.kept) && o.kept.length === TEAMS ? o.kept : s.squads.map(() => 0), lots: ids(o.lots).filter((id) => !lot || id !== lot.id), lot, marks: ids(o.marks),
         sales: Array.isArray(o.sales) ? o.sales.filter((x) => x && L.get(x.id) && n(x.p) && (x.t === null || s.names[x.t])) : [], order, turn: n(o.turn) ? o.turn % TEAMS : 0};
     }
 
-    return {start, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
+    return {start, opening, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, rival, rest, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
       money, trading, dealsLeft, tradeFault, trade, strength, view, records, restore, no};
   }
   return {Career, PURSE, MIN, KEEP, DEALS, VERSION};

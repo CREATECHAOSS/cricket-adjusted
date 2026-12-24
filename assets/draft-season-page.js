@@ -35,7 +35,11 @@
     const fields = () => make('div.df-row', {id: 'df-season', hidden: true},
       make('label', null, 'Your home ground', make('select.dash-select', {name: 'ground'}, DATA.grounds.filter((g) => g.city).map((g) => make('option', {value: g.name}, `${g.name}, ${g.city}`)))),
       make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness, knocks and form (invented, mild)'));
-    function begin(o) { c = C.start(L.create(o, rng)); opened(); draft(); }
+    function begin(o) {
+      c = o.auction ? C.opening(L.create(o, rng), rng) : C.start(L.create(o, rng));
+      opened();
+      if (o.auction) { say('The auction is open.'); hub(); } else draft();
+    }
     function resume() {
       c = C.restore(store.get(), rng);
       if (!c) { store.set(null); say('That season could not be opened, so it was cleared.'); setup(); return; }

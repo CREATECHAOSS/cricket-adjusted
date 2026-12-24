@@ -131,6 +131,37 @@
 .df-net[data-line="together"]{border-left-color:var(--a)}
 .df-invite input{flex:1 1 260px;min-width:0}
 
+/* the auction room */
+.df-gavel{display:grid;justify-items:center;gap:6px;padding:26px 20px 22px;border-radius:14px;background:radial-gradient(ellipse 62% 74% at 50% 0,#33406b 0,#18203c 48%,#0c1122 100%);color:#fff;text-align:center;overflow:hidden}
+.df-gavel p{margin:0}
+.df-up{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffb27a}
+.df-gavel h2{margin:0;font:600 clamp(28px,5vw,46px)/1.08 var(--font-anthropic-serif);letter-spacing:-.02em;color:#fff}
+.df-gavel .df-facts{justify-content:center;color:#c5cee6}
+.df-gavel .df-facts .df-rate{color:#1b1220;background:color-mix(in srgb,#ffb27a calc(30% + var(--v)*.7%),#e8e4dc)}
+.df-gavel .df-none{color:#c5cee6}
+.df-price{margin-top:10px!important;font:600 clamp(48px,10vw,88px)/1 var(--font-anthropic-serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.df-by{font-size:14.5px;color:#c5cee6;min-height:1.4em}
+.df-call{min-height:1.5em;font:600 20px/1.5 var(--font-anthropic-serif);color:#ffb27a}
+.df-gavel.is-sold .df-price{color:#ffb27a}
+.df-paddles{list-style:none;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;width:100%;margin:10px 0 6px;padding:22px 0 0}
+.df-paddle{display:grid;justify-items:center;gap:2px;min-width:0;padding:0 2px;color:#c5cee6;font-size:12.5px;line-height:1.3;transition:transform .22s ease-out,color .22s}
+.df-paddle i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:50%;background:#46527c;color:#fff;font:600 18px/1 var(--font-anthropic-sans);position:relative;transition:background .22s,box-shadow .22s}
+.df-paddle i::after{content:"";position:absolute;top:100%;left:50%;width:7px;height:15px;margin-left:-3.5px;border-radius:0 0 4px 4px;background:inherit}
+.df-paddle b{font-weight:600;overflow-wrap:anywhere}
+.df-paddle small{font-size:11.5px;color:#a9b4d0}
+.df-paddle[data-team="0"] b{color:#ffb27a}
+.df-paddle.is-up{transform:translateY(-16px);color:#fff}
+.df-paddle.is-up i{background:#ffb27a;color:#1b1220;box-shadow:0 0 26px rgb(255 178 122/.6)}
+.df-paddle.is-full{opacity:.45}
+.df-tools{display:grid;justify-items:center;gap:6px;min-height:76px}
+.df-tools .df-row{justify-content:center}
+.df .df-tools .tc-btn{min-width:104px;min-height:48px;border-color:rgb(255 255 255/.4);background:transparent;color:#fff;font-size:15.5px}
+.df .df-tools .df-raise{min-width:170px;border-color:transparent;background:#ffb27a;color:#1b1220;font-weight:600}
+.df .df-tools .tc-btn:disabled{opacity:.5}
+.df-tools .tc-note{color:#c5cee6}
+@media (max-width:760px){.df-paddles{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:22px}.df-gavel{padding:20px 12px 18px}}
+@media (prefers-reduced-motion:reduce){.df-paddle,.df-paddle i{transition:none}}
+
 /* career mode */
 .df-lot{display:flex;flex-direction:column;gap:14px}
 .df-lot h2{margin:0}
@@ -219,17 +250,18 @@
     <p class="tc-p">Ratings run up to 99, the best in the file, and 70 is a typical regular. They weigh how good a player is per ball by how much he has done, in leagues and T20Is: a few hundred fine balls can’t put a newcomer above somebody who has kept it up for years. A keeper is anyone with two or more T20 stumpings. Fielding and captaincy aren’t modelled.</p>
     <p class="tc-p"><b>In the 3D stadium,</b> how each ball ends comes from the match. Where it was hit, who fielded it and how a batter was out are made up to fit, and everyone bats right-handed.</p>
     <p class="tc-p"><b>In a season,</b> eight teams of 15 meet home and away, and the top four play off as in the IPL. A home ground sets how easy scoring is; it gives the home side no other help. A tied league match shares the points, and a tied play-off goes to the side that finished higher. Tiredness and knocks are invented to make the bench matter: the data measures neither, and you can switch them off.</p>
+    <p class="tc-p"><b>The auction.</b> You and seven clubs each have $10.0m for 15 players. About 120 come up, the best first. Each club has a most it will pay, worked out from who it still needs, what it has left and its own taste. With the clock on, clubs bid one at a time and three calls without a bid ends it. Stop the clock to take as long as you like.</p>
     <p class="tc-p"><b>From one season to the next,</b> each club keeps up to five players and refills to 15 at an auction with a purse of $10.0m. Keeping a player costs 15% more than his usual price, which comes from his value. Clubs can trade before the first round and half-way: a computer team agrees only if the trade helps its own side and the players it gets are worth at least as much as those it gives. Form is invented too: it drifts by about a run a match from year to year, under the same switch. Nobody ages, because the player file has no birth dates.</p>
   </details>
 </div>
 <script src="../assets/draft-engine.js?v=185c9e8f"></script>
 <script src="../assets/draft-season.js?v=94c34a45"></script>
-<script src="../assets/draft-career.js?v=d882ea4b"></script>
-<script src="../assets/draft-career-page.js?v=8f4610ff"></script>
-<script src="../assets/draft-season-page.js?v=25b1f141"></script>
+<script src="../assets/draft-career.js?v=285e7183"></script>
+<script src="../assets/draft-career-page.js?v=87fcf9ff"></script>
+<script src="../assets/draft-season-page.js?v=31dd3f88"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
 <script src="../assets/stadium-panel.js?v=6e2be41b"></script>
-<script src="../assets/draft.js?v=7344bc71"></script>
+<script src="../assets/draft.js?v=9691581c"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
