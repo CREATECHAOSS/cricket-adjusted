@@ -168,11 +168,17 @@ def share_tags(name, repo):
             ('og:image:alt', f'{headline.rstrip("?")}: {under}')]
     return ''.join(f'<meta property="{k}" content="{html.escape(v)}">\n' for k, v in tags) + '<meta name="twitter:card" content="summary_large_image">\n'
 
+def icon_tags(name):
+    """The tab icon, and what a phone uses when the site is put on its home screen (scripts/icons.py)."""
+    up, url = '../' if CARDS[name][0] else '', lambda f: f'assets/icons/{f}?v=' + ver(f'assets/icons/{f}')
+    return (f'<link rel="icon" href="{up}{url("ball.svg")}" type="image/svg+xml">\n<link rel="apple-touch-icon" href="{up}{url("ball-180.png")}">\n'
+            f'<link rel="manifest" href="{up}{url("site.webmanifest")}">\n')
+
 def add_share_tags(name, repo):
     path = CARDS[name][0] + 'index.html'
     text = open(path, encoding='utf-8').read()
-    text = re.sub(r'<meta (?:property="og:|name="twitter:)[^>]*>\n', '', text)        # index.html keeps last week's
-    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + share_tags(name, repo), text, count=1)
+    text = re.sub(r'<(?:meta (?:property="og:|name="twitter:)|link rel="(?:icon|apple-touch-icon|manifest)")[^>]*>\n', '', text)        # index.html keeps last week's
+    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + icon_tags(name) + share_tags(name, repo), text, count=1)
     assert n == 1, f'{path} has no title line'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
@@ -423,4 +429,7 @@ if __name__ == '__main__':
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
     for name in CARDS:
         add_share_tags(name, repo)
+    owner, project = repo.split('/')
+    missing = open('src/404_page.html', encoding='utf-8').read().replace('{{SITE}}', f'https://{owner.lower()}.github.io/{project}/')
+    open('404.html', 'w', encoding='utf-8', newline='\n').write(missing)
     print('built; data through', known['all']['through'])
