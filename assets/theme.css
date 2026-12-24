@@ -254,7 +254,10 @@
   .tc-guide-short{display:inline;font-weight:700}
 }
 @media (max-width:480px){
-  /* In Player Lab the search needs the room; the "?" next to each metric still explains it. */
+  /* In Player Lab the search has a row to itself, with the buttons under it; the "?" next to each metric still explains it. */
+  .tc-viewbar-tools:has(.tc-labbar:not([hidden])){flex-wrap:wrap}
+  .tc .tc-labbar:not([hidden]){flex:1 1 100%;flex-wrap:wrap}
+  .tc .tc-labbar label:first-child{flex:1 1 100%}
   .tc-viewbar:has(.tc-labbar:not([hidden])) #metric-guide-open{display:none}
 }
 

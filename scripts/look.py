@@ -29,6 +29,9 @@ UNSEEN = '''[...document.querySelectorAll('.tc-table th[aria-sort]')].filter((th
   const t = th.closest('table'), w = (t.closest('.tc-wrap') || t.parentElement).getBoundingClientRect(), r = th.getBoundingClientRect();
   return /pin-/.test(t.className) && w.width && r.width && (r.right > w.right + 1 || r.left < w.left - 1);
 }).map((th) => th.textContent.trim())'''
+# Search boxes too narrow to show what they are for.
+NARROW = '''[...document.querySelectorAll('input[type=search], input[type=text], input:not([type])')].filter((i) => { const w = i.getBoundingClientRect().width; return w > 1 && w < 110; })
+  .map((i) => i.placeholder || i.getAttribute('aria-label') || i.name)'''
 
 
 def press(page, name, wait=0):
@@ -255,6 +258,8 @@ def main():
                                 page.screenshot(path=a.out / f'{name}-{what}{f"-{n + 1}" if n else ""}-{device}.jpg', type='jpeg', quality=80, scale='css', **part)
                             if device == 'phone' and (cut := page.evaluate(UNSEEN)):
                                 errors.append(f'{what}: a table hides the column it is sorted by: {", ".join(cut)}')
+                            if device == 'phone' and (thin := page.evaluate(NARROW)):
+                                errors.append(f'{what}: a search box too narrow to read: {", ".join(thin)}')
                             if (over := page.evaluate(WIDE)) > 1:
                                 errors.append(f'{what}: the page is {over}px wider than the screen')
                         try:
