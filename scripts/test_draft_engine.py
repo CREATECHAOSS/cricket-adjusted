@@ -8,15 +8,15 @@ import unittest
 
 
 NODE = shutil.which('node')
-SCRIPTS = ('engine', 'season', 'career', 'online')
+SCRIPTS = {'engine': [], 'season': [], 'online': [], **{f'career {i}': ['part', str(i), '3'] for i in range(3)}}
 
 
 @unittest.skipUnless(NODE, 'Node is not installed')
 class DraftEngine(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        """The four don't share anything, so they run side by side."""
-        run = lambda name: subprocess.run([NODE, str(Path(__file__).with_name(f'test_draft_{name}.js'))], capture_output=True, text=True, encoding='utf-8')
+        """They don't share anything, so they run side by side; the career tests take longest and run in three parts."""
+        run = lambda name: subprocess.run([NODE, str(Path(__file__).with_name(f'test_draft_{name.split()[0]}.js')), *SCRIPTS[name]], capture_output=True, text=True, encoding='utf-8')
         with ThreadPoolExecutor(len(SCRIPTS)) as pool:
             cls.done = dict(zip(SCRIPTS, pool.map(run, SCRIPTS)))
 
@@ -31,7 +31,11 @@ class DraftEngine(unittest.TestCase):
         self.check('season')
 
     def test_career(self):
-        self.check('career')
+        for i in range(3):
+            self.check(f'career {i}')
+        listed = [line for i in range(3) for line in self.done[f'career {i}'].stdout.splitlines() if line.startswith('ok  ')]
+        self.assertEqual(len(listed), len(set(listed)))
+        self.assertGreaterEqual(len(listed), 15)
 
     def test_online(self):
         self.check('online')
