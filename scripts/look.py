@@ -138,9 +138,23 @@ def globe(page, shot):
     shot('page', full_page=True)
 
 
+SCROLL = '''async () => {
+  for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+  scrollTo(0, 0);
+}'''
+
+
 def plain(page, shot):
     page.wait_for_timeout(1500)
     shot('top')
+    tabs = page.locator('.tc-tab[data-tab]')
+    names = [tabs.nth(i).get_attribute('data-tab') for i in range(tabs.count())]
+    for name in names or ['']:
+        if name:
+            page.locator(f'.tc-tab[data-tab="{name}"]').click()
+        page.evaluate(SCROLL)               # charts are drawn as they come near the screen
+        page.wait_for_timeout(1500)
+        shot(name or 'all', full_page=True)
 
 
 def mystery(page, shot):
