@@ -13,6 +13,11 @@ class Stadium(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     @unittest.skipUnless(shutil.which('node'), 'Node is not installed')
+    def test_trophy(self):
+        r = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('test_trophy.mjs'))], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is not installed')
     def test_famous_balls(self):
         r = subprocess.run([shutil.which('node'), str(Path(__file__).with_name('test_famous_balls.js'))], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
