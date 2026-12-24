@@ -3,6 +3,8 @@
 const assert = require('assert'), path = require('path');
 const {Room, Wire, code, valid} = require(path.join(__dirname, '..', 'assets', 'draft-online.js')), same = assert.deepStrictEqual;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Waits for something to happen rather than for a set time, which a busy computer can overrun.
+async function until(done, what) { const end = Date.now() + 8000; while (!done()) { assert(Date.now() < end, `never happened: ${what || done}`); await wait(4); } }
 
 // A room for a toy game: the sides take turns to say the next number.
 function device(host, extra) {
@@ -45,7 +47,7 @@ function network() {
   };
   return net;
 }
-const times = {retry: 8, dial: 25, beat: 10, quiet: 60};
+const times = {retry: 8, dial: 100, beat: 10, quiet: 250};
 function end(net, host, extra) {
   const e = Object.assign({ups: 0, downs: [], heard: []}, extra);
   e.wire = Wire(Object.assign({Peer: net.Peer, id: 'xi-room', host, vet: (m) => m.who === 'guest', times, up: () => { e.ups++; if (!host) e.wire.send({k: 'hello', who: e.who || 'guest'}); }, down: (w) => e.downs.push(w), hear: (m) => e.heard.push(m)}));
@@ -103,34 +105,34 @@ const tests = {
   },
   async 'the line: joins, survives a cut, and finds a host who comes back'() {
     const net = network(), b = end(net, false);
-    await wait(40); assert(b.downs.includes('waiting') && !b.ups, 'the guest waits for the host');
+    await until(() => b.downs.includes('waiting')); assert(!b.ups, 'the guest waits for the host');
     let a = end(net, true);
-    await wait(60); same([a.ups, b.ups, a.heard[0].k, a.wire.up()], [1, 1, 'hello', true]);
-    a.wire.send({k: 'x'}); await wait(10); same(b.heard, [{k: 'x'}]);
-    net.peers.find((p) => p.line).line.close(); await wait(60);
-    assert(a.downs.includes('lost') && b.downs.includes('lost') && b.ups === 2 && a.wire.up());
-    a.wire.stop(); await wait(30); assert(!b.wire.up());
-    a = end(net, true); await wait(80); assert(b.wire.up() && a.wire.up());
-    await wait(100); assert(b.wire.up() && b.ups === 3, 'a quiet line stays up');
+    await until(() => a.ups && b.ups && a.heard[0]); same([a.ups, b.ups, a.heard[0].k, a.wire.up()], [1, 1, 'hello', true]);
+    a.wire.send({k: 'x'}); await until(() => b.heard.length); same(b.heard, [{k: 'x'}]);
+    net.peers.find((p) => p.line).line.close();
+    await until(() => a.downs.includes('lost') && b.downs.includes('lost') && b.ups === 2 && a.wire.up(), 'back after a cut');
+    a.wire.stop(); await until(() => !b.wire.up());
+    a = end(net, true); await until(() => b.wire.up() && a.wire.up());
+    await wait(400); assert(b.wire.up() && b.ups === 3, 'a quiet line stays up');
     a.wire.stop(); b.wire.stop();
   },
   async 'the line: a stranger can’t push the guest out, and silence counts as gone'() {
     const net = network(), a = end(net, true), b = end(net, false);
-    await wait(50);
+    await until(() => a.wire.up() && b.wire.up());
     const c = end(net, false, {who: 'stranger'});
-    await wait(50); same([a.ups, b.wire.up(), c.heard[0]], [1, true, {k: 'no', why: 'full'}]);
+    await until(() => c.heard[0]); same([a.ups, b.wire.up(), c.heard[0]], [1, true, {k: 'no', why: 'full'}]);
     c.wire.stop();
     net.peers.forEach((p) => { if (p.line) { p.line.send = () => {}; p.line.other.send = () => {}; } });      // the line goes dead without closing
-    await wait(110); assert(a.downs.includes('lost') && b.ups >= 2 && b.wire.up());
+    await until(() => a.downs.includes('lost') && b.ups >= 2 && b.wire.up(), 'silence counts as gone');
     a.wire.stop(); b.wire.stop();
   },
   async 'the line: says so when the service is down or the networks can’t meet'() {
     const net = network(); net.up = false;
     const a = end(net, true), b = end(net, false);
-    await wait(30); assert(a.downs.includes('server') && b.downs.includes('server'));
-    net.walled = true; net.up = true; await wait(260); assert(b.downs.includes('blocked') && !b.ups);
-    b.downs.length = 0; net.walled = 'fast'; await wait(80); assert(b.downs.includes('blocked') && !b.downs.includes('waiting'));
-    net.walled = false; await wait(80); assert(b.wire.up() && a.wire.up());
+    await until(() => a.downs.includes('server') && b.downs.includes('server'));
+    net.walled = true; net.up = true; await until(() => b.downs.includes('blocked')); assert(!b.ups);
+    b.downs.length = 0; net.walled = 'fast'; await until(() => b.downs.includes('blocked')); assert(!b.downs.includes('waiting'));
+    net.walled = false; await until(() => b.wire.up() && a.wire.up());
     a.wire.stop(); b.wire.stop();
   },
 };
