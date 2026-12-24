@@ -86,6 +86,19 @@ const tests = {
     E.weigh(data.players);
     assert.deepStrictEqual(data.players.map(E.batScore), before);
   },
+  'a super over: one winner, sensible scores, and the better side ahead'() {
+    const rng = random(77), [a, b] = draft(3, 0), weak = data.players.filter((q) => q.bat != null && q.bat < 0 && q.bowlf).slice(0, 11), N = 1500, made = [];
+    let won = 0, again = 0;
+    for (let i = 0; i < N; i++) {
+      const o = E.superOver(a, b, env, rng);
+      assert(o.runs[0] !== o.runs[1] && o.winner === (o.runs[1] > o.runs[0] ? 1 : 0));
+      made.push(...o.runs); again += o.overs > 1;
+      won += E.superOver(i % 2 ? a : weak, i % 2 ? weak : a, env, rng).winner === (i % 2 ? 0 : 1);
+    }
+    const mean = sum(made) / made.length;
+    assert(mean > 7 && mean < 14, `${mean} runs an over`); assert(Math.max(...made) <= 45);
+    assert(again / N > 0.02 && again / N < 0.2, `${again} of ${N} went again`); assert(won / N > 0.6, `the better side won ${won} of ${N}`);
+  },
   'win chance ends at the result'() {
     const rng = random(8), [a, b] = draft(2, 0).map((x) => E.side(x));
     const inn = E.innings(a.bat, b.bat, env, 60);

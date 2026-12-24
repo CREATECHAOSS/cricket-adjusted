@@ -258,7 +258,7 @@
   .tc-viewbar-tools:has(.tc-labbar:not([hidden])){flex-wrap:wrap}
   .tc .tc-labbar:not([hidden]){flex:1 1 100%;flex-wrap:wrap}
   .tc .tc-labbar label:first-child{display:block;flex:1 1 100%;max-width:none}
-  .tc .tc-labbar .tc-search{max-width:none}
+  .tc #spotlight-search .tc-search{width:100%}
   .tc-viewbar:has(.tc-labbar:not([hidden])) #metric-guide-open{display:none}
 }
 

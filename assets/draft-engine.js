@@ -249,6 +249,25 @@
       const b = finish(innings(second.bat, first.bat, e, a.runs + 1, first.plan), rng);
       return {innings: [a, b], winner: winner(a, b)};
     }
+    // Settles a tie. a and b: the two elevens; a, who batted second in the match, bats first. An over each, three batters, two wickets, and
+    // again if it is level: then nobody already out may bat, the last bowler rests, and the side that chased goes first.
+    // Returns {winner: 0 for a or 1 for b, runs: [a's, b's] in the deciding over, overs: how many each side faced}.
+    function superOver(a, b, env, rng) {
+      const xis = [a, b], gone = [new Set(), new Set()], tired = [null, null], by = (l, f) => l.slice().sort((x, y) => f(y) - f(x));
+      xis.forEach((l) => l.forEach(prepare));
+      for (let n = 1, first = 0; ; n++, first = 1 - first) {
+        const runs = [0, 0];
+        for (const s of [first, 1 - first]) {
+          const men = by(xis[s].filter((q) => !gone[s].has(q)), (q) => q.batWorth[2]).slice(0, 3), bowler = by(xis[1 - s].filter((q) => canBowl(q) && q !== tired[1 - s]), (q) => q.bowlWorth[2])[0];
+          const inn = innings(men, [bowler], env, s === first ? 0 : runs[first] + 1, Array(BALLS / 6).fill(0));
+          inn.balls = BALLS - 6; inn.wickets = 3; inn.bowler = 0;      // the last over, with a usual number of wickets down
+          finish(inn, rng);
+          runs[s] = inn.runs; tired[1 - s] = bowler;
+          men.forEach((q, i) => { if (inn.out[i] != null) gone[s].add(q); });
+        }
+        if (runs[0] !== runs[1] || n === 4) return {winner: runs[1] > runs[0] ? 1 : 0, runs, overs: n};      // four level in a row doesn't happen; the first side keeps it if so
+      }
+    }
     // A side ready to play: batting order and a bowling plan against it (indices into the same order).
     function side(xi, keepOrder) {
       const bat = (keepOrder ? xi.slice() : battingOrder(xi)).map(prepare);
@@ -372,7 +391,7 @@
       return rows.sort((a, b) => b.score - a.score)[0].q;
     }
 
-    return {innings, ball, match, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
+    return {innings, ball, match, superOver, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
       bestXI, pick, weigh, balls, batScore, bowlScore, canBowl, phaseOf};
   }
 
