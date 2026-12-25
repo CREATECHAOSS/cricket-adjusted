@@ -31,7 +31,7 @@ lin = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
 rgb = lambda h: np.array([lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)])
 
 CONCRETE, PALE, DARK, STEEL, WHITE = rgb('#8d93a3'), rgb('#b9bdc9'), rgb('#2a3048'), rgb('#c3cad8'), rgb('#f2f1ea')
-SEAT, SEAT2, NAVY, BRICK, SLATE = rgb('#2c55b8'), rgb('#e27a3f'), rgb('#1c2a57'), rgb('#a4573f'), rgb('#4b566e')
+SEAT, SEAT2, NAVY, BRICK, SLATE = rgb('#22479f'), rgb('#e27a3f'), rgb('#1c2a57'), rgb('#a4573f'), rgb('#4b566e')
 WARM, COOL, LAMP, FIN = rgb('#ffbf73'), rgb('#bcd4ff'), rgb('#fff1cf'), rgb('#6f8dff')
 
 # ---------- where a corner is ----------
@@ -357,7 +357,7 @@ def extras():
             P.tube(out(s, 70.75, 5.4), out(s, 71.8, 0.3), 0.06, rgb('#23283a'))
             for i in range(8): a, b = math.tau * i / 8, math.tau * (i + 1) / 8; quad(A, [(s, 70.42, 0.3), (s + 0.3 * math.sin(a), 70.42, 0.3 + 0.3 * math.cos(a)), (s + 0.3 * math.sin(b), 70.42, 0.3 + 0.3 * math.cos(b))], rgb('#2a2f40'), IN, X)
         # the seats behind them are covered up
-        for i in range(6): y = 2.2 + 0.9 * i + 0.95; ra = 72.1 + 16 / 13 * i; floor(A, -8.2, 8.2, ra, ra + 16 / 13, y, rgb('#161c2f'), UP, 4, y + 0.9)
+        for i in range(6): y = 2.2 + 0.9 * i + 0.95; ra = 72.1 + 16 / 13 * i; floor(A, -8.2, 8.2, ra, ra + 16 / 13, y, rgb('#22305e' if i % 2 else '#1a2549'), UP, 4, y + 0.9)
         wall(A, 72.1, -8.2, 8.2, 2.2, 3.15, rgb('#161c2f'), IN, 4)
 
     # the heavy roller, the covers on their wheels, and the ropes' trolley
@@ -460,7 +460,7 @@ def light_up(parts):
     """The light on each face's corners, by Blender: for the bay once for each place in a quarter, for the others where they stand."""
     from mathutils import Vector
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24 if QUICK else 220; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24 if QUICK else 90; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9
     b, x, t, s = parts; polys, cols, glows = [], [], []
     def stood(part, A=0.0, turn=None, move=None, mirror=False):
         for f, P in zip(part.faces, corners(part, A, turn)):
@@ -475,7 +475,7 @@ def light_up(parts):
 
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.2, 0.24, 0.5, 1); w.node_tree.nodes['Background'].inputs[1].default_value = 0.55
     for A in TOWERS:
-        l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = 17, 10; l.energy = 265000; l.color = (1, 0.96, 0.88); l.spread = math.radians(150); o = bpy.data.objects.new('l', l); sc.collection.objects.link(o)
+        l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = 17, 10; l.energy = 215000; l.color = (1, 0.96, 0.88); l.spread = math.radians(150); o = bpy.data.objects.new('l', l); sc.collection.objects.link(o)
         p = Vector(FLIP @ np.array((math.sin(A) * 122.6, 69, math.cos(A) * 122.6))); o.location = p; o.rotation_euler = (Vector((0, 0, 4)) - p).to_track_quat('-Z', 'Y').to_euler()
 
     # what is measured: each face, drawn in a little from its edges and lifted off its own surface, so corners aren't lost in the dark where walls meet
@@ -536,12 +536,12 @@ def seat_light(L, part):
         for j in range(len(f['p'])):
             if f['k'][j] == BAY and f['glow'] == 0 and f['group'] == BASE and (np.allclose(f['c'][j], SEAT) or np.allclose(f['c'][j], SEAT2)): pts.append((f['p'][j][0] * f['p'][j][1], min(f['p'], key=lambda q: q[2])[2] - 0.34)); val.append(L[i])
             i += 1
-    pts, val = np.array(pts), np.array(val) @ np.array([0.3, 0.55, 0.15]); out = []
+    pts, val = np.array(pts), np.array(val) * 0.85; out = []
     for t, (r0, y0, r1, y1) in enumerate(TIERS):
         for row in range(ROWS[t]):
             y = lerp(y0, y1, row / (ROWS[t] - 1)); near = np.abs(pts[:, 1] - y) < 0.3
             for q in range(5):
-                s = lerp(-0.8, 0.8, q / 4) * W * lerp(r0, r1, row / ROWS[t]) / 2; w = np.exp(-((pts[near, 0] - s) / 3) ** 2) + 1e-6; out.append((val[near] * w[:, None]).sum(0) / w.sum())
+                s = lerp(-0.8, 0.8, q / 4) * W * lerp(r0, r1, row / ROWS[t]) / 2; w = np.exp(-((pts[near, 0] - s) / 3) ** 2) + 1e-6; out.append((val[near] * w[:, None, None]).sum(0) / w.sum())
     return np.array(out)
 
 

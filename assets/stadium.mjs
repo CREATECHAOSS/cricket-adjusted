@@ -207,7 +207,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
 
   // ---------- one delivery ----------
   let now = null, clock = 0, idle = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
-  const pos = [0, 60, -130], look = [0, 0, 0];
+  const pos = [47, 44, 69], look = [0, 4, 0];                                  // inside the ground, clear of the roof and the screens
   const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
   let fov = 40, field = FIELD, held = false;                                 // field: where the fielders stand for this ball; held: the camera waits behind the batter
   const face = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
