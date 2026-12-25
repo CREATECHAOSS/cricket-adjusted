@@ -22,7 +22,7 @@ DEVICES = {
     'computer': dict(viewport=dict(width=1280, height=800)),
     'phone': dict(viewport=dict(width=390, height=780), is_mobile=True, has_touch=True, device_scale_factor=2),
 }
-CLIPPED = "[...document.querySelectorAll('.df-fit')].filter((t) => t.offsetWidth > t.parentElement.clientWidth + 1).map((t) => t.querySelector('th').textContent + ' ' + t.className)"
+CLIPPED = "[...document.querySelectorAll('.df-fit, .df-pool table, .df-years table')].filter((t) => t.offsetWidth > t.parentElement.clientWidth + 1).map((t) => t.querySelector('th').textContent + ' ' + t.className)"
 WIDE = 'document.documentElement.scrollWidth - document.documentElement.clientWidth'
 TALL = 7000                                 # Chromium repeats a picture from the top after 16,384 dots, so longer pages are saved in parts
 # Tables that keep the name in place (assets/phone-tables.js) and hide the column they are sorted by.

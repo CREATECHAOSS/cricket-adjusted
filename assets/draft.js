@@ -59,7 +59,7 @@
   }
   const chip = (v, title) => (v == null ? make('span.df-none', null, '–') : make('span.df-rate', {style: `--v:${Math.max(0, (v - 40) * 0.9)}`, title}, String(v)));
   // A youngster nobody has seen play has a range, q.span, in place of a figure (career mode).
-  const span = (l) => make('span.df-span', {title: 'Nobody knows yet: it is somewhere in here'}, l[0] === l[1] ? String(l[0]) : `${l[0]}–${l[1]}`);
+  const span = (l) => make('span.df-span', {title: 'Nobody knows yet: it is somewhere in here'}, ...(l[0] === l[1] ? [String(l[0])] : [`${l[0]}–`, make('wbr'), String(l[1])]));
   const mark = (q, k) => (q.span && q.span[k] ? span(q.span[k]) : chip(k ? q.rBowl : q.rBat, tells(q, k)));
   const tag = (q) => (q.isNew ? make('i.df-new', null, 'New') : null);
   const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls, from ${E.balls(q, k).toLocaleString('en-GB')} balls`);
