@@ -279,7 +279,7 @@
 
     <!-- The games -->
     <article class="n-card is-wide" id="m-games">
-      <span class="n-tag">The Draft · Change One Ball · The Timeless Test</span>
+      <span class="n-tag">The Draft · Change One Ball · The Timeless Test · The Last Over</span>
       <h3>Two engines that play cricket one ball at a time</h3>
       <p class="n-why">Each delivery is drawn from seven endings: a dot, 1, 2, 3, 4, 6 or a wicket. An average ball’s odds are multiplied by what the batter, the bowler and the situation do to each ending, then scaled to add up to one. Whole matches follow from that, so nothing about a total or a collapse is written in.</p>
       <div class="n-eq" role="group" aria-label="Ball engine equations">
@@ -292,6 +292,7 @@
         <li><b>T20 totals are right, T20 winners aren’t much of a guide.</b> On 422 matches of 2026 it had never seen, first innings averaged 171.2 against 174.4 in reality, with the same spread. Its match odds barely beat a coin toss (log-loss 0.688 against 0.693): one T20 is close to a lottery.</li>
         <li><b>Tests to a finish.</b> On {{CHECK_TESTS}} decided Tests since 1877, with ratings fitted without each one, the favourite won {{CHECK_FAVOURITE}}%. The odds are too cautious: the calibration slope is {{CHECK_SLOPE}}, where 1 is right.</li>
         <li><b>No draws on offer.</b> The Test engine gets the share of draws right but can’t tell which Tests will be drawn, so no page gives odds of a draw. The Timeless Test has no clock and doesn’t need them.</li>
+        <li><b>The Last Over is timing, not odds.</b> The two players’ ratings only set how much room a shot has. Played by computer, perfect timing won {{LO_PERFECT}}% of its {{LO_CHASES}} chases and random tapping {{LO_RANDOM}}%.</li>
         <li><b>Invented:</b> tiredness, knocks, form, crowds and the shots you see in 3D. The pages say so where they appear.</li>
       </ul>
       <p class="n-src" style="margin:0">Source: <code>scripts/draft_profiles.py</code>, <code>scripts/fiveday_profiles.py</code>, <code>scripts/timeless.py</code> and <code>scripts/timeless_check.py</code>; the engines are <code>assets/draft-engine.js</code> and <code>assets/test-engine.js</code>.</p>

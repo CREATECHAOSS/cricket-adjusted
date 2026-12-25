@@ -1,13 +1,14 @@
 """Draws assets/pics/*.webp, the home page's pictures, from the 3D scenes. Run by hand after changing a scene.
 
 The stadium comes from scripts/stadium_pictures.mjs, the galaxy and the globe from galaxy_card.py and globe_card.py.
-Needs Node, numpy and Pillow: python scripts/stadium_pictures.py
+Needs Node, numpy and Pillow: python scripts/stadium_pictures.py [name ...]
 """
 
 from pathlib import Path
 import json
 import os
 import subprocess
+import sys
 import tempfile
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -20,6 +21,7 @@ SHOTS = {                                                                   # na
     'draft': (960, 540, dict(e=SIX, c=0.3, crowd=14000, cam=[7, 2.1, -3], look=[-2.2, 5.2, 20], fov=48)),
     'timeless': (960, 540, dict(t=1, crowd=14000, cam=[0, 9, -58], look=[0, 7, 10], fov=50)),
     'replay': (960, 540, dict(e=FOUR, t=0.1, crowd=14000, cam=[4.6, 2.5, -14.5], look=[-0.4, 2.3, -6], fov=52)),
+    'last-over': (960, 540, dict(face=dict(d=dict(line=0.05, length='good', bounce=2.8, arrive=1.15)), t=0.95, crowd=14000, cam=[2.2, 1.5, 14.6], look=[-0.7, 1.9, 0], fov=50)),
 }
 
 
@@ -64,8 +66,11 @@ def auction(w, h):
 def main():
     out = ROOT / 'assets' / 'pics'
     out.mkdir(exist_ok=True)
+    only = sys.argv[1:]
     with tempfile.TemporaryDirectory() as tmp:
         for name, (w, h, shot) in SHOTS.items():
+            if only and name not in only:
+                continue
             png = Path(tmp) / f'{name}.png'
             env = dict(os.environ, PW=str(w), PH=str(h), SS='2', COLS='1', GLOW='1')
             subprocess.run(['node', str(ROOT / 'scripts' / 'stadium_pictures.mjs'), ROOT.as_posix(), str(png), json.dumps([shot])], check=True, env=env)
@@ -73,6 +78,8 @@ def main():
             print(name, (out / f'{name}.webp').stat().st_size // 1024, 'KB')
             if name == 'timeless':
                 then_and_now(Image.open(png).convert('RGB')).save(out / 'timeless.webp', quality=82, method=6)
+    if only:
+        return
     auction(960, 540).save(out / 'auction.webp', quality=86, method=6)
     from galaxy_card import sky
     from globe_card import globe

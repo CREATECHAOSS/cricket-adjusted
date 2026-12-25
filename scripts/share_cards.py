@@ -16,6 +16,7 @@ CARDS = {
     'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.', '4 1 6 • 2 4'),
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
+    'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.', '1 6 • 4 6 6'),
     'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
     'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
     'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.', '• W • 4 • 6'),
@@ -89,7 +90,7 @@ def draw_picture_card(picture, headline, under, fonts):
     return im.resize((1200, 630), Image.LANCZOS)
 
 
-PICTURES = {'home': 'ground', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline'}
+PICTURES = {'home': 'ground', 'last-over': 'last-over', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline'}
 
 
 def main():
