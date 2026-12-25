@@ -62,6 +62,21 @@ def poster(page, shot, what, name='Make a poster'):
     shot(what)
 
 
+def play_out(page):
+    """The Draft: from anywhere in a season to its last page."""
+    for _ in range(12):
+        if page.locator('.df-front').count():
+            break
+        for name in ('Skip to the end', 'Skip to', 'Simulate it', 'Play this round', 'Keep my squad'):
+            b = page.get_by_role('button', name=name)
+            if b.count() and b.first.is_enabled():
+                b.first.click()
+                page.wait_for_timeout(800)
+                break
+    page.locator('.df-front').wait_for()
+    page.wait_for_timeout(2500)             # the race draws itself
+
+
 def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
@@ -81,17 +96,7 @@ def draft(page, shot):
     shot('toss')
     page.reload()
     press(page, 'Carry on with your season', 2)
-    for _ in range(12):
-        if page.locator('.df-front').count():
-            break
-        for name in ('Skip to the end', 'Skip to', 'Simulate it', 'Play this round', 'Keep my squad'):
-            b = page.get_by_role('button', name=name)
-            if b.count() and b.first.is_enabled():
-                b.first.click()
-                page.wait_for_timeout(800)
-                break
-    page.locator('.df-front').wait_for()
-    page.wait_for_timeout(2500)             # the race draws itself
+    play_out(page)
     shot('season-end', full_page=True)
     page.evaluate('''() => {                // the same season, had the final gone the reader's way
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner), f = c.season.finals[3];
@@ -116,6 +121,24 @@ def draft(page, shot):
     press(page, 'Carry on with your season', 1)
     page.locator('.df-jobs').scroll_into_view_if_needed()
     shot('sacked')
+    page.evaluate("localStorage.setItem('draft-season', window.name)")
+    page.reload()
+    press(page, 'Carry on with your season', 1)
+    for year in (2, 3):
+        press(page, 'Next season', 1)
+        for _ in range(5):                  # two trips each to the first two, one to the third
+            press(page, 'Scout ')
+        if year == 2:
+            shot('new-blood', full_page=True)
+        press(page, 'Go to the auction', 1)
+        if year == 2:
+            press(page, 'Stop the clock', 1)
+            press(page, 'Skip to my next marked', 1)
+            page.locator('.df-gavel').scroll_into_view_if_needed()
+            shot('youngster')
+        press(page, 'Buy the rest for me', 2)
+        play_out(page)
+    shot('third-season', full_page=True)
     page.goto(page.url.split('#')[0] + '#ipl')
     page.reload()
     page.get_by_text('Royal Challengers Bengaluru').first.click()

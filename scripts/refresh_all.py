@@ -50,7 +50,7 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
         'data/ipl_salary_overrides.csv'] + [f'data/baselines/{f}' for f in (
             'kaggle_odis.zip', 'ipl_salaries.csv', 'supplemental/odis_json.zip', 'supplemental/t20s_json.zip')]),
     'leagues': dict(archives=['IPL', *LEAGUES], files=SHARED + [
-        'scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py', 'scripts/t20_forecast_freeze.py', 'scripts/draft_profiles.py',
+        'scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py', 'scripts/t20_forecast_freeze.py', 'scripts/draft_profiles.py', 'scripts/draft_ages.py',
         'scripts/ball_matches.py', 'scripts/wb_wpa.py']),
 }
 
@@ -313,6 +313,7 @@ def rebuild(todo, raw, scratch, run, jobs):
     with ThreadPoolExecutor(jobs) as pool:
         for done in [pool.submit(c) for c in chains]:
             done.result()
+    run('scripts/draft_ages.py')                                                       # birth years and first seasons, from all three
     run('scripts/number_pictures.py')                                                  # reads all three groups, for the home page
 
 
