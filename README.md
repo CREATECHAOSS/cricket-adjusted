@@ -13,6 +13,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Mystery Cricketer** (`mystery/`): a Test player to guess every day, in eight goes, from six clues.
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
+- **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -81,6 +82,7 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
+| `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `last_over.py`, `last_over_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
@@ -277,6 +279,21 @@ The second command holds its odds to the WPA model, which is built quite differe
 ```sh
 python scripts/globe.py                                            # after hist_tests.py; refresh_all.py runs it too
 python -m unittest discover -s scripts -p "test_globe.py"          # positions, totals, the page's sums
+```
+
+### The Long Room
+
+`scripts/museum.py` decides what is in the museum and writes every label, from the Test scorecards (`hist_tests_box.json`, `hist_tests_careers.json`), the grounds (`globe.json`) and the galaxy's players. No name, date or figure is typed in. The page's "How things got in" gives the rules a reader needs.
+
+- **Rooms** hold 25 years from their first Test and close early after five years without one, so 1914 to 1920 and 1939 to 1946 are dark passages. A new room opens by itself when 2021's is full.
+- **Exhibits** are the same ten in every room (a bat, scales, a floor map, hanging balls, two statues, a tower, a scoreboard and the two walls) and one of the room's own: of eight measures, the one in which it stands furthest from the other rooms, in standard deviations, with none used twice.
+- **The hall** holds records that belong to one player or side alone and have stood for 15 years. The roof is second place.
+- **Checks.** `scripts/test_museum.py` works every figure out again without `museum.py`'s code, and each label has to match its whole sentence, so a new claim can't slip in unchecked.
+- **Drawing.** `assets/museum-core.js` has the floor plan, walking and tapping; `assets/museum-build.js` makes each room as triangles whose light is worked out once, in the browser; `assets/museum-scene.js` draws them with three.js; `assets/museum.js` runs the page. Nothing is drawn while nothing moves. No pictures or models are downloaded: walls and floors are drawn by the graphics card and words on a canvas. The first three run in Node (`scripts/test_museum.js`).
+
+```sh
+python scripts/museum.py                                           # after hist_tests.py, galaxy_data.py and globe.py; refresh_all.py runs it too
+python -m unittest discover -s scripts -p "test_museum.py"         # every label, the floor plan, the shapes and the drawing
 ```
 
 ### Era Ladder: why there is no all-time standard
