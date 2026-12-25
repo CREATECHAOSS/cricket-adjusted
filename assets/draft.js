@@ -35,6 +35,7 @@
     $('#df-steps [data-step="sheets"]').textContent = inSeason ? '3. The season' : '3. Team sheets';
     document.querySelectorAll('#df-steps li').forEach((li) => { if (li.dataset.step === name) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   }
+  const owns = (name) => `${name}’${/s$/i.test(name) ? '' : 's'}`;      // "Punjab Kings’ chance"
   const show = (...kids) => stage.replaceChildren(...kids.flat().filter(Boolean));
 
   // ---------- ratings: 70 is a typical regular, 99 the best in the file ----------
@@ -421,13 +422,13 @@
   function worm() {
     const W = 520, H = 150, L = 34, R = 8, T = 10, B = 20, x = (b) => L + (b / 240) * (W - L - R), y = (p) => T + (1 - p) * (H - T - B);
     const NS = 'http://www.w3.org/2000/svg', el = (n, a, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; };
-    const pts = M.odds.filter((o) => o[1] != null), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${S.names[0]}’s chance of winning, now ${pct(pts[pts.length - 1][1])}`});
+    const pts = M.odds.filter((o) => o[1] != null), svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `${owns(S.names[0])} chance of winning, now ${pct(pts[pts.length - 1][1])}`});
     [0, 0.5, 1].forEach((p) => { svg.append(el('line', {x1: L, x2: W - R, y1: y(p), y2: y(p), stroke: `var(--cds-chart-${p === 0.5 ? 'reference' : 'grid'})`, 'stroke-dasharray': p === 0.5 ? '4 4' : 'none'}), el('text', {x: L - 6, y: y(p) + 4, 'text-anchor': 'end'}, pct(p))); });
     svg.append(el('line', {x1: x(120), x2: x(120), y1: T, y2: H - B, stroke: 'var(--cds-chart-axis)'}), el('text', {x: x(60), y: H - 5, 'text-anchor': 'middle'}, 'First innings'), el('text', {x: x(180), y: H - 5, 'text-anchor': 'middle'}, 'Chase'));
     svg.append(el('path', {d: 'M' + pts.map((o) => `${x(o[0]).toFixed(1)},${y(o[1]).toFixed(1)}`).join('L'), fill: 'none', stroke: 'var(--a)', 'stroke-width': 2.5, 'stroke-linejoin': 'round'}));
     const e = pts[pts.length - 1];
     svg.append(el('circle', {cx: x(e[0]), cy: y(e[1]), r: 4.5, fill: 'var(--a)', stroke: 'var(--color-panel)', 'stroke-width': 2}));
-    return make('div.df-chart', null, make('p.tc-note', null, `${S.names[0]}’s chance of winning`), svg);
+    return make('div.df-chart', null, make('p.tc-note', null, `${owns(S.names[0])} chance of winning`), svg);
   }
   function ballMark(e) {
     const out = e.kind === 'wicket' || e.kind === 'runout';
