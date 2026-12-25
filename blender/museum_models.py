@@ -381,7 +381,7 @@ def clouds(r, half, y, colours, e=1.0, nx=20, nz=44):
     V, C = [], []; q = random.Random(4); w = [(q.uniform(0.15, 0.5), q.uniform(0.1, 0.35), q.uniform(0, 6)) for _ in range(6)]
     for j in range(nz + 1):
         for i in range(nx + 1): x, z = lerp(-half, half, i / nx), -r.long * j / nz; V.append((x, y, z)); k = sum(math.sin(a * x * 2.2 + b * z * 2.6 + c) for a, b, c in w) / 6; C.append(mix(colours[0], colours[1], smooth(0.5 + 1.6 * k)))
-    F = [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1)[::-1] for j in range(nz) for i in range(nx)]; r.glow.paint('#ffffff', 0, 0, 0, e).add(V, F, 180, C)
+    F = [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1) for j in range(nz) for i in range(nx)]; r.glow.paint('#ffffff', 0, 0, 0, e).add(V, F, 180, C)
 
 
 def arched(r, half, spring, rise, z, to, c, n=24):
@@ -415,9 +415,9 @@ def skylight():
             for k in range(13): a = math.pi * (k + 0.5) / 13; g.tube([(0.35 * math.cos(a), 0.35 * math.sin(a), 0.02), (1.55 * math.cos(a), 1.55 * math.sin(a), 0.04)], [0.015, 0.075], 6)
             for R in (0.33, 1.7): g.tube([(R * math.cos(a), R * math.sin(a), 0.03) for a in [math.pi * k / 24 for k in range(25)]], 0.045, 6)
     clouds(r, 11, 13, ('#7fb0e6', '#f4f7fb'), 1.15)
-    for x in (-X + 1.0, -2.75, 2.75, X - 1.0):
+    for x in (-X + 1.0, -3.05, 3.05, X - 1.0):
         for z, yaw in ((-L, 0), (0, math.pi)): r.put(pilaster(0.42, top - 0.1, white), x, 0, z, yaw)
-    r.sky = (0.62, 0.72, 0.95); r.light('SUN', (6, 14, 4), (0, 0, 0), 9, (1, 0.93, 0.8), 0.012); r.expo = 0.42; aims(r, 260, (1, 0.93, 0.82))
+    r.sky = (0.62, 0.72, 0.95); r.light('SUN', (6, 14, 4), (0, 0, 0), 9, (1, 0.93, 0.8), 0.012); r.expo = 0.5; aims(r, 260, (1, 0.93, 0.82))
     for i in range(5): z = -3 - 5.5 * i; r.shafts.append(dict(p=[2.2 + (i % 2) * 0.5, spring + 1.5, z + 0.8], to=[-1.0 + (i % 2) * 0.5, 0, z - 1.0], w=1.5, c=[0.075, 0.07, 0.055])); r.lamp((1.5, 7.6, z), (0.95, 0.94, 0.88), 3.6)
     stands(r, '1902', '#8a2f36'); showcase(r, -4.9, -25.6, urn('#e2b04a', '#3a1c10'), white, '#c89b45')
     for x, z, k in ((-6.4, 0.95, 1.0), (6.4, 0.95, 1.0), (-6.4, 27.1, 1.1), (6.4, 27.1, 1.0), (6.35, 22.4, 0.9)): r.put(palm('#e8e0cf', int(z) + (x > 0), tall=1.15), x, 0, -z, z, k)
@@ -499,7 +499,7 @@ def club_chair(g, c, trim):
 
 def deco():
     """1920: black lacquer, gold and stepped light."""
-    black, gold = '#17120f', '#e0ab4c'; T = dict(wall='#17555c', low=black, trim=gold, trim_metal=1, trim_gloss=0.82, floor='#8a806c', shine=0.95, metal=gold, bronze='#d9a441', back='#12100d', sill=black)
+    black, gold = '#17120f', '#e0ab4c'; T = dict(wall='#17555c', low=black, trim=gold, trim_metal=1, trim_gloss=0.82, floor='#8a806c', shine=0.95, metal=gold, bronze='#a06a2c', back='#12100d', sill=black)
     r = Room('1920', 16, 7.2, LONG); top = 5.95; shell(r, T, wall_top=top); g, X, L, h = r.own, r.w / 2, r.long, r.h
     for s in (-1, 1): g.paint(black, 0.9, 0, MARBLE); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
     a = DOOR['w'] / 2 + 0.36
@@ -523,7 +523,7 @@ def deco():
         g.paint(black, 0.7); V = [(-X, top), (X, top)]; prof = [(X, top), *[p for i in range(3) for p in ((steps[i + 1][0], steps[i][1]), (steps[i + 1][0], steps[i + 1][1]))]]; ring = prof + [(-x, y) for x, y in prof[::-1]]
         with g.at(0, 0, z - to * 0.03): g.plate(ring[::-1] if to < 0 else ring[::-1], 0.06)
         for s in (-1, 1):
-            for q in (2.55, X - 0.62): r.put(deco_column(top, black, gold), s * q, 0, z, 0 if to > 0 else math.pi)
+            for q in (3.12, X - 0.62): r.put(deco_column(top, black, gold), s * q, 0, z, 0 if to > 0 else math.pi)
     sunburst(r, -L + 0.02, 6.12, gold, '#1d5a5e', 1.05, 13)
     for z in (-3.5, -10.5, -17.5, -24.5): r.put(tiers(gold), 0, h, z); rods(r, 0, h, z); r.light('POINT', (0, h - 1.75, z), (0, 0, z), 900, (1, 0.84, 0.6), 0.35); r.lamp((0, h - 1.0, z), (1.35, 1.02, 0.6), 3, 2.6)
     r.sky = (0.03, 0.03, 0.03); r.expo = 2.2; aims(r, 1500, (1, 0.88, 0.68)); stands(r, '1920', '#0f4a50')
