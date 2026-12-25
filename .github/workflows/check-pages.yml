@@ -6,6 +6,10 @@ name: Check pages
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: Pages to photograph, such as home,globe (all of them if left empty)
+        default: ''
 
 permissions:
   contents: read
@@ -39,7 +43,9 @@ jobs:
         run: python scripts/verify_refresh.py
       - name: Look
         if: matrix.run != 'verify'
-        run: python scripts/look.py --device ${{ matrix.run }} --out look
+        env:
+          ONLY: ${{ inputs.only }}
+        run: python scripts/look.py --device ${{ matrix.run }} --out look ${ONLY:+--only "$ONLY"}
       - name: Keep the pictures
         if: always() && matrix.run != 'verify'
         uses: actions/upload-artifact@v7
