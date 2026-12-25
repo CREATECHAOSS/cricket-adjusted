@@ -20,7 +20,7 @@ def tint(o, c):
     return o
 
 
-# ---------- the shirt: 0.62 m tall, its back to the front, its collar at the origin ----------
+# ---------- the shirt: 0.62 m tall, its back to the front, its collar at the origin. Shaped by hand: a cloth simulation curled its hem ----------
 def shirt():
     out = [(0.075, 0.0), (0.17, -0.03), (0.225, -0.055), (0.38, -0.2), (0.31, -0.29), (0.225, -0.215), (0.222, -0.4), (0.232, -0.62)]      # half its outline, from the collar round to the hem
     edge = [(x, z) for x, z in out] + [(-x, z) for x, z in reversed(out)]; n = 0.016
@@ -29,12 +29,19 @@ def shirt():
         for (x0, z0), (x1, z1) in zip(edge, edge[1:] + edge[:1]):
             if (z0 > z) != (z1 > z) and x < (x1 - x0) * (z - z0) / (z1 - z0) + x0: hit = not hit
         return hit
-    def pull(x, z):                                                         # a dot just outside goes to the nearest place on the outline
+    def pull(x, z, sides=False):                                                         # a dot just outside goes to the nearest place on the outline
         best = None
         for (x0, z0), (x1, z1) in zip(edge, edge[1:] + edge[:1]):
+            if sides and (z0 == z1 and z0 < -0.6 or z0 == z1 == 0): continue        # the hem and the neck stay open
             d = (x1 - x0) ** 2 + (z1 - z0) ** 2; t = clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / d); p = (x0 + t * (x1 - x0), z0 + t * (z1 - z0)); q = math.dist(p, (x, z))
             if best is None or q < best[0]: best = (q, p)
         return best
+    side = lambda x, z: pull(x, z, True)[0]
+    def lie(x, z, s, deep):                                                 # how far a place stands off the wall: a flat body, with folds that fall from the shoulders and open towards the hem
+        low = clamp(-z / 0.62); arm = clamp((abs(x) - 0.2) / 0.08) * clamp((z + 0.34) / 0.1); round_ = math.sqrt(max(0, 1 - (1 - deep) ** 2))
+        fold = sum(h * math.sin(k * x / (0.62 + 0.38 * low) + a + 1.1 * low) for k, a, h in ((27, 0.4, 0.5), (46, 2.1, 0.32), (71, 4.0, 0.16))) * (0.0015 + 0.0125 * low ** 1.2) * (1 - arm)
+        fold += arm * 0.006 * math.sin((abs(x) * 0.7 - z) * 62) + 0.007 * math.exp(-((abs(x) - 0.19) / 0.05) ** 2 - ((z + 0.2) / 0.09) ** 2) * math.sin((abs(x) + z) * 90)      # creases on the sleeve and under the arm
+        return (-1 if s == 0 else 0.35) * (0.026 + 0.012 * low) * round_ + fold * (0.35 + 0.65 * round_)
     grid = {}
     for i in range(-26, 27):
         for k in range(0, 42):
@@ -44,25 +51,18 @@ def shirt():
     for (i, k), ((x, z), rim) in grid.items():
         for s in (0, 1):
             if s and rim and not (z < -0.605 or abs(x) < 0.07 and z > -0.02): vs[i, k, 1] = vs[i, k, 0]; continue      # sewn together everywhere but the neck and the hem
-            vs[i, k, s] = bm.verts.new((x, (-0.012 if s == 0 else 0.012) * (0.4 if rim else 1), z))
+            vs[i, k, s] = bm.verts.new((x, lie(x, z, s, min(1, side(x, z) / 0.07)), z - (0.012 * math.cos(x * 21) if z < -0.6 else 0)))
     for (i, k) in grid:
         q = [(i, k), (i + 1, k), (i + 1, k + 1), (i, k + 1)]
-        if all(c in grid for c in q):
+        q = [c for c in q if c in grid]
+        if len(q) > 2:                                                          # a corner alone still makes a triangle, or the slanting edges come out as steps
             for s in (0, 1):
                 f = [vs[(*c, s)] for c in q]
-                if len(set(f)) == 4 and not all(grid[c][1] and s and vs[(*c, 0)] is vs[(*c, 1)] for c in q): bm.faces.new(f if s else f[::-1])
+                if len(set(f)) == len(q) and not all(grid[c][1] and s and vs[(*c, 0)] is vs[(*c, 1)] for c in q): bm.faces.new(f if s else f[::-1])
     for v in [v for v in bm.verts if not v.link_faces]: bm.verts.remove(v)
     me = bpy.data.meshes.new('shirt'); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('shirt', me); sc.collection.objects.link(o)
     flat = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', flat); flat = flat.reshape(-1, 3)
-    pin = o.vertex_groups.new(name='pin'); pin.add([v.index for v in me.vertices if abs(v.co.x) < 0.235 and v.co.z > -0.028 - 0.2 * max(0, abs(v.co.x) - 0.075)], 1, 'REPLACE')      # it hangs from its shoulders, as on a hanger
-    # the wall behind and the peg
-    wall = box(2, 0.05, 2, (0, 0.05, -1.4)); wall.modifiers.new('c', 'COLLISION'); wall.collision.thickness_outer = 0.004
-    peg = tube([(0, 0.06, -0.012), (0, -0.0, -0.01)], 0.011, n=8); peg.modifiers.new('c', 'COLLISION'); peg.collision.thickness_outer = 0.003
-    m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 8; c.mass = 0.18; c.tension_stiffness = 18; c.compression_stiffness = 18; c.shear_stiffness = 6; c.bending_stiffness = 0.35; c.vertex_group_mass = 'pin'; c.air_damping = 1.5
-    m.collision_settings.use_self_collision = True; m.collision_settings.self_distance_min = 0.004; m.collision_settings.distance_min = 0.004; c.effector_weights.gravity = 1; c.use_pressure = True; c.uniform_pressure_force = 0.9; c.shrink_min = -0.07
-    m.point_cache.frame_start = 1; m.point_cache.frame_end = 70
-    for f in range(1, 71): sc.frame_set(f)
-    done = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = done; bpy.data.objects.remove(wall); bpy.data.objects.remove(peg)
+    done = me
     uv = done.uv_layers.new(name='uv').data; paint = done.attributes.new('paint', 'FLOAT_COLOR', 'POINT').data
     for l in done.loops: x, y, z = flat[l.vertex_index]; uv[l.index].uv = ((x + 0.39) / 0.78, (z + 0.7) / 0.78)
     for i, p in enumerate(paint): p.color = (1, 1, 1, 1)

@@ -19,7 +19,7 @@ const VIEWS = {
   home: [[0.1, -3.05, 1.62], [-0.05, 1.5, 1.42], 8.2, 3.3], cabinet: [[-2.6, -0.45, 1.6], [-2.72, 3, 1.5], 3.0, 2.0], cup: [[-0.5, -0.35, 1.55], [-0.95, 1.35, 1.24], 1.0, 0.95], eleven: [[-0.9, -0.48, 1.6], [-4.4, -0.48, 1.6], 5.1, 1.5],
   records: [[1.75, -1.1, 1.75], [4.45, -1.12, 1.86], 2.85, 1.5], retired: [[1.95, 1.3, 1.85], [4.45, 1.65, 1.88], 2.0, 1.55], desk: [[1.38, 0.2, 1.5], [1.36, 1.02, 0.78], 0.95, 0.6], scouts: [[3.1, 0.75, 1.75], [3.35, 3.2, 1.76], 1.85, 1.3], window: [[0.6, 0.35, 1.62], [0.6, 3.25, 1.82], 3.2, 2.1],
 };
-const BARE = {desk: [[-2.95, -0.55, 1.25], [-4.2, -0.12, 0.5], 1.0, 0.7]};
+const BARE = {home: [[1.9, -3.0, 1.62], [-1.2, 1.1, 1.12], 7.6, 3.2], desk: [[-2.95, -0.55, 1.25], [-4.2, -0.12, 0.5], 1.0, 0.7]};
 // What answers a tap: [x from, to, y from, to, z from, to], and where its dot hangs
 const HIT = {
   cabinet: [[-4.1, -1.35, 2.7, 3.25, 0, 2.8], [-2.72, 2.72, 2.16]], cup: [[-1.25, -0.65, 1.05, 1.65, 0, 1.75], [-0.95, 1.3, 1.78]], eleven: [[-4.5, -4.05, -3.0, 2.05, 0.9, 2.4], [-4.3, -0.48, 2.02]], records: [[4.35, 4.5, -2.5, 0.25, 1.15, 2.55], [4.4, -1.12, 2.62]],
@@ -167,7 +167,7 @@ export async function build(T, plan, kit) {
   }
 
   // the owner's letter: on the desk, or on the bench before there is one
-  const top = plan.bare ? [-4.2, -0.1, 0.478] : [1.32, 0.93, 0.775], o = plan.owner, turn = plan.bare ? -Math.PI / 2 : 0;
+  const top = plan.bare ? [-4.2, -0.1, 0.478] : [1.32, 0.93, 0.775], o = plan.owner, turn = plan.bare ? Math.PI / 2 : 0;
   const lay = (k, mat, dx, dy, dz, a, size = 1) => put(thing(k), mat, [top[0] + dx * Math.cos(turn) - dy * Math.sin(turn), top[1] + dx * Math.sin(turn) + dy * Math.cos(turn), top[2] + dz], [0, turn + a, 0], size);
   if (!plan.bare) put(thing('clutter'), paint({roughness: 0.55}), [1.45, 1.1, 0.773]);
   if (o) {
@@ -194,8 +194,8 @@ export async function build(T, plan, kit) {
   }
 
   // ---------- where you stand ----------
-  const V = (p) => new T.Vector3(p[0], p[2], -p[1]), stand = {eye: V(VIEWS.home[0]), at: V(VIEWS.home[1]), w: VIEWS.home[2], h: VIEWS.home[3]}, turned = new T.Spherical(), way = new T.Vector3();
-  const place = (id) => { const [e, a, w, h] = (plan.bare && BARE[id]) || VIEWS[id] || VIEWS.home; return {eye: V(e), at: V(a), w, h}; };
+  const V = (p) => new T.Vector3(p[0], p[2], -p[1]), turned = new T.Spherical(), way = new T.Vector3();
+  const place = (id) => { const [e, a, w, h] = (plan.bare && BARE[id]) || VIEWS[id] || VIEWS.home; return {eye: V(e), at: V(a), w, h}; }, stand = place('home');
   function look(s = stand, yaw = 0, pitch = 0) {                            // s: {eye, at, w, h}; yaw and pitch: how far you have turned from it
     const d = s.eye.distanceTo(s.at), need = 2 * Math.atan(Math.max(s.h, s.w / camera.aspect) / 2 / d) * 180 / Math.PI; camera.fov = clamp(need, 20, 66); camera.updateProjectionMatrix();
     turned.setFromVector3(way.subVectors(s.at, s.eye)); turned.theta += yaw; turned.phi = clamp(turned.phi + pitch, 0.5, 2.6); camera.position.copy(s.eye); camera.lookAt(way.setFromSpherical(turned).add(s.eye));
