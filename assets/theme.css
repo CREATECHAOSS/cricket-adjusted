@@ -72,6 +72,10 @@
 .tc-card-head > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* a segmented toggle is also a div child of the head: keep its buttons side by side, and scroll rather than clip when narrow */
 .tc-card-head > .tc-seg { flex-direction: row; gap: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.tc-card-head > .tc-controls { flex-direction: row; gap: 12px 14px; }
+/* A card that folds away: no gap under the title while it is shut */
+details.tc-card:not([open]) { gap: 0; }
+details.tc-card > summary::marker, details.tc-card > summary *::marker { color: var(--accent); }
 /* A quiet tag for a view that ignores the page's match filters, or any other one-word caveat */
 .tc-badge { display: inline-flex; align-items: center; gap: 6px; width: fit-content; height: 22px; padding: 0 9px; border-radius: 999px;
   border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg-muted);
@@ -81,6 +85,8 @@
 .tc-chart { position: relative; width: 100%; min-height: 260px; }
 .tc-chart.tc-tall { min-height: 420px; }
 .tc-chart.tc-short { min-height: 200px; }
+/* The heights above hold the place of a chart that is still loading; a drawn one is as tall as it is. */
+.tc-chart:not(.dash-skeleton):has(> svg) { min-height: 0; }
 .tc-chart svg { display: block; overflow: visible; }
 .tc-chart .tick text, .tc-chart .tc-axlab { fill: var(--cds-text-secondary); font-size: 11.5px; font-family: var(--font-anthropic-sans); }
 .tc-chart .domain, .tc-chart .tick line { stroke: var(--cds-chart-axis); }
@@ -150,6 +156,10 @@
 /* ---------- "?" metric popovers and the Metric guide drawer ---------- */
 .metric-info { display: inline-grid; place-items: center; vertical-align: middle; margin-left: 4px; padding: 0; width: 20px; height: 20px; border: 1px solid var(--color-border-line); border-radius: 50%; background: var(--color-panel); color: var(--color-fg-muted); font: 11px sans-serif; cursor: help; }
 .metric-info:focus-visible, [data-theme="editorial"] button:focus-visible, [data-theme="editorial"] a:focus-visible { outline: 2px solid var(--series-1); outline-offset: 3px; }
+/* the last word of a title and its "?" stay together, as do a toggle and the "?" beside it (assets/explain.js) */
+.tip-glue { white-space: nowrap; }
+.tip-pair { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.tip-pair > .tc-seg { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 /* a card title's "?" sits on the title's baseline, a little smaller than the group "?" */
 .tip-card { width: 18px; height: 18px; margin-left: 6px; font-size: 10.5px; vertical-align: 2px; }
 /* The quieter cue for column headers, stat tiles and toggles (assets/explain.js): a dotted label and a tiny muted "?"
@@ -189,6 +199,7 @@
 @media (max-width: 640px) {
   .tc-card { padding: 16px; }
   .tc-lede { font-size: 16px; }
+  .tc-seg button { padding: 0 10px; }
 }
 @media print { .tc-card { box-shadow: none; } .tc-btn, .tc-controls { display: none; } }
 
@@ -335,7 +346,11 @@
 @media (max-width:640px){
   .tc{gap:20px}
   .tc-panel{gap:28px}
-  .tc .tc-group-title{font-size:21px}
+  /* A section's number and name take the first line, its tags the next. */
+  .tc .tc-group-title{font-size:21px;flex:1 1 calc(100% - 44px)}
+  .tc-group-head .tc-badge,.tc-fold > summary .tc-badge{margin-left:0}
+  .tc-group-head .tc-badge.ht-bbb{margin-left:0}
+  .tc-fold > summary::after{margin-left:auto}
   .tc-card-head > .tc-controls, .tc-card-head > form{width:100%}
   .tc-filterbar-body{padding:12px}
 }

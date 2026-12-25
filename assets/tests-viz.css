@@ -151,7 +151,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 @media (max-width: 480px) {
   .tc .tc-card { padding: 12px; }
   .viz-percentiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 7px 12px; }
-  .tc #spotlight-search, .tc #career-controls { align-items: flex-start; }
+  .tc #spotlight-search { align-items: flex-start; }
   .tc-chart .viz-lab-region { font-size: 10px; }
 }
 
@@ -160,6 +160,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 
 /* Player spotlight: KPI tiles beside the pace/spin breakdown */
 .tc .viz-spotlight-summary { min-height: 120px; }
+.tc .viz-spotlight-summary > .tc-note:last-child { margin-top: 12px; }
 .tc .viz-spotlight-name { margin: 2px 0 4px; font-family: var(--font-anthropic-serif); font-size: 32px; font-weight: 600; line-height: 1.1; letter-spacing: -.012em; }
 .viz-spotlight-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: stretch; margin-top: 16px; }
 .viz-spotlight-body:empty { display: none; }
@@ -231,7 +232,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 }
 .tc .average-add button {
   height: 36px; min-height: 36px; padding: 0 15px; border: 1px solid var(--accent); border-radius: 8px;
-  background: var(--accent); color: #fff; font-weight: 600;
+  background: var(--accent); color: #fff; font-weight: 600; flex: none; white-space: nowrap;
 }
 .tc .average-add button:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); }
 .tc .average-remove:hover { border-color: var(--accent); color: var(--accent); }
@@ -370,7 +371,7 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
 .tc-chart.cs-chart { min-height: 300px; }
 .cs-chart svg, .imp-strip svg { touch-action: pan-y; cursor: crosshair; }
 .cs-chart svg:focus-visible, .imp-strip svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cs-chart .cs-chlab { font: 600 11.5px var(--font-anthropic-sans); }
+.cs-chart .cs-chlab { font: 600 11.5px var(--font-anthropic-sans); paint-order: stroke; stroke: var(--color-panel); stroke-width: 4px; stroke-linejoin: round; }
 .cs-chart .cs-curve { fill: none; stroke: var(--color-fg); stroke-width: 1.8; stroke-linejoin: round; }
 .tc-chart .cs-ref { stroke: var(--cds-chart-reference); stroke-width: 1.2; }
 .tc-chart .cs-mean { stroke: var(--cds-chart-reference); stroke-width: 1.2; stroke-dasharray: 5 4; }
@@ -491,6 +492,6 @@ tr.viz-selected > td:first-child { box-shadow: inset 3px 0 0 var(--accent), inse
   .tc .gs-name { font-size: 22px; }
   .gs-story { font-size: 16px; }
   .gs-dna th, .gs-dna td { padding-right: 4px; }
-  .gs-toggles, .gs-toggles .tc-seg { width: 100%; }
+  .gs-toggles, .gs-toggles .tip-pair, .gs-toggles > .tc-seg { width: 100%; }
   .gs-toggles .tc-seg button { flex: 1 1 0; padding: 0 8px; }
 }

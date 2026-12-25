@@ -24,7 +24,7 @@
 /* All-Time Tests (box-score layer): its own badge colour so it never reads as part of the ball-by-ball views */
 .ht-group{border-top:2px dashed var(--color-border-line);padding-top:18px}
 .tc-badge.ht-badge{background:transparent;border:1.5px solid var(--series-3);color:var(--color-fg);font-weight:600}
-.tc-group-head .tc-badge.ht-bbb{margin-left:6px}
+@media (min-width:641px){.tc-group-head .tc-badge.ht-bbb{margin-left:6px}}
 .ht-sep{margin:-4px 0 14px}
 .ht-controls{flex-wrap:wrap;margin:4px 0 12px}
 .ht-controls .ht-top8{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1107,7 +1107,7 @@ window.TC = {
         cols.forEach((c) => {
           const td = document.createElement('td');
           const v = c.rank ? i + 1 : r[c.k];
-          td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? v.toFixed(c.d) : String(v));
+          td.textContent = v == null ? '—' : (typeof v !== 'number' ? v : c.d != null ? v.toFixed(c.d) : v.toLocaleString('en')).replace(/^-/, '−');
           if (c.k === 'player') {
             // A span, not a <button>: the name can be highlighted and copied. The row's click opens Spotlight.
             const name = document.createElement('span');
@@ -1621,7 +1621,8 @@ dash.draw('phase_chart', (el) => {
     svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(100)).attr('y2',y(100)).attr('stroke','var(--cds-chart-reference)');
     // Quadrant names sit in the outer corners of the plot, clear of the bubble cluster around 100/100.
     // x is Bat+ and y is Bowl+, so top-left (strong bowling, weaker batting) holds the bowling all-rounders.
-    const qs=[['Bowling all-rounders',m.l+8,m.t+14,'start'],['True all-rounders',W-m.r-8,m.t+14,'end'],['Below baseline',m.l+8,H-m.b-9,'start'],['Batting all-rounders',W-m.r-8,H-m.b-9,'end']];
+    const say=W<500?['Good bowling','Good at both','Neither','Good batting']:['Bowling all-rounders','True all-rounders','Below baseline','Batting all-rounders'];
+    const qs=[[say[0],m.l+8,m.t+14,'start'],[say[1],W-m.r-8,m.t+14,'end'],[say[2],m.l+8,H-m.b-9,'start'],[say[3],W-m.r-8,H-m.b-9,'end']];
     const quadLabels=svg.append('g').attr('class','ar-quads').selectAll('text').data(qs).join('text').attr('class','viz-callout viz-lab-region ar-quad').attr('x',d=>d[1]).attr('y',d=>d[2]).attr('text-anchor',d=>d[3]).text(d=>d[0]);
     svg.append('text').attr('class','tc-axlab').attr('x',(m.l+W-m.r)/2).attr('y',H-10).attr('text-anchor','middle').text('Bat+ (100 = expected)');
     svg.append('text').attr('class','tc-axlab').attr('transform',`translate(14,${(m.t+H-m.b)/2}) rotate(-90)`).attr('text-anchor','middle').text('Bowl+ (100 = expected)');
@@ -1655,8 +1656,9 @@ dash.draw('phase_chart', (el) => {
     const chart=d3.select(el).append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`Top ${scope.value==='match'?'single Tests':'series'} by ${role.options[role.selectedIndex].text}`);
     const m={t:12,r:Math.max(40,TC.marginFor(chart,top.map(r=>fmtDelta(r.delta)))+16),b:50,l:Math.min(W*.46,Math.max(140,TC.marginFor(chart,top.map(describe))+14))};
     const x=d3.scaleLinear().domain([Math.min(0,d3.min(top,r=>r.delta)),d3.max(top,r=>r.delta)*1.04||1]).range([m.l,W-m.r]),y=d3.scaleBand().domain(top.map((r,i)=>i)).range([m.t,H-m.b]).padding(.32);
-    chart.append('g').attr('class','tc-grid').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5).tickSize(-(H-m.b-m.t)).tickFormat(''));
-    chart.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(5));chart.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--cds-chart-axis)');
+    const across=Math.max(2,Math.min(5,Math.floor((W-m.l-m.r)/52)));
+    chart.append('g').attr('class','tc-grid').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(across).tickSize(-(H-m.b-m.t)).tickFormat(''));
+    chart.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(across));chart.append('line').attr('x1',x(0)).attr('x2',x(0)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--cds-chart-axis)');
     chart.append('text').attr('class','tc-axlab').attr('x',(m.l+W-m.r)/2).attr('y',H-8).attr('text-anchor','middle').text(isBat?'Runs above expected, on a 31-par pitch':'Wickets above expected');
     const choose=(r)=>TC.selectPlayer(isBat?'bat':'bowl',r.player);
     const groupsG=chart.append('g').selectAll('g').data(top).join('g').attr('transform',(r,i)=>`translate(0,${y(i)+y.bandwidth()/2})`).style('cursor','pointer').attr('tabindex',0).attr('role','button').attr('aria-label',r=>describe(r)+`, ${r.delta.toFixed(1)} above expectation`).on('click',(_,r)=>choose(r)).on('keydown',(ev,r)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();choose(r);}});

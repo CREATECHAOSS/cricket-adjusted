@@ -80,8 +80,8 @@
       ['auction', 'An auction, then a season', 'Build the squad with $10.0m against seven rival bidders, one hammer at a time'],
       ...(DATA.real ? [['ipl', `Run a real IPL club`, `Take one of the ten clubs, with its actual ${DATA.real.season} squad, through a season`]] : [])]),
     season.clubs(),
-    make('div', {id: 'df-pool'}, pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
-      ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']])),
+    make('div', {id: 'df-pool'}, pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length.toLocaleString('en')} players seen since the start of ${YEAR - 1}`],
+      ['all', 'All-time T20', `${DATA.players.length.toLocaleString('en')} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']])),
     make('div', {id: 'df-where', hidden: true}, pick('where', 'Where is your friend?', [['online', 'On another device', 'You get a link to send. Both of you need to be online at the same time'], ['here', 'Right here', 'Pass this screen back and forth']])),
     make('div', {id: 'df-one'}, pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
       ['easy', 'A fan', 'Picks with the heart']])),
@@ -175,7 +175,7 @@
     const role = make('select.dash-select', {onchange: (e) => { view.role = e.target.value; fill(); }}, [['', 'Everyone'], ['Batter', 'Batters'], ['Keeper', 'Keepers'], ['All-rounder', 'All-rounders'], ['Bowler', 'Bowlers']].map(([v, t]) => make('option', {value: v, selected: view.role === v}, t)));
     fill();
     return {fill, info, filters: [make('label', null, 'Find a player', search), make('label', null, 'Role', role)],
-      table: make('div.tc-wrap.df-pool', {tabIndex: 0}, make('table.tc-table', null, make('caption.tc-vh', null, 'Players still available'), make('thead', null, head), body))};
+      table: make(`div.tc-wrap.df-pool${o.price ? '.has-price' : ''}`, {tabIndex: 0}, make('table.tc-table', null, make('caption.tc-vh', null, 'Players still available'), make('thead', null, head), body))};
   }
   function draft() {
     step('draft');

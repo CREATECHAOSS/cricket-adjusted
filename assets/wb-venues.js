@@ -492,7 +492,7 @@
     const values = points.flatMap((p) => [seasonV(p), windowV(p), raw ? p.window.par : 0]);
     const [lo, hi] = d3.extent(values), pad = Math.max(0.3, (hi - lo) * 0.08);
     const y = d3.scaleLinear().domain([lo - pad, hi + pad]).nice(5).range([H - m.b, m.t]);
-    const fmtY = raw ? (v) => String(v) : (v) => (v > 0 ? '+' + v : String(v));
+    const fmtY = raw ? (v) => String(v) : (v) => (v > 0 ? '+' + v : String(v).replace('-', '−'));
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fmtY));
     // every nth year, so labels never touch
@@ -508,7 +508,9 @@
       const text = `${move.delta > 0 ? '▲' : '▼'} ${G.sign(move.delta)} an over from ${move.year}`;
       const label = svg.append('text').attr('class', 'gs-callout').attr('y', 18).text(text);
       const width = label.node().getComputedTextLength();
-      label.attr('x', left + 6 + width <= W - m.r ? left + 6 : Math.max(0, left - 6 - width));
+      const after = left + 6 + width <= W - m.r, before = left - 6 - width;
+      label.attr('x', after ? left + 6 : Math.max(0, before));
+      if (!after && before < 0) svg.select('.gs-cut').attr('y1', 24);   // no room on either side: the line starts under the words
     }
 
     if (raw) {

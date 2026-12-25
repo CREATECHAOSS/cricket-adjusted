@@ -653,7 +653,7 @@
     const x = d3.scaleBand().domain(d3.range(n)).range([m.l, W - m.r]).paddingInner(n > 80 ? 0.15 : 0.25);
     const y = d3.scaleLinear().domain([-big, big]).nice(4).range([H - m.b, m.t]);
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v))));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v).replace('-', '−'))));
     svg.append('g').selectAll('rect').data(ms).join('rect')
       .attr('class', (e) => (delta(e, bat) >= 0 ? 'imp-up' : 'imp-down'))
       .attr('x', (_, i) => x(i)).attr('width', Math.max(1, x.bandwidth()))

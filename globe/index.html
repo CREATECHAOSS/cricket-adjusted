@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Where are Test runs hard to get: Every men&#x27;s Test ground since 1877, on a globe.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every ground that has hosted a men's Test since 1877 on a 3D globe: where runs are hard to get, who wins at home and how the game spread.">
-<link rel="stylesheet" href="../assets/site.css?v=b89ead38">
+<link rel="stylesheet" href="../assets/site.css?v=5999bfd9">
 <script>window.GLOBE_DATA = {"grounds": "../data/globe/globe.json?v=ab95b06f", "land": "../data/globe/land.json?v=53b3f184", "three": "../assets/vendor/three.min.js?v=ac5c7564", "scene": "../assets/globe-scene.js?v=bc1ff361"};</script>
 </head>
 <body>
@@ -45,7 +45,7 @@
 <main class="site-wrap">
 <!-- Test Grounds: every men's Test ground on a globe. assets/globe.js runs the page, assets/globe-core.js does the sums and
      assets/globe-scene.js draws with three.js, from data/globe (scripts/globe.py, scripts/globe_land.py). -->
-<link rel="stylesheet" href="../assets/theme.css?v=07bb1506">
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
 <style>
 .gl{display:flex;flex-direction:column;gap:22px}
 .gl [hidden]{display:none!important}
@@ -96,6 +96,8 @@
 .gl-card svg{display:block;width:100%;height:auto;margin-top:12px}
 .gl-card svg text{fill:var(--dim);font:10px var(--font-anthropic-sans)}
 .gl-warn{color:var(--hot)}
+.gl .tc-lede b~b{color:#2B6CB0}
+.gl-at{display:none;color:var(--color-fg-muted);font-size:11.5px;font-weight:400;line-height:1.35}
 .gl-play{min-width:92px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--hot);color:#1A1204!important;font-weight:600!important;font-size:14px!important}
 .gl-time input[type=range]{flex:1 1 220px;height:32px;margin:0;accent-color:var(--hot)}
 #gl-app label.gl-check{display:inline-flex;flex-direction:row;align-items:center;gap:8px;height:40px;font-size:13.5px;color:var(--ink)}
@@ -124,10 +126,18 @@
   .gl-find{flex:1 1 100%}
   .gl-by{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
   .gl-by button{white-space:nowrap}
-  .gl-key{width:150px}
+  .gl-key{left:10px;top:10px;width:172px;padding:8px 10px;border-radius:8px;background:rgba(4,7,15,.8)}
   .gl-when{bottom:auto;top:calc(clamp(340px,62vh,520px) - 108px)}
   .gl-zoom{bottom:auto;top:calc(clamp(340px,62vh,520px) - 100px)}
   .gl-card{position:relative;inset:auto;width:auto;max-height:none;margin:0 12px 12px}
+}
+@media (max-width:640px){
+  .gl .tc-table :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(5)){display:none}   /* the place moves under the name; the card has the years */
+  .gl .tc-table td:first-child{white-space:normal;min-width:132px;padding-block:6px;line-height:1.3}
+  .gl .tc-table th{white-space:normal;line-height:1.25;letter-spacing:.02em}.gl .tc-table th.tc-num{width:74px}
+  .gl .tc-table :is(th,td){padding-inline:8px}
+  .gl .tc-wrap{--head:64px}   /* the headings take up to four lines; the first row rests below them */
+  .gl-at{display:block}
 }
 </style>
 
@@ -180,7 +190,7 @@
   </details>
 </div>
 <script src="../assets/globe-core.js?v=d1f0c15c"></script>
-<script src="../assets/globe.js?v=768945c4"></script>
+<script src="../assets/globe.js?v=d0d19471"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

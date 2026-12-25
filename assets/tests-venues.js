@@ -406,7 +406,7 @@
     const values = pts.flatMap((p) => [seasonV(p), windowV(p), raw ? p.window.par : 0]).filter((v) => v != null);
     const [lo, hi] = d3.extent(values), pad = Math.max(1, (hi - lo) * 0.08);
     const y = d3.scaleLinear().domain([raw ? Math.max(0, lo - pad) : lo - pad, hi + pad]).nice(5).range([H - m.b, m.t]);
-    const fmtY = raw ? (v) => String(v) : (v) => (v > 0 ? '+' + v : String(v));
+    const fmtY = raw ? (v) => String(v) : (v) => (v > 0 ? '+' + v : String(v).replace('-', '−'));
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(fmtY));
     const every = Math.max(1, Math.ceil((y1 - y0 + 1) / Math.max(2, Math.floor((W - m.l - m.r) / 44))));
@@ -421,7 +421,9 @@
       const text = `${move.delta > 0 ? '▲' : '▼'} ${G.sign(move.delta)} runs per wicket from ${move.year}`;
       const label = svg.append('text').attr('class', 'gs-callout').attr('y', 18).text(text);
       const width = label.node().getComputedTextLength();
-      label.attr('x', left + 6 + width <= W - m.r ? left + 6 : Math.max(0, left - 6 - width));
+      const after = left + 6 + width <= W - m.r, before = left - 6 - width;
+      label.attr('x', after ? left + 6 : Math.max(0, before));
+      if (!after && before < 0) svg.select('.gs-cut').attr('y1', 24);   // no room on either side: the line starts under the words
     }
     if (raw) svg.append('path').datum(pts).attr('class', 'gs-par').attr('d', d3.line().x((p) => x(p.year)).y((p) => y(p.window.par)));
     else svg.append('line').attr('class', 'gs-par').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0));
