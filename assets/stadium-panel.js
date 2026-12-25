@@ -14,13 +14,18 @@
 @media (max-width:440px){.st-bar{flex-wrap:nowrap}.st .st-bar button{padding:0 7px;font-size:11.5px;white-space:nowrap}}`;
   const VIEWS = [['tv', 'TV'], ['eyes', 'Batter’s view'], ['free', 'Look round']];
 
-  // The champions' cup in 3D with their name on it (assets/trophy.mjs), as a box to put in the page. It is fetched only when this is called;
-  // where 3D won't start the box hides itself.
-  window.TrophyBox = function (name) {
+  // The champions lifting the cup in 3D (assets/trophy.mjs), as a box to put in the page. info: their name, or {name, under, star, titles} for more
+  // engraving. It is fetched only when this is called; where 3D won't start the box hides itself.
+  window.TrophyBox = function (info) {
+    if (typeof info === 'string') info = {name: info};
     const box = document.createElement('div'), url = (f) => new URL(f, document.baseURI).href;
-    if (!document.getElementById('cup-css')) { const s = document.createElement('style'); s.id = 'cup-css'; s.textContent = '.cup3d{width:min(100%,560px);height:clamp(270px,44vh,400px);margin:0 auto -6px}.cup3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.cup3d canvas:active{cursor:grabbing}'; document.head.append(s); }
-    box.className = 'cup3d'; box.setAttribute('role', 'img'); box.setAttribute('aria-label', `A gold cup with ${name} written round its base`);
-    import(url(window.STADIUM.trophy)).then((m) => box.isConnected && m.mount(box, url(window.STADIUM.three), name)).catch(() => { box.hidden = true; });
+    if (!document.getElementById('cup-css')) { const s = document.createElement('style'); s.id = 'cup-css'; s.textContent = '.cup3d{position:relative;width:min(100%,900px);height:clamp(340px,62vh,540px);margin:0 auto;border-radius:12px;overflow:hidden;background:#0a0f26}.cup3d canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}.cup3d canvas:active{cursor:grabbing}.cup3d button{position:absolute;right:10px;bottom:10px;min-height:36px;padding:0 14px;border:1px solid rgb(255 255 255/.28);border-radius:999px;background:rgb(8 14 34/.66);color:#fff;font:600 13px/1 var(--font-anthropic-sans,system-ui,sans-serif);cursor:pointer}.cup3d button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}'; document.head.append(s); }
+    box.className = 'cup3d'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', `${info.name} lift the cup, a silver one held in gold willow${info.star ? `, engraved with the club and its best player, ${info.star}` : ', engraved with their name'}`);
+    const S = window.STADIUM, urls = {three: url(S.three), stadium: url(S.module), figures: new URL('stadium-figures.mjs', url(S.module)).href};
+    import(url(S.trophy)).then((m) => box.isConnected && m.mount(box, urls, info)).then((cup) => {
+      if (!cup || cup.calm) return;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Lift it again'; b.addEventListener('click', cup.again); box.append(b);
+    }).catch((err) => { console.warn(err); box.hidden = true; });
     return box;
   };
 
