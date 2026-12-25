@@ -22,6 +22,7 @@ DEVICES = {
     'computer': dict(viewport=dict(width=1280, height=800)),
     'phone': dict(viewport=dict(width=390, height=780), is_mobile=True, has_touch=True, device_scale_factor=2),
 }
+CLIPPED = "[...document.querySelectorAll('.df-fit')].filter((t) => t.offsetWidth > t.parentElement.clientWidth + 1).map((t) => t.querySelector('th').textContent + ' ' + t.className)"
 WIDE = 'document.documentElement.scrollWidth - document.documentElement.clientWidth'
 TALL = 7000                                 # Chromium repeats a picture from the top after 16,384 dots, so longer pages are saved in parts
 # Tables that keep the name in place (assets/phone-tables.js) and hide the column they are sorted by.
@@ -135,7 +136,7 @@ def draft(page, shot):
             press(page, 'Stop the clock', 1)
             press(page, 'Skip to my next marked', 1)
             page.locator('.df-gavel').scroll_into_view_if_needed()
-            shot('youngster')
+            shot('youngster', full_page=True)
         press(page, 'Buy the rest for me', 2)
         play_out(page)
     shot('third-season', full_page=True)
@@ -341,6 +342,8 @@ def main():
                                 errors.append(f'{what}: a table hides the column it is sorted by: {", ".join(cut)}')
                             if device == 'phone' and (thin := page.evaluate(NARROW)):
                                 errors.append(f'{what}: a search box too narrow to read: {", ".join(thin)}')
+                            if clipped := page.evaluate(CLIPPED):
+                                errors.append(f'{what}: a table is wider than its card: {", ".join(clipped)}')
                             if (over := page.evaluate(WIDE)) > 1:
                                 errors.append(f'{what}: the page is {over}px wider than the screen')
                         try:
