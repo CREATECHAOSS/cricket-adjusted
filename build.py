@@ -162,7 +162,7 @@ def draft_page(body, repo):
 
 def share_tags(name, repo):
     """What a chat app or social site shows for a link to the page (scripts/share_cards.py draws the picture)."""
-    folder, headline, under, _ = CARDS[name]
+    folder, headline, under = CARDS[name][:3]
     owner, project = repo.split('/')
     site = f'https://{owner.lower()}.github.io/{project}/'
     tags = [('og:type', 'website'), ('og:site_name', 'Cricket, adjusted'), ('og:title', headline), ('og:description', under), ('og:url', site + folder),
@@ -522,7 +522,7 @@ if __name__ == '__main__':
     assert n_nav == 1, 'index.html lost its menu'
     home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')} {on_this_day_script()}</script>", home)
     assert n_urls == 1, 'index.html lost its stadium addresses'
-    home = re.sub(r'(data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
+    home = re.sub(r'(data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|film/[\w-]+\.\w+|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
     open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
     for name in CARDS:
         add_share_tags(name, repo)

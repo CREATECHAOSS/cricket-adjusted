@@ -45,7 +45,9 @@
 </nav>
 <script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <section class="hero" id="hero" aria-label="Cricket, adjusted">
-  <picture><source media="(max-width: 700px)" srcset="assets/pics/ground-tall.webp?v=e3181d5b"><img src="assets/pics/ground.webp?v=b3c45a67" width="1920" height="860" alt="" fetchpriority="high"></picture>
+  <picture><source media="(max-width: 700px)" srcset="assets/film/bowled-tall.webp"><img src="assets/film/bowled-wide.webp" width="1920" height="864" alt="" fetchpriority="high"></picture>
+  <video id="film" muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-wide="assets/film/bowled-wide.webm assets/film/bowled-wide.mp4" data-tall="assets/film/bowled-tall.webm assets/film/bowled-tall.mp4"></video>
+  <button type="button" class="film-do" id="film-do" aria-label="Play the film" hidden></button>
   <div class="hero-text">
     <h1>Cricket, adjusted</h1>
     <p>Who was really the best? Numbers that compare players fairly across eras, pitches and match situations, and games you can play with them.</p>

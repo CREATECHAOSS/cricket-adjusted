@@ -1,3 +1,34 @@
+// The film behind the heading (blender/film.py). It starts and ends on the still picture, so the page never waits for it: it is fetched once
+// everything else is in, plays three times with a rest between, and stops for good when the reader says so. Readers who ask for less
+// movement or less data get the still, and a button if they want the film.
+const film = (function () {
+  'use strict';
+  const v = document.getElementById('film'), b = document.getElementById('film-do'), hero = document.getElementById('hero'), phone = matchMedia('(max-width: 700px)');
+  const net = navigator.connection || {}, quiet = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(prefers-reduced-data: reduce)').matches || net.saveData || /2g|3g/.test(net.effectiveType || '');
+  let left = 3, wait = 0, auto = !quiet, seen = true, got = false;
+  const mark = () => { const on = !v.paused || !!wait; b.classList.toggle('is-on', on); b.setAttribute('aria-label', on ? 'Pause the film' : 'Play the film'); };
+  function fetchIt() {
+    if (got) return;
+    got = true;
+    v.replaceChildren(...v.dataset[phone.matches ? 'tall' : 'wide'].split(' ').map((src) => { const s = document.createElement('source'); s.src = src; s.type = /\.webm/.test(src) ? 'video/webm' : 'video/mp4'; return s; }));
+    v.preload = 'auto'; v.load();
+  }
+  function play() { clearTimeout(wait); wait = 0; fetchIt(); v.play().catch(() => {}).then(mark); }
+  function pause() { auto = false; clearTimeout(wait); wait = 0; v.pause(); mark(); }
+  const go = () => { if (auto && left > 0 && seen && !document.hidden && !hero.classList.contains('is-live') && v.paused && !wait && v.readyState > 3) play(); };
+  v.addEventListener('playing', () => { v.classList.add('is-on'); mark(); });
+  v.addEventListener('canplaythrough', go);
+  v.addEventListener('ended', () => { left--; if (auto && left > 0) wait = setTimeout(() => { wait = 0; mark(); go(); }, 6000); mark(); });
+  v.addEventListener('error', (e) => { if (e.target === v.lastElementChild) b.hidden = true; }, true);      // neither kind of video plays here
+  b.addEventListener('click', () => { if (!v.paused || wait) pause(); else { auto = !quiet; left = Math.max(left, 1); play(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!v.paused) v.pause(); mark(); } else go(); });
+  new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) go(); else if (!v.paused) { v.pause(); mark(); } }, {threshold: 0.15}).observe(hero);
+  phone.addEventListener('change', () => { clearTimeout(wait); wait = 0; v.pause(); v.classList.remove('is-on'); got = false; if (auto) fetchIt(); mark(); });
+  b.hidden = false; mark();
+  if (auto) { const start = () => (window.requestIdleCallback || setTimeout)(fetchIt); if (document.readyState === 'complete') start(); else window.addEventListener('load', start); }
+  return {pause};
+})();
+
 // Home page: famous last balls acted out in the 3D stadium (assets/stadium-panel.js), from data/replay/famous.json.
 (function () {
   'use strict';
@@ -10,7 +41,7 @@
   async function show(i) {
     const mine = last = {};
     row.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
-    if (!panel) { panel = window.StadiumPanel({closed: shut}); hero.append(panel.el); hero.classList.add('is-live'); }
+    if (!panel) { panel = window.StadiumPanel({closed: shut}); hero.append(panel.el); hero.classList.add('is-live'); film.pause(); }
     const p = panel;
     hero.scrollIntoView({block: 'nearest'});
     try {

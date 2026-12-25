@@ -5,7 +5,7 @@
 import json, sys
 import cv2, numpy as np
 
-SKY, LOW, STAND, GRASS = ([v / 255 for v in c] for c in ((7, 20, 44), (13, 38, 78), (6, 9, 20), (16, 44, 30)))
+SKY, LOW, STAND, GRASS = ([v / 255 for v in c] for c in ((7, 20, 44), (13, 38, 78), (6, 9, 20), (26, 78, 46)))
 
 
 def disc(im, x, y, r, col, k):
@@ -22,7 +22,8 @@ def night(w, h, info):
     y = np.arange(h, dtype=np.float32)[:, None, None]; stand, grass, soft = info['stand'], info['grass'], max(info['radius'], 2)
     step = lambda at: np.clip((y - at) / (2 * soft) + 0.5, 0, 1) ** 2 * (3 - 2 * np.clip((y - at) / (2 * soft) + 0.5, 0, 1))
     t = np.clip(y / max(stand, 1), 0, 1); im = np.float32(SKY) * (1 - t) + np.float32(LOW) * t
-    im = im * (1 - step(stand)) + np.float32(STAND) * step(stand); im = im * (1 - step(grass)) + np.float32(GRASS) * step(grass)
+    im = im * (1 - step(stand)) + np.float32(STAND) * step(stand); lit = np.float32(GRASS) * (0.35 + 0.65 * np.exp(-np.clip(y - grass, 0, None) / (h * 0.10)))      # brightest far off, under the lamps
+    im = im * (1 - step(grass)) + lit * step(grass)
     im = np.repeat(im, w, 1).astype(np.float32); haze = np.zeros_like(im)
     for x, yy, r, *col, k in info['lights']:
         disc(im, x, yy, r, col, k)

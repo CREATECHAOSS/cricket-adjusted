@@ -172,7 +172,12 @@ def far(towers=((38, 88), (196, 96)), seed=11, crowd=1.0, across=(-330, 420)):
 
 
 def shoot(path, points, disc=1.0, **more):
-    """Render path.png, and write path.json for finish.py: where the far lights are in the picture, and how big a disc each makes."""
+    """Render path.png, and write path.json beside it."""
+    lamps(path, points, disc, **more); bpy.context.scene.render.filepath = f'{path}.png'; bpy.ops.render.render(write_still=True)
+
+
+def lamps(path, points, disc=1.0, stand_z=72, grass_z=0, **more):
+    """Write path.json for finish.py: where the far lights are in the picture, and how big a disc each makes."""
     sc = bpy.context.scene; cam = sc.camera; r = sc.render; bpy.context.view_layer.update()
     c = cam.data; radius = disc * c.lens / 2000 / c.dof.aperture_fstop / c.dof.focus_distance * r.resolution_x * c.lens / 36
     seen = []
@@ -180,5 +185,4 @@ def shoot(path, points, disc=1.0, **more):
         v = world_to_camera_view(sc, cam, Vector(p))
         if v.z > 0: seen.append([round(v.x * r.resolution_x, 2), round((1 - v.y) * r.resolution_y, 2), round(size * radius, 2), *col, round(power, 3)])
     level = lambda z: round((1 - world_to_camera_view(sc, cam, Vector((cam.location.x + (Vector(cam.matrix_world.col[2][:3]).x * -420), 420, z))).y) * r.resolution_y, 1)
-    json.dump({'lights': seen, 'stand': level(72), 'grass': level(0), 'radius': radius, **more}, open(f'{path}.json', 'w'))
-    r.filepath = f'{path}.png'; bpy.ops.render.render(write_still=True)
+    json.dump({'lights': seen, 'stand': level(stand_z), 'grass': level(grass_z), 'radius': radius, **more}, open(f'{path}.json', 'w'))

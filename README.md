@@ -306,6 +306,15 @@ The second command holds its odds to the WPA model, which is built quite differe
 - `python scripts/stadium_pictures.py` draws `assets/pics/*.webp` from the same scene, with a small renderer of its own that needs no graphics card. Run it by hand after changing the stadium.
 - `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
 
+### The film and the artwork
+
+The film behind the home page's heading is modelled, lit and animated in Blender by our own scripts; no picture, model or sound comes from anywhere else.
+
+- `blender/studio.py` holds the leather, wood and lights, the ball, the stumps and the bails. `blender/film.py wide` and `film.py tall` (for phones) render 132 frames, a dozen at a time through `run.py`, and carry on where they stopped if interrupted. Allow about a quarter of an hour each.
+- `blender/finish.py` paints the stands behind each frame. The far lights are discs worked out from where Blender's camera sees them, which is quicker than rendering them and doesn't flicker.
+- `blender/film_cut.py wide` runs the frames backwards quickly and then forwards, so the film starts and ends on the still picture the page shows first, and writes `assets/film/`: a still, a WebM and an MP4 for each shape. No other program is needed; Blender writes both videos. Set the still again with `film.py wide --big --frames 131` first for a sharper one.
+- `assets/home.js` fetches the film only after the rest of the page is in, so the page never waits for it. It plays three times with a rest between, stops when it is off the screen, and has a pause button. Readers who ask for less movement or less data get the still, and a button if they want to see it.
+
 ### The Galaxy
 
 `scripts/galaxy_data.py` copies each career of 10 or more Tests from `hist_tests_careers.json`. No new rating is made: a star's height is career batting PNI per Test, its place across is career bowling PNI per Test, and the two add up to the PNI per Test in the All-Round table of All-Time Tests. Its place along is the middle of the career, its area the number of Tests, its colour the team. PNI compares a player with the others in the same Tests, so the page says how far ahead of his own time someone was and nothing about whether the standard rose (next section).

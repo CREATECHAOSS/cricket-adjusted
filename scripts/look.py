@@ -40,8 +40,26 @@ def press(page, name, wait=0):
     page.wait_for_timeout(wait * 1000)
 
 
+def film(page, shot):
+    """The film behind the heading plays by itself, stops for its button, and is not even fetched for readers who ask for less movement."""
+    for at in (0.6, 2.2, 2.75, 3.1, 4.2):
+        page.wait_for_function(f"(() => {{ const v = document.getElementById('film'); if (v.currentTime < {at}) return false; v.pause(); return true; }})()", polling=30)
+        page.wait_for_timeout(150)
+        shot(f'film{at}')
+        page.evaluate("document.getElementById('film').play()")
+    page.locator('#film-do').click()
+    page.wait_for_timeout(300)
+    assert page.evaluate("document.getElementById('film').paused") and page.locator('#film-do').get_attribute('aria-label') == 'Play the film', 'the pause button did not stop the film'
+    page.emulate_media(reduced_motion='reduce')
+    page.reload(wait_until='load')
+    page.wait_for_timeout(1500)
+    assert not page.evaluate("document.getElementById('film').children.length"), 'the film was fetched for a reader who asked for less movement'
+    shot('still')
+
+
 def home(page, shot):
     shot('top')
+    film(page, shot)
     page.locator('.nav-more summary').click()
     shot('menu')
     page.keyboard.press('Escape')

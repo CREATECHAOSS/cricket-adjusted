@@ -20,13 +20,13 @@ def scene(shape):
     sc = S.new(); W, L = S.wood(), S.led(); glow = L.node_tree.nodes['Principled BSDF'].inputs['Emission Strength']
     off, mid, leg = (S.stump(x, [W, L]) for x in (-1, 0, 1)); b1, b2 = S.bail([W, L]), S.bail([W, L]); B = S.ball()
     for o in (b1, b2, B): o.rotation_mode = 'QUATERNION'
-    S.floodlights(); far = S.far()
+    S.floodlights(); far = S.far(((182, 96), (345, 90)) if shape == 'wide' else ((38, 88), (196, 96)))      # wide: no tower ever behind the heading
     spill = [S.light((x, -1.4, 6.3), (x, 0, 7.6), 0.5, 0, (1, 0.05, 0.02)) for x in (-0.6, 0.6)]     # the red the lamps throw on things near them
 
     touch, end = Vector((-1.29, -0.455, 6.98)), Vector((-1.62, -0.12, 7.42))
     lie = Quaternion((0, 1, 0), math.pi / 2)                    # a bail across the top of two stumps
     end_cam = Vector((-3.35, -9.0, 5.9))
-    to_cam = end - end_cam; face = Matrix.Rotation(-0.3, 3, to_cam) @ Matrix.Rotation(math.atan2(-to_cam.y, -to_cam.x) - 0.3, 3, 'Z') @ Matrix.Rotation(0.5, 3, 'Y')
+    to_cam = end - end_cam; face = Matrix.Rotation(-0.3, 3, to_cam) @ Matrix.Rotation(math.atan2(-to_cam.y, -to_cam.x) - 0.02, 3, 'Z') @ Matrix.Rotation(0.5, 3, 'Y')
     face = face.to_quaternion(); upright = Euler((0, math.pi / 2, 0.16)).to_quaternion()                # the seam up, pointing at first slip
     # The spin that leaves the lettering nearest to where it ends up
     spin0 = min((math.radians(a) for a in range(0, 360, 5)), key=lambda a: (upright @ Quaternion((0, 0, 1), a)).rotation_difference(face).angle)
@@ -58,7 +58,7 @@ def scene(shape):
             o.location = Vector((x0, 0, S.TOP + 0.045)) + Vector(go) * s; o.rotation_quaternion = Quaternion(Vector(axis).normalized(), turn * s) @ lie
         on = t - HIT; g = 0 if on < 1 else min(1, on / 3) + 0.55 * math.exp(-((on - 4) / 3.0) ** 2)       # a flash, then a steady glow
         glow.default_value = 0.012 + 0.7 * g
-        for l in spill: l.data.energy = 5 * g
+        for l in spill: l.data.energy = 2.5 * g
         if dust[0]: bpy.data.objects.remove(dust[0]); dust[0] = None
         if t >= HIT:
             bm = bmesh.new()
@@ -74,17 +74,19 @@ def scene(shape):
         e = t / (FRAMES - 1); e = e * e * (3 - 2 * e); a = math.radians(30 - 14.5 * e); far_ = 10.7 - 1.1 * e
         aim = Vector((-0.42, 0, 7.36)); loc = aim + Vector((-math.sin(a) * far_, -math.cos(a) * far_, -1.6 + 0.12 * e))
         focus = (Vector((-1.0, -0.1, 7.2)) - loc).length * (1 - e) + ((end - loc).length - 0.12) * e
-        if shape == 'wide': S.camera(loc, aim, 7.6 - 0.75 * e, (-0.20, 0.015), 0.13, focus)
+        if shape == 'wide': S.camera(loc, aim, 7.6 - 0.75 * e, (-0.245, 0.015), 0.13, focus)
         else: S.camera(loc, aim, 4.3 - 0.5 * e, (0.0, 0.22), 0.13, focus)
     return S, sc, pose, B, far
 
 
-def render(shape, out, fast, frames):
+def render(shape, out, fast, frames, big=False, lights=False):
     S, sc, pose, B, far = scene(shape); w, h = SIZES[shape]
+    if big: w, h = w * 3 // 2, h * 3 // 2
     if fast: w, h = w // 2, h // 2
     S.setup(w, h, 20 if fast else 72, 0.06 if fast else 0.025); sc.render.use_motion_blur = False
     for t in frames:
         pose(t)
+        if lights: S.lamps(os.path.join(out, f'{t:03d}'), far); continue
         if t < HIT + 1:                                         # the ball is quick on its way in: half a frame of blur
             for u in (-0.25, 0.25):
                 pose(t + u, True); [B.keyframe_insert(k, frame=100 + (1 if u > 0 else -1)) for k in ('location', 'rotation_quaternion')]
@@ -97,16 +99,17 @@ def render(shape, out, fast, frames):
 if __name__ == '__main__':
     inside = '--' in sys.argv; args = sys.argv[sys.argv.index('--') + 1:] if inside else sys.argv[1:]
     import argparse, tempfile
-    ap = argparse.ArgumentParser(); ap.add_argument('shape', choices=list(SIZES)); ap.add_argument('--fast', action='store_true'); ap.add_argument('--frames'); ap.add_argument('--out'); ap.add_argument('--part', type=int, default=12); ap.add_argument('--need', default='1.5')
-    a = ap.parse_args(args); out = os.path.join(a.out or os.path.join(tempfile.gettempdir(), 'cricket-film'), a.shape + ('-fast' if a.fast else '')); os.makedirs(out, exist_ok=True)
+    ap = argparse.ArgumentParser(); ap.add_argument('shape', choices=list(SIZES)); ap.add_argument('--fast', action='store_true'); ap.add_argument('--frames'); ap.add_argument('--out'); ap.add_argument('--big', action='store_true', help='half as big again, for the still picture'); ap.add_argument('--lights', action='store_true', help='only work out the far lights again'); ap.add_argument('--part', type=int, default=12); ap.add_argument('--need', default='1.5')
+    a = ap.parse_args(args); out = os.path.join(a.out or os.path.join(tempfile.gettempdir(), 'cricket-film'), a.shape + ('-fast' if a.fast else '-big' if a.big else '')); os.makedirs(out, exist_ok=True)
     want = [int(f) for f in a.frames.split(',')] if a.frames else list(range(FRAMES))
-    if inside: render(a.shape, out, a.fast, want)
+    if inside: render(a.shape, out, a.fast, want, a.big, a.lights)
+    elif a.lights: import subprocess; sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'run.py'), *sys.argv]).returncode)
     else:
         import subprocess, time
         left = lambda: [f for f in want if not os.path.exists(os.path.join(out, f'fg-{f:03d}.png'))]
         while left():
             part = left()[:a.part]; t0 = time.time()
-            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'run.py'), '--need', a.need, os.path.abspath(__file__), a.shape, '--out', os.path.dirname(out), '--frames', ','.join(map(str, part))] + (['--fast'] if a.fast else []), capture_output=True, text=True)
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'run.py'), '--need', a.need, os.path.abspath(__file__), a.shape, '--out', os.path.dirname(out), '--frames', ','.join(map(str, part))] + (['--fast'] if a.fast else ['--big'] if a.big else []), capture_output=True, text=True)
             print(part[0], '-', part[-1], f'{time.time() - t0:.0f} s', '\n'.join((r.stdout + r.stderr).splitlines()[-12:]) if r.returncode else '', flush=True)
             if r.returncode and 'Still waiting' not in r.stdout + r.stderr: sys.exit(1)
             time.sleep(4)                                       # leave a gap for whoever is waiting
