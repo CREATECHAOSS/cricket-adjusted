@@ -24,8 +24,19 @@ function trial(who, plays, see) {
   }
   return {won: t.won / t.n, tied: t.tied / t.n, out: t.out / t.n, good: t.good[0] / t.good[1], tail: t.tail[0] / t.tail[1]};
 }
+// How often the fair player wins one chase with the same balls every time.
+function chance(c, seed, plays) {
+  const r = L.random(seed + 7), bell = () => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
+  let won = 0;
+  for (let j = 0; j < plays; j++) {
+    let s = L.start(c, D.players, seed);
+    while (!s.done) { const [shot, late] = PLAYERS.fair(s, r, bell); s = L.after(s, L.hit(s, L.bowl(s), shot, late)); }
+    won += +(s.done === 'won');
+  }
+  return won / plays;
+}
 const NAMES = Object.keys(PLAYERS);
-module.exports = {L, D, trial, NAMES, PLAYS};
+module.exports = {L, D, trial, chance, NAMES, PLAYS};
 if (require.main === module) {
   const all = {};
   for (const k of NAMES) { const t = all[k] = trial(k, PLAYS); console.log(k.padEnd(8), Object.entries(t).map(([a, b]) => `${a} ${a === 'out' ? b.toFixed(2) : `${(100 * b).toFixed(1)}%`}`).join('  ')); }
