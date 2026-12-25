@@ -125,9 +125,9 @@
       const at = L.race(s), n = at.length;
       if (n < 3) return null;
       const NS = 'http://www.w3.org/2000/svg', el = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
-      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? 18 : 26;
+      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? (s.names.length > 9 ? 25 : 18) : 26;
       const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && s.real ? s.codes : slim && new Set(towns).size === s.names.length ? towns : s.names;      // "Perth Swans" is Perth on a phone
-      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * 7.4 + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * s.names.length + 14;
+      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * (slim && s.real ? 10 : 7.4) + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * s.names.length + 14;
       const x = (i) => L0 + 8 + i * (W - L0 - names - 8) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
       const line = (t) => at.map((l, i) => { const [a, b] = [x(i), y(l[t])]; if (!i) return `M${a.toFixed(1)},${b}`; const m = (x(i - 1) + a) / 2; return `C${m.toFixed(1)},${y(at[i - 1][t])} ${m.toFixed(1)},${b} ${a.toFixed(1)},${b}`; }).join('');
       const club = (t) => el('g', {class: t ? 'df-run' : 'df-run is-you'}, el('path', {d: line(t), class: 'df-hit'}), el('path', {d: line(t), pathLength: 1}),
@@ -190,8 +190,8 @@
         }, `${L.get(id).name} is in.`), s.xi.length >= 11 || L.missing(s, id) > 0))))),
         make('p.tc-note', {role: 'status'}, fault || (s.xi.length === 11 ? '† can keep wicket. Rest somebody to make room for a man on the bench.' : '')),
         make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => change(() => L.setKnocks(s, e.target.checked))}), 'Tiredness, knocks and form'),
-        s.real && realNote(),
-        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three. From a second season on, form drifts a little from year to year, by about a run a match.'));
+        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three. From a second season on, form drifts a little from year to year, by about a run a match.'),
+        s.real && realNote());
     }
 
     // Who is missing from a real squad, and what this season isn't.
