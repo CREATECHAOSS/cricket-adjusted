@@ -384,7 +384,7 @@ export function build(core, s, walls, near = {}, made = null) {
     }
     for (const [z, to] of [[z0, -1], [z1, 1]]) for (const x of [-1, 1]) { const a = core.DOOR.w / 2 + 0.36, len = X - a; k.paint(T.low, 0.3).box(x * (a + len / 2), 0, z + to * 0.03, len, up, 0.06, 0.5); k.paint(T.trim, 0.4).box(x * (a + len / 2), up, z + to * 0.06, len, 0.07, 0.12, 0.7); }
     roof(w, h, z0, z1);
-    }
+    } else if (room.open) out.night = {y: h};                                      // the page draws the sky
     // The walls' years: stars on the left for players, studs on the right for Tests
     const gold = ink(T.star); walls.stars.forEach((m) => star(m, gold)); const tones = [ink('#f4f1ea'), ink('#e9b13c'), ink('#3f8fe0'), ink('#8a8f98'), ink('#ff5a6a')];
     k.stand(); walls.studs.forEach((m) => { const c = tones[walls.kinds[m.i]]; k.paint(c, 0.75); dome(m, c); });

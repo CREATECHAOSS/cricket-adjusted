@@ -6,8 +6,10 @@ so meshes are turned (x, -z, y) as they go in. Colours are linear light, as in a
 A room's light is baked two ways. Big plain surfaces (walls, floor, ceiling) get a picture of the light that falls on them. Everything modelled gets the
 light at each corner, measured by a tiny sensor a hair above the surface, so a corner that touches a wall doesn't turn the whole face black.
 """
-import contextlib, math
+import contextlib, math, os, sys
 import bmesh, bpy, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from graphics import use
 from mathutils import Matrix, Vector
 
 TAU = 2 * math.pi
@@ -283,9 +285,9 @@ def stage(room, extra=None):
     return out
 
 
-def engine(samples, threads=8, bounces=5):
-    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = samples; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = bounces; sc.cycles.diffuse_bounces = bounces; sc.cycles.glossy_bounces = 2; sc.cycles.sample_clamp_indirect = 6
-    sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.render.threads_mode = 'FIXED'; sc.render.threads = threads; sc.view_settings.view_transform = 'Raw'
+def engine(samples, bounces=5):
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; use(sc); sc.cycles.samples = samples; sc.cycles.use_adaptive_sampling = False; sc.cycles.max_bounces = bounces; sc.cycles.diffuse_bounces = bounces; sc.cycles.glossy_bounces = 2; sc.cycles.sample_clamp_indirect = 6
+    sc.cycles.caustics_reflective = sc.cycles.caustics_refractive = False; sc.view_settings.view_transform = 'Raw'
 
 
 def _bake(objs, target):

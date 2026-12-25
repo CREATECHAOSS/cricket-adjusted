@@ -577,14 +577,14 @@ def low_table(g, wood):
 
 @piece
 def plates_rack(g, wood, black):
-    """A scorer's rack: tin number plates on hooks, 0 to 9, some at the back and some leaning."""
+    """A scorer's rack: tin number plates on hooks, 0 to 9, and two leaning beside it."""
     g.paint(wood, 0.35, 0, WOOD)
     for x in (-1.12, 1.12): g.box(x, 0, 0, 0.09, 2.25, 0.09, 0.01); g.box(x, 0, 0.12, 0.09, 0.07, 0.6, 0.01)
     for y in (1.18, 2.14): g.box(0, y, 0, 2.2, 0.09, 0.06, 0.01)
     for i in range(10):
         x, y = -0.86 + 0.43 * (i % 5), (1.38 if i < 5 else 0.42); tin(g, str((i + 1) % 10), x, y, 0.075, black)
-    for k, (x, a) in enumerate(((-0.55, 0.0), (-0.18, 0.1), (0.62, -0.06))):
-        with g.at(x, 0.02, 0.42 + 0.03 * k, a, pitch=-0.24): tin(g, '748'[k], 0, 0, 0, black)
+    for k, (x, a) in enumerate(((-1.42, 0.12), (1.44, -0.1))):              # two spare ones, leaning beside it
+        with g.at(x, 0.02, 0.16, a, pitch=-0.24): tin(g, '74'[k], 0, 0, 0, black)
 
 
 def tin(g, word, x, y, z, black):
@@ -1016,7 +1016,7 @@ def one(out, name, opt):
     t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     if name == 'pieces':
         d = {f'{q}/{g.name}': A for g in (batter(), bowler()) for q, A in zip('PNCST', g.arrays())}; np.savez(os.path.join(out, 'raw-pieces.npz'), **d); print({k[2:]: len(v) for k, v in d.items() if k[0] == 'P'}); return
-    r = show(opt['show']) if name == 'show' else ROOMS[name](); st = stage(r, extra(out, name)); P, N, C, S, T = st['solid']; print(f'{name}: {len(P)} corners, {len(T)} triangles, {len(r.puts)} pieces, {time.time() - t0:.1f} s', flush=True); engine(8, int(opt.get('threads', 8)))
+    r = show(opt['show']) if name == 'show' else ROOMS[name](); st = stage(r, extra(out, name)); P, N, C, S, T = st['solid']; print(f'{name}: {len(P)} corners, {len(T)} triangles, {len(r.puts)} pieces, {time.time() - t0:.1f} s', flush=True); engine(8)
     if 'cost' in opt:
         cost = {}
         for q, *_ in r.puts: k = cost.setdefault(q.name, [0, q.n, sum(len(t) for t in q.T)]); k[0] += 1

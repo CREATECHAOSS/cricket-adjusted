@@ -171,7 +171,7 @@ export function createScene({THREE, core, maker, canvas, plan, walls, phone = fa
     if (w) marks[s.id] = {star: lists.stars, stud: lists.studs};
     const file = files[i], made = file && maker.unpack(file.data, file.shared, s.z0), b = maker.build(core, s, lists, {next: plan.spaces[i + 1] && plan.spaces[i + 1].title, since: plan.museum.rooms[0].start, seal: {tests: m.tests, players: m.players}}, made), T = b.look, group = new THREE.Group();
     const lampP = Array.from({length: 8}, () => new THREE.Vector3(0, -50, 0)), lampC = Array.from({length: 8}, () => new THREE.Vector3()), base = {lampP: {value: lampP}, lampC: {value: lampC}, haze: {value: V(b.haze || [0.01, 0.01, 0.012])}, skyC: {value: V(b.sky)}, groundC: {value: V(b.ground)}};
-    const defines = {}, papered = {paper: {value: PAPERS[s.kind === 'dark' ? 'brick' : s.kind === 'hall' ? 'hall' : T.pattern] || 0}, trim: {value: V(maker.ink(T.metal || '#c89b45'))}}; let baked = null;
+    const defines = {}, papered = {paper: {value: PAPERS[s.kind === 'dark' ? 'brick' : s.kind === 'hall' ? 'hall' : made && T.pattern === 'seats' ? 'plain' : T.pattern] || 0}, trim: {value: V(maker.ink(T.metal || '#c89b45'))}}; let baked = null;
     if (made) {
       const [x0, x1, y0, y1, z0, z1] = b.box; defines.BAKED = 1; baked = picture(file.light); Object.assign(base, {env: {value: picture(file.env, true)}, envTop: {value: made.env}, envEye: {value: V(made.eye)}, boxLo: {value: V([x0, y0, z1])}, boxHi: {value: V([x1, y1, z0])}});
       const more = {map: {value: baked}, mapTop: {value: made.map}}, both = {defines: {BAKED: 1, MAPPED: 1}};
