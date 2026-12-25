@@ -54,6 +54,18 @@ export function seats() {
   return list;
 }
 
+// The people who aren't in the seats: {r, y, a, light, shirt, luck, type}. Players in the dugouts and on the balcony, guests in the boxes, stewards along the boards and in some tunnels.
+function guests(rng, kits) {
+  const list = [], day = [0.8, 0.82, 0.8], lamp = [0.62, 0.42, 0.2], pick = (l) => l[Math.floor(rng() * l.length)], who = () => pick([0, 1, 2, 4, 5, 7]);
+  const add = (a, r, y, light, shirt, luck) => list.push({a, r, y, light, shirt, luck: luck + rng() * 0.98, type: who()});
+  for (const s of [-1, 1]) for (let i = 0; i < 10; i++) if (i !== 3 && i !== 8) add(PAVILION + s * 13.5 / 71 + (i - 4.5) * 1.04 / 71.2, 71.2, 0.22, [0.6, 0.62, 0.62], kits[s < 0 ? 0 : 1], 0);
+  for (let i = 0; i < 17; i++) add(PAVILION + (i - 8 + rng() * 0.5) * 1.72 / 86, 86.1 + rng() * 0.6, 13.05, day, rng() < 0.7 ? kits[i < 8 ? 0 : 1] : '#f0f0ea', 1);
+  for (let i = 0; i < BAYS * 6; i++) for (let k = 0; k < 2; k++) { const a = (i + 0.2 + 0.4 * k + rng() * 0.2) * W / 6; if (rng() < 0.75 && apart(a, PAVILION) * 91 > 17) add(a, 91.1 + rng() * 0.8, 13.3, lamp, pick(['#f0f0ea', '#46526f', '#8b2f3f', '#d8c9a6', '#2f3a55']), 1); }
+  for (let i = 0; i < 28; i++) { const a = (i + 0.5) / 28 * TAU; if (apart(a, PAVILION) * 71 > 20) add(a, 70.9, 0.03, day, '#d9ea35', 2); }
+  TIERS.forEach(([r0, y0, r1, y1], t) => { const [a, b] = TUNNEL[t], pit = (r1 - r0) / ROWS[t]; for (let i = 0; i < BAYS; i++) if (rng() < 0.5) add((i + 0.5) * W + (rng() - 0.5) * 2 / r0, r0 + pit * (b + 0.4), lerp(y0, y1, a / (ROWS[t] - 1)), [0.7, 0.62, 0.5], rng() < 0.6 ? '#d9ea35' : pick(kits), 2); });
+  return list;
+}
+
 const NOISE = `
 float hash2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
 float soft2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.,1.)),f.x),f.y);}`;
@@ -79,6 +91,77 @@ export function turf(m) {
   };
   m.customProgramCacheKey = () => 'turf';
   return m;
+}
+
+// The show: beams from the roof, a ring of light along its edge, flames by the boards for a six, and phones in the crowd. Never made for readers who want nothing to move.
+function show(T, group, {small, kits, rng, spots, house}) {
+  const c = new T.Color(), kit = kits.map((k) => new T.Color(k)), white = new T.Color('#dfe9ff'), dim = new T.Color('#24408f'), glow = {vertexColors: true, fog: false, toneMapped: false}, thin = {...glow, transparent: true, depthWrite: false, blending: T.AdditiveBlending};
+  const make = (Kind, n, m, name, index) => { const g = new T.BufferGeometry(), x = new Kind(g, m); g.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('color', new T.BufferAttribute(new Float32Array(n * 3), 3)); if (index) g.setIndex(index); x.name = name; x.frustumCulled = false; group.add(x); return {x, p: g.attributes.position, c: g.attributes.color}; };
+  const soft = (m, most) => { m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <fog_vertex>', `#include <fog_vertex>\n\tgl_PointSize = min(gl_PointSize, ${most}.0);`); s.fragmentShader = s.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= smoothstep(0.5, 0.0, length(gl_PointCoord - 0.5));'); }; m.customProgramCacheKey = () => 'soft' + most; return m; };
+
+  const RING = 144, edge = make(T.Mesh, RING * 4, new T.MeshBasicMaterial({...glow, side: T.DoubleSide}), 'edge', Array.from({length: RING}, (_, i) => [0, 1, 2, 0, 2, 3].map((v) => i * 4 + v)).flat());
+  for (let i = 0; i < RING; i++) [[0.06, -0.7], [0.94, -0.7], [0.94, -0.16], [0.06, -0.16]].forEach(([u, q], k) => { const a = (i + u) / RING * TAU, [r, y] = place(1, a, 1.006, q); edge.p.setXYZ(i * 4 + k, Math.sin(a) * r, y, Math.cos(a) * r); });
+
+  // each beam is a strip turned to the camera, bright along its middle
+  const N = small ? 12 : 24, ALONG = 6, index = [];
+  for (let b = 0; b < N; b++) for (let i = 0; i < ALONG; i++) for (let s = 0; s < 2; s++) { const v = b * (ALONG + 1) * 3 + i * 3 + s; index.push(v, v + 1, v + 4, v, v + 4, v + 3); }
+  const beams = make(T.Mesh, N * (ALONG + 1) * 3, new T.MeshBasicMaterial({...thin, side: T.DoubleSide}), 'beams', index), from = Array.from({length: N}, (_, i) => { const a = (i + 0.5) / N * TAU, [r, y] = place(1, a, 0.97, 0.5); return {a, at: new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), out: new T.Vector3(Math.sin(a), 0, Math.cos(a)), side: new T.Vector3(Math.cos(a), 0, -Math.sin(a))}; });
+  const dir = new T.Vector3(), wide = new T.Vector3(), eye = new T.Vector3();
+
+  const HOME = [0.45, 0.95, 1.57, 2.1, 2.7, 3.55, 4.1, 5.32, 5.85], jets = HOME.slice(), PUFFS = small ? 22 : 40, flames = make(T.Points, HOME.length * PUFFS, soft(new T.PointsMaterial({...thin, size: 3.4}), 90), 'flames'), puff = Array.from({length: HOME.length * PUFFS}, () => [rng(), rng() - 0.5, rng() - 0.5, 0.7 + 0.6 * rng()]), HOT = ['#fff0b8', '#ffa53a', '#d8420c', '#2a0602'].map((v) => new T.Color(v));
+  flames.x.visible = false;
+
+  const phones = make(T.Points, spots.length, soft(new T.PointsMaterial({...thin, size: small ? 6 : 7, sizeAttenuation: false}), 20), 'phones'), beat = spots.map(() => [rng(), 0.05 + 0.1 * rng()]);
+  const head = spots.map((s) => [Math.sin(s.a) * (s.r - 0.5), s.y + 1.75, Math.cos(s.a) * (s.r - 0.5)]);
+  head.forEach((h, i) => phones.p.setXYZ(i, ...h));
+
+  const full = new Map(house.map((m) => [m, m.color.clone()]));
+  let left = 0, power = 0, dim_ = 0, level = 0, side = 0, fire = 9, torch = 0, torches = 0;
+  return {
+    dimmed: () => 1 - 0.76 * dim_,                                          // how much of the floodlights is on: they go down after a win
+    // what happened, whose colours to show ('six', 'four', 'out' or 'win'), and for a six which way it went: most of the flames are there
+    start(what, whose, a) { side = whose; HOME.forEach((v, i) => { jets[i] = a == null || i % 3 === 2 ? v : a + (i - 3.5) * 0.075; }); [left, power] = {six: [4.5, 1], four: [2.4, 0.6], out: [2.4, 0.5], win: [16, 1]}[what]; if (what === 'six' || what === 'win') fire = 0; torches = what === 'win' ? 16 : 0; },
+    stop() { left = torches = 0; fire = Math.max(fire, 1.3); },             // the next ball: dark again
+    step(dt, clock, idle, joy, camera) {
+      left -= dt; torches -= dt; fire += dt; camera.getWorldPosition(eye);
+      const aim = left > 0 ? power : idle ? 0.34 : 0; level += (aim - level) * (1 - Math.exp(-dt * (aim < level ? 3.5 : 7))); torch += ((torches > 0 ? 1 : 0) - torch) * (1 - Math.exp(-dt * 1.5));
+      const was = dim_; dim_ += ((torches > 0 ? 1 : 0) - dim_) * (1 - Math.exp(-dt * (torches > 0 ? 1.6 : 5))); if (dim_ < 0.004) dim_ = 0; if (dim_ !== was) for (const [m, k] of full) m.color.copy(k).multiplyScalar(this.dimmed());
+      const lively = clamp((level - 0.34) / 0.4);
+      for (let i = 0; i < RING; i++) {
+        const run = (((i / RING * 6 - clock * (0.12 + 0.6 * lively)) % 1) + 1) % 1, k = clamp(1 - run * 2.2) ** 1.5; c.copy(dim).multiplyScalar(0.8 + (idle ? 1.6 * k : 0)); if (lively > 0.01) c.lerp(run < 0.5 ? kit[side] : white, lively * (0.35 + 0.65 * k));
+        for (let v = 0; v < 4; v++) edge.c.setXYZ(i * 4 + v, c.r, c.g, c.b);
+      }
+      edge.c.needsUpdate = true;
+      beams.x.visible = level > 0.02;
+      if (beams.x.visible) {
+        from.forEach((f, b) => {
+          const pair = b % 2 ? 1 : -1, across = (0.75 * Math.sin(clock * (0.5 + 0.5 * lively) + b * 0.52)) * pair, inward = 0.42 + 0.34 * Math.sin(clock * 0.43 + b * 1.57);
+          dir.set(0, 1, 0).addScaledVector(f.side, across).addScaledVector(f.out, -inward).normalize(); wide.subVectors(eye, f.at).cross(dir).normalize();
+          c.copy(b % 2 ? white : kit[side]).lerp(white, 1 - Math.max(lively, 0.25)); const shine = level * 0.5;
+          for (let i = 0; i <= ALONG; i++) {
+            const u = i / ALONG, d = 95 * u ** 1.4, w = 0.5 + d * 0.055, k = shine * (1 - u) ** 1.6;
+            for (let s = -1; s < 2; s++) { const v = b * (ALONG + 1) * 3 + i * 3 + s + 1, l = s ? 0 : k; beams.p.setXYZ(v, f.at.x + dir.x * d + wide.x * w * s, f.at.y + dir.y * d + wide.y * w * s, f.at.z + dir.z * d + wide.z * w * s); beams.c.setXYZ(v, c.r * l, c.g * l, c.b * l); }
+          }
+        });
+        beams.p.needsUpdate = beams.c.needsUpdate = true;
+      }
+      flames.x.visible = fire < 2.6;
+      if (flames.x.visible) {
+        puff.forEach(([p, x, z, tall], i) => {
+          const jet = Math.floor(i / PUFFS), a = jets[jet], go = fire * 1.5 - p - jet % 3 * 0.12, age = go < 0 ? 2 : go % 1, born = fire - age / 1.5, k = born < 1.6 && age <= 1 ? (1 - age) ** 1.3 : 0, w = 0.35 + 1.5 * age, r = 70.8 + z * w;
+          flames.p.setXYZ(i, Math.sin(a) * r + Math.cos(a) * x * w, 0.8 + 9.5 * tall * age ** 0.75, Math.cos(a) * r - Math.sin(a) * x * w);
+          const h = Math.min(age * 3, 2.999), n = Math.floor(h); c.copy(HOT[n]).lerp(HOT[n + 1], h - n).multiplyScalar(k * 0.8); flames.c.setXYZ(i, c.r, c.g, c.b);
+        });
+        flames.p.needsUpdate = flames.c.needsUpdate = true;
+      }
+      const eager = 0.3 + 0.35 * +idle + 1.6 * Math.min(joy, 1);             // more pictures are taken when there is something to see
+      beat.forEach(([p, rate], i) => {
+        const t = (p + clock * rate) % 1 / rate, flash = p * 7 % 1 < eager && t < 0.16 ? 1 - t / 0.16 : 0, k = Math.max(flash, torch * (0.8 + 0.2 * Math.sin(clock * 2 + p * 6)));
+        phones.c.setXYZ(i, k, k, k * 1.05); if (torch > 0.01) { const s = Math.sin(clock * 1.7 + p) * 0.35 * torch, a = spots[i].a; phones.p.setXYZ(i, head[i][0] + Math.cos(a) * s, head[i][1] + 0.3 * torch, head[i][2] - Math.sin(a) * s); }
+      });
+      phones.c.needsUpdate = true; if (torch > 0.01) phones.p.needsUpdate = true;
+    },
+  };
 }
 
 // {crowd: how many people, small: a phone, calm: nothing moves, rng, art: the crowd's picture, or null}
@@ -177,6 +260,7 @@ if(vWall.z>-.5){ vec2 g=vWall.xy/vec2(2.6,3.1),i=floor(g),f=abs(fract(g)-.5); fl
     for (const [x, z] of TOWERS) put(tower, Math.atan2(x, z) + Math.PI, x, z);
     add(geometry(pos, col, idx), shell, 'fittings');
   }
+  let spots = [];
   const cheer = {uCheer: {value: new T.Vector2(0, 0)}, uTime: {value: 0}, uWave: {value: -9}};
 
   { // a flag on every mast
@@ -193,23 +277,25 @@ if(vWall.z>-.5){ vec2 g=vWall.xy/vec2(2.6,3.1),i=floor(g),f=abs(fract(g)-.5); fl
   { // the crowd: each person is a card turned to the camera, with a pose picked from the sheet blender/arena_crowd.py made
     const list = seats();
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }       // any part of the list is spread over the whole ground
+    spots = list.slice(0, small ? 500 : 1000);
     const part_ = Array.from({length: 6}, () => []);
-    for (const s of list.slice(0, crowd)) part_[Math.floor(s.a / TAU * 6) % 6].push(s);
+    for (const s of [...list.slice(0, crowd), ...guests(rng, kits)]) part_[Math.floor(s.a / TAU * 6) % 6].push(s);
     const m = new T.MeshBasicMaterial({alphaToCoverage: !small});
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, cheer, {uSheet: {value: art}});
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec4 aSeat;attribute vec4 aSkin;uniform vec2 uCheer;uniform float uTime;uniform float uWave;varying vec2 vAt;varying vec4 vSkin;varying vec3 vShirt;`)
         .replace('#include <project_vertex>', `
+float luck=fract(aSeat.x); bool stands=aSeat.x>1.;                                                       // over 1: on their feet all the time; over 2: and never cheering
 vec3 seat=instanceMatrix[3].xyz; float size=length(instanceMatrix[1].xyz); vec3 look=cameraPosition-seat; vec2 way=normalize(look.xz+1e-4);
 bool back=dot(way,-normalize(seat.xz))<-.1;
-float joy=mix(uCheer.x,uCheer.y,aSeat.y),away=abs(mod(aSeat.z-uWave+3.14159,6.28318)-3.14159),beat=fract(uTime*(1.1+aSeat.x)+aSeat.x*17.);
-bool up=joy>aSeat.x*.6+.08||(uWave>-1.&&away<.2);
-float row=up?(back?5.:(beat<.5?2.:3.)):(back?4.:(joy>.02&&beat<.5?1.:(aSeat.x>.86?1.:0.)));
+float joy=mix(uCheer.x,uCheer.y,aSeat.y),away=abs(mod(aSeat.z-uWave+3.14159,6.28318)-3.14159),beat=fract(uTime*(1.1+luck)+luck*17.);
+bool up=aSeat.x<2.&&(joy>luck*.6+.08||(uWave>-1.&&away<.2));
+float row=up?(back?5.:(beat<.5?2.:3.)):stands?(back?7.:6.):(back?4.:(joy>.02&&beat<.5?1.:(luck>.86?1.:0.)));
 vec3 tall=normalize(vec3(-way.x,0.,-way.y)*.6*clamp(look.y/length(look),0.,1.)+vec3(0.,1.,0.));
-vec4 mvPosition=viewMatrix*vec4(seat+vec3(way.y,0.,-way.x)*position.x*size+tall*position.y*size+vec3(0.,up?.22*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28)):0.,0.),1.);
+vec4 mvPosition=viewMatrix*vec4(seat+vec3(way.y,0.,-way.x)*position.x*size+tall*position.y*size+vec3(0.,up?.22*abs(sin(uTime*(5.+3.*luck)+luck*6.28)):0.,0.),1.);
 gl_Position=projectionMatrix*mvPosition;
-vAt=vec2((aSeat.w+uv.x)/8.,1.-(row+1.-uv.y)/6.); vSkin=aSkin;
+vAt=vec2((aSeat.w+uv.x)/8.,1.-(row+1.-uv.y)/8.); vSkin=aSkin;
 #ifdef USE_INSTANCING_COLOR
 vShirt=instanceColor.rgb;
 #else
@@ -218,15 +304,15 @@ vShirt=vec3(1.);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uSheet;varying vec2 vAt;varying vec4 vSkin;varying vec3 vShirt;')
         .replace('#include <color_fragment>', `
 vec4 dot_=texture2D(uSheet,vAt); ${small ? 'if(dot_.a<.45)discard;' : 'diffuseColor.a=clamp((dot_.a-.42)/max(fwidth(dot_.a),.001)+.5,0.,1.);if(diffuseColor.a<.02)discard;'}
-diffuseColor.rgb=pow(dot_.r,2.2)*(vShirt*dot_.g+vSkin.rgb*dot_.b+vec3(.8,.86,1.)*vSkin.w*max(1.-dot_.g-dot_.b,0.));`);
+diffuseColor.rgb=pow(dot_.r,2.2)*(vShirt*dot_.g+vSkin.rgb*dot_.b+vec3(.8,.86,1.)*vSkin.w*max(1.-dot_.g-dot_.b,0.))*diffuse;`);
     };
     for (const l of part_) {
       const g = new T.PlaneGeometry(1.7, 2.75).translate(0, 1.375, 0), people = new T.InstancedMesh(g, m, l.length), extra = new Float32Array(l.length * 4), skin = new Float32Array(l.length * 4);
       l.forEach((s, i) => {
-        const end = Math.sin(s.a * 3 + 0.6) + rng() * 1.6 - 0.8, side = end > 0 ? 0 : 1, q = rng(), type = Math.floor(rng() * 8), glow = s.light;
+        const end = Math.sin(s.a * 3 + 0.6) + rng() * 1.6 - 0.8, q = rng(), type = s.type == null ? Math.floor(rng() * 8) : s.type, side = s.shirt ? (s.shirt === kits[0] ? 0 : 1) : end > 0 ? 0 : 1, glow = s.light;
         X.position.set(Math.sin(s.a) * s.r, s.y, Math.cos(s.a) * s.r); X.rotation.set(0, s.a + Math.PI, 0); X.scale.setScalar(0.94 + rng() * 0.16); X.updateMatrix(); people.setMatrixAt(i, X.matrix);
-        c.set(q < 0.62 ? kits[side] : ['#f0f0ea', '#e7c84f', '#46526f', '#b9443c', '#2b7a5b', '#d98fb0'][Math.floor(rng() * 6)]).multiplyScalar(0.8 + rng() * 0.5); c.setRGB(c.r * glow[0], c.g * glow[1], c.b * glow[2]); people.setColorAt(i, c);
-        extra.set([rng(), side, s.a, type], i * 4);
+        c.set(s.shirt ? s.shirt : q < 0.62 ? kits[side] : ['#f0f0ea', '#e7c84f', '#46526f', '#b9443c', '#2b7a5b', '#d98fb0'][Math.floor(rng() * 6)]).multiplyScalar(0.8 + rng() * 0.5); c.setRGB(c.r * glow[0], c.g * glow[1], c.b * glow[2]); people.setColorAt(i, c);
+        extra.set([s.luck == null ? rng() : s.luck, side, s.a, type], i * 4);
         c.set(skins[Math.floor(rng() * skins.length)]); skin.set([c.r * glow[0], c.g * glow[1], c.b * glow[2], (glow[0] + glow[1] + glow[2]) / 3], i * 4);
       });
       g.setAttribute('aSeat', new T.InstancedBufferAttribute(extra, 4)); g.setAttribute('aSkin', new T.InstancedBufferAttribute(skin, 4));
@@ -245,7 +331,7 @@ diffuseColor.rgb=pow(dot_.r,2.2)*(vShirt*dot_.g+vSkin.rgb*dot_.b+vec3(.8,.86,1.)
       for (const [x, z] of TOWERS) { const s = new T.Sprite(m); s.position.set(x * 0.98, 68.8, z * 0.98); s.scale.setScalar(58); group.add(s); }
     }
   }
-  return {group, cheer};
+  return {group, cheer, show: calm ? null : show(T, group, {small, kits, rng, spots, house: group.children.filter((o) => ['stands', 'fittings', 'flags', 'crowd'].includes(o.name)).map((o) => o.material)})};
 }
 // The crowd's picture, or null if it doesn't come.
 export const sheet = (T) => new T.TextureLoader().loadAsync(new URL('arena-crowd.webp', import.meta.url).href).then((t) => { t.anisotropy = 2; return t; }, () => null);

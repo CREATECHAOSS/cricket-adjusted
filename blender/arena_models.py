@@ -33,7 +33,7 @@ rgb = lambda h: np.array([lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)])
 
 CONCRETE, PALE, DARK, STEEL, WHITE = rgb('#8d93a3'), rgb('#b9bdc9'), rgb('#2a3048'), rgb('#c3cad8'), rgb('#f2f1ea')
 SEAT, SEAT2, NAVY, BRICK, SLATE = rgb('#22479f'), rgb('#e27a3f'), rgb('#1c2a57'), rgb('#a4573f'), rgb('#4b566e')
-WARM, COOL, LAMP, FIN = rgb('#ffbf73'), rgb('#bcd4ff'), rgb('#fff1cf'), rgb('#6f8dff')
+WARM, COOL, LAMP, FIN = rgb('#ffa64d'), rgb('#bcd4ff'), rgb('#fff1cf'), rgb('#6f8dff')
 
 # ---------- where a corner is ----------
 BAY, ROOF, MAST, POLE = 0, 1, 2, 3

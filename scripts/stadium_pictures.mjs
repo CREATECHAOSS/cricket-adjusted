@@ -13,6 +13,7 @@ const hash2 = (x, y) => { x = fract(x * 0.1031); y = fract(y * 0.103); const d =
 const soft2 = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return mix(mix(hash2(i, j), hash2(i + 1, j), f), mix(hash2(i, j + 1), hash2(i + 1, j + 1), f), g); };
 const px3 = [0, 0, 0], set3 = (a, b, c) => { px3[0] = a; px3[1] = b; px3[2] = c; };
 
+let light = 1;
 function turf(x, y, wide) {
   const near = clamp(1 - wide * 9), mid = clamp(1 - wide * 1.2), ex = Math.abs(x), ey = Math.abs(y), patchy = soft2(x * 0.16, y * 0.16) * 0.6 + soft2(x * 0.55, y * 0.55) * 0.4, grain = soft2(x * 4.7, y * 4.7), fine = soft2(x * 46, y * 17);
   let k, t, to;
@@ -23,7 +24,7 @@ function turf(x, y, wide) {
     k = 0.84 + 0.3 * patchy + 0.16 * (grain - 0.5) * mid + 0.42 * (fine - 0.5) * near; px3[0] *= 1 + 0.35 * (soft2(x * 0.31 + 9, y * 0.31 + 9) - 0.5);
     t = clamp(step(1, 0, Math.hypot((x + 0.9) * 0.62, (y + 14.5) * 0.12)) + step(1, 0, Math.hypot((x - 0.9) * 0.62, (y - 14.5) * 0.14)) + step(1.2, 0, ex - 1.5) * step(1.5, 0, ey - 11) * 0.5) * 0.42 * (0.4 + 0.6 * grain); to = [0.33, 0.27, 0.12];
   }
-  for (let i = 0; i < 3; i++) px3[i] = mix(px3[i] * k, to[i] * 1.27, t);     // 1.27: the light on level ground
+  for (let i = 0; i < 3; i++) px3[i] = mix(px3[i] * k, to[i] * 1.27 * light, t);     // 1.27: the light on level ground
 }
 function clouds(d) {
   const v = 1 / (Math.max(d.y, 0) + 0.12), x = d.x * v, y = d.z * v, n = soft2(x * 1.1, y * 2.6) * 0.5 + soft2(x * 2.7 + 4, y * 6.1 + 4) * 0.3 + soft2(x * 6.3 + 9, y * 13 + 9) * 0.2, c = step(0.5, 0.82, n) * step(0.01, 0.1, d.y) * step(0.75, 0.2, d.y) * 0.6, t = step(0.05, 0.4, d.y);
@@ -42,12 +43,14 @@ function tone() {                                                           // A
 function render(scene, camera, joy) {
   camera.aspect = W / H; camera.updateProjectionMatrix(); camera.updateMatrixWorld(true); scene.updateMatrixWorld(true);
   const vp = new T.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements, z = new Float32Array(w * h).fill(Infinity), px = new Float32Array(w * h * 3), eye = camera.position, tan = Math.tan(camera.fov * Math.PI / 360), dot = 2 * tan / h, fog = scene.fog;
-  const L = [[70, 90, -50, 1.7], [-80, 90, 40, 1.1]].map(([x, y, q, k]) => [new T.Vector3(x, y, q).normalize(), new T.Color('#fff4e0').multiplyScalar(k / Math.PI)]), up = new T.Color('#cfdcff').multiplyScalar(1.9 / Math.PI), down = new T.Color('#31502c').multiplyScalar(1.9 / Math.PI);
+  let on = 1; scene.traverse((o) => { if (o.isHemisphereLight) on = o.intensity / 1.9; });
+  light = on;
+  const L = [[70, 90, -50, 1.7], [-80, 90, 40, 1.1]].map(([x, y, q, k]) => [new T.Vector3(x, y, q).normalize(), new T.Color('#fff4e0').multiplyScalar(on * k / Math.PI)]), up = new T.Color('#cfdcff').multiplyScalar(on * 1.9 / Math.PI), down = new T.Color('#31502c').multiplyScalar(on * 1.9 / Math.PI);
   // a corner: x, y, z, r, g, b, and three numbers its kind of surface needs
   const PLAIN = 0, RAW = 1, TURF = 2, CARD = 3, CITY = 4, SKY = 5;
   let tris = 0;
   const clip = (c) => { const x = c[0], y = c[1], q = c[2]; return [vp[0] * x + vp[4] * y + vp[8] * q + vp[12], vp[1] * x + vp[5] * y + vp[9] * q + vp[13], vp[3] * x + vp[7] * y + vp[11] * q + vp[15], ...c]; };
-  function triangle(a, b, c, kind, side, op, tint) {
+  function triangle(a, b, c, kind, side, op, tint, plus) {
     a = clip(a); b = clip(b); c = clip(c); const poly = [], N = 0.3;
     for (const [A, B] of [[a, b], [b, c], [c, a]]) { if (A[2] > N) poly.push(A); if ((A[2] > N) !== (B[2] > N)) { const t = (N - A[2]) / (B[2] - A[2]); poly.push(A.map((v, i) => mix(v, B[i], t))); } }
     for (let f = 1; f + 1 < poly.length; f++) {
@@ -68,6 +71,7 @@ function render(scene, camera, joy) {
         if (kind === TURF) turf(v[3], v[5], Math.hypot(far, far * depth / Math.max(eye.y, 0.5))); else if (kind === CITY) windows(v[9], v[10], v[11], far); else if (kind === SKY) { const d = new T.Vector3(v[3], v[4], v[5]).sub(eye).normalize(); clouds(d); }
         if (kind !== RAW && kind !== SKY && depth > fog.near) { const t = Math.min((depth - fog.near) / (fog.far - fog.near), 1); set3(mix(px3[0], fog.color.r, t), mix(px3[1], fog.color.g, t), mix(px3[2], fog.color.b, t)); }
         if (kind !== RAW && kind !== SKY) tone();
+        if (plus) { for (let i = 0; i < 3; i++) px[j * 3 + i] = Math.min(px[j * 3 + i] + px3[i], 1); continue; }
         if (op === 1 && kind !== SKY) z[j] = depth; for (let i = 0; i < 3; i++) px[j * 3 + i] = mix(px[j * 3 + i], Math.min(px3[i], 1), op);
       }
     }
@@ -78,9 +82,9 @@ function render(scene, camera, joy) {
     if (o.name === 'crowd') {
       const a = g.attributes.aSeat, k = g.attributes.aSkin;
       for (let i = 0; i < o.count; i++) {
-        o.getMatrixAt(i, M); const e = M.elements, x = e[12], y = e[13], q = e[14], size = Math.hypot(e[4], e[5], e[6]), dx = eye.x - x, dy = eye.y - y, dz = eye.z - q, l = Math.hypot(dx, dz), ax = dx / l, az = dz / l, r = Math.hypot(x, q), luck = a.getX(i), back = -(ax * x + az * q) / r < -0.1, stands = a.getX(i) > 1 || joy[a.getY(i)] > luck * 0.6 + 0.08;
-        const row = stands ? (back ? 5 : fract(luck * 17) < 0.5 ? 2 : 3) : back ? 4 : luck > 0.86 ? 1 : 0, s = 0.6 * clamp(dy / Math.hypot(l, dy)), q2 = Math.hypot(1, s), at = (u, f) => { const b = (u - 0.5) * 1.7 * size, H_ = f * 2.75 * size / q2; return [x + az * b - ax * s * H_, y + H_, q - ax * b - az * s * H_, 0, 0, 0, (a.getW(i) + u) / 8, 1 - (row + 1 - f) / 6, 0]; };
-        o.getColorAt(i, t); const tint = [t.r, t.g, t.b, k.getX(i), k.getY(i), k.getZ(i), k.getW(i)], A = at(0, 0), B = at(1, 0), C = at(1, 1), D = at(0, 1); triangle(A, B, C, CARD, T.DoubleSide, 1, tint); triangle(A, C, D, CARD, T.DoubleSide, 1, tint);
+        o.getMatrixAt(i, M); const e = M.elements, x = e[12], y = e[13], q = e[14], size = Math.hypot(e[4], e[5], e[6]), dx = eye.x - x, dy = eye.y - y, dz = eye.z - q, l = Math.hypot(dx, dz), ax = dx / l, az = dz / l, r = Math.hypot(x, q), seat = a.getX(i), luck = seat % 1, back = -(ax * x + az * q) / r < -0.1, up = seat < 2 && joy[a.getY(i)] > luck * 0.6 + 0.08;
+        const row = up ? (back ? 5 : fract(luck * 17) < 0.5 ? 2 : 3) : seat > 1 ? (back ? 7 : 6) : back ? 4 : luck > 0.86 ? 1 : 0, s = 0.6 * clamp(dy / Math.hypot(l, dy)), q2 = Math.hypot(1, s), at = (u, f) => { const b = (u - 0.5) * 1.7 * size, H_ = f * 2.75 * size / q2; return [x + az * b - ax * s * H_, y + H_, q - ax * b - az * s * H_, 0, 0, 0, (a.getW(i) + u) / 8, 1 - (row + 1 - f) / 8, 0]; };
+        o.getColorAt(i, t); const tint = [t.r, t.g, t.b, k.getX(i), k.getY(i), k.getZ(i), k.getW(i)].map((v) => v * m.color.r), A = at(0, 0), B = at(1, 0), C = at(1, 1), D = at(0, 1); triangle(A, B, C, CARD, T.DoubleSide, 1, tint); triangle(A, C, D, CARD, T.DoubleSide, 1, tint);
       }
       continue;
     }
@@ -94,12 +98,13 @@ function render(scene, camera, joy) {
       };
       if (o.isPoints) {
         for (let i = 0; i < P.count; i++) {
-          const p = clip(at(i)); if (p[2] < 0.5) continue; const x = Math.round((p[0] / p[2] + 1) * w / 2), y = Math.round((1 - p[1] / p[2]) * h / 2), r = Math.max(1, Math.round(m.sizeAttenuation === false ? SS * m.size / 2 : m.size * h / 2 / p[2]));
-          for (let a = 0; a < r; a++) for (let b = 0; b < r; b++) { const X = x + a, Y = y + b, j = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && p[2] < z[j]) for (let k = 0; k < 3; k++) px[j * 3 + k] = Math.min(px[j * 3 + k] + p[6 + k], 1); }
+          const p = clip(at(i)); if (p[2] < 0.5) continue; const x = Math.round((p[0] / p[2] + 1) * w / 2), y = Math.round((1 - p[1] / p[2]) * h / 2), r = Math.max(1, Math.round(m.sizeAttenuation === false ? SS * m.size : m.size * h / 2 / p[2]));
+          const soft = m.transparent && r > 2;
+          for (let a = 0; a < r; a++) for (let b = 0; b < r; b++) { const fade = soft ? step(0.5, 0, Math.hypot((a + 0.5) / r - 0.5, (b + 0.5) / r - 0.5)) : 1; if (!fade) continue; const X = soft ? x + a - (r >> 1) : x + a, Y = soft ? y + b - (r >> 1) : y + b, j = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && p[2] < z[j]) for (let k = 0; k < 3; k++) px[j * 3 + k] = Math.min(px[j * 3 + k] + p[6 + k] * fade, 1); }
         }
         continue;
       }
-      for (let i = 0, k = I ? I.count : P.count; i < k; i += 3) triangle(...[0, 1, 2].map((j) => at(I ? I.getX(i + j) : i + j)), kind, m.side, op);
+      for (let i = 0, k = I ? I.count : P.count; i < k; i += 3) triangle(...[0, 1, 2].map((j) => at(I ? I.getX(i + j) : i + j)), kind, m.side, op, null, m.blending === T.AdditiveBlending);
     }
   }
   for (const [tx, tz] of TOWERS) {                                          // the glow round the lamps
@@ -114,7 +119,7 @@ const cols = COLS, rows = Math.ceil(shots.length / cols), S = new Uint8Array(W *
 let s_ = 3; const rng = () => { s_ = (s_ * 1664525 + 1013904223) >>> 0; return s_ / 2 ** 32; };
 let i = 0;
 for (const s of shots) {
-  const W3 = world(T, {crowd: s.crowd || (SMALL ? 13000 : 18000), small: SMALL, calm: !!s.calm}); if (s.mode) W3.mode(s.mode);
+  const W3 = world(T, {crowd: s.crowd || (SMALL ? 13000 : 18000), small: SMALL, calm: !!s.calm}); if (s.mode) W3.mode(s.mode); if (s.win != null) W3.win(s.win);
   W3.camera.aspect = W / H;
   if (s.face) {                                                             // a ball of The Last Over: {d: the ball, o: what became of it, at: when he swung}; t is seconds after release
     const {d, o, at} = s.face; W3.set(d.field, s.side || 0, s.who); if (s.t != null) W3.bowlTo(d, {side: s.side || 0});
@@ -124,7 +129,7 @@ for (const s of shots) {
   } else if (s.e) { s_ = s.seed || 3; W3.bowl(s.e, {side: s.side || 0, spin: s.spin}, rng); let n = 0; const p = W3.state().now.p; const at = s.t != null ? s.t : s.c != null ? (p.contact || .78) + s.c : p.end - s.end; while (W3.state().now && W3.state().now.t < at && n++ < 900) W3.frame(1 / 60); }
   else for (let t = 0; t < (s.t || 4); t += .05) W3.frame(.05);
   if (s.cam) { W3.camera.position.set(...s.cam); W3.camera.fov = s.fov || 40; W3.camera.lookAt(...s.look); }
-  const [img, tris] = render(W3.scene, W3.camera, s.joy || [0, 0]); console.log(i, tris, 'triangles', JSON.stringify(W3.camera.position.toArray().map((v) => +v.toFixed(1))));
+  const [img, tris] = render(W3.scene, W3.camera, s.joy || (W3.joy ? W3.joy() : [0, 0])); console.log(i, tris, 'triangles', JSON.stringify(W3.camera.position.toArray().map((v) => +v.toFixed(1))));
   const ox = (i % cols) * W, oy = Math.floor(i / cols) * H; for (let y = 0; y < H; y++) S.set(img.subarray(y * W * 3, (y + 1) * W * 3), ((oy + y) * W * cols + ox) * 3); i++;
 }
 const cw = W * cols, ch = H * rows, raw = Buffer.alloc((cw * 3 + 1) * ch); for (let y = 0; y < ch; y++) Buffer.from(S.buffer, y * cw * 3, cw * 3).copy(raw, y * (cw * 3 + 1) + 1);
