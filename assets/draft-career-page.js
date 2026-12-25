@@ -238,7 +238,7 @@
       const c = career(), s = c.season, o = c.owner, l = o && o.last;
       if (!l || o.off || l.no !== C.no(s)) return null;
       const said = `The owner wanted ${WANTS[l.place]}. You finished ${l.at === 1 ? 'as champions' : nth(l.at)}.`;
-      if (!o.sacked) return make('section.tc-card', null, make('h3.tc-h3', null, 'The owner’s verdict'), make('p.tc-p', null, `${said} ${o.trust > l.was ? 'That went down well.' : o.trust ? 'That went down badly.' : 'One more like that and you’re out.'}`), make('p.df-owner', null, trust(o.trust)));
+      if (!o.sacked) return make('section.tc-card', null, make('h3.tc-h3', null, 'The owner’s verdict'), make('p.tc-p', null, `${said} ${C.pleased(o) ? 'That went down well.' : o.trust ? 'That went down badly.' : 'One more like that and you’re out.'}`), make('p.df-owner', null, trust(o.trust)));
       const last = c.log[c.log.length - 1];
       return make('section.tc-card', null, make('p.tc-eyebrow', null, `After ${plural(o.terms, 'season')}`), make('h2.tc-h2', null, 'You’ve been sacked'), make('p.tc-p', null, `${said} His patience has run out. Three clubs would have you, with their players and their ground. Your record comes with you.`),
         make('ul.df-jobs', null, C.jobs(c).map((t) => { const top = s.squads[t].map((id) => L.fresh(s, id)).sort((a, b) => b.worth - a.worth)[0]; return make('li', null, make('span', null, make('b', null, s.names[t]), make('small', null, `Finished ${nth(last.at[t])}. Best player: ${top ? top.name : 'nobody'}.`)), btn(`Take charge of ${s.names[t]}`, () => go(t), '.tc-btn-primary')); })),
