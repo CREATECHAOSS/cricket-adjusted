@@ -124,6 +124,8 @@
     rows.forEach((x) => { x.nrr = x.p ? 6 * x.rf / x.bf - 6 * x.ra / x.ba : 0; });
     return rows.sort((a, b) => b.pts - a.pts || b.w - a.w || b.nrr - a.nrr || a.team - b.team);
   }
+  // Is score x better than y, and are bowling figures x better than y? With no y, always.
+  const higher = (x, y) => !y || x[0] > y[0] || (x[0] === y[0] && x[2] < y[2]), tighter = (x, y) => !y || x[0] > y[0] || (x[0] === y[0] && x[1] < y[1]);
   // Whose turn pick n is, in snake order: 0-7, then 7-0, ...
   const snake = (order, n) => { const r = Math.floor(n / order.length), i = n % order.length; return order[r % 2 ? order.length - 1 - i : i]; };
 
@@ -438,6 +440,7 @@
         });
       });
       worth.forEach((x, id) => { figures(s, id).v += x; });
+      if (g.h === 0 || g.a === 0) topOf(s, innings, first === 0 ? 0 : 1, s.names[g.h === 0 ? g.a : g.h]);
       const star = [...worth].sort((a, b) => b[1] - a[1])[0][0];
       g.star = star; g.starFor = doing(innings, star);
       // The user's best win: the one his men were worth most in.
@@ -445,6 +448,12 @@
         const mine = innings[first === 0 ? 0 : 1].bat.reduce((n, q) => n + worth.get(q.id), 0);
         if (!s.best || mine > s.best.v) s.best = {v: mine, h: g.h, a: g.a, k: g.k || null, round: s.round, first, inn: innings.map(pack)};
       }
+    }
+    // The user's highest score and best bowling of the season, in his own matches: s.tops = {hs: [runs, not out, balls, id, against], bf: [wickets, runs, id, against]}.
+    function topOf(s, innings, mine, them) {
+      const o = s.tops || (s.tops = {hs: null, bf: null}), bat = innings[mine], bowl = innings[1 - mine];
+      bat.bat.forEach((q, i) => { if (!bat.faced[i]) return; const x = [bat.made[i], bat.out[i] == null ? 1 : 0, bat.faced[i], q.id, them]; if (higher(x, o.hs)) o.hs = x; });
+      bowl.bowlers.forEach((q, i) => { const x = [bowl.took[i], bowl.conceded[i], q.id, them]; if (x[0] && tighter(x, o.bf)) o.bf = x; });
     }
     const figures = (s, id) => s.stats[id] || (s.stats[id] = {m: 0, inns: 0, r: 0, b: 0, f: 0, x: 0, o: 0, hs: null, bb: 0, c: 0, w: 0, bf: null, v: 0});
     function doing(innings, id) {                    // "71 (38) and 2/24"
@@ -679,5 +688,5 @@
     return {newcomers, story, haul, trend, ladder, isNew, foggy, seen, ends, retired, age, scout, tripsLeft, setBlood, classOf, arrivals, create, real, overseas, field, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
       champion, finish, race, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
-  return {Season, BLOOD, PEOPLE, fixtures, iplFixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
+  return {Season, higher, tighter, BLOOD, PEOPLE, fixtures, iplFixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });

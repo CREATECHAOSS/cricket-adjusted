@@ -289,6 +289,11 @@
     }
 
     // ---------- the last page ----------
+    // What is written on the cup (assets/trophy.mjs).
+    function engraving() {
+      const titles = C.titles(c), last = titles[titles.length - 1] || {no: C.no(s), star: ''};
+      return {name: s.names[0], under: s.real ? `Champions, ${s.real}` : `Champions, season ${last.no}`, star: last.star, titles: s.real ? [] : titles};
+    }
     function lastPage() {
       step('sheets', true);
       C.close(c); save();
@@ -301,7 +306,7 @@
       const b = s.best, bestTitle = b && `${s.names[0]} v ${s.names[b.h === 0 ? b.a : b.h]}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}`;
       const poster = window.Poster.poster(() => ({kicker: s.real ? `THE DRAFT · IPL ${s.real}` : C.no(s) > 1 ? `THE DRAFT · SEASON ${C.no(s)}` : 'THE DRAFT', title: mine ? `${s.names[0]} are champions` : s.names[0], line: mine ? `They ${how}.` : fate, cols: ['Bat', 'Bowl'],
         sides: [{rows: s.squads[0].map(now).sort((a, b) => b.worth - a.worth).map((q) => ({name: q.name, note: q.role, a: q.rBat, b: q.rBowl}))}]}), 'Make a poster of your squad');
-      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, s.real ? `The Draft · End of IPL ${s.real}` : C.no(s) > 1 ? `The Draft · End of season ${C.no(s)}` : 'The Draft · End of season'), mine && root.TrophyBox && root.TrophyBox(s.names[0]),
+      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, s.real ? `The Draft · End of IPL ${s.real}` : C.no(s) > 1 ? `The Draft · End of season ${C.no(s)}` : 'The Draft · End of season'), mine && root.TrophyBox && root.TrophyBox(engraving()),
         make('h2', null, mine ? `${s.names[0]} are champions` : `${s.names[champ]} are champions`),
         make('p.df-deck', null, `${mine ? 'You' : 'They'} ${how} at ${place(s, final)}. ${who(final.star)} was the player of the match: ${final.starFor}.`),
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
