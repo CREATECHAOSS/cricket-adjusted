@@ -1,5 +1,9 @@
 // Checks the field plan of a delivery (assets/stadium-plan.mjs). Run: node scripts/test_stadium.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import * as P from '../assets/stadium-plan.mjs';
 import * as F from '../assets/stadium-figures.mjs';
 
@@ -38,4 +42,29 @@ for (const p of POSES) {
     assert(Number.isFinite(len) && len < most * 1.15, `${len} ${JSON.stringify(p)}`);
   }
 }
-console.log(`${POSES.length} poses ok; stadium plan: ${n} deliveries ok`);
+// The models: every part is whole, and the ground acts out each kind of ball with them, without a screen.
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stadium-')), copy = path.join(dir, 'three.mjs');
+fs.copyFileSync(new URL('../assets/vendor/three.min.js', import.meta.url), copy);
+const T = await import(pathToFileURL(copy).href), {world, model} = await import('../assets/stadium.mjs'), {MODELS} = await import('../assets/stadium-models.mjs');
+fs.rmSync(dir, {recursive: true});
+let triangles = 0;
+for (const name in MODELS) {
+  const g = model(T, name), {position, normal, color} = g.attributes, list = g.index.array;
+  assert(position.count > 0 && normal.count === position.count && color.count === position.count && list.length % 3 === 0, name);
+  assert(Math.max(...list) === position.count - 1 && [...position.array, ...color.array].every(Number.isFinite), name);
+  for (let i = 0; i < normal.count; i++) assert(Math.abs(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) - 1) < 0.05, name);
+  triangles += list.length / 3;
+}
+const size = (name) => { const g = model(T, name); g.computeBoundingBox(); return g.boundingBox.getSize(new T.Vector3()); };
+assert(Math.abs(size('bat').y - 0.86) < 0.01 && size('bat').x < 0.12 && Math.abs(size('ball').x / 2 - 1) < 0.07 && Math.abs(size('stump').y - 0.92) < 0.01);
+const ground = world(T, {crowd: 20}), parts = ground.scene.children.filter((o) => o.isInstancedMesh && o.name && o.name !== 'crowd'), room = new Map(parts.map((o) => [o, o.instanceMatrix.count])), full = new Set();
+for (const e of [{kind: 'run', bat: 0, runs: 0}, {kind: 'run', bat: 2, runs: 2}, {kind: 'run', bat: 4, runs: 4}, {kind: 'run', bat: 6, runs: 6}, {kind: 'wide', bat: 0, runs: 1}, {kind: 'runout', bat: 0, runs: 0}, ...['bowled', 'lbw', 'caught'].map((how) => ({kind: 'wicket', how, bat: 0, runs: 0}))]) {
+  ground.bowl(e, {spin: e.bat === 2}, rng);
+  for (let i = 0; ground.busy() && i < 900; i++) {
+    ground.frame(1 / 30);
+    for (const o of parts) { assert(o.count <= room.get(o), `${o.name}: ${o.count} copies`); if (i % 5 === 0) assert(o.instanceMatrix.array.slice(0, o.count * 16).every(Number.isFinite), o.name); if (o.count === room.get(o)) full.add(o.name); }
+  }
+  assert(!ground.busy(), JSON.stringify(e));
+}
+assert.deepEqual([...full].sort(), ['bat', 'glove', 'hat', 'head', 'helmet', 'limb', 'pad', 'shoe', 'torso']);
+console.log(`${Object.keys(MODELS).length} models ok, ${triangles} triangles; ${POSES.length} poses ok; stadium plan: ${n} deliveries ok`);

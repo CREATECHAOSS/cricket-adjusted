@@ -1,7 +1,8 @@
 // A floodlit ground in 3D that acts out deliveries. world() builds and moves the scene and needs no screen; mount() puts it on a page.
-// Every shape is made here in code: there are no model or picture files. The cricket is decided elsewhere (assets/draft-engine.js).
+// The bat, ball, stumps and the players' parts were modelled in Blender (blender/stadium_models.py); every other shape is made here in code. The cricket is decided elsewhere (assets/draft-engine.js).
 import {ROPE, STUMPS, CREASE, KEEPER, BOWLER, FIELD, TIERS, plan, approach, struck, ballAt} from './stadium-plan.mjs';
 import * as F from './stadium-figures.mjs';
+import {MODELS} from './stadium-models.mjs';
 
 const TAU = Math.PI * 2, SIZE = 1.3;                                        // figures are drawn 1.3 times life size, to be seen from the stands
 const KITS = ['#e8602c', '#2f7fe0'], SKIN = ['#b07a52', '#c99468', '#8a5a3a', '#e0b48c', '#6d4530', '#d8a47a'];
@@ -10,6 +11,18 @@ const RUNUP = 1.55, FROM = [-0.95, -23.5], TO = [-0.7, -9.1], RUN = 1.25;   // s
 const STRIKER = 0, PARTNER = 1, FIRST = 2, UMP = 13, UMP2 = 14, PEOPLE = 15;
 
 function dice(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
+
+// A model as three.js geometry. Its colours are multiplied by the material's, and by each copy's: the team's, or the skin's.
+export function model(T, name) {
+  const m = MODELS[name], g = new T.BufferGeometry(), read = (s, Type) => new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer);
+  const col = read(m.color, Uint8Array), c = new T.Color(), lin = new Float32Array(col.length);
+  for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, T.SRGBColorSpace); lin.set([c.r, c.g, c.b], i); }
+  g.setAttribute('position', new T.BufferAttribute(Float32Array.from(read(m.position, Int16Array), (v) => v / 32767 * m.size), 3));
+  g.setAttribute('normal', new T.BufferAttribute(read(m.normal, Int8Array), 3, true));
+  g.setAttribute('color', new T.BufferAttribute(lin, 3));
+  g.setIndex(new T.BufferAttribute(read(m.index, Uint16Array), 1));
+  return g;
+}
 
 export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
   const rng = dice(seed), scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 16 / 9, 0.5, 900);
@@ -203,53 +216,63 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   }
 
   // ---------- people on the field ----------
-  const PART = {limb: PEOPLE * 10, ball: PEOPLE * 2, box: PEOPLE * 8}, used = {limb: 0, ball: 0, box: 0};
-  const mesh = {limb: new T.InstancedMesh(new T.CylinderGeometry(1, 0.8, 1, 8).translate(0, 0.5, 0), mat('#fff'), PART.limb), ball: new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), mat('#fff'), PART.ball), box: new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat('#fff'), PART.box)};
+  const PART = {torso: PEOPLE, limb: PEOPLE * 9, head: PEOPLE, helmet: 3, cap: PEOPLE, hat: 2, shoe: PEOPLE * 2, pad: 6, glove: 6, hand: PEOPLE * 2, bat: 2}, used = {}, mesh = {}, painted = mat('#fff', {vertexColors: true});
+  for (const k in PART) mesh[k] = new T.InstancedMesh(k === 'hand' ? new T.IcosahedronGeometry(1, 1) : model(T, k), k === 'hand' ? mat('#fff') : painted, PART[k]);
   for (const k in mesh) { mesh[k].frustumCulled = false; mesh[k].name = k; for (let i = 0; i < PART[k]; i++) mesh[k].setColorAt(i, new T.Color('#fff')); scene.add(mesh[k]); }
   const tone = new T.CircleGeometry(1, 14).rotateX(-Math.PI / 2), shade = new T.InstancedMesh(tone, new T.MeshBasicMaterial({color: '#0a1c08', transparent: true, opacity: 0.17, depthWrite: false}), PEOPLE * 4 + 1);
   shade.frustumCulled = false; scene.add(shade);
   const men = Array.from({length: PEOPLE}, (_, i) => ({at: [0, 0], yaw: 0, pose: F.STAND, show: true, skin: SKIN[Math.floor(rng() * SKIN.length)], role: i < 2 ? 'bat' : i >= UMP ? 'ump' : i === FIRST + KEEPER ? 'keep' : 'field', gait: rng() * 6}));
   const V = () => new T.Vector3(), a_ = V(), b_ = V(), x_ = V(), y_ = V(), z_ = V(), ref = V(), root = new T.Matrix4(), one = new T.Matrix4(), tint = new T.Color();
   const color = (k, i, c) => { tint.set(c); mesh[k].setColorAt(i, tint); };
-  // A part from a to b, w wide along `along` and d deep the other way.
+  // A part from a to b, w wide along `along` and d deep the other way (both from the middle).
   function bar(k, a, b, w, d, c, along = [1, 0, 0]) {
     const i = used[k]++;
     a_.set(...a).applyMatrix4(root); b_.set(...b).applyMatrix4(root);
     y_.subVectors(b_, a_);
     ref.set(...along).transformDirection(root);
     z_.crossVectors(ref, y_).normalize(); x_.crossVectors(y_, z_).normalize();
-    one.makeBasis(x_.multiplyScalar(w * SIZE), y_, z_.multiplyScalar(d * SIZE)).setPosition(k === 'box' ? a_.lerp(b_, 0.5) : a_);
+    one.makeBasis(x_.multiplyScalar(w * SIZE), y_, z_.multiplyScalar(d * SIZE)).setPosition(a_);
     mesh[k].setMatrixAt(i, one); color(k, i, c);
   }
-  function blob(at, s, c) {
-    const i = used.ball++;
-    one.makeScale(...s).setPosition(...at); mesh.ball.setMatrixAt(i, one.premultiply(root)); color('ball', i, c);
+  // A part facing the way the man does, its middle at `at`.
+  function piece(k, at, s, c) {
+    const i = used[k]++;
+    one.makeScale(...s).setPosition(...at); mesh[k].setMatrixAt(i, one.premultiply(root)); color(k, i, c);
+  }
+  // The bat: hands at g, the blade pointing along d, its face as near to the bowler (the batter's left) as that allows.
+  function holdBat(g, d) {
+    const i = used.bat++;
+    y_.set(-d[0], -d[1], -d[2]); z_.set(1, 0, 0).addScaledVector(y_, -y_.x);
+    if (z_.lengthSq() < 0.02) z_.set(0, 1, 0).addScaledVector(y_, -y_.y);
+    z_.normalize(); x_.crossVectors(y_, z_);
+    mesh.bat.setMatrixAt(i, one.makeBasis(x_, y_, z_).setPosition(...g).premultiply(root)); color('bat', i, '#ffffff');
   }
   let kit = [0, 1];                                                         // which side bats, which bowls
   function draw() {
-    used.limb = used.ball = used.box = 0;
+    for (const k in PART) used[k] = 0;
     let s = 0;
     for (const m of men) {
       if (!m.show) continue;
       const p = m.pose, l = F.limbs(p), bat = m.role === 'bat', ump = m.role === 'ump', shirt = ump ? '#f2b8c6' : KITS[kit[bat ? 0 : 1]], legs = ump ? '#1b1d26' : tint.set(shirt).multiplyScalar(0.55).getStyle();
       X.position.set(m.at[0], 0, m.at[1]); X.rotation.set(0, m.yaw, 0); X.scale.setScalar(SIZE); X.updateMatrix(); root.copy(X.matrix);
       const neck = [p.chest[0], p.chest[1] + 0.07, p.chest[2]];
-      bar('limb', [p.hip[0], p.hip[1] - 0.06, p.hip[2]], neck, 0.22, 0.13, shirt);
+      bar('torso', [p.hip[0], p.hip[1] - 0.06, p.hip[2]], neck, 0.22, 0.13, shirt);
+      bar('limb', [p.hip[0] - 0.08, p.hip[1] - 0.01, p.hip[2]], [p.hip[0] + 0.08, p.hip[1] - 0.01, p.hip[2]], 0.125, 0.135, legs, [0, 0, 1]);
+      const grip = Math.hypot(...p.bat), d = p.bat.map((v) => v / grip), pads = bat || m.role === 'keep';
       for (const i of [0, 1]) {
-        bar('limb', l.elbows[i], l.shoulders[i], 0.075, 0.075, shirt); bar('limb', l.hands[i], l.elbows[i], 0.055, 0.055, m.skin);
-        bar('limb', l.knees[i], l.hips[i], 0.105, 0.105, legs); bar('limb', l.feet[i], l.knees[i], 0.075, 0.075, legs);
-        const f = l.feet[i], toe = bat ? 0.1 : 0.17;
-        bar('box', [f[0], f[1] - 0.03, f[2] - 0.08], [f[0], f[1] - 0.03, f[2] + toe], 0.1, 0.1, ump ? '#15151a' : '#f5f5f5');
-        if (bat || m.role === 'keep') { const k = l.knees[i], w = (v, q) => v + 0.05 * q; bar('box', [w(f[0], bat ? 1 : 0), f[1] + 0.02, w(f[2], 1)], [w(k[0], bat ? 1 : 0), k[1] + 0.12, w(k[2], 1)], 0.19, 0.13, '#f7f7f2'); }
+        bar('limb', l.elbows[i], l.shoulders[i], 0.07, 0.07, shirt); bar('limb', l.hands[i], l.elbows[i], 0.055, 0.055, m.skin);
+        bar('limb', l.knees[i], l.hips[i], 0.105, 0.105, legs); bar('limb', l.feet[i], l.knees[i], pads ? 0.055 : 0.075, pads ? 0.055 : 0.075, legs);
+        const f = l.feet[i], h = l.hands[i];
+        bar('shoe', [f[0], f[1] - 0.02, f[2] - 0.08], [f[0], f[1] - 0.02, f[2] + 0.17], 0.055, 0.06, ump ? '#15151a' : '#f5f5f5');
+        if (pads) { const k = l.knees[i]; bar('pad', [f[0], f[1] + 0.02, f[2] + 0.03], [k[0], k[1] + 0.12, k[2] + 0.045], 0.105, 0.105, '#f7f7f2'); }
+        if (bat) bar('glove', h.map((v, j) => v - d[j] * 0.055), h.map((v, j) => v + d[j] * 0.055), 0.05, 0.055, '#f7f7f2');
+        else if (pads) bar('glove', [h[0], h[1] - 0.08, h[2]], [h[0], h[1] + 0.1, h[2] + 0.03], 0.085, 0.06, KITS[kit[1]]);
+        else piece('hand', h, [0.045, 0.055, 0.045], m.skin);
       }
       if (bat) {                                                            // the bat, from the top hand down through the blade
-        const n = Math.hypot(...p.bat), d = p.bat.map((v) => v / n), g = p.hl.map((v, i) => (v + p.hr[i]) / 2), at = (t) => g.map((v, i) => v + d[i] * t);
-        bar('box', at(-0.12), at(0.18), 0.045, 0.045, '#222'); bar('box', at(0.16), at(0.74), 0.13, 0.055, '#e6c792', [Math.abs(d[0]) > 0.8 ? 0 : 1, Math.abs(d[0]) > 0.8 ? 1 : 0, 0]);
+        holdBat(p.hl.map((v, i) => (v + p.hr[i]) / 2), d);
       }
-      const [hx, hy, hz] = p.head;
-      blob(p.head, [0.115, 0.14, 0.125], m.skin);
-      if (bat) blob([hx, hy + 0.045, hz], [0.15, 0.13, 0.16], KITS[kit[0]]); else blob([hx, hy + 0.07, hz - 0.01], ump ? [0.21, 0.07, 0.22] : [0.128, 0.09, 0.14], ump ? '#f7f3e6' : KITS[kit[1]]);
-      if (!ump) bar('box', [hx, hy + 0.055, hz + 0.08], [hx, hy + 0.045, hz + 0.24], 0.18, 0.02, KITS[kit[bat ? 0 : 1]]);
+      piece('head', p.head, [1.08, 1.08, 1.08], m.skin); piece(ump ? 'hat' : pads ? 'helmet' : 'cap', p.head, [1.1, 1.1, 1.1], ump ? '#f7f3e6' : KITS[kit[bat ? 0 : 1]]);
       const mid = [m.at[0] + (Math.sin(m.yaw) * p.hip[2] + Math.cos(m.yaw) * p.hip[0]) * SIZE, m.at[1] + (Math.cos(m.yaw) * p.hip[2] - Math.sin(m.yaw) * p.hip[0]) * SIZE];
       for (const [tx, tz] of TOWERS) {                                      // four lights, four shadows
         const dx = mid[0] - tx, dz = mid[1] - tz, d = Math.hypot(dx, dz) || 1;
@@ -262,14 +285,15 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   }
 
   // ---------- stumps, ball, fireworks ----------
-  const wood = [];
-  for (const end of [-1, 1]) for (const i of [-1, 0, 1, 2, 3]) {            // three stumps, then two bails that light up
-    const bail = i > 1, m = put(bail ? new T.CylinderGeometry(0.03, 0.03, 0.16, 6).rotateZ(Math.PI / 2) : new T.CylinderGeometry(0.04, 0.04, 0.92, 7), bail ? glow('#5a4632') : mat('#f1c36b'));
-    wood.push({m, end, bail, home: [bail ? (i === 2 ? -0.09 : 0.09) : i * 0.17, bail ? 0.94 : 0.46, end * STUMPS], v: null, spin: null});
+  const wood = [], SHAPE = {stump: model(T, 'stump'), light: model(T, 'light'), bail: model(T, 'bail')}, UNLIT = '#8f8472', LIT = '#ff3b30';
+  for (const end of [-1, 1]) for (const i of [-1, 0, 1, 2, 3]) {            // three stumps and two bails, all with lights in them
+    const bail = i > 1, m = put(SHAPE[bail ? 'bail' : 'stump'], bail ? glow(UNLIT, {vertexColors: true}) : painted), light = bail ? m : new T.Mesh(SHAPE.light, glow('#2a2320'));
+    if (!bail) m.add(light);
+    wood.push({m, light, end, bail, home: [bail ? (i === 2 ? -0.09 : 0.09) : i * 0.17, bail ? 0.94 : 0.46, end * STUMPS], v: null, spin: null});
   }
-  const reset = () => { for (const w of wood) { w.m.position.set(...w.home); w.m.rotation.set(0, 0, 0); w.v = null; if (w.bail) w.m.material.color.set('#5a4632'); } };
-  const smash = (end, hard) => { for (const w of wood) if (w.end === end && (w.bail || hard)) { w.v = [(rng() - 0.5) * 3, (w.bail ? 5 : 2.2) + rng() * 2, (end > 0 ? 1 : -1) * (1.5 + rng() * 3) * (hard ? 1 : 0.4)]; w.spin = [rng() * 12 - 6, rng() * 8 - 4, rng() * 12 - 6]; if (w.bail) w.m.material.color.set('#ff3b30'); } };
-  const ball = put(new T.IcosahedronGeometry(1, 2), glow('#ffffff'), 'white ball'), TAIL = 26;
+  const reset = () => { for (const w of wood) { w.m.position.set(...w.home); w.m.rotation.set(0, 0, 0); w.v = null; w.light.material.color.set(w.bail ? UNLIT : '#2a2320'); } };
+  const smash = (end, hard) => { for (const w of wood) if (w.end === end) w.light.material.color.set(LIT); for (const w of wood) if (w.end === end && (w.bail || hard)) { w.v = [(rng() - 0.5) * 3, (w.bail ? 5 : 2.2) + rng() * 2, (end > 0 ? 1 : -1) * (1.5 + rng() * 3) * (hard ? 1 : 0.4)]; w.spin = [rng() * 12 - 6, rng() * 8 - 4, rng() * 12 - 6]; } };
+  const ball = put(model(T, 'ball'), mat('#fff', {vertexColors: true, toneMapped: false, emissive: '#5a5a55'}), 'white ball'), TAIL = 26;
   const tail = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), new T.MeshBasicMaterial({color: '#ffe2b0', transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false}), TAIL);
   tail.frustumCulled = false; scene.add(tail);
   const N = 420, sparks = {p: new Float32Array(N * 3), c: new Float32Array(N * 3), v: new Float32Array(N * 3), left: 0, next: []}, sg = new T.BufferGeometry();
@@ -482,6 +506,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     physics(dt); shoot(dt);
     const gap = camera.position.distanceTo(ball.position), size = Math.max(0.065, gap * 0.0021 * Math.tan(camera.fov * TAU / 720) / Math.tan(0.13));
     ball.scale.setScalar(size);
+    if (now && now.t > 0 && !calm) ball.rotation.set(-now.t * 24, info && info.spin ? 0.9 : 0.18, Math.PI / 2); else ball.rotation.set(0, 0.18, Math.PI / 2);      // the seam stands up and turns over backwards, or leans for a spinner
     if (now) { const l = now.flown; tail.count = l.length; l.forEach((v, i) => { X.position.copy(v); X.scale.setScalar(Math.min(size, camera.position.distanceTo(v) * size / Math.max(gap, 1)) * 0.85 * (i + 1) / l.length); X.updateMatrix(); tail.setMatrixAt(i, X.matrix); }); X.scale.setScalar(1); tail.instanceMatrix.needsUpdate = true; } else tail.count = 0;
     draw();
   }
