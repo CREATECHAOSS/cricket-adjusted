@@ -918,7 +918,7 @@ def roller(g, green, iron):
 
 def floodlit():
     """2021: a ground at night. The roof has gone: banks of seats climb behind the walls, under white steel and floodlights."""
-    steel, white = '#aebccb', '#e8edf2'; T = dict(wall='#1c2937', low='#111a24', trim='#3a4d61', trim_gloss=0.5, floor='#3f6b3f', shine=0.06, metal='#8fa6ba', bronze='#dbe4ec', back='#0b1118', sill='#27323d')
+    steel, white = '#aebccb', '#e8edf2'; T = dict(wall='#1c2937', low='#111a24', trim='#3a4d61', trim_gloss=0.5, floor='#34553a', shine=0.06, metal='#8fa6ba', bronze='#dbe4ec', back='#0b1118', sill='#27323d')
     r = Room('2021', 17, 9, LONG); top = 5.62; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; cool = (0.9, 0.95, 1); q = random.Random(11)
     g.paint(T['trim'], 0.5); round_top(r, [(0, -0.05), (0.06, -0.05), (0.08, 0), (0.08, 0.06), (-0.3, 0.06), (-0.3, -0.05)], top)
     for s in (-1, 1):                                                       # hoardings round the foot of the walls, with a line of light on them
@@ -950,10 +950,8 @@ def floodlit():
                     with r.glow.at(tx, tall, z, yaw):
                         with r.glow.at(0, 0, 0, pitch=-0.42), r.glow.at((j - 2.5) * 0.72, 0.35 + 0.7 * i, -0.02): r.glow.paint((0.93, 0.97, 1), 0, 0, 0, 7).ball(0, 0, 0, (0.23, 0.23, 0.06), 8, 5)
             m = (tx + math.sin(yaw) * -0.6, tall + 1.3, z - math.cos(yaw) * 0.6); r.light('SPOT', m, (0, 0, -L / 2 + (z + L / 2) * 0.25), 60000, cool, 0.7, 1.3, 0.5); r.lamp(m, (1.35, 1.45, 1.6), 5, 6.5)
-    z0, z1 = -(L - 20.12) / 2, -(L + 20.12) / 2                             # a pitch at its true size: 22 yards by 10 feet
-    r.flat('pitch', [(-1.525, 0.012, z0 + 1.22), (1.525, 0.012, z0 + 1.22), (1.525, 0.012, z1 - 1.22), (-1.525, 0.012, z1 - 1.22)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (3.05, 22.56), '#b79f72', 0.08, 0, STONE); g.paint('#f3f3ee', 0.1)
-    for z, to in ((z0, -1), (z1, 1)): g.box(0, 0.0125, z, 2.64, 0.003, 0.05, 0.001).box(0, 0.0125, z + to * 1.22, 3.6, 0.003, 0.05, 0.001); [g.box(x, 0.0125, z - to * 0.0, 0.05, 0.003, 2.44, 0.001) for x in (-1.32, 1.32)]
-    r.sky = (0.03, 0.045, 0.08); r.expo = 0.62; aims(r, 300, cool, y=8.2, page=False); stands(r, '2021', '#2a5fa0'); r.put(roller('#2c5a3a', '#4a4f55'), -5.2, 0, -25.4, 0.7)
+    r.sky = (0.03, 0.045, 0.08); r.expo = 0.46;                             # the page draws the pitch
+    aims(r, 300, cool, y=8.2, page=False); stands(r, '2021', '#2a5fa0'); r.put(roller('#2c5a3a', '#4a4f55'), -5.2, 0, -25.4, 0.7)
     for x, z in ((-X + 0.45, 16.3), (X - 0.45, 9.1), (-X + 0.45, 9.1), (X - 0.45, 16.3)): r.put(slat_bench('#c9d2da', '#2c3947'), x, 0, -z, math.pi / 2)
     return r
 
