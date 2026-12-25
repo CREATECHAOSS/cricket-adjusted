@@ -1,8 +1,9 @@
 // A floodlit ground in 3D that acts out deliveries. world() builds and moves the scene and needs no screen; mount() puts it on a page.
-// The bat, ball, stumps and the players' parts were modelled in Blender (blender/stadium_models.py); every other shape is made here in code. The cricket is decided elsewhere (assets/draft-engine.js).
-import {ROPE, STUMPS, CREASE, KEEPER, BOWLER, FIELD, TIERS, plan, approach, struck, ballAt} from './stadium-plan.mjs';
+// The bat, ball, stumps and the players' parts were modelled in Blender (blender/stadium_models.py), and so was the stadium round them (assets/arena.mjs). The cricket is decided elsewhere (assets/draft-engine.js).
+import {ROPE, STUMPS, CREASE, KEEPER, BOWLER, FIELD, plan, approach, struck, ballAt} from './stadium-plan.mjs';
 import * as F from './stadium-figures.mjs';
 import {MODELS} from './stadium-models.mjs';
+import {arena, sheet, turf, TOWERS} from './arena.mjs';
 
 const TAU = Math.PI * 2, SIZE = 1.3;                                        // figures are drawn 1.3 times life size, to be seen from the stands
 const KITS = ['#e8602c', '#2f7fe0'], SKIN = ['#b07a52', '#c99468', '#8a5a3a', '#e0b48c', '#6d4530', '#d8a47a'];
@@ -24,7 +25,7 @@ export function model(T, name) {
   return g;
 }
 
-export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
+export function world(T, {crowd = 18000, calm = false, seed = 11, small = false, art = null} = {}) {
   const rng = dice(seed), scene = new T.Scene(), camera = new T.PerspectiveCamera(38, 16 / 9, 0.5, 900);
   scene.background = new T.Color('#0b1430');
   scene.fog = new T.Fog('#2a2148', 230, 640);
@@ -33,23 +34,10 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
   scene.add(new T.HemisphereLight('#cfdcff', '#31502c', 1.9));
   for (const [x, z, k] of [[70, -50, 1.7], [-80, 40, 1.1]]) { const l = new T.DirectionalLight('#fff4e0', k); l.position.set(x, 90, z); scene.add(l); }
 
-  { // the sky: dusk at the edge, night overhead
-    const g = new T.SphereGeometry(700, 32, 24), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new T.Color(), stops = [[-0.05, '#e08a5c'], [0.06, '#b2577a'], [0.17, '#4f3b86'], [0.36, '#1a2357'], [1, '#070c22']].map(([h, v]) => [h, new T.Color(v)]);
-    for (let i = 0; i < p.count; i++) {
-      const h = clamp(p.getY(i) / 700, -0.05, 1), west = 0.62 + 0.38 * Math.max(p.getZ(i) / 700, 0), k = Math.max(stops.findIndex((s) => h <= s[0]), 1), [a, b] = [stops[k - 1], stops[k]];
-      c.copy(a[1]).lerp(b[1], (h - a[0]) / (b[0] - a[0])).multiplyScalar(lerp(west, 1, clamp(h * 3)));
-      col.set([c.r, c.g, c.b], i * 3);
-    }
-    g.setAttribute('color', new T.BufferAttribute(col, 3));
-    const sky = put(g, new T.MeshBasicMaterial({vertexColors: true, side: T.BackSide, depthWrite: false, fog: false, toneMapped: false}), 'sky');
-    sky.renderOrder = -1;
-    const pos = [], shine = [];
-    for (let i = 0; i < 500; i++) { const a = rng() * TAU, y = 0.3 + 0.7 * rng(), r = Math.sqrt(1 - y * y), v = 0.25 + 0.75 * rng() ** 3; pos.push(Math.sin(a) * r * 680, y * 680, Math.cos(a) * r * 680); shine.push(v, v, v); }
-    const s = new T.BufferGeometry(); s.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); s.setAttribute('color', new T.Float32BufferAttribute(shine, 3));
-    scene.add(new T.Points(s, new T.PointsMaterial({size: 1.6, sizeAttenuation: false, vertexColors: true, fog: false})));
-  }
+  const {group, cheer} = arena(T, {crowd, small, calm, rng, art, kits: KITS, skins: SKIN});      // sky, city, stands, crowd, floodlights and grass
+  scene.add(group);
 
-  // ---------- grass ----------
+  // ---------- the middle ----------
   const flat = (list) => {                                                  // [[x, z, w, d, y, color], ...] as one mesh
     const pos = [], col = [], c = new T.Color();
     for (const [x, z, w, d, y, color] of list) {
@@ -65,18 +53,9 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
     g.computeVertexNormals();
     return g;
   };
-  { // mown in stripes, each a strip of quads cut to the circle
-    const R = 72, pos = [], col = [], light = new T.Color('#4f9a3d'), dark = new T.Color('#3f8433');
-    for (let x = -R; x < R; x += 1.5) {
-      const h = (v) => Math.sqrt(Math.max(R * R - v * v, 0)), a = h(x), b = h(x + 1.5), c = Math.floor((x + R) / 6) % 2 ? light : dark;
-      pos.push(x, 0, -a, x, 0, a, x + 1.5, 0, b, x, 0, -a, x + 1.5, 0, b, x + 1.5, 0, -b);
-      for (let i = 0; i < 6; i++) col.push(c.r, c.g, c.b);
-    }
-    put(shape(pos, col), mat('#fff', {vertexColors: true}), 'grass');
-  }
   const white = '#f4f4ee', marks = [[0, 0, 3.05, 22.6, 0.02, '#cdb583'], [0, 0, 1.3, 19, 0.028, '#d8c294']];
   for (const s of [-1, 1]) marks.push([0, s * CREASE, 3.6, 0.09, 0.04, white], [0, s * STUMPS, 2.64, 0.09, 0.04, white], [1.32, s * 10, 0.09, 2.4, 0.04, white], [-1.32, s * 10, 0.09, 2.4, 0.04, white]);
-  put(flat(marks), mat('#fff', {vertexColors: true}), 'pitch');
+  put(flat(marks), turf(mat('#fff', {vertexColors: true})), 'pitch');
   { // the 30-yard ring: a dashed line round both sets of stumps
     const l = [];
     for (let i = 0; i < 88; i++) { const a = i / 88 * TAU; l.push([Math.sin(a) * 27.4, Math.cos(a) * 27.4 + Math.sign(Math.cos(a)) * STUMPS, 0.5, 0.5, 0.03, white]); }
@@ -85,63 +64,7 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
   const rope = put(new T.TorusGeometry(ROPE, 0.16, 5, 120), mat('#fff'), 'rope');
   rope.rotation.x = Math.PI / 2; rope.position.y = 0.12;
 
-  // ---------- stands ----------
-  const lathe = (pts, m, name) => put(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), 96), m, name);
-  const steps = ([r0, y0, r1, y1], rows) => { const l = [[r0, 0.3]]; for (let i = 0; i < rows; i++) { const r = lerp(r0, r1, i / rows), y = lerp(y0, y1, i / (rows - 1)); l.push([r, y], [lerp(r0, r1, (i + 1) / rows), y]); } return l; };
-  const both = {side: T.DoubleSide}, ROWS = [13, 15], concrete = mat('#39456b', both);
-  lathe(steps(TIERS[0], ROWS[0]), concrete, 'lower');
-  lathe([[89, 12.5], ...steps(TIERS[1], ROWS[1]).slice(1)], concrete, 'upper');
-  lathe([[88, 13], [90, 13], [90, 17]], mat('#1b2444', both), 'gap');
-  lathe([[109, 32], [113, 32], [114, 0]], mat('#28335a', both), 'wall');
-  lathe([[97, 41], [104, 43.5], [117, 42], [117, 40.6], [104, 42.4], [97, 40.4]], mat('#d5dcee', both), 'roof');
-  const strip = (r, y, color, w = 0.2) => { const m = put(new T.TorusGeometry(r, w, 4, 120), glow(color)); m.rotation.x = Math.PI / 2; m.position.y = y; return m; };
-  strip(97, 40.6, '#fff3d0', 0.28); strip(114.6, 27, KITS[0], 0.35); strip(115.2, 13, KITS[1], 0.35);
-  { // light fins up the outside wall
-    const fins = new T.InstancedMesh(new T.BoxGeometry(0.5, 30, 1.2), glow('#7f9cff'), 64);
-    for (let i = 0; i < 64; i++) { const a = (i + 0.5) / 64 * TAU; fins.setMatrixAt(i, new T.Matrix4().makeRotationY(a).setPosition(Math.sin(a) * 114.2, 16, Math.cos(a) * 114.2)); }
-    scene.add(fins);
-  }
-  const led = strip(90.2, 15, '#ffb27a', 0.3);
-  const posts = new T.InstancedMesh(new T.CylinderGeometry(0.35, 0.5, 42, 6), mat('#8c97b8'), 32), M = new T.Matrix4();
-  for (let i = 0; i < 32; i++) posts.setMatrixAt(i, M.makeTranslation(Math.sin(i / 32 * TAU) * 114, 21, Math.cos(i / 32 * TAU) * 114));
-  scene.add(posts);
-  put(new T.CircleGeometry(620, 48), mat('#0d1528')).rotation.x = -Math.PI / 2;
-  scene.children[scene.children.length - 1].position.y = -0.6;
-  { // the town outside
-    const pos = [], col = [], c = new T.Color();
-    for (let i = 0; i < 1500; i++) { const a = rng() * TAU, r = 150 + 380 * rng() ** 0.7; pos.push(Math.sin(a) * r, 0.5 + rng() * rng() * 26, Math.cos(a) * r); c.set(rng() < 0.75 ? '#ffc37a' : '#a9c6ff').multiplyScalar(0.35 + rng() * 0.65); col.push(c.r, c.g, c.b); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    scene.add(new T.Points(g, new T.PointsMaterial({size: 1.5, vertexColors: true, fog: false})));
-  }
-  { // lamps under the roof, and phones held up in the seats
-    const pos = [], col = [];
-    for (let i = 0; i < 150; i++) { const a = i / 150 * TAU; pos.push(Math.sin(a) * 104, 42, Math.cos(a) * 104); col.push(1, 0.93, 0.78); }
-    for (let i = 0; i < 260; i++) { const a = rng() * TAU, [r0, y0, r1, y1] = TIERS[rng() < 0.4 ? 0 : 1], q = 0.2 + rng() * 0.75, v = 0.5 + rng() * 0.5; pos.push(Math.sin(a) * lerp(r0, r1, q), lerp(y0, y1, q) + 1.5, Math.cos(a) * lerp(r0, r1, q)); col.push(v, v, v); }
-    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    scene.add(new T.Points(g, new T.PointsMaterial({size: 0.62, vertexColors: true, fog: false, toneMapped: false})));
-  }
-  for (const s of [-1, 1]) { const m = put(new T.BoxGeometry(15, 6, 0.4), mat('#0c0f18')); m.position.set(0, 3.4, s * 70.6); }     // sight screens
-
-  // ---------- floodlights ----------
-  const TOWERS = [45, 135, 225, 315].map((d) => [Math.sin(d * TAU / 360) * 124, Math.cos(d * TAU / 360) * 124]);
-  const mast = new T.InstancedMesh(new T.CylinderGeometry(0.8, 1.6, 66, 8), mat('#9aa5c4'), 4), lamps = new T.InstancedMesh(new T.SphereGeometry(0.85, 8, 6), glow('#fffbe8'), 4 * 28);
-  scene.add(mast, lamps);
-  const X = new T.Object3D(), HALO = halo();
-  TOWERS.forEach(([x, z], i) => {
-    mast.setMatrixAt(i, M.makeTranslation(x, 33, z));
-    X.position.set(x, 69, z); X.lookAt(0, 0, 0); X.updateMatrix();
-    const back = put(new T.BoxGeometry(17, 10, 0.6), mat('#2a3350')); back.position.copy(X.position); back.quaternion.copy(X.quaternion);
-    for (let k = 0; k < 28; k++) lamps.setMatrixAt(i * 28 + k, new T.Matrix4().multiplyMatrices(X.matrix, new T.Matrix4().makeTranslation((k % 7 - 3) * 2.3, (Math.floor(k / 7) - 1.5) * 2.3, 0.6)));
-    if (HALO) { const s = new T.Sprite(new T.SpriteMaterial({map: HALO, color: '#dfe9ff', blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.75, fog: false})); s.position.set(x * 0.985, 68.5, z * 0.985); s.scale.setScalar(58); scene.add(s); }
-  });
-  function halo() {
-    if (typeof document === 'undefined') return null;
-    const c = document.createElement('canvas'), g = c.getContext && c.getContext('2d'); c.width = c.height = 128;
-    if (!g) return null;
-    const r = g.createRadialGradient(64, 64, 2, 64, 64, 64); r.addColorStop(0, '#fff'); r.addColorStop(0.18, 'rgba(255,255,255,.42)'); r.addColorStop(0.5, 'rgba(255,255,255,.1)'); r.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = r; g.fillRect(0, 0, 128, 128);
-    return new T.CanvasTexture(c);
-  }
+  const X = new T.Object3D();
   // Words on the boards and the big screens are drawn on canvases; without one they stay plain.
   function panel(w, h) {
     if (typeof document === 'undefined') return null;
@@ -152,7 +75,7 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
     return {g, t, w, h};
   }
   const boards = panel(2048, 64), screen = panel(1024, 512);
-  const ring = put(new T.CylinderGeometry(69.4, 69.4, 1.25, 96, 1, true), boards ? glow('#fff', {map: boards.t, side: T.BackSide}) : glow('#243a78', both), 'boards');
+  const ring = put(new T.CylinderGeometry(69.4, 69.4, 1.25, 96, 1, true), boards ? glow('#fff', {map: boards.t, side: T.BackSide}) : glow('#243a78', {side: T.BackSide}), 'boards');
   ring.position.y = 0.75;
   if (boards) { boards.t.wrapS = T.RepeatWrapping; boards.t.repeat.x = -8; }
   const banner = (text, back = '#14224e', ink = '#ffffff') => {
@@ -162,9 +85,11 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
     for (let i = 0; i < 4; i++) g.fillText(text, (i + 0.5) * w / 4, h / 2 + 2, w / 4 - 30);
     t.needsUpdate = true;
   };
+  const ribbon = put(new T.CylinderGeometry(89.5, 89.5, 1.5, 96, 1, true), boards ? glow('#ffd9b8', {map: boards.t, side: T.BackSide}) : glow('#6b4a33', {side: T.BackSide}), 'ribbon');      // the same words, along the front of the upper tier
+  ribbon.position.y = 16.75;
   for (const s of [-1, 1]) {
-    const back = put(new T.BoxGeometry(35, 18.5, 1.4), mat('#141b30')), face = put(new T.PlaneGeometry(33, 16.5), screen ? glow('#fff', {map: screen.t}) : glow('#1c2c5c'));
-    back.position.set(0, 52.4, s * 109); face.position.set(0, 52.4, s * 108.2); face.rotation.y = s > 0 ? Math.PI : 0;
+    const face = put(new T.PlaneGeometry(33, 16.5), screen ? glow('#fff', {map: screen.t}) : glow('#1c2c5c'));
+    face.position.set(0, 52.4, s * 108.2); face.rotation.y = s > 0 ? Math.PI : 0;
   }
   // info: {score: '143/4', note: 'Need 20 from 12', team: 'My XI', side: 0 or 1}; big: a word that fills the screen
   function board(info, big) {
@@ -178,41 +103,6 @@ export function world(T, {crowd = 9000, calm = false, seed = 11} = {}) {
       g.fillStyle = '#ffd9a8'; g.font = '600 58px system-ui,sans-serif'; g.fillText(info.note || '', w / 2, 440, w - 60);
     }
     t.needsUpdate = true;
-  }
-
-  // ---------- the crowd ----------
-  const cheer = {uCheer: {value: new T.Vector2(0, 0)}, uTime: {value: 0}, uWave: {value: -9}};
-  {
-    const body = new T.BoxGeometry(0.62, 0.8, 0.4).toNonIndexed(), head = new T.OctahedronGeometry(0.24, 0), n = body.attributes.position.count, k = head.attributes.position.count;
-    body.translate(0, 0.4, 0); head.translate(0, 1.03, 0);
-    const join = (name) => { const a = body.attributes[name].array, b = head.attributes[name].array, o = new Float32Array(a.length + b.length); o.set(a); o.set(b, a.length); return new T.BufferAttribute(o, 3); };
-    const g = new T.BufferGeometry(); g.setAttribute('position', join('position')); g.setAttribute('normal', join('normal'));
-    g.setAttribute('aHead', new T.BufferAttribute(new Float32Array(n + k).fill(1, n), 1));
-    const seats = [];
-    TIERS.forEach(([r0, y0, r1, y1], t) => { for (let row = 0; row < ROWS[t]; row++) { const r = lerp(r0, r1, (row + 0.55) / ROWS[t]), y = lerp(y0, y1, row / (ROWS[t] - 1)), m = Math.floor(TAU * r / 0.85); for (let i = 0; i < m; i++) { const a = i / m * TAU; if ((a * 24 / TAU) % 1 > 0.045 && !(t === 0 && row < 6 && Math.abs(Math.sin(a)) < 0.12)) seats.push([r, y, a]); } } });
-    for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }       // any prefix is spread over the whole ground
-    const count = Math.min(crowd, seats.length), m = mat('#fff'), people = new T.InstancedMesh(g, m, count), extra = new Float32Array(count * 4), c = new T.Color();
-    for (let i = 0; i < count; i++) {
-      const [r, y, a] = seats[i], end = Math.sin(a * 3 + 0.6) + rng() * 1.6 - 0.8, side = end > 0 ? 0 : 1, q = rng();
-      X.position.set(Math.sin(a) * r, y, Math.cos(a) * r); X.rotation.set(0, a + Math.PI, 0); X.scale.setScalar(0.92 + rng() * 0.22); X.updateMatrix();
-      people.setMatrixAt(i, X.matrix);
-      c.set(q < 0.6 ? KITS[side] : ['#f0f0ea', '#e7c84f', '#46526f', '#b9443c', '#2b7a5b', '#d98fb0'][Math.floor(rng() * 6)]).multiplyScalar(0.62 + rng() * 0.45);
-      people.setColorAt(i, c);
-      extra.set([rng(), side, a, SKIN.length * rng()], i * 4);
-    }
-    X.scale.setScalar(1); X.rotation.set(0, 0, 0);
-    g.setAttribute('aSeat', new T.InstancedBufferAttribute(extra, 4));
-    m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, cheer);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aSeat;\nattribute float aHead;\nuniform vec2 uCheer;\nuniform float uTime;\nuniform float uWave;')
-        .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb=mix(vColor.rgb,mix(vec3(.08,.03,.015),vec3(.5,.24,.12),fract(aSeat.w)),aHead);')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-float joy=mix(uCheer.x,uCheer.y,aSeat.y);
-float away=abs(mod(aSeat.z-uWave+3.14159,6.28318)-3.14159);
-transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.:.8*smoothstep(.32,0.,away));`);
-    };
-    people.name = 'crowd';
-    scene.add(people);
   }
 
   // ---------- people on the field ----------
@@ -317,7 +207,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
 
   // ---------- one delivery ----------
   let now = null, clock = 0, idle = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
-  const pos = [0, 60, -130], look = [0, 0, 0];
+  const pos = [47, 44, 69], look = [0, 4, 0];                                  // inside the ground, clear of the roof and the screens
   const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
   let fov = 40, field = FIELD, held = false;                                 // field: where the fielders stand for this ball; held: the camera waits behind the batter
   const face = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
@@ -444,9 +334,9 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
       if (sparks.left <= 0) { fire.visible = false; sparks.v.fill(0); sparks.p.fill(-999); }
     }
     joy = joy.map((v) => Math.max(v - dt * 0.42, 0));
-    cheer.uCheer.value.set(calm ? 0 : Math.min(joy[0], 1), calm ? 0 : Math.min(joy[1], 1)); cheer.uTime.value = clock;
+    cheer.uCheer.value.set(calm ? 0 : Math.min(joy[0], 1), calm ? 0 : Math.min(joy[1], 1)); cheer.uTime.value = calm ? 0 : clock;
     cheer.uWave.value = !calm && !now && idle > 5 ? ((idle - 5) * 0.9) % TAU : -9;                                                        // a Mexican wave when play stops
-    if (!calm) led.material.color.setHSL(0.07, 1, 0.62 + 0.2 * Math.sin(clock * 2)); if (boards && !calm) boards.t.offset.x += dt * 0.03;
+    if (boards && !calm) boards.t.offset.x += dt * 0.03;
   }
 
   // ---------- cameras ----------
@@ -472,10 +362,10 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     if (mode === 'free') return;
     const tv = [2.5, 15, -61], pitch = [0, 1.1, 1.5];
     if (!now) {
-      if (calm && !held) aim([0, 46, -118], [0, 0, 6], 38, 1);
-      else if (idle > HOLD && !held) { drone += dt * 0.07; aim([Math.sin(drone) * 98, 64 + 6 * Math.sin(drone * 1.7), Math.cos(drone) * 98], [0, 2, 0], 42, 1 - Math.exp(-dt * 1.4)); }       // inside the roof, which would hide the front of the ground
+      if (calm && !held) aim([-30, 47, -78], [0, 0, 4], 46, 1);
+      else if (idle > HOLD && !held) { drone += dt * 0.07; const up = 0.5 - 0.5 * Math.cos(drone * 1.3 + 0.9); aim([Math.sin(drone) * 84, 27 + 36 * up, Math.cos(drone) * 84], [0, 9 - 8 * up, 0], 50, 1 - Math.exp(-dt * 1.4)); }       // round the ground inside the edge of the roof, up to see the field and down to see the stands
     } else if (calm && now.live) facingView(o, now.t, now.contact, dt);
-    else if (calm) aim([0, 40, -96], [0, 0, 6], 40, 1);
+    else if (calm) aim([-22, 34, -80], [0, 0, 4], 44, 1);
     else if (mode === 'eyes' && !now.live && now.t < now.contact + 0.05) aim([-0.35, 2.15, CREASE - 0.45], now.t < 0 ? [-0.6, 1.9, -12] : [lerp(-0.6, o[0], 0.5), Math.max(o[1], 0.9), Math.min(o[2] - 4, 2)], 62, 1);
     else {
       const {e, p, t, dir, contact, deep} = now, how = p.out && p.out.how;
@@ -519,8 +409,8 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
 
 // Puts the ground in `host` and returns {play(event, info, speed), skip, win, show, close}. play() resolves when the ball is dead.
 export async function mount(host, three) {
-  const T = await import(three), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700;
-  const renderer = new T.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'}), w = world(T, {crowd: small ? 4500 : 9000, calm});
+  const T = await import(three), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, art = await sheet(T);
+  const renderer = new T.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'}), w = world(T, {crowd: small ? 9000 : 18000, calm, small, art});
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
   const el = renderer.domElement;
@@ -562,6 +452,6 @@ export async function mount(host, three) {
     runIn(info, rate = 1) { finish(); speed = rate; w.runIn(info); wake(); return new Promise((ok) => { done = ok; }); }, release: (d, o, at, i) => w.release(d, o, at, i), mark: (want, got) => { w.mark(want, got); wake(); },
     skip: finish, busy: () => !!done, win: (side) => { w.win(side); wake(); }, board: (i) => { w.board(i); wake(); },
     view(m) { w.mode(m); orbit.enabled = m === 'free'; el.style.touchAction = m === 'free' ? 'none' : 'pan-y'; if (m === 'free') { w.camera.position.set(0, 24, -52); w.camera.fov = 45; w.camera.updateProjectionMatrix(); orbit.target.set(0, 1, 2); orbit.update(); } stir = performance.now(); wake(); },
-    close() { closed = true; finish(); cancelAnimationFrame(raf); size.disconnect(); sight.disconnect(); document.removeEventListener('visibilitychange', onHide); orbit.dispose(); w.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); el.remove(); },
+    close() { closed = true; finish(); cancelAnimationFrame(raf); size.disconnect(); sight.disconnect(); document.removeEventListener('visibilitychange', onHide); orbit.dispose(); if (art) art.dispose(); w.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); el.remove(); },
   };
 }
