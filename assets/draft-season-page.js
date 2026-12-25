@@ -122,7 +122,7 @@
         make('small', null, !g.inn ? `at ${place(s, g)}` : `${g.tied && !g.so ? `Tied: ${s.names[g.won]} go through, having finished higher` : g.won == null ? 'Tied' : `${s.names[g.won]} won ${margin(g)}`}. ${s.called[g.star]}: ${g.starFor}`));
     }
     function tableCard() {
-      return make('section.tc-card', null, make('h3.tc-h3', null, 'Table'), make('div.df-scroll', null, make('table.tc-table.df-league', null, make('caption.tc-vh', null, 'League table'),
+      return make('section.tc-card', {id: 'df-table'}, make('h3.tc-h3', null, 'Table'), make('div.df-scroll', null, make('table.tc-table.df-league', null, make('caption.tc-vh', null, 'League table'),
         heads([['Team'], ['P', 'Played'], ['W', 'Won'], ['L', 'Lost'], ['T', 'Tied', 1], ['NRR', 'Net run rate'], ['Pts', 'Points']]),
         make('tbody', null, L.standings(s).map((r, i) => make(`tr${r.team === 0 ? '.is-you' : ''}${i === 3 ? '.is-cut' : ''}`, null, make('td', null, `${i + 1}  `, s.names[r.team]), num(r.p, r.w, r.l), make('td.tc-num.df-hide', null, String(r.t)), num(r.p ? signed(r.nrr, 2) : '–', r.pts)))))),
         make('p.tc-note', null, 'Two points for a win, one each for a tie. A side bowled out is charged its full 20 overs in net run rate. The top four go through.'));
@@ -155,7 +155,7 @@
       if (s.finals.length) rounds.push(['Play-offs', s.finals]);
       const last = s.stage === 'finals' || s.stage === 'done' ? ROUNDS : Math.max(0, s.round - 1), at = shown == null ? last : shown;
       const talk = at === last ? L.headlines(s) : [];
-      return make('section.tc-card', null, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Results and fixtures'),
+      return make('section.tc-card', {id: 'df-results'}, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Results and fixtures'),
         make('label', null, 'Round', make('select.dash-select', {'data-key': 'round', onchange: (e) => { shown = +e.target.value; hub(); }}, rounds.map(([t], i) => make('option', {value: i, selected: i === at}, t))))),
         talk.length ? make('ul.df-news', {'aria-label': 'Talking points'}, talk.map((t) => make('li', null, t))) : null,
         make('ul.df-games', null, rounds[at][1].map(gameRow)));
@@ -163,7 +163,7 @@
     function statsCards() {
       const board = (title, k, cols, row) => make('section.tc-card', null, make('h3.tc-h3', null, title), make('div.df-scroll', null, make('table.tc-table.df-board', null, heads(cols),
         make('tbody', null, L.leaders(s, k, 8).map((r) => make(`tr${r.team === 0 ? '.is-you' : ''}`, null, make('td', null, r.name, make('small', null, s.names[r.team])), num(...row(r.x))))))));
-      return make('div.df-three', null,
+      return make('div.df-three', {id: 'df-stats'},
         board('Most runs', 'r', [['Batter'], ['Runs'], ['SR', 'Runs per 100 balls'], ['Best']], (x) => [x.r, x.b ? Math.round(100 * x.r / x.b) : '–', x.hs ? x.hs[0] + (x.hs[1] ? '*' : '') : '–']),
         board('Most wickets', 'w', [['Bowler'], ['Wkts'], ['Econ', 'Runs an over'], ['Best']], (x) => [x.w, (6 * x.c / x.bb).toFixed(1), `${x.bf[0]}/${x.bf[1]}`]),
         board('Most valuable', 'v', [['Player'], ['Value', 'Runs more than an average player facing and bowling the same balls'], ['Matches']], (x) => [signed(x.v, 0), x.m]));
@@ -186,7 +186,7 @@
       const move = (i, d) => change(() => { [s.xi[i], s.xi[i + d]] = [s.xi[i + d], s.xi[i]]; });
       const small = (key, label, text, fn, off) => make('button', {type: 'button', 'data-key': key, 'aria-label': label, disabled: off, onclick: fn}, text);
       const n = (i) => plan.filter((x) => x === i).length;
-      return make('section.tc-card', null, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Your eleven, in batting order'), btn('Pick the best eleven', () => change(() => { s.xi = L.pickXI(s, 0); }, 'Best eleven picked.'))),
+      return make('section.tc-card', {id: 'df-squad'}, make('div.tc-card-head', null, make('h3.tc-h3', null, 'Your eleven, in batting order'), btn('Pick the best eleven', () => change(() => { s.xi = L.pickXI(s, 0); }, 'Best eleven picked.'))),
         make('ol.df-sheet.df-eleven', null, s.xi.map((id, i) => make('li', null, make('small', null, String(i + 1)), about(id), make('small', null, n(i) ? plural(n(i), 'over') : ''),
           make('span.df-move', null, small(`up-${id}`, `Move ${L.get(id).name} up`, '↑', () => move(i, -1), !i), small(`down-${id}`, `Move ${L.get(id).name} down`, '↓', () => move(i, 1), i === s.xi.length - 1),
             small(`rest-${id}`, `Rest ${L.get(id).name}`, 'Rest', () => change(() => { s.xi.splice(i, 1); }, `${L.get(id).name} rested.`)))))),
@@ -254,13 +254,14 @@
         return g.k && g.won !== 0 ? so || null : g.k && g.won === 0 ? so + (g.k === 'final' ? 'You are the champions.' : g.k === 'el' ? 'You are in the second qualifier.' : 'You are in the final.') : null;
       }});
     }
+    const clubhouse = () => root.ClubhouseCard && root.ClubhouseCard({make, C, L, career: () => c});
     function hub() {
       if (s.stage === 'done') { lastPage(); return; }
       if (s.stage === 'keep') { extra.keepPage(); return; }
       if (s.stage === 'auction') { extra.auctionPage(); return; }
       step('sheets', true);
       if (s.stage === 'window') { swapPage(); return; }
-      draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), raceCard(), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(),
+      draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), raceCard(), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(), clubhouse(),
         make('div.df-row', {style: 'align-items:center'}, btn('Leave the season', setup, '.tc-btn-ghost'), make('span.tc-note', null, saving ? 'It is saved in this browser after every round.' : '')));
     }
 
@@ -311,7 +312,7 @@
         make('p.df-deck', null, `${mine ? 'You' : 'They'} ${how} at ${place(s, final)}. ${who(final.star)} was the player of the match: ${final.starFor}.`),
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
         sacked || s.real ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, s.real ? 'A game, not a forecast: play it again and somebody else may well win.' : sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
-      extra.verdict(go),
+      extra.verdict(go), clubhouse(),
       extra.classCard(),
       raceCard(true), c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
@@ -326,7 +327,7 @@
       say(mine ? 'You are the champions.' : `${s.names[champ]} are champions.`);
     }
 
-    const extra = root.DraftCareerPage(Object.assign({}, kit, {L, C, btn, draw, now, mood, plural, nth, signed, num, heads, save, hub, TITLES, CALLED, career: () => c, view: () => view}));
+    const extra = root.DraftCareerPage(Object.assign({}, kit, {L, C, btn, draw, now, mood, plural, nth, signed, num, heads, save, hub, clubhouse, TITLES, CALLED, career: () => c, view: () => view}));
     return {fields, clubs, saved, begin, resume};
   };
 })(window);
