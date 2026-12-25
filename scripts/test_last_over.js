@@ -1,7 +1,7 @@
 // Tests for The Last Over's rules, assets/last-over-core.js, and for how the 3D ground plays them out.
 // node scripts/test_last_over.js [rules|perfect|sharp|...]: one part, so scripts/test_last_over.py can run the parts side by side.
 'use strict';
-const assert = require('assert/strict'), path = require('path'), {L, D, trial, PLAYS} = require('./last_over_check.js');
+const assert = require('assert/strict'), path = require('path'), {L, D, trial, chance, PLAYS} = require('./last_over_check.js');
 const part = process.argv[2] || 'rules', check = require(path.join(__dirname, '..', 'data', 'last-over', 'check.json'));
 
 async function rules() {
@@ -63,9 +63,32 @@ async function rules() {
   assert.equal(D.famous.length, new Set(D.famous).size);
   console.log(`${n} balls and ${D.chases.length} chases ok`);
 }
+async function days() {
+  const fs = require('fs'), {WANT} = require('./last_over_days.js'), file = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'last-over', 'days.json'), 'utf8')), days = L.Days(file), ids = new Set(D.chases.map((c) => c.id));
+  assert(file.days.length >= 366 && file.days.every(([id]) => ids.has(id)));
+  const last = {};
+  file.days.forEach(([id], i) => { assert(!(id in last) || i - last[id] >= 200, id); last[id] = i; });
+  assert.equal(days.no(new Date(2026, 11, 25, 0, 0, 1)), 1); assert.equal(days.no(new Date(2026, 11, 25, 23, 59)), 1); assert.equal(days.no(new Date(2026, 11, 26, 0, 1)), 2); assert.equal(days.no(new Date(2027, 11, 25)), 366); assert.equal(days.no(new Date(2020, 0, 1)), 1);
+  assert.deepEqual(days.pick(1), days.pick(1 + file.days.length));
+  // kind on Mondays, hard on Sundays, on the first 12 weeks
+  const by = Array.from({length: 7}, () => []);
+  for (let i = 0; i < 84; i++) { const day = new Date(Date.UTC(2026, 11, 25 + i)).getUTCDay(), {id, seed} = days.pick(i + 1); by[day].push(chance(D.chases.find((c) => c.id === id), seed, 40)); }
+  const mean = by.map((l) => l.reduce((a, b) => a + b, 0) / l.length);
+  mean.forEach((m, i) => assert(Math.abs(m - WANT[i]) < 0.09, `day ${i}: ${m} instead of ${WANT[i]}`));
+  for (const [a, b] of [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0]]) assert(mean[a] > mean[b], `${mean}`);
+  // a half-played over picks up where it was; the record counts each day once
+  const {id, seed} = days.pick(3), c = D.chases.find((x) => x.id === id), taps = [['leg', 1, 0.0213], ['off', 0, -0.031], ['straight', 0, null]];
+  let s = L.start(c, D.players, seed); for (const [zone, air, late] of taps) if (!s.done) s = L.after(s, L.hit(s, L.bowl(s), {zone, air: !!air}, late));
+  assert.deepEqual(L.resume(c, D.players, seed, JSON.parse(JSON.stringify(taps))), s);
+  let r = L.tally(undefined, 4, true); r = L.tally(r, 5, true); assert.deepEqual([r.run, r.best, r.played, r.won], [2, 2, 2, 2]); assert.equal(L.tally(r, 5, false), r);
+  r = L.tally(r, 7, true); assert.deepEqual([r.run, r.best], [1, 2]); r = L.tally(r, 8, false); assert.deepEqual([r.run, r.played, r.won], [0, 4, 3]);
+  let e = L.start(c, D.players, seed); while (!e.done) e = L.after(e, L.hit(e, L.bowl(e), {zone: 'off', air: true}, L.LAG));
+  const text = L.share(3, e, 'https://x/'); assert.match(text, /^The Last Over 3: (won|tied|lost)/); assert(!text.includes(c.team) && !text.includes(D.players[c.bat[0]][0])); assert.equal(text.split('\n').length, 3);
+  console.log(`${file.days.length} days ok; by day from Sunday ${mean.map((m) => Math.round(100 * m)).join(' ')}`);
+}
 // The page and the README quote these: they must be what the rules give, and the game must stay fair.
 const BAND = {perfect: [85, 97], sharp: [58, 75], fair: [35, 52], slog: [0, 45], random: [0, 7], none: [0, 0]};
-if (part === 'rules') rules().catch((e) => { console.error(e); process.exit(1); });
+if (part === 'rules' || part === 'days') (part === 'rules' ? rules : days)().catch((e) => { console.error(e); process.exit(1); });
 else {
   const t = trial(part, PLAYS), won = Math.round(100 * t.won), [lo, hi] = BAND[part];
   assert(Math.abs(won - check[part]) <= 1, `${part} wins ${won}%, data/last-over/check.json says ${check[part]}: run node scripts/last_over_check.js --write and build.py`);
