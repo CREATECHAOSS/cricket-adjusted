@@ -393,7 +393,7 @@ def arched(r, half, spring, rise, z, to, c, n=24):
 def skylight():
     """1902: cream plaster and red stripes under a glass roof in the sun."""
     cream, white = '#efe6d2', '#f6f1e4'; T = dict(wall='#7d2a30', low=cream, trim=white, trim_kind=PLASTER, trim_gloss=0.3, floor='#b9a48f', shine=0.7, metal='#c89b45', bronze='#6f7f6a', back='#f3ead6', sill='#e9e2d4')
-    r = Room('1902', 14.4, 6.6, LONG); top = 5.75; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; dado(r, T, c=cream, kind=PLASTER)
+    r = Room('1902', 14.4, 6.6, LONG); top = 6.3; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; dado(r, T, c=cream, kind=PLASTER)
     g.paint(white, 0.3, 0, PLASTER); run(r, [(0, 0), (0.07, 0), (0.07, 0.17), (0.05, 0.2), (0.03, 0.23), (0, 0.23)]); run(r, [(0, 0), (0.05, 0.005), (0.065, 0.03), (0.11, 0.045), (0.12, 0.07), (0.05, 0.1), (0, 0.1)], 1.1)
     round_top(r, [(0, -0.12), (0.05, -0.1), (0.05, 0.02), (0.1, 0.06), (0.1, 0.13), (0.24, 0.17), (0.28, 0.25), (0.34, 0.28), (0.34, 0.36), (0, 0.4)], top)
     for i in range(70):                                                     # dentils under the cornice
