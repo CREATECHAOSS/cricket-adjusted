@@ -192,8 +192,10 @@ def furnished(room):
         rows = []
         for z in np.linspace(0.12, 2.98, 9):
             pull = 0.2 * math.exp(-((z - 1.25) / 0.35) ** 2) if z > 0.9 else 0.2 * math.exp(-((0.9 - 1.25) / 0.35) ** 2) * (z / 0.9) ** 0.5
-            rows.append([((x + s * (0.17 - u * 0.2) * (1 - pull * 2.4) + s * 0.02, HD - 0.12 - 0.04 * math.sin(u * 19) * (1 - 0.3 * (z / 3)), z), shade(rgb('#7c2d24'), 0.85 + 0.15 * math.sin(u * 19))) for u in np.linspace(-s, s, 27)])      # both face the room
-        room.add(loft('curtain', rows, 180, around=False))
+            rows.append([((x + s * (0.17 - u * 0.2) * (1 - pull * 2.4) + s * 0.02, HD - 0.12 - 0.04 * math.sin(u * 19) * (1 - 0.3 * (z / 3)), z), shade(rgb('#7c2d24'), 0.85 + 0.15 * math.sin(u * 19))) for u in np.linspace(-1, 1, 27)])
+        o = loft('curtain', rows, 180, around=False)
+        if sum(f.normal.y * f.area for f in o.data.polygons) > 0: o.data.flip_normals()      # loft picks a side for an open sheet: both must face the room
+        room.add(o)
     room.add(tube([(a - 0.55, HD - 0.12, 3.0), (b + 0.55, HD - 0.12, 3.0)], 0.018, brass, 8))
     bag = rgb('#22304f'); o = loft('bag', [[((x, 0.17 * k * math.cos(t) * (1.0), 0.16 + 0.16 * k * math.sin(t)), bag if abs(x) > 0.32 or abs(x) < 0.26 else rgb('#e8602c')) for t in (TAU * i / 16 for i in range(16))] for x, k in ((-0.46, 0.55), (-0.45, 0.85), (-0.4, 0.98), (-0.33, 1), (-0.31, 1.0), (-0.27, 1.0), (-0.25, 1), (0, 0.95), (0.25, 1), (0.27, 1), (0.31, 1), (0.33, 1), (0.4, 0.98), (0.45, 0.85), (0.46, 0.55))], 50); room.add(place(o, (-3.72, -2.35, 0), (0, 0, 1.35)))
     for x, y, z in BULBS: shade_lamp(room, x, y, z, rgb('#1f4636'), H - 0.02)

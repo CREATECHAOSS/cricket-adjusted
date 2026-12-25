@@ -87,7 +87,7 @@ def clubhouse(page, shot, name, things):
     shot(name)
     for i, title in enumerate(things):
         page.locator('.ch-things').get_by_role('button', name=title, exact=True).click()
-        page.wait_for_timeout(8000)         # the walk there; slow without a graphics card
+        page.wait_for_timeout(5000)         # the walk there; slow without a graphics card
         page.locator('.ch-box').scroll_into_view_if_needed()
         shot(f'{name}-{i}')
     press(page, 'Leave the clubhouse', 1)

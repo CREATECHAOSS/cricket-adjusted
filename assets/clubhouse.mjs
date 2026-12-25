@@ -225,7 +225,7 @@ function browserKit(T) {
 export async function mount(host, three, plan, on = {}) {
   const T = await import(three), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, renderer = new T.WebGLRenderer({antialias: true}), el = renderer.domElement;
   let r; try { r = await build(T, plan, browserKit(T)); } catch (e) { renderer.dispose(); renderer.forceContextLoss(); throw e; }
-  const {scene, camera, dots, hits} = r; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = r.exposure; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const {scene, camera, dots, hits} = r; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = r.exposure; let ratio = Math.min(devicePixelRatio || 1, 2), still = calm, slow = 0, drawn = 0; renderer.setPixelRatio(ratio);
   dots.forEach((d) => { d.visible = false; }); r.extras.visible = false; const maker = new T.PMREMGenerator(renderer), light = maker.fromScene(scene, 0, 0.1, 40, {position: new T.Vector3(0, 1.5, 0)}); maker.dispose(); r.extras.visible = true; scene.environment = light.texture;
   // specks of dust in the light
   let dust = null; if (!calm) { const n = plan.bare ? 260 : 110, p = new Float32Array(n * 3).map((_, i) => [(Math.random() - 0.4) * 6 - 0.8, Math.random() * 2.6, (Math.random() - 0.5) * 5][i % 3]), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); dust = new T.Points(g, new T.PointsMaterial({color: '#fff2d8', size: 0.011, transparent: true, opacity: 0.5, depthWrite: false})); scene.add(dust); }
@@ -236,12 +236,15 @@ export async function mount(host, three, plan, on = {}) {
   function go(to) { from = {eye: camera.position.clone(), at: camera.getWorldDirection(away.clone()).multiplyScalar(at.eye.distanceTo(at.at)).add(camera.position), w: at.w, h: at.h}; goal = r.place(to || 'home'); id = to || null; u = calm ? 1 : 0; if (calm) at = goal; yaw = pitch = 0; next(); }
   function draw(t) {
     raf = 0; if (closed) return; if (!host.isConnected) { close(); return; }
-    const dt = Math.min(0.05, was ? (t - was) / 1000 : 0); was = t; time += dt;
-    if (u < 1) { u = Math.min(1, u + dt / 1.15); at = u < 1 ? r.between(from, goal, u) : goal; }
+    const gap = was ? t - was : 0, dt = Math.min(0.05, gap / 1000); was = t; time += dt;
+    // on a slow machine: first a smaller picture, then one drawn only when something moves
+    if (gap && ++drawn > 2) slow = gap > 70 ? slow + (gap > 400 ? 5 : 1) : Math.max(0, slow - 1);
+    if (slow > 9) { slow = 0; if (ratio > 1) renderer.setPixelRatio(ratio = Math.max(1, ratio * 0.6)); else still = true; }
+    if (u < 1) { u = Math.min(1, u + Math.min(still ? 1 : 0.35, gap / 1150)); at = u < 1 ? r.between(from, goal, u) : goal; }
     r.look(at, yaw, pitch); if (r.beams) r.beams.visible = !id && u >= 1;
-    for (const d of dots) { d.visible = !id && u >= 1; if (d.visible) d.scale.setScalar(away.copy(d.position).sub(camera.position).length() * 0.036 * (camera.fov / 50) * (calm ? 1 : 1 + 0.08 * Math.sin(time * 2.4))); }
+    for (const d of dots) { d.visible = !id && u >= 1; if (d.visible) d.scale.setScalar(away.copy(d.position).sub(camera.position).length() * 0.036 * (camera.fov / 50) * (still ? 1 : 1 + 0.08 * Math.sin(time * 2.4))); }
     if (dust) { const p = dust.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, (p.getY(i) - dt * (0.012 + 0.01 * Math.sin(i)) + 2.6) % 2.6); p.setX(i, p.getX(i) + dt * 0.03 * Math.sin(time * 0.4 + i)); } p.needsUpdate = true; }
-    renderer.render(scene, camera); if (!calm) next(); else was = 0;
+    renderer.render(scene, camera); if (!still || u < 1) next(); else was = 0;
   }
   const next = () => { if (!raf && seen && !document.hidden && !closed) raf = requestAnimationFrame(draw); }, woke = () => { was = 0; next(); };
   const size = new ResizeObserver(() => { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; next(); });
