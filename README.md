@@ -185,6 +185,18 @@ python blender/run.py blender/trophy_models.py             # model it again
 node blender/trophy_photo.mjs out.png 9 3                  # photograph it 9 seconds in, with 3 titles, without a browser
 ```
 
+**The clubhouse.** A 3D room that fills up as a career goes on: a cup for every title, shirts for the club's best eleven ever, a cap for every season, the bat and ball that set the records, the names of retired players, the owner's letter, this year's youngsters, and a window whose view follows the season. A new career is a bare room with one bench. Tap a thing to go up to it, then go to its place on the page; the same things are there as a plain list, which is what anybody without 3D gets. `assets/clubhouse-plan.js` works it all out from the save each time, so nothing new is stored. The room is fetched only by somebody who steps inside.
+
+The room and everything in it are modelled by script in Blender. Its light is worked out beforehand as three grey pictures (sky, sun and lamps), and `assets/clubhouse.mjs` tints and mixes them for the time of year, so one room serves every season.
+
+```sh
+python blender/run.py blender/clubhouse_models.py light 40     # the two rooms, bare and furnished, and their light
+python blender/run.py blender/clubhouse_things.py              # shirts, caps, bat, ball, letter and the rest
+python blender/run.py blender/clubhouse_view.py                # the five views from the window
+node blender/clubhouse_photo.mjs out.png glorious home         # photograph a career's clubhouse without a browser
+node scripts/test_clubhouse.mjs                                # what stands in it for four careers, and that the room can be built
+```
+
 Before New Blood, and still with it switched off: in 112 simulated careers of ten seasons each, with the user's club run by the rules of the best computer teams and making no trades, that club won 17.9% of titles, each analyst's club 20.1%, each decent selector's 9.6% and each fan's 6.5%. An equal share would be 12.5%. The champion won again the next season 16.2% of the time, against 12.5% by chance. The most successful club won 3.3 of its ten seasons on average (3.0 if titles were drawn at random), and six at most. The fee was set the same way: over 70 auctions for each choice, a user who kept nobody ended with as strong a squad as one who kept the best bargains (34.0 and 34.1 runs a match), while one who always kept his most expensive five was a little weaker (33.0).
 
 ```sh

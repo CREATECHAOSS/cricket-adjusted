@@ -190,7 +190,7 @@ def match():
 
 
 for TIME in TIMES:
-    sc = begin(12 if DRAFT else 9); random.seed(1); k = LOOK[TIME]; sky(); field(); hills(); wood_and_leaves(); buildings(); match()
+    sc = begin(); random.seed(1); k = LOOK[TIME]; sky(); field(); hills(); wood_and_leaves(); buildings(); match()
     c, power, at = k['sun']; l = bpy.data.lights.new('sun', 'SUN'); l.energy = power; l.color = lin(c); l.angle = 0.01 if TIME != 'winter' else 0.3; o = bpy.data.objects.new('sun', l); sc.collection.objects.link(o); o.rotation_euler = (-Vector(at)).to_track_quat('-Z', 'Y').to_euler()
     for x in bpy.data.materials: x.cycles.emission_sampling = 'NONE'
     v = sc.view_settings; v.view_transform = 'AgX'; v.look = 'AgX - Medium High Contrast'; v.exposure = {'winter': 0.35, 'night': 0.1}.get(TIME, 0.2)

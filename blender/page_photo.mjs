@@ -17,6 +17,7 @@ export function make(width, height) {
   return {width, height, ops, getContext: () => x};
 }
 
+// o.more: further pictures of the same scene in the same run, [{cam: the camera's matrixWorld elements, fov, out}]
 export function photograph(scene, camera, out, o = {}) {
   const {w = 960, h = 540} = o, list = [], pics = [], M = new T.Matrix4(), C = new T.Color(), num = (a) => Array.from(a, (v) => +v.toFixed(5));
   camera.aspect = w / h; camera.updateProjectionMatrix(); scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
@@ -34,7 +35,7 @@ export function photograph(scene, camera, out, o = {}) {
   const lights = [];
   scene.traverse((l) => { if (!l.isLight || !shown(l)) return; const c = num([l.color.r, l.color.g, l.color.b]), p = l.getWorldPosition(new T.Vector3()).toArray(); lights.push({kind: l.type, c, k: l.intensity, at: p, to: l.target ? l.target.getWorldPosition(new T.Vector3()).toArray() : null, ground: l.groundColor ? num([l.groundColor.r, l.groundColor.g, l.groundColor.b]) : null, angle: l.angle, reach: l.distance}); });
   const file = path.join(os.tmpdir(), `page-${process.pid}-${Math.random().toString(36).slice(2)}.json`);
-  fs.writeFileSync(file, JSON.stringify({cam: camera.matrixWorld.elements, fov: camera.fov, list, lights, pics: pics.map(({image, ...p}) => p), panels: o.panels || [], hall: o.hall || '#000000', env: o.env ?? 1, exposure: o.exposure ?? 1, w, h, samples: o.samples || 24, aces: o.aces !== false}));
+  fs.writeFileSync(file, JSON.stringify({cam: camera.matrixWorld.elements, fov: camera.fov, more: o.more || [], list, lights, pics: pics.map(({image, ...p}) => p), panels: o.panels || [], hall: o.hall || '#000000', env: o.env ?? 1, exposure: o.exposure ?? 1, w, h, samples: o.samples || 24, aces: o.aces !== false}));
   const r = spawnSync('python', [path.join(ROOT, 'blender/page_photo.py'), file, path.resolve(out)], {encoding: 'utf8'});
   fs.rmSync(file, {force: true});
   if (r.status || /Error|Traceback/.test(r.stdout + r.stderr)) console.log(r.stdout, r.stderr);

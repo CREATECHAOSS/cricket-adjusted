@@ -14,6 +14,7 @@ if 'bpy' not in sys.modules and '--' not in sys.argv:                       # ou
 
     def colour(c, alpha):
         if isinstance(c, dict): c = c['stops'][0][1] if c.get('stops') else '#000'
+        if c.startswith('rgba('): v = [float(x) for x in c[5:-1].split(',')]; return (*(round(x) for x in v[:3]), round(255 * v[3] * alpha))
         r = ImageColor.getcolor(c, 'RGBA') if not c.startswith('rgb') or ',' in c else (0, 0, 0, 255); return (*r[:3], round(r[3] * alpha))
     for n, p in enumerate(d['pics']):
         if p.get('file'): p['png'] = p['file']; continue
@@ -120,10 +121,15 @@ for l in d['lights']:
     if kind == 'SPOT': q.spot_size = 2 * l['angle']
     o = bpy.data.objects.new('l', q); sc.collection.objects.link(o); o.location = R @ Vector(l['at'])
     if l['to']: o.rotation_euler = (R @ (Vector(l['to']) - Vector(l['at']))).to_track_quat('-Z', 'Y').to_euler()
-c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; o.matrix_world = Z @ Matrix(np.array(d['cam']).reshape(4, 4).T.tolist()); c.sensor_fit = 'VERTICAL'; c.angle = math.radians(d['fov']); c.clip_end = 1000; c.clip_start = 0.02
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = d['samples']; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; sc.cycles.transparent_max_bounces = 24; sc.render.threads_mode = 'FIXED'; sc.render.threads = 7; sc.render.resolution_x, sc.render.resolution_y = d['w'], d['h']
-sc.view_settings.view_transform = 'Raw'; s = sc.render.image_settings; s.file_format = 'OPEN_EXR'; s.color_depth = '16'; tmp = src + '.exr'; sc.render.filepath = tmp; bpy.ops.render.render(write_still=True)
-i = bpy.data.images.load(tmp); a = np.empty(d['w'] * d['h'] * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(d['h'], d['w'], 4)[..., :3].astype(np.float64) * d['exposure']
-if d['aces']:                                                               # three.js's ACESFilmicToneMapping
-    A = np.array([[0.59719, 0.35458, 0.04823], [0.076, 0.90834, 0.01566], [0.0284, 0.13383, 0.83777]]); B = np.array([[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]]); v = (a / 0.6) @ A.T; v = (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081); a = v @ B.T
-a = np.clip(a, 0, 1); a = np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055); r = bpy.data.images.new('out', d['w'], d['h']); r.colorspace_settings.name = 'Non-Color'; r.pixels.foreach_set(np.dstack([a, np.ones(a.shape[:2])]).astype(np.float32).ravel()); r.filepath_raw = out; r.file_format = 'PNG'; r.save(); os.remove(tmp)
+c = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', c); sc.collection.objects.link(o); sc.camera = o; c.sensor_fit = 'VERTICAL'; c.clip_end = 1000; c.clip_start = 0.02
+sc.render.engine = 'CYCLES'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
+if not use(sc) and os.name == 'nt' and os.environ.get('BLENDER_GPU') != '0': sys.exit('No graphics chip: the owner wants no renders on the processor of this laptop.')
+sc.cycles.samples = d['samples']; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3; sc.cycles.transparent_max_bounces = 24; sc.render.resolution_x, sc.render.resolution_y = d['w'], d['h']
+sc.view_settings.view_transform = 'Raw'; s = sc.render.image_settings; s.file_format = 'OPEN_EXR'; s.color_depth = '16'; tmp = src + '.exr'; sc.render.filepath = tmp;
+for shot in [dict(cam=d['cam'], fov=d['fov'], out=out), *d.get('more', [])]:
+    o.matrix_world = Z @ Matrix(np.array(shot['cam']).reshape(4, 4).T.tolist()); c.angle = math.radians(shot['fov']); out = shot['out']; bpy.ops.render.render(write_still=True)
+    i = bpy.data.images.load(tmp); a = np.empty(d['w'] * d['h'] * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(d['h'], d['w'], 4)[..., :3].astype(np.float64) * d['exposure']
+    if d['aces']:                                                               # three.js's ACESFilmicToneMapping
+        A = np.array([[0.59719, 0.35458, 0.04823], [0.076, 0.90834, 0.01566], [0.0284, 0.13383, 0.83777]]); B = np.array([[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]]); v = (a / 0.6) @ A.T; v = (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081); a = v @ B.T
+    a = np.clip(a, 0, 1); a = np.where(a <= 0.0031308, a * 12.92, 1.055 * a ** (1 / 2.4) - 0.055); r = bpy.data.images.new('out', d['w'], d['h']); r.colorspace_settings.name = 'Non-Color'; r.pixels.foreach_set(np.dstack([a, np.ones(a.shape[:2])]).astype(np.float32).ravel()); r.filepath_raw = out; r.file_format = 'PNG'; r.save(); os.remove(tmp)

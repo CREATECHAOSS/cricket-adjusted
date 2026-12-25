@@ -39,7 +39,7 @@ def shirt():
     for i in range(-26, 27):
         for k in range(0, 42):
             x, z = i * n, -k * n; d, p = pull(x, z)
-            if inside(x, z) or d < n * 0.55: grid[i, k] = (p if d < n * 0.55 else (x, z), d < n * 0.55)
+            if inside(x, z) or d < n * 0.74: grid[i, k] = (p if d < n * 0.74 else (x, z), d < n * 0.74)
     bm = bmesh.new(); vs = {}
     for (i, k), ((x, z), rim) in grid.items():
         for s in (0, 1):
@@ -59,14 +59,14 @@ def shirt():
     wall = box(2, 0.05, 2, (0, 0.05, -1.4)); wall.modifiers.new('c', 'COLLISION'); wall.collision.thickness_outer = 0.004
     peg = tube([(0, 0.06, -0.012), (0, -0.0, -0.01)], 0.011, n=8); peg.modifiers.new('c', 'COLLISION'); peg.collision.thickness_outer = 0.003
     m = o.modifiers.new('cloth', 'CLOTH'); c = m.settings; c.quality = 8; c.mass = 0.18; c.tension_stiffness = 18; c.compression_stiffness = 18; c.shear_stiffness = 6; c.bending_stiffness = 0.35; c.vertex_group_mass = 'pin'; c.air_damping = 1.5
-    m.collision_settings.use_self_collision = True; m.collision_settings.self_distance_min = 0.004; m.collision_settings.distance_min = 0.004; c.effector_weights.gravity = 1; c.use_pressure = True; c.uniform_pressure_force = 1.2
+    m.collision_settings.use_self_collision = True; m.collision_settings.self_distance_min = 0.004; m.collision_settings.distance_min = 0.004; c.effector_weights.gravity = 1; c.use_pressure = True; c.uniform_pressure_force = 0.9; c.shrink_min = -0.07
     m.point_cache.frame_start = 1; m.point_cache.frame_end = 70
     for f in range(1, 71): sc.frame_set(f)
     done = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = done; bpy.data.objects.remove(wall); bpy.data.objects.remove(peg)
     uv = done.uv_layers.new(name='uv').data; paint = done.attributes.new('paint', 'FLOAT_COLOR', 'POINT').data
     for l in done.loops: x, y, z = flat[l.vertex_index]; uv[l.index].uv = ((x + 0.39) / 0.78, (z + 0.7) / 0.78)
     for i, p in enumerate(paint): p.color = (1, 1, 1, 1)
-    m = o.modifiers.new('s', 'SUBSURF'); m.levels = 1; m.render_levels = 1; m = o.modifiers.new('t', 'SMOOTH'); m.factor = 0.4; m.iterations = 2
+    m = o.modifiers.new('s', 'SUBSURF'); m.levels = 1; m.render_levels = 1; m = o.modifiers.new('t', 'SMOOTH'); m.factor = 0.5; m.iterations = 4
     m = o.modifiers.new('d', 'DECIMATE'); m.ratio = 0.3
     done = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.clear(); o.data = done
     done.polygons.foreach_set('use_smooth', [True] * len(done.polygons)); print('shirt spans', [round(x, 2) for x in o.dimensions]); return o
