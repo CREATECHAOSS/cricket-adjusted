@@ -272,7 +272,7 @@ def corbel(g, c):
 
 def gaslight():
     """1877: dark oak, green damask, brass."""
-    T = dict(wall='#35564a', low='#54392a', trim='#74533a', trim_kind=WOOD, floor='#7a5a40', shine=0.5, metal=BRASS, bronze='#d9a86a', back='#24140b', sill='#3a2414', sill_kind=WOOD)
+    T = dict(wall='#35564a', low='#54392a', trim='#74533a', trim_kind=WOOD, floor='#7a5a40', shine=0.5, metal=BRASS, bronze='#9c6636', back='#24140b', sill='#3a2414', sill_kind=WOOD)
     r = Room('1877', 15, 5.6, LONG); shell(r, T); g, X, h, L = r.own, r.w / 2, r.h, r.long
     r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#a08a62', 0.05, 0, PLASTER, dense=0.8)
     dado(r, T); g.paint(T['trim'], 0.42, 0, WOOD)

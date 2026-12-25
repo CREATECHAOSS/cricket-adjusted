@@ -41,11 +41,25 @@ def calm(A, reach=3, soft=0.16):
     return np.where(real[:, :, None], total / np.maximum(weight, 1e-9)[:, :, None], 0)
 
 
+def heal(L, d, puts):
+    """A corner whose sensor sat inside something solid came out black: it takes the light of the corners round it that face much the same way."""
+    L, at = L.copy(), 0
+    for name, *_ in puts:
+        P, N, T = (d[f'{k}/{name}'] for k in 'PNT'); n = len(P); l = L[at:at + n]; _, spot = np.unique(np.round(P, 4), axis=0, return_inverse=True); spot = spot.ravel(); first = np.unique(spot, return_index=True)[1][spot]
+        a = np.concatenate([T[:, 0], T[:, 1], T[:, 2], np.arange(n), first]); b = np.concatenate([T[:, 1], T[:, 2], T[:, 0], first, np.arange(n)]); a, b = np.r_[a, b], np.r_[b, a]; like = np.maximum(0, (N[a] * N[b]).sum(1)) ** 2 + 1e-3
+        for _ in range(8):
+            dark = l.max(1) < 0.002; use = dark[a] & ~dark[b]
+            if not use.any(): break
+            total, weight = np.zeros_like(l), np.zeros(n); np.add.at(total, a[use], l[b[use]] * like[use, None]); np.add.at(weight, a[use], like[use]); got = weight > 0; l[got] = total[got] / weight[got, None]
+        at += n
+    return L
+
+
 def pieces(d): write('shared.json', {k[2:]: shape(d['P/' + k[2:]], d['N/' + k[2:]], d['C/' + k[2:]], d['S/' + k[2:]], d['T/' + k[2:]]) for k in d.files if k.startswith('P/')})
 
 
 def room(id, d):
-    info = json.loads(str(d['info'])); ROOT.mkdir(exist_ok=True); expo = info['expo']; L = d['light'] * expo; top = min(6.0, float(np.percentile(L, 99.7)) * 1.05)
+    info = json.loads(str(d['info'])); ROOT.mkdir(exist_ok=True); expo = info['expo']; L = heal(d['light'].astype(float), d, info['puts']) * expo; top = min(6.0, float(np.percentile(L, 99.7)) * 1.05)
     get = lambda n: shape(*(d[f'{k}/{n}'] for k in 'PNCST')); names = [k[2:] for k in d.files if k.startswith('P/')]
     shared = json.loads((ROOT / 'shared.json').read_text(encoding='utf-8')) if (ROOT / 'shared.json').exists() else {}
     mine = {n: get(n) for n in names}; uses = {n: hashlib.sha1((mine[n]['p'] + mine[n]['i']).encode()).hexdigest()[:10] for n in names if n in shared}
