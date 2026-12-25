@@ -25,8 +25,10 @@ ${cell.replace(' tr', ' tr.viz-selected')}{background:linear-gradient(var(--acce
       done = at; his = false;
       if (at <= name) return;
       // Far enough to show the sorted column, then on to the next column's edge, so the name never covers half a figure.
-      const need = heads[at].offsetLeft + heads[at].offsetWidth + 10 - wrap.clientWidth, wide = heads[name].offsetWidth;
-      const edge = heads.slice(name + 1, at + 1).map((th) => th.offsetLeft - wide).find((x) => x >= need);
+      // Measured from the table itself: offsetLeft can count from the page instead.
+      const from = table.getBoundingClientRect().left, left = (th) => th.getBoundingClientRect().left - from;
+      const need = left(heads[at]) + heads[at].offsetWidth + 10 - wrap.clientWidth, wide = heads[name].offsetWidth;
+      const edge = heads.slice(name + 1, at + 1).map((th) => Math.round(left(th) - wide)).find((x) => x >= need);
       wrap.scrollLeft = need <= 0 ? 0 : edge === undefined ? need : edge;
     }
     let due = 0;

@@ -108,7 +108,7 @@
       const solo = document.createElement('span');
       solo.className = 'tip-term tip-solo'; solo.dataset.explain = key;
       solo.append(cue(key, label));
-      if (n.matches('.tc-seg')) {
+      if (n.matches('.tc-seg, .av-chip')) {
         const pair = document.createElement('span');
         pair.className = 'tip-pair';
         n.replaceWith(pair); pair.append(n, solo);

@@ -258,7 +258,7 @@
     const how = (i) => (inn.out[i] === null ? (i < inn.next ? 'not out' : null) : inn.out[i] < 0 ? 'run out' : `out to ${inn.bowlers[inn.out[i]].name}`);
     const num = (...l) => l.map((x) => make('td.tc-num', null, String(x))), head = (l) => make('thead', null, make('tr', null, l.map((t, i) => make(`th${i ? '.tc-num' : ''}`, {scope: 'col'}, t))));
     return make('section.tc-card.tt-card', null, make('h3.tc-h3', null, `${title}: ${total(inn)}`), make('div.tt-two', null,
-      make('div.tt-scroll', null, make('table.tc-table', null, head(['Batter', 'R', 'B', '4s', '6s']), make('tbody', null, inn.bat.map((q, i) => how(i) && make('tr', null, make('td', null, q.name, make('small', null, how(i))), num(inn.made[i], inn.faced[i], inn.fours[i], inn.sixes[i]))))), make('p.tc-note', null, `Extras ${inn.extras}. ${inn.over} overs.`)),
+      make('div.tt-scroll', null, make('table.tc-table', null, head(['Batter', 'R', 'B', '4s', '6s']), make('tbody', null, inn.bat.map((q, i) => how(i) && make('tr', null, make('td', null, q.name, make('small', null, how(i))), num(inn.made[i], inn.faced[i], inn.fours[i], inn.sixes[i]))))), make('p.tc-note', null, `${many(inn.extras, 'extra')} in ${inn.over} overs.`)),
       make('div.tt-scroll', null, make('table.tc-table', null, head(['Bowler', 'O', 'M', 'R', 'W']), make('tbody', null, inn.bowlers.map((q, i) => ({q, i})).filter(({i}) => inn.balls[i] || inn.conceded[i]).sort((a, b) => inn.balls[b.i] - inn.balls[a.i]).map(({q, i}) => make('tr', null, make('td', null, q.name), num(overs(inn, i), inn.maidens[i], inn.conceded[i], inn.took[i]))))))));
   }
 

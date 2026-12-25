@@ -46,8 +46,8 @@ a { color: var(--series-1); }
 @media (max-width: 640px) { .nav-more { position: static; } .nav-more > div { left: 12px; right: 12px; top: calc(100% - 4px); } }
 /* On a phone: the name and For Nerds on one line, the four main links spread along the next. */
 @media (max-width: 560px) {
-  .site-nav { justify-content: space-between; gap: 4px 8px; padding-block: 10px 8px; }
-  .site-nav .brand { flex: 1 0 60%; }
+  .site-nav { justify-content: space-between; gap: 2px 8px; padding-block: 10px 8px; }
+  .site-nav::after { content: ""; order: 1; flex: 0 0 100%; }   /* the line break after For Nerds */
   .site-nav a.nav, .nav-more { order: 2; font-size: clamp(12.5px, 3.55vw, 15px); }
   .site-nav a.nav.nav-nerds { order: 1; }
 }

@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Test cricket, adjusted: Every Test batter and bowler since 1877, measured against their own time.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=a5c4b006">
+<link rel="stylesheet" href="../assets/site.css?v=5999bfd9">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=258d5bb6", "ridge": "../data/tests/tests_ridge.json?v=da637bb4", "meta": {"url": "../data/tests/tests_meta.json?v=c9ecc8a6", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=f64824c8", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=2b291158", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
@@ -73,7 +73,7 @@
 /* All-Time Tests (box-score layer): its own badge colour so it never reads as part of the ball-by-ball views */
 .ht-group{border-top:2px dashed var(--color-border-line);padding-top:18px}
 .tc-badge.ht-badge{background:transparent;border:1.5px solid var(--series-3);color:var(--color-fg);font-weight:600}
-.tc-group-head .tc-badge.ht-bbb{margin-left:6px}
+@media (min-width:641px){.tc-group-head .tc-badge.ht-bbb{margin-left:6px}}
 .ht-sep{margin:-4px 0 14px}
 .ht-controls{flex-wrap:wrap;margin:4px 0 12px}
 .ht-controls .ht-top8{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -1413,7 +1413,7 @@ dash.draw('phase_chart', (el) => {
 });
 </script>
 
-<script src="../assets/explain.js?v=0f165902"></script>
+<script src="../assets/explain.js?v=d514ded6"></script>
 <script src="../assets/tests-viz.js?v=66f9dc93"></script>
 <script src="../assets/tests-geography.js?v=67ff8be8"></script>
 <script src="../assets/tests-stories.js?v=9c99954e"></script>
@@ -1922,7 +1922,7 @@ dash.draw('phase_chart', (el) => {
 <script src="../assets/tests-polish.js?v=6bcdb9ff"></script>
 <script src="../assets/tests-explainers.js?v=3e996655"></script>
 <script src="../assets/player-link.js?v=067a43c1"></script>
-<script src="../assets/phone-tables.js?v=905cc411"></script>
+<script src="../assets/phone-tables.js?v=9acea0eb"></script>
 
 </div>
 <footer class="site-foot">

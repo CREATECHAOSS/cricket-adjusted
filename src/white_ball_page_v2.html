@@ -208,7 +208,10 @@
 .si-body > .si-tabs{margin-top:6px}
 .si-metric{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .si-metric[hidden]{display:none}
-@media(max-width:480px){.av-long{display:none}}
+@media(max-width:480px){
+  .av-long{display:none}
+  #av-controls label{flex:1 1 130px;min-width:0}#av-controls .dash-select,#av-controls .tc-search{width:100%}
+}
 @media(max-width:700px){
   .si-metric{flex-wrap:nowrap;max-width:100%}
   .si-metric .tc-seg{flex:0 1 auto;min-width:0}
@@ -581,7 +584,7 @@
             <h3 class="tc-h3" id="av-board-title">Auction Value Leaderboard</h3>
             <p class="tc-note">Surplus Value = Live RA minus Price Par. Click a column to sort.</p>
           </div>
-          <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers (3+ yrs)</button><button type="button" data-av-view="team" aria-pressed="false">Franchises<span class="av-long"> (Moneyball)</span></button></div>
+          <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers<span class="av-long"> (3+ yrs)</span></button><button type="button" data-av-view="team" aria-pressed="false">Franchises<span class="av-long"> (Moneyball)</span></button></div>
         </div>
         <form class="tc-controls at-controls" id="av-controls" aria-label="Auction Value leaderboard options">
           <label>Sort by <select class="dash-select" name="sort"></select></label>
