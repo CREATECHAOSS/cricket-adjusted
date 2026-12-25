@@ -1,32 +1,32 @@
-"""The preview pictures shown when a link to the site is shared: assets/cards/<page>.png, 1200 x 630.
+"""The preview pictures shown when a link to the site is shared: assets/cards/<page>.jpg, 1200 x 630.
 
-    python scripts/share_cards.py [--fonts C:/Windows/Fonts]
+    python blender/artwork.py --card          # the pictures without words, into .refresh/art (a few minutes, once)
+    python scripts/share_cards.py [name ...] [--fonts C:/Windows/Fonts]
 
 Run by hand after changing CARDS and commit the pictures: they need Pillow, Georgia, Segoe UI and assets/pics, which the weekly refresh
-doesn't have. build.py puts the same words in each page's tags and refuses a page without a picture.
+doesn't have. A page with artwork keeps the card it has if .refresh/art is empty. build.py puts the same words in each page's tags and refuses a page without a picture.
 """
 import argparse
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / 'assets' / 'cards'
-# page: (folder, headline, line under it, the over drawn along the bottom)
+# page: (folder, headline, line under it)
 CARDS = {
-    'home': ('', 'Cricket, adjusted', 'Players compared fairly across eras, pitches and match situations.', '1 4 • 6 W 2'),
-    'tests': ('tests/', 'Test cricket, adjusted', 'Every Test batter and bowler since 1877, measured against their own time.', '• • 4 • 1 W'),
-    'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.', '4 1 6 • 2 4'),
-    'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
-    'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
-    'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.', '1 6 • 4 6 6'),
-    'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
-    'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
-    'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.', '• W • 4 • 6'),
-    'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
-    'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
-    'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
-    'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
-    'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
+    'home': ('', 'Cricket, adjusted', 'Players compared fairly across eras, pitches and match situations.'),
+    'tests': ('tests/', 'Test cricket, adjusted', 'Every Test batter and bowler since 1877, measured against their own time.'),
+    'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.'),
+    'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.'),
+    'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.'),
+    'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.'),
+    'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.'),
+    'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.'),
+    'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.'),
+    'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.'),
+    'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.'),      # drawn by galaxy_card.py
+    'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe."),
+    'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.'),
+    'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.'),
 }
-PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'
 
 
 def wrap(draw, text, font, width):
@@ -38,39 +38,6 @@ def wrap(draw, text, font, width):
         else:
             lines[-1] = longer
     return lines
-
-
-def draw_card(headline, under, over, fonts):
-    from PIL import Image, ImageDraw, ImageFont
-    font = lambda name, size: ImageFont.truetype(str(fonts / name), size * 2)
-    im = Image.new('RGB', (2400, 1260), PAPER)               # drawn at twice the size, then halved, for smooth edges
-    d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 2400, 24), fill=ACCENT)
-    d.text((160, 130), 'CRICKET, ADJUSTED' if headline != 'Cricket, adjusted' else 'NERDY CRICKET NUMBERS', font=font('segoeuib.ttf', 25), fill=ACCENT)
-    y, big = 210, font('georgiab.ttf', 78)
-    for line in wrap(d, headline, big, 2080):
-        d.text((155, y), line, font=big, fill=INK)
-        y += 180
-    y += 24
-    small = font('segoeui.ttf', 34)
-    for line in wrap(d, under, small, 2080):
-        d.text((160, y), line, font=small, fill=MUTED)
-        y += 92
-    x, r, mark = 160, 62, font('segoeuib.ttf', 32)
-    for ball in over.split():
-        for i, b in enumerate(ball.split('>')):
-            if i:
-                d.line((x + 8, 1050, x + 78, 1050), fill=ACCENT, width=8)
-                d.polygon(((x + 74, 1030), (x + 106, 1050), (x + 74, 1070)), fill=ACCENT)
-                x += 130
-            fill, edge, ink = {'6': (ACCENT, ACCENT, WHITE), 'W': (INK, INK, WHITE), '4': ('#F1DDD3', ACCENT, ACCENT)}.get(b, (WHITE, LINE, INK))
-            d.ellipse((x, 1050 - r, x + 2 * r, 1050 + r), fill=fill, outline=edge, width=5)
-            if b == '•':
-                d.ellipse((x + r - 9, 1041, x + r + 9, 1059), fill=ink)
-            else:
-                d.text((x + r, 1050), b, font=mark, fill=ink, anchor='mm')
-            x += 2 * r + 26
-    return im.resize((1200, 630), Image.LANCZOS)
 
 
 def draw_picture_card(picture, headline, under, fonts):
@@ -91,23 +58,49 @@ def draw_picture_card(picture, headline, under, fonts):
     return im.resize((1200, 630), Image.LANCZOS)
 
 
-PICTURES = {'home': 'ground', 'last-over': 'last-over', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline', 'museum': 'museum'}
+def draw_art_card(picture, headline, under, fonts):
+    """The words to the left of a picture made for them (blender/artwork.py --card)."""
+    from PIL import Image, ImageDraw, ImageFont
+    font = lambda name, size: ImageFont.truetype(str(fonts / name), size * 2)
+    im = Image.open(picture).convert('RGB').resize((2400, 1260), Image.LANCZOS)
+    shade = Image.linear_gradient('L').rotate(90).resize((2400, 1260)).point(lambda v: int(min(1, max(0, 175 - v) / 110) * 205))
+    im.paste('#070C22', (0, 0, 2400, 1260), shade)
+    d, big, small = ImageDraw.Draw(im), font('georgiab.ttf', 66), font('segoeui.ttf', 30)
+    d.text((122, 100), 'CRICKET, ADJUSTED' if headline != 'Cricket, adjusted' else 'NERDY CRICKET NUMBERS', font=font('segoeuib.ttf', 24), fill='#FFB27A')
+    top, rest = wrap(d, headline, big, 1230), wrap(d, under, small, 1080)
+    y = 1130 - 156 * len(top) - 84 * len(rest)
+    for line in top:
+        d.text((116, y), line, font=big, fill='#FFFFFF')
+        y += 156
+    for line in rest:
+        d.text((122, y + 24), line, font=small, fill='#DDE4F5')
+        y += 84
+    return im.resize((1200, 630), Image.LANCZOS)
+
+
+ART = OUT.parent.parent / '.refresh' / 'art'
+PICTURES = {'globe': 'globe', 'skyline': 'skyline', 'museum': 'museum'}         # these pictures show the page's own data, so they stay
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('names', nargs='*')
     ap.add_argument('--fonts', type=Path, default=Path('C:/Windows/Fonts'))
-    fonts = ap.parse_args().fonts
+    a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, (_, headline, under, over) in CARDS.items():
-        path = OUT / f'{name}.png'
+    for name in a.names or CARDS:
+        (_, headline, under), path, art = CARDS[name], OUT / f'{name}.jpg', ART / f'{name}-card.png'
         if name == 'galaxy':
             from galaxy_card import draw_galaxy
-            draw_galaxy(headline, under, fonts).save(path, optimize=True)
+            im = draw_galaxy(headline, under, a.fonts)
         elif name in PICTURES:
-            draw_picture_card(PICTURES[name], headline, under, fonts).quantize(256).save(path, optimize=True)
+            im = draw_picture_card(PICTURES[name], headline, under, a.fonts)
+        elif art.exists():
+            im = draw_art_card(art, headline, under, a.fonts)
         else:
-            draw_card(headline, under, over, fonts).quantize(64).save(path, optimize=True)
+            print(f'{path.name}: kept, no {art.name}')
+            continue
+        im.convert('RGB').save(path, quality=88, subsampling=0, optimize=True, progressive=True)
         print(f'{path.name}: {path.stat().st_size / 1024:.0f} KB')
 
 
