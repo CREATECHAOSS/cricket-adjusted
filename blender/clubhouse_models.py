@@ -17,7 +17,7 @@ args = sys.argv[sys.argv.index('--') + 1:]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, 'assets', 'clubhouse'); os.makedirs(OUT, exist_ok=True)
 TAU = 2 * math.pi; HW, HD, H = 4.5, 3.25, 3.4                               # half the width, half the depth, the height
 WIN = (-0.85, 2.05, 0.92, 2.82)                                             # the window: x from, x to, sill, top
-SCALE = {'sky': 1.2, 'sun': 4.0, 'lamp': 2.4}; SIZE = 1024
+SCALE = {'sky': 1.2, 'sun': 4.0, 'lamp': 4.0}; SIZE = 1024
 sc = begin()
 
 
@@ -86,7 +86,7 @@ def frame(room, x0, x1, z0, z1, at, wide, deep, c, way='y', bevel=0.008):
 
 
 def shell(room, bare):
-    wall, oak, ceil = (rgb('#a5a797'), rgb('#7d6a55'), rgb('#cfcabc')) if bare else (rgb('#6f8f7b'), rgb('#7a4a28'), rgb('#efe6d2')); boards = rgb('#93826c') if bare else rgb('#b07a46'); T = 0.3
+    wall, oak, ceil = (rgb('#a5a797'), rgb('#7d6a55'), rgb('#cfcabc')) if bare else (rgb('#8fb39c'), rgb('#94603a'), rgb('#f4ecda')); boards = rgb('#93826c') if bare else rgb('#b07a46'); T = 0.3
     room.box(-HW, HW, -HD, HD, -0.1, 0, boards, 'floor', 0, 0); room.box(-HW, HW, -HD, HD, H, H + 0.1, ceil, 'plaster', 0)
     a, b, lo, hi = WIN
     for x0, x1, z0, z1 in ((-HW, a, 0, H), (b, HW, 0, H), (a, b, 0, lo), (a, b, hi, H)): room.box(x0, x1, HD, HD + T, z0, z1, wall, 'plaster', 0)
@@ -144,7 +144,7 @@ CAB = (-4.05, -1.4, 2.78); SHELVES = [0.8, 1.4, 2.0]; CABTOP = 2.62
 
 
 def furnished(room):
-    oak, dark, brass = rgb('#8a5428'), rgb('#5b341b'), rgb('#c9a24a'); random.seed(3)
+    oak, dark, brass = rgb('#a5693a'), rgb('#744726'), rgb('#d9b257'); random.seed(3)
     shell(room, False); pegs(room, oak); bench(room, PEGS[-1] - 0.3, PEGS[0] + 0.3, oak)
     room.box(-HW, -HW + 0.24, PEGS[-1] - 0.3, PEGS[0] + 0.3, 2.1, 2.13, oak, run=1)      # the shelf for the caps
     for y in (PEGS[-1] - 0.2, PEGS[5], PEGS[0] + 0.2): room.box(-HW, -HW + 0.2, y - 0.015, y + 0.015, 2.0, 2.1, oak); room.box(-HW, -HW + 0.03, y - 0.015, y + 0.015, 1.94, 2.1, oak)
@@ -155,12 +155,12 @@ def furnished(room):
     for i in range(n):
         a = x0 + i * w; room.box(a + 0.015, a + w - 0.015, front - 0.018, front, 0.13, 0.73, oak, run=2); room.box(a + 0.08, a + w - 0.08, front - 0.028, front - 0.018, 0.2, 0.66, shade(oak, 1.1), bevel=0.01, run=2)
         k = a + (w - 0.05 if i % 2 == 0 else 0.05); room.add(place(turned('knob', [(0.006, 0), (0.006, 0.012), (0.014, 0.018), (0.014, 0.026), (0.006, 0.032)], 10, 40), (k, front - 0.018, 0.45), (math.pi / 2, 0, 0))); [setattr(v, 'color', (*brass, 1)) for v in room[-1].data.attributes['paint'].data]
-    room.box(x0, x1, HD - 0.03, HD, 0.8, CABTOP, rgb('#3d2415'), run=2)
+    room.box(x0, x1, HD - 0.03, HD, 0.8, CABTOP, rgb('#8f6a45'), run=2)
     for x in (x0, x1 - 0.05): room.box(x, x + 0.05, front, HD, 0.8, CABTOP, dark, run=2)
     for z in SHELVES[1:]: room.box(x0 + 0.05, x1 - 0.05, front + 0.03, HD - 0.03, z - 0.025, z, oak)
     room.box(x0 - 0.05, x1 + 0.05, front - 0.05, HD, CABTOP, CABTOP + 0.06, oak, bevel=0.015); room.box(x0 - 0.02, x1 + 0.02, front - 0.02, HD, CABTOP + 0.06, CABTOP + 0.11, dark, bevel=0.012); room.box(x0 - 0.08, x1 + 0.08, front - 0.08, HD, CABTOP + 0.11, CABTOP + 0.14, oak, bevel=0.01)
     # the desk, its chair and lamp
-    X, Y = 1.45, 1.1; room.box(X - 0.8, X + 0.8, Y - 0.4, Y + 0.4, 0.73, 0.77, oak, bevel=0.012); room.box(X - 0.68, X + 0.68, Y - 0.3, Y + 0.3, 0.77, 0.773, rgb('#254a3a'), 'plain', 0)
+    X, Y = 1.45, 1.1; room.box(X - 0.8, X + 0.8, Y - 0.4, Y + 0.4, 0.73, 0.77, oak, bevel=0.012); room.box(X - 0.68, X + 0.68, Y - 0.3, Y + 0.3, 0.77, 0.773, rgb('#2f6049'), 'plain', 0)
     for s in (-1, 1):
         a = X + s * 0.53; room.box(a - 0.2, a + 0.2, Y - 0.34, Y + 0.34, 0.08, 0.73, dark)
         for i in range(3): z = 0.12 + 0.2 * i; room.box(a - 0.175, a + 0.175, Y - 0.352, Y - 0.34, z, z + 0.18, oak, run=0); room.add(tube([(a - 0.05, Y - 0.352, z + 0.1), (a - 0.045, Y - 0.375, z + 0.095), (a + 0.045, Y - 0.375, z + 0.095), (a + 0.05, Y - 0.352, z + 0.1)], 0.006, brass, 6))
@@ -175,9 +175,9 @@ def furnished(room):
     for p in arc[1:-1:2]: room.add(tube([(lerp(cx, p[0], 0.85), lerp(cy, p[1], 0.85), 0.48), p], 0.01, dark, 6))
     # the scouting board, the honours board and the shelf of records: their frames; the page puts the rest in
     room.box(2.55, 4.15, HD - 0.03, HD, 1.22, 2.3, rgb('#c79a63'), 'cork', 0); frame(room, 2.55, 4.15, 1.22, 2.3, HD, 0.07, -0.05, oak)
-    room.box(HW - 0.03, HW, 0.75, 2.55, 1.2, 2.55, rgb('#4a2716'), run=1); frame(room, 0.75, 2.55, 1.2, 2.55, HW, 0.08, -0.06, dark, 'x')
+    room.box(HW - 0.03, HW, 0.75, 2.55, 1.2, 2.55, rgb('#5c3119'), run=1); frame(room, 0.75, 2.55, 1.2, 2.55, HW, 0.08, -0.06, dark, 'x')
     room.box(HW - 0.07, HW, 0.62, 2.68, 2.63, 2.69, oak, bevel=0.015, run=1)
-    room.box(HW - 0.025, HW, -2.45, 0.2, 1.22, 2.5, rgb('#3f5a4c'), 'plain', 0.004); frame(room, -2.45, 0.2, 1.22, 2.5, HW, 0.05, -0.045, oak, 'x')
+    room.box(HW - 0.025, HW, -2.45, 0.2, 1.22, 2.5, rgb('#4d7362'), 'plain', 0.004); frame(room, -2.45, 0.2, 1.22, 2.5, HW, 0.05, -0.045, oak, 'x')
     # the rug, the armchair, curtains, a kit bag and three lamps
     for k, (w, d, z, c) in enumerate(((1.75, 1.15, 0.012, '#6e1f1c'), (1.62, 1.02, 0.014, '#c9a566'), (1.55, 0.95, 0.016, '#6e1f1c'), (1.1, 0.5, 0.018, '#24394f'), (1.02, 0.42, 0.02, '#7d2a22'))): room.box(0.1 - w, 0.1 + w, -1.0 - d, -1.0 + d, 0 if k == 0 else z - 0.002, z, rgb(c), 'plain', 0)
     hide = rgb('#7a3b20'); ax, ay = 3.45, -0.75
@@ -270,14 +270,14 @@ def lights(which, bare):
         if to: o.rotation_euler = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
     if which == 'sky': add('AREA', ((a + b) / 2, HD + 0.32, (lo + hi) / 2), 150, ((a + b) / 2, 0, (lo + hi) / 2 - 0.35), shape='RECTANGLE', size=b - a, size_y=hi - lo)
     elif which == 'sun': add('SUN', (0, 9, 9), 9, (-3.0, 0, 3.6), angle=0.02)
-    elif bare: add('POINT', (0.1, 0.2, 2.38), 55, shadow_soft_size=0.045)
+    elif bare: add('POINT', (0.1, 0.2, 2.38), 80, shadow_soft_size=0.045)
     else:
-        for x, y, z in BULBS: add('POINT', (x, y, z + 0.02), 34, shadow_soft_size=0.05)
-        for z in (*SHELVES[1:], CABTOP): add('AREA', ((CAB[0] + CAB[1]) / 2, CAB[2] + 0.09, z - 0.035), 7, ((CAB[0] + CAB[1]) / 2, CAB[2] + 0.22, 0), shape='RECTANGLE', size=2.4, size_y=0.03)
+        for x, y, z in BULBS: add('POINT', (x, y, z + 0.02), 60, shadow_soft_size=0.05)
+        for z in (*SHELVES[1:], CABTOP): add('AREA', ((CAB[0] + CAB[1]) / 2, CAB[2] + 0.09, z - 0.035), 34, ((CAB[0] + CAB[1]) / 2, CAB[2] + 0.22, 0), shape='RECTANGLE', size=2.4, size_y=0.03)
         add('POINT', (1.97, 1.26, 1.07), 7, shadow_soft_size=0.03)
-        for y, w in ((1.65, 1.6), (-1.1, 2.2)): add('AREA', (HW - 0.42, y, 2.85), 12, (HW - 0.02, y, 1.8), shape='RECTANGLE', size=0.05, size_y=w)
-        add('AREA', (3.35, HD - 0.42, 2.62), 8, (3.35, HD, 1.7), shape='RECTANGLE', size=1.5, size_y=0.05)
-        add('AREA', (-HW + 0.75, -0.5, 2.75), 24, (-HW, -0.5, 1.5), shape='RECTANGLE', size=0.05, size_y=4.2)
+        for y, w in ((1.65, 1.6), (-1.1, 2.2)): add('AREA', (HW - 0.42, y, 2.85), 34, (HW - 0.02, y, 1.8), shape='RECTANGLE', size=0.05, size_y=w)
+        add('AREA', (3.35, HD - 0.42, 2.62), 24, (3.35, HD, 1.7), shape='RECTANGLE', size=1.5, size_y=0.05)
+        add('AREA', (-HW + 0.75, -0.5, 2.75), 60, (-HW, -0.5, 1.5), shape='RECTANGLE', size=0.05, size_y=4.2)
     return made
 
 

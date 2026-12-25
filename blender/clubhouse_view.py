@@ -17,7 +17,7 @@ G = -1.6; MID = (0.6, 64.0); R = 60.0                                         # 
 lin = lambda c: tuple((v / 12.92 if v < 0.04 else ((v + 0.055) / 1.055) ** 2.4) for v in (rgb(c) if isinstance(c, str) else c))
 
 LOOK = {  # sky from the skyline up, sun: (colour, power, from), haze: (colour, distance), grass: (light, dark), leaves
-    'winter': dict(sky=[('#d9dde0', 0), ('#c3ccd4', 0.12), ('#94a4b5', 0.6)], cloud=0.75, sun=('#fff0dd', 1.0, (-5, -2, 2.2)), haze=('#ccd3d8', 420), grass=('#9aa58f', '#87967d'), leaves=None, light=0.8),
+    'winter': dict(sky=[('#d9dde0', 0), ('#c3ccd4', 0.12), ('#94a4b5', 0.6)], cloud=0.75, sun=('#ffe9cc', 1.9, (-5, -2, 2.2)), haze=('#cdd5dc', 1100), grass=('#93a883', '#7a9169'), leaves=None, light=0.9),
     'spring': dict(sky=[('#e8eee9', 0), ('#a9cfe6', 0.1), ('#4f8fc9', 0.6)], cloud=0.5, sun=('#fff3dc', 3.4, (-4, -4, 4.5)), haze=('#cfe0ea', 1300), grass=('#86b852', '#6da344'), leaves=['#8fbf55', '#a7cc66', '#f3c9d3', '#fbe6ea', '#7fb04b'], light=0.9),
     'summer': dict(sky=[('#dcebf2', 0), ('#7fb8e3', 0.1), ('#2468b4', 0.6)], cloud=0.38, sun=('#fff4dd', 4.6, (-3, -4, 6)), haze=('#bcd6e8', 1500), grass=('#6fa03f', '#578a33'), leaves=['#3f7030', '#4d8038', '#355f2c', '#5b8d3e', '#476f2f'], light=0.95),
     'night': dict(sky=[('#3a3558', 0), ('#1b2147', 0.12), ('#070a1c', 0.6)], cloud=0.15, sun=('#8fa4e8', 0.08, (3, -2, 4)), haze=('#2a2a4a', 900), grass=('#6fa03f', '#578a33'), leaves=['#24452a', '#2d5230', '#1f3c27'], light=0.6),
@@ -103,7 +103,7 @@ def wood_and_leaves():
     for i in range(5):
         some = l and ([l[2], l[3], l[3]] if TIME == 'spring' and i in (1, 3) else [l[i % len(l)], l[(i + 1) % len(l)]]); w, f = tree(20 + i, 10, some); wear(w, bark); f and wear(f, leaf); kinds.append((w, f)); w.location = (0, -400, 0)
         if f: f.location = (0, -400, 0)
-    spots = [(rng.uniform(-150, 150), rng.uniform(138, 190), rng.uniform(1.0, 1.9)) for _ in range(80)] + [(x, 131 + 4 * math.sin(x), rng.uniform(0.8, 1.2)) for x in (-58, -47, -36, -9, 25, 38, 51, 64)] + [(s * (R + rng.uniform(9, 26)), rng.uniform(30, 125), rng.uniform(0.8, 1.4)) for s in (-1, 1) for _ in range(14)]
+    spots = [(rng.uniform(-150, 150), rng.uniform(138, 190), rng.uniform(1.0, 1.9)) for _ in range(80)] + [(x, 131 + 4 * math.sin(x), rng.uniform(0.8, 1.2)) for x in (-58, -47, -36, 38, 51, 64)] + [(s * (R + rng.uniform(9, 26)), rng.uniform(30, 125), rng.uniform(0.8, 1.4)) for s in (-1, 1) for _ in range(14)]
     for x, y, s in spots:
         a = rng.random() * TAU
         for o in kinds[rng.randrange(5)]:
@@ -134,7 +134,7 @@ def buildings():
         for i in range(7):
             if row == 0 and i in (2, 4): continue
             S.append(box(0.62, 0.06, 0.95, (-3.3 + 1.1 * i, -0.64, 4.9 - 1.5 * row), rgb('#f2efe2')))
-    wear(place(joined('score', S), (24, 131, G), (0, 0, -0.18)), paint('board', glow=0.0))
+    wear(place(joined('score', S), (24, 131, G), (0, 0, -0.18)), paint('board'))
     for a, d in ((0.45 + math.pi / 2, 1), (0.45 - math.pi / 2, 1)): wear(place(joined('screen', [box(8, 0.2, 5, (0, 0, 0.7), WHITE), *[box(0.2, 1.4, 0.7, (x, 0, 0), dark) for x in (-3.4, 3.4)]]), (MID[0] + (R + 2.6) * math.cos(a), MID[1] + (R + 2.6) * math.sin(a), G), (0, 0, a + math.pi / 2)), paint('screen', '#f7f7f2'))
     # low banks of seats either side of the pavilion, with people when there is a match on
     rng = random.Random(3); seats, people = [], []
@@ -148,13 +148,13 @@ def buildings():
                         a += rng.uniform(-0.001, 0.001); c = rgb(rng.choice(['#e8602c'] * 5 + ['#f2efe6', '#d9b13b', '#3a6ea5', '#aa3344', '#2f3b4c', '#f2efe6', '#7fae5a'])); p = (MID[0] + s * (r + 0.5) * math.sin(a), MID[1] + (r + 0.5) * math.cos(a), G + 0.45 * (row + 1)); people += [box(0.42, 0.3, 0.75, p, c), place(box(0.22, 0.22, 0.26, c=rgb(rng.choice(['#b07a52', '#c99468', '#8a5a3a', '#e0b48c', '#6d4530']))), (p[0], p[1], p[2] + 0.78))]
     wear(joined('seats', seats), paint('seats')); people and wear(joined('people', people), paint('people'))
     flags = []
-    for i in range(5): x = -30 + 11 * i; flags += [tube([(x, 141, G), (x, 141, G + 15)], 0.07, WHITE, 5), loft('flag', [[((x + 0.1 + u * 3.2, 141 + 0.25 * math.sin(u * 6 + i), G + z + 0.2 * math.sin(u * 5 + i)), rgb('#e8602c') if i % 2 == 0 else rgb('#f4efe2')) for u in np.linspace(0, 1, 9)] for z in (13.1, 14.8)], 180, around=False)]
+    for i in range(5 if TIME != 'winter' else 0): x = -30 + 11 * i; flags += [tube([(x, 141, G), (x, 141, G + 15)], 0.07, WHITE, 5), loft('flag', [[((x + 0.1 + u * 3.2, 141 + 0.25 * math.sin(u * 6 + i), G + z + 0.2 * math.sin(u * 5 + i)), rgb('#e8602c') if i % 2 == 0 else rgb('#f4efe2')) for u in np.linspace(0, 1, 9)] for z in (13.1, 14.8)], 180, around=False)]
     if TIME != 'winter': wear(joined('flags', flags), paint('flags'))
     if TIME == 'night':
         steel = paint('steel', '#7c8290'); lamps = paint('lamps', '#fff6e2', glow=70)
         for x, y in ((-40, 128), (42, 128), (-66, 60), (67, 60)):
             wear(tube([(x, y, G), (x, y, G + 33)], lambda t: 0.6 - 0.3 * t, n=8), steel); aim = math.atan2(MID[1] - y, MID[0] - x); wear(place(joined('rack', [box(0.4, 9, 6, (0, 0, 0))]), (x, y, G + 32), (0, 0.25, aim)), steel); wear(joined('bulbs', [place(turned('b', [(0.52, 0), (0.52, 0.1)], 12), (x, y, G + 32)) for _ in range(1)] + [place(place(turned('b', [(0.55, 0), (0.55, 0.08)], 12), (0.26, -3.7 + 1.48 * i, 0.8 + 1.45 * k), (0, math.pi / 2, 0)), (x, y, G + 32), (0, 0.25, aim)) for i in range(6) for k in range(4)]), lamps)
-            l = bpy.data.lights.new('f', 'SPOT'); l.energy = 260000; l.spot_size = 1.5; l.spot_blend = 0.6; l.shadow_soft_size = 3; l.color = (1, 0.97, 0.9); o = bpy.data.objects.new('f', l); sc.collection.objects.link(o); o.location = (x, y, G + 34); o.rotation_euler = (Vector((*MID, G)) - Vector(o.location)).to_track_quat('-Z', 'Y').to_euler()
+            l = bpy.data.lights.new('f', 'SPOT'); l.energy = 620000; l.spot_size = 1.5; l.spot_blend = 0.6; l.shadow_soft_size = 3; l.color = (1, 0.97, 0.9); o = bpy.data.objects.new('f', l); sc.collection.objects.link(o); o.location = (x, y, G + 34); o.rotation_euler = (Vector((*MID, G)) - Vector(o.location)).to_track_quat('-Z', 'Y').to_euler()
 
 
 # ---------- a match, or the covers ----------

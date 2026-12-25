@@ -8,15 +8,15 @@ const KIT = '#e8602c', NAVY = '#1c2850', GOLD = '#f2c867', INK = '#2a2320', PAPE
 const [HW, HD, H] = SIZE, MAX = 4, lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b), ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 // How much of each light there is, and its colour, at each time of year; and how bright the view and the whole picture are.
 export const TIMES = {
-  winter: {sky: [0.86, 0.95, 1.08], sun: [0, 0, 0], lamp: [1.0, 0.76, 0.5], view: 0.95, exposure: 1.5},
-  spring: {sky: [1.0, 1.04, 1.06], sun: [0.8, 0.74, 0.6], lamp: [0.42, 0.31, 0.2], view: 1.05, exposure: 1.3},
-  summer: {sky: [1.1, 1.12, 1.08], sun: [1.15, 1.04, 0.82], lamp: [0.25, 0.18, 0.11], view: 1.1, exposure: 1.2},
-  night: {sky: [0.1, 0.12, 0.2], sun: [0, 0, 0], lamp: [1.5, 1.08, 0.66], view: 0.9, exposure: 1.45},
-  autumn: {sky: [0.72, 0.66, 0.66], sun: [1.15, 0.66, 0.32], lamp: [0.7, 0.51, 0.32], view: 1.0, exposure: 1.35},
+  winter: {sky: [0.95, 1.05, 1.18], sun: [0, 0, 0], lamp: [0.95, 0.76, 0.54], view: 0.95, exposure: 1.45},
+  spring: {sky: [1.05, 1.09, 1.12], sun: [0.8, 0.74, 0.6], lamp: [0.66, 0.52, 0.36], view: 1.0, exposure: 1.35},
+  summer: {sky: [1.15, 1.17, 1.13], sun: [1.15, 1.04, 0.82], lamp: [0.52, 0.41, 0.28], view: 1.0, exposure: 1.3},
+  night: {sky: [0.1, 0.12, 0.2], sun: [0, 0, 0], lamp: [1.2, 0.94, 0.64], view: 0.9, exposure: 1.4},
+  autumn: {sky: [0.8, 0.74, 0.74], sun: [1.15, 0.68, 0.34], lamp: [0.78, 0.6, 0.4], view: 1.0, exposure: 1.4},
 };
 // Where you stand to see a thing, where you look, and how much of it must fit: [eye, at, width, height]
 const VIEWS = {
-  home: [[0.1, -3.05, 1.62], [-0.05, 1.5, 1.42], 8.2, 3.3], cabinet: [[-2.6, -0.45, 1.6], [-2.72, 3, 1.5], 3.0, 2.0], cup: [[-0.5, -0.35, 1.55], [-0.95, 1.35, 1.24], 1.0, 0.95], eleven: [[-0.9, -0.48, 1.6], [-4.4, -0.48, 1.6], 4.6, 1.5],
+  home: [[0.1, -3.05, 1.62], [-0.05, 1.5, 1.42], 8.2, 3.3], cabinet: [[-2.6, -0.45, 1.6], [-2.72, 3, 1.5], 3.0, 2.0], cup: [[-0.5, -0.35, 1.55], [-0.95, 1.35, 1.24], 1.0, 0.95], eleven: [[-0.9, -0.48, 1.6], [-4.4, -0.48, 1.6], 5.1, 1.5],
   records: [[1.75, -1.1, 1.75], [4.45, -1.12, 1.86], 2.85, 1.5], retired: [[1.95, 1.3, 1.85], [4.45, 1.65, 1.88], 2.0, 1.55], desk: [[1.38, 0.2, 1.5], [1.36, 1.02, 0.78], 0.95, 0.6], scouts: [[3.1, 0.75, 1.75], [3.35, 3.2, 1.76], 1.85, 1.3], window: [[0.6, 0.35, 1.62], [0.6, 3.25, 1.82], 3.2, 2.1],
 };
 const BARE = {desk: [[-2.95, -0.55, 1.25], [-4.2, -0.12, 0.5], 1.0, 0.7]};
@@ -122,15 +122,16 @@ export async function build(T, plan, kit) {
     flat(2 * HW, H, 0, 0, wall); flat(2 * HW, 1, 0, 0, oak, 0.01); flat(1.2, 2.25, 2.2, 0, plan.bare ? '#c9c2b0' : '#e8dfcc', 0.02); flat(1, 2.12, 2.2, 0, oak, 0.03);
   }
   const glow = (k) => new T.MeshBasicMaterial({color: new T.Color(1, 0.8, 0.52).multiplyScalar(k)}), lit = now.lamp[0];
-  for (const [x, y, z] of plan.bare ? [[0.1, 0.2, 2.4]] : BULBS) put(new T.SphereGeometry(plan.bare ? 0.045 : 0.06, 20, 14), glow(1 + 7 * lit), [x, y, z + (plan.bare ? 0 : 0.03)], [0, 0, 0], 1, room);
+  for (const [x, y, z] of plan.bare ? [[0.1, 0.2, 2.4]] : BULBS) put(new T.SphereGeometry(plan.bare ? 0.045 : 0.06, 20, 14), glow(2 + 6 * lit), [x, y, z + (plan.bare ? 0 : 0.03)], [0, 0, 0], 1, room);
   const outside = put(new T.PlaneGeometry(20, 11.25), new T.MeshBasicMaterial({map: view, color: new T.Color().setScalar(now.view), toneMapped: false}), [0.6, HD + 12, 1.4], [0, 0, 0], 1, room);
 
   // sunbeams through the three lights of the window, along the way the sun was baked
+  let beams = null;                                                         // seen from the door only: they would cut across anything close by
   if (now.sun[0]) {
-    const [a, b, lo, hi] = WINDOW, d = [-3, -9, -5.4], w = (b - a) / 3, pos = [], col = [], tint = new T.Color(...now.sun).multiplyScalar(0.05), q = (p, t) => { pos.push(p[0] + d[0] * t, p[1] + d[2] * t, -(HD + d[1] * t)); const k = Math.max(0, 1 - t / 0.5) ** 1.4; col.push(tint.r * k, tint.g * k, tint.b * k); };
+    const [a, b, lo, hi] = WINDOW, d = [-3, -9, -5.4], w = (b - a) / 3, pos = [], col = [], tint = new T.Color(...now.sun).multiplyScalar(0.022), q = (p, t) => { pos.push(p[0] + d[0] * t, p[1] + d[2] * t, -(HD + d[1] * t)); const k = Math.max(0, 1 - t / 0.5) ** 1.4; col.push(tint.r * k, tint.g * k, tint.b * k); };
     for (let i = 0; i < 3; i++) { const x0 = a + i * w + 0.05, x1 = a + (i + 1) * w - 0.05, box = [[x0, lo], [x1, lo], [x1, hi], [x0, hi]]; box.forEach((p, k) => { const r = box[(k + 1) % 4]; for (let s = 0; s < 5; s++) { const t = s * 0.1, u = t + 0.1; for (const [e, v] of [[p, t], [r, t], [r, u], [p, t], [r, u], [p, u]]) q(e, v); } }); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3));
-    scene.add(new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide})));
+    beams = new T.Mesh(g, new T.MeshBasicMaterial({vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide})); scene.add(beams);
   }
 
   // cups in the cabinet, the first eight in the middle, then the shelf above, then below
@@ -150,9 +151,9 @@ export async function build(T, plan, kit) {
   // eleven shirts on their pegs, and a cap on the shelf for every season
   if (plan.eleven.length) {
     const cell = 512, rows = Math.ceil(plan.eleven.length / 4), face = make ? writing(shirtFaces(make, plan.eleven), {vertexColors: true, side: T.DoubleSide, roughness: 0.85}) : paint({color: KIT, side: T.DoubleSide});
-    plan.eleven.forEach((m, i) => { const g = thing('shirt').clone(), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % 4 + uv.getX(k)) / 4, 1 - (Math.floor(i / 4) + 1 - uv.getY(k)) / rows); put(g, face, [-HW + 0.105, PEGS[i], 1.9], [0, Math.PI / 2 + 0.09 * Math.sin(i * 2.4), 0], 0.86); });
+    plan.eleven.forEach((m, i) => { const g = thing('shirt').clone(), uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, (i % 4 + uv.getX(k)) / 4, 1 - (Math.floor(i / 4) + 1 - uv.getY(k)) / rows); put(g, face, [-HW + 0.105, PEGS[PEGS.length - 1 - i], 1.9], [0, Math.PI / 2 + 0.09 * Math.sin(i * 2.4), 0], 0.86); });
   }
-  if (!plan.bare) for (let i = 0; i < plan.caps; i++) put(thing('cap'), paint({color: KIT, roughness: 0.9}), [-HW + 0.125, PEGS[i], 2.13], [0, Math.PI / 2 + 0.25 * Math.sin(i * 1.9), 0]);
+  if (!plan.bare) for (let i = 0; i < plan.caps; i++) put(thing('cap'), paint({color: KIT, roughness: 0.9}), [-HW + 0.125, PEGS[PEGS.length - 1 - i], 2.13], [0, Math.PI / 2 + 0.25 * Math.sin(i * 1.9), 0]);
 
   // the record wall and the honours board, on the right-hand wall; the scouting board beside the window
   const right = [0, -Math.PI / 2, 0];
@@ -161,7 +162,7 @@ export async function build(T, plan, kit) {
     if (hs) put(thing('bat'), paint({roughness: 0.6}), [HW - 0.075, 0.2 - 0.34, top - 0.1], [0, -Math.PI / 2, 0], 1.26);
     if (bf) { put(thing('shield'), paint({roughness: 0.4}), [HW - 0.03, 0.2 - 1.64, top - 0.63], right, 0.42); put(thing('ball'), paint({roughness: 0.35}), [HW - 0.115, 0.2 - 1.64, top - 0.61], [0.2, 0.4, 0], 2.1); }
     if (make && (hs || bf || plan.records.runs)) put(new T.PlaneGeometry(2.65, 1.28), writing(recordCards(make, plan.records), {transparent: true}), [HW - 0.032, -1.125, 1.86], right);
-    if (make && plan.retired.length) put(new T.PlaneGeometry(1.8, 1.35), writing(honours(make, plan.club, plan.retired), {transparent: true, metalness: 0.5, roughness: 0.35, emissive: '#5a3d10', emissiveIntensity: 0.25}), [HW - 0.034, 1.65, 1.875], right);
+    if (make && plan.retired.length) put(new T.PlaneGeometry(1.8, 1.35), writing(honours(make, plan.club, plan.retired), {transparent: true, metalness: 0.5, roughness: 0.35, emissive: '#7a5518', emissiveIntensity: 0.5}), [HW - 0.034, 1.65, 1.875], right);
     if (plan.young.length && make) { put(new T.PlaneGeometry(1.6, 1.08), writing(scoutCards(make, plan.young), {transparent: true}), [3.35, HD - 0.036, 1.76]); const pin = new T.InstancedMesh(new T.SphereGeometry(0.013, 12, 8), new T.MeshStandardMaterial({color: '#c4231c', roughness: 0.25}), plan.young.length), one = new T.Object3D(); plan.young.forEach((_, i) => { const [u, v, a] = PINNED[i]; one.position.set(2.55 + 1.6 * (u + 0.13 * Math.sin(a)), 2.3 - 1.08 * v + 0.205, -(HD - 0.05)); one.updateMatrix(); pin.setMatrixAt(i, one.matrix); }); extras.add(pin); }
   }
 
@@ -201,7 +202,7 @@ export async function build(T, plan, kit) {
   }
   function between(a, b, t) { const u = ease(t), hop = Math.sin(Math.PI * u) * 0.12; const eye = a.eye.clone().lerp(b.eye, u); eye.y += hop; return {eye, at: a.at.clone().lerp(b.at, u), w: lerp(a.w / a.eye.distanceTo(a.at), b.w / b.eye.distanceTo(b.at), u) * eye.distanceTo(a.at.clone().lerp(b.at, u)), h: lerp(a.h / a.eye.distanceTo(a.at), b.h / b.eye.distanceTo(b.at), u) * eye.distanceTo(a.at.clone().lerp(b.at, u))}; }
   look();
-  return {scene, camera, room, extras, outside, hits, dots, place, look, between, exposure: now.exposure};
+  return {scene, camera, beams, room, extras, outside, hits, dots, place, look, between, exposure: now.exposure};
 }
 
 // ---------- on the page ----------
@@ -237,7 +238,7 @@ export async function mount(host, three, plan, on = {}) {
     raf = 0; if (closed) return; if (!host.isConnected) { close(); return; }
     const dt = Math.min(0.05, was ? (t - was) / 1000 : 0); was = t; time += dt;
     if (u < 1) { u = Math.min(1, u + dt / 1.15); at = u < 1 ? r.between(from, goal, u) : goal; }
-    r.look(at, yaw, pitch);
+    r.look(at, yaw, pitch); if (r.beams) r.beams.visible = !id && u >= 1;
     for (const d of dots) { d.visible = !id && u >= 1; if (d.visible) d.scale.setScalar(away.copy(d.position).sub(camera.position).length() * 0.036 * (camera.fov / 50) * (calm ? 1 : 1 + 0.08 * Math.sin(time * 2.4))); }
     if (dust) { const p = dust.geometry.attributes.position; for (let i = 0; i < p.count; i++) { p.setY(i, (p.getY(i) - dt * (0.012 + 0.01 * Math.sin(i)) + 2.6) % 2.6); p.setX(i, p.getX(i) + dt * 0.03 * Math.sin(time * 0.4 + i)); } p.needsUpdate = true; }
     renderer.render(scene, camera); if (!calm) next(); else was = 0;

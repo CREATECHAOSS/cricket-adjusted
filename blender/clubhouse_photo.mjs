@@ -18,5 +18,6 @@ for f,t in json.loads(sys.argv[1]):
     a=np.asarray(Image.open(sys.argv[2]+'/'+f+'.webp').convert('RGB'))[...,0]/255; a=np.where(a<=.04045,a/12.92,((a+.055)/1.055)**2.4); o=o+a[...,None]*np.array(t)
 o=np.clip(o/float(sys.argv[3]),0,1); o=np.where(o<=.0031308,o*12.92,1.055*o**(1/2.4)-.055); Image.fromarray((o*255).round().astype('uint8')).save(sys.argv[4])`, JSON.stringify(parts), pics, String(max), to); return new T.Texture({file: to, width: 1024, height: 1024}); };
 const r = await (await load('assets/clubhouse.mjs')).build(T, p, {make, picture, light}); r.camera.aspect = w / h; r.dots.forEach((d) => { d.visible = false; });
+if (r.beams) r.beams.visible = id === 'home';
 const ids = id.split(','), shot = (k) => { r.look(r.place(k)); r.camera.updateMatrixWorld(true); return {cam: r.camera.matrixWorld.toArray(), fov: r.camera.fov, out: path.resolve(out.replace('.png', `-${k}.png`))}; }, more = ids.slice(1).map(shot); r.look(r.place(ids[0]));
 const code = photograph(r.scene, r.camera, ids[1] ? out.replace('.png', `-${ids[0]}.png`) : out, {more, w: +w, h: +h, hall: '#000000', exposure: r.exposure, samples: 32}); fs.rmSync(tmp, {recursive: true}); process.exit(code);
