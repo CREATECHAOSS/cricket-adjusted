@@ -58,6 +58,10 @@
     }
   }
   const chip = (v, title) => (v == null ? make('span.df-none', null, '–') : make('span.df-rate', {style: `--v:${Math.max(0, (v - 40) * 0.9)}`, title}, String(v)));
+  // A youngster nobody has seen play has a range, q.span, in place of a figure (career mode).
+  const span = (l) => make('span.df-span', {title: 'Nobody knows yet: it is somewhere in here'}, ...(l[0] === l[1] ? [String(l[0])] : [`${l[0]}–`, make('wbr'), String(l[1])]));
+  const mark = (q, k) => (q.span && q.span[k] ? span(q.span[k]) : chip(k ? q.rBowl : q.rBat, tells(q, k)));
+  const tag = (q) => (q.isNew ? make('i.df-new', null, 'New') : null);
   const tells = (q, k) => (q.true[k] == null ? null : `True Talent: ${q.true[k] > 0 ? '+' : ''}${q.true[k].toFixed(1)} runs ${k ? 'saved ' : ''}per 100 balls, from ${E.balls(q, k).toLocaleString('en-GB')} balls`);
 
   // ---------- 1. set up ----------
@@ -71,7 +75,7 @@
       const f = new FormData(form), friend = f.get('mode') === 'friend';
       if (friend && f.get('where') === 'online') { host({pool: f.get('pool'), name: (f.get('name') || '').trim() || 'Player 1'}); return; }
       if (f.get('mode') === 'ipl') { season.begin({club: f.get('club'), knocks: f.has('knocks')}); return; }
-      if (f.get('mode') === 'season' || f.get('mode') === 'auction') { season.begin({auction: f.get('mode') === 'auction', name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
+      if (f.get('mode') === 'season' || f.get('mode') === 'auction') { season.begin({auction: f.get('mode') === 'auction', name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks'), blood: f.has('blood')}); return; }
       begin({pool: f.get('pool'), rival: friend ? 'friend' : f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
@@ -98,7 +102,7 @@
       $('#df-season', form).hidden = !league;
       $('#df-where', form).hidden = !friend;
       if (DATA.real) $('#df-club', form).hidden = !ipl;
-      for (const id of ['#df-pool', '#df-name', '#df-ground']) $(id, form).hidden = ipl;
+      for (const id of ['#df-pool', '#df-name', '#df-ground', '#df-blood']) $(id, form).hidden = ipl;
       $('#df-name2', form).hidden = !friend || f.get('where') === 'online';
       $('[type=submit]', form).textContent = ipl ? 'Start the season' : bids ? 'Open the auction' : 'Start the draft';
       if (note) note.hidden = !league;
@@ -163,13 +167,13 @@
       body.replaceChildren(...rows.slice(0, 80).map((q) => {
         const fits = o.fits(q), on = o.on && o.on(q);
         return make('tr', null,
-          make('td.df-who', null, make('b', null, q.name), make('small', null, [q.style, q.keep && 'keeps wicket', q.last < YEAR - 1 && `last seen ${q.last}`].filter(Boolean).join(' · ') || DATA.meta.leagues[q.lg[0]])),
-          make('td.df-hide', null, q.role), make('td.tc-num', null, chip(q.rBat, tells(q, 0))), make('td.tc-num', null, chip(q.rBowl, tells(q, 1))),
+          make('td.df-who', null, make('b', null, q.name), tag(q), make('small', null, [q.style, q.keep && 'keeps wicket', q.young ? 'made up' : q.last < YEAR - 1 && `last seen ${q.last}`].filter(Boolean).join(' · ') || DATA.meta.leagues[q.lg[0]])),
+          make('td.df-hide', null, q.role), make('td.tc-num', null, mark(q, 0)), make('td.tc-num', null, mark(q, 1)),
           make('td.tc-num', null, `${q.worth >= 0 ? '+' : '−'}${Math.abs(q.worth).toFixed(1)}`),
           o.price && make('td.tc-num', null, o.price(q)),
-          make('td', null, make(`button.tc-btn.df-pick${on ? '.tc-btn-primary' : ''}`, {type: 'button', 'aria-pressed': o.on ? String(on) : null, 'data-key': o.on ? `mark-${q.id}` : null, disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, on ? 'Marked' : verb)));
+          make('td', null, make(`button.tc-btn.df-pick${on ? '.tc-btn-primary' : ''}`, {type: 'button', 'aria-pressed': o.on ? String(on) : null, 'data-key': o.on ? `mark-${q.id}` : null, disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, ...(on ? [make('span.df-hide', null, 'Marked'), make('span.df-tick', null, '✓')] : [verb]))));
       }));
-      info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.` : 'Nobody matches. Try another role or name.';
+      info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.${rows.some((q) => q.span) ? ' For a new youngster it is a guess from the middle of his range.' : ''}` : 'Nobody matches. Try another role or name.';
     }
     const search = make('input.tc-search', {type: 'search', value: view.find, placeholder: 'e.g. Bumrah', oninput: (e) => { view.find = e.target.value; fill(); }});
     const role = make('select.dash-select', {onchange: (e) => { view.role = e.target.value; fill(); }}, [['', 'Everyone'], ['Batter', 'Batters'], ['Keeper', 'Keepers'], ['All-rounder', 'All-rounders'], ['Bowler', 'Bowlers']].map(([v, t]) => make('option', {value: v, selected: view.role === v}, t)));
@@ -673,7 +677,7 @@
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();
-    season = DraftSeasonPage({$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
+    season = DraftSeasonPage({$, make, show, step, say, chip, mark, tag, squadList, poolTable, oddsBar, scorecard, playFor, setup, overs, store: keep('draft-season'), DATA, E, rng,
       rated, later: (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); }});
     const link = shared(), room = (/^#room=([\w-]+)$/.exec(location.hash) || [])[1], mine = unfinished(), here = !!room && !!mine && mine.id === room, taken = here && await elsewhere(mine);
     if (here && !taken) connect(mine); else if (room && DraftOnline.valid(room)) join(room, taken); else if (link) { S = link; sheets(); } else setup();

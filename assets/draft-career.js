@@ -29,18 +29,22 @@
     const open = (s, t) => SQUAD - s.squads[t].length;
 
     // ---------- what players are worth ----------
+    // A youngster is worth what a club thinks he is until the auction is over (New Blood, draft-season.js): eye(s, id, t) is the man team t sees,
+    // and with no team the one everybody sees, who sets the prices.
+    const eye = (s, id, t) => L.seen(s, id, t);
     // Prices share out the money the eight purses have to spare among the best 120 in the pool, by runs above the next man.
     let tag = null, rate = null;
     function market(s) {
-      const key = `${s.pool}:${s.knocks}:${s.seed}:${no(s)}`;
+      const key = `${s.pool}:${s.knocks}:${s.seed}:${no(s)}:${s.since}:${s.time}:${!!s.blood}:${early(s)}`;
       if (tag !== key) {
-        const w = L.everyone(s).map((q) => solo(L.fresh(s, q.id))).sort((a, b) => b - a), floor = w[PICKS] || 0;
+        const w = L.everyone(s).map((q) => solo(eye(s, q.id))).sort((a, b) => b - a), floor = w[PICKS] || 0;
         rate = {floor, per: TEAMS * (PURSE - SQUAD * MIN) / sum(w.slice(0, PICKS).map((x) => Math.pow(x - floor, O.pow)))};
         tag = key;
       }
       return rate;
     }
-    const worth = (s, id) => solo(L.fresh(s, id));
+    const early = (s) => s.stage === 'keep' || s.stage === 'auction';
+    const worth = (s, id) => solo(eye(s, id));
     const cost = (s, x) => { const m = market(s); return m.per * Math.pow(Math.max(0, x - m.floor), O.pow); };
     const price = (s, id) => MIN + Math.round(cost(s, worth(s, id)));
     const fee = (s, id) => MIN + Math.round(O.fee * cost(s, worth(s, id)));
@@ -67,7 +71,7 @@
     const taste = (s, t, id) => (looseness(s, t) ? O.taste * looseness(s, t) * dice(`${s.seed}:${s.names[t]}:${id}:${no(s)}`) : 0);
     // The most a team would pay for him, given who it has. heat: how much money is chasing the men still to come.
     function limit(s, t, id, squad, heat) {
-      const l = squad.map((x) => L.fresh(s, x)), gain = strength(l.concat([L.fresh(s, id)])) - strength(l) + taste(s, t, id);
+      const l = squad.map((x) => eye(s, x, t)), gain = strength(l.concat([eye(s, id, t)])) - strength(l) + taste(s, t, id);
       return MIN + Math.floor(heat * cost(s, gain));
     }
 
@@ -84,6 +88,7 @@
         const k = c.club[x.id] || (c.club[x.id] = {n: '', s: 0, m: 0, r: 0, w: 0, v: 0});
         k.n = s.called[x.id] || k.n || 'Unknown'; k.s++; k.last = n;
         k.m += x.m; k.r += x.r; k.w += x.w; k.v = Math.round(10 * (k.v + x.v)) / 10;
+        if (s.paid && s.paid[x.id] && s.squads[0].includes(x.id)) { k.p = s.paid[x.id]; k.y = n; if ((s.trips || {})[x.id]) k.t = 1; }      // a youngster in his first season here
       });
       if (s.best && (!c.best || s.best.v > c.best.v)) c.best = Object.assign({no: n}, s.best);
       return c;
@@ -122,6 +127,8 @@
       o.last = {no: goal.no, place: goal.place, at, was};
       o.sacked = !o.trust && o.terms >= OWNER.grace;
     }
+    // Did he get the finish he asked for? Trust can't say: at 100 it has nowhere to go.
+    const pleased = (o) => o.last.at <= o.last.place;
     // Who would have a sacked manager: the three other clubs that finished lowest.
     const jobs = (c) => { const x = c.log[c.log.length - 1]; return x ? x.at.map((p, t) => t).filter((t) => t).sort((a, b) => x.at[b] - x.at[a]).slice(0, 3) : []; };
     // The user is always team 0, so he and club t change seats: players, name, ground and past finishes. The computer runs his old club.
@@ -140,6 +147,7 @@
     const fees = (s, ids) => sum(ids.map((id) => fee(s, id)));
     function keepFault(s, t, ids) {
       if (new Set(ids).size !== ids.length || ids.some((id) => !s.squads[t].includes(id))) return 'He isn’t in the squad.';
+      if (ids.some((id) => L.retired(s, id))) return 'He has retired.';
       if (ids.length > O.keep) return `You can keep ${O.keep} at most.`;
       return PURSE - fees(s, ids) < MIN * (SQUAD - ids.length) ? 'That leaves too little to fill the squad.' : null;
     }
@@ -169,13 +177,14 @@
     }
     function openRoom(c, kept, rng) {
       const s = c.season;
-      c.off = {purse: kept.map((l) => PURSE - fees(s, l)), kept: kept.map((l) => l.length), lots: [], lot: null, marks: [], sales: [], order: ranks(c), turn: 0};
+      c.off = {purse: kept.map((l) => PURSE - fees(s, l)), kept: kept.map((l) => l.length), lots: [], lot: null, marks: Object.keys(s.trips || {}), sales: [], order: ranks(c), turn: 0};
       s.squads = kept;
       s.stage = 'auction';
       delete s.was;
       s.called = {};
       s.squads.flat().forEach((id) => { s.called[id] = L.get(id).name; });
       c.off.lots = lots(s, rng);
+      c.off.lots.push(...c.off.marks.filter((id) => !c.off.lots.includes(id)));      // whoever the user scouted starts marked, and comes up
     }
     const ranks = (c) => { const last = c.log[c.log.length - 1]; return last ? last.at.map((x, t) => t).sort((a, b) => last.at[b] - last.at[a]) : c.season.order.slice(); };
     // Who comes up, best first in groups of 16, shuffled inside each group. Keepers and bowlers are always among them.
@@ -299,7 +308,7 @@
       return true;
     }
     function suggest(c, rng) {
-      const s = c.season, t = turn(c), now = (l) => l.map((id) => L.fresh(s, id));
+      const s = c.season, t = turn(c), now = (l) => l.map((id) => eye(s, id, t));
       return E.pick(now(s.squads[t]), now(L.pool(s).map((q) => q.id)), 0, rng, looseness(s, t), SQUAD).id;
     }
     // Computer teams sign until it is the user's turn, or to the end if all. When every squad is full the season begins.
@@ -312,6 +321,8 @@
     function begin(c, rng) {
       const s = c.season, o = c.off;
       const dear = o.sales.filter((x) => x.t != null).sort((a, b) => b.p - a.p).slice(0, 3);
+      const young = o.sales.filter((x) => x.t != null && L.isNew(s, x.id)), last = s.squads.flat().filter((id) => L.isNew(s, id) && !young.some((x) => x.id === id));
+      if (s.time) s.paid = Object.fromEntries(young.map((x) => [x.id, x.p]).concat(last.map((id) => [id, MIN])));      // what each youngster cost, for the stories
       L.kickOff(s, rng);
       s.news = dear.map((x) => `${s.names[x.t]} paid ${money(x.p)} for ${s.called[x.id]}.`);
       c.off = null;
@@ -350,9 +361,19 @@
     }
 
     // ---------- the records ----------
+    // The best side the club could have put out from everybody who has played for it, by runs above average for the club, in batting order.
+    function eleven(all) {
+      const l = [];
+      for (const x of all.filter((r) => L.get(r.id) && r.m).sort((a, b) => b.v - a.v)) if (l.length < 11 && E.allowed(l.map((r) => L.get(r.id)), L.get(x.id))) l.push(x);
+      return l.length < 11 ? null : E.battingOrder(l.map((x) => L.get(x.id))).map((q) => l.find((x) => x.id === q.id));
+    }
+    // His age when he retired, or now; null where no birth date is known.
+    function ageOf(s, id) { const q = L.get(id), end = L.retired(s, id); return q.born || q.young ? L.age(s, id) - (end ? s.time - end : 0) : null; }
     function records(c) {
       const l = Object.entries(c.club).map(([id, k]) => Object.assign({id}, k)), top = (k, n) => l.filter((x) => x[k] > 0).sort((a, b) => b[k] - a[k] || b.m - a.m).slice(0, n);
       return {seasons: c.log.length, titles: c.log.filter((x) => x.at[x.me || 0] === 1).length, runs: top('r', 8), wickets: top('w', 8),
+        eleven: c.log.length > 2 ? eleven(l) : null, finds: l.filter((x) => x.p && x.v > 0).sort((a, b) => b.v - a.v).slice(0, 6),
+        gone: l.filter((x) => L.get(x.id) && L.retired(c.season, x.id)).map((x) => Object.assign(x, {age: ageOf(c.season, x.id)})).sort((a, b) => L.retired(c.season, b.id) - L.retired(c.season, a.id) || b.v - a.v).slice(0, 10),
         served: l.slice().sort((a, b) => b.s - a.s || b.m - a.m)[0] || null,
         champions: c.season.names.map((x, t) => c.log.filter((y) => y.at[t] === 1).length)};
     }
@@ -388,7 +409,7 @@
     }
 
     return {start, opening, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, rival, rest, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
-      money, trading, dealsLeft, tradeFault, trade, strength, view, records, target, jobs, restore, no};
+      money, trading, dealsLeft, tradeFault, trade, strength, view, records, target, pleased, jobs, restore, no, ageOf};
   }
   return {Career, PURSE, MIN, KEEP, DEALS, OWNER, VERSION};
 });

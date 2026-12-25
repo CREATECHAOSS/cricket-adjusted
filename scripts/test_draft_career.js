@@ -236,10 +236,14 @@ const tests = {
     c.owner.trust = 1; c.owner.goal.place = 0;             // nothing is good enough
     season(c, rng);
     same([c.owner.trust, c.owner.terms, c.owner.sacked, c.owner.last.was], [0, 1, false, 1]);
+    assert(!C.pleased(c.owner));
     const once = copy(c.owner); C.close(c); same(c.owner, once);
     same(copy(C.restore(copy(c), rng).owner), once);
     C.next(c, rng); assert(C.target(c) === null); C.keep(c, [], rng); C.buy(c); C.settle(c, rng, true);
     same([C.target(c).no, c.owner.trust], [2, 0]);
+    c.owner.trust = 100; c.owner.goal.place = 8;           // anything will do, and trust can't rise
+    season(c, rng);
+    same([c.owner.trust, c.owner.last.was, C.pleased(c.owner)], [100, 100, true]);
   },
   'a sacked manager changes clubs: seats swapped, histories intact, or he stays without an owner'() {
     const x = drafted(22), {c, rng} = x;
@@ -264,7 +268,7 @@ const tests = {
     C.keep(stay, [], rng); C.buy(stay); C.settle(stay, rng, true); assert(C.target(stay) === null); season(stay, rng); same(C.restore(copy(stay), rng).owner, {off: true});
   },
   'form: nothing in the first season, mild after it, the same when asked again, gone when switched off'() {
-    const {c, rng} = drafted(10), id = c.season.squads[0][0];
+    const {c, rng} = drafted(10, {blood: false}), id = c.season.squads[0][0];
     same([L.formOf(c.season, id), L.fresh(c.season, id) === L.get(id)], [0, true]);
     season(c, rng); C.next(c, rng);
     const s = c.season, l = L.everyone(s).map((q) => q.id), f = l.map((x) => L.formOf(s, x)), bare = Object.assign(copy(s), {knocks: false});

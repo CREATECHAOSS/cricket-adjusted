@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
-<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=9ef1d4e1"; window.DRAFT_IPL = "../data/draft/ipl.json?v=9f5d6ad7"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=daec642b", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
+<script>window.DRAFT_DATA = "../data/draft/profiles.json?v=9c398f05"; window.DRAFT_IPL = "../data/draft/ipl.json?v=9f5d6ad7"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=59690795", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -85,7 +85,12 @@
 .df-pool{--row:46px;max-height:min(70vh,640px)!important}
 .df-rate{display:inline-block;min-width:30px;padding:3px 0;border-radius:6px;text-align:center;font-weight:600;background:color-mix(in srgb,var(--a) calc(var(--v)*1%),transparent)}
 .df-none{color:var(--color-fg-muted)}
-.df .df-pick{height:30px;padding:0 12px}
+.df-span{display:inline-block;padding:3px 7px;border-radius:6px;border:1px dashed var(--color-fg-muted);font-weight:600;white-space:nowrap}
+.df-new{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:99px;background:var(--a);color:var(--color-panel);font:600 11px/1.5 var(--font-anthropic-sans);letter-spacing:.02em;vertical-align:middle}
+.df .df-keep.df-youth td:first-child{width:40%}.df .df-youth td{padding-block:6px}
+.df-level>span{display:block;margin:4px 0;color:var(--color-fg-muted);font-size:12px}
+.df-level .df-span{color:var(--color-fg);font-size:13px;margin-left:3px}
+.df .df-fit td:first-child,.df .df-years td:first-child{white-space:normal}.df .df-pick{height:30px;padding:0 12px}.df-tick{display:none}
 
 /* team sheets */
 .df-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
@@ -179,6 +184,8 @@
 .df-gavel .df-facts{justify-content:center;color:#c5cee6}
 .df-gavel .df-facts .df-rate{color:#1b1220;background:color-mix(in srgb,#ffb27a calc(30% + var(--v)*.7%),#e8e4dc)}
 .df-gavel .df-none{color:#c5cee6}
+.df-gavel .df-new{background:#ffb27a;color:#1b1220;font-size:13px;margin-left:12px}
+.df-gavel .df-span{border-color:#c5cee6;color:#fff}
 .df-price{margin-top:10px!important;font:600 clamp(48px,10vw,88px)/1 var(--font-anthropic-serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .df-by{font-size:14.5px;color:#c5cee6;min-height:1.4em}
 .df-call{min-height:1.5em;font:600 20px/1.5 var(--font-anthropic-serif);color:#ffb27a}
@@ -267,7 +274,8 @@
   .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
   .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:5px}.df .df-pool{overflow-x:hidden}
   .df .df-pool td.df-who{min-width:0}.df .df-pool th{letter-spacing:0;font-size:11px}.df .df-pool .df-pick{padding:0 9px}
-  .df .df-pool.has-price :is(th,td){padding-inline:3px}.df .df-pool.has-price :is(th,td):first-child{padding-left:6px}.df .df-pool.has-price .df-pick{padding:0 7px;font-size:12px}
+  .df .df-pool.has-price :is(th,td){padding-inline:3px}.df .df-pool.has-price :is(th,td):first-child{padding-left:6px}.df .df-pool.has-price .df-pick{padding:0 5px;font-size:12px;min-width:40px}.df-tick{display:inline}
+  .df .df-youth td.df-who{min-width:0}.df .df-fit :is(th,td){padding-inline:4px}.df .df-pool .df-span{padding:1px 4px;font-size:12px;line-height:1.2;white-space:normal;text-align:center}.df .df-pool .df-new{margin-left:0}.df .df-pool .df-span{width:min-content}.df .df-pool.has-price td.df-who{overflow-wrap:anywhere;font-size:12.5px}.df .df-pool.has-price .df-who small{font-size:11px}.df .df-youth td:last-child{white-space:normal;width:62px}.df-youth .df-span{padding:2px 5px}.df .df-youth .df-pick{padding:0 8px}
   .df-owner{font-size:13.5px}.df-trust{gap:8px;font-size:13px}.df-trust i{width:56px}
   .df-xi li small{display:none}.df-sheet li small{display:inline}
   .df-teams li{flex-wrap:wrap;gap:0 8px;padding:4px 0}.df-teams li small{display:inline;white-space:normal}
@@ -295,18 +303,19 @@
     <p class="tc-p"><b>In a season,</b> eight teams of 15 meet home and away, and the top four play off as in the IPL. A home ground sets how easy scoring is; it gives the home side no other help. A tied league match shares the points, and a tied play-off goes to a super over. Tiredness and knocks are invented to make the bench matter: the data measures neither, and you can switch them off.</p>
     <p class="tc-p"><b>The real IPL</b> uses the ten squads as they stood after the auction of 16 December 2026 (from <a href="https://en.wikipedia.org/wiki/2027_Indian_Premier_League">Wikipedia</a>, checked against news reports). Each club plays 14 matches, as in the IPL: twice against four rivals in its group and one from the other, once against the rest. The groups and the order of matches are drawn at random. An eleven may have four overseas players. There is no impact player, no swap and no trade, and later signings and injuries are not followed. It is a game, not a forecast: we tried to forecast past seasons from squads and <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-oracle-tried-not-published">could not beat equal chances</a>.</p>
     <p class="tc-p"><b>The auction.</b> You and seven clubs each have $10.0m for 15 players. About 120 come up, the best first. Each club has a most it will pay, worked out from who it still needs, what it has left and its own taste. With the clock on, clubs bid one at a time and three calls without a bid ends it. Stop the clock to take as long as you like.</p>
-    <p class="tc-p"><b>From one season to the next,</b> each club keeps up to five players and refills to 15 at an auction with a purse of $10.0m. Keeping a player costs 15% more than his usual price, which comes from his value. Clubs can trade before the first round and half-way: a computer team agrees only if the trade helps its own side and the players it gets are worth at least as much as those it gives. Form is invented too: it drifts by about a run a match from year to year, under the same switch. Nobody ages, because the player file has no birth dates.</p>
+    <p class="tc-p"><b>From one season to the next,</b> each club keeps up to five players and refills to 15 at an auction with a purse of $10.0m. Keeping a player costs 15% more than his usual price, which comes from his value. Clubs can trade before the first round and half-way: a computer team agrees only if the trade helps its own side and the players it gets are worth at least as much as those it gives. Form is invented too: it drifts by about a run a match from year to year, under the same switch.</p>
+    <p class="tc-p"><b>New Blood</b> is what time does between seasons. The young improve, men past 32 fade, and from 36 some retire. How much is a rule of the game with some luck in it, not a forecast: we <a href="https://github.com/CREATECHAOSS/cricket-adjusted#living-talent-moving-ratings-dont-predict-better">tried to measure ageing</a> from real matches and could not. Birth dates are known for about a third of the players, all of whom have played Tests. The others count as 23 in their first year in the data, and anyone who had already stopped playing comes back at the age he stopped. Each year 24 youngsters arrive. <b>They are made up</b>, names and all, and marked New in their first season. Until the auction is over you see a range, not a rating. Six scouting trips a year narrow it, and the other clubs work from guesses of their own. You can switch New Blood off when you start, or before any auction.</p>
   </details>
 </div>
 <script src="../assets/draft-engine.js?v=57dbb23d"></script>
-<script src="../assets/draft-season.js?v=74dbe533"></script>
-<script src="../assets/draft-career.js?v=7754ea8b"></script>
-<script src="../assets/draft-career-page.js?v=b243809a"></script>
-<script src="../assets/draft-season-page.js?v=66b1047c"></script>
+<script src="../assets/draft-season.js?v=77070e74"></script>
+<script src="../assets/draft-career.js?v=c8fef8d4"></script>
+<script src="../assets/draft-career-page.js?v=15bc82e3"></script>
+<script src="../assets/draft-season-page.js?v=dc224b98"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
 <script src="../assets/stadium-panel.js?v=d1b295e3"></script>
 <script src="../assets/poster.js?v=042dcd72"></script>
-<script src="../assets/draft.js?v=8142145c"></script>
+<script src="../assets/draft.js?v=bd39bf10"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
