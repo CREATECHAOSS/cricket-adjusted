@@ -236,10 +236,14 @@ const tests = {
     c.owner.trust = 1; c.owner.goal.place = 0;             // nothing is good enough
     season(c, rng);
     same([c.owner.trust, c.owner.terms, c.owner.sacked, c.owner.last.was], [0, 1, false, 1]);
+    assert(!C.pleased(c.owner));
     const once = copy(c.owner); C.close(c); same(c.owner, once);
     same(copy(C.restore(copy(c), rng).owner), once);
     C.next(c, rng); assert(C.target(c) === null); C.keep(c, [], rng); C.buy(c); C.settle(c, rng, true);
     same([C.target(c).no, c.owner.trust], [2, 0]);
+    c.owner.trust = 100; c.owner.goal.place = 8;           // anything will do, and trust can't rise
+    season(c, rng);
+    same([c.owner.trust, c.owner.last.was, C.pleased(c.owner)], [100, 100, true]);
   },
   'a sacked manager changes clubs: seats swapped, histories intact, or he stays without an owner'() {
     const x = drafted(22), {c, rng} = x;
