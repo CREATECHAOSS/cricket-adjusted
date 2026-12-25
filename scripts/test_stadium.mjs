@@ -91,5 +91,14 @@ for (const small of [false, true]) {
     for (const e of [{kind: 'run', bat: 6, runs: 6}, {kind: 'run', bat: 6, runs: 6}, {kind: 'run', bat: 4, runs: 4}, {kind: 'run', bat: 1, runs: 1}, {kind: 'wicket', how: 'caught', bat: 0, runs: 0}]) { w.bowl(e, {}, rng); for (let i = 0; w.busy() && i < 400; i++) { w.frame(1 / 20); if (i % 6 === 0) clear(JSON.stringify(e)); } }
   }
 }
+// The show: dark while a ball is on its way, alight after a six or a win, and never there for readers who want nothing to move.
+{
+  const w = world(T, {crowd: 60}), get = (n) => w.scene.getObjectByName(n), bright = (n) => get(n).visible ? get(n).geometry.attributes.color.array.reduce((a, b) => Math.max(a, b), 0) : 0, run = (s) => { for (let t = 0; t < s; t += 0.05) w.frame(0.05); };
+  w.bowl({kind: 'run', bat: 6, runs: 6}, {}, rng); run(1); assert(bright('beams') < 0.02 && !get('flames').visible, 'dark during a ball');
+  let lit = false; for (let i = 0; w.busy() && i < 400; i++) { w.frame(1 / 20); lit = lit || (get('flames').visible && bright('beams') > 0.2); } assert(lit, 'a six lights the ground');
+  w.win(0); run(3); assert(bright('beams') > 0.3 && bright('phones') > 0.3 && get('stands').material.color.r < 1 && w.camera.position.y < 12, 'a win'); for (const n of ['beams', 'flames', 'phones', 'edge']) for (const k of ['position', 'color']) assert(get(n).geometry.attributes[k].array.every(Number.isFinite), n);
+  w.bowl({kind: 'run', bat: 0, runs: 0}, {}, rng); run(1.5); assert(bright('beams') < 0.05 && bright('phones') < 1.1, 'the next ball is dark again'); assert(get('stands').material.color.r > 1.98, 'and the floodlights are back');
+  const still = world(T, {crowd: 60, calm: true}); still.win(0); still.frame(0.1); for (const n of ['beams', 'flames', 'phones', 'edge']) assert(!still.scene.getObjectByName(n), 'calm: ' + n);
+}
 assert(fs.statSync(new URL('../assets/arena-models.mjs', import.meta.url)).size + fs.statSync(new URL('../assets/arena-crowd.webp', import.meta.url)).size < 400 * 1024, 'the arena is over 400 KB');
 console.log(`arena ok: ${chairs.length} seats`);
