@@ -1,6 +1,6 @@
 // A floodlit ground in 3D that acts out deliveries. world() builds and moves the scene and needs no screen; mount() puts it on a page.
 // Every shape is made here in code: there are no model or picture files. The cricket is decided elsewhere (assets/draft-engine.js).
-import {ROPE, STUMPS, CREASE, KEEPER, BOWLER, FIELD, TIERS, plan, ballAt} from './stadium-plan.mjs';
+import {ROPE, STUMPS, CREASE, KEEPER, BOWLER, FIELD, TIERS, plan, approach, struck, ballAt} from './stadium-plan.mjs';
 import * as F from './stadium-figures.mjs';
 
 const TAU = Math.PI * 2, SIZE = 1.3;                                        // figures are drawn 1.3 times life size, to be seen from the stands
@@ -295,13 +295,13 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   let now = null, clock = 0, idle = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
   const pos = [0, 60, -130], look = [0, 0, 0];
   const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
-  let fov = 40;
+  let fov = 40, field = FIELD, held = false;                                 // field: where the fielders stand for this ball; held: the camera waits behind the batter
   const face = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
   const UMPS = [[[1.5, -13.2], 0], [[-24, 9], Math.PI / 2]];
   function places() {                                                       // everyone where he starts
     men[STRIKER].at = [-0.64, CREASE + 0.25]; men[STRIKER].yaw = Math.PI / 2; men[STRIKER].pose = F.STANCE;
     men[PARTNER].at = [1.75, -CREASE - 0.2]; men[PARTNER].yaw = 0; men[PARTNER].pose = {...F.STAND, bat: [0.1, -1, 0.2]};
-    FIELD.forEach((f, i) => { const m = men[FIRST + i]; m.at = i === BOWLER ? FROM.slice() : f.slice(); m.yaw = i === BOWLER ? 0 : face(f, [0, CREASE]); m.pose = i === KEEPER ? F.KEEP : i === BOWLER ? F.STAND : F.READY; });
+    field.forEach((f, i) => { const m = men[FIRST + i]; m.at = i === BOWLER ? FROM.slice() : f.slice(); m.yaw = i === BOWLER ? 0 : face(f, [0, CREASE]); m.pose = i === KEEPER ? F.KEEP : i === BOWLER ? F.STAND : F.READY; });
     UMPS.forEach(([at, yaw], i) => { const m = men[UMP + i]; m.at = at.slice(); m.yaw = yaw; m.pose = F.STAND; });
     for (const m of men) m.show = true;
   }
@@ -310,13 +310,30 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     const p = plan(e, roll, i.spin), d = p.segs.length > 2 ? p.segs[p.contact != null ? 2 : 1] : null, hitTo = p.contact != null && d ? [d.b[0] - d.a[0], d.b[2] - d.a[2]] : [0, 1];
     const n = Math.hypot(...hitTo) || 1, dir = hitTo.map((v) => v / n), far = Math.hypot(p.segs[p.segs.length - 1].b[0], p.segs[p.segs.length - 1].b[2]);
     let deep = p.contact != null && (p.over || (p.chase && Math.hypot(...p.chase.at) > 34));
-    kit = i.side ? [1, 0] : [0, 1]; info = i;
+    kit = i.side ? [1, 0] : [0, 1]; info = i; field = FIELD; held = false;
     reset(); places();
     const contact = p.contact != null ? p.contact : 0.78, stroke = p.contact == null ? (e.kind === 'wide' ? 'leave' : 'drive') : p.over || e.bat > 1 || e.kind === 'wicket' ? (dir[0] < -0.45 ? 'pull' : 'drive') : e.bat ? 'drive' : 'block';
     now = {e, p, dir, deep, far, contact, stroke, t: -RUNUP, runup: RUNUP, done: false, marks: {}, flown: []};
     ball.visible = true; tail.count = 0;
     banner('CRICKET, ADJUSTED');
     return p.end + RUNUP;
+  }
+  // A ball someone faces: it is on its way to the bat, and nobody knows the rest until hit() says. d also has {field}: the fielders' places.
+  const DOWN = 0.11;                                                         // seconds for the bat to come down
+  function bowlTo(d, i = {}) {
+    kit = i.side ? [1, 0] : [0, 1]; info = i; field = d.field || FIELD;
+    reset(); places();
+    now = {e: {kind: d.wide ? 'wide' : 'run', bat: 0, runs: 0}, p: approach(d), d, live: true, waiting: true, swung: null, dir: [0, 1], deep: false, far: 0, contact: d.arrive, stroke: 'leave', t: -RUNUP, runup: RUNUP, done: false, marks: {}, flown: []};
+    ball.visible = true; tail.count = 0;
+    banner('CRICKET, ADJUSTED');
+  }
+  // o is what assets/last-over-core.js says became of it; at is when he swung (seconds after release), or null if he didn't.
+  function hit(o, at) {
+    if (!now || !now.waiting) return;
+    const when = at == null ? now.d.arrive : Math.max(now.d.arrive, at + 0.03), p = struck(now.d, o, when);
+    const dir = o.path ? [Math.sin(o.path.a), Math.cos(o.path.a)] : [0, 1], last = p.segs[p.segs.length - 1].b;
+    Object.assign(now, {waiting: false, e: {kind: o.kind, bat: o.bat, runs: o.runs}, p, dir, contact: p.contact == null ? now.d.arrive : p.contact, swung: at, stroke: at == null ? 'leave' : dir[0] < -0.45 || (!o.path && o.shot.zone === 'leg') ? 'pull' : 'drive',
+      deep: p.contact != null && (p.over || (p.chase && Math.hypot(...p.chase.at) > 34)), far: Math.hypot(last[0], last[2])});
   }
   const once = (k, when, fn) => { if (now.t >= when && !now.marks[k]) { now.marks[k] = true; fn(); } };
   function act(dt) {
@@ -328,17 +345,17 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     // the batters
     const s = men[STRIKER], q = men[PARTNER], went = t - contact - 0.2, legs = p.runs, k = clamp(went / RUN, 0, legs);
     const along = (from, x, m, ph) => { const lap = Math.min(Math.floor(k), Math.max(legs - 1, 0)), u = k - lap, up = lap % 2 === 0, z = lerp(up ? from : -from, up ? -from : from, ease(u) * 0.35 + u * 0.65); m.at = [x, z]; m.yaw = (up ? from > 0 : from < 0) ? Math.PI : 0; m.pose = k >= legs ? {...F.STAND, bat: [0.1, -1, 0.2]} : F.run(went * 12 + ph); };
-    s.pose = F.through(F.batting(now.stroke, contact), t);
+    s.pose = F.through(now.live ? F.facing(now.stroke, now.d.arrive, now.swung, DOWN) : F.batting(now.stroke, contact), t);
     if (legs && went > 0) { along(CREASE, -1.25, s, 0); along(-CREASE, 1.75, q, 2); }
     else if (t > -0.3 && !p.over) q.at = [1.75, -CREASE - 0.2 + 1.1 * ease((t + 0.3) / 0.8) * (went > 1 ? 1 - ease((went - 1) / 0.8) : 1)];
     // the fielders
     for (let i = 0; i < KEEPER + 1; i++) {
-      const m = men[FIRST + i], home = FIELD[i], see = [ball.position.x, ball.position.z];
+      const m = men[FIRST + i], home = field[i], see = [ball.position.x, ball.position.z];
       m.yaw = face(m.at, t < contact ? [0, CREASE] : see);
       if (i === KEEPER) m.pose = t < contact - 0.1 ? F.KEEP : F.blend(F.KEEP, F.READY, ease((t - contact + 0.1) / 0.3));
     }
     if (p.chase && t > p.chase.from + 0.12) {
-      const m = men[FIRST + p.chaser], home = p.chaser === BOWLER ? [TO[0], TO[1] + 1.9] : FIELD[p.chaser], from = p.chase.from + 0.12, u = clamp((t - from) / Math.max(p.chase.to - from, 0.2)), far = Math.hypot(p.chase.at[0] - home[0], p.chase.at[1] - home[1]);
+      const m = men[FIRST + p.chaser], home = p.chaser === BOWLER ? [TO[0], TO[1] + 1.9] : field[p.chaser], from = p.chase.from + 0.12, u = clamp((t - from) / Math.max(p.chase.to - from, 0.2)), far = Math.hypot(p.chase.at[0] - home[0], p.chase.at[1] - home[1]);
       m.at = [lerp(home[0], p.chase.at[0], u), lerp(home[1], p.chase.at[1], u)];
       const catching = p.out && p.out.how === 'caught';
       if (u < 1 && far > 1.2) { m.yaw = face(home, p.chase.at); m.pose = F.run(t * 13 + m.gait); if (catching && u > 0.82) m.pose = F.blend(m.pose, F.CATCH, (u - 0.82) / 0.18); }
@@ -350,7 +367,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     const u0 = men[UMP];
     if (p.over && e.bat >= 6 && t > tell) u0.pose = F.blend(F.STAND, F.SIX, ease((t - tell) / 0.35));
     else if (p.over && t > tell) u0.pose = F.blend(F.STAND, F.four(t), ease((t - tell) / 0.3));
-    else if (e.kind === 'wide' && t > 1.1) u0.pose = F.blend(F.STAND, F.WIDE, ease((t - 1.1) / 0.25));
+    else if (e.kind === 'wide' && t > (now.live ? contact + 0.35 : 1.1)) u0.pose = F.blend(F.STAND, F.WIDE, ease((t - (now.live ? contact + 0.35 : 1.1)) / 0.25));
     else if (p.out && t > tell + 0.45) u0.pose = F.blend(F.STAND, F.OUT, ease((t - tell - 0.45) / 0.3));
     if (p.out) {
       once('smash', p.out.at, () => { if (p.out.how === 'bowled') smash(1, true); if (p.out.how === 'runout') smash(p.out.end, false); });
@@ -359,7 +376,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
       if (v > 0) {
         const c = men[FIRST + (p.out.how === 'caught' ? p.chaser : BOWLER)], meet = p.out.how === 'caught' ? c.at : [1.5, -4];
         for (let i = 0; i <= BOWLER; i++) {
-          const m = men[FIRST + i], a = i / 11 * TAU, to = [meet[0] + Math.sin(a) * 1.8, meet[1] + Math.cos(a) * 1.8], home = i === p.chaser && p.chase ? p.chase.at : i === BOWLER ? [TO[0], TO[1] + 1.9] : FIELD[i], d = Math.hypot(to[0] - home[0], to[1] - home[1]);
+          const m = men[FIRST + i], a = i / 11 * TAU, to = [meet[0] + Math.sin(a) * 1.8, meet[1] + Math.cos(a) * 1.8], home = i === p.chaser && p.chase ? p.chase.at : i === BOWLER ? [TO[0], TO[1] + 1.9] : field[i], d = Math.hypot(to[0] - home[0], to[1] - home[1]);
           if (m === c) { m.pose = F.blend(m.pose, F.CHEER, ease(v / 0.3)); continue; }
           const w = clamp(v * 8.5 / Math.max(d, 0.1)); m.at = [lerp(home[0], to[0], w), lerp(home[1], to[1], w)]; m.yaw = face(m.at, meet); m.pose = w < 1 ? F.run(v * 12 + m.gait) : F.CHEER;
         }
@@ -368,7 +385,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
       }
     }
     if (p.over) once('rope', tell, () => { joy[side] = e.bat >= 6 ? 1.15 : 0.85; const w = e.bat >= 6 ? 'SIX!' : 'FOUR!'; board(info, w); banner(w, KITS[side]); if (e.bat >= 6) fireworks(side); });
-    once('score', p.out || p.over ? p.end - 0.35 : Math.max(p.end - 0.5, contact), () => board(info));
+    if (!now.waiting) once('score', p.out || p.over ? p.end - 0.35 : Math.max(p.end - 0.5, contact), () => board(info));
     // the ball: in the bowler's hand, then on its path
     if (t < 0) { const h = b.pose.hr, c = Math.cos(b.yaw), n = Math.sin(b.yaw); ball.position.set(b.at[0] + (h[0] * c + h[2] * n) * SIZE, h[1] * SIZE, b.at[1] + (h[2] * c - h[0] * n) * SIZE); }
     else {
@@ -394,19 +411,27 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
 
   // ---------- cameras ----------
   const aim = (p, l, f, k) => { for (let i = 0; i < 3; i++) { pos[i] = lerp(pos[i], p[i], k); look[i] = lerp(look[i], l[i], k); } fov = lerp(fov, f, k); };
+  const BEHIND = [0.7, 3.15, CREASE + 9], DOWN_THE_PITCH = [0.1, 0.35, -6];
+  // From behind the batter: the bowler running in, then the ball going away.
+  function facingView(o, t, contact, dt) {
+    const at = BEHIND, tall = clamp(1.5 / camera.aspect, 1, 1.7);
+    if (now.waiting || t < contact || now.p.contact == null) aim(at, DOWN_THE_PITCH, 27 * tall, 1);
+    else if (!calm) aim([at[0], 3.2, at[2] + 1], [o[0] * 0.8, clamp(o[1] * 0.7, 0.8, 9), Math.min(o[2], 0)], 34 * tall, 1 - Math.exp(-dt * 7));
+  }
   function shoot(dt) {
     const o = [ball.position.x, ball.position.y, ball.position.z], soft = 1 - Math.exp(-dt * 5);
     if (mode === 'free') return;
     const tv = [2.5, 15, -61], pitch = [0, 1.1, 1.5];
     if (!now) {
-      if (calm) aim([0, 46, -118], [0, 0, 6], 38, 1);
-      else if (idle > HOLD) { drone += dt * 0.07; aim([Math.sin(drone) * 98, 64 + 6 * Math.sin(drone * 1.7), Math.cos(drone) * 98], [0, 2, 0], 42, 1 - Math.exp(-dt * 1.4)); }       // inside the roof, which would hide the front of the ground
-    } else if (calm) aim([0, 40, -96], [0, 0, 6], 40, 1);
-    else if (mode === 'eyes' && now.t < now.contact + 0.05) aim([-0.35, 2.15, CREASE - 0.45], now.t < 0 ? [-0.6, 1.9, -12] : [lerp(-0.6, o[0], 0.5), Math.max(o[1], 0.9), Math.min(o[2] - 4, 2)], 62, 1);
+      if (calm && !held) aim([0, 46, -118], [0, 0, 6], 38, 1);
+      else if (idle > HOLD && !held) { drone += dt * 0.07; aim([Math.sin(drone) * 98, 64 + 6 * Math.sin(drone * 1.7), Math.cos(drone) * 98], [0, 2, 0], 42, 1 - Math.exp(-dt * 1.4)); }       // inside the roof, which would hide the front of the ground
+    } else if (calm && now.live) facingView(o, now.t, now.contact, dt);
+    else if (calm) aim([0, 40, -96], [0, 0, 6], 40, 1);
+    else if (mode === 'eyes' && !now.live && now.t < now.contact + 0.05) aim([-0.35, 2.15, CREASE - 0.45], now.t < 0 ? [-0.6, 1.9, -12] : [lerp(-0.6, o[0], 0.5), Math.max(o[1], 0.9), Math.min(o[2] - 4, 2)], 62, 1);
     else {
       const {e, p, t, dir, contact, deep} = now, how = p.out && p.out.how;
       const cut = (k, when, a, l, f) => once(k, when, () => aim(a, l, f, 1));
-      once('tv', -99, () => aim(tv, pitch, 15, 1));
+      if (!now.live) once('tv', -99, () => aim(tv, pitch, 15, 1));
       if ((how === 'bowled' || how === 'lbw') && t > p.out.at - 0.3 && t < p.out.at + 0.9) { cut('close', p.out.at - 0.3, [3.4, 1.5, 4.9], [0, 0.9, STUMPS], 38); aim([3.6, 1.6, 5], [0, 0.9, STUMPS], 38, soft); }
       else if (how && t > p.out.at + (how === 'caught' ? 0.35 : 0.5)) {
         const c = how === 'caught' ? p.chase.at : [1.5, -4], r = Math.hypot(...c) || 1, spot = [c[0] - c[0] / r * 11 + 4, 3.6, c[1] - c[1] / r * 11 - 3];
@@ -414,7 +439,8 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
       } else if (deep && t > contact + 0.12) {                              // from behind the shot, watching it go
         const back = 34, at = [-dir[0] * back, 13, CREASE - dir[1] * back], l = [o[0], o[1] * 0.8, o[2]], dist = Math.hypot(o[0] - at[0], o[2] - at[2]);
         cut('deep', contact + 0.12, at, l, 34); aim(at, l, clamp((e.bat >= 6 ? 1500 : 950) / dist, e.bat >= 6 ? 17 : 9.5, 34), 1 - Math.exp(-dt * 9));
-      } else if (t > contact + 0.05) aim(tv, [o[0] * 0.75, 1, o[2] * 0.75 + 0.5], 24, soft);
+      } else if (now.live) facingView(o, t, contact, dt);
+      else if (t > contact + 0.05) aim(tv, [o[0] * 0.75, 1, o[2] * 0.75 + 0.5], 24, soft);
       else aim(tv, pitch, 15, soft);
     }
     camera.position.set(...pos); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(...look);
@@ -425,7 +451,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     dt = Math.min(dt, 0.1); clock += dt;
     if (now) {
       now.t += dt; act(dt);
-      if (now.t >= now.p.end) { now = null; idle = 0; ball.visible = false; }
+      if (now.t >= now.p.end && !now.waiting) { now = null; idle = 0; ball.visible = false; }
     } else idle += dt;
     physics(dt); shoot(dt);
     const gap = camera.position.distanceTo(ball.position), size = Math.max(0.065, gap * 0.0021 * Math.tan(camera.fov * TAU / 720) / Math.tan(0.13));
@@ -433,7 +459,10 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     if (now) { const l = now.flown; tail.count = l.length; l.forEach((v, i) => { X.position.copy(v); X.scale.setScalar(Math.min(size, camera.position.distanceTo(v) * size / Math.max(gap, 1)) * 0.85 * (i + 1) / l.length); X.updateMatrix(); tail.setMatrixAt(i, X.matrix); }); X.scale.setScalar(1); tail.instanceMatrix.needsUpdate = true; } else tail.count = 0;
     draw();
   }
-  return {scene, camera, bowl, frame, board, skip: () => { if (now) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); idle = 0; },
+  const stage = () => { held = true; aim(BEHIND, DOWN_THE_PITCH, 27 * clamp(1.5 / camera.aspect, 1, 1.7), 1); idle = 0; };      // back behind the batter, to see the field
+  return {scene, camera, bowl, frame, board, bowlTo, hit, waiting: () => !!now && now.waiting, clock: () => (now ? now.t : null), again: () => { if (now && now.waiting) Object.assign(now, {t: -RUNUP, marks: {}, flown: []}); },
+    set: (list) => { if (!now) { field = list; reset(); places(); stage(); } },
+    skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); idle = 0; held = false; },
     mode: (m) => { mode = m; }, state: () => ({now, men, ball})};
 }
 
@@ -465,16 +494,19 @@ export async function mount(host, three) {
     if (awake()) raf = requestAnimationFrame(loop);
   }
   function wake() { if (!raf && !closed && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } }
-  const finish = () => { w.skip(); if (done) { const f = done; done = null; f(); } };
+  const finish = () => { if (w.waiting()) { w.again(); return; } w.skip(); if (done) { const f = done; done = null; f(); } };
   const onHide = () => { if (document.hidden) finish(); else wake(); };                                                                 // the match never waits for a picture nobody sees
   const size = new ResizeObserver(fit), sight = new IntersectionObserver((l) => { seen = l[l.length - 1].isIntersecting; if (seen) wake(); else finish(); });
   size.observe(host); sight.observe(host); document.addEventListener('visibilitychange', onHide);
   for (const k of ['pointerdown', 'pointermove', 'wheel']) el.addEventListener(k, () => { if (orbit.enabled) { stir = performance.now(); wake(); } }, {passive: true});
-  const lost = (e) => { e.preventDefault(); finish(); };
+  const lost = (e) => { e.preventDefault(); host.dispatchEvent(new Event('groundlost')); finish(); };
   el.addEventListener('webglcontextlost', lost);
   fit();
   return {
     play(e, info, rate = 1) { finish(); speed = rate; if (!seen || document.hidden) { w.board(info); return Promise.resolve(); } w.bowl(e, info); wake(); return new Promise((ok) => { done = ok; }); },
+    // A ball the reader faces. clock(stamp) is seconds since the bowler let go, at a moment on performance.now()'s clock; hit() decides the ball.
+    bowlTo(d, info, rate = 1) { finish(); speed = rate; w.bowlTo(d, info); wake(); return new Promise((ok) => { done = ok; }); },
+    clock(stamp) { const t = w.clock(); return t == null ? null : t + clamp((stamp - last) / 1000, 0, 0.1) * speed; }, hit: (o, at) => w.hit(o, at), set: (l) => { w.set(l); wake(); },
     skip: finish, busy: () => !!done, win: (side) => { w.win(side); wake(); }, board: (i) => { w.board(i); wake(); },
     view(m) { w.mode(m); orbit.enabled = m === 'free'; el.style.touchAction = m === 'free' ? 'none' : 'pan-y'; if (m === 'free') { w.camera.position.set(0, 24, -52); w.camera.fov = 45; w.camera.updateProjectionMatrix(); orbit.target.set(0, 1, 2); orbit.update(); } stir = performance.now(); wake(); },
     close() { closed = true; finish(); cancelAnimationFrame(raf); size.disconnect(); sight.disconnect(); document.removeEventListener('visibilitychange', onHide); orbit.dispose(); w.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); el.remove(); },
