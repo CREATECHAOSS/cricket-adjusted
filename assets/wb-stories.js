@@ -372,7 +372,7 @@
         .style('stroke', COLOR[c.kind]).attr('stroke-opacity', 0.5);
     });
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => (v > 0 ? '+' + v : String(v))));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => (v > 0 ? '+' + v : String(v).replace('-', '−'))));
     const rule = (v, cls) => svg.append('line').attr('class', cls).attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v));
     rule(0, 'wb-ref');
     rule(res.mu, 'wb-diag');

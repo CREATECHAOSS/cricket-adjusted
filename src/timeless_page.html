@@ -40,7 +40,7 @@
 .tt-board p{margin:0;font-size:14.5px;line-height:1.5;color:#c9d4e3}
 .tt-board p b{color:#fff;font-weight:600}
 .tt-talk{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto;font-size:14px;line-height:1.5}
-.tt-talk li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--color-border-line)}
+.tt-talk li{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--color-border-line)}
 .tt-talk li>span:first-child{color:var(--color-fg-muted);font-size:13px}
 .tt-talk .is-big{font-weight:600}
 .tt-scroll{overflow-x:auto}
@@ -56,10 +56,13 @@
 .tt-tie small{display:block;margin-top:4px;color:var(--color-fg-muted);font-size:12.5px;line-height:1.45}
 .tt-card small{display:block;color:var(--color-fg-muted)}
 .tt .tt-card td{padding-block:6px;line-height:1.3}
-.tt .tt-set label{font-size:14.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--color-fg)}
+.tt .tt-card th{height:30px}
+.tt .tt-card .tt-scroll>.tc-note{margin-top:10px}
+.tt-set>div{display:flex;flex-direction:column;gap:6px}
+.tt .tt-set label{display:block;height:auto;font-size:14.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--color-fg)}
 .tt #tt-stage>div:empty{display:none}
 @media (max-width:760px){.tt-two{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:640px){.tt .tc-card{padding:14px}.tt .tc-table th,.tt .tc-table td{padding-inline:6px}}
+@media (max-width:640px){.tt-talk li{grid-template-columns:86px minmax(0,1fr)}.tt .tc-card{padding:14px}.tt .tc-table th,.tt .tc-table td{padding-inline:6px}}
 </style>
 
 <div class="tc tt" data-theme="editorial" id="tt">

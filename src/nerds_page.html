@@ -59,8 +59,8 @@
       <p>Career tables for the all-time pages come from ESPNcricinfo Statsguru, not Cricsheet, and so reach back before ball-by-ball records exist.</p>
       <ul class="n-bars">
         <li><span class="k">Test seasons</span><span class="t"><span class="f" style="width:100%"></span></span><b>139</b></li>
-        <li><span class="k">Batters</span><span class="t"><span class="f alt" style="width:100%"></span></span><b>1,221</b></li>
-        <li><span class="k">Bowlers</span><span class="t"><span class="f alt" style="width:35.7%"></span></span><b>436</b></li>
+        <li><span class="k">Batters</span><span class="t"><span class="f alt" style="width:100%"></span></span><b>{{alltime.batters}}</b></li>
+        <li><span class="k">Bowlers</span><span class="t"><span class="f alt" style="width:35.8%"></span></span><b>{{alltime.bowlers}}</b></li>
       </ul>
       <p class="n-figcap">Era-par table: 139 Test seasons, 1877 to 2026. Batters need 20+ innings, bowlers 50+ Test wickets.</p>
       <p><b>ODIs, 1971–{{ODI.year}} (box-score layer).</b> Full scorecards for all {{box_odis.n}} men's ODIs (ESPNcricinfo to March 2024, Cricsheet after) give Match Factors and Pitch-Normalized Impact back to 1971, in <code>scripts/hist_odi.py</code>.<br>It stays apart from Runs Added and WPA. As a check, for the same player in the same ODI since 2003 its Impact correlates with Runs Added at r = 0.90 (batting) and 0.89 (bowling).</p>
@@ -452,7 +452,7 @@
       <h3>2001–05 Test coverage is patchy</h3>
       <p>The archive holds <b>64</b> Tests across 2001 to 2005 against <b>196</b> in 2006 to 2010. Players whose peak fell in that window have thin or partial ball-by-ball records, and the page says &ldquo;2001+ career&rdquo; where it matters.</p>
       <svg id="chart-tests-year" class="n-chart" viewBox="0 0 520 140" role="img" aria-label="Tests per year in the archive, 2001 to 2026"></svg>
-      <p class="n-figcap">Tests in the archive by calendar year; 2026 runs to November.</p>
+      <p class="n-figcap">Tests in the archive by calendar year; 2026 so far.</p>
     </li>
     <li>
       <h3>Afghanistan is only partly in the white-ball archive</h3>

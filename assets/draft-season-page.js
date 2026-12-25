@@ -126,7 +126,7 @@
       if (n < 3) return null;
       const NS = 'http://www.w3.org/2000/svg', el = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
       const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? (s.names.length > 9 ? 25 : 18) : 26;
-      const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && s.real ? s.codes : slim && new Set(towns).size === s.names.length ? towns : s.names;      // "Perth Swans" is Perth on a phone
+      const towns = s.names.map((x, t) => (t && x.includes(' ') && !/^New \S+$/.test(x) ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && s.real ? s.codes : slim && new Set(towns).size === s.names.length ? towns : s.names;      // "Perth Swans" is Perth on a phone
       const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * (slim && s.real ? 10 : 7.4) + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * s.names.length + 14;
       const x = (i) => L0 + 8 + i * (W - L0 - names - 8) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
       const line = (t) => at.map((l, i) => { const [a, b] = [x(i), y(l[t])]; if (!i) return `M${a.toFixed(1)},${b}`; const m = (x(i - 1) + a) / 2; return `C${m.toFixed(1)},${y(at[i - 1][t])} ${m.toFixed(1)},${b} ${a.toFixed(1)},${b}`; }).join('');
@@ -224,7 +224,7 @@
       }
       const box = make('input', {type: 'checkbox', 'data-key': 'captain', checked: captain, onchange: (e) => { captain = e.target.checked; }});
       return make('section.tc-card', null, make('p.tc-eyebrow', null, what), make('h2.tc-h2', null, `${s.names[0]} v ${s.names[them]}`),
-        make('p.tc-note', null, `${g.h === 0 ? 'At home' : 'Away'}: ${place(s, g)}. You are ${nth(me + 1)}${row[me].form.length ? ` (${row[me].form.slice(-5).join('').toUpperCase()})` : ''}; they are ${nth(row.indexOf(r) + 1)}${r.form.length ? ` (${r.form.slice(-5).join('').toUpperCase()})` : ''}${s.real ? '' : `, picked by ${CALLED[s.skill[them]]}`}.`),
+        make('p.tc-note', null, `${g.h === 0 ? 'At home' : 'Away'}: ${place(s, g)}. ${s.round ? `You are ${nth(me + 1)}` : 'Nobody has played yet'}${row[me].form.length ? ` (${row[me].form.slice(-5).join('').toUpperCase()})` : ''}${s.round ? `; they are ${nth(row.indexOf(r) + 1)}` : ''}${r.form.length ? ` (${r.form.slice(-5).join('').toUpperCase()})` : ''}${s.real ? '' : s.round ? `, picked by ${CALLED[s.skill[them]]}` : `. ${s.names[them]} were picked by ${CALLED[s.skill[them]]}`}.`),
         news, extra.ownerLine(), odds, fault && make('p.tc-p', {role: 'alert'}, make('b', null, `Your eleven isn’t ready. ${fault}`)),
         make('div.df-row', null, btn('Play it ball by ball', () => match(g, them), '.tc-btn-primary', {disabled: !!fault}), btn('Simulate it', () => round(), '', {disabled: !!fault}), jump,
           make('label', null, box, 'I’ll choose my bowlers and who bats next')), warn);
@@ -254,7 +254,7 @@
       step('sheets', true);
       if (s.stage === 'window') { swapPage(); return; }
       draw(nextCard(), C.trading(s) && extra.tradeCard(hub), make('div.df-hub', null, L.yours(s) || s.stage === 'league' ? squadCard() : null, make('div.df-col', null, tableCard(), resultsCard())), raceCard(), s.round > 0 && statsCards(), s.round > 0 && squadFigures(), c.log.length > 0 && extra.recordCard(),
-        make('div.df-row', null, btn('Leave the season', setup, '.tc-btn-ghost'), make('span.tc-note', null, saving ? 'It is saved in this browser after every round.' : '')));
+        make('div.df-row', {style: 'align-items:center'}, btn('Leave the season', setup, '.tc-btn-ghost'), make('span.tc-note', null, saving ? 'It is saved in this browser after every round.' : '')));
     }
 
     // ---------- the swap window ----------

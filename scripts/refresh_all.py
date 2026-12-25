@@ -326,7 +326,7 @@ def make_facts(stock, now):
     facts['all'] = dict(last=max(s['last'] for s in stock.values()))
     facts['box_tests'] = dict(n=now['Tests (scorecards)'][0])
     facts['box_odis'] = dict(n=now['ODIs (scorecards)'][0])
-    facts['alltime'] = dict(bowlers=now['All-time bowlers'][0])
+    facts['alltime'] = dict(batters=now['All-time batters'][0], bowlers=now['All-time bowlers'][0])
     return facts
 
 

@@ -234,7 +234,7 @@
     const x = (i) => m.l + i * step;
     const plotW = step * mine.length;
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(''));
-    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v)) + unit));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat((v) => (v > 0 ? '+' + v : String(v).replace('-', '−')) + unit));
     svg.append('g').selectAll('rect').data(mine).join('rect')
       .attr('x', (_, i) => x(i)).attr('width', width)
       .attr('y', (e) => Math.min(y(0), y(e.v))).attr('height', (e) => Math.max(1, Math.abs(y(e.v) - y(0))))

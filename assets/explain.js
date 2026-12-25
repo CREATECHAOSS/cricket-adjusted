@@ -108,7 +108,11 @@
       const solo = document.createElement('span');
       solo.className = 'tip-term tip-solo'; solo.dataset.explain = key;
       solo.append(cue(key, label));
-      n.after(solo);
+      if (n.matches('.tc-seg')) {
+        const pair = document.createElement('span');
+        pair.className = 'tip-pair';
+        n.replaceWith(pair); pair.append(n, solo);
+      } else n.after(solo);
       return;
     }
     const nodes = [...n.childNodes].filter((c) => c.nodeType === 3 && c.data.trim());
@@ -126,11 +130,16 @@
   function decorate() {
     cardRules.forEach(([sel, key, label]) => {
       document.querySelectorAll(sel).forEach((h) => {
-        if (h.querySelector(':scope > .metric-info')) return;
+        if (h.querySelector('.metric-info')) return;
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'metric-info tip-card'; b.dataset.explain = key; b.textContent = '?';
         b.setAttribute('aria-label', 'About ' + (label || h.textContent.trim())); b.setAttribute('aria-expanded', 'false');
-        h.append(b);
+        // Glued to the title's last word, so it never starts a line of its own.
+        const last = h.lastChild, m = last && last.nodeType === 3 && last.data.match(/^([\s\S]*?)(\S+)\s*$/);
+        if (!m) { h.append(b); return; }
+        const glue = document.createElement('span');
+        glue.className = 'tip-glue'; glue.append(m[2], b);
+        last.replaceWith(m[1], glue);
       });
     });
     termRules.forEach(([sel, map]) => {

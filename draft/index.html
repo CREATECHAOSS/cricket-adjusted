@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="You pick, they pick, then you play: Draft a T20 side from real players and play it ball by ball.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
-<link rel="stylesheet" href="../assets/site.css?v=b89ead38">
+<link rel="stylesheet" href="../assets/site.css?v=a5c4b006">
 <script>window.DRAFT_DATA = "../data/draft/profiles.json?v=9ef1d4e1"; window.DRAFT_IPL = "../data/draft/ipl.json?v=9f5d6ad7"; window.DRAFT_PEER = "../assets/peerjs.min.js?v=e22e020f"; window.STADIUM = {"module": "../assets/stadium.mjs?v=7874d633", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"}; window.POSTER_DATA = {"back": "../assets/pics/ground-tall.webp?v=e3181d5b"};</script>
 </head>
 <body>
@@ -46,7 +46,7 @@
 <!-- The Draft: pick an XI in turn with a rival and play the match ball by ball, or draft a squad and play a season. Drawn by
      assets/draft.js, assets/draft-season-page.js and assets/draft-career-page.js, played by assets/draft-engine.js, assets/draft-season.js and
      assets/draft-career.js, from data/draft/profiles.json (scripts/draft_profiles.py). -->
-<link rel="stylesheet" href="../assets/theme.css?v=07bb1506">
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
 <style>
 .df{--a:var(--accent);--b:var(--series-2);display:flex;flex-direction:column;gap:22px}
 .df [hidden]{display:none!important}
@@ -161,7 +161,7 @@
 
 /* the owner */
 .df-owner{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:0;font-size:14.5px}
-.df-trust{display:inline-flex;align-items:center;gap:10px;color:var(--color-fg-muted)}
+.df-trust{display:inline-flex;min-width:0;align-items:center;gap:10px;color:var(--color-fg-muted)}
 .df-trust i{width:96px;height:8px;border-radius:99px;background:var(--color-border-line);overflow:hidden;flex:none}
 .df-trust b{display:block;height:100%;border-radius:99px;background:var(--a)}
 .df-jobs{list-style:none;margin:0;padding:0}
@@ -210,7 +210,7 @@
 .df .df-keep td{height:46px}
 .df .df-keep td:first-child{width:34px}
 .df-keep input{width:20px;height:20px;accent-color:var(--a)}
-.df .df-purses td:last-child{white-space:normal;text-align:left;color:var(--color-fg-muted);font-size:12px}
+.df .df-purses td:first-child{white-space:normal}
 .df-offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 18px}
 .df-offer>div{display:flex;flex-direction:column;gap:8px;min-width:0}
 .df-offer select{width:100%;min-width:0}
@@ -265,6 +265,8 @@
   .df-mid{grid-template-columns:minmax(0,1fr)}.df .tc-card{padding:14px}.df-room{gap:12px}
   .df-hide{display:none}.df .tc-table th,.df .tc-table td{padding-inline:5px}.df .df-pool{overflow-x:hidden}
   .df .df-pool td.df-who{min-width:0}.df .df-pool th{letter-spacing:0;font-size:11px}.df .df-pool .df-pick{padding:0 9px}
+  .df .df-pool.has-price :is(th,td){padding-inline:3px}.df .df-pool.has-price :is(th,td):first-child{padding-left:6px}.df .df-pool.has-price .df-pick{padding:0 7px;font-size:12px}
+  .df-owner{font-size:13.5px}.df-trust{gap:8px;font-size:13px}.df-trust i{width:56px}
   .df-xi li small{display:none}.df-sheet li small{display:inline}
   .df-teams li{flex-wrap:wrap;gap:0 8px;padding:4px 0}.df-teams li small{display:inline;white-space:normal}
   .df-eleven li{gap:6px}.df-eleven li>small:nth-child(3){display:none}
@@ -298,11 +300,11 @@
 <script src="../assets/draft-season.js?v=74dbe533"></script>
 <script src="../assets/draft-career.js?v=7754ea8b"></script>
 <script src="../assets/draft-career-page.js?v=b243809a"></script>
-<script src="../assets/draft-season-page.js?v=0fc45d2a"></script>
+<script src="../assets/draft-season-page.js?v=66b1047c"></script>
 <script src="../assets/draft-online.js?v=5dbe1de1"></script>
-<script src="../assets/stadium-panel.js?v=68cc2780"></script>
-<script src="../assets/poster.js?v=91f5fdbf"></script>
-<script src="../assets/draft.js?v=6773a367"></script>
+<script src="../assets/stadium-panel.js?v=d1b295e3"></script>
+<script src="../assets/poster.js?v=042dcd72"></script>
+<script src="../assets/draft.js?v=8142145c"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

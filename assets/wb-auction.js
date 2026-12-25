@@ -21,7 +21,7 @@
   const VIEWS = {season: 'Single seasons', career: 'Careers (3+ yrs)', team: 'Franchises (Moneyball)'};
   const st = {view: 'season', sort: 'surplus', dir: -1, era: '', team: '', budget: false, q: '', shown: 25};
   const f1 = d3.format('.1f'), int = d3.format(',d');
-  const sgn = (v, d = 1) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d));
+  const sgn = (v, d = 1) => (v == null ? '—' : WB.signed(v, d));
   const pct = (v) => (v == null ? '—' : f1(v) + '%');
   const fold = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -284,7 +284,7 @@
     const y = d3.scaleLinear().domain([Math.min(ye[0], m.r0) - ypad, ye[1] + ypad]).range([H - mg.b, mg.t]);
     svg.append('g').attr('class', 'tc-grid').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - mg.l - mg.r)).tickFormat(''));
     svg.append('g').attr('transform', `translate(0,${H - mg.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickFormat((v) => v + '%'));
-    svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('+,d')));
+    svg.append('g').attr('transform', `translate(${mg.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat((v) => (v ? d3.format('+,d')(v) : '0')));
     svg.append('text').attr('class', 'tc-axlab').attr('x', (mg.l + W - mg.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text('% of the team purse paid (dearer →)');
     svg.append('text').attr('class', 'tc-axlab').attr('transform', `translate(12,${(mg.t + H - mg.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Live Runs Added in the season');
     svg.append('line').attr('x1', mg.l).attr('x2', W - mg.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-reference)');

@@ -142,7 +142,7 @@
     $('head').innerHTML = COLS.map(([k, t], j) => `<th scope="col" data-field="${k}"${j > 1 ? ' class="tc-num"' : ''}${S.sort === k ? ` aria-sort="${S.down ? 'descending' : 'ascending'}"` : ''}><button type="button">${t}</button></th>`).join('');
     $('rows').innerHTML = list.map((i) => {
       const g = data.grounds[i], s = stats[i];
-      return `<tr class="${s.few ? 'is-few' : ''}${i === S.g ? ' is-on' : ''}" data-g="${i}"><td><button type="button">${esc(g.name)}</button></td><td>${esc(g.place)}, ${esc(g.country)}</td><td class="tc-num">${s.tests}</td><td class="tc-num">${s.first}</td><td class="tc-num">${s.last}</td>` +
+      return `<tr class="${s.few ? 'is-few' : ''}${i === S.g ? ' is-on' : ''}" data-g="${i}"><td><button type="button">${esc(g.name)}</button><small class="gl-at">${esc(g.place)}, ${esc(g.country)}</small></td><td>${esc(g.place)}, ${esc(g.country)}</td><td class="tc-num">${s.tests}</td><td class="tc-num">${s.first}</td><td class="tc-num">${s.last}</td>` +
         `<td class="tc-num">${n(s.vs, Math.round)}</td><td class="tc-num">${n(s.avg, (v) => v.toFixed(1))}</td><td class="tc-num">${n(s.home, pc)}</td><td class="tc-num">${n(s.draws, pc)}</td></tr>`;
     }).join('');
     $('note').textContent = `${S.year < last ? `Tests up to ${S.year}. ` : ''}Against the time: 100 is normal, lower is harder for batters. Grounds with fewer than ${C.FEW} Tests are in grey and come last when sorted by a rate.`;

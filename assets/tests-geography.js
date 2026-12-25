@@ -360,7 +360,7 @@
     const note=document.createElement('p');note.className='tc-note';note.textContent='Top 15 · At least 2 Tests and '+(role==='bat'?'300 balls faced':'600 balls bowled')+'. Select a player to carry them to Player Lab. Uses the current match filters.';el.append(note);
     if(!leaders.length){const empty=document.createElement('p');empty.textContent='No qualifying players for this host and filter selection.';el.append(empty);return;}
     const table=document.createElement('table');table.className='tc-table geo-leader-table';
-    const head=table.createTHead().insertRow();['Player',shortMetric[role],'Balls','Tests'].forEach(label=>{const th=document.createElement('th');th.textContent=label;head.append(th);});
+    const head=table.createTHead().insertRow();['Player',shortMetric[role],'Balls','Tests'].forEach((label,i)=>{const th=document.createElement('th');if(i)th.className='tc-num';th.textContent=label;head.append(th);});
     const body=table.createTBody();leaders.forEach((r,i)=>{const row=body.insertRow();const button=document.createElement('span');button.className='viz-player-button';button.textContent=(i+1)+'. '+r.player;const open=()=>{TC.selectPlayer(role,r.player);document.getElementById('player-spotlight').scrollIntoView({block:'start'});};dash.pressable(button,open,'button');button.onclick=()=>{if(window.getSelection&&window.getSelection().toString().trim())return;open();};row.insertCell().append(button);[one(r.value),whole(r.balls),whole(r.tests)].forEach(value=>{const cell=row.insertCell();cell.className='tc-num';cell.textContent=value;});});el.append(table);
   }
 
