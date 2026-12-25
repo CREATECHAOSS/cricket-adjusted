@@ -33,14 +33,21 @@
     // ---------- set-up ----------
     const saved = () => { const v = store.get(); return !!(v && (v.squads || v.season)); };
     const fields = () => make('div.df-row', {id: 'df-season', hidden: true},
-      make('label', null, 'Your home ground', make('select.dash-select', {name: 'ground'}, DATA.grounds.filter((g) => g.city).map((g) => make('option', {value: g.name}, `${g.name}, ${g.city}`)))),
+      make('label', {id: 'df-ground'}, 'Your home ground', make('select.dash-select', {name: 'ground'}, DATA.grounds.filter((g) => g.city).map((g) => make('option', {value: g.name}, `${g.name}, ${g.city}`)))),
       make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness, knocks and form (invented, mild)'));
+    // The ten real clubs to choose from, each with its three men worth most.
+    const clubs = () => DATA.real && make('fieldset.df-choice', {id: 'df-club', hidden: true}, make('legend', null, 'Which club?'),
+      make('div.df-opts', null, DATA.real.clubs.map((x, i) => make('label.df-opt', null, make('input', {type: 'radio', name: 'club', value: x.code, checked: i === 0}), make('b', null, x.name),
+        L.men(x.squad).sort((a, b) => b.worth - a.worth).slice(0, 3).map((q) => q.name).join(', ')))));
     function begin(o) {
+      if (o.club) { c = C.start(L.real(o.club, o.knocks, rng)); opened(); say(`You are in charge of ${s.names[0]}.`); hub(); return; }
       c = o.auction ? C.opening(L.create(o, rng), rng) : C.start(L.create(o, rng));
       opened();
       if (o.auction) { say('The auction is open.'); hub(); } else draft();
     }
     function resume() {
+      const kept = store.get();
+      if (kept && kept.season && kept.season.real && !DATA.real) { say('The IPL squads didn’t load. Reload the page to carry on with your season.'); return; }
       c = C.restore(store.get(), rng);
       if (!c) { store.set(null); say('That season could not be opened, so it was cleared.'); setup(); return; }
       opened();
@@ -118,9 +125,9 @@
       const at = L.race(s), n = at.length;
       if (n < 3) return null;
       const NS = 'http://www.w3.org/2000/svg', el = (tag, a, ...kids) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); e.append(...kids); return e; };
-      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? 18 : 26;
-      const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && new Set(towns).size === TEAMS ? towns : s.names;      // "Perth Swans" is Perth on a phone
-      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * 7.4 + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * TEAMS + 14;
+      const W = Math.max(290, Math.min(1130, ($('#df-stage').clientWidth || 700) - 42)), slim = W < 520, L0 = slim ? (s.names.length > 9 ? 25 : 18) : 26;
+      const towns = s.names.map((x, t) => (t && x.includes(' ') ? x.slice(0, x.lastIndexOf(' ')) : x)), short = slim && s.real ? s.codes : slim && new Set(towns).size === s.names.length ? towns : s.names;      // "Perth Swans" is Perth on a phone
+      const called = short.map((x) => (slim && x.length > 16 ? `${x.slice(0, 15)}…` : x)), names = Math.max(...called.map((x) => x.length)) * (slim && s.real ? 10 : 7.4) + 16, T = 12, gap = slim ? 30 : 34, H = T + gap * s.names.length + 14;
       const x = (i) => L0 + 8 + i * (W - L0 - names - 8) / (n - 1), y = (p) => T + gap * (p - 0.5), end = at[n - 1], mine = at.map((l) => l[0]), form = L.standings(s).find((r) => r.team === 0).form;
       const line = (t) => at.map((l, i) => { const [a, b] = [x(i), y(l[t])]; if (!i) return `M${a.toFixed(1)},${b}`; const m = (x(i - 1) + a) / 2; return `C${m.toFixed(1)},${y(at[i - 1][t])} ${m.toFixed(1)},${b} ${a.toFixed(1)},${b}`; }).join('');
       const club = (t) => el('g', {class: t ? 'df-run' : 'df-run is-you'}, el('path', {d: line(t), class: 'df-hit'}), el('path', {d: line(t), pathLength: 1}),
@@ -129,10 +136,10 @@
       const high = Math.min(...mine), low = Math.max(...mine), top = mine.filter((p) => p <= 4).length, when = (p) => mine.indexOf(p) + 1;
       const story = high === low ? `${nth(high)} after every round.` : `Highest: ${nth(high)}, after round ${when(high)}. Lowest: ${nth(low)}, after round ${when(low)}. In the top four after ${top} of ${n} rounds.`;
       const svg = el('svg', {viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Your place after each round: ${mine.map(nth).join(', ')}`},
-        ...[1, 4, 8].map((p) => el('text', {x: L0 - 6, y: y(p) + 4, 'text-anchor': 'end', class: 'df-tick'}, String(p))),
+        ...[1, 4, s.names.length].map((p) => el('text', {x: L0 - 6, y: y(p) + 4, 'text-anchor': 'end', class: 'df-tick'}, String(p))),
         el('line', {x1: L0, x2: W, y1: T + 4 * gap, y2: T + 4 * gap, class: 'df-cut'}),
         ...at.map((l, i) => (i === 0 || i === n - 1 || (!slim && i % 2 === 0 && i < n - 2) ? el('text', {x: x(i), y: H - 1, 'text-anchor': 'middle', class: 'df-tick'}, String(i + 1)) : '')),
-        ...[...Array(TEAMS).keys()].reverse().map(club));
+        ...[...s.names.keys()].reverse().map(club));
       return make('section.tc-card', null, make('h3.tc-h3', null, 'The race, round by round'), make('p.tc-p', null, story), make(`div.df-race${grand ? '.is-drawn' : ''}`, null, svg),
         make('p.tc-note', null, 'Place in the league after each round. On your line a full dot is a win and a hollow one isn’t. The dashed line is the cut for the play-offs.'));
     }
@@ -167,7 +174,7 @@
     function squadCard() {
       const fault = L.fault(s), plan = fault ? [] : E.side(s.xi.map((id) => L.today(s, id)), true).plan, bench = s.squads[0].filter((id) => !s.xi.includes(id));
       const legs = (id) => { const out = L.missing(s, id), t = L.tired(s, id); return out ? `out for ${plural(out, 'match')}` : t > 0.6 ? 'tired' : t > 0 ? 'tiring' : ''; };
-      const about = (id) => { const q = now(id), x = [legs(id), mood(id)].filter(Boolean).join(', '); return make('span', null, q.name, q.keep ? ' †' : '', make('small', null, `${q.role} · bat ${q.rBat}${q.rBowl == null ? '' : ` · bowl ${q.rBowl}`}`, x && make('b', null, ` · ${x}`))); };
+      const about = (id) => { const q = now(id), x = [legs(id), mood(id)].filter(Boolean).join(', '); return make('span', null, q.name, q.keep ? ' †' : '', make('small', null, `${q.role}${L.overseas(s, id) ? ' · overseas' : ''} · bat ${q.rBat}${q.rBowl == null ? '' : ` · bowl ${q.rBowl}`}`, x && make('b', null, ` · ${x}`))); };
       const change = (f, words) => { f(); save(); if (words) say(words); hub(); };
       const move = (i, d) => change(() => { [s.xi[i], s.xi[i + d]] = [s.xi[i + d], s.xi[i]]; });
       const small = (key, label, text, fn, off) => make('button', {type: 'button', 'data-key': key, 'aria-label': label, disabled: off, onclick: fn}, text);
@@ -183,13 +190,20 @@
         }, `${L.get(id).name} is in.`), s.xi.length >= 11 || L.missing(s, id) > 0))))),
         make('p.tc-note', {role: 'status'}, fault || (s.xi.length === 11 ? '† can keep wicket. Rest somebody to make room for a man on the bench.' : '')),
         make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => change(() => L.setKnocks(s, e.target.checked))}), 'Tiredness, knocks and form'),
-        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three. From a second season on, form drifts a little from year to year, by about a run a match.'));
+        make('p.tc-note', null, 'These are invented: no data here measures either. Playing match after match tires a player, bowlers sooner, and at worst costs about two runs a match. A match off mostly cures it. About one man in 40 picks up a knock in a match and misses one to three. From a second season on, form drifts a little from year to year, by about a run a match.'),
+        s.real && realNote());
+    }
+
+    // Who is missing from a real squad, and what this season isn't.
+    function realNote() {
+      const {absent} = DATA.real.clubs.find((x) => x.code === s.codes[0]), names = absent.length > 1 ? `${absent.slice(0, -1).join(', ')} and ${absent[absent.length - 1]}` : absent[0];
+      return make('p.tc-note', null, `An eleven may have four overseas players, as in the IPL. ${absent.length ? `${names} ${absent.length > 1 ? 'are' : 'is'} in the real squad but ${absent.length > 1 ? 'have' : 'has'} no T20 on record here. ` : ''}A man with few T20s behind him is rated close to an average player.`);
     }
 
     // What comes next: the user's match, or a round he isn't in.
     function nextCard() {
       const g = L.yours(s), list = L.games(s), fault = L.fault(s), row = L.standings(s), me = row.findIndex((r) => r.team === 0);
-      const what = (c.log.length ? `Season ${C.no(s)} · ` : '') + (s.stage === 'league' ? `Round ${s.round + 1} of ${ROUNDS}` : g ? TITLES[g.k] : list.map((x) => TITLES[x.k]).join(' and '));
+      const what = (s.real ? `IPL ${s.real} · ` : c.log.length ? `Season ${C.no(s)} · ` : '') + (s.stage === 'league' ? `Round ${s.round + 1} of ${ROUNDS}` : g ? TITLES[g.k] : list.map((x) => TITLES[x.k]).join(' and '));
       const news = s.news.length ? make('ul.df-news', null, s.news.map((t) => make('li', null, t))) : null;
       const warn = !saving && make('p.tc-note', null, 'This browser isn’t saving the season, so keep this tab open until you finish.');
       const jump = s.stage === 'league' ? btn(s.round < ROUNDS / 2 ? 'Skip to half-way' : 'Skip to the play-offs', () => { shown = null; const half = s.round < ROUNDS / 2; do { s.xi = L.pickXI(s, 0); L.play(s, rng); } while (s.stage === 'league' && half === s.round < ROUNDS / 2); save(); say('Played.'); hub(); }, '', {title: 'Plays every round up to then, with the best eleven picked for you each time'})
@@ -210,7 +224,7 @@
       }
       const box = make('input', {type: 'checkbox', 'data-key': 'captain', checked: captain, onchange: (e) => { captain = e.target.checked; }});
       return make('section.tc-card', null, make('p.tc-eyebrow', null, what), make('h2.tc-h2', null, `${s.names[0]} v ${s.names[them]}`),
-        make('p.tc-note', null, `${g.h === 0 ? 'At home' : 'Away'}: ${place(s, g)}. You are ${nth(me + 1)}${row[me].form.length ? ` (${row[me].form.slice(-5).join('').toUpperCase()})` : ''}; they are ${nth(row.indexOf(r) + 1)}${r.form.length ? ` (${r.form.slice(-5).join('').toUpperCase()})` : ''}, picked by ${CALLED[s.skill[them]]}.`),
+        make('p.tc-note', null, `${g.h === 0 ? 'At home' : 'Away'}: ${place(s, g)}. You are ${nth(me + 1)}${row[me].form.length ? ` (${row[me].form.slice(-5).join('').toUpperCase()})` : ''}; they are ${nth(row.indexOf(r) + 1)}${r.form.length ? ` (${r.form.slice(-5).join('').toUpperCase()})` : ''}${s.real ? '' : `, picked by ${CALLED[s.skill[them]]}`}.`),
         news, extra.ownerLine(), odds, fault && make('p.tc-p', {role: 'alert'}, make('b', null, `Your eleven isn’t ready. ${fault}`)),
         make('div.df-row', null, btn('Play it ball by ball', () => match(g, them), '.tc-btn-primary', {disabled: !!fault}), btn('Simulate it', () => round(), '', {disabled: !!fault}), jump,
           make('label', null, box, 'I’ll choose my bowlers and who bats next')), warn);
@@ -278,13 +292,13 @@
       const hs = L.best(s, 'hs'), bf = L.best(s, 'bf'), top = (k) => L.leaders(s, k, 1)[0], who = (id) => s.called[id] || 'Unknown';
       const award = (title, name, note) => make('div', null, make('dt', null, title), make('dd', null, name, make('small', null, note)));
       const b = s.best, bestTitle = b && `${s.names[0]} v ${s.names[b.h === 0 ? b.a : b.h]}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}`;
-      const poster = window.Poster.poster(() => ({kicker: C.no(s) > 1 ? `THE DRAFT · SEASON ${C.no(s)}` : 'THE DRAFT', title: mine ? `${s.names[0]} are champions` : s.names[0], line: mine ? `They ${how}.` : fate, cols: ['Bat', 'Bowl'],
+      const poster = window.Poster.poster(() => ({kicker: s.real ? `THE DRAFT · IPL ${s.real}` : C.no(s) > 1 ? `THE DRAFT · SEASON ${C.no(s)}` : 'THE DRAFT', title: mine ? `${s.names[0]} are champions` : s.names[0], line: mine ? `They ${how}.` : fate, cols: ['Bat', 'Bowl'],
         sides: [{rows: s.squads[0].map(now).sort((a, b) => b.worth - a.worth).map((q) => ({name: q.name, note: q.role, a: q.rBat, b: q.rBowl}))}]}), 'Make a poster of your squad');
-      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, C.no(s) > 1 ? `The Draft · End of season ${C.no(s)}` : 'The Draft · End of season'), mine && root.TrophyBox && root.TrophyBox(s.names[0]),
+      draw(make(`section.df-front${mine ? '.is-yours' : ''}`, null, make('p.df-kicker', null, s.real ? `The Draft · End of IPL ${s.real}` : C.no(s) > 1 ? `The Draft · End of season ${C.no(s)}` : 'The Draft · End of season'), mine && root.TrophyBox && root.TrophyBox(s.names[0]),
         make('h2', null, mine ? `${s.names[0]} are champions` : `${s.names[champ]} are champions`),
         make('p.df-deck', null, `${mine ? 'You' : 'They'} ${how} at ${place(s, final)}. ${who(final.star)} was the player of the match: ${final.starFor}.`),
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
-        sacked ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
+        sacked || s.real ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, s.real ? 'A game, not a forecast: play it again and somebody else may well win.' : sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
       extra.verdict(go),
       raceCard(true), c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
@@ -295,11 +309,11 @@
         make('p.tc-note', null, 'By runs above average, with five bowlers and a keeper.')), make('div.df-col', null, tableCard(), resultsCard())),
       b && make('section.tc-card', null, make('h3.tc-h3', null, 'Your best match'), make('p.tc-p', null, `${bestTitle}: the win your men were worth most in.`),
         make('div.df-two', null, b.inn.map((inn, i) => scorecard(inn, s.names[i ? (b.first === b.h ? b.a : b.h) : b.first])))),
-      statsCards(), squadFigures(), make('div.df-row', null, btn('Start another season', () => { store.set(null); c = s = null; setup(); }, '', {title: 'A new club and a new draft. This one is cleared.'}), btn('Back to the set-up page', setup, '.tc-btn-ghost')));
+      statsCards(), squadFigures(), make('div.df-row', null, btn('Start another season', () => { store.set(null); c = s = null; setup(); }, s.real ? '.tc-btn-primary' : '', {title: 'This one is cleared.'}), btn('Back to the set-up page', setup, '.tc-btn-ghost')));
       say(mine ? 'You are the champions.' : `${s.names[champ]} are champions.`);
     }
 
     const extra = root.DraftCareerPage(Object.assign({}, kit, {L, C, btn, draw, now, mood, plural, nth, signed, num, heads, save, hub, TITLES, CALLED, career: () => c, view: () => view}));
-    return {fields, saved, begin, resume};
+    return {fields, clubs, saved, begin, resume};
   };
 })(window);

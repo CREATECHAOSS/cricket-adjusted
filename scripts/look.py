@@ -114,6 +114,13 @@ def draft(page, shot):
     press(page, 'Carry on with your season', 1)
     page.locator('.df-jobs').scroll_into_view_if_needed()
     shot('sacked')
+    page.goto(page.url.split('#')[0] + '#ipl')
+    page.reload()
+    page.get_by_text('Royal Challengers Bengaluru').first.click()
+    shot('ipl-clubs', full_page=True)
+    press(page, 'Start the season', 1)
+    press(page, 'Skip to half-way', 2)
+    shot('ipl', full_page=True)
 
 
 def replay(page, shot):

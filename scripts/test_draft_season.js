@@ -3,8 +3,10 @@
 const assert = require('assert'), path = require('path');
 const at = (...p) => path.join(__dirname, '..', ...p);
 const {Engine, random} = require(at('assets', 'draft-engine.js')), {Season, fixtures, table, snake, ...N} = require(at('assets', 'draft-season.js'));
-const data = require(at('data', 'draft', 'profiles.json')), E = Engine(data.tables), L = Season(E, data);
-E.weigh(data.players);                            // as the page does
+const data = require(at('data', 'draft', 'profiles.json'));
+data.real = require(at('data', 'draft', 'ipl.json'));
+const E = Engine(data.tables), L = Season(E, data);
+[data.players, data.real.players].forEach(E.weigh);                            // as the page does
 const copy = (x) => JSON.parse(JSON.stringify(x)), same = assert.deepStrictEqual;
 
 function drafted(seed, o) {
@@ -18,6 +20,45 @@ const lawful = (s, t) => { const l = L.men(s.squads[t]); return l.length === N.S
 const g = (h, a, home, away, won) => ({h, a, inn: [home, away], won});
 
 const tests = {
+  'the real IPL: ten whole squads, no man twice, homes that exist, and an eleven for each with four from overseas at most'() {
+    const {clubs, players} = data.real, ids = clubs.flatMap((c) => c.squad), old = new Set(data.players.map((q) => q.id));
+    same([clubs.length, new Set(ids).size], [10, ids.length]);
+    assert(players.every((q) => !old.has(q.id) && ids.includes(q.id)), 'a rating nobody needs');
+    clubs.forEach((c, i) => {
+      assert(c.squad.length >= 20 && c.squad.length <= 25 && c.squad.every(L.get), c.name);
+      assert(data.grounds.some((g) => g.name === c.ground), c.ground); assert(c.abroad.length <= 8 && c.abroad.every((id) => c.squad.includes(id)));
+      const s = L.real(c.code, true, random(i)), xi = L.pickXI(s, 0);
+      same([s.names[0], new Set(xi).size, L.fault(s)], [c.name, 11, null]);
+      assert(L.legal(L.men(xi)) && xi.filter((id) => c.abroad.includes(id)).length <= 4);
+    });
+  },
+  'the real IPL: 14 matches each, seven at home, five rivals met twice, once at each ground'() {
+    for (let k = 0; k < 20; k++) {
+      const f = N.iplFixtures(N.shuffle([...Array(10).keys()], random(k))), met = {}, home = Array(10).fill(0);
+      same(f.length, 14);
+      for (const games of f) { same(new Set(games.flat()).size, 10); games.forEach(([h, a]) => { home[h]++; (met[[h, a].sort()] = met[[h, a].sort()] || []).push(h); }); }
+      same(home, Array(10).fill(7)); same(Object.keys(met).length, 45);
+      const twice = Object.entries(met).filter(([, l]) => l.length === 2);
+      same(twice.length, 25); assert(twice.every(([, l]) => l[0] !== l[1]));
+      for (let t = 0; t < 10; t++) same(twice.filter(([p]) => p.split(',').includes(String(t))).length, 5);
+    }
+  },
+  'the real IPL: a season from start to finish, with squads unchanged, no swap window, and saved as it was'() {
+    const rng = random(8), s = L.real('MI', true, rng), was = copy(s.squads), codes = s.codes.slice();
+    while (s.stage !== 'done') {
+      assert(s.stage !== 'window'); assert(!L.fault(s), L.fault(s));
+      for (const g of L.games(s)) for (const xi of L.sides(s, g)) assert(xi.length === 11 && xi.filter((q) => L.overseas(s, q.id)).length <= 4);
+      L.play(s, rng);
+      const back = L.restore(s, rng);
+      same([back.round, back.squads, back.stage], [s.round, s.squads, s.stage]);
+    }
+    same([s.squads, s.codes, L.standings(s).length, L.race(s)[13].length], [was, codes, 10, 10]);
+    assert(L.standings(s).every((r) => r.p === 14)); assert(L.finish(s, L.champion(s)) === 1);
+    const five = copy(L.real('MI', true, random(1))), far = five.squads[0].filter((id) => L.overseas(five, id)), xi = five.xi;
+    xi[xi.findIndex((id) => !far.includes(id))] = far.find((id) => !xi.includes(id));
+    assert(/overseas/.test(L.fault(five)), 'five men from overseas');
+    same(L.restore(Object.assign(copy(s), {real: 2026}), rng), null);
+  },
   'each pair meets twice, once at each ground, and everybody plays every round'() {
     const f = fixtures([3, 1, 4, 0, 5, 2, 6, 7]), seen = new Set();
     same(f.length, 14);
@@ -147,10 +188,13 @@ const tests = {
     same([off.load, off.out], [{}, {}]);
   },
   'the user’s eleven keeps its order when a man drops out, and a gap he leaves stays his'() {
-    const {s, rng} = drafted(34);
-    s.xi.reverse();
-    let before;
-    do { before = s.xi.slice(); L.play(s, rng); if (s.stage === 'window') L.closeWindow(s, rng); } while (s.stage === 'league' && before.every((id) => s.xi.includes(id)));
+    let s, rng, before;
+    for (let seed = 34; !s || s.stage !== 'league'; seed++) {      // about one season in 20 passes without a knock: then the next
+      assert(seed < 44, 'nobody dropped out in ten seasons');
+      ({s, rng} = drafted(seed));
+      s.xi.reverse();
+      do { before = s.xi.slice(); L.play(s, rng); if (s.stage === 'window') L.closeWindow(s, rng); } while (s.stage === 'league' && before.every((id) => s.xi.includes(id)));
+    }
     assert(before.some((id) => L.missing(s, id)) && s.news.length >= 2 && !L.fault(s));
     const kept = before.filter((id) => s.xi.includes(id));
     same(s.xi.filter((id) => before.includes(id)), kept);

@@ -152,6 +152,8 @@ On 422 matches of 2026 (140 with too many unknown players were left out), first 
 
 **Season mode.** `assets/draft-season.js` holds the rules and has no page code; `assets/draft-season-page.js` draws the screens and borrows the match screen from `draft.js`. Eight teams draft 15 players each in snake order; the seven computer teams pick at three skill levels. They play a double round robin (14 matches each), then the top four meet in the IPL's play-off format. A win is two points and a tie one each; level teams are split by wins, then net run rate, in which a side bowled out is charged 20 overs. A tied play-off goes to a super over (`superOver()` in `assets/draft-engine.js`): each side's three best batters and best bowler in the last overs, two wickets, the side that batted second going first, and again if it is level. Its runs count for nobody. The higher finisher hosts each play-off, but a ground only sets how easy scoring is: there is no other home advantage. Half-way, every team may swap one player for an undrafted one, bottom of the table first. The season is saved in the reader's browser (`localStorage`), and a saved player who has since left `profiles.json` is replaced.
 
+**A real IPL club.** `data/draft/ipl_2027_squads.csv` lists the ten squads after the auction of 16 December 2026, with each man's Cricsheet id; it was made by hand from Wikipedia's 2027 pages and checked against news reports, and nothing updates it. `scripts/draft_profiles.py` turns it into `data/draft/ipl.json` with every refresh, adding a rating for the squad men who have played too little for the Draft's own pool. The season has the same rules as any other except for the schedule (`iplFixtures()`: 14 matches a club, seven at home, in two groups of five drawn at random), at most four overseas players in an eleven, squads of any size and no swap window, trades, owner or next season. `bestOf()` in `assets/draft-engine.js` picks the eleven: it swaps one or two men at a time for as long as that helps, and found the true best in all 60 squads of 15 tried against every combination.
+
 Tiredness and knocks are **invented** to make the bench matter, and the page says so and can switch them off. At his most tired a player is worth about two runs a match less; about one in 40 picks up a knock in a match and misses one to three. In 260 simulated seasons, a user who always took the best pick and rested tired players won 28% of titles; in another 260, one who never rested anybody won 23%. An equal share would be 12.5%.
 
 **A friend on another device.** The host gets a link with a random room code; whoever opens it first is the opponent. A match is a list of events (a pick, a team sheet, the toss, who bowls the next over). Both browsers play the same list through the same engine with the same seed, so only the events travel, and a page that reloads replays its saved list. The host checks and numbers every event, so neither side can pick or bowl out of turn. `assets/draft-online.js` holds the list (`Room`) and the connection (`Wire`) and has no page code; `assets/draft.js` says what each event may do.
@@ -283,6 +285,23 @@ Anything that puts players of different eras in one match has to let the reader 
 | Bowlers, 13,251 rows | 2.5 years | +0.04 (−0.26 to +0.37) | +0.13 (−0.20 to +0.44) | 6.49 |
 
 Batters with faded records get worse the faster the fade (a half-life of 1.5 years costs 1.08 on the tuning years). Men who are dropped can't be judged, so a collapse that ends a career is seen only up to its last Test. Match level and opposition use whole careers, for every version alike.
+
+### The Oracle: tried, not published
+
+Could an IPL season be forecast before its first ball? `scripts/oracle.py` rates every player from the T20s before 1 January of each season (Model B), adds up each squad by how much its men had played in the two years before, and gives every side a chance of winning each match, of the top four and of the title. Whatever is fitted is fitted on earlier seasons only. The rule was written before the first run: a lower Brier score for the top four than equal chances over 2014–2026, with the 90% interval (seasons resampled) below 0, and better match odds than a coin.
+
+| Against equal chances (below 0 is better) | Squads | Last season's results | Knowing how much each man would play |
+|---|---|---|---|
+| Match odds, log loss, 837 matches | +0.0015 (−0.0037 to +0.0075) | +0.0014 | −0.0039 (−0.0087 to +0.0010) |
+| Top four, Brier score, 114 sides | −0.0084 (−0.0206 to +0.0012) | +0.0056 | −0.0285 (−0.0477 to −0.0094) |
+| Title, log loss, 13 titles | +0.10 | +0.11 | −0.14 |
+
+It fails both halves of the rule, so the site gives no IPL odds. The last column shows why it is hard: even with each man's share of the season known, which nobody has beforehand, a match is nearly a coin toss. The test is kind to the method, because a squad here is the men who did play.
+
+```
+python scripts/oracle.py ratings --raw-dir raw --out DIR      # about two minutes: one fit a season
+python scripts/oracle.py test    --raw-dir raw --out DIR
+```
 
 ### Frozen T20 forecasts
 
