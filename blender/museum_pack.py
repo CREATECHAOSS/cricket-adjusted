@@ -35,12 +35,12 @@ def pieces(d): write('shared.json', {k[2:]: shape(d['P/' + k[2:]], d['N/' + k[2:
 
 
 def room(id, d):
-    info = json.loads(str(d['info'])); ROOT.mkdir(exist_ok=True); expo = info['expo']; L = d['light'] * expo; top = float(np.percentile(L, 99.7)) * 1.05
+    info = json.loads(str(d['info'])); ROOT.mkdir(exist_ok=True); expo = info['expo']; L = d['light'] * expo; top = min(6.0, float(np.percentile(L, 99.7)) * 1.05)
     get = lambda n: shape(*(d[f'{k}/{n}'] for k in 'PNCST')); names = [k[2:] for k in d.files if k.startswith('P/')]
     shared = json.loads((ROOT / 'shared.json').read_text(encoding='utf-8')) if (ROOT / 'shared.json').exists() else {}
     mine = {n: get(n) for n in names}; uses = {n: hashlib.sha1((mine[n]['p'] + mine[n]['i']).encode()).hexdigest()[:10] for n in names if n in shared}
     for n in uses: assert shared[n]['p'] == mine[n]['p'] and shared[n]['i'] == mine[n]['i'], f'{n} has changed: write the pieces again, then bake every room'
-    A = d['map'][:, :, :3] * expo; mtop = float(np.percentile(A[A.sum(2) > 0], 99.8)) * 1.02; picture(f'{id}.webp', A, mtop, 90); env = d['env'] * expo; etop = 6.0; picture(f'{id}-env.webp', env, etop, 82)
+    A = d['map'][:, :, :3] * expo; mtop = min(5.0, float(np.percentile(A[A.sum(2) > 0], 99.8)) * 1.02); picture(f'{id}.webp', A, mtop, 90); env = d['env'] * expo; etop = 6.0; picture(f'{id}-env.webp', env, etop, 82)
     flats = []
     for i, f in enumerate(info['flats']): uv = d[f'uv{i}'] * [f['rect'][2], f['rect'][3]] + [f['rect'][0], f['rect'][1]]; flats.append(dict(role=f['role'], c=num(f['c'], 4), s=f['s'][:3], rect=num(f['rect'], 6), p=num(d[f'fp{i}'], 3), n=num(d[f'fn{i}'], 2), i=[int(v) for v in d[f'ft{i}'].ravel()], at=num(d[f'at{i}'], 3), uv=num(uv, 5)))
     out = dict(plan=info['plan'], shapes={n: s for n, s in mine.items() if n not in uses}, uses=uses, puts=[[n, *num(v, 4), *num(t, 4)] for n, v, t in info['puts']], light=b64(root(L, top)), top=round(top, 4), map=round(mtop, 4), env=etop, eye=info['eye'], flats=flats,

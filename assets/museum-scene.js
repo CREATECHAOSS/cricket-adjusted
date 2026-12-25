@@ -161,7 +161,7 @@ export function createScene({THREE, core, maker, canvas, plan, walls, phone = fa
   // Fetches the files of a room modelled in Blender. If they don't come, the room is worked out here instead.
   function load(i) {
     if (files[i] !== undefined) return Promise.resolve();
-    return waits[i] || (waits[i] = fetchRoom(plan.spaces[i].id).then((f) => { files[i] = f; }, (e) => { console.warn(e); files[i] = null; }));
+    return waits[i] || (waits[i] = fetchRoom(plan.spaces[i].id).then((f) => { files[i] = f; }, (e) => { console.warn(e.message); files[i] = null; }));
   }
   function picture(img, soft) { const t = new THREE.Texture(img); t.minFilter = soft ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = !!soft; t.wrapS = soft ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; }
   function raise(i) {

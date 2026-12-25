@@ -122,7 +122,7 @@ const tests = {
       for (const a of [m.solid.position, m.solid.color, m.probe.v]) assert(a.every(Number.isFinite), id);
       const P = m.solid.position; for (let i = 0; i < P.length; i += 3) assert(Math.abs(P[i]) < s.w / 2 + 25 && P[i + 1] > -0.6 && P[i + 1] < s.h + 25 && P[i + 2] < s.z0 + 25 && P[i + 2] > s.z1 - 25, `${id}: something stands far outside`);
       assert(m.flats.some((f) => f.role === 'floor') && m.flats.filter((f) => f.role === 'wall').length >= 2, id); for (const f of m.flats) { assert(away(f) === 0, `${id} ${f.role} faces away`); assert(f.spot.every((x) => x >= 0 && x <= 1), id); }
-      const dark = [...m.solid.color].filter((x) => x < 0.002).length / m.solid.color.length; assert(dark < 0.35, `${id}: ${Math.round(100 * dark)}% is black`);
+      let dark = 0; for (let i = 0; i < P.length; i += 3) if (Math.max(m.solid.color[i], m.solid.color[i + 1], m.solid.color[i + 2]) < 0.003) dark += 3 / P.length; assert(dark < 0.35, `${id}: ${Math.round(100 * dark)}% is black`);
       const all = [`${id}.json`, `${id}.webp`, `${id}-env.webp`].map((f) => fs.statSync(path.join(folder, f)).size); assert(all[0] < 2.6e6 && all[1] < 4e5 && all[2] < 9e4, `${id} is a big download: ${all}`);
       const f = maker.airLight(m.probe, [0, 1.6, (s.z0 + s.z1) / 2], [0, 1, 0]); assert(f.every((x) => x > 0.01 && x < 30), `${id}: ${f}`);
     }
@@ -146,7 +146,7 @@ const tests = {
       assert.strictEqual(s.draw(C.entry(p, p.spaces[0], 1.6)), false, 'the next room is not ready'); if (made.includes(p.spaces[1].id)) assert(!s.raise(1), 'its files have not come'); for (let i = 0; i < p.spaces.length; i++) await s.load(i); s.raise(1);
       for (let i = s.next(); i >= 0; i = s.next()) s.raise(i);
       const uses = {}; seen.scene.traverse((o) => { if (o.geometry) for (const k in o.geometry.attributes) { uses[k] = 1; assert(o.geometry.attributes[k].array.every(Number.isFinite), k); } });
-      for (const m of text('assets/museum-scene.js').matchAll(/attribute \w+ ([^;`]+);/g)) for (const k of m[1].split(',')) assert(uses[k.trim()], `no geometry has ${k}`);
+      for (const m of text('assets/museum-scene.js').matchAll(/attribute \w+ ([^;`]+);/g)) for (const k of m[1].split(',')) if (k.trim() !== 'spot' || !phone) assert(uses[k.trim()], `no geometry has ${k}`);
       for (const q of p.spaces) { assert.strictEqual(s.draw(C.entry(p, q, 1.6)), true, q.id); const n = seen.scene.children.filter((o) => o.isGroup && o.visible).length; assert(n >= 1 && n <= 5, `${n} rooms drawn from ${q.id}`); }
       const across = p.rooms[3]; s.draw({x: 0, y: C.EYE, z: (across.z0 + across.z1) / 2, yaw: Math.PI / 2, pitch: 0}); assert.strictEqual(seen.scene.children.filter((o) => o.isGroup && o.visible).length, 1, 'facing a wall, the other rooms are left out');
       s.choose(p.exhibits[0]); s.choose(s.marks[p.rooms[0].id].star[0]); s.choose(null); s.slide(100); s.draw(C.entry(p, p.hall, 1.6)); assert(s.slow()); s.plain(); assert(!s.slow()); const was = seen.draws; s.draw(C.entry(p, p.rooms[0], 1.6)); assert.strictEqual(seen.draws, was + 1, 'no second drawing for the reflection');

@@ -4,7 +4,7 @@
     node blender/museum_plan.mjs OUT       first: the page's own exhibits, for their shadows
     python blender/museum_pack.py OUT      last: writes assets/museum/
 
-ROOM is a room's id (1877 ... 2021), hall, gap or door, or `pieces` for the shapes that the page places itself. A look is x,y,z,yaw,pitch,fov in the
+ROOM is a room's id (1877 ... 2021), or several with commas, or `pieces` for the shapes that the page places itself. A look is x,y,z,yaw,pitch,fov in the
 room, z counted from its entrance. Every shape is made here from numbers; nothing copies a real object, maker, trophy or person.
 """
 import json, math, os, random, sys, time
@@ -539,7 +539,249 @@ def step_mark(g, gold):
     for w, y0, y1 in ((0.16, 0.24, 0.42), (0.1, 0.24, 0.5), (0.04, 0.24, 0.58)): g.box(0, y0, 0.012 + 0.2 * (0.16 - w) * 0.6, w, y1 - y0, 0.024, 0.003)
 
 
-ROOMS = {'1877': gaslight, '1902': skylight, '1920': deco}
+# ---------- 1946 to 1970: pale timber and round skylights ----------
+@piece
+def sputnik(g, brass, n=22):
+    """A burst of brass rods on a stem, hanging from y = 0; bulbs() lights the ends."""
+    g.paint(brass, 0.85, 1).tube([(0, 0, 0), (0, -0.85, 0)], 0.014, 6); g.lathe([(0.09, -0.03), (0.09, 0)], 14); g.ball(0, -0.95, 0, 0.115, 14, 9)
+    for x, y, z in bulbs(n): g.tube([(x * 0.1, -0.95 + y * 0.1, z * 0.1), (x * 0.56, -0.95 + y * 0.56, z * 0.56)], 0.0075, 4)
+
+
+def bulbs(n): return [(math.sqrt(1 - y * y) * math.sin(i * 2.39996), y, math.sqrt(1 - y * y) * math.cos(i * 2.39996)) for i in range(n) for y in [1 - 2 * (i + 0.5) / n]]
+
+
+@piece
+def shell_chair(g, c, leg):
+    """A moulded seat on four splayed legs."""
+    V, F, nu, nv = [], [], 10, 12
+    for d in (0, 0.02):
+        for j in range(nv + 1):
+            t = j / nv; y, z = (0.42 - 0.05 * math.sin(math.pi * t * 2), 0.32 - 0.62 * t * 2) if t < 0.5 else (0.42 + 0.95 * (t - 0.5), -0.3 - 0.36 * (t - 0.5)); y += 0.03 * smooth((0.5 - abs(t - 0.5)) * 2) * -1; w = 0.33 + 0.05 * math.sin(math.pi * t) - 0.1 * max(0, t - 0.8) * 3
+            for i in range(nu + 1): u = i / nu * 2 - 1; V.append((u * w, y + 0.13 * abs(u) ** 2.6 * (1.4 if 0.35 < t < 0.75 else 0.7) - d, z + 0.12 * abs(u) ** 2.4 * (t > 0.5)))
+    m = (nu + 1) * (nv + 1)
+    for q in (0, m):
+        for j in range(nv):
+            for i in range(nu): b = q + j * (nu + 1) + i; f = (b, b + nu + 1, b + nu + 2, b + 1); F.append(f[::-1] if q == 0 else f)
+    edge = [i for i in range(nu + 1)] + [j * (nu + 1) + nu for j in range(1, nv + 1)] + [nv * (nu + 1) + i for i in range(nu - 1, -1, -1)] + [j * (nu + 1) for j in range(nv - 1, 0, -1)]; F += [(edge[i], edge[(i + 1) % len(edge)], m + edge[(i + 1) % len(edge)], m + edge[i])[::-1] for i in range(len(edge))]
+    g.paint(c, 0.6).add(V, F, 60); g.paint(leg, 0.35, 0, WOOD)
+    for x in (-1, 1):
+        for z in (-1, 1): g.tube([(x * 0.17, 0.37, z * 0.15 - 0.02), (x * 0.29, 0, z * 0.27 - 0.02)], [0.02, 0.012], 7)
+
+
+@piece
+def low_table(g, wood):
+    a = [TAU * i / 28 for i in range(28)]; o = [(0.62 * math.cos(t) + 0.13 * math.cos(2 * t), 0.36 * math.sin(t) - 0.09 * math.cos(t) ** 2) for t in a]
+    with g.at(0, 0.4, 0, pitch=-math.pi / 2): g.paint(wood, 0.6, 0, PLANK).plate(o, 0.035, r=0.008)
+    for x, z in ((-0.36, 0.05), (0.42, 0.16), (0.42, -0.12)): g.tube([(x, 0.39, z), (x * 1.2, 0, z * 1.4)], [0.02, 0.012], 7)
+
+
+@piece
+def plates_rack(g, wood, black):
+    """A scorer's rack: tin number plates on hooks, 0 to 9, some at the back and some leaning."""
+    g.paint(wood, 0.35, 0, WOOD)
+    for x in (-1.12, 1.12): g.box(x, 0, 0, 0.09, 2.25, 0.09, 0.01); g.box(x, 0, 0.12, 0.09, 0.07, 0.6, 0.01)
+    for y in (1.18, 2.14): g.box(0, y, 0, 2.2, 0.09, 0.06, 0.01)
+    for i in range(10):
+        x, y = -0.86 + 0.43 * (i % 5), (1.38 if i < 5 else 0.42); tin(g, str((i + 1) % 10), x, y, 0.075, black)
+    for k, (x, a) in enumerate(((-0.55, 0.0), (-0.18, 0.1), (0.62, -0.06))):
+        with g.at(x, 0.02, 0.42 + 0.03 * k, a, pitch=-0.24): tin(g, '748'[k], 0, 0, 0, black)
+
+
+def tin(g, word, x, y, z, black):
+    w, h = 0.37, 0.66; g.paint(black, 0.35).box(x, y, z, w, h, 0.012, 0.004); g.paint('#f4f1e6', 0.3)
+    with g.at(x, y, z + 0.006): g.words(word, 0.62, 0.004, 0, h / 2 - 0.0)
+    g.paint('#b98a44', 0.8, 1)
+    for q in (-0.12, 0.12): g.tube([(x + q, y + h - 0.03, z + 0.01), (x + q, y + h + 0.07, z + 0.01), (x + q, y + h + 0.075, z - 0.04)], 0.005, 4)
+
+
+@piece
+def rubber_plant(g, pot, wood, seed=1):
+    """Big glossy leaves in a cone-shaped pot on legs."""
+    q = random.Random(seed); g.paint(pot, 0.6).lathe([(0.14, 0.24), (0.27, 0.62), (0.26, 0.63), (0.235, 0.58), (0, 0.58)], 24); g.paint(wood, 0.35, 0, WOOD)
+    for i in range(3): a = TAU * i / 3; g.tube([(0.13 * math.sin(a), 0.36, 0.13 * math.cos(a)), (0.2 * math.sin(a), 0, 0.2 * math.cos(a))], [0.018, 0.01], 6)
+    for k in range(3):
+        b = TAU * k / 3 + 0.4; stem = curve([(0.05 * math.sin(b), 0.58, 0.05 * math.cos(b)), (0.1 * math.sin(b), 1.0, 0.1 * math.cos(b)), (0.2 * math.sin(b), 1.45 + 0.25 * k, 0.2 * math.cos(b))], 8); g.paint('#5b4a2a', 0.2).tube(stem, 0.012, 5)
+        for i in range(2, 9):
+            for j in range(2):
+                a = i * 2.4 + j * 2.7 + k; l = q.uniform(0.24, 0.36); p = Vector(stem[i]); d = Vector((math.sin(a), 0.42 - 0.06 * (8 - i), math.cos(a))).normalized(); s = d.cross(Vector((0, 1, 0))).normalized(); c = mix('#1f4a2a', '#3d7a3c', q.random()); n = s.cross(d); V = [p + d * 0.03]
+                for t, w, y in ((0.3, 0.075, 0.01), (0.6, 0.085, -0.005), (0.85, 0.05, -0.04)): V += [p + d * (0.03 + l * t) - s * w + n * (y + 0.018), p + d * (0.03 + l * t) + n * y, p + d * (0.03 + l * t) + s * w + n * (y + 0.018)]
+                V.append(p + d * (0.05 + l) - Vector((0, 0.05, 0))); F = [(0, 1, 2), (0, 2, 3), *[(3 * r + a, 3 * r + a + 3, 3 * r + a + 4, 3 * r + a + 1) for r in range(2) for a in (1, 2)], (7, 10, 8), (8, 10, 9)]
+                P2 = V + [v - n * 0.003 for v in V]; m = len(V); nrm = (V[2] - V[1]).cross(V[0] - V[1]); g.s = (0.65, 0, 0, 0); g.add(P2, [tuple(f) if nrm.dot(n) > 0 else tuple(f)[::-1] for f in F] + [tuple(m + i for i in (f[::-1] if nrm.dot(n) > 0 else f)) for f in F], 60, [c] * m + [mix(c, '#6f8a4a', 0.35)] * m)
+
+
+def ring_light(r, x, y, z, R, c, e, rim='#ffffff'):
+    """A round well of daylight in the ceiling."""
+    with r.own.at(x, y, z): r.own.paint(rim, 0.2, 0, PLASTER).lathe([(R + 0.07, 0.0), (R + 0.07, -0.05), (R + 0.03, -0.07), (R, -0.05), (R, 0.0)][::-1], 40)
+    with r.glow.at(x, y - 0.008, z): r.glow.paint(c, 0, 0, 0, e).lathe([(R, 0), (0, 0)], 40)
+
+
+def midcentury():
+    """1946: pale walls, slatted timber, round skylights and plywood."""
+    oak, white = '#c08c55', '#f6f3ea'; T = dict(wall='#d9e2d6', low='#b98650', trim=oak, trim_kind=PLANK, floor='#d5d0c2', shine=0.55, metal='#b98a44', bronze='#5d6b64', back='#f3f0e6', sill='#d8d2c4')
+    r = Room('1946', 16.4, 5.8, LONG); shell(r, T); g, X, L, h = r.own, r.w / 2, r.long, r.h
+    r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), white, 0.05, 0, PLASTER, dense=0.8)
+    for s in (-1, 1): g.paint(T['low'], 0.35, 0, WOOD); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
+    a = DOOR['w'] / 2 + 0.36
+    for z, to in ((0, -1), (-L, 1)):
+        for s in (-1, 1):
+            g.sheet((min(s * a, s * X), 0, z + to * 0.02) if to > 0 else (max(s * a, s * X), 0, z + to * 0.02), ((X - a) * to, 0, 0), (0, UP, 0), 12, 4)
+            for i in range(19): r.put(lath(T['low']), s * (a + 0.15 + i * (X - a) / 19), 0, z + to * 0.02, 0 if to > 0 else math.pi)
+    for i in range(84):
+        for s in (-1, 1): r.put(lath(T['low']), s * (X - 0.02), 0, -0.17 - i / 3, -s * math.pi / 2)
+    g.paint(oak, 0.4, 0, PLANK); run(r, [(0, 0), (0.05, 0), (0.05, 0.1), (0, 0.1)]); run(r, [(0, 1.09), (0.09, 1.1), (0.1, 1.12), (0.1, 1.15), (0.08, 1.165), (0, 1.165)])
+    for i in range(62):                                                     # slats that curl down from the ceiling to the wall
+        for s in (-1, 1): r.put(slat(oak), s * X, h, -0.25 - i * (L - 0.5) / 61, 0 if s < 0 else math.pi)
+    for i, z in enumerate((-3.2, -7.2, -11.2, -15.2, -19.2, -23.4)):
+        x = 1.35 if i % 2 else -1.35; ring_light(r, x, h, z, 1.12, (0.9, 0.96, 1), 1.5); r.light('AREA', (x, h - 0.12, z), (x, 0, z), 190, (0.93, 0.97, 1), 1.9); r.lamp((x, h - 0.4, z), (0.8, 0.82, 0.75), 3.6)
+        r.shafts.append(dict(p=[x, h, z], to=[x + 0.4, 0, z - 0.5], w=2.0, c=[0.05, 0.053, 0.052]))
+    for z in (-5.2, -13.2, -21.3):
+        for x in (-4.2, 4.2):
+            r.put(sputnik(T['metal']), x, h, z); r.light('POINT', (x, h - 0.95, z), (x, 0, z), 55, (1, 0.82, 0.56), 0.4); r.lamp((x, h - 0.95, z), (0.6, 0.5, 0.34), 1.9, 1.0)
+            for a0, b0, c0 in bulbs(22):
+                with r.glow.at(x + a0 * 0.58, h - 0.95 + b0 * 0.58, z + c0 * 0.58, k=0.028): r.glow.paint((1, 0.86, 0.6), 0, 0, 0, 2.6).lathe([(0, -1), (0.85, -0.5), (0.85, 0.5), (0, 1)], 6, 180)
+    r.sky = (0.05, 0.05, 0.05); r.expo = 1.0; aims(r, 200, (1, 0.95, 0.86)); stands(r, '1946', '#d9713b')
+    r.put(plates_rack('#a8743f', '#16211c'), -4.6, 0, -27.2, 0.06); r.put(shell_chair('#d9713b', oak), -6.6, 0, -25.4, 1.25); r.put(shell_chair('#3f7f78', oak), -3.0, 0, -25.0, -0.9 + math.pi * 0); r.put(low_table(oak), -5.0, 0, -25.0, 0.4)
+    for x, z in ((-7.4, 0.9), (7.4, 0.9), (7.4, 27.1), (7.2, 22.6)): r.put(rubber_plant('#f4f1e6' if x < 0 else '#d9713b', oak, int(z)), x, 0, -z, z)
+    for x, z in ((-X + 0.45, 16.3), (X - 0.45, 9.1), (-X + 0.45, 9.1), (X - 0.45, 16.3)): r.put(slat_bench(oak, '#26302c'), x, 0, -z, math.pi / 2)
+    burst_clock(r, 4.9, 3.6, -L + 0.03, T['metal'], oak); return r
+
+
+@piece
+def lath(g, c): g.paint(c, 0.35, 0, WOOD).box(0, 0.1, 0.012, 0.255, 1.0, 0.036, 0.012)
+
+
+@piece
+def slat(g, c):
+    """One curl of timber: out along the ceiling and down the wall. Its corner is at the origin and it runs towards +x."""
+    o = curve([(0.11, -0.64, 0), (0.18, -0.48, 0), (0.36, -0.32, 0), (0.72, -0.22, 0), (1.4, -0.18, 0), (2.5, -0.16, 0)], 12); i = curve([(2.5, -0.045, 0), (1.4, -0.05, 0), (0.6, -0.07, 0), (0.24, -0.16, 0), (0.05, -0.36, 0), (0.0, -0.62, 0)], 12)
+    g.paint(c, 0.35, 0, PLANK).plate([(q[0], q[1]) for q in o + i], 0.075, r=0.0, angle=40)
+
+
+@piece
+def slat_bench(g, c, leg):
+    g.paint(c, 0.4, 0, WOOD)
+    for i in range(7): g.box(-0.24 + i * 0.08, 0.4, 0, 0.055, 0.045, 1.0, 0.008)
+    for z in (-0.32, 0.32): g.paint(leg, 0.5, 0.5).box(0, 0.36, z, 0.5, 0.035, 0.03, 0.004); [g.tube([(x * 0.22, 0.37, z), (x * 0.26, 0, z * 1.15)], 0.011, 6) for x in (-1, 1)]
+
+
+def burst_clock(r, x, y, z, brass, oak):
+    with r.own.at(x, y, z):
+        g = r.own
+        for i in range(24): a = TAU * i / 24; q = 0.62 if i % 2 else 0.8; g.paint(oak if i % 2 else brass, 0.6, 0 if i % 2 else 1).tube([(0.2 * math.sin(a), 0.2 * math.cos(a), 0.03), (q * math.sin(a), q * math.cos(a), 0.03)], [0.012, 0.022 if i % 2 else 0.008], 5)
+        with g.at(pitch=math.pi / 2): g.paint(brass, 0.85, 1).lathe([(0.27, 0), (0.27, 0.05), (0.24, 0.06), (0.235, 0.05)], 32); g.paint('#f7f4ea', 0.4).lathe([(0.24, 0.05), (0, 0.05)], 32)
+        for a, l, w in ((-0.55, 0.12, 0.014), (0.0, 0.19, 0.009)): g.paint('#1c1c1c', 0.3).tube([(0, 0, 0.065), (l * math.sin(a), l * math.cos(a), 0.065)], w * 0.6, 5)
+
+
+# ---------- 1971 to 1995: neon, brown and orange ----------
+@piece
+def television(g, body, seed):
+    """An old set with a curved screen, two knobs and an aerial. The picture is separate: its middle is (-0.08, 0.31, 0.2)."""
+    g.paint(body, 0.55, 0, PLANK if seed % 2 else PLAIN).box(0, 0.05, 0, 0.78, 0.52, 0.44, 0.03); g.box(0, 0.12, -0.25, 0.56, 0.38, 0.14, 0.04); g.paint('#1a1816', 0.5).box(0, 0.075, 0.21, 0.73, 0.47, 0.03, 0.012); g.paint('#c9c2b4', 0.7, 0.7)
+    for y in (0.4, 0.29):
+        with g.at(0.29, y, 0.225, pitch=math.pi / 2): g.lathe([(0.036, 0), (0.034, 0.02), (0.022, 0.03), (0, 0.032)], 10)
+    for i in range(5): g.box(0.29, 0.12 + i * 0.022, 0.226, 0.09, 0.009, 0.006, 0.001)
+    for x in (-0.28, 0.28): g.paint('#1a1816', 0.4).tube([(x, 0.06, 0.12), (x * 1.1, 0, 0.14)], 0.013, 5).tube([(x, 0.06, -0.12), (x * 1.1, 0, -0.14)], 0.013, 5)
+    if seed % 3 == 0: [g.paint('#c9c2b4', 0.8, 1).tube([(0, 0.57, -0.05), (q * 0.27, 1.0, -0.12)], 0.0045, 4) for q in (-1, 1)]
+
+
+BARS = ('#f2f0e4', '#f2c230', '#35b6b0', '#4aa84a', '#c2478a', '#d2402c', '#2b4aa8')
+
+
+def screen(glow, e, seed):
+    """A bulging screen with bars, rings or a sunset on it, all our own."""
+    V, C, F, nx, ny = [], [], [], 28, 20
+    for j in range(ny + 1):
+        for i in range(nx + 1):
+            u, v = i / nx * 2 - 1, j / ny * 2 - 1; k = 1 - 0.06 * (u * u + v * v); V.append((-0.08 + 0.265 * u * (1 - 0.05 * v * v), 0.31 + 0.195 * v * (1 - 0.05 * u * u), 0.226 + 0.03 * k * (1 - u ** 4) * (1 - v ** 4)))
+            if seed % 3 == 0: c = ink(BARS[min(6, int((u + 1) * 3.5))]) if v > -0.35 else ink(BARS[6 - min(6, int((u + 1) * 3.5))], 0.5) if v > -0.6 else ink('#1b1b22')
+            elif seed % 3 == 1: d = math.hypot(u * 1.3, v); c = ink(('#f6e3b4', '#d2402c', '#f2c230', '#2b6a8a', '#1b1b22')[min(4, int(d * 3.4))])
+            else: d = math.hypot(u * 1.3, v + 0.35); c = ink('#ffd98a') if d < 0.5 and v > -0.35 else mix('#ff8a3a', '#6a2a6a', (v + 0.35) / 1.35) if v > -0.35 else mix('#2a1440', '#ff8a3a', 0.45 if int((v + 1) * 14) % 2 else 0.1)
+            C.append(c)
+    F = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]; glow.paint('#ffffff', 0, 0, 0, e).add(V, F, 180, C)
+
+
+@piece
+def lava(g, metal):
+    g.paint(metal, 0.85, 1).lathe([(0.12, 0), (0.12, 0.02), (0.06, 0.13), (0.085, 0.2), (0.085, 0.215), (0, 0.215)], 20).lathe([(0.05, 0.62), (0.05, 0.64), (0.035, 0.72), (0, 0.725)], 20)
+
+
+@piece
+def pouffe(g, c, dark):
+    """One round-cornered block of a modular sofa."""
+    g.paint(dark, 0.3).box(0, 0, 0, 0.62, 0.08, 0.62, 0.02); g.paint(c, 0.1, 0, CLOTH)
+    for y, r in ((0.17, 0.10), (0.33, 0.115)): V, F = blockish(0.36, r, y); g.add(V, F, 80)
+
+
+def blockish(a, r, y, n=20, m=6):
+    V, F = [], []
+    for j in range(m + 1):
+        q = math.pi * j / m - math.pi / 2; w = a - r * 0.6 + r * math.cos(q) * 0.6
+        for i in range(n): t = TAU * i / n; k = (abs(math.sin(t)) ** 5 + abs(math.cos(t)) ** 5) ** (-1 / 5); V.append((w * k * math.sin(t), y + r * math.sin(q), w * k * math.cos(t)))
+    F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m) for i in range(n)] + [tuple(range(n))[::-1], tuple(range(m * n, (m + 1) * n))]; return V, F
+
+
+@piece
+def mirror_ball(g):
+    g.paint('#e9edf2', 0.95, 1); n, m = 26, 14; q = random.Random(2)
+    for j in range(m):
+        a0, a1 = math.pi * j / m, math.pi * (j + 0.94) / m; k = max(5, int(n * math.sin((a0 + a1) / 2)))
+        for i in range(k):
+            b0, b1 = TAU * i / k, TAU * (i + 0.94) / k; V = [(0.42 * math.sin(a) * math.sin(b), 0.42 * math.cos(a), 0.42 * math.sin(a) * math.cos(b)) for a, b in ((a0, b0), (a1, b0), (a1, b1), (a0, b1))]; g.add(V, [(0, 1, 2, 3)], 10)
+    g.paint('#26140d', 0.4).ball(0, 0, 0, 0.415, 20, 12); g.paint('#c9c2b4', 0.8, 1).tube([(0, 0.4, 0), (0, 1.0, 0)], 0.012, 6)
+
+
+def neon():
+    """1971: brown and orange, tubes of light, televisions and arches of colour."""
+    brown, dark = '#4a2415', '#2a1510'; T = dict(wall='#b8602e', low=brown, trim='#5a2c18', trim_kind=PLANK, floor='#8a3d22', shine=0.12, metal='#d8963c', bronze='#c9c2b6', back='#2a120b', sill='#3a1c12')
+    r = Room('1971', 16, 6, LONG); shell(r, T); g, X, L, h = r.own, r.w / 2, r.long, r.h
+    r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#5a3022', 0.35, dense=0.7)
+    for s in (-1, 1): g.paint(brown, 0.45, 0, WOOD); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
+    a = DOOR['w'] / 2 + 0.36
+    for z, to in ((0, -1), (-L, 1)):
+        for s in (-1, 1): g.sheet((min(s * a, s * X), 0, z + to * 0.02) if to > 0 else (max(s * a, s * X), 0, z + to * 0.02), ((X - a) * to, 0, 0), (0, UP, 0), 12, 4)
+    chrome = [(0, 0), (0.05, 0), (0.05, 0.02), (0.02, 0.03), (0.02, 0.05), (0.05, 0.06), (0.05, 0.08), (0, 0.08)]; g.paint('#d8c9b0', 0.85, 1); run(r, chrome, 1.08); run(r, [(0, 0), (0.03, 0), (0.03, 0.12), (0, 0.12)])
+    for i, (c, x) in enumerate((('#ffc03a', 0.95), ('#ff8a2a', 1.4), ('#ff4a30', 1.85), ('#e0317a', 2.3))):     # four loops of neon round the ceiling
+        n = 14; path = [(x * math.cos(t), h - 0.2 - 0.02 * i, -L + 2.6 + 0.0 - (x * math.sin(t))) for t in [math.pi * k / n for k in range(n + 1)]] + [(-x * math.cos(t), h - 0.2 - 0.02 * i, -2.6 + x * math.sin(t)) for t in [math.pi * k / n for k in range(n + 1)]]
+        V = []
+        for p, q in zip(path, path[1:] + path[:1]): k = max(1, int((Vector(q) - Vector(p)).length / 3)); V += [tuple(Vector(p).lerp(Vector(q), j / k)) for j in range(k)]
+        r.glow.paint(ink(c), 0, 0, 0, 3.4).tube(V, 0.032, 6, closed=True); g.paint('#1a0d08', 0.5).tube([(x1, h - 0.06, z1) for x1, _, z1 in V], 0.06, 5, closed=True)
+        for s in (-1, 1): r.light('AREA', (s * x, h - 0.3, -L / 2), (s * x, 0, -L / 2), 150, ink(c), 0.1, size_y=L - 6)
+    for i in range(13):                                                     # deep boxes over the sides
+        for s in (-1, 1): g.paint(dark, 0.25, 0, PLANK).box(s * (X / 2 + 1.55), h - 0.42, -1.1 - i * 2.15, X - 3.2, 0.42, 0.14, 0.01)
+    for z in (-3.5, -9.5, -15.5, -21.5):
+        for x in (-5.4, 5.4):
+            y = h - 1.25; g.paint(T['metal'], 0.85, 1).tube([(x, h, z), (x, y + 0.24, z)], 0.012, 6)
+            with g.at(x, y, z): g.lathe([(0.1, 0.2), (0.11, 0.24), (0.03, 0.3), (0, 0.3)], 14)
+            r.glow.paint((1, 0.84, 0.58), 0, 0, 0, 1.7).ball(x, y, z, 0.24, 16, 10); r.light('POINT', (x, y, z), (x, 0, z), 120, (1, 0.78, 0.5), 0.26); r.lamp((x, y, z), (1.25, 0.82, 0.5), 3, 1.5)
+    for z, to in ((-L, 1), (0, -1)):                                        # arches of colour round the doors, each standing further off the wall
+        for i, c in enumerate(('#7a2a18', '#d2402c', '#f28a2a', '#f6c23c', '#f6e3b4')):
+            R1, R0 = 4.62 - i * 0.34, 4.62 - i * 0.34 - 0.36; d = 0.05 + 0.035 * i; n = 28; y1 = min(h - 0.05, 9); o = []
+            for q in (-1, 1):
+                pts = [(q * R1, 0.0), (q * R1, 1.6)]; arc1 = [(q * R1 * math.cos(t), 1.6 + 4.2 * R1 / 4.62 * math.sin(t)) for t in [math.pi / 2 * k / n for k in range(1, n + 1)]]; arc0 = [(q * R0 * math.cos(t), 1.6 + 4.2 * R0 / 4.62 * math.sin(t)) for t in [math.pi / 2 * k / n for k in range(n, 0, -1)]]
+                ring = pts + arc1 + arc0 + [(q * R0, 1.6), (q * R0, 0.0)]; ring = ring if q > 0 else ring[::-1]
+                with g.at(0, 0, z + to * d / 2, 0 if to > 0 else math.pi): g.paint(c, 0.45); g.plate(ring, d, angle=30)
+    r.put(mirror_ball(), 0, h - 1.05, -12.6); r.light('POINT', (0, h - 1.7, -12.6), (0, 0, -12.6), 60, (1, 0.7, 0.5), 0.5)
+    r.sky = (0.03, 0.02, 0.02); r.expo = 1.5; aims(r, 420, (1, 0.8, 0.58)); stands(r, '1971', '#d2402c')
+    k = 0                                                                   # a wall of televisions, and a sofa to watch them from
+    for row, (n, y) in enumerate(((4, 0), (3, 0.6), (2, 1.2))):
+        for i in range(n):
+            x, z, yaw = -5.6 + (i - (n - 1) / 2) * 0.86, -27.35, 0.1 * math.sin(i * 7 + row * 3); r.put(television(('#6b3a1e', '#e8dcc2', '#d2602c')[(i + row) % 3], k), x, y, z, yaw)
+            with r.glow.at(x, y, z, yaw): screen(r.glow, 1.35, k)
+            k += 1
+    r.light('AREA', (-5.6, 1.0, -27.0), (-5.6, 0.6, -20), 60, (0.75, 0.85, 1), 2.6, size_y=1.6); r.lamp((-5.6, 1.1, -26.9), (0.5, 0.6, 0.75), 1.8, 1.8)
+    for i in range(3): r.put(pouffe('#d2602c' if i != 1 else '#e39a2c', dark), -6.35 + i * 0.74, 0, -25.2)
+    for x, z, c in ((-7.5, 26.9, (1, 0.35, 0.12)), (7.45, 0.8, (1, 0.35, 0.12)), (-7.45, 0.8, (1, 0.3, 0.5)), (7.4, 22.6, (1, 0.6, 0.15))):
+        g.paint(dark, 0.4, 0, WOOD).box(x, 0, -z, 0.4, 0.55, 0.4, 0.02); r.put(lava('#c9c2b4'), x, 0.55, -z, 0, 1.5); r.glass.paint('#ffffff')
+        with r.glow.at(x, 0.55, -z, k=1.5):
+            for y, q, dx in ((0.27, 0.055, 0), (0.36, 0.036, 0.02), (0.46, 0.042, -0.015), (0.55, 0.026, 0.01)): r.glow.paint(c, 0, 0, 0, 1.6).ball(dx, y, 0, (q, q * 1.2, q), 10, 8)
+        with r.glass.at(x, 0.55, -z, k=1.5): r.glass.lathe([(0.08, 0.215), (0.086, 0.3), (0.05, 0.62)], 18)
+        r.light('POINT', (x, 1.25, -z), (x, 0, -z), 16, c, 0.12); r.lamp((x, 1.25, -z), tuple(v * 0.7 for v in c), 1.2, 0.8)
+    for x, z in ((-X + 0.5, 16.3), (X - 0.5, 9.1), (-X + 0.5, 9.1), (X - 0.5, 16.3)):
+        for i in (-1, 1): r.put(pouffe('#7a2a18' if i < 0 else '#d2602c', dark), x, 0, -z + i * 0.37)
+    return r
+
+
+ROOMS = {'1877': gaslight, '1902': skylight, '1920': deco, '1946': midcentury, '1971': neon}
 
 
 def show(names):
@@ -589,7 +831,12 @@ def save(r, st, out, q):
 
 
 def main():
-    out, name = sys.argv[sys.argv.index('--') + 1:][:2]; opt = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 3:]); t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); os.makedirs(out, exist_ok=True)
+    out, names = sys.argv[sys.argv.index('--') + 1:][:2]; opt = dict(a.split('=', 1) for a in sys.argv[sys.argv.index('--') + 3:]); os.makedirs(out, exist_ok=True)
+    for name in names.split(','): one(out, name, opt)
+
+
+def one(out, name, opt):
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True)
     if name == 'pieces':
         d = {f'{q}/{g.name}': A for g in (batter(), bowler()) for q, A in zip('PNCST', g.arrays())}; np.savez(os.path.join(out, 'raw-pieces.npz'), **d); print({k[2:]: len(v) for k, v in d.items() if k[0] == 'P'}); return
     r = show(opt['show']) if name == 'show' else ROOMS[name](); st = stage(r, extra(out, name)); P, N, C, S, T = st['solid']; print(f'{name}: {len(P)} corners, {len(T)} triangles, {len(r.puts)} pieces, {time.time() - t0:.1f} s', flush=True); engine(8, int(opt.get('threads', 8)))
