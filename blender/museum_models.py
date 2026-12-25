@@ -392,7 +392,7 @@ def arched(r, half, spring, rise, z, to, c, n=24):
 
 def skylight():
     """1902: cream plaster and red stripes under a glass roof in the sun."""
-    cream, white = '#efe6d2', '#f6f1e4'; T = dict(wall='#8a2f36', low=cream, trim=white, trim_kind=PLASTER, trim_gloss=0.3, floor='#b9a48f', shine=0.7, metal='#c89b45', bronze='#6f7f6a', back='#f3ead6', sill='#e9e2d4')
+    cream, white = '#efe6d2', '#f6f1e4'; T = dict(wall='#7d2a30', low=cream, trim=white, trim_kind=PLASTER, trim_gloss=0.3, floor='#b9a48f', shine=0.7, metal='#c89b45', bronze='#6f7f6a', back='#f3ead6', sill='#e9e2d4')
     r = Room('1902', 14.4, 6.6, LONG); top = 5.75; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; dado(r, T, c=cream, kind=PLASTER)
     g.paint(white, 0.3, 0, PLASTER); run(r, [(0, 0), (0.07, 0), (0.07, 0.17), (0.05, 0.2), (0.03, 0.23), (0, 0.23)]); run(r, [(0, 0), (0.05, 0.005), (0.065, 0.03), (0.11, 0.045), (0.12, 0.07), (0.05, 0.1), (0, 0.1)], 1.1)
     round_top(r, [(0, -0.12), (0.05, -0.1), (0.05, 0.02), (0.1, 0.06), (0.1, 0.13), (0.24, 0.17), (0.28, 0.25), (0.34, 0.28), (0.34, 0.36), (0, 0.4)], top)
@@ -417,7 +417,7 @@ def skylight():
     clouds(r, 11, 13, ('#7fb0e6', '#f4f7fb'), 1.15)
     for x in (-X + 1.0, -2.75, 2.75, X - 1.0):
         for z, yaw in ((-L, 0), (0, math.pi)): r.put(pilaster(0.42, top - 0.1, white), x, 0, z, yaw)
-    r.sky = (0.62, 0.72, 0.95); r.light('SUN', (6, 14, 4), (0, 0, 0), 9, (1, 0.93, 0.8), 0.012); r.expo = 0.62; aims(r, 260, (1, 0.93, 0.82))
+    r.sky = (0.62, 0.72, 0.95); r.light('SUN', (6, 14, 4), (0, 0, 0), 9, (1, 0.93, 0.8), 0.012); r.expo = 0.5; aims(r, 260, (1, 0.93, 0.82))
     for i in range(5): z = -3 - 5.5 * i; r.shafts.append(dict(p=[2.2 + (i % 2) * 0.5, spring + 1.5, z + 0.8], to=[-1.0 + (i % 2) * 0.5, 0, z - 1.0], w=1.5, c=[0.075, 0.07, 0.055])); r.lamp((1.5, 7.6, z), (0.95, 0.94, 0.88), 3.6)
     stands(r, '1902', '#8a2f36'); showcase(r, -4.9, -25.6, urn('#e2b04a', '#3a1c10'), white, '#c89b45')
     for x, z, k in ((-6.4, 0.95, 1.0), (6.4, 0.95, 1.0), (-6.4, 27.1, 1.1), (6.4, 27.1, 1.0), (6.35, 22.4, 0.9)): r.put(palm('#e8e0cf', int(z) + (x > 0), tall=1.15), x, 0, -z, z, k)
@@ -499,7 +499,7 @@ def club_chair(g, c, trim):
 
 def deco():
     """1920: black lacquer, gold and stepped light."""
-    black, gold = '#17120f', '#e0ab4c'; T = dict(wall='#0f3b40', low=black, trim=gold, trim_metal=1, trim_gloss=0.82, floor='#5a5348', shine=0.95, metal=gold, bronze='#d9a441', back='#12100d', sill=black)
+    black, gold = '#17120f', '#e0ab4c'; T = dict(wall='#17555c', low=black, trim=gold, trim_metal=1, trim_gloss=0.82, floor='#8a806c', shine=0.95, metal=gold, bronze='#d9a441', back='#12100d', sill=black)
     r = Room('1920', 16, 7.2, LONG); top = 5.95; shell(r, T, wall_top=top); g, X, L, h = r.own, r.w / 2, r.long, r.h
     for s in (-1, 1): g.paint(black, 0.9, 0, MARBLE); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
     a = DOOR['w'] / 2 + 0.36
@@ -517,7 +517,7 @@ def deco():
                 q = [(s * x, y, -L), (s * x2, y, -L), (s * x2, y, 0), (s * x, y, 0)]; r.flat(f'step{i}{s}', q, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], [(0, 0), (1, 0), (1, 1), (0, 1)], (x - x2, L), '#4a3a28', 0.55, dense=0.5)
                 w = [(s * x2, y, 0), (s * x2, y, -L), (s * x2, y2, -L), (s * x2, y2, 0)]; r.flat(f'rise{i}{s}', w, [(0, 1, 2, 3) if s < 0 else (3, 2, 1, 0)], [(0, 0), (1, 0), (1, 1), (0, 1)], (L, y2 - y), '#6b5433', 0.4, dense=0.6)
                 g.paint(gold, 0.85, 1); lip = [(0, -0.05), (0.09, -0.05), (0.11, -0.02), (0.11, 0.06), (0.09, 0.09), (0.07, 0.09), (0.07, 0)]; g.sweep(lip if s < 0 else [(u, v) for u, v in lip], [(s * x2, y, 0), (s * x2, y, -L)] if s < 0 else [(s * x2, y, -L), (s * x2, y, 0)], cut=1.0)
-                r.glow.paint(glowc, 0, 0, 0, 2.2).box(s * (x2 - 0.03), y + 0.035, -L / 2, 0.03, 0.03, L - 0.1, 0.002); r.light('AREA', (s * (x2 - 0.05), y + 0.1, -L / 2), (s * (x2 - 0.6), y + 0.5, -L / 2), 130, (1, 0.72, 0.38), 0.05, size_y=L - 0.4)
+                r.glow.paint(glowc, 0, 0, 0, 2.2).box(s * (x2 - 0.03), y + 0.035, -L / 2, 0.03, 0.03, L - 0.1, 0.002); r.light('AREA', (s * (x2 - 0.05), y + 0.1, -L / 2), (s * (x2 - 0.6), y + 0.5, -L / 2), 420, (1, 0.78, 0.48), 0.05, size_y=L - 0.4)
         else: r.flat('crown', [(-x, y, -L), (x, y, -L), (x, y, 0), (-x, y, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (2 * x, L), '#6b5433', 0.4, dense=0.6)
     for z, to in ((0, -1), (-L, 1)):                                        # the wall above the paper, inside the steps
         g.paint(black, 0.7); V = [(-X, top), (X, top)]; prof = [(X, top), *[p for i in range(3) for p in ((steps[i + 1][0], steps[i][1]), (steps[i + 1][0], steps[i + 1][1]))]]; ring = prof + [(-x, y) for x, y in prof[::-1]]
@@ -525,8 +525,8 @@ def deco():
         for s in (-1, 1):
             for q in (2.55, X - 0.62): r.put(deco_column(top, black, gold), s * q, 0, z, 0 if to > 0 else math.pi)
     sunburst(r, -L + 0.02, 6.12, gold, '#1d5a5e', 1.05, 13)
-    for z in (-3.5, -10.5, -17.5, -24.5): r.put(tiers(gold), 0, h, z); rods(r, 0, h, z); r.light('POINT', (0, h - 1.0, z), (0, 0, z), 420, (1, 0.8, 0.54), 0.5); r.lamp((0, h - 1.0, z), (1.35, 1.02, 0.6), 3, 2.6)
-    r.sky = (0, 0, 0); r.expo = 2.2; aims(r, 520, (1, 0.84, 0.6)); stands(r, '1920', '#0f4a50')
+    for z in (-3.5, -10.5, -17.5, -24.5): r.put(tiers(gold), 0, h, z); rods(r, 0, h, z); r.light('POINT', (0, h - 1.75, z), (0, 0, z), 900, (1, 0.84, 0.6), 0.35); r.lamp((0, h - 1.0, z), (1.35, 1.02, 0.6), 3, 2.6)
+    r.sky = (0.03, 0.03, 0.03); r.expo = 2.2; aims(r, 1500, (1, 0.88, 0.68)); stands(r, '1920', '#0f4a50')
     r.put(wireless(), -4.9, 0, -27.0, 0.0, 1.15); r.glow.paint((1, 0.7, 0.3), 0, 0, 0, 1.8).box(-4.9, 0.66 * 1.15, -27.0 + 0.329 * 1.15, 0.66, 0.13, 0.01, 0.001); r.lamp((-4.9, 0.85, -26.4), (0.5, 0.32, 0.12), 1.2, 0.8)
     for x, z, yaw in ((-6.3, -25.3, 0.9 + math.pi / 2), (-3.4, -24.9, -0.6 + math.pi)): r.put(club_chair('#5a1f1a', gold), x, 0, z, yaw)
     for x, z in ((-X + 0.42, 16.3), (X - 0.42, 9.1), (-X + 0.42, 9.1), (X - 0.42, 16.3)): r.put(bench('#123f44', black, gold), x, 0, -z, math.pi / 2)
@@ -639,7 +639,7 @@ def midcentury():
             r.put(sputnik(T['metal']), x, h, z); r.light('POINT', (x, h - 0.95, z), (x, 0, z), 55, (1, 0.82, 0.56), 0.4); r.lamp((x, h - 0.95, z), (0.6, 0.5, 0.34), 1.9, 1.0)
             for a0, b0, c0 in bulbs(22):
                 with r.glow.at(x + a0 * 0.58, h - 0.95 + b0 * 0.58, z + c0 * 0.58, k=0.028): r.glow.paint((1, 0.86, 0.6), 0, 0, 0, 2.6).lathe([(0, -1), (0.85, -0.5), (0.85, 0.5), (0, 1)], 6, 180)
-    r.sky = (0.05, 0.05, 0.05); r.expo = 1.0; aims(r, 200, (1, 0.95, 0.86)); stands(r, '1946', '#d9713b')
+    r.sky = (0.05, 0.05, 0.05); r.expo = 0.85; aims(r, 200, (1, 0.95, 0.86)); stands(r, '1946', '#d9713b')
     r.put(plates_rack('#a8743f', '#16211c'), -4.6, 0, -27.2, 0.06); r.put(shell_chair('#d9713b', oak), -6.6, 0, -25.4, 1.25); r.put(shell_chair('#3f7f78', oak), -3.0, 0, -25.0, -0.9 + math.pi * 0); r.put(low_table(oak), -5.0, 0, -25.0, 0.4)
     for x, z in ((-7.4, 0.9), (7.4, 0.9), (7.4, 27.1), (7.2, 22.6)): r.put(rubber_plant('#f4f1e6' if x < 0 else '#d9713b', oak, int(z)), x, 0, -z, z)
     for x, z in ((-X + 0.45, 16.3), (X - 0.45, 9.1), (-X + 0.45, 9.1), (X - 0.45, 16.3)): r.put(slat_bench(oak, '#26302c'), x, 0, -z, math.pi / 2)
@@ -732,9 +732,9 @@ def mirror_ball(g):
 
 def neon():
     """1971: brown and orange, tubes of light, televisions and arches of colour."""
-    brown, dark = '#4a2415', '#2a1510'; T = dict(wall='#b8602e', low=brown, trim='#5a2c18', trim_kind=PLANK, floor='#8a3d22', shine=0.12, metal='#d8963c', bronze='#c9c2b6', back='#2a120b', sill='#3a1c12')
+    brown, dark = '#4a2415', '#2a1510'; T = dict(wall='#b9703f', low=brown, trim='#5a2c18', trim_kind=PLANK, floor='#a56a48', shine=0.12, metal='#d8963c', bronze='#c9c2b6', back='#2a120b', sill='#3a1c12')
     r = Room('1971', 16, 6, LONG); shell(r, T); g, X, L, h = r.own, r.w / 2, r.long, r.h
-    r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#5a3022', 0.35, dense=0.7)
+    r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#7a4630', 0.35, dense=0.7)
     for s in (-1, 1): g.paint(brown, 0.45, 0, WOOD); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
     a = DOOR['w'] / 2 + 0.36
     for z, to in ((0, -1), (-L, 1)):
@@ -745,14 +745,14 @@ def neon():
         V = []
         for p, q in zip(path, path[1:] + path[:1]): k = max(1, int((Vector(q) - Vector(p)).length / 3)); V += [tuple(Vector(p).lerp(Vector(q), j / k)) for j in range(k)]
         r.glow.paint(ink(c), 0, 0, 0, 3.4).tube(V, 0.032, 6, closed=True); g.paint('#1a0d08', 0.5).tube([(x1, h - 0.06, z1) for x1, _, z1 in V], 0.06, 5, closed=True)
-        for s in (-1, 1): r.light('AREA', (s * x, h - 0.3, -L / 2), (s * x, 0, -L / 2), 150, ink(c), 0.1, size_y=L - 6)
+        for s in (-1, 1): r.light('AREA', (s * x, h - 0.3, -L / 2), (s * x, 0, -L / 2), 170, mix(c, '#fff0dc', 0.5), 0.1, size_y=L - 6)
     for i in range(13):                                                     # deep boxes over the sides
         for s in (-1, 1): g.paint(dark, 0.25, 0, PLANK).box(s * (X / 2 + 1.55), h - 0.42, -1.1 - i * 2.15, X - 3.2, 0.42, 0.14, 0.01)
     for z in (-3.5, -9.5, -15.5, -21.5):
         for x in (-5.4, 5.4):
             y = h - 1.25; g.paint(T['metal'], 0.85, 1).tube([(x, h, z), (x, y + 0.24, z)], 0.012, 6)
             with g.at(x, y, z): g.lathe([(0.1, 0.2), (0.11, 0.24), (0.03, 0.3), (0, 0.3)], 14)
-            r.glow.paint((1, 0.84, 0.58), 0, 0, 0, 1.7).ball(x, y, z, 0.24, 16, 10); r.light('POINT', (x, y, z), (x, 0, z), 120, (1, 0.78, 0.5), 0.26); r.lamp((x, y, z), (1.25, 0.82, 0.5), 3, 1.5)
+            r.glow.paint((1, 0.84, 0.58), 0, 0, 0, 1.7).ball(x, y, z, 0.24, 16, 10); r.light('POINT', (x, y, z), (x, 0, z), 210, (1, 0.88, 0.7), 0.26); r.lamp((x, y, z), (1.25, 0.82, 0.5), 3, 1.5)
     for z, to in ((-L, 1), (0, -1)):                                        # arches of colour round the doors, each standing further off the wall
         for i, c in enumerate(('#7a2a18', '#d2402c', '#f28a2a', '#f6c23c', '#f6e3b4')):
             R1, R0 = 4.62 - i * 0.34, 4.62 - i * 0.34 - 0.36; d = 0.05 + 0.035 * i; n = 28; y1 = min(h - 0.05, 9); o = []
@@ -761,7 +761,7 @@ def neon():
                 ring = pts + arc1 + arc0 + [(q * R0, 1.6), (q * R0, 0.0)]; ring = ring if q > 0 else ring[::-1]
                 with g.at(0, 0, z + to * d / 2, 0 if to > 0 else math.pi): g.paint(c, 0.45); g.plate(ring, d, angle=30)
     r.put(mirror_ball(), 0, h - 1.05, -12.6); r.light('POINT', (0, h - 1.7, -12.6), (0, 0, -12.6), 60, (1, 0.7, 0.5), 0.5)
-    r.sky = (0.03, 0.02, 0.02); r.expo = 1.5; aims(r, 420, (1, 0.8, 0.58)); stands(r, '1971', '#d2402c')
+    r.sky = (0.03, 0.02, 0.02); r.expo = 1.5; aims(r, 640, (1, 0.92, 0.8)); stands(r, '1971', '#d2402c')
     k = 0                                                                   # a wall of televisions, and a sofa to watch them from
     for row, (n, y) in enumerate(((4, 0), (3, 0.6), (2, 1.2))):
         for i in range(n):
@@ -849,14 +849,14 @@ def daylight():
         r.flat(f'wing{s}', V, F if s < 0 else [f[::-1] for f in F], [(j, d / far[-1]) for j in (0, 1) for d in far], (L, far[-1]), white, 0.1, 0, PLASTER, dense=0.7, angle=180)
         for i in range(41): r.put(wing(X, slot, rise, white), 0, top, -0.02 - 0.699 * i + (-0.03 if i == 0 else 0.03 if i == 40 else 0), 0 if s > 0 else math.pi)
         g.paint(white, 0.4); q = [(s * (X - 0.0), top - 0.1, 0), (s * (X - 0.0), top - 0.1, -L)]; g.sweep([(0, 0), (0.16, 0.0), (0.2, 0.05), (0.2, 0.12), (0.17, 0.12), (0.17, 0.06), (0, 0.06)], q if s < 0 else q[::-1], cut=1.0)
-        r.glow.paint((0.75, 0.9, 1), 0, 0, 0, 1.6).box(s * (X - 0.1), top - 0.03, -L / 2, 0.05, 0.02, L - 0.1, 0.002); r.light('AREA', (s * (X - 0.12), top + 0.05, -L / 2), (s * (X - 1.6), top + 2, -L / 2), 170, (0.78, 0.9, 1), 0.08, size_y=L - 0.4)
+        r.glow.paint((0.75, 0.9, 1), 0, 0, 0, 1.6).box(s * (X - 0.1), top - 0.03, -L / 2, 0.05, 0.02, L - 0.1, 0.002); r.light('AREA', (s * (X - 0.12), top + 0.05, -L / 2), (s * (X - 1.6), top + 2, -L / 2), 120, (0.7, 0.86, 1), 0.08, size_y=L - 0.4)
         g.paint(white, 0.4).box(s * slot, top + rise - 0.22, -L / 2, 0.14, 0.62, L, 0.02, cut={'z': 1.4})
     for z, to in ((0, -1), (-L, 1)):                                        # the end walls, up to the ribs
         ring = arc + [(-x, y) for x, y in arc[::-1]]; V = [(0, top, z)] + [(x, y, z) for x, y in ring]; m = len(ring); r.flat('gable', V, [(0, i + 1, i + 2) if to > 0 else (0, i + 2, i + 1) for i in range(m - 1)], [((x + X) / (2 * X), (y - top) / rise) for x, y, _ in V], (2 * X, rise), T['wall'], 0.05, 0, PLASTER)
         g.paint(white, 0.45)
         for s in (-1, 1):
             for i in range(5): g.box(s * (X - 0.16 - 0.27 * i), 0, z + to * 0.1, 0.05, top + 0.9 - i * 0.03, 0.34 - 0.055 * i, 0.012, cut={'y': 0.8})
-    clouds(r, 3.2, top + rise + 2.2, ('#9cc4ee', '#f7fafc'), 1.25, 8, 44); r.light('AREA', (0, top + rise + 0.3, -L / 2), (0, 0, -L / 2), 1500, (0.95, 0.98, 1), 2.1, size_y=L - 0.4)
+    clouds(r, 3.2, top + rise + 2.2, ('#9cc4ee', '#f7fafc'), 1.25, 8, 44); r.light('AREA', (0, top + rise + 0.3, -L / 2), (0, 0, -L / 2), 750, (0.9, 0.96, 1), 2.1, size_y=L - 0.4)
     for i in range(29): g.paint(white, 0.4).box(0, top + rise + 0.2, -0.05 - i * (L - 0.1) / 28, 2 * slot, 0.16, 0.05, 0.008)
     dash = T['metal']; g.paint(dash, 0.8, 1); run(r, [(0, 0), (0.02, 0), (0.02, 0.09), (0, 0.09)]); run(r, [(0, 0), (0.035, 0.0), (0.035, 0.025), (0, 0.025)], 1.13); g.paint(T['low'], 0.4)
     for s in (-1, 1): g.sheet((s * (X - 0.012), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
@@ -867,7 +867,7 @@ def daylight():
     for i in range(m):
         t = i / (m - 1); z = lerp(-1.6, -L + 1.6, t); b = 0.7; y = lerp(6.55, 4.55, (t / b) ** 1.7) if t < b else 4.55 + 1.15 * (t - b) / (1 - b) * (1.55 - 0.55 * (t - b) / (1 - b)); x = 0.16 * math.sin(t * 2.6) if t < b else 0.16 * math.sin(b * 2.6) - 0.9 * (t - b)
         r.put(red_ball(), x, y, z, 0.35, 0.115); g.tube([(x, y + 0.11, z), (x, top + rise + 0.2, z)], 0.0028, 3, caps=False)
-    r.sky = (0.5, 0.56, 0.64); r.expo = 0.8; aims(r, 170, (1, 0.98, 0.95), y=6.2, page=False); stands(r, '1996', '#7a1f28')
+    r.sky = (0.2, 0.24, 0.3); r.light('SUN', (3.2, 10, 1.6), (0, 0, 0), 7, (1, 0.95, 0.86), 0.01); r.expo = 0.85; aims(r, 170, (1, 0.98, 0.95), y=6.2, page=False); stands(r, '1996', '#7a1f28')
     for z in (-3.5, -10.5, -17.5, -24.5): r.lamp((0, top + rise, z), (0.95, 1.0, 1.05), 3.8)
     for i in range(4): z = -4 - 6.2 * i; r.shafts.append(dict(p=[0.3, top + rise + 0.3, z], to=[-1.2, 0, z - 0.8], w=1.6, c=[0.045, 0.05, 0.055]))
     g.paint('#ffffff', 0.5)                                                 # the halved ball, on a low round stand
@@ -953,7 +953,7 @@ def floodlit():
     z0, z1 = -(L - 20.12) / 2, -(L + 20.12) / 2                             # a pitch at its true size: 22 yards by 10 feet
     r.flat('pitch', [(-1.525, 0.012, z0 + 1.22), (1.525, 0.012, z0 + 1.22), (1.525, 0.012, z1 - 1.22), (-1.525, 0.012, z1 - 1.22)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (3.05, 22.56), '#b79f72', 0.08, 0, STONE); g.paint('#f3f3ee', 0.1)
     for z, to in ((z0, -1), (z1, 1)): g.box(0, 0.0125, z, 2.64, 0.003, 0.05, 0.001).box(0, 0.0125, z + to * 1.22, 3.6, 0.003, 0.05, 0.001); [g.box(x, 0.0125, z - to * 0.0, 0.05, 0.003, 2.44, 0.001) for x in (-1.32, 1.32)]
-    r.sky = (0.03, 0.045, 0.08); r.expo = 1.0; aims(r, 300, cool, y=8.2, page=False); stands(r, '2021', '#2a5fa0'); r.put(roller('#2c5a3a', '#4a4f55'), -5.2, 0, -25.4, 0.7)
+    r.sky = (0.03, 0.045, 0.08); r.expo = 0.62; aims(r, 300, cool, y=8.2, page=False); stands(r, '2021', '#2a5fa0'); r.put(roller('#2c5a3a', '#4a4f55'), -5.2, 0, -25.4, 0.7)
     for x, z in ((-X + 0.45, 16.3), (X - 0.45, 9.1), (-X + 0.45, 9.1), (X - 0.45, 16.3)): r.put(slat_bench('#c9d2da', '#2c3947'), x, 0, -z, math.pi / 2)
     return r
 
