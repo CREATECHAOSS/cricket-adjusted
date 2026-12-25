@@ -275,7 +275,7 @@
       if (state !== 'watching' && state !== 'over') map.aim(s, shot);
       if (state === 'facing') target();
     }
-    function tell(big, small) { const all = sentence(big, small); say.replaceChildren(big ? make('b', null, big) : '', all.slice(big.length)); sayBox.classList.toggle('is-big', !!big); live.textContent = all; }
+    function tell(big, small) { const all = sentence(big, small); say.replaceChildren(big ? make('b', null, big) : '', mine && big ? ` ${small}` : all.slice(big.length)); sayBox.classList.toggle('is-big', !!big); live.textContent = all; }
     function ready() {
       state = 'ready'; ball = null;
       go.disabled = false; mark.style.left = '-9%';
