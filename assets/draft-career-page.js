@@ -39,7 +39,7 @@
         make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => { L.setKnocks(s, e.target.checked); v.keep = null; save(); keepPage(); }}), 'Tiredness, knocks and form'),
         make('label', null, make('input', {type: 'checkbox', 'data-key': 'blood', checked: !!s.blood, onchange: (e) => { L.setBlood(s, e.target.checked); v.keep = null; save(); keepPage(); }}), 'New Blood: ageing, retirements and youngsters'),
         make('p.tc-note', null, invented, s.blood ? '' : ' With New Blood on, players age, some retire and made-up youngsters arrive.')),
-      recordCard());
+      recordCard(), kit.clubhouse());
     }
 
     // ---------- New Blood: who has retired, and this year's youngsters to scout ----------
@@ -69,7 +69,7 @@
       const s = career().season, all = L.newcomers(s).filter((r) => r.team >= 0), top = all[0];
       if (!top) return null;
       const l = all.filter((r, i) => i < 5 || r.team === 0), mine = all.filter((r) => r.team === 0)[0], line = (r) => `${r.name}, ${L.story(s, r)}, ${r.x.m ? `made ${L.haul(r.x)}`.replace(/made (\d+ wicket)/, 'took $1').replace(/ and (\d+ wicket)/, ' and took $1') : 'didn’t play'}`;
-      return make('section.tc-card', null, make('h3.tc-h3', null, 'The youngsters’ first season'), make('p.tc-p', null, `${top.x.v > 0 ? `The find of the season: ${line(top)}.` : 'Nobody made a name for himself.'}${mine && mine !== top ? ` Your best: ${line(mine)}.` : ''}`),
+      return make('section.tc-card', {id: 'df-class'}, make('h3.tc-h3', null, 'The youngsters’ first season'), make('p.tc-p', null, `${top.x.v > 0 ? `The find of the season: ${line(top)}.` : 'Nobody made a name for himself.'}${mine && mine !== top ? ` Your best: ${line(mine)}.` : ''}`),
         make('div.df-scroll', null, make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Price'], ['Runs'], ['Wkts'], ['Value', 'Runs more than an average player facing and bowling the same balls']]),
           make('tbody', null, l.map((r) => make(`tr${r.team === 0 ? '.is-you' : ''}`, null, make('td', null, r.name, make('small', null, `${s.names[r.team]}${(s.trips || {})[r.id] ? ' · you scouted him' : ''}`)), num(cash(r.price), r.x.r, r.x.w, signed(r.x.v, 0))))))));
     }
@@ -231,16 +231,16 @@
     // One line for the hub: what he wants and how you stand.
     function ownerLine() {
       const c = career(), goal = C.target(c);
-      return goal && make('p.df-owner', null, make('span', null, 'The owner wants ', make('b', null, WANTS[goal.place]), '.'), trust(c.owner.trust));
+      return goal && make('p.df-owner', {id: 'df-owner'}, make('span', null, 'The owner wants ', make('b', null, WANTS[goal.place]), '.'), trust(c.owner.trust));
     }
     // After the season: his verdict, or the sack and who else would have you. go(club) starts the next season there.
     function verdict(go) {
       const c = career(), s = c.season, o = c.owner, l = o && o.last;
       if (!l || o.off || l.no !== C.no(s)) return null;
       const said = `The owner wanted ${WANTS[l.place]}. You finished ${l.at === 1 ? 'as champions' : nth(l.at)}.`;
-      if (!o.sacked) return make('section.tc-card', null, make('h3.tc-h3', null, 'The owner’s verdict'), make('p.tc-p', null, `${said} ${C.pleased(o) ? 'That went down well.' : o.trust ? 'That went down badly.' : 'One more like that and you’re out.'}`), make('p.df-owner', null, trust(o.trust)));
+      if (!o.sacked) return make('section.tc-card', {id: 'df-owner'}, make('h3.tc-h3', null, 'The owner’s verdict'), make('p.tc-p', null, `${said} ${C.pleased(o) ? 'That went down well.' : o.trust ? 'That went down badly.' : 'One more like that and you’re out.'}`), make('p.df-owner', null, trust(o.trust)));
       const last = c.log[c.log.length - 1];
-      return make('section.tc-card', null, make('p.tc-eyebrow', null, `After ${plural(o.terms, 'season')}`), make('h2.tc-h2', null, 'You’ve been sacked'), make('p.tc-p', null, `${said} His patience has run out. Three clubs would have you, with their players and their ground. Your record comes with you.`),
+      return make('section.tc-card', {id: 'df-owner'}, make('p.tc-eyebrow', null, `After ${plural(o.terms, 'season')}`), make('h2.tc-h2', null, 'You’ve been sacked'), make('p.tc-p', null, `${said} His patience has run out. Three clubs would have you, with their players and their ground. Your record comes with you.`),
         make('ul.df-jobs', null, C.jobs(c).map((t) => { const top = s.squads[t].map((id) => L.fresh(s, id)).sort((a, b) => b.worth - a.worth)[0]; return make('li', null, make('span', null, make('b', null, s.names[t]), make('small', null, `Finished ${nth(last.at[t])}. Best player: ${top ? top.name : 'nobody'}.`)), btn(`Take charge of ${s.names[t]}`, () => go(t), '.tc-btn-primary')); })),
         make('div.df-row', null, btn(`Stay at ${s.names[0]}, with no owner`, () => go(null))));
     }
@@ -253,19 +253,19 @@
       const board = (title, col, l, k) => make('section', null, make('h3.tc-h3', null, title), make('table.tc-table.df-board', null, heads([['Player'], [col], ['M', 'Matches']]),
         make('tbody', null, l.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, plural(x.s, 'season'))), num(x[k], x.m))))));
       const did = (x) => [x.r && plural(x.r, 'run'), x.w && plural(x.w, 'wicket')].filter(Boolean).join(', ') || plural(x.m, 'match');
-      const memory = [r.eleven && make('section', null, make('h3.tc-h3', null, 'Your best eleven ever'), make('ol.df-sheet.df-eleven', null, r.eleven.map((x, i) => make('li', null, make('small', null, String(i + 1)), make('span', null, x.n, make('small', null, `${plural(x.s, 'season')} · ${did(x)}`)), make('small'), make('small', null, signed(x.v, 0)))))),
+      const memory = [r.eleven && make('section', {id: 'df-ever'}, make('h3.tc-h3', null, 'Your best eleven ever'), make('ol.df-sheet.df-eleven', null, r.eleven.map((x, i) => make('li', null, make('small', null, String(i + 1)), make('span', null, x.n, make('small', null, `${plural(x.s, 'season')} · ${did(x)}`)), make('small'), make('small', null, signed(x.v, 0)))))),
         r.finds.length > 0 && make('section', null, make('h3.tc-h3', null, 'Your greatest finds'), make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Cost'], ['Value', 'Runs above average for you, all seasons']]),
           make('tbody', null, r.finds.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, `${x.t ? 'Scouted' : 'Signed'} before season ${x.y} · ${did(x)}`)), num(cash(x.p), signed(x.v, 0))))))),
-        r.gone.length > 0 && make('section', null, make('h3.tc-h3', null, 'Retired'), make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Seasons', 'Seasons with you'], ['Value', 'Runs above average for you, all seasons']]),
+        r.gone.length > 0 && make('section', {id: 'df-retired'}, make('h3.tc-h3', null, 'Retired'), make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Seasons', 'Seasons with you'], ['Value', 'Runs above average for you, all seasons']]),
           make('tbody', null, r.gone.map((x) => make('tr', null, make('td', null, x.n, make('small', null, `${x.age ? `At ${x.age} · ` : ''}${did(x)}`)), num(x.s, signed(x.v, 0)))))))].filter(Boolean);
       const margin = () => { const [x, y] = b.inn; return b.first === 0 ? (x.runs === y.runs ? 'tied, but you went through' : `by ${plural(x.runs - y.runs, 'run')}`) : x.runs === y.runs ? 'tied, but you went through' : `by ${plural(10 - y.wickets, 'wicket')}`; };
       const rolls = s.names.map((name, t) => [name, r.champions[t]]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${n}`).join(', ');
-      return make('section.tc-card', null, make('h3.tc-h3', null, c.log.some((x) => x.club) ? 'Your record as a manager' : `${s.names[0]}: the record so far`), make('dl.df-awards', null,
+      return make('section.tc-card', {id: 'df-records'}, make('h3.tc-h3', null, c.log.some((x) => x.club) ? 'Your record as a manager' : `${s.names[0]}: the record so far`), make('dl.df-awards', null,
         award('Titles', String(r.titles), `in ${plural(r.seasons, 'season')}`),
         r.served && award('Longest-serving player', r.served.n, `${plural(r.served.s, 'season')}, ${plural(r.served.m, 'match')}`),
         b && award('Best win', `v ${b.them || s.names[b.h === 0 ? b.a : b.h]}`, `${margin()}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}, season ${b.no}`),
         top.hs && award('Highest score', `${top.hs.n}, ${top.hs.x[0]}${top.hs.x[1] ? '*' : ''}`, `off ${top.hs.x[2]} v ${top.hs.them}, season ${top.hs.no}${kept}`), top.bf && award('Best bowling', `${top.bf.n}, ${top.bf.x.join('/')}`, `v ${top.bf.them}, season ${top.bf.no}${kept}`)),
-      make('div.df-three.df-years', null, make('section', null, make('h3.tc-h3', null, c.log.length > last.length ? `Last ${last.length} seasons` : 'Season by season'), make('table.tc-table.df-board', null, heads([['Season'], ['Won–lost'], ['Finish']]),
+      make('div.df-three.df-years', null, make('section', {id: 'df-seasons'}, make('h3.tc-h3', null, c.log.length > last.length ? `Last ${last.length} seasons` : 'Season by season'), make('table.tc-table.df-board', null, heads([['Season'], ['Won–lost'], ['Finish']]),
         make('tbody', null, last.map((x) => make(`tr${x.at[x.me || 0] === 1 ? '.is-you' : ''}`, null, make('td', null, `Season ${x.no}${x.club ? `, ${x.club}` : ''}`, make('small', null, `Champions: ${s.names[x.at.indexOf(1)]}`)), num(`${x.won}–${x.lost}${x.tied ? `–${x.tied}` : ''}`, x.at[x.me || 0] === 1 ? 'Champions' : nth(x.at[x.me || 0]))))))),
       board('Most runs for the club', 'Runs', r.runs, 'r'), board('Most wickets for the club', 'Wkts', r.wickets, 'w')),
       memory.length ? make('div.df-three.df-years', null, memory) : null,

@@ -78,6 +78,21 @@ def play_out(page):
     page.wait_for_timeout(2500)             # the race draws itself
 
 
+def clubhouse(page, shot, name, things):
+    """Steps inside the Draft's clubhouse, goes up to a few things in it and leaves."""
+    press(page, 'Step inside', 1)
+    page.locator('.ch-box canvas').wait_for(timeout=90_000)
+    page.locator('#df-clubhouse').scroll_into_view_if_needed()
+    page.wait_for_timeout(5000)
+    shot(name)
+    for i, title in enumerate(things):
+        page.locator('.ch-things').get_by_role('button', name=title, exact=True).click()
+        page.wait_for_timeout(5000)         # the walk there; slow without a graphics card
+        page.locator('.ch-box').scroll_into_view_if_needed()
+        shot(f'{name}-{i}')
+    press(page, 'Leave the clubhouse', 1)
+
+
 def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
@@ -93,6 +108,7 @@ def draft(page, shot):
     shot('auction-later', full_page=True)
     press(page, 'Buy the rest for me', 2)
     shot('season', full_page=True)
+    clubhouse(page, shot, 'clubhouse-new', [])
     press(page, 'Play it ball by ball', 1)
     shot('toss')
     page.reload()
@@ -104,6 +120,7 @@ def draft(page, shot):
       window.name = JSON.stringify(v);
       if (f.a) f.h = 0; else f.a = 0;
       f.won = 0;
+      const last = c.log[c.log.length - 1]; last.at = last.at.map((x, t) => (t === 0 ? 1 : x === 1 ? 2 : x));      // and the record says so too
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
     page.reload()
@@ -141,6 +158,7 @@ def draft(page, shot):
         press(page, 'Buy the rest for me', 2)
         play_out(page)
     shot('third-season', full_page=True)
+    clubhouse(page, shot, 'clubhouse', ['The trophy cabinet', 'Your best eleven ever', 'The owner’s letter', 'The record wall', 'The window'])
     page.goto(page.url.split('#')[0] + '#ipl')
     page.reload()
     page.get_by_text('Royal Challengers Bengaluru').first.click()

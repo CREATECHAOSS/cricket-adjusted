@@ -1,8 +1,10 @@
 """Shared by blender/clubhouse_models.py and blender/trophy_models.py: rings joined into shapes, light baked into their colours, and packing
 them as base64 for the page. Blender's up is z and its front is -y; the page's up is y and its front is +z.
 """
-import base64, math, random, struct
+import base64, math, os, random, struct, sys
 import bmesh, bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from graphics import use
 from mathutils import Vector
 
 lerp = lambda a, b, t: a + (b - a) * t
@@ -14,9 +16,10 @@ shade = lambda c, k: [clamp(v * k) for v in c]
 WHITE = [1.0, 1.0, 1.0]
 
 
-def begin(threads=7):
+def begin():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48; sc.render.threads_mode = 'FIXED'; sc.render.threads = threads
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 48
+    if not use(sc) and os.name == 'nt' and os.environ.get('BLENDER_GPU') != '0': sys.exit('No graphics chip: the owner wants no renders on the processor of this laptop. BLENDER_GPU=0 does it all the same.')
     return sc
 
 
