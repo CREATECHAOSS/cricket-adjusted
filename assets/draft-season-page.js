@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   root.DraftSeasonPage = function (kit) {
-    const {$, make, show, step, say, chip, squadList, poolTable, oddsBar, scorecard, playFor, setup, later, overs, store, rated, DATA, E, rng} = kit;
+    const {$, make, show, step, say, chip, mark, tag, squadList, poolTable, oddsBar, scorecard, playFor, setup, later, overs, store, rated, DATA, E, rng} = kit;
     const {Season, SQUAD, PICKS, ROUNDS, TEAMS} = DraftSeason, L = Season(E, DATA), C = DraftCareer.Career(E, DATA, L);
     const TITLES = {q1: 'Qualifier 1', el: 'Eliminator', q2: 'Qualifier 2', final: 'The final'};
     const CALLED = {analyst: 'an analyst', selector: 'a decent selector', fan: 'a fan'};
@@ -14,7 +14,13 @@
     const plural = (n, word) => `${n} ${word}${n === 1 ? '' : word.endsWith('ch') ? 'es' : 's'}`;
     const signed = (x, d) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(d)}`;
     const save = () => { saving = store.set(c); };
-    const now = (id) => rated(L.fresh(s, id));             // the player with this season's form in his ratings
+    // The player with this season's form and age in his ratings; a new youngster, before the season, as the user sees him, with his range.
+    function now(id) {
+      const q = rated(L.seen(s, id, 0)), ends = L.ends(s, id);
+      q.isNew = L.isNew(s, id);
+      if (ends) { const [a, b] = ends.map(rated); q.span = [[a.rBat, b.rBat], q.bowlf ? [a.rBowl, b.rBowl] : null]; }
+      return q;
+    }
     const mood = (id) => { const f = L.formOf(s, id); return f > 0.7 ? 'in form' : f < -0.7 ? 'out of form' : ''; };
     const btn = (text, fn, cls, props) => make(`button.tc-btn${cls || ''}`, Object.assign({type: 'button', onclick: fn, 'data-key': text}, props), text);
     const place = (s, g) => { const x = DATA.grounds[L.groundOf(s, g.h)]; return x.city ? `${x.name}, ${x.city}` : x.name; };
@@ -34,7 +40,8 @@
     const saved = () => { const v = store.get(); return !!(v && (v.squads || v.season)); };
     const fields = () => make('div.df-row', {id: 'df-season', hidden: true},
       make('label', {id: 'df-ground'}, 'Your home ground', make('select.dash-select', {name: 'ground'}, DATA.grounds.filter((g) => g.city).map((g) => make('option', {value: g.name}, `${g.name}, ${g.city}`)))),
-      make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness, knocks and form (invented, mild)'));
+      make('label', null, make('input', {type: 'checkbox', name: 'knocks', checked: true}), 'Tiredness, knocks and form (invented, mild)'),
+      make('label', {id: 'df-blood'}, make('input', {type: 'checkbox', name: 'blood', checked: true}), 'New Blood: from the second season players age, some retire and made-up youngsters arrive'));
     // The ten real clubs to choose from, each with its three men worth most.
     const clubs = () => DATA.real && make('fieldset.df-choice', {id: 'df-club', hidden: true}, make('legend', null, 'Which club?'),
       make('div.df-opts', null, DATA.real.clubs.map((x, i) => make('label.df-opt', null, make('input', {type: 'radio', name: 'club', value: x.code, checked: i === 0}), make('b', null, x.name),
@@ -300,6 +307,7 @@
         make('p.df-final', null, `${s.names[final.h]} ${total(final.inn[0])}`, make('span', null, 'v'), `${s.names[final.a]} ${total(final.inn[1])}`), make('p.df-deck', null, fate),
         sacked || s.real ? null : btn('Next season', () => go(), '.tc-btn-primary'), make('p.tc-note', null, s.real ? 'A game, not a forecast: play it again and somebody else may well win.' : sacked ? 'The owner has something to say, below.' : 'Carry your club on: keep up to five players, then fill the squad at an auction.'), poster.open, poster.box),
       extra.verdict(go),
+      extra.classCard(),
       raceCard(true), c.log.length > 1 && extra.recordCard(),
       make('section.tc-card', null, make('h3.tc-h3', null, 'Awards'), make('dl.df-awards', null,
         award('Most valuable player', top('v').name, `${s.names[top('v').team]} · ${signed(top('v').x.v, 0)} runs above average`), award('Most runs', top('r').name, `${s.names[top('r').team]} · ${top('r').x.r} runs`),

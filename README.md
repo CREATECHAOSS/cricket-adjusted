@@ -171,17 +171,55 @@ The site has no server, so this part uses other people's: [PeerJS](https://peerj
 - **Who stays.** Each club keeps up to five players and pays for them from a purse of $10.0m; the rest go back to the pool. A player's usual price shares out the money the eight purses can spare among the pool's best 120, by runs above the 121st (to the power 1.3). Keeping him costs 15% more.
 - **The auction.** Players come up one at a time, best groups first. A computer team bids up to what the player adds to its own squad, scaled by the money left in the room and misjudged by its skill level. Nobody may bid money needed for the remaining places at the lowest bid ($0.1m), and the rule about leaving room for five bowlers and a keeper always applies, so every squad can be completed. Places left at the end are filled from unsold players for the lowest bid, last season's bottom club first.
 - **Trades.** One for one or two for two, at most three before the first round and three more half-way. A computer team agrees only if its own valuation of its squad rises by at least 0.3 runs a match, and never gives more solo value than it gets. The first rule means a trade can't be undone or cycled; the second means no run of trades can raise the total value of the user's players.
-- **Form** is **invented**, mild (about a run a match) and under the same switch as tiredness and knocks. It is worked out from the career's seed, so it isn't saved. Nobody ages: the player file has no birth dates.
+- **Form** is **invented**, mild (about a run a match) and under the same switch as tiredness and knocks. It is worked out from the career's seed, so it isn't saved.
 - **Saving.** The same `localStorage` key holds `{v: 2, season, off, log, club, best}`: only the current season in full, one line for each finished season, and the club's totals. A season saved before careers existed opens as a career's first. A career's save is about 40 KB and grows by under 2.5 KB a season.
 
 **The owner.** Each season he asks for a place in the first four, six or seven, by how the squad ranks among the eight when it is complete. Trust starts at 50 of 100: meeting the target adds 12 (30 more for a title, 10 more for an unexpected play-off place), missing it costs 18, and 6 for every further place. At nothing he sacks you, though never in your first season with him. The three lowest other clubs then offer you their players, name and ground, and your record goes with you; or you stay on without an owner. In simulated careers of eight seasons a manager following the computer teams' best rules met his target 73% of the time and was sacked in 2 careers of 28; one who drafted carelessly, kept nobody and never bid met it 42% of the time and was sacked in 14 of 28.
 
 **The season's story.** After each league round the results card opens with up to three headlines (`headlines()` in `assets/draft-season.js`), written only from matches the engine played. `race()` gives every club's place after each round, which the season page draws with your line picked out. Champions get a gold 3D cup with their club's name on it (`assets/trophy.mjs`), fetched only by a winner.
 
-In 112 simulated careers of ten seasons each, with the user's club run by the rules of the best computer teams and making no trades, that club won 17.9% of titles, each analyst's club 20.1%, each decent selector's 9.6% and each fan's 6.5%. An equal share would be 12.5%. The champion won again the next season 16.2% of the time, against 12.5% by chance. The most successful club won 3.3 of its ten seasons on average (3.0 if titles were drawn at random), and six at most. The fee was set the same way: over 70 auctions for each choice, a user who kept nobody ended with as strong a squad as one who kept the best bargains (34.0 and 34.1 runs a match), while one who always kept his most expensive five was a little weaker (33.0).
+Before New Blood, and still with it switched off: in 112 simulated careers of ten seasons each, with the user's club run by the rules of the best computer teams and making no trades, that club won 17.9% of titles, each analyst's club 20.1%, each decent selector's 9.6% and each fan's 6.5%. An equal share would be 12.5%. The champion won again the next season 16.2% of the time, against 12.5% by chance. The most successful club won 3.3 of its ten seasons on average (3.0 if titles were drawn at random), and six at most. The fee was set the same way: over 70 auctions for each choice, a user who kept nobody ended with as strong a squad as one who kept the best bargains (34.0 and 34.1 runs a match), while one who always kept his most expensive five was a little weaker (33.0).
 
 ```sh
 node scripts/test_draft_career.js measure 28 10 1000   # 28 careers of ten seasons; the figures above are seeds 1000, 2000, 3000 and 4000
+```
+
+**New Blood.** From a career's second season players age, some retire, and invented youngsters arrive. It is on for new careers, can be switched off at the start or before any auction, and leaves one-off matches, first seasons and the real IPL alone. **All of it is a game rule, not a finding**: the site's own ageing study failed ([Living Talent](#living-talent-moving-ratings-dont-predict-better)), and the pages say so. The rules are `BLOOD` and the functions under "New Blood" in `assets/draft-season.js`.
+
+- **Age.** `scripts/draft_ages.py` adds to `profiles.json` a year of birth for 492 of the 1,341 players (Test players, linked by Cricsheet name, and only where nobody shares the name and the years fit) and the first year in the T20 data for all but one. Where the birth date isn't known the page never shows an age, and the game counts the player as 23 in his first year, the median of those known. In the all-time pool a man who had stopped playing comes back at the age he stopped.
+- **What a year does.** Up to 26 a player gains up to 2 points a year on the 1 to 99 scale, less the closer he is to the best in the pool. From 33 he loses 0.5, rising to 2 from 37. A little luck comes on top. From 36 he may retire: 5% that year, 25% at 40, certain at 46.
+- **Youngsters.** 24 a year, aged 19 to 25, in fixed proportions of openers, keepers, spinners and so on. Names are put together from lists, and a test checks that no surname in them belongs to anybody in the data files. A youngster's peak is a place drawn from the ranking of the career's own pool, so the standard keeps to that pool's; his chances ball by ball use the same fields as everybody's, so the engine needed no change.
+- **Scouting.** Until the auction is over a youngster has a range about 17 points wide with the truth somewhere in it. Six trips a year narrow it, two at most for one man, each to about half. Prices follow what everybody can see, so they give nothing away. A computer club bids on a guess of its own: an analyst's misses by about a third as much as a fan's.
+- **Saving.** Players' levels, retirements and youngsters all follow from the career's seed and the number of off-seasons, so a save holds only that number, the trips and what each youngster cost. Older saves open as they were, with New Blood off, and can switch it on before an auction.
+- **A long memory.** The club's record keeps its best eleven ever (after three seasons), its greatest finds and who has retired.
+
+Checked by simulation, with the user's club run by the best computer teams' rules:
+
+| | New Blood, scouting | New Blood, no scouting | Switched off |
+|---|---|---|---|
+| Careers of 20 seasons | 56 | 56 | 28 |
+| Titles won by the user (12.5% is an equal share) | 16.2% | 14.4% | 18.2% |
+| by an analyst's club, a decent selector's, a fan's | 17.8%, 11.5%, 6.9% | 18.0%, 11.3%, 7.8% | 18.6%, 10.7%, 6.3% |
+| Champion won again | 13.4% | 13.1% | 14.1% |
+| Most titles for one club in 20 seasons | 8 | 9 | 8 |
+| Owner's target met | 76% | 77% | 77% |
+| Sacked within eight seasons | 7 | 2 | 4 |
+
+Title shares carry a standard error of about one point (1.5 in the last column), so they can't settle what scouting is worth. Holding the same 456 auctions twice, with and without it, can: six trips to the dearest youngsters add 0.3 runs a match to the squad (standard error 0.07). The pool keeps its size and its standard:
+
+| Season | 1 | 5 | 10 | 15 | 20 |
+|---|---|---|---|---|---|
+| Players in the “playing now” pool | 816 | 734 | 542 | 404 | 423 |
+| Its best 120, runs a match each | 1.87 | 1.49 | 1.92 | 2.22 | 1.92 |
+| The eight squads, runs a match | 29.5 | 25.7 | 30.4 | 31.9 | 28.8 |
+| Made-up players among the 120 drafted | 0 | 60 | 109 | 120 | 120 |
+
+(Eight careers. The other two pools behave alike, and never fall below 335 players.) The early dip is real players of 33 and over fading faster than the first youngsters grow. By about season 14 every real player has gone from the squads: a man of 23 today is 36 by then.
+
+```sh
+node scripts/test_draft_blood.js titles 14 20 1000 scout   # or blind, off; seeds 1000, 2000, 3000 and 4000 (off: the first two)
+node scripts/test_draft_blood.js trips 8 20 1000            # seeds 1000, 2000 and 3000
+node scripts/test_draft_blood.js pool 8 20 1000 now         # or ipl, all (6 careers each)
 ```
 
 ### Test engine (experiment, not published)
