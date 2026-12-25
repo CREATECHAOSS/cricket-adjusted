@@ -45,7 +45,9 @@ def main():
         f = near(f); to = cut / f'{i:04d}.png'
         if f in done: os.link(done[f], to); continue
         save(finish(src / f'fg-{f:03d}.png', src / f'{f:03d}.json'), to); done[f] = to
-    h, w = cv2.imread(str(done[near(LAST)])).shape[:2]; Image.open(done[near(LAST)]).save(out / f'bowled-{a.shape}.webp', quality=82, method=6)
+    h, w = cv2.imread(str(done[near(LAST)])).shape[:2]; still = done[near(LAST)]; big = src.with_name(a.shape + '-big') / f'fg-{LAST:03d}.png'
+    if big.exists(): still = big.with_name('still.png'); save(finish(big, big.with_name(f'{LAST:03d}.json')), still)          # film.py --big --frames 131
+    Image.open(still).save(out / f'bowled-{a.shape}.webp', quality=82, method=6)
     for ext, rate in zip(('webm', 'mp4'), RATE[a.shape]):
         to = out / f'bowled-{a.shape}.{ext}'
         subprocess.run([sys.executable, str(here / 'run.py'), str(here / 'film_cut.py'), 'encode', str(cut), str(to), str(w), str(h), str(rate)], check=True)
