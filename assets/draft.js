@@ -50,7 +50,7 @@
       q.rBat = bat(q); q.rBowl = q.bowlf ? bowl(q) : null; q.worth = w.bat + w.bowl - none.bat - none.bowl;
     }, done = new WeakSet();
     rated = (q) => { if (!done.has(q)) { done.add(q); marks(q); } return q; };
-    for (const q of DATA.players) {
+    for (const q of DATA.players.concat(DATA.real ? DATA.real.players : [])) {
       marks(q);
       const both = q.bowlf && q.rBat >= 57 && q.pos <= 8;
       q.role = both ? 'All-rounder' : q.bowlf && (q.pos > 7 || q.rBowl > q.rBat) ? 'Bowler' : q.keep ? 'Keeper' : 'Batter';
@@ -69,19 +69,22 @@
       e.preventDefault();
       const f = new FormData(form), friend = f.get('mode') === 'friend';
       if (friend && f.get('where') === 'online') { host({pool: f.get('pool'), name: (f.get('name') || '').trim() || 'Player 1'}); return; }
+      if (f.get('mode') === 'ipl') { season.begin({club: f.get('club'), knocks: f.has('knocks')}); return; }
       if (f.get('mode') === 'season' || f.get('mode') === 'auction') { season.begin({auction: f.get('mode') === 'auction', name: (f.get('name') || '').trim() || 'Your XI', ground: f.get('ground'), pool: f.get('pool'), knocks: f.has('knocks')}); return; }
       begin({pool: f.get('pool'), rival: friend ? 'friend' : f.get('rival'), first: Math.floor(rng() * 2), xi: [[], []],
         names: [(f.get('name') || '').trim() || (friend ? 'Player 1' : 'Your XI'), friend ? (f.get('name2') || '').trim() || 'Player 2' : 'The Rivals']});
     }},
     make('h2.tc-h2', null, 'Set up your draft'),
     pick('mode', 'What are you playing for?', [['match', 'One match', 'Pick an XI against the computer, then settle it'], ['friend', 'A match with a friend', 'Take turns picking, then play it out: on this screen or each on your own'], ['season', 'A season', 'Pick a squad of 15 against seven computer teams, then play a league and play-offs'],
-      ['auction', 'An auction, then a season', 'Build the squad with $10.0m against seven rival bidders, one hammer at a time']]),
-    pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
-      ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']]),
+      ['auction', 'An auction, then a season', 'Build the squad with $10.0m against seven rival bidders, one hammer at a time'],
+      ...(DATA.real ? [['ipl', `Run a real IPL club`, `Take one of the ten clubs, with its actual ${DATA.real.season} squad, through a season`]] : [])]),
+    season.clubs(),
+    make('div', {id: 'df-pool'}, pick('pool', 'Who’s in the pool?', [['now', 'Playing now', `${DATA.players.filter((q) => q.last >= YEAR - 1).length} players seen since the start of ${YEAR - 1}`],
+      ['all', 'All-time T20', `${DATA.players.length} players since 2008, retired ones too`], ['ipl', 'IPL only', 'Anyone who has played in the IPL, any year']])),
     make('div', {id: 'df-where', hidden: true}, pick('where', 'Where is your friend?', [['online', 'On another device', 'You get a link to send. Both of you need to be online at the same time'], ['here', 'Right here', 'Pass this screen back and forth']])),
     make('div', {id: 'df-one'}, pick('rival', 'Who are you up against?', [['fair', 'A decent selector', 'Usually picks well, sometimes falls in love with a name'], ['hard', 'The analyst', 'Always takes the best value left'],
       ['easy', 'A fan', 'Picks with the heart']])),
-    make('div.df-row', null, make('label', null, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Your XI', autocomplete: 'off'})),
+    make('div.df-row', null, make('label', {id: 'df-name'}, 'Your team’s name', make('input.tc-search', {name: 'name', maxLength: 24, placeholder: 'Your XI', autocomplete: 'off'})),
       make('label', {id: 'df-name2', hidden: true}, 'Your friend’s team', make('input.tc-search', {name: 'name2', maxLength: 24, placeholder: 'Player 2', autocomplete: 'off'})), season.fields()),
     make('div.df-row', null, make('button.tc-btn.tc-btn-primary', {type: 'submit'}, 'Start the draft'),
       saved && saved.xi && make('button.tc-btn', {type: 'button', onclick: () => resume(saved)}, 'Carry on with your last draft'),
@@ -89,16 +92,19 @@
       season.saved() && make('button.tc-btn', {type: 'button', onclick: () => season.resume()}, 'Carry on with your season')),
     season.saved() && make('p.tc-note', {id: 'df-replace', hidden: true}, 'Starting a new season replaces the one you have saved.'));
     form.addEventListener('change', () => {
-      const f = new FormData(form), bids = f.get('mode') === 'auction', league = bids || f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
+      const f = new FormData(form), ipl = f.get('mode') === 'ipl', bids = f.get('mode') === 'auction', league = ipl || bids || f.get('mode') === 'season', friend = f.get('mode') === 'friend', note = $('#df-replace', form);
       $('#df-one', form).hidden = league || friend;
       $('#df-season', form).hidden = !league;
       $('#df-where', form).hidden = !friend;
+      if (DATA.real) $('#df-club', form).hidden = !ipl;
+      for (const id of ['#df-pool', '#df-name', '#df-ground']) $(id, form).hidden = ipl;
       $('#df-name2', form).hidden = !friend || f.get('where') === 'online';
-      $('[type=submit]', form).textContent = bids ? 'Open the auction' : 'Start the draft';
+      $('[type=submit]', form).textContent = ipl ? 'Start the season' : bids ? 'Open the auction' : 'Start the draft';
       if (note) note.hidden = !league;
     });
     show(form);
-    if (location.hash === '#auction') { $('[value=auction]', form).checked = true; form.dispatchEvent(new Event('change')); }
+    const want = {'#auction': '[value=auction]', '#ipl': '[value=ipl]'}[location.hash];
+    if (want && $(want, form)) { $(want, form).checked = true; form.dispatchEvent(new Event('change')); }
   }
   let YEAR = 2026;
   function begin(o) { S = Object.assign({sort: 'worth', role: '', find: ''}, o); save(); draft(); }
@@ -658,8 +664,11 @@
     if (xi.some((l) => l.length !== 11 || E.needs(l).bowlers) || new Set(all).size !== 22) return null;
     return {pool: 'all', rival: 'fair', first: 0, names: ['Your XI', 'The Rivals'], xi, order: xi.map((l) => l.slice()), sort: 'worth', role: '', find: ''};
   }
-  fetch(window.DRAFT_DATA).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then(async (d) => {
-    DATA = d; E = DraftEngine.Engine(d.tables); E.weigh(d.players); byId = new Map(d.players.map((q) => [q.id, q]));
+  const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
+  // Without the IPL squads the rest of the page still works.
+  Promise.all([get(window.DRAFT_DATA), window.DRAFT_IPL ? get(window.DRAFT_IPL).catch((e) => { console.warn(e); return null; }) : null]).then(async ([d, real]) => {
+    DATA = d; E = DraftEngine.Engine(d.tables); E.weigh(d.players);
+    if (real) { DATA.real = real; E.weigh(real.players); } byId = new Map(d.players.map((q) => [q.id, q]));
     rng = DraftEngine.random((Date.now() ^ (Math.random() * 2 ** 31)) >>> 0);
     YEAR = +d.meta.last.slice(0, 4);
     rate();

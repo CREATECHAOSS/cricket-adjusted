@@ -126,7 +126,7 @@ def nerds_page(body, repo):
 def stadium_script(up='../'):
     """Where assets/stadium-panel.js finds the 3D ground, which loads only when a reader opens it."""
     import csv
-    ids = {p['id'] for f in ('data/draft/profiles.json', 'data/replay/matches.json') for p in json.load(open(f, encoding='utf-8'))['players']}
+    ids = {p['id'] for f in ('data/draft/profiles.json', 'data/draft/ipl.json', 'data/replay/matches.json') for p in json.load(open(f, encoding='utf-8'))['players']}
     with open('data/bowler_styles.csv', encoding='utf-8', newline='') as f:
         spin = sorted(r['cricsheet_id'] for r in csv.DictReader(f) if r['style'] == 'Spin' and r['cricsheet_id'] in ids)
     open('data/draft/spinners.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(spin, separators=(',', ':')) + '\n')
@@ -146,7 +146,7 @@ def draft_page(body, repo):
 <title>The Draft: pick a T20 side and play the match</title>
 <meta name="description" content="Draft an XI from the world's T20 players against a rival, then play the match ball by ball on their real records, or play whole seasons with a squad of 15.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()} {poster_script()}</script>
+<script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_IPL = "../data/draft/ipl.json?v={ver('data/draft/ipl.json')}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()} {poster_script()}</script>
 </head>
 <body>
 {nav_html('d')}

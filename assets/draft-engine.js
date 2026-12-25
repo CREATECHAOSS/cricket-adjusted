@@ -358,6 +358,34 @@
       if (l.length >= 11) go(0, l.length - 11);
       return best;
     }
+    // The strongest eleven in a squad too big to try them all, with at most `most` of the men abroad(q) says are from overseas. Starts from
+    // the eleven best and changes one man, then two at a time, for as long as that helps. Null if no legal eleven is found.
+    function bestOf(squad, abroad, most) {
+      const l = squad.map((q) => ({bat: batScore(q), bowl: bowlScore(q), keep: !!q.keep, far: abroad(q), q})).sort((a, b) => b.bat - a.bat), n = l.length;
+      if (n < 11) return null;
+      const deep = l.map((r, i) => i).filter((i) => l[i].bowl != null).sort((a, b) => l[b].bowl - l[a].bowl), on = l.map(() => false);
+      const value = () => {
+        let v = 0, bats = 0, balls = 0, far = 0, keep = false;
+        for (let i = 0; i < n; i++) if (on[i]) { v += l[i].bat * FACED[bats++]; keep = keep || l[i].keep; if (l[i].far) far++; }
+        for (const i of deep) if (on[i]) { v += balls < 5 ? 24 * l[i].bowl : balls === 5 ? 3 * l[i].bowl : 0; balls++; }
+        return v - 1000 * (Math.max(0, 5 - balls) + (keep ? 0 : 1) + Math.max(0, far - most));
+      };
+      l.map((r, i) => i).sort((a, b) => solo(l[b].q) - solo(l[a].q)).slice(0, 11).forEach((i) => { on[i] = true; });
+      let top = value();
+      const flip = (...ids) => ids.forEach((i) => { on[i] = !on[i]; });
+      const better = (pairs) => {                   // the best change of that size, made if it helps
+        let at = null;
+        const ins = [], outs = [];
+        on.forEach((x, i) => (x ? ins : outs).push(i));
+        const look = (...ids) => { flip(...ids); const v = value(); if (v > top + 1e-9) { top = v; at = ids; } flip(...ids); };
+        if (!pairs) for (const a of ins) for (const b of outs) look(a, b);
+        else for (let i = 0; i < 11; i++) for (let j = i + 1; j < 11; j++) for (let x = 0; x < outs.length; x++) for (let y = x + 1; y < outs.length; y++) look(ins[i], ins[j], outs[x], outs[y]);
+        if (at) flip(...at);
+        return !!at;
+      };
+      while (better(false) || better(true));
+      return top > -500 ? l.filter((r, i) => on[i]).map((r) => r.q) : null;
+    }
     // Picks 12 to 15 of a squad: does he improve the eleven, or cover for a regular better than those already on the bench?
     function benchPick(squad, pool, rng, looseness, size) {
       const xi = bestXI(squad), n = needs(squad), fits = pool.filter((q) => allowed(squad, q, size));
@@ -392,7 +420,7 @@
     }
 
     return {innings, ball, match, superOver, side, day, finish, winChance, replan, mayBowl, bowlingPlan, battingOrder, copy, winner, prepare, teamWorth, needs, allowed,
-      bestXI, pick, weigh, balls, batScore, bowlScore, canBowl, phaseOf};
+      bestXI, bestOf, pick, weigh, balls, batScore, bowlScore, canBowl, phaseOf};
   }
 
   return {Engine, random, RUNS};

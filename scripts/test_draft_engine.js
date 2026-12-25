@@ -99,6 +99,22 @@ const tests = {
     assert(mean > 7 && mean < 14, `${mean} runs an over`); assert(Math.max(...made) <= 45);
     assert(again / N > 0.02 && again / N < 0.2, `${again} of ${N} went again`); assert(won / N > 0.6, `the better side won ${won} of ${N}`);
   },
+  'the best eleven of a big squad is the one found by trying them all'() {
+    const real = require(path.join(__dirname, '..', 'data', 'draft', 'ipl.json')), by = new Map(data.players.concat(E.weigh(real.players)).map((q) => [q.id, q])), rng = random(5);
+    const worth = (l) => { const w = E.teamWorth(l); return w.bat + w.bowl; };
+    for (const c of real.clubs) {
+      const abroad = (q) => c.abroad.includes(q.id), l = c.squad.map((id) => by.get(id)).sort(() => rng() - 0.5).slice(0, 14), found = E.bestOf(l, abroad, 4), free = E.bestOf(l, abroad, 11);
+      let top = -Infinity;
+      const go = (i, xi) => {
+        if (xi.length === 11) { const n = E.needs(xi); if (!n.bowlers && !n.keeper && xi.filter(abroad).length < 5) top = Math.max(top, worth(xi)); return; }
+        if (14 - i > 10 - xi.length) { go(i + 1, xi.concat([l[i]])); go(i + 1, xi); }
+      };
+      go(0, []);
+      if (found) assert(Math.abs(worth(found) - top) < 1e-9, `${c.name}: ${worth(found)} against ${top}`); else assert(top === -Infinity, c.name);
+      const all = E.bestXI(l);
+      if (all) assert(Math.abs(worth(all) - worth(free)) < 1e-9, `${c.name}, no limit`);
+    }
+  },
   'win chance ends at the result'() {
     const rng = random(8), [a, b] = draft(2, 0).map((x) => E.side(x));
     const inn = E.innings(a.bat, b.bat, env, 60);

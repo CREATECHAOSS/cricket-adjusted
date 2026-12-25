@@ -56,7 +56,17 @@ GROUNDS = (   # the page's grounds: name in the data, name shown, town
     ('Dubai International Cricket Stadium', 'Dubai International Stadium', 'Dubai'), ('Sharjah Cricket Stadium', 'Sharjah Cricket Stadium', 'Sharjah'),
     ('Gaddafi Stadium', 'Gaddafi Stadium', 'Lahore'), ('Providence Stadium', 'Providence Stadium', 'Guyana'),
     ('Warner Park', 'Warner Park', 'St Kitts'), ('R Premadasa Stadium', 'Premadasa Stadium', 'Colombo'),
-    ('Shere Bangla National Stadium', 'Shere Bangla Stadium', 'Dhaka'), ('Grand Prairie Stadium', 'Grand Prairie Stadium', 'Dallas'))
+    ('Shere Bangla National Stadium', 'Shere Bangla Stadium', 'Dhaka'), ('Grand Prairie Stadium', 'Grand Prairie Stadium', 'Dallas'),
+    ('Rajiv Gandhi International Stadium', 'Rajiv Gandhi Stadium', 'Hyderabad'), ('Sawai Mansingh Stadium', 'Sawai Mansingh Stadium', 'Jaipur'),
+    ('Bharat Ratna Shri Atal Bihari Vajpayee Ekana Cricket Stadium', 'Ekana Stadium', 'Lucknow'),
+    ('Maharaja Yadavindra Singh International Cricket Stadium', 'New Chandigarh Stadium', 'New Chandigarh'))
+CLUBS = {     # the real IPL: each club's letters and its home among GROUNDS
+    'Chennai Super Kings': ('CSK', 'Chepauk'), 'Delhi Capitals': ('DC', 'Arun Jaitley Stadium'), 'Gujarat Titans': ('GT', 'Narendra Modi Stadium'),
+    'Kolkata Knight Riders': ('KKR', 'Eden Gardens'), 'Lucknow Super Giants': ('LSG', 'Ekana Stadium'), 'Mumbai Indians': ('MI', 'Wankhede Stadium'),
+    'Punjab Kings': ('PBKS', 'New Chandigarh Stadium'), 'Rajasthan Royals': ('RR', 'Sawai Mansingh Stadium'),
+    'Royal Challengers Bengaluru': ('RCB', 'Chinnaswamy Stadium'), 'Sunrisers Hyderabad': ('SRH', 'Rajiv Gandhi Stadium')}
+REAL = 2027                                        # the season of data/draft/ipl_<REAL>_squads.csv
+MIN_BOWLED = 60                                    # a squad man the leagues page doesn't rate bowls in the game from this many balls
 
 
 # ----------------------------------------------------------------------------- reading what the shared reader leaves out
@@ -377,6 +387,35 @@ def player_rows(M, B, stumped, ids, rated=None):
     return out
 
 
+def ipl_squads(M, B, stumped, rows, site):
+    """The real squads from data/draft/ipl_<REAL>_squads.csv, with a row for every man the game's pool leaves out for having played too
+    little. His rating leans on the average player's, the more so the less he has played. Men with no T20 on record are only named."""
+    code, known = {i: p for p, i in enumerate(B.ids)}, {r['id'] for r in rows}
+    clubs = {c: dict(name=c, code=x, ground=g, squad=[], abroad=[], absent=[]) for c, (x, g) in CLUBS.items()}
+    with open(wb.ROOT / 'data' / 'draft' / f'ipl_{REAL}_squads.csv', encoding='utf-8', newline='') as f:
+        for r in csv.DictReader(f):
+            c, i = clubs[r['club']], r['cricsheet_id']
+            if i not in code:
+                c['absent'].append(r['player'])
+                continue
+            c['squad'].append(i)
+            if r['overseas']:
+                c['abroad'].append(i)
+    ids = [i for c in clubs.values() for i in c['squad']]
+    if len(set(ids)) != len(ids):
+        raise SystemExit('A player is in two IPL squads.')
+    few = [i for i in ids if i not in known]
+    n = {i: [int(M['counts'][x][code[i]]) for x in ('bat', 'bowl')] for i in few}
+    out = player_rows(M, B, stumped, few, {i: ('bowl',) if 'bowl' in site.get(i, {}) or n[i][1] >= MIN_BOWLED else () for i in few})
+    last = defaultdict(int)
+    for m, bat, bowl in zip(B['match'], B['bat'], B['bowl']):
+        y = B.matches[m]['year']
+        last[bat], last[bowl] = max(last[bat], y), max(last[bowl], y)
+    for r in out:
+        r.update(true=[None, None], last=int(last[code[r['id']]]) or REAL - 1, lg=[], balls=n[r['id']])
+    return dict(season=REAL, clubs=list(clubs.values()), players=out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--raw-dir', type=Path, default=wb.ROOT / 'raw')
@@ -463,6 +502,11 @@ def main(argv=None):
                   note='Log factors x 100 on seven endings of a ball (0, 1, 2, 3, 4, 6, wicket); batf: powerplay, middle, death, '
                        'then against pace and spin; bowlf: the three phases. bat and bowl: True Talent without wides and run-outs, runs per 100 balls; true: as on T20 Leagues. '
                        't20i: balls faced and bowled in T20Is between full members, where there are 250 or more.')))
+    if args.out == ap.get_default('out'):
+        real = ipl_squads(M, B, stumped, rows, site)
+        path = args.out.with_name('ipl.json')
+        wb.write_json(path, real)
+        print(f'Wrote {path} ({path.stat().st_size / 1024:.0f} KB): {sum(len(c["squad"]) for c in real["clubs"])} men in {len(real["clubs"])} IPL squads, {len(real["players"])} of them new to the game')
     print(f'Wrote {args.out} ({args.out.stat().st_size / 1024:.0f} KB): {len(rows)} players, {len(grounds)} grounds; {time.perf_counter() - t0:.0f}s')
 
 

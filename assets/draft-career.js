@@ -72,7 +72,7 @@
     }
 
     // ---------- from one season to the next ----------
-    const start = (season) => ({v: VERSION, season, off: null, log: [], club: {}, best: null});
+    const start = (season) => Object.assign({v: VERSION, season, off: null, log: [], club: {}, best: null}, season.real ? {owner: {off: true}} : null);      // a real IPL is one season, with no owner
     // Writes a finished season into the records, once.
     function close(c) {
       const s = c.season, n = no(s);
@@ -366,7 +366,7 @@
       const s = L.restore(v.season, rng);
       if (!s) return null;
       const c = start(s), copy = JSON.parse(JSON.stringify(v)), n = (x) => typeof x === 'number' && Number.isFinite(x);
-      if (Array.isArray(copy.log)) c.log = copy.log.filter((x) => x && n(x.no) && Array.isArray(x.at) && x.at.length === TEAMS && x.at.every(n) && [x.won, x.lost, x.tied].every(n));
+      if (Array.isArray(copy.log)) c.log = copy.log.filter((x) => x && n(x.no) && Array.isArray(x.at) && x.at.length === s.names.length && x.at.every(n) && [x.won, x.lost, x.tied].every(n));
       for (const [id, k] of Object.entries(copy.club && typeof copy.club === 'object' ? copy.club : {})) if (k && typeof k.n === 'string' && [k.s, k.m, k.r, k.w, k.v, k.last].every(n)) c.club[id] = k;
       if (c.log.some((x) => x.me != null && !(Number.isInteger(x.me) && x.me >= 0 && x.me < TEAMS))) c.log = [];
       const o = copy.owner;

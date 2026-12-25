@@ -1,4 +1,5 @@
 // The Draft's season mode: eight squads of 15, a home-and-away league, a swap window and play-offs, on draft-engine.js.
+// Or a real IPL (`s.real` is its year): ten clubs with their own squads from data/draft/ipl.json, no draft and no swaps.
 // No page code in here, so scripts/test_draft_season.js can test it. assets/draft-season-page.js draws it.
 //
 // A season is one plain object `s` that holds player ids, never players, so saving it is JSON.stringify(s).
@@ -56,6 +57,22 @@
     }
     return half.concat(half.map((games) => games.map(([h, a]) => [a, h])));
   }
+  // Fourteen rounds for ten clubs, as in the IPL: two groups of five. A club meets its own group and one club of the other twice, the rest once,
+  // and is at home seven times. First everybody plays everybody, then come the return matches. order: the two groups, one after the other.
+  function iplFixtures(order) {
+    const n = 5, side = (t) => Math.floor(order.indexOf(t) / n), at = (t) => order.indexOf(t) % n, met = [];
+    const first = fixtures(order).slice(0, 9).map((games) => games.map(([h, a]) => {
+      if (side(h) === side(a) || at(h) === at(a)) { met.push([h, a]); return [h, a]; }
+      const [x, y] = side(h) ? [a, h] : [h, a], d = (at(y) - at(x) + n) % n;      // x is in the first group
+      return d < 3 ? [x, y] : [y, x];
+    }));
+    const back = (x, y) => (met.some(([h, a]) => h === x && a === y) ? [y, x] : [x, y]);
+    return first.concat(Array.from({length: n}, (_, r) => {
+      const games = [back(order[r], order[n + r])];
+      for (let i = 0; i < n; i++) { const j = (2 * r - i + 2 * n) % n; if (i < j) games.push(back(order[i], order[j]), back(order[n + i], order[n + j])); }
+      return games;
+    }));
+  }
   // League points and net run rate. games: {h, a, won, inn: [[runs, wickets, balls], ...]}, home side's innings first.
   // Two points for a win and one each for a tie; a side bowled out is charged its full 20 overs. Level on points: wins, then net run rate.
   function table(games, teams) {
@@ -76,7 +93,8 @@
   const snake = (order, n) => { const r = Math.floor(n / order.length), i = n % order.length; return order[r % 2 ? order.length - 1 - i : i]; };
 
   function Season(E, data) {
-    const byId = new Map(data.players.map((q) => [q.id, q])), year = +data.meta.last.slice(0, 4), value = data.tables.value;
+    const REAL = data.real || null, far = new Set(REAL ? REAL.clubs.flatMap((x) => x.abroad) : []), ABROAD = 4;      // an IPL eleven has at most four men from overseas
+    const byId = new Map(data.players.concat(REAL ? REAL.players : []).map((q) => [q.id, q])), year = +data.meta.last.slice(0, 4), value = data.tables.value;
     const get = (id) => byId.get(id), men = (l) => l.map(get);
     const POOLS = {now: (q) => q.last >= year - 1, all: () => true, ipl: (q) => q.lg.includes(0)};
     const groundOf = (s, t) => Math.max(0, data.grounds.findIndex((g) => g.name === s.homes[t]));      // 0 is the neutral ground
@@ -91,6 +109,21 @@
         homes: [o.ground, ...others.map((g) => g.name)], skill: [null, ...shuffle(RIVALS, rng)], order: shuffle([...Array(TEAMS).keys()], rng),
         squads: Array.from({length: TEAMS}, () => []), called: {}, xi: [], round: 0, league: [], finals: [], stats: {}, load: {}, out: {}, swaps: [], news: [], best: null};
     }
+    // The real IPL. code: the user's club ("MI"), which becomes team 0. Which clubs share a group is drawn at random.
+    function real(code, knocks, rng) {
+      const mine = REAL.clubs.find((x) => x.code === code), clubs = [mine, ...REAL.clubs.filter((x) => x !== mine)], n = clubs.length;
+      const s = {v: VERSION, stage: 'league', real: REAL.season, pool: 'now', knocks: knocks !== false, names: clubs.map((x) => x.name), codes: clubs.map((x) => x.code), homes: clubs.map((x) => x.ground),
+        skill: clubs.map((x, t) => (t ? 'analyst' : null)), order: shuffle([...Array(n).keys()], rng), squads: clubs.map((x) => x.squad.slice()), called: {}, xi: [], round: 0, league: [], finals: [],
+        stats: {}, load: {}, out: {}, swaps: [], news: [], best: null};
+      s.squads.flat().forEach((id) => { s.called[id] = get(id).name; });
+      s.league = iplFixtures(s.order).map((games) => games.map(([h, a]) => ({h, a})));
+      s.xi = pickXI(s, 0);
+      return s;
+    }
+    const overseas = (s, id) => !!s.real && far.has(id), many = (s, l) => l.filter((id) => overseas(s, id)).length;
+    // The best eleven these men can make, tired or not; null if they can't.
+    const field = (s, ids) => { const l = ids.map((id) => today(s, id)); return s.real ? E.bestOf(l, (q) => far.has(q.id), ABROAD) : E.bestXI(l); };
+    const enough = (s, ids) => (s.real ? !!field(s, ids) : legal(men(ids)));
     const turn = (s) => (s.stage === 'draft' ? snake(s.order, picked(s)) : null);
     function wait(s) {                              // picks the others make before this team comes round again
       const n = picked(s), t = snake(s.order, n);
@@ -162,7 +195,7 @@
         s.load[id] = balls == null ? Math.max(0, (s.load[id] || 0) - LOAD.rest) : Math.min(LOAD.full, (s.load[id] || 0) + LOAD.match + LOAD.ball * balls);
         if (balls == null || was[id] || rng() >= risk) return;
         s.out[id] = 1 + Math.floor(3 * rng());
-        if (!legal(men(ready(s, t)))) { delete s.out[id]; return; }        // never one that leaves a team without a side
+        if (!enough(s, ready(s, t))) { delete s.out[id]; return; }        // never one that leaves a team without a side
         if (t === 0) s.news.push(`${get(id).name} has picked up a knock and misses ${s.out[id] === 1 ? 'the next match' : `the next ${s.out[id]} matches`}.`);
       }));
     }
@@ -170,14 +203,14 @@
     // ---------- selection ----------
     // The strongest eleven of those fit, tired men marked down, in batting order.
     function pickXI(s, t) {
-      const best = E.bestXI(ready(s, t).map((id) => today(s, id)));
-      return E.battingOrder(best).map((q) => q.id);
+      return E.battingOrder(field(s, ready(s, t))).map((q) => q.id);
     }
     // What is wrong with the user's eleven, in words; null if it can play.
     function fault(s) {
       const l = men(s.xi), n = E.needs(l), hurt = s.xi.find((id) => missing(s, id));
       if (s.xi.length !== 11) return s.xi.length < 11 ? `Pick ${11 - s.xi.length} more.` : 'That is more than eleven.';
       if (hurt) return `${get(hurt).name} is out.`;
+      if (many(s, s.xi) > ABROAD) return `You have ${many(s, s.xi)} overseas players, and an IPL eleven may have ${ABROAD}.`;
       return n.bowlers ? `You need ${n.bowlers} more who can bowl.` : n.keeper ? 'You need someone who keeps wicket.' : null;
     }
     // After a knock or a swap: keeps the user's eleven and its order as far as possible and fills the gaps from the bench.
@@ -186,7 +219,7 @@
       if (s.xi.length !== 11 || stay.length === 11) { s.xi = stay; return; }      // a gap the user left is his to fill
       const xi = stay.slice(), now = (l) => l.map((id) => today(s, id));
       while (xi.length < 11) {
-        const fits = bench.filter((id) => !xi.includes(id) && E.allowed(men(xi), get(id)));
+        const fits = bench.filter((id) => !xi.includes(id) && E.allowed(men(xi), get(id)) && many(s, xi.concat([id])) <= ABROAD);
         if (!fits.length) { s.xi = pickXI(s, 0); return; }
         const worth = (id) => { const w = E.teamWorth(now(xi.concat([id]))); return w.bat + w.bowl; };
         const id = fits.reduce((a, b) => (worth(b) > worth(a) ? b : a));
@@ -275,22 +308,22 @@
       if (s.knocks) afterMatch(s, done, rng);
       mend(s);
       s.round++;
-      if (s.stage === 'league' && s.round === ROUNDS / 2) openWindow(s, rng);
+      if (s.stage === 'league' && s.round === ROUNDS / 2 && !s.real) openWindow(s, rng);
       else if (s.stage === 'league' && s.round === ROUNDS) startFinals(s);
       else if (s.stage === 'finals') nextFinal(s);
       return list;
     }
 
-    // Everyone's place after each league round so far: race(s)[round][team] = 1 to 8.
+    // Everyone's place after each league round so far: race(s)[round][team] = 1 to 8, or 10.
     function race(s) {
       const played = s.league.findIndex((l) => !l.length || l.some((g) => !g.inn)), n = played < 0 ? s.league.length : played;
-      return Array.from({length: n}, (_, i) => { const at = []; table(s.league.slice(0, i + 1).flat(), TEAMS).forEach((r, j) => { at[r.team] = j + 1; }); return at; });
+      return Array.from({length: n}, (_, i) => { const at = []; table(s.league.slice(0, i + 1).flat(), s.names.length).forEach((r, j) => { at[r.team] = j + 1; }); return at; });
     }
     // What people are talking about after a league round: at most three lines, the biggest first, each true of matches that were played.
     function headlines(s) {
       const n = s.round, out = [], add = (size, text) => out.push({size, text});
       if (n < 1 || n > ROUNDS || s.finals.some((g) => g.inn)) return [];
-      const was = table(s.league.slice(0, n - 1).flat(), TEAMS).map((r) => r.team), is = standings(s), You = (t) => (t ? s.names[t] : 'You'), you = (t) => (t ? s.names[t] : 'you');
+      const was = table(s.league.slice(0, n - 1).flat(), s.names.length).map((r) => r.team), is = standings(s), You = (t) => (t ? s.names[t] : 'You'), you = (t) => (t ? s.names[t] : 'you');
       if (n > 2 && was[0] !== is[0].team) add(60, `${You(is[0].team)} go top of the table.`);
       for (const {team, form} of is) {
         const last = form[form.length - 1], run = form.length - 1 - form.findLastIndex((x) => x !== last);
@@ -301,7 +334,7 @@
         if (!g.inn) continue;
         const beaten = g.won == null ? null : lost(g);
         if (g.won == null) add(48, `${You(g.h)} and ${you(g.a)} tied on ${g.inn[0][0]}.`);
-        else if (n > 5 && beaten === was[0] && g.won === was[TEAMS - 1]) add(75, `Bottom of the table, ${you(g.won)} beat the leaders, ${you(beaten)}.`);
+        else if (n > 5 && beaten === was[0] && g.won === was[was.length - 1]) add(75, `Bottom of the table, ${you(g.won)} beat the leaders, ${you(beaten)}.`);
         [[g.h, g.a, g.inn[0]], [g.a, g.h, g.inn[1]]].forEach(([t, them, [runs, wickets]]) => {
           if (runs >= 225) add(40 + (runs - 225) / 2, `${You(t)} made ${runs}${wickets < 10 ? `/${wickets}` : ''} against ${you(them)}.`);
           if (wickets === 10 && runs <= 95) add(40 + (95 - runs), `${You(t)} were bowled out for ${runs} by ${you(them)}.`);
@@ -317,7 +350,7 @@
     }
 
     // ---------- play-offs: 1 v 2 (winner to the final), 3 v 4, loser v winner, final ----------
-    const standings = (s) => table(s.league.flat(), TEAMS);
+    const standings = (s) => table(s.league.flat(), s.names.length);
     const seed = (s, t) => standings(s).findIndex((r) => r.team === t);
     function startFinals(s) {
       const t = standings(s).map((r) => r.team);
@@ -420,17 +453,19 @@
     // the best man nobody drafted; what he did stays in the figures under his name.
     function restore(v, rng) {
       try {
-        const s = JSON.parse(JSON.stringify(v)), whole = (l, n) => Array.isArray(l) && l.length === n;
+        const s = JSON.parse(JSON.stringify(v)), TEAMS = s.real ? REAL.clubs.length : 8, whole = (l, n) => Array.isArray(l) && l.length === n;
         if (s.v !== VERSION || !['draft', 'keep', 'auction', 'league', 'window', 'finals', 'done'].includes(s.stage) || !POOLS[s.pool] || !whole(s.squads, TEAMS) || !whole(s.names, TEAMS) || !whole(s.homes, TEAMS) || !whole(s.skill, TEAMS)) return null;
         if (!whole(s.order, TEAMS) || new Set(s.order).size !== TEAMS || s.order.some((t) => !(t >= 0 && t < TEAMS))) return null;
         const all = s.squads.flat();
         if (new Set(all).size !== all.length || !['called', 'stats', 'load', 'out'].every((k) => s[k] && typeof s[k] === 'object') || !['news', 'swaps', 'finals', 'xi'].every((k) => Array.isArray(s[k]))) return null;
         const early = ['draft', 'keep', 'auction'].includes(s.stage);
+        if (s.real && (s.real !== REAL.season || !whole(s.codes, TEAMS) || early || s.stage === 'window')) return null;
         if (s.no != null && !(s.no >= 1 && Number.isFinite(s.seed))) return null;
-        if ((!early && !whole(s.league, ROUNDS)) || s.squads.some((l) => (early && s.stage !== 'keep' ? l.length > SQUAD : l.length !== SQUAD))) return null;
+        if ((!early && !whole(s.league, ROUNDS)) || s.squads.some((l) => (early && s.stage !== 'keep' ? l.length > SQUAD : s.real ? l.length < 11 : l.length !== SQUAD))) return null;
         if (all.some((id) => !get(id))) s.news = [];
         s.squads.forEach((l, t) => {
           const lost = l.filter((id) => !get(id));
+          if (s.real) { s.squads[t] = l.filter((id) => get(id)); return; }      // nobody replaces a man in a real squad
           for (const id of lost) {
             const at = l.indexOf(id), left = men(l.filter((x) => get(x))), q = E.pick(left, pool(s), 0, rng, 0, SQUAD);
             if (s.stats[id]) leave(s, t, id);
@@ -441,7 +476,7 @@
         });
         if (!early && s.stage !== 'done') {
           mend(s);
-          if (s.squads.some((l, t) => !legal(men(ready(s, t))))) s.out = {};
+          if (s.squads.some((l, t) => !enough(s, ready(s, t)))) s.out = {};
         }
         if ((s.stage === 'finals' && !games(s).length) || (s.stage === 'done' && s.finals.length !== FINALS.length)) return null;
         if (!early) standings(s);
@@ -449,8 +484,8 @@
       } catch (e) { return null; }
     }
 
-    return {create, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
+    return {create, real, overseas, field, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
       champion, finish, race, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
-  return {Season, fixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
+  return {Season, fixtures, iplFixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });
