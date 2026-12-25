@@ -41,6 +41,7 @@ NAV = """<nav class="site-nav">
     <summary>Play &amp; explore</summary>
     <div>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
+      <a href="{root}last-over/"{o}>The Last Over</a>
       <a href="{root}draft/"{d}>The Draft</a>
       <a href="{root}replay/"{r}>Change One Ball</a>
       <a href="{root}timeless/"{m}>The Timeless Test</a>
@@ -54,10 +55,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgny'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgy') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyo'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyo') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'y': 'tests', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -218,7 +219,9 @@ def on_this_day_script():
     return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
 
 def quote_check(body):
-    """Fills in what scripts/timeless_check.py --write found, and how many tests there are."""
+    """Fills in what scripts/timeless_check.py --write and scripts/last_over_check.js --write found, and how many tests there are."""
+    for k, v in json.load(open('data/last-over/check.json', encoding='utf-8')).items():
+        body = body.replace('{{LO_%s}}' % k.upper(), str(v))
     check = json.load(open('data/timeless/check.json', encoding='utf-8'))
     for k in ('tests', 'favourite', 'seventies', 'slope'):
         body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
@@ -271,6 +274,32 @@ def mystery_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['y'])}
+</main>
+</body>
+</html>
+"""
+
+def last_over_page(body, repo):
+    """The Last Over: assets/last-over.js fetches the chases, then the 3D ground once a reader starts one. The page quotes scripts/last_over_check.js --write."""
+    for asset in ('assets/theme.css', 'assets/last-over-core.js', 'assets/last-over.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    body = quote_check(body)
+    data = 'data/last-over/chases.json'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Over: finish a real IPL chase</title>
+<meta name="description" content="Bat through the last over of a real IPL chase in a 3D stadium: the real target, the real bowler, your timing.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.LAST_OVER_DATA = "../{data}?v={ver(data)}"; {stadium_script()}</script>
+</head>
+<body>
+{nav_html('o')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['o'])}
 </main>
 </body>
 </html>
@@ -407,6 +436,9 @@ if __name__ == '__main__':
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('last-over', exist_ok=True)
+    o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
+    open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
     os.makedirs('galaxy', exist_ok=True)
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
     open('galaxy/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(x, known))

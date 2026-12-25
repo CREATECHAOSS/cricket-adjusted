@@ -52,7 +52,13 @@ let s_ = 3; const rng = () => { s_ = (s_ * 1664525 + 1013904223) >>> 0; return s
 let i = 0;
 for (const s of shots) {
   const W3 = world(T, {crowd: s.crowd || 9000}); if (s.mode) W3.mode(s.mode);
-  if (s.e) { s_ = s.seed || 3; W3.bowl(s.e, {side: s.side || 0, spin: s.spin}, rng); let n = 0; const p = W3.state().now.p; const at = s.t != null ? s.t : s.c != null ? (p.contact || .78) + s.c : p.end - s.end; while (W3.state().now && W3.state().now.t < at && n++ < 900) W3.frame(1 / 60); }
+  W3.camera.aspect = W / H;
+  if (s.face) {                                                             // a ball of The Last Over: {d: the ball, o: what became of it, at: when he swung}; t is seconds after release
+    const {d, o, at} = s.face; W3.set(d.field); if (s.t != null) W3.bowlTo(d, {side: s.side || 0});
+    const clock = () => (W3.clock() == null ? 99 : W3.clock());
+    while (s.t != null && clock() < s.t) { W3.frame(1 / 60); if (o && W3.waiting() && clock() >= (at == null ? d.arrive : at)) W3.hit(o, at); }
+    if (s.t == null) W3.frame(1 / 60);
+  } else if (s.e) { s_ = s.seed || 3; W3.bowl(s.e, {side: s.side || 0, spin: s.spin}, rng); let n = 0; const p = W3.state().now.p; const at = s.t != null ? s.t : s.c != null ? (p.contact || .78) + s.c : p.end - s.end; while (W3.state().now && W3.state().now.t < at && n++ < 900) W3.frame(1 / 60); }
   else for (let t = 0; t < (s.t || 4); t += .05) W3.frame(.05);
   if (s.cam) { W3.camera.position.set(...s.cam); W3.camera.fov = s.fov || 40; W3.camera.lookAt(...s.look); }
   const [img, tris] = render(W3.scene, W3.camera); console.log(i, tris, 'triangles', JSON.stringify(W3.camera.position.toArray().map((v) => +v.toFixed(1))));

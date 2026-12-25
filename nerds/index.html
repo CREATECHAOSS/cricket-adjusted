@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="How the numbers are made: The data, models, checks and limits behind Cricket, adjusted.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
-<link rel="stylesheet" href="../assets/site.css?v=5999bfd9">
+<link rel="stylesheet" href="../assets/site.css?v=05442146">
 <link rel="stylesheet" href="../assets/nerds.css?v=3df14655">
 </head>
 <body>
@@ -31,6 +31,7 @@
     <summary>Play &amp; explore</summary>
     <div>
       <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
       <a href="../draft/">The Draft</a>
       <a href="../replay/">Change One Ball</a>
       <a href="../timeless/">The Timeless Test</a>
@@ -324,7 +325,7 @@
 
     <!-- The games -->
     <article class="n-card is-wide" id="m-games">
-      <span class="n-tag">The Draft · Change One Ball · The Timeless Test</span>
+      <span class="n-tag">The Draft · Change One Ball · The Timeless Test · The Last Over</span>
       <h3>Two engines that play cricket one ball at a time</h3>
       <p class="n-why">Each delivery is drawn from seven endings: a dot, 1, 2, 3, 4, 6 or a wicket. An average ball’s odds are multiplied by what the batter, the bowler and the situation do to each ending, then scaled to add up to one. Whole matches follow from that, so nothing about a total or a collapse is written in.</p>
       <div class="n-eq" role="group" aria-label="Ball engine equations">
@@ -337,6 +338,7 @@
         <li><b>T20 totals are right, T20 winners aren’t much of a guide.</b> On 422 matches of 2026 it had never seen, first innings averaged 171.2 against 174.4 in reality, with the same spread. Its match odds barely beat a coin toss (log-loss 0.688 against 0.693): one T20 is close to a lottery.</li>
         <li><b>Tests to a finish.</b> On 1,817 decided Tests since 1877, with ratings fitted without each one, the favourite won 69%. The odds are too cautious: the calibration slope is 1.37, where 1 is right.</li>
         <li><b>No draws on offer.</b> The Test engine gets the share of draws right but can’t tell which Tests will be drawn, so no page gives odds of a draw. The Timeless Test has no clock and doesn’t need them.</li>
+        <li><b>The Last Over is timing, not odds.</b> The two players’ ratings only set how much room a shot has. Played by computer, perfect timing won 92% of its 380 chases and random tapping 4%.</li>
         <li><b>Invented:</b> tiredness, knocks, form, crowds and the shots you see in 3D. The pages say so where they appear.</li>
       </ul>
       <p class="n-src" style="margin:0">Source: <code>scripts/draft_profiles.py</code>, <code>scripts/fiveday_profiles.py</code>, <code>scripts/timeless.py</code> and <code>scripts/timeless_check.py</code>; the engines are <code>assets/draft-engine.js</code> and <code>assets/test-engine.js</code>.</p>
@@ -381,7 +383,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 17 files</td><td class="num"><b>88</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 18 files</td><td class="num"><b>90</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>

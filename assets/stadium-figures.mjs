@@ -51,6 +51,14 @@ export function batting(kind, contact) {
   return [[-0.1, STANCE], [contact - 0.24, LIFT], [contact, hit], [contact + 0.24, end], [contact + 0.85, end], [contact + 1.2, STANCE]];
 }
 
+// The same when the moment isn't known until he swings: bat up as the ball comes, then down. `down` is how long that takes; swung is null until he does.
+export function facing(kind, arrive, swung, down) {
+  const wait = [[-0.1, STANCE], [arrive - 0.45, LIFT]];
+  if (swung == null) return kind === 'leave' ? [...wait, [arrive + 0.7, LIFT], [arrive + 1.1, STANCE]] : wait;
+  const [hit, end] = {drive: [DRIVE, DRIVEN], pull: [PULL, PULLED]}[kind];
+  return [[swung, through(wait, swung)], [swung + down, hit], [swung + down + 0.22, end], [swung + down + 0.85, end], [swung + down + 1.2, STANCE]];
+}
+
 // Middle joint of a two-part limb from a to b, bending towards `way`.
 export function joint(a, b, upper, lower, way) {
   const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.max(Math.hypot(...d), 1e-6), l = Math.min(len, (upper + lower) * 0.999);
