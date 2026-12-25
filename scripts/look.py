@@ -109,9 +109,10 @@ def draft(page, shot):
     page.reload()
     press(page, 'Carry on with your season', 1)
     page.locator('.cup3d canvas').wait_for()
-    page.wait_for_timeout(5000)
-    page.locator('.df-front').scroll_into_view_if_needed()
-    shot('champions')
+    page.locator('.cup3d').scroll_into_view_if_needed()
+    for i in range(4):                      # the lift, then the cup by itself. Without a graphics card it runs slowly
+        page.wait_for_timeout(5000)
+        shot(f'champions{i}')
     page.evaluate("localStorage.setItem('draft-season', window.name)")
     page.evaluate('''() => {
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner);
@@ -186,7 +187,7 @@ def timeless(page, shot):
     for step in ('Play the round of sixteen', 'Play the quarter-finals', 'Play the semi-finals', 'Play the final'):
         press(page, step, 1)
     page.locator('.cup3d canvas').wait_for(timeout=60_000)
-    page.wait_for_timeout(4000)
+    page.wait_for_timeout(15_000)
     shot('cup-won', full_page=True)
     poster(page, shot, 'cup-poster')
 

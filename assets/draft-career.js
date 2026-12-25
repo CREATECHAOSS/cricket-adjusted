@@ -2,7 +2,7 @@
 // back to the pool, and an auction refills the squads to 15. Trades run before the first round and at the half-way window.
 // No page code in here, so scripts/test_draft_career.js can test it. assets/draft-career-page.js draws it.
 //
-// A career is one plain object `c` = {v, season, off, log, club, best, owner}: the season being played (draft-season.js), the auction while
+// A career is one plain object `c` = {v, season, off, log, club, best, owner, tops}: the season being played (draft-season.js), the auction while
 // it runs, one line for each season finished, the club's totals by player id, and what the owner thinks of the user. Saving it is JSON.stringify(c). A save from before
 // careers is a season on its own, and open() takes it as the career's first.
 //
@@ -83,7 +83,13 @@
       if (s.stage !== 'done' || c.log.some((x) => x.no === n)) return c;
       judge(c);
       const row = L.standings(s).find((r) => r.team === 0);
-      c.log.push({no: n, at: s.names.map((x, t) => L.finish(s, t)), won: row.w, lost: row.l, tied: row.t});
+      const star = L.doneFor(s, 0).reduce((a, b) => (b.m && (!a || b.v > a.v) ? b : a), null);      // the club's best player of the season, by runs above average for it
+      c.log.push(Object.assign({no: n, at: s.names.map((x, t) => L.finish(s, t)), won: row.w, lost: row.l, tied: row.t}, star && {star: s.called[star.id] || 'Unknown'}));
+      if (s.tops) {                                        // the highest score and the best bowling, kept since the first season that recorded them
+        const o = c.tops || (c.tops = {since: n}), {hs, bf} = s.tops, x = hs && {no: n, n: s.called[hs[3]] || 'Unknown', x: hs.slice(0, 3), them: hs[4]}, y = bf && {no: n, n: s.called[bf[2]] || 'Unknown', x: bf.slice(0, 2), them: bf[3]};
+        if (x && Rules.higher(x.x, o.hs && o.hs.x)) o.hs = x;
+        if (y && Rules.tighter(y.x, o.bf && o.bf.x)) o.bf = y;
+      }
       L.doneFor(s, 0).forEach((x) => {
         const k = c.club[x.id] || (c.club[x.id] = {n: '', s: 0, m: 0, r: 0, w: 0, v: 0});
         k.n = s.called[x.id] || k.n || 'Unknown'; k.s++; k.last = n;
@@ -361,6 +367,8 @@
     }
 
     // ---------- the records ----------
+    // The seasons the user has won, oldest first: [{no, star, club}]. club only where it isn't the one he has now; star is missing from old saves.
+    const titles = (c) => c.log.filter((x) => x.at[x.me || 0] === 1).map((x) => ({no: x.no, star: x.star || '', club: x.club || ''}));
     // The best side the club could have put out from everybody who has played for it, by runs above average for the club, in batting order.
     function eleven(all) {
       const l = [];
@@ -371,7 +379,7 @@
     function ageOf(s, id) { const q = L.get(id), end = L.retired(s, id); return q.born || q.young ? L.age(s, id) - (end ? s.time - end : 0) : null; }
     function records(c) {
       const l = Object.entries(c.club).map(([id, k]) => Object.assign({id}, k)), top = (k, n) => l.filter((x) => x[k] > 0).sort((a, b) => b[k] - a[k] || b.m - a.m).slice(0, n);
-      return {seasons: c.log.length, titles: c.log.filter((x) => x.at[x.me || 0] === 1).length, runs: top('r', 8), wickets: top('w', 8),
+      return {seasons: c.log.length, titles: titles(c).length, runs: top('r', 8), wickets: top('w', 8),
         eleven: c.log.length > 2 ? eleven(l) : null, finds: l.filter((x) => x.p && x.v > 0).sort((a, b) => b.v - a.v).slice(0, 6),
         gone: l.filter((x) => L.get(x.id) && L.retired(c.season, x.id)).map((x) => Object.assign(x, {age: ageOf(c.season, x.id)})).sort((a, b) => L.retired(c.season, b.id) - L.retired(c.season, a.id) || b.v - a.v).slice(0, 10),
         served: l.slice().sort((a, b) => b.s - a.s || b.m - a.m)[0] || null,
@@ -394,6 +402,10 @@
       if (o && o.off) c.owner = {off: true};
       else if (o && n(o.trust) && n(o.terms) && (!o.goal || (n(o.goal.no) && n(o.goal.place))) && (!o.last || [o.last.no, o.last.place, o.last.at, o.last.was].every(n))) c.owner = o;
       if (copy.best && n(copy.best.v) && Array.isArray(copy.best.inn) && copy.best.inn.length === 2) c.best = copy.best;
+      c.log.forEach((x) => { if (x.star != null && typeof x.star !== 'string') delete x.star; });
+      const top = copy.tops, good = (x, k) => x && n(x.no) && typeof x.n === 'string' && typeof x.them === 'string' && Array.isArray(x.x) && x.x.length === k && x.x.every(n);
+      if (top && n(top.since)) c.tops = Object.assign({since: top.since}, good(top.hs, 3) && {hs: top.hs}, good(top.bf, 2) && {bf: top.bf});
+      if (s.tops && !(s.tops && typeof s.tops === 'object' && [s.tops.hs, s.tops.bf].every((x) => x === null || Array.isArray(x)))) delete s.tops;
       if (s.stage === 'auction') c.off = auction(s, copy.off, n);
       return close(c);
     }
@@ -409,7 +421,7 @@
     }
 
     return {start, opening, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, rival, rest, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
-      money, trading, dealsLeft, tradeFault, trade, strength, view, records, target, pleased, jobs, restore, no, ageOf};
+      money, trading, dealsLeft, tradeFault, trade, strength, view, titles, records, target, pleased, jobs, restore, no, ageOf};
   }
   return {Career, PURSE, MIN, KEEP, DEALS, OWNER, VERSION};
 });
