@@ -5,6 +5,10 @@
 // A season is one plain object `s` that holds player ids, never players, so saving it is JSON.stringify(s).
 // Tiredness, knocks and (from a career's second season) form are invented: nothing in the ball data supports them. They are mild and
 // share one switch. assets/draft-career.js carries the clubs from one season to the next.
+//
+// New Blood (`s.blood`) is what a long career adds between seasons: players age, some retire, and invented youngsters arrive. Everything about
+// it follows from the career's seed, a player's id and `s.time`, the number of off-seasons it has been on for, so none of it needs saving.
+// `s.since` is the last year of real cricket when the career began, `s.trips` the user's scouting this off-season.
 (function (root, make) {
   if (typeof module === 'object' && module.exports) module.exports = make(require('./draft-engine.js')); else root.DraftSeason = make(root.DraftEngine);
 })(typeof self !== 'undefined' ? self : this, function (Dice) {
@@ -27,13 +31,44 @@
     'Premadasa Stadium': 'Colombo Catamarans', 'Shere Bangla Stadium': 'Dhaka Rickshaws', 'Grand Prairie Stadium': 'Dallas Drovers',
   };
 
-  // The same small random number every time for the same words: form needs no saving, only the career's seed.
-  function dice(text) {
+  // New Blood, all of it a game rule: nothing in the data says how a player will age (README, Living Talent). Levels are in the units of
+  // tilted(): one is about 3 points on the 1 to 99 scale. A player gains `grow` in the year he turns that age, tapering to nothing at the
+  // very top, loses `fade`, and moves by a random `luck` besides. `quit`: the chance that he retires before the season he would play at that age.
+  const BLOOD = {
+    ages: [19, 7], trips: 6, looks: 2, prime: 27, usual: 23,
+    grow: {20: 0.6, 21: 0.55, 22: 0.5, 23: 0.4, 24: 0.3, 25: 0.2, 26: 0.1}, fade: {33: 0.15, 34: 0.25, 35: 0.35, 36: 0.5, 37: 0.6}, luck: [0.4, 0.25], both: 0.6,
+    quit: {36: 0.05, 37: 0.08, 38: 0.12, 39: 0.18, 40: 0.25, 41: 0.33, 42: 0.42, 43: 0.5}, last: 46,
+    years: [6, 22], easy: [2, 7], fog: 5.2, clear: [0.35, 0.25], eyes: {analyst: 0.35, selector: 0.7, fan: 1.1},
+  };
+  // The invented youngsters' names: first names and surnames from the same part of the world. No surname here belongs to anybody in the data
+  // files, which scripts/test_draft_blood.js checks.
+  const PEOPLE = [
+    ['Arlo Bertie Callum Digby Ellis Fraser Gethin Hector Jago Kit Lorcan Monty Ned Rafe', 'Applegarth Birtwhistle Cobbledick Dunnockshaw Entwhistle Fothergale Grimsditch Hebblethwaite Inskipp Larkhill Micklethwaite Oxenbury Pennyfeather Quarmbridge Ramsbottle Sidebotham Thistlewood Wigglesworth'],
+    ['Aarav Bhuvan Chirag Dhruv Eshan Gautam Hrithik Ishaan Jatin Kunal Lakshya Manav Nakul Pranav', 'Adhivar Bhargesh Chandavel Devgarh Gokhlani Harshvat Indulkar Jhunwar Kesarwal Lohani Malhar Nagvekar Omkari Pujarkar Ranganeth Sahastra Tamravel Vaidyar'],
+    ['Abbas Bilal Danish Ehsan Faizan Haroon Idrees Junaid Kamran Luqman Moeez Nabeel Omair Qasim', 'Barqzai Chaudhar Durranzai Farooqzada Ghaznawi Hazarvi Jalbani Kohistani Lodhran Mirzada Nizamani Paracha Qalandri Rindzai Sialvi Tarakzai Wardagh Zehrizai'],
+    ['Angus Brodie Clancy Darcy Fletcher Griffin Harley Jarrah Koa Lachie Mungo Nate Reuben Tully', 'Ashbourke Billabridge Coolahan Dargaville Eucla Fairweather Gundagair Hollowbush Jindabarra Kingaroy Larrimore Mossvale Nullaby Otaki Quambone Redgum Tarrawing Wodonga'],
+    ['Akeem Brandon Curtly Dario Emron Javon Kemol Lennox Marlon Nyron Odean Rayad Shaquan Tevin', 'Albany Baptistin Cumberbridge Desvigne Elcockson Fontenelle Grenaway Hinkston Jnobaptiste Laborde Mapplethorpe Nedwell Olliviere Prevoste Quashie Rochford Toussaint Yearwood'],
+    ['Anrich Bongani Corne Dewan Eben Francois Hanno Kagiso Lwazi Mandla Pieter Ruan Sipho Thabo', 'Badenhorst Cilliersdorp Dlaminzi Esterhuysen Fourieburg Geldenhuys Hlongwa Jansenrust Khumalwa Lekhanye Mabuzela Nortmann Oosthuizen Pretorix Radebeni Swanevelder Terblans Vermaakt'],
+    ['Avishka Bimal Charith Dilan Eranga Gihan Hasitha Imran Janith Kavin Lahiru Mahir Nuwan Rafiq', 'Abeykoon Bandaranike Chakladar Dissanaika Ekanayaka Galappathi Hossainpur Illangasinha Jayakodi Kulatunge Liyanapathi Munasingha Nawarathna Pathiragoda Ranawickra Samarakkody Talukdarin Weragoda'],
+  ].map((l) => l.map((x) => x.split(' ')));
+  // The kinds of youngster in every class, and how the balls of each kind tend to end: singles for an anchor, sixes for a finisher, and so on.
+  // [role, place in the order, bat, bowl, style], with the seven endings as in the profiles. His level is set afterwards, whatever these add up to.
+  const TAIL = [1, -6, -10, -12, -20, -24, 30], KINDS = {
+    opener: ['Batter', 1.7, [-6, 2, 3, 3, 14, 4, -10]], anchor: ['Batter', 3.4, [-4, 9, 5, 2, 4, -10, -16]], finisher: ['Batter', 5.6, [-2, -5, 1, 1, 4, 28, -6]],
+    keeper: ['Keeper', 3, [-4, 3, 4, 1, 8, 8, -12]], seamer: ['All-rounder', 5.8, [-2, -3, 0, -3, 4, 22, -3], [0, 0, 0, -1, -3, -2, 8], 'Right arm medium fast'], spinner: ['All-rounder', 5, [-4, 4, 3, 0, 3, 4, -8], [1, 4, -2, -2, -16, -6, 4], 'Right arm offbreak'],
+    swing: ['Bowler', 9, TAIL, [8, -5, -2, -2, -2, -16, 12], 'Right arm fast medium'], left: ['Bowler', 9.6, TAIL, [5, -3, -1, -2, -1, -14, 14], 'Left arm fast medium'], fast: ['Bowler', 9.8, TAIL, [7, -8, -3, -2, 2, -18, 13], 'Right arm fast'],
+    wrist: ['Bowler', 8.8, TAIL, [1, 2, -3, -2, -14, 2, 14], 'Legbreak googly'], orthodox: ['Bowler', 8.2, TAIL, [5, 4, -4, -3, -26, -16, 3], 'Slow left arm orthodox'], off: ['Bowler', 8, TAIL, [4, 4, -3, -3, -20, -12, 5], 'Right arm offbreak'],
+  };
+  const CLASS = 'opener opener opener anchor anchor anchor finisher finisher keeper keeper keeper seamer spinner spinner swing swing left left fast fast fast wrist orthodox off'.split(' ');
+
+  // The same random numbers every time for the same words: form and New Blood need no saving, only the career's seed.
+  function lucky(text) {
     let h = 2166136261;
     for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-    const rng = random(h);
-    return Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
+    return random(h);
   }
+  const bell = (rng) => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
+  const dice = (text) => bell(lucky(text));
   // A player's form in season `no`: 0 in the first, then 0.6 of last season's plus a fresh draw, with a spread of about one step.
   function form(seed, id, no) {
     let f = 0;
@@ -95,8 +130,8 @@
   function Season(E, data) {
     const REAL = data.real || null, far = new Set(REAL ? REAL.clubs.flatMap((x) => x.abroad) : []), ABROAD = 4;      // an IPL eleven has at most four men from overseas
     const byId = new Map(data.players.concat(REAL ? REAL.players : []).map((q) => [q.id, q])), year = +data.meta.last.slice(0, 4), value = data.tables.value;
-    const get = (id) => byId.get(id), men = (l) => l.map(get);
-    const POOLS = {now: (q) => q.last >= year - 1, all: () => true, ipl: (q) => q.lg.includes(0)};
+    const get = (id) => byId.get(id) || youngster(id), men = (l) => l.map(get);
+    const POOLS = {now: (q, s) => q.last >= ((s && s.since) || year) - 1, all: () => true, ipl: (q) => q.lg.includes(0)};
     const groundOf = (s, t) => Math.max(0, data.grounds.findIndex((g) => g.name === s.homes[t]));      // 0 is the neutral ground
     const picked = (s) => s.squads.reduce((n, l) => n + l.length, 0);
     const legal = (l) => { const n = E.needs(l); return l.length >= 11 && !n.bowlers && !n.keeper; };
@@ -105,7 +140,7 @@
     // o: {name, ground (its name), pool, knocks}. Team 0 is the user.
     function create(o, rng) {
       const others = shuffle(data.grounds.filter((g) => g.city && g.name !== o.ground), rng).slice(0, TEAMS - 1);
-      return {v: VERSION, stage: 'draft', pool: o.pool, knocks: o.knocks !== false, names: [o.name, ...others.map((g) => NAMES[g.name] || g.city)],
+      return {v: VERSION, stage: 'draft', pool: o.pool, knocks: o.knocks !== false, blood: o.blood !== false, since: year, names: [o.name, ...others.map((g) => NAMES[g.name] || g.city)],
         homes: [o.ground, ...others.map((g) => g.name)], skill: [null, ...shuffle(RIVALS, rng)], order: shuffle([...Array(TEAMS).keys()], rng),
         squads: Array.from({length: TEAMS}, () => []), called: {}, xi: [], round: 0, league: [], finals: [], stats: {}, load: {}, out: {}, swaps: [], news: [], best: null};
     }
@@ -133,9 +168,21 @@
     }
     function pool(s) {
       const gone = new Set(s.squads.flat());
-      return data.players.filter((q) => !gone.has(q.id) && POOLS[s.pool](q));
+      return everyone(s).filter((q) => !gone.has(q.id));
     }
-    const everyone = (s) => data.players.filter(POOLS[s.pool]);
+    // Every player there is this season: the real ones who haven't retired, and the youngsters who have arrived.
+    let all = [], allFor = '';
+    function everyone(s) {
+      const time = s.time || 0, key = `${s.pool}:${s.since}:${time ? s.seed : ''}:${time}`;
+      if (allFor !== key) {
+        all = data.players.filter((q) => POOLS[s.pool](q, s));
+        for (let k = 1; k <= time; k++) all.push(...arrivals(s, k));
+        if (time) all = all.filter((q) => !retired(s, q.id));
+        allFor = key;
+      }
+      return all;
+    }
+    const around = (s, q) => (q.young ? q.young <= (s.time || 0) : POOLS[s.pool](q, s)) && !retired(s, q.id);
     const mayTake = (s, t, q) => E.allowed(men(s.squads[t]), q, SQUAD);
     function take(s, q, rng) {
       const t = turn(s);
@@ -154,6 +201,7 @@
       const n = {v: VERSION, stage: 'keep', pool: s.pool, knocks: s.knocks, names: s.names.slice(), homes: s.homes.slice(), skill: s.skill.slice(), order: shuffle(s.order, rng),
         squads: s.squads.map((l) => l.slice()), called: {}, xi: [], round: 0, league: [], finals: [], stats: {}, load: {}, out: {}, swaps: [], news: [], best: null,
         no: (s.no || 1) + 1, seed: s.seed == null ? Math.floor(rng() * 1e9) : s.seed};
+      if (s.time || s.blood) Object.assign(n, {blood: !!s.blood, since: s.since || year, time: (s.time || 0) + (s.blood ? 1 : 0), trips: {}});
       n.squads.flat().forEach((id) => { n.called[id] = s.called[id]; });
       return n;
     }
@@ -174,16 +222,141 @@
     }
     const formOf = (s, id) => (s.knocks && s.no > 1 ? form(s.seed, id, s.no) : 0);
     // The player this season, with his form but rested; and as he is today, tired or not. His file entry itself if neither changes him.
+    // The years count too, once New Blood has been on for an off-season.
+    const lift = (s, id) => 100 * FORM.step * formOf(s, id) + (s.time ? grown(s, id) : 0);
     let kept = new Map(), keptFor = '';
+    function remember(s, key, make) {
+      const now = `${s.seed}:${s.no}:${s.knocks}:${s.since}:${s.time}`;
+      if (keptFor !== now) { kept = new Map(); keptFor = now; }
+      if (!kept.has(key)) kept.set(key, make());
+      return kept.get(key);
+    }
     function fresh(s, id) {
-      if (!s.knocks || !(s.no > 1)) return get(id);
-      if (keptFor !== `${s.seed}:${s.no}`) { kept = new Map(); keptFor = `${s.seed}:${s.no}`; }
-      if (!kept.has(id)) kept.set(id, tilted(get(id), -100 * FORM.step * formOf(s, id)));
-      return kept.get(id);
+      if (!(s.no > 1) || !(s.knocks || s.time)) return get(id);
+      return remember(s, id, () => tilted(get(id), -lift(s, id)));
     }
     function today(s, id) {
       const x = 100 * LOAD.worst * tired(s, id);
-      return x ? tilted(get(id), x - 100 * FORM.step * formOf(s, id)) : fresh(s, id);
+      return x ? tilted(get(id), x - lift(s, id)) : fresh(s, id);
+    }
+
+    // ---------- New Blood: ageing, retirement and youngsters (invented) ----------
+    // A youngster's id says everything about him: y, the pool's first letter, the career's seed, his class and his place in it.
+    const CODE = /^y([nai])([0-9a-z]+)\.(\d+)\.(\d+)$/, LETTER = {n: 'now', a: 'all', i: 'ipl'};
+    const born = new Map(), ladders = {}, names = new Map();
+    const arrivals = (s, k) => CLASS.map((x, i) => get(`y${s.pool[0]}${s.seed.toString(36)}.${k}.${i}`));
+    const classOf = (id) => { const m = CODE.exec(id); return m ? +m[3] : 0; };      // 0: a real player
+    // The pool's bat and bowl scores, best first, before anybody aged. Youngsters peak at a place on these lists, so the standard keeps to the pool's own.
+    function ladder(pool) {
+      if (!ladders[pool]) {
+        const l = data.players.filter((q) => POOLS[pool](q)), sort = (x) => x.sort((a, b) => b - a), bat = sort(l.map(E.batScore)), bowl = sort(l.filter(E.canBowl).map(E.bowlScore));
+        ladders[pool] = {bat, bowl, top: [bat[0], bowl[0]], good: [bat[Math.min(30, bat.length - 1)], bowl[Math.min(30, bowl.length - 1)]]};
+      }
+      return ladders[pool];
+    }
+    const rung = (l, x) => { const i = Math.min(l.length - 2, Math.floor(x)); return l[i] + Math.min(1, x - i) * (l[i + 1] - l[i]); };
+    // Tilts a player's batting or bowling until it scores `aim`.
+    function setTo(q, aim, bowl) {
+      const at = (x) => tilted(bowl ? Object.assign({}, q, {batf: null}) : Object.assign({}, q, {bowlf: null}), x), score = bowl ? E.bowlScore : E.batScore;
+      let lo = -60, hi = 60;
+      for (let n = 0; n < 24; n++) { const x = (lo + hi) / 2; if (score(at(x)) > aim) lo = x; else hi = x; }
+      return at(hi)[bowl ? 'bowlf' : 'batf'].map((f) => f.map((v) => Math.round(10 * v) / 10));
+    }
+    function called(seed, n) {
+      if (!names.has(seed)) names.set(seed, shuffle(PEOPLE.flatMap(([a, b]) => a.flatMap((x) => b.map((y) => `${x} ${y}`))), lucky(`${seed}:names`)));
+      const l = names.get(seed);
+      return l[n % l.length] + (n < l.length ? '' : ' II');
+    }
+    function youngster(id) {
+      if (born.has(id)) return born.get(id);
+      const m = typeof id === 'string' && CODE.exec(id), k = m ? +m[3] : 0, i = m ? +m[4] : 0;
+      if (!m || k < 1 || k > 500 || i >= CLASS.length) return undefined;
+      const rng = lucky(id), L = ladder(LETTER[m[1]]), kind = CLASS[i], [role, pos, bat, bowl, style] = KINDS[kind], both = role === 'All-rounder';
+      const age = BLOOD.ages[0] + Math.floor(BLOOD.ages[1] * rng()), jitter = (f, by) => f.map((v) => v + by * bell(rng)), side = 4 * bell(rng);
+      // where he would peak, if his luck is neither good nor bad. The first classes are the best: they replace more men than later ones.
+      const years = BLOOD.years[0] + (BLOOD.years[1] - BLOOD.years[0]) * Math.max(0, Math.min(1, (k - BLOOD.easy[0]) / (BLOOD.easy[1] - BLOOD.easy[0])));
+      const share = CLASS.filter((x) => (KINDS[x][3] ? 1 : 0) === (bowl ? 1 : 0)).length * years, peak = [rng(), rng()];
+      let bats = bowl && !both ? (style.includes('fast') ? -0.34 : -0.2) + 0.13 * bell(rng) : rung(L.bat, (both ? 1.4 : 1) * share * peak[0]), bowls = bowl ? rung(L.bowl, (both ? 1.5 : 1) * share * peak[1]) : null;
+      const q = {id, name: called(parseInt(m[2], 36), (k - 1) * CLASS.length + i), pos: Math.round(10 * Math.max(1, pos + 0.6 * bell(rng))) / 10, wide: 1, last: year, lg: [], balls: [0, 0], true: [null, null], weighed: true, role, age, young: k,
+        batf: [jitter(bat, 3), jitter(bat, 3), jitter(bat, 3), jitter([0, side / 2, 0, 0, side, side, -side / 2], 1), jitter([0, -side / 2, 0, 0, -side, -side, side / 2], 1)]};
+      if (bowl) Object.assign(q, {bowlf: [jitter(bowl, 3), jitter(bowl, 3), jitter(bowl, 3)], style, type: /break|orthodox/.test(style) ? 1 : 0});
+      if (role === 'Keeper') q.keep = 10;
+      q.batf = [...setTo(q, bats, false).slice(0, 3), ...q.batf.slice(3).map((f) => f.map((v) => Math.round(v)))];
+      if (bowl) q.bowlf = setTo(q, bowls, true);
+      // and back to what he is now
+      let less = 0;
+      for (let a = BLOOD.prime - 1; a > age; a--) less += (BLOOD.grow[a] || 0) * room(tilted(q, less), L);
+      const now = tilted(q, less), round = (l) => l && l.map((f) => f.map((v) => Math.round(10 * v) / 10));
+      Object.assign(q, {batf: round(now.batf), bowlf: round(now.bowlf), ready: false});
+      q.bat = Math.round(1000 * E.batScore(q)) / 10;
+      if (!q.bowlf) delete q.bowlf;
+      born.set(id, q);
+      return q;
+    }
+    // How much of a year's growth a player still gets: all of it up to the pool's 30th best, none at its best.
+    function room(q, L) {
+      const at = (x, i) => (x == null ? 0 : (x - L.good[i]) / (L.top[i] - L.good[i]));
+      return Math.max(0, Math.min(1, 1 - Math.max(at(E.batScore(q), 0), at(E.bowlScore(q), 1))));
+    }
+    // How old he is in this season. Where no birth date is known he counts as `usual` in his first year on record, the median of the men whose
+    // dates are known. A man who had stopped playing comes back at the age he stopped.
+    function ageAt(s, q, k) {
+      if (q.young) return q.age + k - q.young;
+      const from = Math.min(s.since || year, q.last) + 1 + k;
+      return from - (q.born || (q.first ? q.first - BLOOD.usual : from - k - 28));
+    }
+    const age = (s, id) => ageAt(s, get(id), s.time || 0);
+    // What the years have done to him, season by season: {gain: [.., level gained by season k], end: the off-season he retired in}.
+    let lives = new Map(), livesFor = '';
+    function life(s, id) {
+      const key = `${s.pool}:${s.seed}:${s.since}`;
+      if (livesFor !== key) { lives = new Map(); livesFor = key; }
+      const q = get(id), from = q.young || 0;
+      if (!lives.has(id)) lives.set(id, {gain: [], end: null, at: from});
+      const x = lives.get(id), L = ladder(s.pool);
+      while (x.at < s.time) {
+        const k = ++x.at, a = ageAt(s, q, k), was = x.gain[k - 1] || 0, rng = lucky(`${s.seed}:${id}:life:${k}`), up = BLOOD.grow[a] || 0, by = bell(rng) * BLOOD.luck[a < BLOOD.prime ? 0 : 1] * (q.role === 'All-rounder' ? BLOOD.both : 1);
+        let now = was + (up ? up * room(tilted(q, -was), L) : -(a > 37 ? BLOOD.fade[37] : BLOOD.fade[a] || 0)) + by;
+        if (now > was && room(tilted(q, -now), L) <= 0) now = Math.max(was, was + (now - was) * room(tilted(q, -was), L));
+        x.gain[k] = Math.round(100 * now) / 100;
+        if (x.end == null && rng() < (a >= BLOOD.last ? 1 : a > 43 ? BLOOD.quit[43] : BLOOD.quit[a] || 0)) x.end = k;
+      }
+      return x;
+    }
+    const grown = (s, id) => life(s, id).gain[s.time] || 0;
+    // How far he moved this off-season, form apart.
+    const trend = (s, id) => (s.time && classOf(id) !== s.time ? grown(s, id) - (life(s, id).gain[s.time - 1] || 0) : 0);
+    // The off-season he retired in, or null.
+    const retired = (s, id) => { if (!s.time) return null; const {end} = life(s, id); return end != null && end <= s.time ? end : null; };
+    // This off-season's youngsters are seen through a fog until the auction is over. Then the season starts, and everybody can see what they are.
+    const isNew = (s, id) => !!s.blood && s.time > 0 && classOf(id) === s.time;
+    const foggy = (s, id) => (s.stage === 'keep' || s.stage === 'auction') && isNew(s, id);
+    // The user's range for a youngster, as how far his true level may be below and above: always around the truth, and inside the last one after every trip.
+    function range(s, id, trips) {
+      const rng = lucky(`${s.seed}:${id}:fog`), p = 0.12 + 0.76 * rng();
+      let lo = -p * BLOOD.fog, hi = (1 - p) * BLOOD.fog;
+      for (let n = trips == null ? (s.trips || {})[id] || 0 : trips; n > 0; n--) { lo *= BLOOD.clear[0] + BLOOD.clear[1] * rng(); hi *= BLOOD.clear[0] + BLOOD.clear[1] * rng(); }
+      return [lo, hi];
+    }
+    // A player as team t sees him: the user by the middle of his range, a computer team by its own guess. No team: what anybody sees without scouting.
+    function seen(s, id, t) {
+      if (!foggy(s, id)) return fresh(s, id);
+      const [lo, hi] = range(s, id, t === 0 ? null : 0), mid = (lo + hi) / 2, eye = t ? BLOOD.eyes[s.skill[t]] : null;
+      const off = eye == null ? mid : Math.max(-BLOOD.fog, Math.min(BLOOD.fog, 0.25 * BLOOD.fog * eye * dice(`${s.seed}:${s.names[t]}:${id}:eye`)));
+      return remember(s, `${id}:${off}`, () => tilted(fresh(s, id), -off));
+    }
+    // The same man at the two ends of the user's range.
+    const ends = (s, id) => (foggy(s, id) ? range(s, id).map((x) => remember(s, `${id}:${x}`, () => tilted(fresh(s, id), -x))) : null);
+    const tripsLeft = (s) => BLOOD.trips - Object.values(s.trips || {}).reduce((a, b) => a + b, 0);
+    function scout(s, id) {
+      if (s.stage !== 'keep' || !foggy(s, id) || tripsLeft(s) < 1 || (s.trips[id] || 0) >= BLOOD.looks) return false;
+      s.trips[id] = (s.trips[id] || 0) + 1;
+      return true;
+    }
+    // Switches New Blood on or off, before the auction only. Off: this off-season never happened, and time stands still from here.
+    function setBlood(s, on) {
+      if (s.stage !== 'keep' || !!s.blood === !!on) return;
+      s.blood = !!on; s.since = s.since || year; s.time = Math.max(0, (s.time || 0) + (on ? 1 : -1)); s.trips = {};
     }
     function setKnocks(s, on) { s.knocks = on; s.load = {}; s.out = {}; }
     function afterMatch(s, games, rng) {            // games: [{teams, innings}] just played
@@ -319,6 +492,15 @@
       const played = s.league.findIndex((l) => !l.length || l.some((g) => !g.inn)), n = played < 0 ? s.league.length : played;
       return Array.from({length: n}, (_, i) => { const at = []; table(s.league.slice(0, i + 1).flat(), s.names.length).forEach((r, j) => { at[r.team] = j + 1; }); return at; });
     }
+    // This season's youngsters who were signed, the most valuable first: [{id, name, team, price, x: his figures}].
+    function newcomers(s) {
+      const none = {m: 0, r: 0, w: 0, v: 0};
+      return Object.keys(s.paid || {}).filter((id) => get(id)).map((id) => ({id, name: get(id).name, team: s.squads.findIndex((l) => l.includes(id)), price: s.paid[id], x: s.stats[id] || none})).sort((a, b) => b.x.v - a.x.v);
+    }
+    // "the $0.3m youngster you scouted"
+    const story = (s, r) => `the $${(r.price / 10).toFixed(1)}m youngster ${r.team ? `${s.names[r.team]} signed` : (s.trips || {})[r.id] ? 'you scouted' : 'you signed'}`;
+    // "612 runs", "18 wickets" or both, whichever he is there for.
+    const haul = (x) => [(x.r >= 100 || x.r >= 12 * x.w) && `${x.r} run${x.r === 1 ? '' : 's'}`, x.w > 0 && (x.w > 4 || x.r < 12 * x.w) && `${x.w} wicket${x.w === 1 ? '' : 's'}`].filter(Boolean).join(' and ');
     // What people are talking about after a league round: at most three lines, the biggest first, each true of matches that were played.
     function headlines(s) {
       const n = s.round, out = [], add = (size, text) => out.push({size, text});
@@ -344,7 +526,15 @@
       }
       if (star) {
         const id = star.g.star, t = s.squads.findIndex((l) => l.includes(id));
-        add(20 + star.size / 3, `${s.called[id]} starred with ${star.g.starFor}${t < 0 ? '' : ` for ${you(t)}`}.`);
+        const young = newcomers(s).find((r) => r.id === id && r.team >= 0);
+        if (young) add(40 + star.size / 3, `${young.name}, ${story(s, young)}, starred with ${star.g.starFor}.`);
+        else add(20 + star.size / 3, `${s.called[id]} starred with ${star.g.starFor}${t < 0 ? '' : ` for ${you(t)}`}.`);
+      }
+      if (n === 5 || n === 10 || n === ROUNDS) {           // hits and flops among the youngsters, yours before others
+        const l = newcomers(s).filter((r) => r.team >= 0 && r.x.m >= n / 2), hit = l.filter((r) => r.x.v > 3 * n).sort((a, b) => (b.team === 0) - (a.team === 0) || b.x.v - a.x.v)[0];
+        const flop = l.filter((r) => r.price >= 5 && r.x.v < -2 * n).sort((a, b) => (b.team === 0) - (a.team === 0) || a.x.v - b.x.v)[0];
+        if (hit) add(hit.team ? 56 : 90, `${hit.name}, ${story(s, hit)}, has ${haul(hit.x)} after ${n} rounds.`);
+        if (flop) add(flop.team ? 44 : 70, `${flop.name}, ${story(s, flop)}, has only ${haul(flop.x)} in ${flop.x.m} matches.`);
       }
       return out.sort((a, b) => b.size - a.size).slice(0, 3).map((x) => x.text);
     }
@@ -382,7 +572,7 @@
     // Why the swap can't be made, or null. Both the squad and the men fit today must still make an eleven.
     function swapFault(s, t, out, q) {
       const squad = s.squads[t].filter((id) => id !== out).concat([q.id]);
-      if (!s.squads[t].includes(out) || s.squads.some((l) => l.includes(q.id)) || !POOLS[s.pool](q)) return 'He isn’t available.';
+      if (!s.squads[t].includes(out) || s.squads.some((l) => l.includes(q.id)) || !around(s, q)) return 'He isn’t available.';
       return legal(men(squad)) && legal(men(squad.filter((id) => !missing(s, id)))) ? null : 'You would be short of five bowlers or a keeper.';
     }
     // What a man who changes teams half-way had done for the one he leaves, so a club's records stay its own.
@@ -461,6 +651,8 @@
         const early = ['draft', 'keep', 'auction'].includes(s.stage);
         if (s.real && (s.real !== REAL.season || !whole(s.codes, TEAMS) || early || s.stage === 'window')) return null;
         if (s.no != null && !(s.no >= 1 && Number.isFinite(s.seed))) return null;
+        if (s.time != null && !(Number.isInteger(s.time) && s.time >= 0 && s.time < s.no && Number.isInteger(s.seed) && Number.isInteger(s.since))) return null;
+        for (const k of ['trips', 'paid']) if (s[k] != null && (typeof s[k] !== 'object' || Array.isArray(s[k]))) s[k] = {};
         if ((!early && !whole(s.league, ROUNDS)) || s.squads.some((l) => (early && s.stage !== 'keep' ? l.length > SQUAD : s.real ? l.length < 11 : l.length !== SQUAD))) return null;
         if (all.some((id) => !get(id))) s.news = [];
         s.squads.forEach((l, t) => {
@@ -484,8 +676,8 @@
       } catch (e) { return null; }
     }
 
-    return {create, real, overseas, field, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
+    return {newcomers, story, haul, trend, ladder, isNew, foggy, seen, ends, retired, age, scout, tripsLeft, setBlood, classOf, arrivals, create, real, overseas, field, turn, wait, pool, mayTake, take, choose, picked, get, men, today, fresh, formOf, everyone, next, kickOff, mend, trade, doneFor, tired, missing, setKnocks, pickXI, fault, sides, env, groundOf, games, yours, play, standings,
       champion, finish, race, headlines, swapFault, swap, closeWindow, leaders, dreamTeam, best, restore, legal};
   }
-  return {Season, fixtures, iplFixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
+  return {Season, BLOOD, PEOPLE, fixtures, iplFixtures, table, snake, form, dice, shuffle, SKILL, TEAMS, SQUAD, PICKS, ROUNDS, FINALS};
 });
