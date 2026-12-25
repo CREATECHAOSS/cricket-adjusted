@@ -327,9 +327,10 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
     ball.visible = true; tail.count = 0;
     banner('CRICKET, ADJUSTED');
   }
-  // o is what assets/last-over-core.js says became of it; at is when he swung (seconds after release), or null if he didn't.
-  function hit(o, at) {
+  // o is what assets/last-over-core.js says became of it; at is when he swung (seconds after release), or null if he didn't; i as in bowl().
+  function hit(o, at, i) {
     if (!now || !now.waiting) return;
+    if (i) info = i;
     const when = at == null ? now.d.arrive : Math.max(now.d.arrive, at + 0.03), p = struck(now.d, o, when);
     const dir = o.path ? [Math.sin(o.path.a), Math.cos(o.path.a)] : [0, 1], last = p.segs[p.segs.length - 1].b;
     Object.assign(now, {waiting: false, e: {kind: o.kind, bat: o.bat, runs: o.runs}, p, dir, contact: p.contact == null ? now.d.arrive : p.contact, swung: at, stroke: at == null ? 'leave' : dir[0] < -0.45 || (!o.path && o.shot.zone === 'leg') ? 'pull' : 'drive',
@@ -461,7 +462,7 @@ transformed.y+=joy*.6*abs(sin(uTime*(5.+3.*aSeat.x)+aSeat.x*6.28))+(uWave<-1.?0.
   }
   const stage = () => { held = true; aim(BEHIND, DOWN_THE_PITCH, 27 * clamp(1.5 / camera.aspect, 1, 1.7), 1); idle = 0; };      // back behind the batter, to see the field
   return {scene, camera, bowl, frame, board, bowlTo, hit, waiting: () => !!now && now.waiting, clock: () => (now ? now.t : null), again: () => { if (now && now.waiting) Object.assign(now, {t: -RUNUP, marks: {}, flown: []}); },
-    set: (list) => { if (!now) { field = list; reset(); places(); stage(); } },
+    set: (list) => { if (!now) { field = list || FIELD; reset(); places(); stage(); } },
     skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); idle = 0; held = false; },
     mode: (m) => { mode = m; }, state: () => ({now, men, ball})};
 }
@@ -506,7 +507,7 @@ export async function mount(host, three) {
     play(e, info, rate = 1) { finish(); speed = rate; if (!seen || document.hidden) { w.board(info); return Promise.resolve(); } w.bowl(e, info); wake(); return new Promise((ok) => { done = ok; }); },
     // A ball the reader faces. clock(stamp) is seconds since the bowler let go, at a moment on performance.now()'s clock; hit() decides the ball.
     bowlTo(d, info, rate = 1) { finish(); speed = rate; w.bowlTo(d, info); wake(); return new Promise((ok) => { done = ok; }); },
-    clock(stamp) { const t = w.clock(); return t == null ? null : t + clamp((stamp - last) / 1000, 0, 0.1) * speed; }, hit: (o, at) => w.hit(o, at), set: (l) => { w.set(l); wake(); },
+    clock(stamp) { const t = w.clock(); return t == null ? null : t + clamp((stamp - last) / 1000, 0, 0.1) * speed; }, hit: (o, at, i) => w.hit(o, at, i), set: (l) => { w.set(l); wake(); },
     skip: finish, busy: () => !!done, win: (side) => { w.win(side); wake(); }, board: (i) => { w.board(i); wake(); },
     view(m) { w.mode(m); orbit.enabled = m === 'free'; el.style.touchAction = m === 'free' ? 'none' : 'pan-y'; if (m === 'free') { w.camera.position.set(0, 24, -52); w.camera.fov = 45; w.camera.updateProjectionMatrix(); orbit.target.set(0, 1, 2); orbit.update(); } stir = performance.now(); wake(); },
     close() { closed = true; finish(); cancelAnimationFrame(raf); size.disconnect(); sight.disconnect(); document.removeEventListener('visibilitychange', onHide); orbit.dispose(); w.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m.map) m.map.dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); }); renderer.dispose(); renderer.forceContextLoss(); el.remove(); },

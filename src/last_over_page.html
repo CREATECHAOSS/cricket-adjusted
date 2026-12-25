@@ -1,0 +1,94 @@
+<!-- The Last Over: bat through the last over of a real IPL chase. Drawn by assets/last-over.js and assets/stadium.mjs, ruled by
+     assets/last-over-core.js, from data/last-over/chases.json (scripts/last_over.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.lo{display:flex;flex-direction:column;gap:22px}
+.lo [hidden]{display:none!important}
+#lo-stage{display:flex;flex-direction:column;gap:18px;min-width:0}
+.lo-h{margin:10px 0 0;font:600 22px/1.2 var(--font-anthropic-serif)}
+.lo-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lo-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.lo-pick{display:block;width:100%;padding:13px 15px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:13.5px;line-height:1.45;text-align:left;cursor:pointer}
+.lo-pick:hover{border-color:var(--accent)}
+.lo-pick:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lo-pick b{display:block;font-size:15px;font-weight:600}
+.lo-pick small{display:block;color:var(--color-fg-muted);font-size:12.5px}
+.lo-pick i{float:right;margin-left:8px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--color-ok)}
+.lo-pick i.is-tried{color:var(--color-fg-muted)}
+.lo-find{display:grid;gap:6px;max-width:520px;font-size:14px;font-weight:600}
+.lo-find input{width:100%;min-height:44px}
+.lo-top{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between}
+.lo-need{margin:0;font:600 clamp(24px,4vw,36px)/1.12 var(--font-anthropic-serif);letter-spacing:-.015em}
+.lo-who{margin:0;font-size:14.5px;line-height:1.5}
+.lo-who span{color:var(--color-fg-muted)}
+.lo-balls{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.lo-balls li{display:grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);font-size:13px;font-weight:600}
+.lo-balls .is-4{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.lo-balls .is-6{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--color-panel)}
+.lo-balls .is-w{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-bg)}
+.lo-balls .is-to{border-style:dashed;color:var(--color-fg-muted);font-weight:400}
+.lo-field{position:relative;aspect-ratio:16/9;max-height:66vh;width:100%;border-radius:12px;overflow:hidden;background:#0b1430;color:#fff;isolation:isolate;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.lo-field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lo-field.is-flat{background:linear-gradient(#12203f,#17375a 34%,#2c6a33 34%,#3f8433)}
+.lo-map{position:absolute;z-index:2;left:10px;top:10px;width:clamp(112px,23%,200px);border-radius:50%;filter:drop-shadow(0 2px 6px rgb(0 0 0/.4))}
+.is-flat .lo-map{left:50%;top:4%;width:auto;height:74%;transform:translateX(-50%)}
+.lo-map svg{display:block;width:100%;height:100%}
+.lo-map path[data-zone]{fill:rgb(255 255 255/.06);stroke:none;cursor:pointer}
+.lo-map path[data-zone].is-on{fill:rgb(255 178 122/.36)}
+.lo-tools{position:absolute;z-index:3;right:10px;top:10px;display:flex;gap:6px}
+.lo-tools button{min-height:36px;padding:0 13px;border:1px solid rgb(255 255 255/.28);border-radius:999px;background:rgb(8 14 34/.66);color:#fff;font:600 13px/1 var(--font-anthropic-sans);cursor:pointer}
+.lo-tools button:focus-visible{outline:3px solid #ffb27a;outline-offset:2px}
+.lo-say{position:absolute;z-index:2;left:12px;right:12px;bottom:58px;margin:0;display:flex;justify-content:center;pointer-events:none;text-align:center}
+.lo-say span{padding:8px 15px;border-radius:9px;background:rgb(8 14 34/.8);font:600 16px/1.35 var(--font-anthropic-sans)}
+.lo-say span:empty{display:none}
+.lo-say.is-big span{font-size:clamp(20px,3.4vw,30px)}
+.lo-bar{position:absolute;z-index:2;left:50%;bottom:14px;width:min(92%,640px);height:32px;transform:translateX(-50%);border:1px solid rgb(255 255 255/.34);border-radius:999px;background:rgb(8 14 34/.78);overflow:hidden;pointer-events:none}
+.lo-bar i{position:absolute;top:0;bottom:0}
+.lo-bar .lo-ok{background:#c98a3a}
+.lo-bar .lo-clean{background:#58c98d}
+.lo-bar .lo-mark{width:6px;margin-left:-3px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px rgb(8 14 34/.7);will-change:left}
+.lo-bar small{position:absolute;inset:0;display:grid;place-items:center;font:600 12.5px/1 var(--font-anthropic-sans);color:#dfe6fb}
+.lo-shots{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(150px,1.4fr);gap:10px}
+.lo-shots>div{display:flex;border:1px solid var(--color-border-line);border-radius:10px;overflow:hidden;background:var(--color-panel)}
+.lo-shots>div button{flex:1 1 0;min-width:0;min-height:52px;padding:4px 8px;border:0;background:none;color:var(--color-fg);font:600 14px/1.2 var(--font-anthropic-sans);cursor:pointer;touch-action:manipulation}
+.lo-shots>div button+button{border-left:1px solid var(--color-border-line)}
+.lo-shots>div button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.lo-shots button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.lo-shots .lo-go{min-height:52px;height:auto;border-radius:10px;font-size:17px;touch-action:manipulation}
+.lo-end{display:flex;flex-direction:column;gap:14px}
+.lo-end:focus{outline:none}
+.lo-won{margin:0;font:600 clamp(28px,5vw,44px)/1.08 var(--font-anthropic-serif);letter-spacing:-.015em}
+.lo-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.lo-two section{padding:14px 16px;border:1px solid var(--color-border-line);border-radius:10px;border-top:4px solid var(--accent)}
+.lo-two section+section{border-top-color:var(--series-2)}
+.lo-two h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.lo-two p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.lo-two .lo-balls+p{margin:10px 0 0;color:var(--color-fg-muted);font-size:13px}
+@media (max-width:640px){
+  .lo-field{aspect-ratio:1/1;max-height:54vh}
+  .lo-shots{grid-template-columns:minmax(0,1fr)}
+  .lo-shots .lo-go{min-height:60px;order:-1}
+  .lo-map{width:31%}
+  .lo-tools button{padding:0 10px;font-size:12px}
+}
+</style>
+
+<div class="tc lo" data-theme="editorial" id="lo">
+  <header class="tc-masthead" id="lo-head">
+    <p class="tc-eyebrow">The Last Over · Data through {{IPL.through}}</p>
+    <h1 class="tc-title">Six balls left. Can you finish it?</h1>
+    <p class="tc-lede">Take over a real IPL chase at the start of its last over. The target, the batters and the bowler are real. <b>You bat.</b></p>
+  </header>
+  <p class="tc-vh" id="lo-live" role="status" aria-live="polite"></p>
+  <div id="lo-stage"><p class="tc-note">Loading the chases…</p></div>
+  <details class="tc-card">
+    <summary class="tc-h3">How to play, and what is real</summary>
+    <p class="tc-p">Look at where the fielders are, pick a side of the ground, and choose to hit along the ground or in the air. Then face the ball and tap once, just before it reaches the bat. The bar shows when: green is the middle of the bat, orange is off-centre, and outside it you miss. Hit early and the ball goes towards leg; hit late and it goes towards off. A shot in the air can clear the rope, but it is harder to time and can be caught.</p>
+    <p class="tc-p"><b>On a keyboard:</b> the left, up and right arrows choose leg, straight or off, the down arrow swaps ground and air, and the space bar faces the ball and hits it.</p>
+    <p class="tc-p"><b>What is real:</b> the match, the target, who was batting, who came in next, who bowled the last over and what happened in it. How well the batter and bowler do at the end of an innings changes how much room you have: the bar is wider for AB de Villiers than for a number eleven, and narrower against Jasprit Bumrah. Those ratings are the ones <a href="../draft/">The Draft</a> plays with, and they cover whole careers.</p>
+    <p class="tc-p"><b>What is made up:</b> the field, where each ball pitches, how fast it comes and everything you do. The data records none of them. One bowler bowls the whole over, everyone bats right-handed, and there are no no-balls or byes.</p>
+    <p class="tc-p"><b>How hard is it?</b> We played every over {{LO_PLAYS}} times by computer. Timing every ball perfectly won {{LO_PERFECT}}% of them, being about 0.03 seconds out won {{LO_SHARP}}%, and 0.055 seconds out won {{LO_FAIR}}%. Tapping at random won {{LO_RANDOM}}%. The real batters won {{LO_REAL}} of the {{LO_CHASES}} chases.</p>
+  </details>
+</div>
+<script src="../assets/last-over-core.js"></script>
+<script src="../assets/last-over.js"></script>

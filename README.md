@@ -7,6 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
+- **The Last Over** (`last-over/`): a game. Take over a real IPL chase that came down to its last over and bat it yourself in the 3D stadium: pick a gap, time the shot, and compare with what really happened.
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
 - **Mystery Cricketer** (`mystery/`): a Test player to guess every day, in eight goes, from six clues.
@@ -81,6 +82,7 @@ Three things still need a person:
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
+| `last_over.py`, `last_over_check.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -230,6 +232,17 @@ node scripts/replay_check.js wp.json 4 120
 ```
 
 The second command holds its odds to the WPA model, which is built quite differently, and to the real results. On 4,804 random balls the two correlate at 0.95 and differ by 6.8 points on average; the Brier score is 0.173 for the engine and 0.175 for WPA. It favours the side batting first by 2 points. Both models have seen these matches, so this shows that they agree, not how well either would forecast.
+
+### The Last Over
+
+`/last-over/` puts the reader in for the last over of a real IPL chase. `scripts/last_over.py` finds them in `data/replay`: full matches where the chasing side needed 4 to 24 from the 20th over with a wicket in hand, plus Rinku Singh's 28 from five balls. The target, the batters still to come, the bowler and the real over are kept in `data/last-over/chases.json`.
+
+- `assets/last-over-core.js` holds the rules, with no drawing: the field, the ball, and what a shot does. **The field, line, length, speed and shot are made up**, because the data records none of them. One bowler bowls the over, everyone bats right-handed, and there are no no-balls or byes.
+- A tap is judged by how far it is from the right moment. How much room there is depends on the batter's and the bowler's ratings at the end of an innings (the Draft engine's), on the ball, and on the shot: in the air is harder than along the ground. Early goes to leg, late to off. Where the ball lands or rolls is then compared with where the fielders stand, so the field on the screen is the one that matters.
+- `node scripts/last_over_check.js` bats through every chase with imaginary players. A perfect one wins 92% of them, one about 0.03 seconds out 68%, one 0.055 seconds out 45%, and one tapping at random 4%. Hitting everything in the air anywhere costs 1.6 wickets an over. `--write` saves the figures the page quotes, and a test fails if the rules drift from them.
+- How hard it is for people hasn't been measured. The rules allow 0.02 seconds for the screen and the finger; a slow phone needs a slightly earlier tap.
+- A link holds the match and a seed, so whoever opens it gets the same fields and the same balls.
+- In 3D the ball leaves the bowler's hand before its result exists: `bowlTo()` in `assets/stadium.mjs` flies it to the bat, and `hit()` plans the rest from there with `struck()` in `stadium-plan.mjs`. Without WebGL, or for a reader who asks for less movement, a flat version with the same timing bar and rules takes over.
 
 ### Skyline
 

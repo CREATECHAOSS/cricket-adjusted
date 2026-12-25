@@ -87,12 +87,12 @@
   const nearest = (field, p) => field.reduce((best, f, i) => (Math.hypot(f[0] - p[0], f[1] - p[1]) < Math.hypot(field[best][0] - p[0], field[best][1] - p[1]) ? i : best), 0);
   // Where in his chosen part of the ground a batter would aim: the widest gap.
   function aim(field, zone, air) {
-    const [from, to] = ZONES[zone];
+    const [from, to] = ZONES[zone], turn = 2 * Math.PI, men = [];
+    field.forEach((f, i) => { if (i !== KEEPER && (i < DEEP || !air)) men.push([(Math.atan2(f[0], f[1] - BAT) + turn) % turn, i < DEEP ? 0 : 0.12, i < DEEP ? 1 : 1.4]); });
     let best = (from + to) / 2, most = -1;
     for (let a = from; a <= to; a += 0.03) {
-      const d = [Math.sin(a), Math.cos(a)];
       let room = 9;
-      field.forEach((f, i) => { if (i === KEEPER) return; const away = Math.abs(Math.atan2(f[0], f[1] - BAT) - Math.atan2(d[0], d[1])), g = Math.min(away, 2 * Math.PI - away); room = Math.min(room, i < DEEP ? g : air ? 9 : 0.12 + g * 1.4); });
+      for (const [b, extra, k] of men) { const g = Math.abs(a - b); room = Math.min(room, extra + k * Math.min(g, turn - g)); }
       if (room > most) { most = room; best = a; }
     }
     return best;
@@ -129,7 +129,7 @@
 
     const d = [Math.sin(a), Math.cos(a)], rope = toRope(d, ROPE), carry = Math.max(79 * power * (0.3 + 0.7 * q), 12);
     o.air = true;
-    if (carry > rope + 0.8) { o.path = {a, x: carry, peak: carry * 0.27}; return Object.assign(o, {bat: 6, runs: 6, t: 2.5 + carry / 130}); }
+    if (carry > rope - 1.5) { o.path = {a, x: carry, peak: carry * 0.27}; return Object.assign(o, {bat: 6, runs: 6, t: 2.5 + carry / 130}); }
     const at = point(d, carry), t = 1.1 + carry / 34 + 0.9 * (1 - q), by = nearest(s.field, at), away = Math.hypot(s.field[by][0] - at[0], s.field[by][1] - at[1]), reach = 2 + 7 * Math.max(t - 0.45, 0);
     o.path = {a, x: carry, peak: 3 + carry * 0.24};
     if (away < reach && rng() < (away < 0.55 * reach ? 0.94 : 0.7)) return Object.assign(o, {kind: 'wicket', how: 'caught', by, at, t});
