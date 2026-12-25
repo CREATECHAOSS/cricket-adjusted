@@ -171,7 +171,7 @@
           make('td.df-hide', null, q.role), make('td.tc-num', null, mark(q, 0)), make('td.tc-num', null, mark(q, 1)),
           make('td.tc-num', null, `${q.worth >= 0 ? '+' : '−'}${Math.abs(q.worth).toFixed(1)}`),
           o.price && make('td.tc-num', null, o.price(q)),
-          make('td', null, make(`button.tc-btn.df-pick${on ? '.tc-btn-primary' : ''}`, {type: 'button', 'aria-pressed': o.on ? String(on) : null, 'data-key': o.on ? `mark-${q.id}` : null, disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, on ? 'Marked' : verb)));
+          make('td', null, make(`button.tc-btn.df-pick${on ? '.tc-btn-primary' : ''}`, {type: 'button', 'aria-pressed': o.on ? String(on) : null, 'data-key': o.on ? `mark-${q.id}` : null, disabled: !mine || !fits, title: fits ? null : o.why || 'You must leave room for five bowlers and a keeper', 'aria-label': `${verb} ${q.name}`, onclick: () => o.take(q)}, ...(on ? [make('span.df-hide', null, 'Marked'), make('span.df-tick', null, '✓')] : [verb]))));
       }));
       info.textContent = rows.length ? `${rows.length} available${rows.length > 80 ? ', best 80 shown: search for anyone else' : ''}. Value is runs a match he adds to an average side.${rows.some((q) => q.span) ? ' For a new youngster it is a guess from the middle of his range.' : ''}` : 'Nobody matches. Try another role or name.';
     }
