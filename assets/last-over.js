@@ -44,7 +44,7 @@
       list.replaceChildren(...l.slice(0, shown).map(card)); more.hidden = l.length <= shown;
       count.textContent = l.length ? '' : 'No last over like that. Try a team, a player, a ground or a year.';
     };
-    const input = make('input', {id: 'lo-q', type: 'search', placeholder: 'Team, player, ground or year', autocomplete: 'off', oninput: () => { shown = 12; fill(); }});
+    const input = make('input.tc-search', {id: 'lo-q', type: 'search', placeholder: 'Team, player, ground or year', autocomplete: 'off', oninput: () => { shown = 12; fill(); }});
     const best = Object.values(store.get().best || {}), won = best.filter((b) => b.won === 2).length;
     fill();
     stage.replaceChildren(...[make('div.lo-row', null, button('Give me any last over', surprise, true), best.length > 0 && make('p.tc-note', null, `You’ve won ${won} of the ${many(best.length, 'chase')} you’ve tried.`)),
@@ -137,6 +137,7 @@
     if (o.bat === 4) return ['FOUR!', `${when}, ${side(o.path.a)}.`];
     return [o.bat ? many(o.bat, 'run') : 'No run', `${when}, ${o.ball.length === 'yorker' ? 'but it was a yorker' : o.air ? `dropping short ${side(o.path.a)}` : `fielded ${side(o.path.a)}`}.`];
   }
+  const sentence = (big, small) => (big && small ? `${big}${/[!.]$/.test(big) ? '' : '.'} ${small}` : big || small || '');
   const chip = (text, title) => { const w = /W|run out/.test(text); return make(`li${w ? '.is-w' : /^4$/.test(text) ? '.is-4' : /^6$/.test(text) ? '.is-6' : ''}`, {title}, text.replace(' run out', 'W').replace(/^0$/, '•')); };
 
   // ---------- an over ----------
@@ -187,7 +188,7 @@
       const m = s.men[s.on];
       need.textContent = s.done ? '' : `${short(c.team)} need ${s.need} from ${s.balls}`;
       who.replaceChildren(make('b', null, `${m.name} ${m.runs}`), make('span', null, ` (${m.balls}) facing `), make('b', null, s.bowler.name), make('span', null, `, ${s.bowler.spin ? 'spin' : 'pace'}. ${10 - s.out === 1 ? 'Last pair' : `${10 - s.out} wickets left`}.`));
-      balls.replaceChildren(...s.log.map((o) => chip(L.label(o), `${o.who}: ${words(o).join(' ')}`)), ...Array.from({length: s.done ? 0 : s.balls}, () => make('li.is-to', {'aria-hidden': 'true'}, '')));
+      balls.replaceChildren(...s.log.map((o) => chip(L.label(o), `${o.who}: ${sentence(...words(o))}`)), ...Array.from({length: s.done ? 0 : s.balls}, () => make('li.is-to', {'aria-hidden': 'true'}, '')));
       map.field(s);
     }
     function choose(part) {
@@ -196,13 +197,13 @@
       if (state !== 'watching' && state !== 'over') map.aim(s, shot);
       if (state === 'facing') target();
     }
-    function tell(big, small) { say.replaceChildren(big ? make('b', null, big) : '', big && small ? ' ' : '', small || ''); sayBox.classList.toggle('is-big', !!big); live.textContent = `${big} ${small || ''}`; }
+    function tell(big, small) { const all = sentence(big, small); say.replaceChildren(big ? make('b', null, big) : '', all.slice(big.length)); sayBox.classList.toggle('is-big', !!big); live.textContent = all; }
     function ready() {
       state = 'ready'; ball = null;
-      ground.set(s.field); map.field(s); map.aim(s, shot);
+      ground.set(s.field, 1); map.field(s); map.aim(s, shot);
       go.disabled = false; go.textContent = s.log.length ? 'Next ball' : 'Face the first ball';
       bar.classList.remove('is-live'); ok.style.width = clean.style.width = '0'; mark.style.left = '-9%'; hint.textContent = 'Pick your shot, then face the ball';
-      skip.hidden = true;
+      skip.hidden = true; flip.hidden = false;
     }
     const RIGHT = 78;                          // where on the bar the right moment is, in %
     const span = () => ball.arrive - L.LEAD + L.LAG, spot = (t) => t / span() * RIGHT;
@@ -213,7 +214,7 @@
     }
     function face() {
       ball = L.bowl(s); state = 'facing'; tell('', '');
-      go.textContent = 'Hit!'; hint.textContent = 'Here he comes…'; skip.hidden = true;
+      go.textContent = 'Hit!'; hint.textContent = 'Here he comes…'; skip.hidden = flip.hidden = true;
       if (!matchMedia('(min-width:641px)').matches) box.scrollIntoView({block: 'nearest'});
       const done = ground.bowlTo({...ball, field: s.field}, {side: 1, ...info()});
       done.then(() => { if (!closed && state === 'watching') settle(); });
@@ -249,7 +250,7 @@
       tell(...words(o)); show();
       if (!flat) map.path(o, 0);
       ground.board(info());
-      live.textContent = `${words(o).join(' ')} ${s.done ? '' : need.textContent}`;
+      live.textContent = `${sentence(...words(o))} ${s.done ? '' : need.textContent}`;
       if (s.done) finish(); else {
         const keep = o;
         ready();
@@ -276,7 +277,7 @@
 
     // ---------- how it ended ----------
     function finish() {
-      state = 'over'; controls.hidden = true; bar.hidden = true; skip.hidden = true;
+      state = 'over'; controls.hidden = true; bar.hidden = skip.hidden = flip.hidden = true;
       const won = s.done === 'won' ? 2 : s.done === 'tied' ? 1 : 0, real = c.won === 'yes' ? 2 : c.won === 'tie' ? 1 : 0, lost = s.out - c.out;
       const all = store.get(); all.best = all.best || {};
       const was = all.best[c.id], mine = {won, made: s.made, left: s.balls}, better = (a, b) => a.won - b.won || (a.won === 2 ? a.left - b.left : a.made - b.made);

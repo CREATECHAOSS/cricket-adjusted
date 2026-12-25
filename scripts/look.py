@@ -194,10 +194,11 @@ def last_over(page, shot):
         go.wait_for(timeout=90_000)
         if way == '3d' and not page.locator('.lo-field canvas').count():
             raise AssertionError('the 3D ground did not open')
+        page.wait_for_timeout(1500)                                    # the first picture of the ground takes a moment here
         shot(f'{way}-ready')
         for ball in range(12):
-            press(page, 'Leg' if ball % 2 else 'Off')
-            press(page, 'In the air' if ball % 3 else 'Along the ground')
+            for name in ('Leg' if ball % 2 else 'Off', 'In the air' if ball % 3 else 'Along the ground'):
+                page.locator('.lo-shots').get_by_role('button', name=name, exact=True).click()
             go.click()
             said = page.evaluate(SWING, 76 if ball % 4 else 70)
             if said == 'never came':
