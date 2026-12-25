@@ -317,7 +317,8 @@ The second command holds its odds to the WPA model, which is built quite differe
 
 The film behind the home page's heading is modelled, lit and animated in Blender by our own scripts; no picture, model or sound comes from anywhere else.
 
-- `blender/studio.py` holds the leather, wood and lights, the ball, the stumps and the bails. `blender/film.py wide` and `film.py tall` (for phones) render 132 frames, a dozen at a time through `run.py`, and carry on where they stopped if interrupted. Allow about a quarter of an hour each.
+- `blender/studio.py` holds the leather, wood and lights, the ball, the stumps and the bails. `blender/film.py wide` and `film.py tall` (for phones) render 132 frames, a dozen at a time through `run.py`, and carry on where they stopped if interrupted. Allow about six minutes each on a graphics chip and a quarter of an hour without.
+- `blender/graphics.py` lets Blender draw on the graphics chip. `blender/run.py`, which starts every Blender here, waits while the computer is hotter than 80 °C, stops a render that stays at 95 °C, and stops them all with `--pause` until `--go`.
 - `blender/finish.py` paints the stands behind each frame. The far lights are discs worked out from where Blender's camera sees them, which is quicker than rendering them and doesn't flicker.
 - `blender/film_cut.py wide` runs the frames backwards quickly and then forwards, so the film starts and ends on the still picture the page shows first, and writes `assets/film/`: a still, a WebM and an MP4 for each shape. No other program is needed; Blender writes both videos. Set the still again with `film.py wide --big --frames 131` first for a sharper one.
 - `assets/home.js` fetches the film only after the rest of the page is in, so the page never waits for it. It plays three times with a rest between, stops when it is off the screen, and has a pause button. Readers who ask for less movement or less data get the still, and a button if they want to see it.
