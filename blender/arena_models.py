@@ -17,6 +17,7 @@ instead, because it sweeps up at the sides: `place()` here and in assets/arena.m
 import base64, json, math, os, struct, sys
 import bpy
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 QUICK = 'quick' in args
@@ -460,7 +461,7 @@ def light_up(parts):
     """The light on each face's corners, by Blender: for the bay once for each place in a quarter, for the others where they stand."""
     from mathutils import Vector
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24 if QUICK else 90; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9
+    sc.render.engine = 'CYCLES'; use(sc); sc.cycles.samples = 24 if QUICK else 90; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3
     b, x, t, s = parts; polys, cols, glows = [], [], []
     def stood(part, A=0.0, turn=None, move=None, mirror=False):
         for f, P in zip(part.faces, corners(part, A, turn)):

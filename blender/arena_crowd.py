@@ -31,6 +31,7 @@ try: import bpy
 except ImportError: picture(sys.argv[1]); sys.exit()
 import numpy as np
 from mathutils import Vector
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
 out = sys.argv[sys.argv.index('--') + 1]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 
@@ -161,9 +162,8 @@ for v, e in (((-0.7, -1, 1.2), 2.0), ((1, -0.6, 0.9), 1.1), ((0.2, 1, 0.8), 0.7)
     l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = 0.2; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = Vector(v).to_track_quat('Z', 'Y').to_euler()
 # two sides of the sheet are scaled alike by hand: a cell is WIDE by HIGH metres but CW by CH dots
 sc.render.resolution_x, sc.render.resolution_y = COLS * CW * 3, ROWS * CH * 3; sc.render.pixel_aspect_x = 1; sc.render.pixel_aspect_y = (HIGH / CH) / (WIDE / CW)
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 2; sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9; sc.view_settings.view_transform = 'Raw'
+sc.render.engine = 'CYCLES'; use(sc); sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 2; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Raw'
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGBA'; got = {}
-import os
 for name, flat in (('shade', 0), ('mask', 1)):
     for m in bpy.data.materials: m.node_tree.nodes['mix'].inputs[0].default_value = flat
     if flat: sc.cycles.samples = 12; sc.cycles.max_bounces = 0

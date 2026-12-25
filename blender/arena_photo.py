@@ -2,6 +2,7 @@
 import bpy, json, math, os, struct, sys
 import numpy as np
 from mathutils import Matrix
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
 *jobs, w, h = sys.argv[sys.argv.index('--') + 1:]; w, h = int(w), int(h); HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Z = np.array(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)), float)
 
@@ -67,7 +68,7 @@ def shoot(src, dst):
         layer = lambda n_: (lambda k: (setattr(k, 'layer_name', n_), k.outputs[0])[1])(t.nodes.new('ShaderNodeVertexColor')); r = math_('POWER', sp.outputs[0], 2.2); rest = math_('MAXIMUM', math_('SUBTRACT', math_('SUBTRACT', 1.0, sp.outputs[1]), sp.outputs[2]), 0.0)
         c = vec('SCALE', vec('ADD', vec('ADD', vec('SCALE', layer('shirt'), sp.outputs[1]), vec('SCALE', layer('skin'), sp.outputs[2])), vec('SCALE', layer('rest'), rest)), r); t.links.new(c, sw.inputs[6]); t.links.new(math_('GREATER_THAN', im.outputs[1], .42), mix.inputs[0]); add.inputs[1].default_value = 0; o.data.materials.append(m); mats.append(m)
     cd = bpy.data.cameras.new('c'); o = bpy.data.objects.new('c', cd); sc.collection.objects.link(o); sc.camera = o; cm = np.array(H['cam']).reshape(4, 4).T; o.matrix_world = Matrix((Z @ cm).tolist()); cd.sensor_fit = 'VERTICAL'; cd.angle = math.radians(H['fov']); cd.clip_end = 2000
-    sc.world = bpy.data.worlds.new('w'); sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; sc.cycles.transparent_max_bounces = 24; sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.view_transform = 'Raw'; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.color_depth = '32'; got = []
+    sc.world = bpy.data.worlds.new('w'); sc.render.engine = 'CYCLES'; use(sc); sc.cycles.use_denoising = False; sc.cycles.max_bounces = 0; sc.cycles.transparent_max_bounces = 24; sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.view_settings.view_transform = 'Raw'; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.color_depth = '32'; got = []
     for k, spp in ((0, 14), (1, 1)):
         for m in mats: m.node_tree.nodes['switch'].inputs[0].default_value = k
         if k: sc.cycles.pixel_filter_type = 'BOX'; sc.cycles.filter_width = .01
