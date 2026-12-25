@@ -333,5 +333,5 @@ diffuseColor.rgb=pow(dot_.r,2.2)*(vShirt*dot_.g+vSkin.rgb*dot_.b+vec3(.8,.86,1.)
   }
   return {group, cheer, show: calm ? null : show(T, group, {small, kits, rng, spots, house: group.children.filter((o) => ['stands', 'fittings', 'flags', 'crowd'].includes(o.name)).map((o) => o.material)})};
 }
-// The crowd's picture, or null if it doesn't come.
-export const sheet = (T) => new T.TextureLoader().loadAsync(new URL('arena-crowd.webp', import.meta.url).href).then((t) => { t.anisotropy = 2; return t; }, () => null);
+// The crowd's picture, or null if it doesn't come. Its number goes up when the rows change, so nobody gets an old picture with new code.
+export const sheet = (T) => new T.TextureLoader().loadAsync(new URL('arena-crowd.webp?v=2', import.meta.url).href).then((t) => { t.anisotropy = 2; return t; }, () => null);
