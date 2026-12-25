@@ -28,6 +28,7 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 3e | **Mystery Cricketer** (`mystery/`, built 25 December 2026): a Test player to guess every day | Done: every one of the 445 answers can be found within eight guesses from the clues, and no two answers look alike | – |
 | 3f | **On this day** (home page, built 25 December 2026): a great performance from a Test that began on today's date | Done: rebuilt from the scorecards with every weekly refresh, and checked against them | – |
 | 3g | **The Last Over** (`last-over/`, built 25 December 2026): bat through the last over of a real IPL chase, in 3D or flat | Done: over the 380 chases perfect timing wins 92%, random tapping 4%; whole overs play through the page in jsdom and in a real browser on every pull request. Still open: how hard it is for people, not computers | 3, 3b |
+| 3h | **Over of the day** (built 25 December 2026): one last over for everybody, new at midnight, with a run of wins and a result to share that gives nothing away | Done: the same date gives the same chase, fields and balls on any device. By simulation an average player wins 76% of Mondays and 17% of Sundays, falling every day between | 3g |
 | 4 | **Links and share cards** (24 December 2026) | Done: every page has a preview card. Players on the Tests and White-Ball pages, Draft teams and changed balls have their own links. A picture for each player would need a page file each, so all links to a page share its card | – |
 | 5 | **Living Talent** (`scripts/living.py`, tried 25 December 2026): ageing curves and ratings that move through a career | **Not passed, not published.** On Tests since 1990 moving ratings predict a batter's next Test no better than his career record, and an age curve makes them worse; for bowlers the gain can't be told from none (README, Living Talent) | – |
 | 6 | **The Oracle** (`scripts/oracle.py`, tried 25 December 2026): IPL odds before the first ball, from squads alone | **Not passed, not published.** Over the 13 seasons 2014–2026 its match odds were no better than a coin's, and its edge at naming the top four could be luck (README, The Oracle) | 1 |
@@ -40,12 +41,11 @@ In this order, one branch each. Every idea here can be tested before it goes up.
 
 | # | Work | Done when | Needs |
 |---|---|---|---|
-| 7 | **Women's cricket**: the same pipeline for women's internationals, WBBL and WPL | Own ratings, own page, in the weekly refresh | **The owner's OK to download** the files from cricsheet.org; bowling styles |
-| 10 | **Over of the day**: one last over for everybody, new at midnight, with a streak and a result to share that gives nothing away | The same date gives the same chase, fields and balls on any device; easy early in the week and hard by Sunday, shown by simulation | 3g |
+| 1l | **New Blood** (in progress): players age, retire and make way for made-up youngsters in a Draft career, with scouts to find them | Careers of many seasons stay believable, and the made-up players are marked as made up | 1c |
 | 11 | **Defend it**: you are the bowler. Pick the ball and the field, then let go at the right moment, against the real batters | A batter who learns: bowling the same ball six times loses more often than mixing them, and good death bowlers have more room for error | 3g |
-| 12 | **Finish it yourself**: when a Draft match reaches its last over, take the bat (or the ball) and play it | The scorecard still adds up, seasons still finish, and an average player wins about as often as the engine would | 3g, 1b |
-| 13 | **Last over against a friend**: one bats, one bowls, each on their own phone | Two copies of the page finish an over in a real browser over PeerJS, and agree about every ball | 11, 1d |
 | 14 | **The Hundred Years**: walk through Test history as a 3D museum, a room for each era, with the players and matches the numbers pick out | Every label is written from the data and checked against it; opens on a phone in the real-browser check | 3c |
+| 13 | **Last over against a friend**: one bats, one bowls, each on their own phone | Two copies of the page finish an over in a real browser over PeerJS, and agree about every ball | 11, 1d |
+| 12 | **Finish it yourself**: when a Draft match reaches its last over, take the bat (or the ball) and play it | The scorecard still adds up, seasons still finish, and an average player wins about as often as the engine would | 3g, 1b, and New Blood finished |
 | 15 | **Draws in Tests**: odds of a draw from the match state, tried again | Beats the share of draws at that ground on Tests from 2027 on, which nobody has seen yet | 8 |
 | 16 | **IPL 2027 as it happens**: the real fixtures and changed squads in a real IPL club's season | A season plays with the published fixtures; nothing is claimed about who will win | The fixtures, once they are out |
 
@@ -55,6 +55,7 @@ In this order, one branch each. Every idea here can be tested before it goes up.
 - Betting tips.
 - Full fielding ratings: Cricsheet doesn't record dropped catches.
 - More leaderboards for their own sake.
+- Women's cricket, for now.
 - The Captain's Court (who should have bowled this over?): in 700 random IPL overs the captain's choice cost a median of 0.08 runs against the engine's best, and over 2 runs in only 1 over in 100. Almost every verdict would be noise.
 
 ## Rules for the work

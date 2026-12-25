@@ -284,7 +284,7 @@ def last_over_page(body, repo):
     for asset in ('assets/theme.css', 'assets/last-over-core.js', 'assets/last-over.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = quote_check(body)
-    data = 'data/last-over/chases.json'
+    data = {k: f'../data/last-over/{k}.json?v=' + ver(f'data/last-over/{k}.json') for k in ('chases', 'days')}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -293,7 +293,7 @@ def last_over_page(body, repo):
 <title>The Last Over: finish a real IPL chase</title>
 <meta name="description" content="Bat through the last over of a real IPL chase in a 3D stadium: the real target, the real bowler, your timing.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.LAST_OVER_DATA = "../{data}?v={ver(data)}"; {stadium_script()}</script>
+<script>window.LAST_OVER_DATA = {json.dumps(data)}; {stadium_script()}</script>
 </head>
 <body>
 {nav_html('o')}

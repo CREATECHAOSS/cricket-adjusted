@@ -186,7 +186,7 @@ def last_over(page, shot):
     page.locator('#lo-q').fill('dhoni 2010')
     page.locator('.lo-picks').last.locator('.lo-pick').first.wait_for()
     shot('found')
-    for way, where in (('3d', '?m=981005&s=20'), ('flat', '?m=1359487&s=3&r=12')):
+    for way, where in (('3d', '?m=981005&s=20'), ('flat', '?m=1359487&s=3&r=12'), ('day', '?day')):
         if way == 'flat':
             page.evaluate("localStorage.setItem('last-over', JSON.stringify({flat: true}))")
         page.goto(page.url.split('?')[0] + where)
@@ -212,6 +212,9 @@ def last_over(page, shot):
                 break
         page.wait_for_timeout(1500)
         shot(f'{way}-end', full_page=True)
+    press(page, 'Back')
+    page.locator('.lo-pick').first.wait_for()
+    shot('list-after', full_page=True)
 
 
 def skyline(page, shot):

@@ -218,6 +218,7 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 /* Five games: two wide, then three. */
 @media (min-width: 1000px) { #play-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } #play-cards > * { grid-column: span 2; } #play-cards > :nth-child(-n+2) { grid-column: span 3; } }
 @media (min-width: 640px) and (max-width: 999px) { #play-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } #play-cards > :first-child { grid-column: 1 / -1; } #play-cards > :first-child img { aspect-ratio: 5 / 2; } }
+@media (min-width: 760px) and (max-width: 1130px) { .daily .past { grid-column: 1 / -1; } }
 .daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 16px; }
 .home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .home .past[hidden] { display: none; }

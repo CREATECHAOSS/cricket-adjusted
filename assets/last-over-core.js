@@ -170,5 +170,27 @@
     return t.done ? t : set(t);
   }
   const label = (o) => (o.kind === 'wide' ? 'wd' : o.kind === 'wicket' ? 'W' : o.kind === 'runout' ? `${o.bat}W` : o.bat ? `${o.bat}` : '•');
-  return {start, bowl, hit, after, label, window: window_, aim, stop, random, clean, LEAD, LAG, ZONES, FAR, FIELDS, ROPE, BAT, KEEPER, BOWLER, DEEP, toRope};
+  // ---------- over of the day ----------
+  // file: data/last-over/days.json. Day 1 is file.first; the day changes at the reader's own midnight, and after the last one the list starts again.
+  function Days(file) {
+    const [y, m, d] = file.first.split('-').map(Number), first = Date.UTC(y, m - 1, d);
+    return {no: (date) => Math.max(1, Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - first) / 86400000) + 1), pick(no) { const [id, seed] = file.days[(no - 1) % file.days.length]; return {id, seed}; }};
+  }
+  // An over as far as it has been played. taps: [[zone, in the air (1 or 0), how late or null], ...]. The rules give the same answer every time.
+  function resume(chase, players, seed, taps) {
+    let s = start(chase, players, seed);
+    for (const [zone, air, late] of taps) if (!s.done) s = after(s, hit(s, bowl(s), {zone, air: !!air}, late));
+    return s;
+  }
+  // The reader's record. Winning day after day keeps the run going; a loss, a tie or a missed day ends it.
+  function tally(old, no, won) {
+    const r = {played: 0, won: 0, run: 0, best: 0, last: 0, ...old};
+    if (r.last >= no) return old;
+    const run = won ? (r.last === no - 1 ? r.run : 0) + 1 : 0;
+    return {played: r.played + 1, won: r.won + (won ? 1 : 0), run, best: Math.max(r.best, run), last: no};
+  }
+  // What to paste in a chat: how each ball went and nothing about the match.
+  const SQUARE = {wd: '➕', W: '❌', '•': '⚫'};
+  const share = (no, s, url) => [`The Last Over ${no}: ${s.done === 'won' ? `won ${s.balls ? `with ${s.balls} ball${s.balls === 1 ? '' : 's'} left` : 'off the last ball'}` : s.done === 'tied' ? 'tied' : 'lost'}`, s.log.map((o) => { const t = label(o); return SQUARE[t] || (o.how ? SQUARE.W : `${t}\ufe0f\u20e3`); }).join(''), url].join('\n');
+  return {Days, resume, tally, share, start, bowl, hit, after, label, window: window_, aim, stop, random, clean, LEAD, LAG, ZONES, FAR, FIELDS, ROPE, BAT, KEEPER, BOWLER, DEEP, toRope};
 });

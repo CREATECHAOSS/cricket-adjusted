@@ -1,5 +1,5 @@
 // The Last Over's page. assets/last-over-core.js has the rules, assets/stadium.mjs draws the ground, and Flat below stands in for it
-// where 3D won't start or the reader asked for less movement. window.LAST_OVER_DATA is the address of data/last-over/chases.json.
+// where 3D won't start or the reader asked for less movement. window.LAST_OVER_DATA has the addresses of data/last-over/chases.json and days.json.
 (function () {
   'use strict';
   const L = LastOver, KEY = 'last-over', $ = (id) => document.getElementById(id), stage = $('lo-stage'), live = $('lo-live'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,12 +15,12 @@
   }
   const button = (text, onclick, main) => make(`button.tc-btn${main ? '.tc-btn-primary' : ''}`, {type: 'button', onclick}, text);
   const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
-  // {best: {match: {won, made, left}}, sound, flat}. A browser that won't store anything still plays.
+  // {best: {match: {won, made, left}}, day: {no, taps}, record, sound, flat}. A browser that won't store anything still plays.
   const store = {
     get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } },
     set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* private window */ } },
   };
-  let D, byId, G = null;                       // G: the over being played
+  let D, byId, days, G = null;                       // G: the over being played
   const name = (i) => D.players[i][0], short = (t) => t.replace(/^(Royal Challengers) (Bangalore|Bengaluru)$/, '$2').replace(/^(Rising) Pune.*$/, 'Pune').replace('Punjab Kings', 'Punjab').replace('Kings XI Punjab', 'Punjab')
     .replace(/ (Super Kings|Indians|Knight Riders|Royals|Daredevils|Capitals|Chargers|Warriors|Titans|Super Giants|Lions|Tuskers Kerala)$/, '').replace('Sunrisers Hyderabad', 'Hyderabad');
   const place = (c) => `${c.ground}, ${c.date.slice(0, 4)}`, setting = (c) => `${c.stage ? `${c.stage === 'Final' ? 'IPL final' : c.stage}, ` : ''}${place(c)}`;
@@ -32,6 +32,18 @@
       make('b', null, c.title || `${short(c.team)} need ${c.need} from ${c.balls}`), c.title && make('span', null, `${short(c.team)} need ${c.need} from ${c.balls}`),
       make('small', null, `${name(c.bat[0])} facing ${name(c.bowler)}`), make('small', null, setting(c)));
   }
+  // The over everybody gets today. It is played once, and a half-played one waits.
+  function daily() {
+    const no = days.no(new Date()), {id, seed} = days.pick(no), all = store.get(), taps = all.day && all.day.no === no ? all.day.taps : [], c = byId[id], s = L.resume(c, D.players, seed, taps), r = all.record;
+    const nums = r && make('dl.lo-nums', null, [['Played', r.played], ['Won', `${Math.round(100 * r.won / r.played)}%`], ['Wins in a row', r.last >= no - 1 ? r.run : 0], ['Most in a row', r.best]].map(([k, v]) => make('div', null, make('dt', null, k), make('dd', null, String(v)))));
+    const text = s.done ? `${s.done === 'won' ? 'You won it' : s.done === 'tied' ? 'You tied it' : 'You lost it'}: ${many(s.made, 'run')} when you needed ${c.need}. Another at midnight.`
+      : taps.length ? `You need ${s.need} from ${s.balls}.` : 'The same chase, the same fields and the same balls for everybody. You get one go. Mondays are kind and Sundays are not.';
+    const note = make('p.tc-note', {role: 'status'});
+    return make('section.tc-card.lo-day', {'aria-labelledby': 'lo-day-h'}, make('h2.lo-h', {id: 'lo-day-h'}, `Over of the day, number ${no}`), make('p.tc-p', null, text), s.done && make('ul.lo-balls', {'aria-label': 'Your over'}, s.log.map((o) => chip(L.label(o)))), nums,
+      make('div.lo-row', null, s.done ? [button('Copy my result', () => copy(L.share(no, s, `${location.origin}${location.pathname}?day`), note, 'Copied. It says nothing about the match.'), true), button('Play it for practice', () => play(c, seed))] : button(taps.length ? 'Carry on' : 'Play today’s over', today, true)), note);
+  }
+  function today() { const no = days.no(new Date()), {id, seed} = days.pick(no); play(byId[id], seed, {day: no}); }
+  function copy(text, note, said) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { note.textContent = said; }, () => { note.style.whiteSpace = 'pre-wrap'; note.textContent = text; }); }
   function lobby() {
     if (G) G.close();
     G = null; $('lo-head').hidden = false;
@@ -47,7 +59,7 @@
     const input = make('input.tc-search', {id: 'lo-q', type: 'search', placeholder: 'Team, player, ground or year', autocomplete: 'off', oninput: () => { shown = 12; fill(); }});
     const best = Object.values(store.get().best || {}), won = best.filter((b) => b.won === 2).length;
     fill();
-    stage.replaceChildren(...[make('div.lo-row', null, button('Give me any last over', surprise, true), best.length > 0 && make('p.tc-note', null, `You’ve won ${won} of the ${many(best.length, 'chase')} you’ve tried.`)),
+    stage.replaceChildren(...[daily(), make('div.lo-row', null, button('Give me any last over', surprise), best.length > 0 && make('p.tc-note', null, `You’ve won ${won} of the ${many(best.length, 'chase')} you’ve tried.`)),
       make('h2.lo-h', null, 'Famous last overs'), make('div.lo-picks', null, D.famous.map((id) => card(byId[id]))),
       make('h2.lo-h', null, `All ${D.chases.length} chases that came to the last over`), make('label.lo-find', {htmlFor: 'lo-q'}, 'Find one', input), count, list, more].filter(Boolean));
   }
@@ -141,11 +153,13 @@
   const chip = (text, title) => { const w = /W|run out/.test(text); return make(`li${w ? '.is-w' : /^4$/.test(text) ? '.is-4' : /^6$/.test(text) ? '.is-6' : ''}`, {title}, text.replace(' run out', 'W').replace(/^0$/, '•')); };
 
   // ---------- an over ----------
-  function play(c, seed, dare) {
+  // more: {day: its number, if this is the over of the day; dare: {made, won}, if a friend sent the link}
+  function play(c, seed, {day, dare} = {}) {
     if (G) G.close();
     seed = seed == null ? Math.floor(Math.random() * 2 ** 31) : seed;
     $('lo-head').hidden = true;
-    let s = L.start(c, D.players, seed), ball = null, shot = {zone: 'straight', air: false}, ground = null, state = 'opening', closed = false, raf = 0, flat = calm || !!store.get().flat;
+    const saved = store.get().day, taps = day && saved && saved.no === day ? saved.taps : [];
+    let s = L.resume(c, D.players, seed, taps), ball = null, shot = {zone: 'straight', air: false}, ground = null, state = 'opening', closed = false, raf = 0, flat = calm || !!store.get().flat;
     const need = make('h2.lo-need'), who = make('p.lo-who'), balls = make('ul.lo-balls', {'aria-label': 'This over'}), say = make('span'), sayBox = make('p.lo-say', null, say);
     const ok = make('i.lo-ok'), clean = make('i.lo-clean'), mark = make('i.lo-mark'), hint = make('small'), bar = make('div.lo-bar', {'aria-hidden': 'true'}, ok, clean, mark, hint);
     const map = Map_((z) => choose({zone: z})), tools = make('div.lo-tools'), box = make('div.lo-field', null, map.el, tools, sayBox, bar);
@@ -164,8 +178,8 @@
       close() { closed = true; cancelAnimationFrame(raf); removeEventListener('keydown', keys); if (ground) ground.close(); ground = null; },
     };
     const top = make('div.lo-top', null, need, who);
-    stage.replaceChildren(...[dare && make('p.tc-note', null, `A friend ${dare.won ? 'won this one' : `made ${dare.made}`}. You get the same balls.`), top, box, controls, balls].filter(Boolean));
-    label(); show(); choose({}); open();
+    stage.replaceChildren(...[day && make('p.tc-note', null, `Over of the day, number ${day}. One go, and it counts.`), dare && make('p.tc-note', null, `A friend ${dare.won ? 'won this one' : `made ${dare.made}`}. You get the same balls.`), top, box, controls, balls].filter(Boolean));
+    label(); show(); choose({}); if (s.done) { lobby(); return api; } open();
     stage.scrollIntoView({block: 'start'});
 
     async function open() {
@@ -234,6 +248,7 @@
     function decide(late, t) {
       state = 'watching';
       result = L.hit(s, ball, {...shot}, late);
+      if (day) { taps.push([shot.zone, +shot.air, late]); const v = store.get(); v.day = {no: day, taps}; if (L.after(s, result).done) v.record = L.tally(v.record, day, L.after(s, result).done === 'won'); store.set(v); }        // before he sees it, so leaving doesn't help
       if (t != null) mark.style.left = `${Math.min(spot(t), 101)}%`;
       crack(result); if (result.bat < 4 && !result.how) hint.textContent = '';
       const next = L.after(s, result);         // the big screen changes when the ball is dead
@@ -289,7 +304,7 @@
       const verdict = won === 2 ? (real === 2 ? (than > 0 ? 'You won it, and quicker than they did.' : than < 0 ? 'You won it. They did it quicker.' : 'You won it, just as they did.') : real ? 'You won a match that was tied.' : 'You won a match they lost.')
         : won ? (real === 2 ? 'Tied. They won it.' : real ? 'Tied, just as it was.' : 'Tied. They lost it, so that’s better.') : real === 2 ? 'You lost one they won.' : real ? 'You lost. They tied it.' : than > 0 ? 'You lost it too, but got closer.' : 'You lost it, as they did.';
       const url = () => `${location.origin}${location.pathname}?m=${c.id}&s=${seed}&r=${s.made}`, note = make('p.tc-note', {role: 'status'});
-      const share = () => { const text = `${short(c.team)} needed ${c.need} from ${c.balls} against ${s.bowler.name}. I ${won === 2 ? 'won it' : won ? 'tied it' : `made ${s.made}`}. ${s.log.map(L.label).join(' ')}\nSame balls, your turn: ${url()}`; (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { note.textContent = 'Copied. Whoever opens the link gets the same balls you did.'; }, () => { note.style.whiteSpace = 'pre-wrap'; note.textContent = text; }); };
+      const share = () => copy(day ? L.share(day, s, `${location.origin}${location.pathname}?day`) : `${short(c.team)} needed ${c.need} from ${c.balls} against ${s.bowler.name}. I ${won === 2 ? 'won it' : won ? 'tied it' : `made ${s.made}`}. ${s.log.map(L.label).join(' ')}\nSame balls, your turn: ${url()}`, note, day ? 'Copied. It says nothing about the match.' : 'Copied. Whoever opens the link gets the same balls you did.');
       const faced = c.balls - s.balls, seen = [...new Set(c.real.map((r) => name(r[1])))];
       const end = make('section.lo-end', {tabIndex: -1, 'aria-label': 'How it ended'}, make('h2.lo-won', null, verdict),
         make('div.lo-two', null,
@@ -297,7 +312,7 @@
           make('section', null, make('h3', null, `What really happened, ${c.date.slice(0, 4)}`), make('p', null, how(theirs, c.lost, realBalls)), make('ul.lo-balls', {'aria-label': 'The real over'}, c.real.map((r) => chip(r[2], `${name(r[0])}: ${r[2] === 'W' ? 'out' : r[2]}`))),
             make('p', null, `${seen.join(' and ')} to ${[...new Set(c.real.map((r) => name(r[0])))].join(', ')}. ${setting(c)}.`))),
         make('p.tc-note', null, record && was ? 'Your best at this one so far.' : was && !record ? `Your best here: ${was.won === 2 ? 'won' : was.won ? 'tied' : many(was.made, 'run')}${was.won === 2 && was.left ? ` with ${many(was.left, 'ball')} left` : ''}.` : ''),
-        make('div.lo-row', null, button('Play it again', () => play(c), true), button('Another last over', surprise), button('Copy a challenge', share), button('All the chases', lobby)), note);
+        make('div.lo-row', null, day ? [button('Copy my result', share, true), button('Another last over', surprise), button('Back', lobby)] : [button('Play it again', () => play(c), true), button('Another last over', surprise), button('Copy a challenge', share), button('All the chases', lobby)]), note);
       top.hidden = true;
       controls.after(end);
       live.textContent = `${verdict} ${how(mine, lost, faced)}`;
@@ -306,9 +321,10 @@
     return api;
   }
 
-  fetch(window.LAST_OVER_DATA).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
-    D = d; byId = Object.fromEntries(d.chases.map((c) => [c.id, c]));
+  const read = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  Promise.all([read(window.LAST_OVER_DATA.chases), read(window.LAST_OVER_DATA.days)]).then(([d, list]) => {
+    D = d; days = L.Days(list); byId = Object.fromEntries(d.chases.map((c) => [c.id, c]));
     const q = new URLSearchParams(location.search), c = byId[q.get('m')], num = (k, most) => { const v = q.get(k); return v !== null && /^\d{1,10}$/.test(v) && +v <= most ? +v : null; }, made = num('r', c ? c.need + 5 : 0);
-    if (c) play(c, num('s', 2 ** 31), made === null ? null : {made, won: made >= c.need}); else lobby();
+    if (c) play(c, num('s', 2 ** 31), {dare: made === null ? null : {made, won: made >= c.need}}); else if (q.has('day') && !(store.get().record && store.get().record.last >= days.no(new Date()))) today(); else lobby();
   }).catch((e) => { console.error(e); stage.replaceChildren(make('p.tc-note', null, 'The chases could not load. Check your connection and reload the page.')); });
 })();

@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import last_over  # noqa: E402
 
-PARTS = ('rules', 'perfect', 'sharp', 'fair', 'slog', 'random', 'none')
+PARTS = ('rules', 'days', 'perfect', 'sharp', 'fair', 'slog', 'random', 'none')
 
 
 class LastOver(unittest.TestCase):
