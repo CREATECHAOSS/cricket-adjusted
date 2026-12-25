@@ -3,12 +3,15 @@
 (function (root) {
   'use strict';
   root.DraftCareerPage = function (kit) {
-    const {$, make, step, say, chip, squadList, poolTable, L, C, E, rng, btn, draw, setup, now, mood, plural, nth, signed, num, heads, save, hub, later, TITLES, CALLED, career, view} = kit;
-    const {PURSE, MIN, KEEP, DEALS} = root.DraftCareer, SQUAD = root.DraftSeason.SQUAD, cash = C.money;
+    const {$, make, step, say, chip, mark, tag, squadList, poolTable, L, C, E, rng, btn, draw, setup, now, mood, plural, nth, signed, num, heads, save, hub, later, TITLES, CALLED, career, view} = kit;
+    const {PURSE, MIN, KEEP, DEALS} = root.DraftCareer, {SQUAD, BLOOD} = root.DraftSeason, cash = C.money;
     const facts = (q) => [q.role, q.style, q.keep && 'keeps wicket'].filter(Boolean).join(' · ');
-    const who = (q, ...more) => make('td.df-who', null, make('b', null, q.name), make('small', null, [q.role, mood(q.id), ...more].filter(Boolean).join(' · ')));
+    const who = (q, ...more) => make('td.df-who', null, make('b', null, q.name), tag(q), make('small', null, [q.role, years(q), mood(q.id), ...more].filter(Boolean).join(' · ')));
     const rows = (l) => l.map((id) => now(id)).sort((a, b) => b.worth - a.worth);
     const invented = 'Form is invented: the data doesn’t say who will do better next year. It drifts from season to season, by about a run a match, and is already in the ratings.';
+    // His age, where a birth date is known, and what the last off-season did to him.
+    const years = (q) => { const s = career().season, a = C.ageOf(s, q.id), x = L.trend(s, q.id); return [a && s.blood && `age ${a}`, x > 0.4 ? 'improving' : x < -0.4 ? 'fading' : ''].filter(Boolean).join(', '); };
+    const listed = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}` : l[0]);
     const news = (s) => (s.news.length ? make('ul.df-news', null, s.news.map((t) => make('li', null, t))) : null);
 
     const leave = () => btn('Leave for now', setup, '.tc-btn-ghost', {title: 'Your career is saved in this browser'});
@@ -18,7 +21,7 @@
       const c = career(), s = c.season, v = view(), was = s.was || {};
       step('draft', true, '2. Auction');
       v.keep = (v.keep || C.chooseKeep(s, 0)).filter((id) => s.squads[0].includes(id));
-      const ids = v.keep, left = PURSE - C.fees(s, ids), fault = C.keepFault(s, 0, ids);
+      const ids = v.keep, stay = s.squads[0].filter((id) => !L.retired(s, id)), left = PURSE - C.fees(s, ids), fault = C.keepFault(s, 0, ids);
       const go = () => { if (!C.keep(c, ids, rng)) return; v.keep = null; v.find = v.role = ''; save(); say('The auction is open.'); hub(); };
       const row = (q) => {
         const on = ids.includes(q.id), stuck = !on && C.keepFault(s, 0, ids.concat([q.id])), x = was[q.id];
@@ -26,15 +29,49 @@
         return make(`tr${on ? '.is-you' : ''}`, null, make('td', null, box), who(q, x && x[0] ? [x[1] && plural(x[1], 'run'), x[2] && plural(x[2], 'wicket')].filter(Boolean).join(', ') : ''),
           make('td.tc-num.df-hide', null, chip(q.rBat)), make('td.tc-num.df-hide', null, chip(q.rBowl)), num(signed(q.worth, 1), cash(C.fee(s, q.id))));
       };
-      draw(make('section.tc-card', null, make('p.tc-eyebrow', null, `Before season ${C.no(s)}`), make('h2.tc-h2', null, 'Who stays?'),
+      const blood = s.blood && newBlood();
+      draw(blood, make('section.tc-card', null, make('p.tc-eyebrow', null, `Before season ${C.no(s)}`), make('h2.tc-h2', null, 'Who stays?'),
         make('p.tc-p', null, `Keep up to ${KEEP}, for a fee out of your ${cash(PURSE)}. Everyone else goes back to the pool, and you fill up to ${SQUAD} at the auction. A fee is 15% more than a player usually fetches.`), news(s),
         make('div.df-row', null, btn('Go to the auction', go, '.tc-btn-primary', {disabled: !!fault}), btn('Choose for me', () => { v.keep = null; keepPage(); }), btn('Keep nobody', () => { v.keep = []; keepPage(); }), leave()),
         make('p.tc-p', {role: 'status'}, make('b', null, `Keeping ${ids.length}. `), fault || `${cash(left)} left for ${plural(SQUAD - ids.length, 'place')}.`),
         make('div.df-scroll', null, make('table.tc-table.df-keep', null, make('caption.tc-vh', null, 'Your squad and what each player costs to keep'),
-          heads([['Keep'], ['Player and last season'], ['Bat', '', 1], ['Bowl', '', 1], ['Value', 'Runs a match he adds to an average side'], ['Fee']]), make('tbody', null, rows(s.squads[0]).map(row)))),
+          heads([['Keep'], ['Player and last season'], ['Bat', '', 1], ['Bowl', '', 1], ['Value', 'Runs a match he adds to an average side'], ['Fee']]), make('tbody', null, rows(stay).map(row)))),
         make('label', null, make('input', {type: 'checkbox', 'data-key': 'knocks', checked: s.knocks, onchange: (e) => { L.setKnocks(s, e.target.checked); v.keep = null; save(); keepPage(); }}), 'Tiredness, knocks and form'),
-        make('p.tc-note', null, invented)),
+        make('label', null, make('input', {type: 'checkbox', 'data-key': 'blood', checked: !!s.blood, onchange: (e) => { L.setBlood(s, e.target.checked); v.keep = null; save(); keepPage(); }}), 'New Blood: ageing, retirements and youngsters'),
+        make('p.tc-note', null, invented, s.blood ? '' : ' With New Blood on, players age, some retire and made-up youngsters arrive.')),
       recordCard());
+    }
+
+    // ---------- New Blood: who has retired, and this year's youngsters to scout ----------
+    function newBlood() {
+      const c = career(), s = c.season, v = view(), gone = s.squads.map((l) => l.filter((id) => L.retired(s, id))), left = L.tripsLeft(s), trips = s.trips || {};
+      const l = L.arrivals(s, s.time).map((q) => now(q.id)).sort((a, b) => C.price(s, b.id) - C.price(s, a.id) || b.worth - a.worth), some = v.allYoung ? l : l.filter((q, i) => i < 10 || trips[q.id]);
+      const bye = gone[0].map((id) => { const a = C.ageOf(s, id), k = c.club[id]; return `${L.get(id).name} retires${a ? ` at ${a}` : ''}${k ? `, after ${plural(k.s, 'season')} with you` : ''}.`; });
+      const best = gone.slice(1).flatMap((x, i) => x.map((id) => ({id, t: i + 1}))).sort((a, b) => C.worth(s, b.id) - C.worth(s, a.id)), more = best.length - 4;
+      if (best.length) bye.push(`${bye.length ? 'Also retired' : 'Retired'}: ${listed([...best.slice(0, more === 1 ? 5 : 4).map((x) => `${L.get(x.id).name} (${s.names[x.t]})`), ...(more > 1 ? [`${more} more from other clubs`] : [])])}.`);
+      const look = (q) => {
+        const n = trips[q.id] || 0;
+        return n >= BLOOD.looks ? make('span.tc-note', null, 'Seen twice') : btn(n ? 'Again' : 'Scout', () => { if (!L.scout(s, q.id)) return; save(); say(`You have been to see ${q.name}.`); keepPage(); }, '.df-pick', {disabled: !left, 'data-key': `scout-${q.id}`, 'aria-label': `Scout ${q.name}${n ? ' again' : ''}`, title: left ? null : 'No trips left'});
+      };
+      const level = (q) => [q.role !== 'Bowler' && make('span', null, 'Bat ', mark(q, 0)), q.bowlf && make('span', null, 'Bowl ', mark(q, 1))].filter(Boolean);
+      return make('section.tc-card', {id: 'df-youth'}, make('p.tc-eyebrow', null, `Before season ${C.no(s)}`), make('h2.tc-h2', null, 'New blood'),
+        make('p.tc-p', null, `Everyone is a year older, and ${l.length} youngsters have arrived. They are made up. Nobody knows how good they are yet, only a range. A scouting trip narrows it, and a youngster can have ${BLOOD.looks}. The other clubs are guessing too: analysts guess best, fans worst.`),
+        bye.length ? make('ul.df-news', {'aria-label': 'Retired'}, bye.map((x) => make('li', null, x))) : null,
+        make('p.tc-p', {role: 'status'}, make('b', null, left ? `${plural(left, 'scouting trip')} left. ` : 'No scouting trips left. '), 'Anyone you scout starts the auction marked.'),
+        make('div.df-scroll', null, make('table.tc-table.df-keep.df-youth.df-fit', null, make('caption.tc-vh', null, 'This year’s youngsters'), heads([['Player'], ['Level', 'He is somewhere in this range'], ['Value', 'Runs a match he adds to an average side, if he is in the middle of the range', 1], ['Price', 'What the clubs are likely to pay, without scouting'], ['Trips']]),
+          make('tbody', null, some.map((q) => make(`tr${trips[q.id] ? '.is-you' : ''}`, null, make('td.df-who', null, make('b', null, q.name), make('small', null, [`${L.age(s, q.id)}`, q.role, q.style].filter(Boolean).join(' · '))),
+            make('td.tc-num.df-level', null, level(q)), make('td.tc-num.df-hide', null, signed(q.worth, 1)), num(cash(C.price(s, q.id))), make('td.tc-num', null, look(q))))))),
+        l.length > 10 && make('div.df-row', null, btn(v.allYoung ? 'Show the dearest ten' : `Show all ${l.length}`, () => { v.allYoung = !v.allYoung; keepPage(); }, '', {'data-key': 'all-young'})),
+        make('p.tc-note', null, 'Who retires and how anybody ages is a rule of the game, not news and not a forecast. ', make('a', {href: 'https://github.com/CREATECHAOSS/cricket-adjusted#living-talent-moving-ratings-dont-predict-better'}, 'We tried to measure ageing from real matches'), ' and could not. Birth dates are known only for some who have played Tests; everybody else is counted as 23 in his first year in the data.'));
+    }
+    // How this season's youngsters did, for the season's last page.
+    function classCard() {
+      const s = career().season, all = L.newcomers(s).filter((r) => r.team >= 0), top = all[0];
+      if (!top) return null;
+      const l = all.filter((r, i) => i < 5 || r.team === 0), mine = all.filter((r) => r.team === 0)[0], line = (r) => `${r.name}, ${L.story(s, r)}, ${r.x.m ? `made ${L.haul(r.x)}`.replace(/made (\d+ wicket)/, 'took $1').replace(/ and (\d+ wicket)/, ' and took $1') : 'didn’t play'}`;
+      return make('section.tc-card', null, make('h3.tc-h3', null, 'The youngsters’ first season'), make('p.tc-p', null, `${top.x.v > 0 ? `The find of the season: ${line(top)}.` : 'Nobody made a name for himself.'}${mine && mine !== top ? ` Your best: ${line(mine)}.` : ''}`),
+        make('div.df-scroll', null, make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Price'], ['Runs'], ['Wkts'], ['Value', 'Runs more than an average player facing and bowling the same balls']]),
+          make('tbody', null, l.map((r) => make(`tr${r.team === 0 ? '.is-you' : ''}`, null, make('td', null, r.name, make('small', null, `${s.names[r.team]}${(s.trips || {})[r.id] ? ' · you scouted him' : ''}`)), num(cash(r.price), r.x.r, r.x.w, signed(r.x.v, 0))))))));
     }
 
     // ---------- the auction ----------
@@ -59,8 +96,8 @@
     function room(q, lot, tools) {
       const c = career(), s = c.season, o = c.off, price = make('p.df-price'), by = make('p.df-by'), word = make('p.df-call');
       const paddles = s.names.map((name, t) => make('li.df-paddle', {'data-team': t}, make('i', {'aria-hidden': 'true'}, String(t + 1)), make('b', null, name), make('small')));
-      const el = make('section.df-gavel', {'aria-label': 'The auction room'}, make('p.df-up', null, o.marks.includes(q.id) ? 'Up now · You marked him' : 'Up now'), make('h2', null, q.name), make('p.df-facts', null, make('span', null, facts(q)), make('span', null, 'Bat ', chip(q.rBat)),
-        make('span', null, 'Bowl ', chip(q.rBowl)), make('span', null, `Value ${signed(q.worth, 1)}`), mood(q.id) && make('span', null, mood(q.id))), price, by, word, make('ol.df-paddles', {'aria-label': 'The clubs'}, paddles), tools);
+      const el = make('section.df-gavel', {'aria-label': 'The auction room'}, make('p.df-up', null, o.marks.includes(q.id) ? 'Up now · You marked him' : 'Up now'), make('h2', null, q.name, tag(q)), make('p.df-facts', null, make('span', null, facts(q)), years(q) && make('span', null, years(q)), make('span', null, 'Bat ', mark(q, 0)),
+        make('span', null, 'Bowl ', mark(q, 1)), make('span', null, `Value ${signed(q.worth, 1)}`), !q.isNew && mood(q.id) && make('span', null, mood(q.id))), price, by, word, make('ol.df-paddles', {'aria-label': 'The clubs'}, paddles), tools);
       let was = null;
       function paint(call, sale) {
         const holder = sale ? sale.t : lot.by, at = sale ? sale.p : lot.price;
@@ -214,6 +251,12 @@
       const award = (title, name, note) => make('div', null, make('dt', null, title), make('dd', null, name, make('small', null, note)));
       const board = (title, col, l, k) => make('section', null, make('h3.tc-h3', null, title), make('table.tc-table.df-board', null, heads([['Player'], [col], ['M', 'Matches']]),
         make('tbody', null, l.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, plural(x.s, 'season'))), num(x[k], x.m))))));
+      const did = (x) => [x.r && plural(x.r, 'run'), x.w && plural(x.w, 'wicket')].filter(Boolean).join(', ') || plural(x.m, 'match');
+      const memory = [r.eleven && make('section', null, make('h3.tc-h3', null, 'Your best eleven ever'), make('ol.df-sheet.df-eleven', null, r.eleven.map((x, i) => make('li', null, make('small', null, String(i + 1)), make('span', null, x.n, make('small', null, `${plural(x.s, 'season')} · ${did(x)}`)), make('small'), make('small', null, signed(x.v, 0)))))),
+        r.finds.length > 0 && make('section', null, make('h3.tc-h3', null, 'Your greatest finds'), make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Cost'], ['Value', 'Runs above average for you, all seasons']]),
+          make('tbody', null, r.finds.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, `${x.t ? 'Scouted' : 'Signed'} before season ${x.y} · ${did(x)}`)), num(cash(x.p), signed(x.v, 0))))))),
+        r.gone.length > 0 && make('section', null, make('h3.tc-h3', null, 'Retired'), make('table.tc-table.df-board.df-fit', null, heads([['Player'], ['Seasons', 'Seasons with you'], ['Value', 'Runs above average for you, all seasons']]),
+          make('tbody', null, r.gone.map((x) => make('tr', null, make('td', null, x.n, make('small', null, `${x.age ? `At ${x.age} · ` : ''}${did(x)}`)), num(x.s, signed(x.v, 0)))))))].filter(Boolean);
       const margin = () => { const [x, y] = b.inn; return b.first === 0 ? (x.runs === y.runs ? 'tied, but you went through' : `by ${plural(x.runs - y.runs, 'run')}`) : x.runs === y.runs ? 'tied, but you went through' : `by ${plural(10 - y.wickets, 'wicket')}`; };
       const rolls = s.names.map((name, t) => [name, r.champions[t]]).filter((x) => x[1]).sort((x, y) => y[1] - x[1]).map(([name, n]) => `${name} ${n}`).join(', ');
       return make('section.tc-card', null, make('h3.tc-h3', null, c.log.some((x) => x.club) ? 'Your record as a manager' : `${s.names[0]}: the record so far`), make('dl.df-awards', null,
@@ -223,9 +266,10 @@
       make('div.df-three.df-years', null, make('section', null, make('h3.tc-h3', null, c.log.length > last.length ? `Last ${last.length} seasons` : 'Season by season'), make('table.tc-table.df-board', null, heads([['Season'], ['Won–lost'], ['Finish']]),
         make('tbody', null, last.map((x) => make(`tr${x.at[x.me || 0] === 1 ? '.is-you' : ''}`, null, make('td', null, `Season ${x.no}${x.club ? `, ${x.club}` : ''}`, make('small', null, `Champions: ${s.names[x.at.indexOf(1)]}`)), num(`${x.won}–${x.lost}${x.tied ? `–${x.tied}` : ''}`, x.at[x.me || 0] === 1 ? 'Champions' : nth(x.at[x.me || 0]))))))),
       board('Most runs for the club', 'Runs', r.runs, 'r'), board('Most wickets for the club', 'Wkts', r.wickets, 'w')),
-      make('p.tc-note', null, `Champions so far: ${rolls}. Highlighted players are in your squad now. Won–lost is the league; a finish of 1st to 4th counts the play-offs. The best win is the one your men were worth most in.`));
+      memory.length ? make('div.df-three.df-years', null, memory) : null,
+      make('p.tc-note', null, `Champions so far: ${rolls}. Highlighted players are in your squad now. Won–lost is the league; a finish of 1st to 4th counts the play-offs. The best win is the one your men were worth most in.${memory.length ? ' The best eleven, the finds and the retired go by runs above average for the club, with five bowlers and a keeper in the eleven.' : ''}`));
     }
 
-    return {keepPage, auctionPage, tradeCard, recordCard, ownerLine, verdict};
+    return {classCard, keepPage, auctionPage, tradeCard, recordCard, ownerLine, verdict};
   };
 })(window);

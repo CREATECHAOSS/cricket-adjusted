@@ -264,7 +264,7 @@ const tests = {
     C.keep(stay, [], rng); C.buy(stay); C.settle(stay, rng, true); assert(C.target(stay) === null); season(stay, rng); same(C.restore(copy(stay), rng).owner, {off: true});
   },
   'form: nothing in the first season, mild after it, the same when asked again, gone when switched off'() {
-    const {c, rng} = drafted(10), id = c.season.squads[0][0];
+    const {c, rng} = drafted(10, {blood: false}), id = c.season.squads[0][0];
     same([L.formOf(c.season, id), L.fresh(c.season, id) === L.get(id)], [0, true]);
     season(c, rng); C.next(c, rng);
     const s = c.season, l = L.everyone(s).map((q) => q.id), f = l.map((x) => L.formOf(s, x)), bare = Object.assign(copy(s), {knocks: false});
