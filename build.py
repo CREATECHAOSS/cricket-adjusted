@@ -219,9 +219,11 @@ def on_this_day_script():
     return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
 
 def quote_check(body):
-    """Fills in what scripts/timeless_check.py --write and scripts/last_over_check.js --write found, and how many tests there are."""
+    """Fills in what scripts/timeless_check.py --write and scripts/last_over_check.js and last_over_bowl_check.js --write found, and how many tests there are."""
     for k, v in json.load(open('data/last-over/check.json', encoding='utf-8')).items():
         body = body.replace('{{LO_%s}}' % k.upper(), str(v))
+    for k, v in json.load(open('data/last-over/check-bowl.json', encoding='utf-8')).items():
+        body = body.replace('{{LOB_%s}}' % k.upper(), str(v))
     check = json.load(open('data/timeless/check.json', encoding='utf-8'))
     for k in ('tests', 'favourite', 'seventies', 'slope'):
         body = body.replace('{{CHECK_%s}}' % k.upper(), f'{check[k]:,}')
@@ -281,7 +283,7 @@ def mystery_page(body, repo):
 
 def last_over_page(body, repo):
     """The Last Over: assets/last-over.js fetches the chases, then the 3D ground once a reader starts one. The page quotes scripts/last_over_check.js --write."""
-    for asset in ('assets/theme.css', 'assets/last-over-core.js', 'assets/last-over.js'):
+    for asset in ('assets/theme.css', 'assets/last-over-core.js', 'assets/last-over-bowl.js', 'assets/last-over.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = quote_check(body)
     data = {k: f'../data/last-over/{k}.json?v=' + ver(f'data/last-over/{k}.json') for k in ('chases', 'days')}
@@ -290,8 +292,8 @@ def last_over_page(body, repo):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Last Over: finish a real IPL chase</title>
-<meta name="description" content="Bat through the last over of a real IPL chase in a 3D stadium: the real target, the real bowler, your timing.">
+<title>The Last Over: finish a real IPL chase, or defend it</title>
+<meta name="description" content="Bat or bowl the last over of a real IPL chase in a 3D stadium: the real target, the real players, your timing.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script>window.LAST_OVER_DATA = {json.dumps(data)}; {stadium_script()}</script>
 </head>
