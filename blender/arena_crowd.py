@@ -3,12 +3,12 @@
     python blender/run.py blender/arena_crowd.py raw.npz      (Blender: a few seconds)
     python blender/arena_crowd.py raw.npz                     (Python with Pillow: writes the picture)
 
-Each cell of the sheet is one person, 1.7 m wide and 2.5 m high, feet at the bottom. Rows: sitting, clapping, on their feet, on their feet
+Each cell of the sheet is one person, 1.7 m wide and 2.75 m high, feet at the bottom. Rows: sitting, clapping, on their feet, on their feet
 again, sitting from behind, standing from behind. It isn't in real colours: red is how bright a dot is, green says it takes the colour
 of the shirt, blue that it takes the colour of the skin. assets/arena.mjs gives every seat a shirt, a skin and the light where it is.
 """
 import math, sys
-COLS, ROWS, CW, CH, WIDE, HIGH = 8, 6, 80, 116, 1.7, 2.5
+COLS, ROWS, CW, CH, WIDE, HIGH = 8, 6, 80, 128, 1.7, 2.75
 
 
 def picture(src):
@@ -58,6 +58,9 @@ def cone(r0, r1):
     import bmesh; b = bmesh.new(); bmesh.ops.create_cone(b, segments=14, radius1=r0, radius2=r1, depth=1, cap_ends=True); me = bpy.data.meshes.new('cone'); b.to_mesh(me); b.free(); me.polygons.foreach_set('use_smooth', [len(p.vertices) == 4 for p in me.polygons]); return me
 
 
+lerp_ = lambda a, b, t: a + (b - a) * t
+
+
 class Person:
     """x to the person's left as seen from the front (the right of the picture), y away from the camera, z up. Real metres, drawn 1.15 times life size."""
     def __init__(self, col, row, kind):
@@ -65,8 +68,9 @@ class Person:
         self.pose(row)
 
     def at(self, p): x, y, z = p; return self.o + Vector((-x if self.back else x, -y if self.back else y, z)) * self.k
-    def limb(self, a, b, r0, r1, m, flat=1.0):
-        a, b = self.at(a), self.at(b); d = b - a; q = d.to_track_quat('Z', 'Y'); add(cone(r0 * self.k, r1 * self.k), m, (a + b) / 2, (1, 1, d.length), q)
+    def limb(self, a, b, r0, r1, m, flat=None):
+        a, b = self.at(a), self.at(b); d = b - a; q = d.to_track_quat('Z', 'Y'); add(cone(r0 * self.k, r1 * self.k), m, (a + b) / 2, (1, flat or 1, d.length), q if flat is None else None)
+        if flat: return
         for p, r in ((a, r0), (b, r1)): self.blob_(p, (r,) * 3, m)
     def blob_(self, p, r, m): add(ball_(), m, p, [v * self.k for v in r])
     def blob(self, p, r, m): self.blob_(self.at(p), r, m)
@@ -79,15 +83,16 @@ class Person:
             if sit: h, k, f = (s * 0.1, 0, hip), (s * 0.13, -0.42, hip + 0.02), (s * 0.13, -0.42, 0.07)
             else: h, k, f = (s * 0.1, 0, hip), (s * 0.12, -0.05 if row != 3 else -0.14, hip - 0.42), (s * 0.13, 0.02 if row != 3 else 0.1, up * 0.8 + 0.07)
             self.limb(h, k, 0.085 * w, 0.065, low); self.limb(k, f, 0.062, 0.045, low); self.blob((f[0], f[1] - 0.06, f[2] - 0.03), (0.05, 0.12, 0.04), SHOE)
-        for t in range(7):                                                   # the body, a stack of ovals from hips to shoulders
-            u = t / 6; z = hip - 0.03 + (chest - hip + 0.05) * u; r = 0.165 + 0.035 * math.sin(u * 2.4); self.blob((X * u, lean * u, z), (r * w * (0.92 if u > 0.9 else 1), 0.115 * w, 0.085), (K.get('shirt', SHIRT) if t != K.get('band', 9) else STRIPE))
+        for t in range(12):                                                  # the body, a stack of ovals from hips to shoulders
+            u = t / 11; z = hip - 0.03 + (chest - hip + 0.05) * u; r = 0.165 + 0.035 * math.sin(u * 2.4); self.blob((X * u, lean * u, z), (r * w * (0.92 if u > 0.9 else 1), 0.115 * w, 0.12 if u < 0.9 else 0.085), K.get('shirt', SHIRT))
+        if K.get('band'): z = lerp_(hip, chest, 0.62); self.limb((X * 0.6, lean * 0.6, z), (X * 0.6, lean * 0.6, z + 0.09), 0.21 * w, 0.212 * w, STRIPE, 0.62)
         neck = (X, lean, chest + 0.1); head = (X * 1.2 + turn, lean * 1.25 - 0.02, chest + 0.27)
         self.limb((X, lean, chest + 0.02), neck, 0.055, 0.05, SKIN); self.blob(head, (0.088, 0.1, 0.12), SKIN)
         hx, hy, hz = head; back = 0.035; style = K.get('hair', 'short')
-        if style != 'bald': self.blob((hx, hy + back, hz + 0.035), (0.096, 0.1, 0.112), HAIR)
+        if style != 'bald': self.blob((hx, hy + back, hz + (0.035 if style != 'cap' else -0.02)), (0.096, 0.1, 0.112 if style != 'cap' else 0.09), HAIR)
         if style == 'long': self.blob((hx, hy + 0.055, hz - 0.08), (0.105, 0.065, 0.17), HAIR)
         if style == 'bun': self.blob((hx, hy + 0.06, hz + 0.14), (0.05, 0.05, 0.05), HAIR)
-        if style == 'cap': self.blob((hx, hy + 0.01, hz + 0.06), (0.104, 0.112, 0.085), SHIRT); self.blob((hx, hy - 0.11, hz + 0.055), (0.075, 0.08, 0.014), DARKSHIRT)
+        if style == 'cap': self.blob((hx, hy + 0.01, hz + 0.06), (0.108, 0.13, 0.09), SHIRT); self.blob((hx, hy - 0.11, hz + 0.055), (0.075, 0.08, 0.014), DARKSHIRT)
         if style == 'hat': self.blob((hx, hy, hz + 0.05), (0.19, 0.2, 0.018), PALE); self.blob((hx, hy, hz + 0.09), (0.103, 0.11, 0.075), PALE)
         if not self.back:
             for s in (-1, 1): self.blob((hx + s * 0.034, hy - 0.088, hz + 0.012), (0.014, 0.012, 0.012), HAIR)
@@ -101,10 +106,10 @@ class Person:
         tips = [tuple((s * h[0] + X, h[1] + lean, chest + h[2])) for s, (_, h) in zip((-1, 1), arms)]
         thing = K.get('holds')
         if thing == 'flag' and not sit:
-            a = tips[1]; top = (a[0] + 0.12, a[1], a[2] + 0.42); self.limb((a[0] - 0.05, a[1], a[2] - 0.2), top, 0.012, 0.012, PALE); self.cloth(top, -0.72, 0.4, 0.05 if row == 2 else -0.06)
+            a = tips[1]; top = (a[0] + 0.1, a[1], a[2] + 0.3); self.limb((a[0] - 0.05, a[1], a[2] - 0.2), top, 0.012, 0.012, PALE); self.cloth(top, -0.72, 0.4, 0.05 if row == 2 else -0.06)
         if thing == 'scarf' and not sit: a, b = tips; self.limb((a[0] - 0.06, a[1] - 0.02, a[2]), (b[0] + 0.06, b[1] - 0.02, b[2]), 0.055, 0.055, SHIRT); [self.limb((p[0] + s * 0.07, p[1], p[2]), (p[0] + s * 0.09, p[1], p[2] - 0.28), 0.05, 0.05, DARKSHIRT) for s, p in ((-1, a), (1, b))]
         if thing == 'sign' and not sit:
-            a, b = tips; o = add(ball_(), PALE); self.board((a, b), 0.36)
+            self.board(tips, 0.34)
         if thing == 'phone' and row in (0, 4): self.blob((tips[1][0], tips[1][1] - 0.03, tips[1][2] + 0.07), (0.028, 0.01, 0.055), PALE)
         if thing == 'cup' and sit: p = tips[0]; self.limb((p[0], p[1] - 0.05, p[2] - 0.02), (p[0], p[1] - 0.05, p[2] + 0.09), 0.03, 0.038, PALE)
 
@@ -131,6 +136,7 @@ CLAP = [((0.27, -0.16, -0.24), (0.035, -0.34, -0.04))] * 2
 FOLD = [((0.26, -0.1, -0.26), (-0.1, -0.2, -0.2)), ((0.26, -0.12, -0.24), (-0.08, -0.24, -0.15))]
 VEE = [((0.36, -0.02, 0.2), (0.44, -0.04, 0.5))] * 2
 HIGH_ = [((0.27, -0.03, 0.27), (0.19, -0.05, 0.56))] * 2
+HOLD = [((0.3, -0.05, 0.16), (0.24, -0.08, 0.38))] * 2
 FIST = [((0.34, -0.14, -0.12), (0.26, -0.3, 0.1)), ((0.29, -0.04, 0.26), (0.24, -0.08, 0.55))]
 FIST2 = FIST[::-1]
 HEAD = [((0.36, -0.04, 0.14), (0.12, -0.02, 0.32))] * 2
@@ -140,11 +146,11 @@ KINDS = [
     dict(sit=LAP, up=VEE, up2=HIGH_, hair='short', legs=CLOTH, beard=True),
     dict(sit=PHONE, up=FIST, up2=VEE, hair='long', holds='phone', wide=0.88, turn=1),
     dict(sit=FOLD, up=VEE, up2=FIST2, hair='cap', wide=1.12, band=4),
-    dict(sit=LAP, up=HIGH_, up2=HIGH_, hair='short', holds='flag', turn=-1),
+    dict(sit=LAP, up=HOLD, up2=HOLD, hair='short', holds='flag', turn=-1),
     dict(sit=CHIN, up=FIST2, up2=VEE, hair='hat', wide=1.05, sleeves=True, lean=-0.06, legs=SHOE),
     dict(sit=LAP, up=VEE, up2=VEE, hair='bun', holds='scarf', wide=0.86, tall=0.94),
     dict(sit=CLAP, up=HIGH_, up2=VEE, hair='cap', tall=0.74, wide=0.95, turn=1, sway=1),
-    dict(sit=FOLD, up=HIGH_, up2=HIGH_, hair='bald', holds='sign', wide=1.08, legs=SHOE),
+    dict(sit=FOLD, up=HOLD, up2=HOLD, hair='bald', holds='sign', wide=1.08, legs=SHOE),
 ]
 for r in range(ROWS):
     for c, k in enumerate(KINDS): Person(c, r, k)

@@ -162,10 +162,10 @@ def bay():
             row((R(i) + pit * 0.36, Y(i) + 0.36), (R(i) + pit * 0.74, Y(i) + 0.33), tint * 0.9, UP, group=FINE)
             row((R(i) + pit * 0.80, Y(i) + 0.34), (R(i) + pit * 0.90, Y(i) + 0.84), tint * 0.6, OUT, group=FINE)
             for s in (-1, 1):                                                # half an aisle at each side
-                c = sides(s); low, high = Y(i), Y(i) + up / 2; m = R(i) + pit / 2; step = rgb('#d7c98a')
+                c = sides(s); low, high = Y(i), Y(i) + up / 2; m = R(i) + pit / 2; step = rgb('#b5b19c')
                 if i: P.strip(c, lambda _: [(R(i), Y(i) - up / 2), (R(i), Y(i))], step, IN, group=FINE); P.strip(c, lambda _: [(R(i), Y(i) - up), (R(i), Y(i))], step * 0.8, IN, group=COARSE)
-                P.strip(c, lambda _: [(R(i), low), (m, low)], PALE, UP, group=FINE); P.strip(c, lambda _: [(m, low), (m, high)], step, IN, group=FINE)
-                P.strip(c, lambda _: [(m, high), (R(i + 1), high)], PALE, UP, group=FINE); P.strip(c, lambda _: [(R(i), low), (R(i + 1), low)], PALE, UP, group=COARSE)
+                P.strip(c, lambda _: [(R(i), low), (m, low)], CONCRETE, UP, group=FINE); P.strip(c, lambda _: [(m, low), (m, high)], step, IN, group=FINE)
+                P.strip(c, lambda _: [(m, high), (R(i + 1), high)], CONCRETE, UP, group=FINE); P.strip(c, lambda _: [(R(i), low), (R(i + 1), low)], CONCRETE, UP, group=COARSE)
         # the tunnel people come in by
         fr, br, fy = R(va), R(vb + 1), Y(va)
         S = lambda s, r, y: (s / r, r, y)
@@ -216,7 +216,7 @@ def bay():
         for j in range(N):
             s, e = lerp(-W / 2, W / 2, j / N), lerp(-W / 2, W / 2, (j + 1) / N); clear = i == 4
             P.face([(s, a, 0.3), (e, a, 0.3), (e, b, 0.3), (s, b, 0.3)], rgb('#dfe5ee') if not clear else rgb('#f3f7ff'), UP, kind=ROOF, glow=0.12 if clear else 0)
-            P.face([(s, a, 0), (e, a, 0), (e, b, 0), (s, b, 0)], (WHITE if j % 2 else PALE) if not clear else rgb('#e9f1ff'), DOWN, kind=ROOF, glow=0.22 if clear else 0)
+            P.face([(s, a, 0), (e, a, 0), (e, b, 0), (s, b, 0)], rgb('#dcdfe6' if (i + j) % 2 else '#cfd3dd') if not clear else rgb('#e9f1ff'), DOWN, kind=ROOF, glow=0.22 if clear else 0)
     for j in range(N):
         s, e = lerp(-W / 2, W / 2, j / N), lerp(-W / 2, W / 2, (j + 1) / N)
         P.face([(s, 1, -0.75), (e, 1, -0.75), (e, 1, -0.1), (s, 1, -0.1)], NAVY, IN, kind=ROOF)
@@ -534,7 +534,7 @@ def seat_light(L, part):
     P = [f for f in part.faces]; pts, val, i = [], [], 0
     for f in P:
         for j in range(len(f['p'])):
-            if f['k'][j] == BAY and f['glow'] == 0 and f['group'] == BASE and np.allclose(f['c'][j], CONCRETE): pts.append((f['p'][j][0] * f['p'][j][1], f['p'][j][2])); val.append(L[i])
+            if f['k'][j] == BAY and f['glow'] == 0 and f['group'] == BASE and (np.allclose(f['c'][j], SEAT) or np.allclose(f['c'][j], SEAT2)): pts.append((f['p'][j][0] * f['p'][j][1], min(f['p'], key=lambda q: q[2])[2] - 0.34)); val.append(L[i])
             i += 1
     pts, val = np.array(pts), np.array(val) @ np.array([0.3, 0.55, 0.15]); out = []
     for t, (r0, y0, r1, y1) in enumerate(TIERS):
