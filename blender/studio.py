@@ -3,10 +3,12 @@
 Used by film.py. 1 unit = 10 cm, up is z, the bowler is at -y. A scene is rendered with nothing behind it, and the far
 lights are written beside the picture as points; finish.py paints them as discs of light, which is quicker than Blender and never flickers.
 """
-import json, math, os, random
+import json, math, os, random, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bmesh, bpy
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Euler, Matrix, Vector
+from graphics import graphics
 
 R = 0.36                                                        # the ball
 TOP = 7.115                                                     # the top of a stump
@@ -151,24 +153,10 @@ def camera(loc, at, width, shift=(0, 0), blur=0.13, focus=None):
     return o
 
 
-def graphics():
-    """Turn on the computer's graphics chip if Cycles can use it and BLENDER_GPU=1 asks for it (blender/run.py passes it on)."""
-    if os.environ.get('BLENDER_GPU') != '1': return False
-    p = bpy.context.preferences.addons['cycles'].preferences
-    for kind in ('ONEAPI', 'OPTIX', 'CUDA', 'HIP'):
-        try: found = [d for d in p.get_devices_for_type(kind) if d.type == kind]
-        except Exception: continue
-        if found:
-            p.compute_device_type = kind
-            for d in p.devices: d.use = d.type == kind
-            print('GRAPHICS', [d.name for d in found]); return True
-    print('GRAPHICS none'); return False
-
-
 def setup(w, h, samples, noise=0.03):
     sc = bpy.context.scene; r = sc.render; r.engine = 'CYCLES'; c = sc.cycles
-    c.device = 'GPU' if graphics() else 'CPU'; c.samples = samples; c.use_denoising = True; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = noise
-    r.threads_mode = 'FIXED'; r.threads = 7; r.resolution_x = w; r.resolution_y = h; r.film_transparent = True; r.use_persistent_data = True
+    c.device = 'GPU' if graphics() else 'CPU'; c.samples = samples; c.use_denoising = True; c.denoising_use_gpu = c.device == 'GPU'; c.max_bounces = 5; c.use_adaptive_sampling = True; c.adaptive_threshold = noise
+    r.threads_mode = 'FIXED'; r.threads = 3 if c.device == 'GPU' else 7; r.resolution_x = w; r.resolution_y = h; r.film_transparent = True; r.use_persistent_data = True
     r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'
 
