@@ -10,7 +10,8 @@
 .st-say{position:absolute;z-index:2;left:12px;right:12px;bottom:12px;margin:0;pointer-events:none;display:flex}
 .st-say span{padding:8px 14px;border-radius:9px;background:rgb(8 14 34/.74);font:600 15px/1.35 var(--font-anthropic-sans,system-ui,sans-serif)}
 .st-say:empty,.st-say span:empty{display:none}
-@media (max-width:640px){.st{aspect-ratio:4/3}.st-say span{font-size:13.5px}.st-bar{left:6px;right:6px;gap:4px}.st .st-bar button{padding:0 9px;font-size:12px}}`;
+@media (max-width:640px){.st{aspect-ratio:4/3}.st-say span{font-size:13.5px}.st-bar{left:6px;right:6px;gap:4px}.st .st-bar button{padding:0 9px;font-size:12px}}
+@media (max-width:440px){.st-bar{flex-wrap:nowrap}.st .st-bar button{padding:0 7px;font-size:11.5px;white-space:nowrap}}`;
   const VIEWS = [['tv', 'TV'], ['eyes', 'Batter’s view'], ['free', 'Look round']];
 
   // The champions' cup in 3D with their name on it (assets/trophy.mjs), as a box to put in the page. It is fetched only when this is called;

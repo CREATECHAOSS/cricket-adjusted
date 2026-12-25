@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="White-ball cricket, adjusted: What every ball was worth in the IPL, T20Is and ODIs.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=b89ead38">
+<link rel="stylesheet" href="../assets/site.css?v=5999bfd9">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=33827b2e", "levels": "../data/white-ball/wb_levels.json?v=f9dfdb70", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=6bca0c8f", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=c76b13eb", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=acefb9a1", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=c4db0237", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=2b1c974e", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=abe8fd71", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=36e018d9", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=d4d9539f", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=adb5910e", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=0ceb98ae", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=6f8669d8", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=c921a95d", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
@@ -51,7 +51,7 @@
 <div id="dash-root">
 <!-- The shared editorial theme: tokens, type, cards, controls, tables, "?" popovers, and the tab bar, filter bar and
      panel layout the Tests page uses too. -->
-<link rel="stylesheet" href="../assets/theme.css?v=07bb1506">
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
 <style>
 /* ---------- White-ball page. Everything shared with Tests is in assets/theme.css; these are the white-ball views. ---------- */
 .tc-note[role="status"]:empty{display:none}
@@ -60,7 +60,7 @@
 .tc .tc-controls label{flex-wrap:wrap}
 .tc .tc-table th,.tc .tc-table td{padding-inline:6px}
 .tc .tc-wrap{scrollbar-gutter:stable}
-@media (max-width:600px){.tc .tc-card{padding:14px}.tc .tc-search{width:100%}}
+@media (max-width:600px){.tc .tc-card{padding:14px}.tc .tc-search{width:100%}.tc .wb-table-search{max-width:none}}
 /* The older chart styles in site.css read these; here they follow the editorial theme. */
 .wb{--chart-ink:var(--color-fg);--chart-muted:var(--color-fg-muted);--chart-field:transparent;--chart-mint:var(--color-ok);--chart-loss:var(--color-bad)}
 .wb-h4{margin:0;font:600 11.5px/1.35 var(--font-anthropic-sans);letter-spacing:.04em;text-transform:uppercase;color:var(--color-fg-muted)}
@@ -217,6 +217,7 @@
   .tt-tick{bottom:3px}
   .tt-val{min-width:3em}
   .tt-grounds{grid-template-columns:minmax(0,1fr)}
+  .tt-ground-name{white-space:normal}
 }
 
 /* Single-match impact */
@@ -256,7 +257,14 @@
 .si-body > .si-tabs{margin-top:6px}
 .si-metric{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .si-metric[hidden]{display:none}
+@media(max-width:480px){
+  .av-long{display:none}
+  #av-controls label{flex:1 1 130px;min-width:0}#av-controls .dash-select,#av-controls .tc-search{width:100%}
+  #av-table tr > :nth-child(2){min-width:118px}   /* wide enough to cover the column it would otherwise cut */
+}
 @media(max-width:700px){
+  .si-metric{flex-wrap:nowrap;max-width:100%}
+  .si-metric .tc-seg{flex:0 1 auto;min-width:0}
   .si-row{grid-template-columns:1.7em minmax(6.5em,auto) minmax(0,1fr) 3.8em;grid-template-areas:"rank who who val" ". fig track track";column-gap:8px;row-gap:3px;padding:8px 0}
   /* Long segmented toggles scroll sideways rather than squeeze */
   .si-controls .tc-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
@@ -270,7 +278,7 @@
 .tc-chart.cs-chart{min-height:300px}
 .cs-chart svg{touch-action:pan-y;cursor:crosshair}
 .cs-chart svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.cs-chart .cs-chlab{font:600 11.5px var(--font-anthropic-sans)}
+.cs-chart .cs-chlab{font:600 11.5px var(--font-anthropic-sans);paint-order:stroke;stroke:var(--color-panel);stroke-width:4px;stroke-linejoin:round}
 .cs-chart .cs-curve{fill:none;stroke:var(--color-fg);stroke-width:1.8;stroke-linejoin:round}
 .cs-chart .cs-cursor{stroke:var(--color-fg-muted);stroke-width:1;pointer-events:none}
 .cs-chart .cs-dot{fill:var(--color-fg);stroke:var(--color-panel);stroke-width:2;pointer-events:none}
@@ -626,7 +634,7 @@
             <h3 class="tc-h3" id="av-board-title">Auction Value Leaderboard</h3>
             <p class="tc-note">Surplus Value = Live RA minus Price Par. Click a column to sort.</p>
           </div>
-          <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers (3+ yrs)</button><button type="button" data-av-view="team" aria-pressed="false">Franchises (Moneyball)</button></div>
+          <div class="tc-seg av-seg" role="group" aria-label="Seasons, careers or franchises"><button type="button" data-av-view="season" aria-pressed="true">Single Seasons</button><button type="button" data-av-view="career" aria-pressed="false">Careers<span class="av-long"> (3+ yrs)</span></button><button type="button" data-av-view="team" aria-pressed="false">Franchises<span class="av-long"> (Moneyball)</span></button></div>
         </div>
         <form class="tc-controls at-controls" id="av-controls" aria-label="Auction Value leaderboard options">
           <label>Sort by <select class="dash-select" name="sort"></select></label>
@@ -1037,8 +1045,9 @@ window.WB = {
     t.remove(); return m;
   },
   surname: (name) => name.replace(/^(?:Sir\s+)?(?:[A-Z]{1,4}\.?\s+)+(?=\S)/, ''),
-  fmtNum: (v, d) => v == null ? '—' : (+v).toFixed(d),
-  signed: (v, d) => v == null ? '—' : (v > 0 ? '+' : '') + (+v).toFixed(d)
+  // Thousands get a comma and a negative a true minus sign; what rounds to 0 has no sign.
+  fmtNum: (v, d) => v == null ? '—' : d3.format(`,.${d}f`)(v),
+  signed: (v, d) => v == null ? '—' : d3.format(`${Math.abs(v) < 0.5 / 10 ** d ? '' : '+'},.${d}f`)(v)
 };
 
 // View tabs. Only the active panel is shown. A drawing whose element sits in a hidden panel, or in a Player Lab block
@@ -1117,11 +1126,11 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
   const bat = () => top('bat', 'ra'), bowl = () => top('bowl', 'rs');
   const rate = () => top('bat', 'ra100', (r) => r.balls >= (WB.fmt === 'ODI' ? 3000 : 1500));
   lede('l_bat', 'bat', bat, 'player');
-  lede('l_batv', 'bat', bat, 'ra', (v) => (v > 0 ? '+' : '') + v.toFixed(1));
+  lede('l_batv', 'bat', bat, 'ra', (v) => WB.signed(v, 1));
   lede('l_bowl', 'bowl', bowl, 'player');
-  lede('l_bowlv', 'bowl', bowl, 'rs', (v) => (v > 0 ? '+' : '') + v.toFixed(1));
+  lede('l_bowlv', 'bowl', bowl, 'rs', (v) => WB.signed(v, 1));
   lede('l_rate', 'bat', rate, 'player');
-  lede('l_ratev', 'bat', rate, 'ra100', (v) => (v > 0 ? '+' : '') + v.toFixed(2));
+  lede('l_ratev', 'bat', rate, 'ra100', (v) => WB.signed(v, 2));
 })();
 </script>
 
@@ -1195,7 +1204,7 @@ document.querySelectorAll('[data-fmt]').forEach((btn) => {
             td.title = `${WB.signed(v, 1)} / 100b · ${n} ${PHASES[ph]} ball${n === 1 ? '' : 's'}` +
               (v == null ? ' (a rate needs 60+)' : '') + (n < min ? ` · small sample, under ${min}` : '');
           }
-          td.textContent = v == null ? '—' : (c.d != null && typeof v === 'number' ? (c.plus && v > 0 ? '+' : '') + v.toFixed(c.d) + (c.unit || '') : String(v));
+          td.textContent = v == null ? '—' : typeof v !== 'number' ? String(v) : (c.plus ? WB.signed : WB.fmtNum)(v, c.d || 0) + (c.unit || '');
           if (c.n || c.rank) td.classList.add('tc-num');
           if (c.hi) td.classList.add('tc-hi');
           if (c.sign && typeof v === 'number') td.classList.add(v > 0 ? 'wb-pos' : v < 0 ? 'wb-neg' : 'wb-zero');
@@ -1369,7 +1378,8 @@ dash.draw('exp_chart', (el) => {
   const H = m.t + m.b + ch * overs.length;
   svg.attr('width', W).attr('height', H);
   const c = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.exp_runs)]).range([0.06, 0.9]);
-  for (let w = 0; w < 10; w++) svg.append('text').attr('class', 'tc-axlab').attr('x', m.l + cw * w + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(w === 0 ? '0 down' : String(w));
+  for (let w = 0; w < 10; w++) svg.append('text').attr('class', 'tc-axlab').attr('x', m.l + cw * w + cw / 2).attr('y', 14).attr('text-anchor', 'middle').text(w === 0 && cw > 46 ? '0 down' : String(w));
+  if (cw <= 46) svg.append('text').attr('class', 'tc-axlab').attr('x', m.l - 6).attr('y', 14).attr('text-anchor', 'end').text('Down');
   overs.forEach((ov, j) => svg.append('text').attr('class', 'tc-axlab').attr('x', m.l - 6).attr('y', m.t + ch * j + ch / 2 + 4).attr('text-anchor', 'end').text(ov + ' ov'));
   const t = WB.tip(el);
   rows.forEach((r) => {
@@ -1624,14 +1634,14 @@ dash.draw('level_chart', (el) => {
 }
 </script>
 
-<script src="../assets/explain.js?v=43369348"></script>
+<script src="../assets/explain.js?v=d514ded6"></script>
 <script src="../assets/wb-tactics.js?v=14476933"></script>
-<script src="../assets/wb-talent.js?v=668d3aa0"></script>
-<script src="../assets/wb-match.js?v=080ac5a3"></script>
-<script src="../assets/wb-stories.js?v=addab2f4"></script>
-<script src="../assets/wb-venues.js?v=8a81d1cb"></script>
+<script src="../assets/wb-talent.js?v=a7c76760"></script>
+<script src="../assets/wb-match.js?v=688e0095"></script>
+<script src="../assets/wb-stories.js?v=ea936c61"></script>
+<script src="../assets/wb-venues.js?v=b1197214"></script>
 <script src="../assets/wb-alltime.js?v=75424a4b"></script>
-<script src="../assets/wb-auction.js?v=3c9145d0"></script>
+<script src="../assets/wb-auction.js?v=b5f78f2c"></script>
 <script src="../assets/wb-explainers.js?v=ecc85bfb"></script>
 
 <script>
@@ -1985,7 +1995,7 @@ dash.draw('level_chart', (el) => {
 })();
 </script>
 <script src="../assets/player-link.js?v=067a43c1"></script>
-<script src="../assets/phone-tables.js?v=46e139fd"></script>
+<script src="../assets/phone-tables.js?v=9acea0eb"></script>
 
 </div>
 <footer class="site-foot">

@@ -38,6 +38,7 @@
     do { size -= 4; g.font = `600 ${size}px ${serif}`; l = lines(g, o.title, W - 2 * PAD); } while ((l.length > 2 || l.some((x) => g.measureText(x).width > W - 2 * PAD)) && size > 44);
     let y = 122;
     for (const x of l) { y += size * 1.08; say(x, PAD, y, `600 ${size}px ${serif}`, WHITE); }
+    y += size * 0.12;   // clear of the heading's tails
     if (o.line) for (const x of ((g.font = `400 31px ${sans}`), lines(g, o.line, W - 2 * PAD)).slice(0, 2)) { y += 48; say(x, PAD, y, `400 31px ${sans}`, SOFT); }
 
     const two = o.sides.length > 1, wide = two ? (W - 2 * PAD - 48) / 2 : W - 2 * PAD, top = y + 56, most = Math.max(...o.sides.map((s) => s.rows.length)), step = Math.min(two ? 74 : 72, (H - 118 - top - 84) / most);

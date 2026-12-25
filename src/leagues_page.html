@@ -6,10 +6,14 @@
 <style>
 .tc .tc-table th,.tc .tc-table td{padding-inline:8px}
 .tc .tc-wrap{scrollbar-gutter:stable}
+.tc #gt-table :is(th,td):first-child{padding-left:12px}
 .tc .tc-table th[data-field]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tc .tc-table small{color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
 .lg-neg{color:var(--color-fg-muted)}
-@media (max-width:600px){.tc .tc-card{padding:14px}.tc .tc-search{width:100%}}
+@media (max-width:600px){
+  .tc .tc-card{padding:14px}.tc .tc-search{width:100%}
+  .tc #gt-controls label{flex:1 1 130px;min-width:0}.tc #gt-controls label:last-child{flex-basis:100%}.tc #gt-controls .dash-select{width:100%}
+}
 
 /* 01 Ladder: one row per league, talent on the left scale, conditions on the right one */
 .ld{--ld-bat:var(--accent);--ld-bowl:var(--color-ok);--ld-cond:var(--series-2)}
@@ -85,7 +89,7 @@
 @media (max-width:640px){
   .tt-head,.tt-row{grid-template-columns:26px minmax(0,1fr) 52px 56px;column-gap:8px;row-gap:4px}
   .tt-row{padding:8px 0}
-  .tt-head .tt-axis,.tt-row .tt-track{grid-column:1/-1;grid-row:2;margin-inline:8px}
+  .tt-head .tt-axis,.tt-row .tt-track{grid-column:1/-1;grid-row:2;margin-inline:12px}
 }
 .lg-chip{display:inline-flex;align-items:center;height:36px}
 .tc-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}

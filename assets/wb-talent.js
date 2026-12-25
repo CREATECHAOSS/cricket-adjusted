@@ -197,7 +197,7 @@
     const axis = span('tt-axis');
     axis.setAttribute('aria-hidden', 'true');
     ticks.forEach((t) => {
-      const p = pct(t), lab = span('tt-tick', t > 0 ? '+' + t : String(t));
+      const p = pct(t), lab = span('tt-tick', t > 0 ? '+' + t : String(t).replace('-', '−'));
       lab.style.left = p + '%';
       if (p < 4) lab.classList.add('tt-tick-start'); else if (p > 96) lab.classList.add('tt-tick-end');
       axis.append(lab);

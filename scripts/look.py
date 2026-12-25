@@ -44,6 +44,8 @@ def home(page, shot):
     page.locator('.nav-more summary').click()
     shot('menu')
     page.keyboard.press('Escape')
+    page.evaluate(SCROLL)                   # pictures load as they come near the screen
+    page.wait_for_timeout(1500)
     shot('all', full_page=True)
     press(page, 'Watch a last ball in 3D')
     page.locator('#hero canvas').wait_for(timeout=60_000)
