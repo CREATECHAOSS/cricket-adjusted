@@ -29,7 +29,10 @@
       const [museum, w, THREE, maker, drawer] = await Promise.all([get(URLS.museum), get(URLS.walls), load(URLS.three), load(URLS.build), load(URLS.scene)]);
       walls = w; plan = C.plan(museum);
       const phone = Math.min(innerWidth, innerHeight) < 620 || matchMedia('(pointer: coarse)').matches;
-      scene = drawer.createScene({THREE, core: C, maker, canvas, plan, walls, phone});
+      let shared = null;                                   // the shapes, light and reflections of the rooms made in Blender
+      const image = (u) => new Promise((yes, no) => { const i = new Image(); i.onload = () => yes(i); i.onerror = () => no(new Error(u)); i.src = u; });
+      const fetchRoom = (key, ask) => { const f = (URLS.rooms || {})[key]; if (ask) return !!f; shared = shared || get(URLS.shared); return Promise.all([get(f.data), shared, image(f.light), image(f.env)]).then(([data, all, light, env]) => ({data, shared: all, light, env})); };
+      scene = drawer.createScene({THREE, core: C, maker, canvas, plan, walls, phone, fetchRoom});
       const fit = () => { const b = canvas.getBoundingClientRect(); if (!b.width || !scene) return; aspect = b.width / b.height; scene.resize(b.width, b.height, devicePixelRatio); ask(); drawPlan(); };
       const asked = C.find(plan, decodeURIComponent(location.hash.slice(1)));
       fit(); view = asked ? (asked.e ? C.viewOf(plan, asked.e, aspect) : C.entry(plan, asked.space, aspect)) : C.entry(plan, plan.spaces[0], aspect);
@@ -38,6 +41,7 @@
       new IntersectionObserver((e) => { near = e[e.length - 1].isIntersecting; run(); }).observe(canvas);
       document.addEventListener('visibilitychange', run);
       canvas.addEventListener('webglcontextlost', () => flat('The graphics card dropped the rooms. Reload the page to get them back. Everything in them is listed below.'));
+      await scene.load(plan.spaces.indexOf(C.at(plan, view.z)));
       hands(); buttons();
       scene.draw(view); arrive(asked && asked.e); app.classList.add('is-ready');
       if (asked) app.scrollIntoView({block: 'start'});
@@ -49,7 +53,7 @@
   function open() {
     const i = scene ? nextRoom() : -1;
     if (i < 0) return;
-    setTimeout(() => { if (!scene) return; if (!walk && !keys.size && live) { scene.raise(i); ask(); } open(); }, 90);
+    scene.load(i).then(() => setTimeout(() => { if (!scene) return; if (!walk && !keys.size && live) { scene.raise(i); ask(); } open(); }, 90));
   }
   function nextRoom() { const at = plan.spaces.indexOf(C.at(plan, view.z)); let best = -1; plan.spaces.forEach((s, i) => { if (!scene.ready(i) && (best < 0 || far(i, at) < far(best, at))) best = i; }); return best; }
   const far = (i, at) => (i >= at ? i - at : 2 * (at - i));
@@ -61,7 +65,7 @@
     if (!scene || !live) return;
     const dt = last ? Math.min(0.12, (time - last) / 1000) : 0.016;
     let busy = false;
-    if (walk) { walk.t += dt * 1000 / walk.path.ms; view = walk.path.at(Math.min(1, walk.t)); busy = true; if (walk.t >= 1) { const done = walk.done; walk = null; done(); } }
+    if (walk) { const t = walk.t + dt * 1000 / walk.path.ms, to = walk.path.at(Math.min(1, t)); if (entered(to)) { walk.t = t; view = to; } busy = true; if (walk.t >= 1) { const done = walk.done; walk = null; done(); } }
     else if (keys.size) { step(dt); busy = true; }
     else if (Math.abs(spin) > 0.02) { view = {...view, yaw: view.yaw + spin * dt}; spin *= Math.exp(-dt * 5); busy = true; }
     else spin = 0;
@@ -71,6 +75,8 @@
     say(); tags();
     if (busy) ask();
   }
+  // A visitor waits in the doorway if the next room's files are still on their way
+  function entered(v) { const i = plan.spaces.indexOf(C.at(plan, v.z)); if (scene.ready(i) || scene.raise(i)) return true; scene.load(i); return false; }
   // A slow graphics card loses the reflections first, then some sharpness
   function pace(ms) {
     slowly.push(ms); if (slowly.length < 40) return;
@@ -83,10 +89,11 @@
   function go(space, e, then) {
     const to = e ? C.viewOf(plan, e, aspect) : C.entry(plan, space, aspect), path = C.walk(plan, view, to), after = () => { view = to; arrive(e); if (then) then(); };
     spin = 0; keys.clear(); shut(false);
-    if (still) { view = to; scene.raise(plan.spaces.indexOf(space)); after(); ask(); return; }
+    const there = plan.spaces.indexOf(space), land = () => { if (!scene) return; scene.raise(there); after(); ask(); requestAnimationFrame(() => stage.classList.remove('is-far')); };
+    if (still) { walk = null; if (scene.ready(there)) land(); else scene.load(there).then(land); return; }
     if (!path.far) { walk = {path, t: 0, done: after}; ask(); return; }
     walk = null; stage.classList.add('is-far');                                  // a long way off: the lights go down, and come up there
-    setTimeout(() => { if (!scene) return; scene.raise(plan.spaces.indexOf(space)); after(); ask(); requestAnimationFrame(() => stage.classList.remove('is-far')); }, 320);
+    Promise.all([scene.load(there), new Promise((ok) => setTimeout(ok, 320))]).then(land);
   }
   function arrive(e) {
     if (e) show(e); say(true);
@@ -95,7 +102,7 @@
   }
   function step(dt) {                                      // arrow keys or WASD
     const on = (...k) => k.some((x) => keys.has(x)), ahead = (on('arrowup', 'w') ? 1 : 0) - (on('arrowdown', 's') ? 1 : 0), side = (on('d') ? 1 : 0) - (on('a') ? 1 : 0), turn = (on('arrowright', 'e') ? 1 : 0) - (on('arrowleft', 'q') ? 1 : 0), v = 3.6 * dt * (keys.has('shift') ? 2 : 1);
-    const yaw = view.yaw + turn * 1.7 * dt, dx = (Math.sin(yaw) * ahead + Math.cos(yaw) * side) * v, dz = (-Math.cos(yaw) * ahead + Math.sin(yaw) * side) * v, to = C.step(plan, view, {x: view.x + dx, z: view.z + dz});
+    const yaw = view.yaw + turn * 1.7 * dt, dx = (Math.sin(yaw) * ahead + Math.cos(yaw) * side) * v, dz = (-Math.cos(yaw) * ahead + Math.sin(yaw) * side) * v, next = C.step(plan, view, {x: view.x + dx, z: view.z + dz}), to = entered(next) ? next : {};
     view = {...view, ...to, yaw, y: C.EYE, pitch: view.pitch * Math.exp(-dt * (ahead || side ? 1.2 : 0))};
     if ((ahead || side) && chosen) shut();
   }

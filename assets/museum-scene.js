@@ -4,29 +4,69 @@
 
 const COMMON = `
 vec3 film(vec3 x) { x = max(x, 0.); return pow(clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.), vec3(1. / 2.2)); }
-vec3 linear(vec3 c) { return pow(c, vec3(2.2)); }`;
+vec3 linear(vec3 c) { return pow(c, vec3(2.2)); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+vec4 seen(vec3 c) { return vec4(film(c) + (hash(gl_FragCoord.xy) - .5) / 255., 1.); }`;
 const LAMPS = `uniform vec3 lampP[8]; uniform vec3 lampC[8]; uniform vec3 haze, skyC, groundC;
 vec3 gleam(vec3 n, vec3 v, vec3 p, float g) {
   float e = mix(8., 90., g * g); vec3 s = vec3(0.);
   for (int i = 0; i < 8; i++) { vec3 l = lampP[i] - p; float d2 = dot(l, l); s += lampC[i] * pow(max(dot(n, normalize(normalize(l) + v)), 0.), e) / (1. + d2 * .06); }
   return s * (.25 + e * .03);
 }
-vec3 around(vec3 r) { return mix(groundC, skyC * 1.7, smoothstep(-.35, .7, r.y)); }
+#ifdef BAKED
+uniform sampler2D env; uniform float envTop; uniform vec3 envEye, boxLo, boxHi;
+// What a mirror at p would show: the picture taken from the middle of the room, as if painted on its walls. g: 1 is sharp, 0 a blur.
+vec3 around(vec3 r, vec3 p, float g) {
+  vec3 q = r + vec3(1e-5), k = max((boxHi - p) / q, (boxLo - p) / q), d = normalize(p + r * max(.2, min(k.x, min(k.y, k.z))) - envEye);
+  vec3 c = textureLod(env, vec2(atan(d.x, -d.z) / 6.2832 + .5, asin(clamp(d.y, -1., 1.)) / 3.14159 + .5), mix(5.5, .6, g)).rgb; return c * c * envTop;
+}
+#else
+vec3 around(vec3 r, vec3 p, float g) { return mix(groundC, skyC * 1.7, smoothstep(-.35, .7, r.y)); }
+#endif
 vec3 air(vec3 c, float d) { return mix(haze, c, exp(-max(0., d - 6.) * .011)); }`;
-const SOLID_VERT = `attribute vec3 tone; attribute vec2 shine; varying vec3 vN, vP, vC; varying vec2 vS, vU;
-void main() { vN = normal; vP = position; vC = tone; vS = shine; vU = uv; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
-const SOLID_FRAG = `${COMMON}${LAMPS} varying vec3 vN, vP, vC; varying vec2 vS, vU;
+const SOLID_VERT = `attribute vec3 tone; attribute vec3 shine; attribute vec2 spot; varying vec3 vN, vP, vC, vS; varying vec2 vU, vL;
+void main() { vN = normal; vP = position; vC = tone; vS = shine; vU = uv; vL = spot; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
+// The light on a plain surface, from the picture baked in Blender
+const LIT = `
+#ifdef MAPPED
+uniform sampler2D map; uniform float mapTop; vec3 lit(vec3 c, vec2 q) { vec3 l = texture2D(map, q).rgb; return c * l * l * mapTop; }
+#else
+vec3 lit(vec3 c, vec2 q) { return c; }
+#endif
+`;
+const SOLID_FRAG = `${COMMON}${LAMPS}${LIT} varying vec3 vN, vP, vC, vS; varying vec2 vU, vL;
+// Grain, veins and weave, by what a surface is made of (the list is in blender/museum_kit.py)
+float grain(int made, vec3 p, vec3 n, float near) {
+  float level = p.x + p.z; vec2 q = abs(n.y) > .7 ? p.xz : vec2(level, p.y);
+  if (made == 1) { float w = noise(vec2(level * 34., p.y * 1.3)) * .6 + noise(vec2(level * 90., p.y * 4.)) * .4; return .78 + .44 * w; }
+  if (made == 2) { vec2 o = abs(n.y) > .7 ? p.zx : vec2(level, p.y); float w = noise(vec2(o.x * 1.3, o.y * 34.)) * .6 + noise(vec2(o.x * 4., o.y * 90.)) * .4; return .78 + .44 * w; }
+  if (made == 3) { float w = noise(q * 1.9 + 3. * noise(q * 2.7) + 7.), x = abs(w - .5); return 1.04 - .34 * smoothstep(.05, .0, x) - .12 * noise(q * 6.); }
+  if (made == 4) return mix(1., .78 + .44 * hash(floor(p.xz * 260.) + floor(p.y * 260.)), near);
+  if (made == 5) return .95 + .1 * noise(q * 3.1);
+  if (made == 6) return .82 + .3 * noise(q * 11.) * .6 + .12 * noise(q * 47.);
+  if (made == 7) return .86 + .28 * mix(.5, noise(q * 120.), near);
+  return 1.;
+}
 void main() {
-  vec3 n = normalize(vN), v = cameraPosition - vP; float d = length(v); v /= d;
-  float f = pow(1. - max(dot(n, v), 0.), 5.); vec3 hue = vC / (max(vC.r, max(vC.g, vC.b)) + .02), tint = mix(vec3(.05 + .5 * f), hue * (.75 + .25 * f), vS.y);
-  vec3 c = vC * (1. - .45 * vS.y) + (gleam(n, v, vP, vS.x) + around(reflect(-v, n))) * tint * vS.x;
-  gl_FragColor = vec4(film(air(c, d)), 1.);
+  vec3 n = normalize(vN), v = cameraPosition - vP; float d = length(v); v /= d; int made = int(vS.z * 255. / 16. + .5); vec3 base = lit(vC, vL);
+  if (made > 0) base *= grain(made, vP, n, clamp(1.6 - d * .4, 0., 1.));
+  float f = pow(1. - max(dot(n, v), 0.), 5.); vec3 hue = base / (max(base.r, max(base.g, base.b)) + .02), tint = mix(vec3(.05 + .5 * f), hue * (.75 + .25 * f), vS.y);
+#ifdef BAKED
+  // Where little light falls, little is reflected: the shade also hides what a mirror there would see
+  float open = smoothstep(.0, .12, max(base.r, max(base.g, base.b))); vec3 c = base * (1. - .7 * vS.y) + (gleam(n, v, vP, vS.x) * .5 + around(reflect(-v, n), vP, vS.x)) * tint * vS.x * mix(.35, 1., open);
+  if (made == 4) c += base * 1.5 * pow(1. - max(dot(n, v), 0.), 2.5);
+#else
+  vec3 c = base * (1. - .45 * vS.y) + (gleam(n, v, vP, vS.x) + around(reflect(-v, n), vP, vS.x)) * tint * vS.x;
+#endif
+  gl_FragColor = seen(air(c, d));
 }`;
+const GLOW_FRAG = `${COMMON} varying vec3 vN, vP, vC, vS; varying vec2 vU, vL; void main() { gl_FragColor = seen(vC); }`;
 // Wallpapers, worked out in the shader. vU counts in lengths of two metres, along the wall and up from the panelling.
-const WALL_FRAG = `${COMMON}${LAMPS} varying vec3 vN, vP, vC; varying vec2 vS, vU; uniform int paper; uniform vec3 trim;
+const WALL_FRAG = `${COMMON}${LAMPS}${LIT} varying vec3 vN, vP, vC, vS; varying vec2 vU, vL; uniform int paper; uniform vec3 trim;
 float line(float d, float w) { float a = fwidth(d) * 1.2 + 1e-4; return 1. - smoothstep(w - a, w + a, abs(d)); }
 void main() {
-  vec3 v = cameraPosition - vP; float d = length(v), k = 0.; v /= d; vec3 c = vC, ink = vec3(1.18);
+  vec3 v = cameraPosition - vP; float d = length(v), k = 0.; v /= d; vec3 tone = lit(vC, vL), c = tone, ink = vec3(1.18);
   if (paper == 1) {                                                          // damask
     vec2 q = vU * vec2(3., 2.2); q.x += .5 * mod(floor(q.y), 2.); vec2 p = fract(q) - .5; float r = length(p * vec2(1.35, 1.)), a = atan(p.x, p.y);
     k = smoothstep(.02, -.02, r - .2 - .09 * cos(a * 5.) - .05 * cos(a * 2.)) * (1. - smoothstep(.02, -.02, r - .1 - .03 * cos(a * 6.)) * .8);
@@ -34,23 +74,21 @@ void main() {
   } else if (paper == 2) { float x = fract(vU.x * 5.); k = step(.5, x) + line(x - .25, .02) * .7; ink = vec3(1.22, 1.2, 1.15); }
   else if (paper == 3) {                                                     // fans
     vec2 q = vU * vec2(2.5, 3.6); float best = 9.; for (int j = 1; j >= -1; j--) { float row = floor(q.y) + float(j), x = q.x + .5 * mod(row, 2.); vec2 p = vec2(fract(x) - .5, (q.y - row) * .5); float r = length(p); if (r < .52 && p.y >= 0.) best = r; }
-    k = line(best - .5, .022) + .8 * line(best - .38, .012) + .6 * line(best - .26, .012) + .45 * line(best - .14, .012); ink = trim / max(vC, vec3(.004)) * .16 + 1.;
+    k = line(best - .5, .022) + .8 * line(best - .38, .012) + .6 * line(best - .26, .012) + .45 * line(best - .14, .012); ink = trim / max(tone, vec3(.004)) * .16 + 1.;
   } else if (paper == 4) {                                                   // one long wave of stripes
     float y = vU.y - 1.55 - .28 * sin(vU.x * .55); vec3 s = c; float w = .15;
-    if (y > -w * 2. && y < w * 2.) { float i = floor(y / w); s = i < -1. ? vec3(.30, .05, .02) : i < 0. ? vec3(.95, .42, .06) : i < 1. ? vec3(.98, .72, .3) : vec3(.36, .12, .06); c = s * dot(vC, vec3(1.4)); }
+    if (y > -w * 2. && y < w * 2.) { float i = floor(y / w); s = i < -1. ? vec3(.30, .05, .02) : i < 0. ? vec3(.95, .42, .06) : i < 1. ? vec3(.98, .72, .3) : vec3(.36, .12, .06); c = s * dot(tone, vec3(1.4)); }
   } else if (paper == 5) {                                                   // rows of seats, above the first few metres
-    float h = vU.y * 2. - 3.6; if (h > 0.) { vec2 q = vec2(vU.x * 4., h * 2.1), i = floor(q), p = fract(q); float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); k = smoothstep(.0, .08, p.x - .12) * smoothstep(.0, .08, .88 - p.x) * smoothstep(.0, .1, p.y - .15) * smoothstep(0., .1, .8 - p.y) * clamp(1.6 - fwidth(q.x) * 1.6, 0., 1.); c = mix(c * .5, vC * mix(vec3(1.4, 1.6, 2.), vec3(3.4, 1.3, 1.5), step(.86, z)) * (.7 + .8 * z), k); k = 0.; }
+    float h = vU.y * 2. - 3.6; if (h > 0.) { vec2 q = vec2(vU.x * 4., h * 2.1), i = floor(q), p = fract(q); float z = fract(sin(dot(i, vec2(12.99, 78.23))) * 43758.5); k = smoothstep(.0, .08, p.x - .12) * smoothstep(.0, .08, .88 - p.x) * smoothstep(.0, .1, p.y - .15) * smoothstep(0., .1, .8 - p.y) * clamp(1.6 - fwidth(q.x) * 1.6, 0., 1.); c = mix(c * .5, tone * mix(vec3(1.4, 1.6, 2.), vec3(3.4, 1.3, 1.5), step(.86, z)) * (.7 + .8 * z), k); k = 0.; }
   } else if (paper == 6) { vec2 q = vU * vec2(3.6, 8.); q.x += .5 * mod(floor(q.y), 2.); vec2 p = fract(q); k = 1. - smoothstep(.0, .05, min(p.x, 1. - p.x)) * smoothstep(0., .12, min(p.y, 1. - p.y)); ink = vec3(.5); }
-  else if (paper == 7) { vec2 p = vec2(fract(vU.x), vU.y * 2. / 4.8); k = line(abs(p.x - .5) - .4, .008) * step(.07, p.y) * step(p.y, .93) + step(abs(p.x - .5), .4) * (line(p.y - .07, .003) + line(p.y - .93, .003)); ink = trim / max(vC, vec3(.004)) * .12 + 1.; }
+  else if (paper == 7) { vec2 p = vec2(fract(vU.x), vU.y * 2. / 4.8); k = line(abs(p.x - .5) - .4, .008) * step(.07, p.y) * step(p.y, .93) + step(abs(p.x - .5), .4) * (line(p.y - .07, .003) + line(p.y - .93, .003)); ink = trim / max(tone, vec3(.004)) * .12 + 1.; }
   c *= mix(vec3(1.), ink, clamp(k, 0., 1.));
-  float f = pow(1. - max(dot(normalize(vN), v), 0.), 5.); c += around(reflect(-v, normalize(vN))) * f * .12;
-  gl_FragColor = vec4(film(air(c, d)), 1.);
+  float f = pow(1. - max(dot(normalize(vN), v), 0.), 5.); c += around(reflect(-v, normalize(vN)), vP, .2) * f * .12;
+  gl_FragColor = seen(air(c, d));
 }`;
 const FLOOR_VERT = `varying vec3 vP; varying vec2 vL; uniform vec4 box; void main() { vP = position; vL = (position.xz - box.xy) / box.zw; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
-const FLOOR_FRAG = `${COMMON}${LAMPS} varying vec3 vP; varying vec2 vL; uniform sampler2D light, mirror; uniform mat4 through; uniform float polish, mirrored, front; uniform vec3 a, b, trim; uniform vec4 disc; uniform int kind;
+const FLOOR_FRAG = `${COMMON}${LAMPS} varying vec3 vP; varying vec2 vL; uniform sampler2D light, mirror; uniform mat4 through; uniform float polish, mirrored, front; uniform vec3 a, b, trim; uniform vec4 disc, lightAt; uniform float lightTop; uniform int kind;
 float edge(float d) { float w = fwidth(d) + 1e-4; return smoothstep(-w, w, d); }
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 void main() {
   if (disc.w > 0. && length(vP.xz - disc.xy) > disc.z) discard;
   vec2 p = vec2(vP.x, front - vP.z); vec3 c = a; float wet = polish, far = length(cameraPosition - vP), fine = clamp(1.4 - far * .05, 0., 1.);
@@ -72,7 +110,7 @@ void main() {
     float s = edge(fract(p.y / 4.) - .5); c = mix(a, b, s); c *= .78 + .4 * mix(.5, noise(p * vec2(60., 38.)), fine) + .14 * noise(p * 5.);
     if (kind == 6) { float in1 = edge(1.52 - abs(p.x)) * edge(12. - abs(p.y - 14.)); vec3 clay = vec3(.42, .33, .2) * (.85 + .25 * noise(p * vec2(9., 2.)) + .12 * noise(p * 40.)); c = mix(c, clay, in1 * .92); float w = edge(.03 - abs(abs(p.y - 14.) - 8.84)) * edge(1.83 - abs(p.x)) + edge(.03 - abs(abs(p.y - 14.) - 10.06)) * edge(1.32 - abs(p.x)); c = mix(c, vec3(.8), clamp(w, 0., 1.) * .85); }
   } else { vec2 q = p * vec2(2., 4.); q.x += .5 * mod(floor(q.y), 2.); vec2 f = fract(q); c = mix(a, b, hash(floor(q))) * (.5 + .5 * smoothstep(0., .08, min(min(f.x, 1. - f.x), min(f.y, 1. - f.y)))); }
-  vec3 l = texture2D(light, vL).rgb; l = l * l * 4.; c *= l;
+  vec3 l = texture2D(light, lightAt.xy + vL * lightAt.zw).rgb; l = l * l * lightTop; c *= l;
   vec3 v = normalize(cameraPosition - vP), n = vec3(0., 1., 0.); float f = .05 + .95 * pow(1. - max(v.y, 0.), 4.);
   if (kind != 6 && kind != 9 && kind != 4) { n = normalize(n + .012 * vec3(noise(p * 6.) - .5, 0., noise(p * 6. + 40.) - .5)); }
   vec3 shown;
@@ -80,15 +118,15 @@ void main() {
     vec4 s = through * vec4(vP + vec3(n.x, 0., n.z) * min(far, 12.) * .5, 1.); vec2 u = s.xy / s.w * .5 + .5; float o = .0016 + .0034 * (1. - wet);
     vec3 m = texture2D(mirror, u).rgb * .3 + (texture2D(mirror, u + vec2(0., o * 1.5)).rgb + texture2D(mirror, u - vec2(0., o * 1.5)).rgb + texture2D(mirror, u + vec2(o, 0.)).rgb + texture2D(mirror, u - vec2(o, 0.)).rgb) * .175;
     shown = film(air(c, far)); shown = mix(shown, max(shown * .35, m), clamp(f * 1.15, 0., .82) * wet);
-  } else shown = film(air(c + (gleam(n, v, vP, .35 + .5 * wet) * f + around(vec3(0., 1., 0.)) * f * .35) * wet, far));
-  gl_FragColor = vec4(shown, 1.);
+  } else shown = film(air(c + (gleam(n, v, vP, .35 + .5 * wet) * f + around(reflect(-v, n), vP, wet) * f * .35) * wet, far));
+  gl_FragColor = vec4(shown + (hash(gl_FragCoord.xy) - .5) / 255., 1.);
 }`;
 const WORDS_VERT = `attribute vec3 lit; varying vec2 vU; varying vec3 vP, vL; void main() { vU = uv; vP = position; vL = lit; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }`;
 const WORDS_FRAG = `${COMMON} uniform sampler2D page; uniform vec3 haze; varying vec2 vU; varying vec3 vP, vL; void main() { vec4 t = texture2D(page, vU); if (t.a < .02) discard; vec3 c = linear(t.rgb / max(t.a, .001)) * vL; float d = length(cameraPosition - vP); gl_FragColor = vec4(film(mix(haze, c, exp(-max(0., d - 6.) * .011))), t.a); }`;
 const HALO_VERT = `attribute vec3 tone; attribute vec3 corner; varying vec2 q; varying vec3 vC; void main() { vec4 m = viewMatrix * vec4(position, 1.); m.xyz += normalize(-m.xyz) * min(.35, corner.z * .3); m.xy += corner.xy * corner.z; q = corner.xy * 2.; vC = tone; gl_Position = projectionMatrix * m; }`;
 const HALO_FRAG = `varying vec2 q; varying vec3 vC; void main() { float r = 1. - min(1., length(q)); gl_FragColor = vec4(vC * (r * r * r * .5 + pow(r, 12.) * .5), 1.); }`;
 const SHAFT_FRAG = `varying vec2 q; varying vec3 vC; void main() { float s = 1. - abs(q.x); gl_FragColor = vec4(vC * s * s * (1. - q.y) * smoothstep(0., .06, q.y), 1.); }`;
-const GLASS_FRAG = `varying vec3 vN, vP, vC; varying vec2 vS, vU; void main() { vec3 v = normalize(cameraPosition - vP); float f = pow(1. - abs(dot(normalize(vN), v)), 2.5); gl_FragColor = vec4(vec3(.75, .88, 1.) * (.018 + .34 * f), 1.); }`;
+const GLASS_FRAG = `varying vec3 vN, vP, vC, vS; varying vec2 vU, vL; void main() { vec3 v = normalize(cameraPosition - vP); float f = pow(1. - abs(dot(normalize(vN), v)), 2.5); gl_FragColor = vec4(vec3(.75, .88, 1.) * (.018 + .34 * f), 1.); }`;
 const SKY_VERT = `varying vec3 d; void main() { d = position; vec4 p = projectionMatrix * viewMatrix * vec4(position * 200. + cameraPosition, 1.); gl_Position = p.xyww; }`;
 const SKY_FRAG = `varying vec3 d; uniform float dusk; void main() { float h = normalize(d).y; vec3 n = mix(vec3(.035, .055, .125), vec3(.008, .012, .035), smoothstep(-.05, .7, h)), e = mix(vec3(.86, .43, .25), vec3(.3, .22, .42), smoothstep(-.02, .2, h)); e = mix(e, vec3(.05, .07, .2), smoothstep(.12, .75, h)); gl_FragColor = vec4(mix(n, e, dusk), 1.); }`;
 const STAR_VERT = `attribute float big; uniform float px; varying float a; void main() { vec4 p = projectionMatrix * viewMatrix * vec4(position * 190. + cameraPosition, 1.); gl_Position = p.xyww; gl_PointSize = px * (1. + 3.4 * big); a = (.25 + .75 * big) * smoothstep(-.02, .16, position.y); }`;
@@ -99,7 +137,7 @@ const PAPERS = {damask: 1, stripe: 2, fan: 3, swoop: 4, seats: 5, brick: 6, hall
 const SIDE = {Australia: '#e8b01e', England: '#4d8fd6', India: '#2f63c9', 'West Indies': '#9b2f4f', 'South Africa': '#2e8b57', 'New Zealand': '#5c5f66', Pakistan: '#1f7a4d', 'Sri Lanka': '#3b4fa8', Zimbabwe: '#c8452e', Bangladesh: '#3f8f3a', Ireland: '#4bb58a', Afghanistan: '#3a9bc9', 'ICC World XI': '#8a7fb8'};
 const SERIF = 'Georgia, "Times New Roman", serif', SANS = '"Segoe UI", system-ui, sans-serif';
 
-export function createScene({THREE, core, maker, canvas, plan, walls, phone = false, renderer, paper = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h})}) {
+export function createScene({THREE, core, maker, canvas, plan, walls, phone = false, fetchRoom = null, renderer, paper = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h})}) {
   const gl = renderer || new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
   const world = new THREE.Scene(), lens = new THREE.PerspectiveCamera(56, 1, 0.08, 420), under = new THREE.PerspectiveCamera(56, 1, 0.08, 420), V = (a) => new THREE.Vector3(...a);
   gl.setClearColor(0x000000, 1); gl.autoClear = true;
@@ -114,27 +152,42 @@ export function createScene({THREE, core, maker, canvas, plan, walls, phone = fa
   const rooms = plan.spaces.map(() => null);
   const career = walls.rooms.flatMap((r) => r.players);
   function geometry(b) {
-    const g = new THREE.BufferGeometry(), n = new Int8Array(b.normal.length), s = new Uint8Array(b.shine.length);
-    for (let i = 0; i < n.length; i++) n[i] = Math.round(127 * b.normal[i]);
-    for (let i = 0; i < s.length; i++) s[i] = Math.round(255 * b.shine[i]);
-    g.setAttribute('position', F(b.position, 3)).setAttribute('normal', new THREE.BufferAttribute(n, 3, true)).setAttribute('tone', F(b.color, 3)).setAttribute('shine', new THREE.BufferAttribute(s, 2, true)).setAttribute('uv', F(b.uv, 2)).setIndex(new THREE.BufferAttribute(b.index, 1));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', F(b.position, 3)).setAttribute('normal', new THREE.BufferAttribute(b.normal, 3, true)).setAttribute('tone', F(b.color, 3)).setAttribute('shine', new THREE.BufferAttribute(b.shine, 3, true)).setIndex(new THREE.BufferAttribute(b.index, 1));
+    if (b.uv) g.setAttribute('uv', F(b.uv, 2)); if (b.spot) g.setAttribute('spot', F(b.spot, 2));
     g.computeBoundingSphere();
     return g;
   }
-  const marks = {};
+  const marks = {}, files = plan.spaces.map((s) => (fetchRoom && fetchRoom(s.id, true) ? undefined : null)), waits = [];   // undefined: still to come; null: this room is worked out here
+  // Fetches the files of a room modelled in Blender. If they don't come, the room is worked out here instead.
+  function load(i) {
+    if (files[i] !== undefined) return Promise.resolve();
+    return waits[i] || (waits[i] = fetchRoom(plan.spaces[i].id).then((f) => { files[i] = f; }, (e) => { console.warn(e.message); files[i] = null; }));
+  }
+  function picture(img, soft) { const t = new THREE.Texture(img); t.minFilter = soft ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = !!soft; t.wrapS = soft ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; }
   function raise(i) {
-    if (rooms[i]) return rooms[i];
+    if (rooms[i] || files[i] === undefined) return rooms[i];
     const s = plan.spaces[i], w = s.kind === 'room' ? walls.rooms[s.n] : null, lists = w && {stars: core.starsOf(s, w.players), studs: core.studsOf(s, w.tests), kinds: w.tests.map((t) => t[3])}, m = plan.museum.meta;
     if (w) marks[s.id] = {star: lists.stars, stud: lists.studs};
-    const b = maker.build(core, s, lists, {next: plan.spaces[i + 1] && plan.spaces[i + 1].title, since: plan.museum.rooms[0].start, seal: {tests: m.tests, players: m.players}}), T = b.look, group = new THREE.Group();
+    const file = files[i], made = file && maker.unpack(file.data, file.shared, s.z0), b = maker.build(core, s, lists, {next: plan.spaces[i + 1] && plan.spaces[i + 1].title, since: plan.museum.rooms[0].start, seal: {tests: m.tests, players: m.players}}, made), T = b.look, group = new THREE.Group();
     const lampP = Array.from({length: 8}, () => new THREE.Vector3(0, -50, 0)), lampC = Array.from({length: 8}, () => new THREE.Vector3()), base = {lampP: {value: lampP}, lampC: {value: lampC}, haze: {value: V(b.haze || [0.01, 0.01, 0.012])}, skyC: {value: V(b.sky)}, groundC: {value: V(b.ground)}};
-    group.add(mesh(geometry(b.solid), look(SOLID_VERT, SOLID_FRAG, base)));
-    if (b.wall.index.length) group.add(mesh(geometry(b.wall), look(SOLID_VERT, WALL_FRAG, {...base, paper: {value: PAPERS[s.kind === 'dark' ? 'brick' : s.kind === 'hall' ? 'hall' : T.pattern] || 0}, trim: {value: V(maker.ink(T.metal || '#c89b45'))}})));
+    const defines = {}, papered = {paper: {value: PAPERS[s.kind === 'dark' ? 'brick' : s.kind === 'hall' ? 'hall' : T.pattern] || 0}, trim: {value: V(maker.ink(T.metal || '#c89b45'))}}; let baked = null;
+    if (made) {
+      const [x0, x1, y0, y1, z0, z1] = b.box; defines.BAKED = 1; baked = picture(file.light); Object.assign(base, {env: {value: picture(file.env, true)}, envTop: {value: made.env}, envEye: {value: V(made.eye)}, boxLo: {value: V([x0, y0, z1])}, boxHi: {value: V([x1, y1, z0])}});
+      const more = {map: {value: baked}, mapTop: {value: made.map}}, both = {defines: {BAKED: 1, MAPPED: 1}};
+      group.add(mesh(geometry(made.solid), look(SOLID_VERT, SOLID_FRAG, base, {defines})));
+      for (const f of made.flats) if (f.role !== 'floor') group.add(mesh(geometry(f), f.role === 'wall' ? look(SOLID_VERT, WALL_FRAG, {...base, ...more, ...papered}, both) : look(SOLID_VERT, SOLID_FRAG, {...base, ...more}, both)));
+      if (made.glow) group.add(mesh(geometry(made.glow), look(SOLID_VERT, GLOW_FRAG, {})));
+      if (made.glass) group.add(mesh(geometry(made.glass), look(SOLID_VERT, GLASS_FRAG, {}, {...glow, side: THREE.DoubleSide}), 5));
+    }
+    group.add(mesh(geometry(b.solid), look(SOLID_VERT, SOLID_FRAG, base, {defines})));
+    if (b.wall.index.length) group.add(mesh(geometry(b.wall), look(SOLID_VERT, WALL_FRAG, {...base, ...papered}, {defines})));
     if (b.glass.index.length) group.add(mesh(geometry(b.glass), look(SOLID_VERT, GLASS_FRAG, {}, {...glow, side: THREE.DoubleSide}), 5));
     // Floor
-    const [x0, x1, , , z0, z1] = b.box, tex = new THREE.DataTexture(b.light.data, b.light.w, b.light.h); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
+    const [x0, x1, , , z0, z1] = b.box, tex = baked || new THREE.DataTexture(b.light.data, b.light.w, b.light.h); if (!baked) { tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true; }
+    const lightAt = made ? made.flats.find((f) => f.role === 'floor').rect : [0, 0, 1, 1];
     const tone = s.kind === 'room' ? [T.a, T.b, T.metal, T.shine, T.floor] : s.kind === 'hall' ? ['#d9d3c6', '#3c4866', '#e6b85a', 0.95, 'hall'] : s.kind === 'dark' ? ['#2e2c2a', '#232120', '#555555', 0.3, 'brick'] : ['#3c5f36', '#33522f', '#555555', 0, 'lawn'];
-    const ground = mesh(new THREE.BufferGeometry().setAttribute('position', F([x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1], 3)).setIndex([0, 1, 2, 0, 2, 3]), look(FLOOR_VERT, FLOOR_FRAG, {...base, light: {value: tex}, mirror, through, mirrored, polish: {value: tone[3]}, front: {value: s.z0}, box: {value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0)}, a: {value: V(maker.ink(tone[0]))}, b: {value: V(maker.ink(tone[1]))}, trim: {value: V(maker.ink(tone[2]))}, disc: {value: new THREE.Vector4(b.disc ? b.disc.x : 0, b.disc ? b.disc.z : 0, b.disc ? b.disc.r : 0, b.disc ? 1 : 0)}, kind: {value: FLOORS[tone[4]]}}));
+    const ground = mesh(new THREE.BufferGeometry().setAttribute('position', F([x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z1], 3)).setIndex([0, 1, 2, 0, 2, 3]), look(FLOOR_VERT, FLOOR_FRAG, {...base, light: {value: tex}, lightAt: {value: new THREE.Vector4(...lightAt)}, lightTop: {value: made ? made.map : 4}, mirror, through, mirrored, polish: {value: tone[3]}, front: {value: s.z0}, box: {value: new THREE.Vector4(x0, z0, x1 - x0, z1 - z0)}, a: {value: V(maker.ink(tone[0]))}, b: {value: V(maker.ink(tone[1]))}, trim: {value: V(maker.ink(tone[2]))}, disc: {value: new THREE.Vector4(b.disc ? b.disc.x : 0, b.disc ? b.disc.z : 0, b.disc ? b.disc.r : 0, b.disc ? 1 : 0)}, kind: {value: FLOORS[tone[4]]}}, {defines}));
     ground.geometry.computeBoundingSphere(); group.add(ground);
     // Words
     for (const page of write(b.texts)) group.add(page);
@@ -234,7 +287,7 @@ export function createScene({THREE, core, maker, canvas, plan, walls, phone = fa
     if (shift) lens.setViewOffset(size[0], size[1], shift, 0, size[0], size[1]); else lens.clearViewOffset();
     lens.updateProjectionMatrix(); lens.up.set(0, 1, 0); lens.position.set(view.x, view.y, view.z); lens.lookAt(view.x + f[0], view.y + f[1], view.z + f[2]); lens.updateMatrixWorld();
     const list = seen(view), up = []; let missing = null;
-    for (const i of list) { if (rooms[i]) up.push(rooms[i]); else if (i === list[0]) up.push(raise(i)); else if (missing === null) missing = i; }
+    for (const i of list) { if (rooms[i]) up.push(rooms[i]); else if (i === list[0] && raise(i)) up.push(rooms[i]); else if (missing === null) missing = i; }
     rooms.forEach((r) => { if (r) r.group.visible = up.includes(r); });
     // A room that isn't ready yet is a glow in the doorway
     plug.visible = missing !== null;
@@ -259,7 +312,7 @@ export function createScene({THREE, core, maker, canvas, plan, walls, phone = fa
   }
   return {
     resize(w, h, ratio) { size = [Math.max(1, w), Math.max(1, h), Math.min(phone ? 1.6 : 2, ratio || 1)]; gl.setPixelRatio(size[2]); gl.setSize(size[0], size[1], false); px.value = 1.3 * size[2]; const k = (phone ? 0.42 : 0.6) * size[2]; target.setSize(Math.max(2, Math.round(size[0] * k)), Math.max(2, Math.round(size[1] * k))); },
-    draw, raise, marks,
+    draw, raise, load, marks,
     ready: (i) => !!rooms[i],
     next() { for (let d = 0; d < rooms.length; d++) if (!rooms[d]) return d; return -1; },
     slide(px_) { shift = px_; },                                                   // moves the middle of the picture, to make room for the card
