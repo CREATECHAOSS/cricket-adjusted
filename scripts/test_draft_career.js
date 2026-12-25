@@ -236,10 +236,14 @@ const tests = {
     c.owner.trust = 1; c.owner.goal.place = 0;             // nothing is good enough
     season(c, rng);
     same([c.owner.trust, c.owner.terms, c.owner.sacked, c.owner.last.was], [0, 1, false, 1]);
+    assert(!C.pleased(c.owner));
     const once = copy(c.owner); C.close(c); same(c.owner, once);
     same(copy(C.restore(copy(c), rng).owner), once);
     C.next(c, rng); assert(C.target(c) === null); C.keep(c, [], rng); C.buy(c); C.settle(c, rng, true);
     same([C.target(c).no, c.owner.trust], [2, 0]);
+    c.owner.trust = 100; c.owner.goal.place = 8;           // anything will do, and trust can't rise
+    season(c, rng);
+    same([c.owner.trust, c.owner.last.was, C.pleased(c.owner)], [100, 100, true]);
   },
   'a sacked manager changes clubs: seats swapped, histories intact, or he stays without an owner'() {
     const x = drafted(22), {c, rng} = x;
@@ -326,6 +330,28 @@ const tests = {
     [null, 7, 'x', {}, {v: 1}, {v: 3, season: copy(s)}, {v: 2}, {v: 2, season: {}}, {v: 2, season: Object.assign(copy(s), {no: 'x'})}].forEach((v, i) => same(C.restore(v, rng), null, `bad save ${i}`));
     const l = season(...Object.values(drafted(15))), mid = copy(l.season), top = L.doneFor(l.season, 0).sort((a, b) => b.r - a.r)[0], left = C.restore(JSON.parse(JSON.stringify(mid).split(top.id).join('gone-9')), rng);
     same(left.club['gone-9'].r, top.r, 'a man who left the file mid-career keeps his runs');
+  },
+  'the club’s best score, best bowling and best player of each season are kept, and an old save opens without them'() {
+    const {c, rng} = drafted(17), seen = [];
+    for (let y = 1; y <= 4; y++) {
+      season(c, rng);
+      const s = c.season, mine = s.squads[0].map((id) => s.stats[id]).filter(Boolean), hs = mine.map((x) => x.hs).filter(Boolean), bf = mine.map((x) => x.bf).filter(Boolean), l = L.doneFor(s, 0).filter((x) => x.m);
+      seen.push({hs: hs.reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && b[2] < a[2]) ? b : a)), bf: bf.reduce((a, b) => (b[0] > a[0] || (b[0] === a[0] && b[1] < a[1]) ? b : a))});
+      same([s.tops.hs[0], s.tops.hs[2], s.tops.bf.slice(0, 2)], [seen[y - 1].hs[0], seen[y - 1].hs[2], seen[y - 1].bf.slice(0, 2)]);
+      assert(s.names.slice(1).includes(s.tops.hs[4]) && s.names.slice(1).includes(s.tops.bf[3]));
+      same(c.log[y - 1].star, s.called[l.sort((a, b) => b.v - a.v)[0].id]);
+      if (y < 4) auto(c, rng);
+    }
+    same([c.tops.since, c.tops.hs.x[0], c.tops.bf.x[0]], [1, Math.max(...seen.map((x) => x.hs[0])), Math.max(...seen.map((x) => x.bf[0]))]);
+    same(C.titles(c).map((x) => x.no), c.log.filter((x) => x.at[0] === 1).map((x) => x.no)); same(C.titles(c).length, C.records(c).titles);
+    same(copy(C.restore(copy(c), rng).tops), copy(c.tops));
+    const old = copy(c); delete old.tops; delete old.season.tops; old.log.forEach((x) => { delete x.star; }); old.log[1].at[0] = 1; old.log[2].star = 5;
+    const back = C.restore(old, rng);
+    same([back.tops, back.log.length, back.log[2].star], [undefined, 4, undefined]);
+    assert(C.titles(back).some((x) => x.no === 2 && x.star === ''));
+    auto(back, rng); season(back, rng); same([back.tops.since, !!back.log[4].star], [5, true]);
+    const hurt = C.restore(Object.assign(copy(c), {tops: {since: 1, hs: {no: 1}, bf: 'x'}}), rng);
+    same(copy(hurt.tops), {since: 1});
   },
   'a long career stays small'() {
     const {c, rng} = drafted(16), size = [];

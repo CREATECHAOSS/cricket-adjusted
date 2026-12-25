@@ -133,6 +133,8 @@
       o.last = {no: goal.no, place: goal.place, at, was};
       o.sacked = !o.trust && o.terms >= OWNER.grace;
     }
+    // Did he get the finish he asked for? Trust can't say: at 100 it has nowhere to go.
+    const pleased = (o) => o.last.at <= o.last.place;
     // Who would have a sacked manager: the three other clubs that finished lowest.
     const jobs = (c) => { const x = c.log[c.log.length - 1]; return x ? x.at.map((p, t) => t).filter((t) => t).sort((a, b) => x.at[b] - x.at[a]).slice(0, 3) : []; };
     // The user is always team 0, so he and club t change seats: players, name, ground and past finishes. The computer runs his old club.
@@ -419,7 +421,7 @@
     }
 
     return {start, opening, close, next, worth, price, fee, fees, keepFault, chooseKeep, keep, open, most, nextBid, bidFault, call, rival, rest, bid, pass, skip, buy, mark, summon, filling, turn, fill, suggest, settle,
-      money, trading, dealsLeft, tradeFault, trade, strength, view, titles, records, target, jobs, restore, no, ageOf};
+      money, trading, dealsLeft, tradeFault, trade, strength, view, titles, records, target, pleased, jobs, restore, no, ageOf};
   }
   return {Career, PURSE, MIN, KEEP, DEALS, OWNER, VERSION};
 });
