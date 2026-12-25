@@ -1,0 +1,157 @@
+<!-- The Long Room: Test cricket since 1877 as a museum to walk through. assets/museum.js runs the page, museum-core.js has the floor plan, museum-build.js
+     the shapes and museum-scene.js the drawing with three.js. Every word on a label comes from data/museum/museum.json (scripts/museum.py); build.py
+     prints them here as the list of rooms, which the 3D page reads its cards from. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.mu{display:flex;flex-direction:column;gap:22px}
+.mu [hidden]{display:none!important}
+.mu-app{--ink:#F4ECDD;--dim:#B9AC97;--edge:#3A2E22;--hot:#F0BE62;overflow:hidden;border:1px solid var(--edge);border-radius:14px;background:#14100C;color:var(--ink);color-scheme:dark;scroll-margin-top:12px}
+.mu-app button{font:inherit;color:inherit;cursor:pointer}
+.mu-app :is(button,canvas,a):focus-visible{outline:2px solid var(--hot)!important;outline-offset:2px}
+.mu-app canvas:focus-visible{outline-offset:-3px}
+.mu-stage{position:relative;height:clamp(380px,100vh - 250px,780px);background:#14100C}
+.mu-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}
+.is-ready .mu-stage canvas{opacity:1}
+.mu-stage.is-far canvas{opacity:0;transition-duration:.28s}
+.mu-stage canvas.is-over{cursor:pointer}
+.mu-stage canvas.is-held{cursor:grabbing}
+.mu-wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--dim);font:600 20px var(--font-anthropic-serif)}
+.is-ready .mu-wait{display:none}
+.mu-tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.mu-tags button{position:absolute;top:0;left:0;padding:3px 9px;border:0;border-radius:999px;background:rgba(20,16,12,.72);color:#FFF7E8;font-size:12.5px;line-height:18px;white-space:nowrap;pointer-events:auto}
+.mu-tags button:hover{background:#14100C;color:var(--hot)}
+.mu-hint{position:absolute;top:0;left:0;padding:4px 10px;border-radius:6px;background:#14100C;font-size:13px;white-space:nowrap;pointer-events:none}
+.mu-when{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 15px;background:linear-gradient(transparent,rgba(12,9,6,.62) 52%,rgba(12,9,6,.86));text-shadow:0 1px 5px rgba(12,9,6,.75);pointer-events:none}
+.has-card .mu-when{padding-top:34px;background:linear-gradient(transparent,rgba(12,9,6,.7))}
+.has-card .mu-when :is(.mu-no,.mu-sum){display:none}
+.mu-app.has-card .mu-when .mu-years{font-size:22px;letter-spacing:0}
+.mu-enter{display:none;position:absolute;left:20px;bottom:20px;min-height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--hot);color:#1D1306!important;font-size:16px!important;font-weight:600!important}
+.is-ready .is-door .mu-enter{display:block}
+.is-door .mu-when{display:none}
+.mu header .tc-lede{max-width:none;margin-top:10px;text-wrap:balance}
+.mu-when p{margin:0}
+.mu-when .mu-no{color:var(--hot);font-size:13px;min-height:1.4em}
+.mu-when .mu-years{font:600 clamp(32px,5vw,58px)/1 var(--font-anthropic-serif);letter-spacing:-.02em}
+.mu-when .mu-sum{max-width:62ch;margin-top:5px;color:#DCCFB9;font-size:14px;line-height:1.45}
+.mu-card{position:absolute;top:14px;right:14px;width:min(336px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;padding:17px 19px 16px;border:1px solid var(--edge);border-radius:12px;background:rgba(20,15,11,.95);font-size:14px;line-height:1.52}
+.mu-card h2{margin:0;padding-right:34px;font:600 23px/1.18 var(--font-anthropic-serif)}
+.mu-card p{margin:9px 0 0}
+.mu-shut{position:absolute;top:9px;right:9px;width:36px;height:36px;border:0;border-radius:8px;background:none;font-size:20px!important;line-height:1}
+.mu-facts{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:13px 0 0;padding-top:11px;border-top:1px solid var(--edge)}
+.mu-facts>div{display:contents}
+.mu-facts dt{color:var(--dim)}
+.mu-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.mu-app .mu-link a{color:var(--hot)!important}
+.mu-next{margin-top:14px;min-height:40px;padding:0 15px;border:1px solid var(--edge);border-radius:999px;background:none}
+.mu-next:hover{border-color:var(--hot)}
+.mu-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px 14px;border-top:1px solid var(--edge)}
+.mu-bar button.mu-go,.mu-main{min-height:42px;padding:0 17px;border:1px solid var(--edge);border-radius:999px;background:none;font-size:14.5px;font-weight:600}
+.mu-bar button.mu-go:hover:not(:disabled){border-color:var(--hot)}
+.mu-bar button.mu-go:disabled{opacity:.4;cursor:default}
+.mu-bar #mu-on,.mu-main{border-color:var(--hot)!important;background:var(--hot)!important;color:#1D1306!important}
+.mu-bar #mu-full{margin-left:auto}
+.mu-map{position:relative;flex:1 0 100%;height:62px}
+.mu-plan{position:absolute;inset:0;display:flex;gap:3px;align-items:center}
+.mu-bit{flex:none;height:calc(46px * var(--h));padding:0;border:1px solid #5A4835;border-radius:3px;background:#241B13;color:var(--dim)!important;font-size:12.5px!important;overflow:hidden}
+.mu-bit:hover{border-color:var(--hot);color:var(--ink)!important}
+.mu-bit.is-dark{background:#0C0907;border-color:#33291E}
+.mu-bit.is-hall{height:46px;border-radius:23px}
+.mu-bit.is-here{background:#4A3821;border-color:var(--hot);color:var(--ink)!important}
+.mu-you{position:absolute;left:-5px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:var(--hot);pointer-events:none}
+.mu-flat{display:none;margin:0;padding:16px 18px;font-size:15px;line-height:1.5}
+.mu-main{margin-top:10px;cursor:pointer;font:inherit;font-weight:600}
+.is-flat .mu-flat{display:block}
+.is-flat :is(.mu-stage,.mu-bar){display:none}
+.mu-app:fullscreen{display:flex;flex-direction:column;border:0;border-radius:0}
+.mu-app:fullscreen .mu-stage{flex:1;height:auto;min-height:0}
+.mu-app:fullscreen canvas{touch-action:none}
+.mu-tips{margin:-8px 0 0;color:var(--color-fg-muted);font-size:13.5px}
+.mu-all{display:flex;flex-direction:column;gap:10px}
+.mu-room{border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);scroll-margin-top:14px}
+.mu-room>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:14px 18px;cursor:pointer;list-style:none}
+.mu-room>summary::-webkit-details-marker{display:none}
+.mu-room>summary::after{content:'+';margin-left:auto;font-size:20px;line-height:1;color:var(--color-fg-muted)}
+.mu-room[open]>summary::after{content:'−'}
+.mu-room h3{margin:0;font:600 23px/1.2 var(--font-anthropic-serif)}
+.mu-room>summary span{color:var(--color-fg-muted);font-size:14px}
+.mu-room>.mu-list{padding:2px 14px 14px}
+.mu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.mu-thing{display:flex;flex-direction:column;gap:8px;padding:16px 17px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);font-size:14px;line-height:1.5;scroll-margin-top:14px}
+.mu-thing h4{margin:0;font:600 19px/1.25 var(--font-anthropic-serif)}
+.mu-thing p{margin:0}
+.mu-thing .mu-facts{margin:2px 0 0;padding-top:10px;border-color:var(--color-border-line)}
+.mu-thing .mu-facts dt{color:var(--color-fg-muted)}
+.mu-thing .mu-link{margin-top:auto;padding-top:4px}
+.mu-see{align-self:flex-start;min-height:36px;padding:0 13px;border:1px solid var(--color-border-line);border-radius:999px;background:none;color:var(--color-fg);font:inherit;font-size:13.5px;cursor:pointer}
+.mu-see:hover{border-color:var(--accent)}
+.mu:has(.is-flat) .mu-see{display:none}
+.mu-gap{margin:0;padding:15px 18px;font-size:14px;line-height:1.5;border-radius:12px;background:#17130F;color:#D9CDB9}
+.mu-gap b{color:#fff;font:600 20px var(--font-anthropic-serif)}
+@media (max-width:760px){
+  .mu-stage{height:auto;background:none}
+  .mu-stage canvas,.mu-tags{height:clamp(380px,64vh,560px)}
+  .mu-tags{inset:0 0 auto}
+  .mu-wait{inset:0 0 auto;height:380px}
+  .mu-when{bottom:auto;top:calc(clamp(380px,64vh,560px) - 150px);height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 14px 11px}
+  .mu-enter{left:14px;bottom:auto;top:calc(clamp(380px,64vh,560px) - 62px)}
+  .mu-when .mu-years{font-size:36px}
+  .mu-when .mu-sum{font-size:13px}
+  .is-long .mu-sum{font-size:12.5px}
+  .mu-card{position:relative;inset:auto;width:auto;max-height:none;border-width:1px 0 0;border-radius:0;background:#1A140F}
+  .mu-bar{display:grid;grid-template-columns:auto 1fr auto;padding:11px 12px 12px}
+  .mu-bar button.mu-go{padding:0 13px;font-size:14px}
+  .mu-bar #mu-full{display:none}
+  .mu-map{grid-column:1/-1;height:52px}
+  .mu-bit{height:calc(40px * var(--h));font-size:11px!important}
+  .mu-bit.is-hall{height:40px}
+  .mu-room>summary{position:relative;padding-right:44px}
+  .mu-room>summary::after{position:absolute;right:18px;top:16px}
+}
+</style>
+
+<div class="tc mu" data-theme="editorial" id="mu">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Long Room · Data through {{tests.through}}</p>
+    <h1 class="tc-title">Walk through Test cricket since 1877</h1>
+    <p class="tc-lede">A museum with a room for each era. Everything in it is made from the scorecards: a tower with a brick for each run of a series, a star on the wall for every player.</p>
+  </header>
+  <p class="tc-vh" id="mu-live" role="status" aria-live="polite"></p>
+  <section class="mu-app" id="mu-app" aria-label="The museum in 3D">
+    <p class="mu-flat" id="mu-flat"></p>
+    <div class="mu-stage" id="mu-stage">
+      <canvas id="mu-canvas" tabindex="0" role="application" aria-label="The museum. Arrow keys walk and turn, N and P go to the next or last exhibit, Escape closes a label. Everything on show is also listed below."></canvas>
+      <p class="mu-wait">Opening the doors…</p>
+      <div class="mu-tags" id="mu-tags" aria-hidden="true"></div>
+      <div class="mu-when" aria-hidden="true"><p class="mu-no" id="mu-no"></p><p class="mu-years" id="mu-years"></p><p class="mu-sum" id="mu-sum"></p></div>
+      <button type="button" class="mu-enter" id="mu-enter" tabindex="-1" aria-hidden="true">Walk in</button>
+      <div class="mu-hint" id="mu-hint" aria-hidden="true" hidden></div>
+      <div class="mu-card" id="mu-card" role="region" aria-label="Label" hidden></div>
+    </div>
+    <div class="mu-bar">
+      <button type="button" class="mu-go" id="mu-back">Back</button>
+      <button type="button" class="mu-go" id="mu-on">Walk in</button>
+      <button type="button" class="mu-go" id="mu-tour" aria-pressed="false">Guided tour</button>
+      <button type="button" class="mu-go" id="mu-full" hidden>Full screen</button>
+      <div class="mu-map"><div class="mu-plan" id="mu-plan" role="group" aria-label="Rooms"></div><i class="mu-you" id="mu-you" aria-hidden="true"></i></div>
+    </div>
+  </section>
+  <p class="mu-tips">Tap a thing, a doorway or the floor to go there, and drag to look around. With a keyboard, click the picture first, then use the arrow keys or WASD.</p>
+  <section class="mu-all" aria-labelledby="mu-all">
+    <h2 class="tc-h3" id="mu-all">Everything on show</h2>
+{{MUSEUM}}
+  </section>
+  <details class="tc-card">
+    <summary class="tc-h3">How things got in</summary>
+    <p class="tc-p">Nobody chose the exhibits. The same rules pick them in every room, and pick again each week when new Tests arrive.</p>
+    <p class="tc-p"><b>Rooms.</b> A room is {{MU_WALL}} years, counted from its first Test. It closes early if no Test begins for {{MU_GAP}} years, which has happened twice. The two long walls have a metre for each year, so a room that closed early, or is still open, has bare wall.</p>
+    <p class="tc-p"><b>In every room.</b> The bat’s height is runs off the bat for each wicket. The scales are the closest finish by runs. The hanging balls are the most wickets by one bowler in a Test, and fewest runs settles a tie. The scoreboard is the highest innings. The tower is the most runs by one batter in a series, meaning Tests between the same sides with the same host, each starting within {{MU_SERIES}} days of the last. A series that crosses into the next room counts only the Tests in this one.</p>
+    <p class="tc-p"><b>The statues</b> are the batter and the bowler whose work in the room was worth most: runs above everyone else in the same matches, with each pitch made a normal one. The <a href="../tests/#alltime-tests">Tests page</a> calls this PNI. Every room has the same two figures. They are nobody’s likeness.</p>
+    <p class="tc-p"><b>Each room’s own exhibit</b> is the thing that sets it apart. There are {{MU_MEASURES}} measures, from ducks to draws, and each room gets one in which it stands far from the others. The widest gap is given out first, and no measure is used twice.</p>
+    <p class="tc-p"><b>The hall</b> has records that belong to one player or side alone and have stood for {{MU_STOOD}} years. The glass roof is second place, so a column comes through it by as much as the record is ahead.</p>
+    <p class="tc-p"><b>What is made up.</b> The building, the lamps and the colours. They are there to make each era feel different, not to copy a real place.</p>
+    <p class="tc-p"><b>Sources.</b> {{MU_TESTS}} men’s Tests from {{MU_FIRST}} to {{MU_LAST}}, from ESPNcricinfo scorecards and Cricsheet.{{MU_MISSING}} Dates are the day a Test began. Drawn with <a href="https://threejs.org/">three.js</a>.</p>
+  </details>
+</div>
+<noscript><style>.mu-app,.mu-tips,.mu-see{display:none}</style></noscript>
+<script src="../assets/museum-core.js"></script>
+<script src="../assets/museum.js"></script>
