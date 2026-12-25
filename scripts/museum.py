@@ -193,7 +193,7 @@ def exhibits(book, rooms, n, table, own):
         label = (f"{sides}, {close['place']}, {day(close['day'])}: a tie. The scales are level." if not gap else
                  f"{sides}, {close['place']}, {day(close['day'])}. {close['said']}. The beam drops one degree for each run.")
         wickets = sum(m['result'].endswith('by 1 wicket') for m in matches)
-        show('scales', 'Dead level' if not gap else count(gap, 'run') + ' in it', label,
+        show('scales', 'Closest finish: ' + ('a tie' if not gap else count(gap, 'run')), label,
              [('Result', close['said']), ('Closest by wickets', count(wickets, 'win') + ' by one wicket')], [f"../globe/#{close['globe']}", 'The ground on the globe'], gap=gap)
 
     # 3. The floor: who played whom
@@ -212,7 +212,7 @@ def exhibits(book, rooms, n, table, own):
     best = min(bowl, key=lambda r: (-r['wkts'], r['conc'], r['m']))
     m = at[best['m']]
     hauls = [[int(x) for x in s.split('/')] for s in best['fig'].split(' & ')]
-    show('balls', f"{best['wkts']} for {best['conc']}", f"{names[best['p']]} for {teams[best['t']]} against {teams[best['o']]}, {m['place']}, {day(m['day'])}. Nobody took more in a Test in these years. "
+    show('balls', f"Best bowling: {best['wkts']} for {best['conc']}", f"{names[best['p']]} for {teams[best['t']]} against {teams[best['o']]}, {m['place']}, {day(m['day'])}. Nobody took more in a Test in these years. "
          f"A ball hangs for each, {'a ring to an innings' if len(hauls) > 1 else 'all in one innings'}.",
          [('Figures', best['fig'].replace(' & ', ' and ')), ('Result', m['said'])], book.person(best['p']), rings=[h[0] for h in hauls])
 
@@ -230,7 +230,7 @@ def exhibits(book, rooms, n, table, own):
         else:
             conc, wkts = sum(r['conc'] for r in them), sum(r['wkts'] for r in them)
             facts = [('Tests here', len(them)), ('Wickets', wkts), ('Average', f'{conc / wkts:.2f}')]
-        show(id, names[p], f"In {count(len(them), 'Test')} in this room, {names[p]}’s {word} for {teams[them[-1]['t']]} was worth {round(w):,} runs more than average, set against everyone else in the same matches on a normal pitch. Nobody else’s was worth as much.",
+        show(id, f'The {id}: {names[p]}', f"In {count(len(them), 'Test')} in this room, {names[p]}’s {word} for {teams[them[-1]['t']]} was worth {round(w):,} runs more than average, set against everyone else in the same matches on a normal pitch. Nobody else’s was worth as much.",
              facts + [('Next', f'{names[q]}, {round(x):,}')], book.person(p), worth=round(w))
 
     # 7. The tower: most runs by one batter in a series
@@ -241,7 +241,7 @@ def exhibits(book, rooms, n, table, own):
     (s, p), runs = min(made.items(), key=lambda t: (-t[1], t[0]))
     mine = sorted((r for r in bat if r['p'] == p and at[r['m']]['series'] == s), key=lambda r: r['m'])
     tests = [m for m in book.tests_in[s] if m['i'] in inside]
-    show('tower', f'{runs:,} bricks', f"{names[p]} made {runs:,} runs for {teams[mine[0]['t']]} against {teams[mine[0]['o']]} in the {count(len(tests), 'Test')} that began between {day(tests[0]['day'])} and {day(tests[-1]['day'])}. "
+    show('tower', f'A tower of {runs:,} runs', f"{names[p]} made {runs:,} runs for {teams[mine[0]['t']]} against {teams[mine[0]['o']]} in the {count(len(tests), 'Test')} that began between {day(tests[0]['day'])} and {day(tests[-1]['day'])}. "
          f"No one made more in a series in this room. One brick is one run, and the colour changes with each Test.",
          [(day(at[r['m']]['day']), r['sc'].replace(' & ', ' and ')) for r in mine], book.person(p), tests=[r['runs'] for r in mine])
 
@@ -258,7 +258,7 @@ def exhibits(book, rooms, n, table, own):
     # 9. The scoreboard: the highest innings
     hs, out_, r = max(((s[0], s[1], r) for r in bat for s in scores(r['sc'])), key=lambda t: (t[0], t[1], -t[2]['m']))
     m = at[r['m']]
-    show('board', f"{hs}{'*' if out_ else ''}", f"{names[r['p']]} for {teams[r['t']]} against {teams[r['o']]}, {m['place']}, {day(m['day'])}. Nobody made more in an innings in these years." + (' The star means not out.' if out_ else ''),
+    show('board', f"Highest score: {hs}{'*' if out_ else ''}", f"{names[r['p']]} for {teams[r['t']]} against {teams[r['o']]}, {m['place']}, {day(m['day'])}. Nobody made more in an innings in these years." + (' The star means not out.' if out_ else ''),
          [('Result', m['said'])], book.person(r['p']), score=f"{hs}{'*' if out_ else ''}", name=names[r['p']], side=f"{teams[r['t']]} v {teams[r['o']]}", year=m['year'])
 
     # 10 and 11. The two long walls, a metre for each year

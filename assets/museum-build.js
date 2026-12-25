@@ -368,7 +368,7 @@ export function build(core, s, walls, near = {}) {
     const x = m.x + 0.02, r = m.r, c = [x + 0.03 + r * 0.32, m.y, m.z]; k.paint(gold, 0.8, 1, 0);
     for (let i = 0; i < 10; i++) { const p = [i, i + 1].map((j) => { const a = j / 10 * TAU, q = j % 2 ? r * 0.44 : r; return [x, m.y + q * Math.cos(a), m.z - q * Math.sin(a)]; }), n = unit(cross(sub(p[0], c), sub(p[1], c))), f = n[0] < 0 ? -1 : 1, a = k.dot(c, shade(n, f)), b = k.dot(p[0], shade(n, f)), d = k.dot(p[1], shade(n, f)); if (f > 0) k.I.push(a, b, d); else k.I.push(a, d, b); }
   }
-  function dome(m, c) { const n = 7, first = k.P.length / 3, x = m.x; k.dot([x - m.r * 0.75, m.y, m.z], [-1, 0, 0], null, c); for (const [q, d] of [[0.7, 0.55], [1, 0]]) for (let i = 0; i < n; i++) { const a = i / n * TAU, u = [0, Math.cos(a), Math.sin(a)]; k.dot([x - m.r * d, m.y + q * m.r * u[1], m.z + q * m.r * u[2]], unit([-(1.05 - q), q * u[1], q * u[2]]), null, c); } for (let i = 0; i < n; i++) { const j = (i + 1) % n; k.I.push(first, first + 1 + j, first + 1 + i, first + 1 + i, first + 1 + n + j, first + 1 + n + i, first + 1 + i, first + 1 + j, first + 1 + n + j); } }
+  function dome(m, c) { const n = walls.studs.length > 700 ? 9 : 12, first = k.P.length / 3, x = m.x; k.dot([x - m.r * 0.75, m.y, m.z], [-1, 0, 0], null, c); for (const [q, d] of [[0.7, 0.55], [1, 0]]) for (let i = 0; i < n; i++) { const a = i / n * TAU, u = [0, Math.cos(a), Math.sin(a)]; k.dot([x - m.r * d, m.y + q * m.r * u[1], m.z + q * m.r * u[2]], unit([-(1.05 - q), q * u[1], q * u[2]]), null, c); } for (let i = 0; i < n; i++) { const j = (i + 1) % n; k.I.push(first, first + 1 + j, first + 1 + i, first + 1 + i, first + 1 + n + j, first + 1 + n + i, first + 1 + i, first + 1 + j, first + 1 + n + j); } }
   function roof(w, h, z0, z1) {
     const X = w / 2, L = z0 - z1, mid = (z0 + z1) / 2, flat = (c, y = h, g = 0, e = 0) => k.paint(c, g, 0, e).sheet([-X, y, z1], [w, 0, 0], [0, 0, L], Math.round(w * 2), Math.round(L * 2)), rows = (n, f) => { for (let i = 0; i < n; i++) f(z0 - (i + 0.5) / n * L, i); };
     if (T.lamp === 'gas') {
@@ -405,7 +405,7 @@ export function build(core, s, walls, near = {}) {
     for (const z of [z0 + 0.5, z1 - 0.5]) lamp([0, 2.6, z], [0.62, 0.5, 0.34], 1.3, 0);
     gap.years.forEach((y, i) => { const z = z0 - (i + 0.5) / gap.years.length * L, q = i % 2 ? 1 : -1, x = q * (X - 0.02); k.paint('#4a4640', 0.6, 1).box(x, 1.75, z, 0.05, 0.42, 0.16).rod([x, 1.9, z], [x - q * 0.2, 1.9, z], 0.012).tube(x - q * 0.2, 1.9, z, 0.05, 0.05, 12); glass.paint('#cfe0ff', 1).ball(x - q * 0.2, 2.07, z, [0.085, 0.13, 0.085], 16, 10); k.paint('#26231f').rod([x - q * 0.2, 1.95, z], [x - q * 0.2, 2.05, z], 0.006);
       if (q < 0) say(`g${y}`, 'dim', [x + 0.03, 1.36, z + 0.36], [0, 0, -0.72], [0, 0.29, 0], String(y)); else say(`g${y}`, 'dim', [x - 0.03, 1.36, z - 0.36], [0, 0, 0.72], [0, 0.29, 0], String(y)); });
-    say('big', 'dimbig', [-1.7, 0.012, (z0 + z1) / 2 + 0.6], [3.4, 0, 0], [0, 0, -0.85], gap.title);
+    say('big', 'dimbig', [-1.7, 0.012, (z0 + z1) / 2 - 1.2], [3.4, 0, 0], [0, 0, -0.85], gap.title);
   }
   function hall() {
     const H = core.HALL, cx = s.cx, cz = s.cz, R = H.r, seg = 72; room.sky = [0.1, 0.12, 0.19]; room.ground = [0.1, 0.085, 0.07]; room.open = true; room.box = [-R, R, 0, 40, cz + R, cz - R]; out.disc = {x: cx, z: cz, r: R};

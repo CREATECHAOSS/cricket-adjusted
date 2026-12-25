@@ -51,9 +51,9 @@
     return {spaces, museum, rooms: spaces.filter((s) => s.kind === 'room'), hall, exhibits: spaces.flatMap((s) => s.exhibits), length: -hall.z1};
   }
   function stand(room, kind) {
-    const mid = (room.z0 + room.z1) / 2, half = room.w / 2;
-    if (kind === 'stars') return {x: -half, z: mid, y: 2.9, w: 7, t: 5, foot: 0, from: [1, 0]};
-    if (kind === 'studs') return {x: half, z: mid, y: 2.3, w: 7, t: 4.4, foot: 0, from: [-1, 0]};
+    const mid = room.z0 - 16.3, half = room.w / 2;                                // the walls are seen from between the statues and the tower
+    if (kind === 'stars') return {x: -half, z: mid, y: 2.8, w: 6.4, t: 3.6, foot: 0, from: [1, 0]};
+    if (kind === 'studs') return {x: half, z: mid, y: 2.2, w: 6.4, t: 3.6, foot: 0, from: [-1, 0]};
     if (kind === 'board') return {x: 0, z: room.z1, y: DOOR.h + 1.1, w: 6.4, t: 5.4, foot: 0, from: [0, 1]};
     const p = PLACES[kind];
     return {x: p.x, z: room.z0 - p.s, y: p.y, w: p.w, t: p.t, foot: p.foot, from: p.x ? [-Math.sign(p.x) * 0.86, 0.5] : [0, 1]};

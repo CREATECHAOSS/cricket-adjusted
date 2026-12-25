@@ -40,6 +40,7 @@
       canvas.addEventListener('webglcontextlost', () => flat('The graphics card dropped the rooms. Reload the page to get them back. Everything in them is listed below.'));
       hands(); buttons();
       scene.draw(view); arrive(asked && asked.e); app.classList.add('is-ready');
+      if (asked) app.scrollIntoView({block: 'start'});
       addEventListener('hashchange', () => { const to = C.find(plan, decodeURIComponent(location.hash.slice(1))); if (to) go(to.space, to.e); });
       open();
     } catch (e) { console.error(e); flat('The 3D rooms could not open. Everything in them is listed below.'); }
@@ -99,7 +100,10 @@
     if ((ahead || side) && chosen) shut();
   }
   const space = () => C.at(plan, view.z), beside = (d) => plan.spaces[C.clamp(plan.spaces.indexOf(space()) + d, 0, plan.spaces.length - 1)];
+  // The rooms, if the page has scrolled past them
+  function inSight() { const r = stage.getBoundingClientRect(); if (r.top < -40 || r.top > innerHeight * 0.36 || r.top + Math.min(r.height, 420) > innerHeight) app.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); }
   function nextThing(d) {
+    inSight();
     const list = plan.exhibits, s = space(); let i = chosen && chosen.id ? list.indexOf(chosen) + d : list.findIndex((e) => e.room === s) + (d < 0 ? -1 : 0);
     if (i < 0) { const n = plan.spaces.indexOf(s); i = d > 0 ? list.findIndex((e) => plan.spaces.indexOf(e.room) >= n) : 0; }
     const e = list[C.clamp(i, 0, list.length - 1)]; go(e.room, e);
@@ -110,10 +114,10 @@
     const s = space();
     if (s !== here || force) {
       here = s;
-      const r = s.data, words = s.kind === 'yard' ? ['', 'The front door', 'Walk in, or take the tour.'] : s.kind === 'room' ? [`Room ${s.n + 1} of ${plan.rooms.length}`, r.years, `${many(r.tests, 'Test')}, ${many(r.sides, 'side')}, ${many(r.debuts, 'new player')}`] : s.kind === 'dark' ? ['A gap', s.gap.title, s.gap.label] : ['The hall', 'The unbroken', $('hall').textContent];
+      const r = s.data, words = s.kind === 'yard' ? ['', 'The front door', ''] : s.kind === 'room' ? [`Room ${s.n + 1} of ${plan.rooms.length}`, r.years, `${many(r.tests, 'Test')}, ${many(r.sides, 'side')}, ${many(r.debuts, 'new player')}`] : s.kind === 'dark' ? ['A gap', s.gap.title, s.gap.label] : ['The hall', 'The unbroken', $('hall').textContent];
       ['no', 'years', 'sum'].forEach((k, i) => { $(k).textContent = words[i]; }); $('live').textContent = words.filter(Boolean).join('. ');
-      stage.classList.toggle('is-long', s.kind === 'dark' || s.kind === 'hall');
-      $('back').disabled = s.kind === 'yard'; $('on').disabled = s.kind === 'hall'; $('on').textContent = s.kind === 'yard' ? 'Walk in' : s.kind === 'dark' ? 'Go on' : beside(1).kind === 'hall' ? 'To the hall' : 'Next room';
+      stage.classList.toggle('is-door', s.kind === 'yard'); stage.classList.toggle('is-long', s.kind === 'dark' || s.kind === 'hall');
+      $('back').disabled = s.kind === 'yard'; $('on').textContent = s.kind === 'yard' ? 'Walk in' : s.kind === 'hall' ? 'Start again' : s.kind === 'dark' ? 'Go on' : beside(1).kind === 'hall' ? 'To the hall' : 'Next room';
       for (const b of $('plan').children) { const mine = b.dataset.go === s.id; b.classList.toggle('is-here', mine); if (mine) { b.setAttribute('aria-current', 'location'); const p = $('plan'); if (p.scrollWidth > p.clientWidth) p.scrollLeft = b.offsetLeft - p.clientWidth / 2 + b.offsetWidth / 2; } else b.removeAttribute('aria-current'); }
     }
     $('you').style.transform = `translateX(${C.spot(strip, view.z).toFixed(1)}px)`;
@@ -149,7 +153,7 @@
   function tags() {
     const w = canvas.clientWidth, h = canvas.clientHeight, v = scene.lens.matrixWorldInverse.elements, m = scene.lens.projectionMatrix.elements, s = space(), taken = [], list = [];
     if (!walk && !tour) for (const e of s.exhibits) {
-      if (chosen === e) continue;
+      if (chosen === e || e.kind === 'column') continue;              // the columns carry their own
       const y = e.kind === 'floor' ? 0.1 : e.kind === 'column' ? 2.75 : e.foot || e.kind === 'balls' ? Math.min(e.y + e.t / 2 + 0.05, 3.9) : e.kind === 'board' ? s.h > 6 ? 6.2 : 5.5 : 4.9, p = [e.x, y, e.z], q = [0, 1, 2].map((i) => v[i] * p[0] + v[4 + i] * p[1] + v[8 + i] * p[2] + v[12 + i]);
       if (q[2] > -1.2) continue;
       const x = ((m[0] * q[0] + m[8] * q[2]) / -q[2] + 1) / 2 * w, yy = (1 - (m[5] * q[1] + m[9] * q[2]) / -q[2]) / 2 * h;
@@ -160,7 +164,7 @@
     for (const t of list) {
       const wide = t.e.data.title.length * 7 + 18, box = [t.x - wide / 2, t.y - 26, t.x + wide / 2, t.y]; if (box[0] < 4 || box[2] > edge - 4 || box[1] < 4 || box[3] > h - 90 || taken.some((o) => o[0] < box[2] && o[2] > box[0] && o[1] < box[3] && o[3] > box[1])) continue;
       taken.push(box);
-      if (!names[n]) { const b = make('button', '', {type: 'button', tabIndex: -1}); b.addEventListener('click', () => { stopTour(); go(b.e.room, b.e); }); names.push($('tags').appendChild(b)); }
+      if (!names[n]) { const b = make('button', '', {type: 'button', tabIndex: -1}); b.addEventListener('click', () => { stopTour(); inSight(); go(b.e.room, b.e); }); names.push($('tags').appendChild(b)); }
       const b = names[n++]; b.hidden = false; b.e = t.e; if (b.textContent !== t.e.data.title) b.textContent = t.e.data.title; b.style.transform = `translate(${t.x.toFixed(1)}px,${t.y.toFixed(1)}px) translate(-50%,-100%)`;
     }
     for (; n < names.length; n++) names[n].hidden = true;
@@ -197,7 +201,7 @@
       if (h.moved) { if (!still && performance.now() - (h.at || 0) < 60) { spin = C.clamp(h.v, -2.4, 2.4); ask(); } return; }
       if (ev.type !== 'pointerup' || performance.now() - h.t > 700) return;
       const hit = C.pick(plan, ray(ev), scene.marks); if (!hit) return; stopTour();
-      if (hit.kind === 'exhibit') { if (chosen === hit.e) return; go(hit.e.room, hit.e); } else if (hit.kind === 'go') go(hit.space, null);
+      inSight(); if (hit.kind === 'exhibit') { if (chosen === hit.e) return; go(hit.e.room, hit.e); } else if (hit.kind === 'go') go(hit.space, null);
       else if (hit.kind === 'star' || hit.kind === 'stud') { walk = null; showMark(hit); }
       else stroll(hit);
     };
@@ -227,8 +231,8 @@
   }
   function hint(words, ev) { const h = $('hint'); if (!words) { if (over) { h.hidden = true; over = ''; } return; } if (words !== over) { h.textContent = over = words; h.hidden = false; } const b = canvas.getBoundingClientRect(); h.style.transform = `translate(${C.clamp(ev.clientX - b.left, 90, b.width - 90)}px,${ev.clientY - b.top - 14}px) translate(-50%,-100%)`; }
   function buttons() {
-    $('on').addEventListener('click', () => { stopTour(); go(beside(1), null); }); $('back').addEventListener('click', () => { stopTour(); const s = space(); go(s.kind !== 'yard' && s.z0 - view.z > 5 ? s : beside(-1), null); });
-    $('tour').addEventListener('click', () => (tour ? stopTour() : startTour()));
+    const on = () => { stopTour(); inSight(); go(space().kind === 'hall' ? plan.spaces[0] : beside(1), null); }; $('on').addEventListener('click', on); $('enter').addEventListener('click', on); $('back').addEventListener('click', () => { stopTour(); inSight(); const s = space(); go(s.kind !== 'yard' && s.z0 - view.z > 5 ? s : beside(-1), null); });
+    $('tour').addEventListener('click', () => { if (tour) return stopTour(); inSight(); startTour(); });
     document.addEventListener('click', (ev) => { const b = ev.target.closest('[data-see]'), to = b && scene && C.find(plan, b.dataset.see); if (!to) return; stopTour(); app.scrollIntoView({behavior: still ? 'auto' : 'smooth', block: 'start'}); go(to.space, to.e); });
     const full = $('full'); if (document.fullscreenEnabled && app.requestFullscreen) { full.hidden = false; full.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : app.requestFullscreen())); document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; }); }
   }

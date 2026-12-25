@@ -248,12 +248,13 @@ def globe(page, shot):
 def museum(page, shot):
     state = lambda what, wait=90_000: page.wait_for_function(f'(() => {{ const s = window.MUSEUM && MUSEUM.state(); return s && ({what}); }})()', timeout=wait)
 
-    def see(where, name):
+    def see(where, name, bare=False):
         frames = page.evaluate('MUSEUM.state().frames')
         page.evaluate('(to) => MUSEUM.jump(to)', where)
         state(f's.frames > {frames} && !s.moving')
-        page.wait_for_timeout(200)
-        shot(name)
+        page.locator('#mu-app').evaluate('(e) => e.scrollIntoView()')
+        page.wait_for_timeout(1500 if bare else 200)
+        shot(name, **(dict(clip=page.locator('#mu-canvas').bounding_box()) if bare else {}))
     state('s.ready', 180_000)
     shot('door')
     page.locator('#mu-on').click()                                     # one real walk; the rest are jumps, as every step is slow here
@@ -269,6 +270,12 @@ def museum(page, shot):
     see('gap-1914', 'gap')
     see('hall', 'hall')
     see('hall-batting-average', 'hall-column')
+    if page.viewport_size['width'] > 900:                              # the home page's picture is cut from one of these
+        page.set_viewport_size(dict(width=1280, height=980))
+        page.add_style_tag(content='.mu-when, .mu-tags { visibility: hidden }')
+        for where in ('1877', '1920', '1996'):
+            see(where, f'picture{where}', bare=True)
+        page.set_viewport_size(DEVICES['computer']['viewport'])
     page.locator('.mu-room summary').first.click()
     shot('page', full_page=True)
 

@@ -9,7 +9,7 @@
 .mu-app button{font:inherit;color:inherit;cursor:pointer}
 .mu-app :is(button,canvas,a):focus-visible{outline:2px solid var(--hot)!important;outline-offset:2px}
 .mu-app canvas:focus-visible{outline-offset:-3px}
-.mu-stage{position:relative;height:clamp(400px,76vh,820px);background:#14100C}
+.mu-stage{position:relative;height:clamp(380px,100vh - 250px,780px);background:#14100C}
 .mu-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;opacity:0;transition:opacity .5s}
 .is-ready .mu-stage canvas{opacity:1}
 .mu-stage.is-far canvas{opacity:0;transition-duration:.28s}
@@ -21,7 +21,14 @@
 .mu-tags button{position:absolute;top:0;left:0;padding:3px 9px;border:0;border-radius:999px;background:rgba(20,16,12,.72);color:#FFF7E8;font-size:12.5px;line-height:18px;white-space:nowrap;pointer-events:auto}
 .mu-tags button:hover{background:#14100C;color:var(--hot)}
 .mu-hint{position:absolute;top:0;left:0;padding:4px 10px;border-radius:6px;background:#14100C;font-size:13px;white-space:nowrap;pointer-events:none}
-.mu-when{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 15px;background:linear-gradient(transparent,rgba(12,9,6,.82));pointer-events:none}
+.mu-when{position:absolute;left:0;right:0;bottom:0;padding:90px 20px 15px;background:linear-gradient(transparent,rgba(12,9,6,.62) 52%,rgba(12,9,6,.86));text-shadow:0 1px 5px rgba(12,9,6,.75);pointer-events:none}
+.has-card .mu-when{padding-top:34px;background:linear-gradient(transparent,rgba(12,9,6,.7))}
+.has-card .mu-when :is(.mu-no,.mu-sum){display:none}
+.mu-app.has-card .mu-when .mu-years{font-size:22px;letter-spacing:0}
+.mu-enter{display:none;position:absolute;left:20px;bottom:20px;min-height:46px;padding:0 24px;border:0;border-radius:999px;background:var(--hot);color:#1D1306!important;font-size:16px!important;font-weight:600!important}
+.is-ready .is-door .mu-enter{display:block}
+.is-door .mu-when{display:none}
+.mu header .tc-lede{max-width:none;margin-top:10px}
 .mu-when p{margin:0}
 .mu-when .mu-no{color:var(--hot);font-size:13px;min-height:1.4em}
 .mu-when .mu-years{font:600 clamp(32px,5vw,58px)/1 var(--font-anthropic-serif);letter-spacing:-.02em}
@@ -86,6 +93,7 @@
   .mu-tags{inset:0 0 auto}
   .mu-wait{inset:0 0 auto;height:380px}
   .mu-when{bottom:auto;top:calc(clamp(380px,64vh,560px) - 150px);height:150px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 14px 11px}
+  .mu-enter{left:14px;bottom:auto;top:calc(clamp(380px,64vh,560px) - 62px)}
   .mu-when .mu-years{font-size:36px}
   .mu-when .mu-sum{font-size:13px}
   .is-long .mu-sum{font-size:12.5px}
@@ -105,7 +113,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Long Room · Data through {{tests.through}}</p>
     <h1 class="tc-title">Walk through Test cricket since 1877</h1>
-    <p class="tc-lede">A museum with a room for each era. Everything on show is made from the scorecards: a bat as tall as the runs a wicket cost, a brick for each run of the best series, a star on the wall for every player.</p>
+    <p class="tc-lede">A museum with a room for each era. Everything in it is made from the scorecards: a tower with a brick for each run of a series, a star on the wall for every player.</p>
   </header>
   <p class="tc-vh" id="mu-live" role="status" aria-live="polite"></p>
   <section class="mu-app" id="mu-app" aria-label="The museum in 3D">
@@ -115,6 +123,7 @@
       <p class="mu-wait">Opening the doors…</p>
       <div class="mu-tags" id="mu-tags" aria-hidden="true"></div>
       <div class="mu-when" aria-hidden="true"><p class="mu-no" id="mu-no"></p><p class="mu-years" id="mu-years"></p><p class="mu-sum" id="mu-sum"></p></div>
+      <button type="button" class="mu-enter" id="mu-enter" tabindex="-1" aria-hidden="true">Walk in</button>
       <div class="mu-hint" id="mu-hint" aria-hidden="true" hidden></div>
       <div class="mu-card" id="mu-card" role="region" aria-label="Label" hidden></div>
     </div>
