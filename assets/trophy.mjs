@@ -2,22 +2,14 @@
 // club, the season and the best player engraved on it and a plate on its base for every title. Loaded only when somebody has won.
 // The cup is modelled in Blender (blender/trophy_models.py). cup(), confetti() and stage() need no screen, so Node can test them.
 import {MODELS} from './trophy-models.mjs';
+import {shape} from './shape.mjs';
 
 const TAU = Math.PI * 2, PER = 12;                                          // plates to a step of the base
 export const TOP = 3.68, BASE = 0.4, KIT = '#e8602c';                       // its height without the steps, the height of a step, and the user's colour in the 3D ground
 const BAND = {low: 2.03, high: 2.49, r: [0.777, 0.803]}, PLINTH = {low: 0.09, high: 0.39, r: 0.7285}, SIDE = 0.94 * Math.cos(TAU / 24);
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(Math.max(x, a), b), ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 
-// A model written by blender/kit.py as three.js geometry.
-export function shape(T, m) {
-  const g = new T.BufferGeometry(), read = (s, Type) => new Type(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer), col = read(m.color, Uint8Array), c = new T.Color(), lin = new Float32Array(col.length);
-  for (let i = 0; i < col.length; i += 3) { c.setRGB(col[i] / 255, col[i + 1] / 255, col[i + 2] / 255, T.SRGBColorSpace); lin.set([c.r, c.g, c.b], i); }
-  g.setAttribute('position', new T.BufferAttribute(Float32Array.from(read(m.position, Int16Array), (v) => v / 32767 * m.size), 3));
-  g.setAttribute('normal', new T.BufferAttribute(read(m.normal, Int8Array), 3, true));
-  g.setAttribute('color', new T.BufferAttribute(lin, 3));
-  g.setIndex(new T.BufferAttribute(read(m.index, Uint16Array), 1));
-  return g;
-}
+export {shape};
 
 // ---------- what is written on it. new_: makes a canvas; Node passes its own ----------
 const canvas = (w, h) => Object.assign(document.createElement('canvas'), {width: w, height: h});
@@ -45,11 +37,9 @@ function bowlFace(make, name, under) {
   for (const at of [0, W / 2, W]) {
     x.font = `600 ${size}px ${SERIF}`;
     l.forEach((t, i) => x.fillText(t, at, room[i]));
-    x.fillRect(at - 210, 211, 60, 3); x.fillRect(at + 150, 211, 60, 3);
-    sized(x, [under], 270, 38, 400);
-    x.fillText(under, at, l.length > 1 ? 236 : 214);
+    sized(x, [under], 420, 54, 600);
+    x.fillText(under, at, l.length > 1 ? 238 : 220);
   }
-  if (l.length > 1) { x.fillStyle = '#f2f4f8'; for (const at of [0, W / 2, W]) { x.fillRect(at - 212, 209, 64, 7); x.fillRect(at + 148, 209, 64, 7); } }
   return c;
 }
 function plinthFace(make, top, name) {
@@ -183,7 +173,7 @@ export function stage(T, S, F, info, {make = null, rng = Math.random, calm = fal
   if (make) {                                                               // the club's name in lights over their heads
     const c = make(2048, 128), x = c.getContext('2d'), text = `${info.name.toUpperCase()}   •   CHAMPIONS`;
     x.fillStyle = '#0a0e24'; x.fillRect(0, 0, 2048, 128); x.fillStyle = '#ffc765'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    sized(x, [text], 1500, 88, 700); x.fillText(text, 1024, 68);
+    sized(x, [text], 1150, 76, 700); x.fillText(text, 1024, 68);
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
     const a = 1.25, b = put(new T.CylinderGeometry(5.4, 5.4, 0.42, 48, 1, true, Math.PI - a / 2, a), new T.MeshBasicMaterial({map: t, side: T.BackSide, toneMapped: false}));
     t.wrapS = T.RepeatWrapping; t.repeat.x = -1; b.position.set(0, 3.32, 3.3);

@@ -104,6 +104,7 @@ def draft(page, shot):
       window.name = JSON.stringify(v);
       if (f.a) f.h = 0; else f.a = 0;
       f.won = 0;
+      const last = c.log[c.log.length - 1]; last.at = last.at.map((x, t) => (t === 0 ? 1 : x === 1 ? 2 : x));      // and the record says so too
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
     page.reload()
