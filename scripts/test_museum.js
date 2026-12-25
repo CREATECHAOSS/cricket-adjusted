@@ -132,7 +132,7 @@ const tests = {
     const names = (t) => [...t.matchAll(/varying (\w+) ([^;]+);/g)].flatMap((m) => m[2].split(',').map((n) => `${m[1]} ${n.trim()}`)).sort();
     for (const [v, f] of [['SOLID_VERT', 'SOLID_FRAG'], ['SOLID_VERT', 'WALL_FRAG'], ['SOLID_VERT', 'GLASS_FRAG'], ['FLOOR_VERT', 'FLOOR_FRAG'], ['WORDS_VERT', 'WORDS_FRAG'], ['HALO_VERT', 'HALO_FRAG'], ['SKY_VERT', 'SKY_FRAG'], ['STAR_VERT', 'STAR_FRAG']]) {
       for (const n of names(part(f))) assert(names(part(v)).includes(n), `${f} reads ${n}`);
-      for (const t of [part(v), part(f)]) { for (const [a, b] of ['()', '{}', '[]']) assert.strictEqual(t.split(a).length, t.split(b).length, `${f} ${a}`); assert(!/\b(sample|input|output|filter|half|flat|smooth|active|common|partition|resource|patch|cast|union|goto|this|using|fixed|noise[1-4])\b/.test(t.replace(/\/\/.*/g, '')), `${f} uses a reserved word`); }
+      for (const t of [part(v), part(f)]) { assert(!/#(endif|else)[ \t]*[^\s]/.test(t), `${f}: something follows #endif on its line`); for (const [a, b] of ['()', '{}', '[]']) assert.strictEqual(t.split(a).length, t.split(b).length, `${f} ${a}`); assert(!/\b(sample|input|output|filter|half|flat|smooth|active|common|partition|resource|patch|cast|union|goto|this|using|fixed|noise[1-4])\b/.test(t.replace(/\/\/.*/g, '')), `${f} uses a reserved word`); }
     }
   },
   async 'the rooms are drawn, and only what can be seen'() {

@@ -272,7 +272,7 @@ def corbel(g, c):
 
 def gaslight():
     """1877: dark oak, green damask, brass."""
-    T = dict(wall='#2c4a3b', low='#4a2a18', trim='#6b4022', trim_kind=WOOD, floor='#5f3b22', shine=0.5, metal=BRASS, bronze='#a8733c', back='#24140b', sill='#3a2414', sill_kind=WOOD)
+    T = dict(wall='#35564a', low='#54392a', trim='#74533a', trim_kind=WOOD, floor='#7a5a40', shine=0.5, metal=BRASS, bronze='#d9a86a', back='#24140b', sill='#3a2414', sill_kind=WOOD)
     r = Room('1877', 15, 5.6, LONG); shell(r, T); g, X, h, L = r.own, r.w / 2, r.h, r.long
     r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#a08a62', 0.05, 0, PLASTER, dense=0.8)
     dado(r, T); g.paint(T['trim'], 0.42, 0, WOOD)
@@ -291,8 +291,8 @@ def gaslight():
         for x in (-3.1, 3.1):
             r.put(gasolier(), x, h, z)
             for i in range(5): a = TAU * i / 5; q = (x + 0.43 * math.sin(a), h - 1.31, z + 0.43 * math.cos(a)); tulip(r.glass, q[0], q[1] - 0.03, q[2]); flame(r.glow, *q)
-            r.light('POINT', (x, h - 1.2, z), (x, 0, z), 330, (1, 0.62, 0.3), 0.3); r.lamp((x, h - 1.22, z), (1.5, 0.86, 0.38), 2.7, 1.5)
-    aims(r, 900, (1, 0.74, 0.46)); r.expo = 1.7; r.sky = (0.05, 0.036, 0.024); stands(r, '1877', '#6d1220'); r.put(fireplace(), -4.9, 0, -L + 0.02); r.put(longcase(), 3.1, 0, -L + 0.1); r.put(mantel_clock(), -4.9, 1.595, -L + 0.24)
+            r.light('POINT', (x, h - 1.2, z), (x, 0, z), 330, (1, 0.77, 0.53), 0.3); r.lamp((x, h - 1.22, z), (1.45, 1.0, 0.6), 2.7, 1.5)
+    aims(r, 1000, (1, 0.87, 0.68)); r.expo = 1.7; r.sky = (0.05, 0.043, 0.035); stands(r, '1877', '#6d1220'); r.put(fireplace(), -4.9, 0, -L + 0.02); r.put(longcase(), 3.1, 0, -L + 0.1); r.put(mantel_clock(), -4.9, 1.595, -L + 0.24)
     for i in range(9): flame(r.glow, -4.9 + 0.075 * (i - 4), 0.3 + 0.02 * (i % 2), -L + 0.3, 1.1 + 0.8 * ((i * 5) % 4) / 3, (1, 0.45, 0.12), 3)
     r.light('AREA', (-4.9, 0.45, -L + 0.45), (-4.9, 0.2, -L + 3), 90, (1, 0.42, 0.14), 0.7, size_y=0.4); r.lamp((-4.9, 0.4, -L + 0.4), (0.9, 0.4, 0.12), 1.5, 1.3)
     for x, s in ((-6.8, 0.85), (6.8, 0.85), (-6.85, 27.2), (6.75, 22.4)): r.put(palm('#20483c', 3 + int(s)), x, 0, -s, s)
@@ -781,7 +781,184 @@ def neon():
     return r
 
 
-ROOMS = {'1877': gaslight, '1902': skylight, '1920': deco, '1946': midcentury, '1971': neon}
+# ---------- 1996 to 2020: white ribs and daylight ----------
+@piece
+def wing(g, half, slot, rise, c):
+    """One rib of the roof, from the wall at (half, 0) up to the slot of sky at (slot, rise): deep where it leaves the wall, a blade at the top."""
+    n = 16; at = lambda t: (slot + (half - slot) * math.cos(t), rise * math.sin(t)); o, i = [], []
+    for k in range(n + 1): t = math.pi / 2 * k / n; x, y = at(t); d = lerp(0.62, 0.16, smooth(k / n)); m = Vector((-math.cos(t) * rise, -math.sin(t) * (half - slot), 0)).normalized(); o.append((x, y)); i.append((x + m.x * d, y + m.y * d))
+    g.paint(c, 0.35, 0, PLAIN).plate(o + [(slot - 0.16, rise), (slot - 0.16, rise - 0.12)] + i[::-1], 0.075, angle=30)
+
+
+BALL = '#8f1a1c'
+
+
+@piece
+def cut_ball(g, seed=1):
+    """Half a cricket ball, 1 m from its middle to its skin, with the cut face up at y = 0: cork in the middle, then wool and cork in turn, then leather."""
+    n = 56; g.paint(BALL, 0.5, 0, LEATHER).lathe([(math.sin(a), -math.cos(a)) for a in [math.pi / 2 * i / 16 for i in range(17)]] + [(0.985, 0.012), (0.955, 0.014), (0.935, 0.0)], n, 50)
+    g.paint('#c9a06a', 0.05, 0, STONE).lathe([(0.34, 0.012), (0.325, 0.03), (0.2, 0.034), (0, 0.036)], 32); q = random.Random(seed)
+    for k, (a, b) in enumerate(((0.34, 0.45), (0.45, 0.53), (0.53, 0.66), (0.66, 0.74), (0.74, 0.88), (0.88, 0.935))):
+        if k % 2: g.paint('#a67c4c' if k < 5 else '#7a5a38', 0.05, 0, STONE).lathe([(b, 0.0), (b - 0.01, 0.012), (a + 0.01, 0.012), (a, 0.0)], n, 40)
+        else:                                                               # wool wound round and round
+            m = round((b - a) / 0.0215); p = []
+            for i in range(m)[::-1]: r0 = a + (b - a) * i / m; w = (b - a) / m; p += [(r0 + w, 0.0), (r0 + w * 0.75, 0.014), (r0 + w * 0.25, 0.014)]
+            g.paint('#e8dcc0' if k != 2 else '#d8c39a', 0.05, 0, CLOTH).lathe(p + [(a, 0.0)], n, 80)
+    for j, x in enumerate((-0.13, -0.08, -0.028, 0.028, 0.08, 0.13)):       # the seam: a raised band and six rows of stitches
+        rr = math.sqrt(1 - x * x) + 0.012
+        for i in range(30): a = math.pi * (i + 0.5 * (j % 2) + 0.3) / 31 - math.pi / 2; b = a + 0.055; s = 0.012 * (1 if x > 0 else -1); g.paint('#f1e8d6', 0.2, 0, CLOTH).tube([(x - s, -rr * math.cos(a), rr * math.sin(a)), (x, -(rr + 0.014) * math.cos((a + b) / 2), (rr + 0.014) * math.sin((a + b) / 2)), (x + s, -rr * math.cos(b), rr * math.sin(b))], 0.0095, 4, caps=False)
+    band = [(-0.16, 0.985), (-0.15, 1.0), (-0.05, 1.012), (0, 1.0), (0.05, 1.012), (0.15, 1.0), (0.16, 0.985)]; m = 30; V = [(x, -r * math.cos(t), r * math.sin(t)) for t in [math.pi * i / m - math.pi / 2 for i in range(m + 1)] for x, r in band]; w = len(band)
+    g.paint(BALL, 0.45, 0, LEATHER).add(V, [(i * w + j, i * w + j + 1, (i + 1) * w + j + 1, (i + 1) * w + j)[::-1] for i in range(m) for j in range(w - 1)], 50)
+
+
+@piece
+def red_ball(g):
+    """A whole ball, 1 m from its middle to its skin."""
+    g.paint(BALL, 0.75, 0, LEATHER).ball(0, 0, 0, 1, 14, 9)
+    for x in (-0.1, 0, 0.1): r = math.sqrt(1 - x * x) + 0.004; g.paint('#f1e8d6', 0.2).tube([(x, r * math.cos(a), r * math.sin(a)) for a in [TAU * i / 18 for i in range(18)]], 0.022, 3, closed=True)
+
+
+@piece
+def ribbon_bench(g, c):
+    """A white bench made of one folded sheet."""
+    o = [(-0.95, 0.0), (-1.02, 0.36), (-0.93, 0.45), (0.93, 0.45), (1.02, 0.36), (0.95, 0.0)]; i = [(0.89, 0.0), (0.95, 0.34), (0.9, 0.39), (-0.9, 0.39), (-0.95, 0.34), (-0.89, 0.0)]; g.paint(c, 0.6).plate(o + i, 0.42, angle=25)
+
+
+@piece
+def small_tree(g, pot, seed=1):
+    """A young olive tree in a tall pot."""
+    q = random.Random(seed); g.paint(pot, 0.5).lathe([(0.2, 0), (0.27, 0.5), (0.275, 0.52), (0.245, 0.52), (0.24, 0.47)], 28); g.paint('#2a2019', 0.05).lathe([(0.24, 0.47), (0, 0.48)], 16); tips = []
+    trunk = curve([(0, 0.45, 0), (0.03, 0.8, 0.02), (-0.03, 1.15, 0.0), (0.02, 1.45, 0.03)], 10); g.paint('#6d6252', 0.1, 0, WOOD).tube(trunk, [lerp(0.032, 0.02, i / 10) for i in range(11)], 7)
+    for i in range(9):
+        a = i * 2.4; l = q.uniform(0.35, 0.6); b = Vector(trunk[7 + i % 4]); e = b + Vector((math.sin(a) * l * 0.75, l * q.uniform(0.7, 1.2), math.cos(a) * l * 0.75)); m = (b + e) / 2 + Vector((math.sin(a), 0.2, math.cos(a))) * 0.06; g.tube([tuple(b), tuple(m), tuple(e)], [0.012, 0.008, 0.004], 4); tips += [(m, 0.2), (e, 0.26), ((m + e) / 2, 0.22)]
+    V, F, C = [], [], []
+    for p, r in tips:
+        for _ in range(17):
+            d = Vector((q.gauss(0, 1), q.gauss(0, 1), q.gauss(0, 1))).normalized(); o = p + d * r * q.uniform(0.35, 1); u = d.cross(Vector((q.uniform(-1, 1), 1, q.uniform(-1, 1)))).normalized() * 0.016; t = (d + Vector((0, q.uniform(-0.4, 0.6), 0))).normalized() * 0.075; b = len(V); V += [o, o + t * 0.5 + u, o + t, o + t * 0.5 - u]; F += [(b, b + 1, b + 2, b + 3)]; c = mix('#5d7048', '#9aa883', q.random()); C += [c] * 4
+    n = len(V); g.s = (0.3, 0, 0, 0); g.add(V + [v - (v - Vector((0, 1.7, 0))).normalized() * 0.002 for v in V], F + [tuple(n + i for i in f[::-1]) for f in F], 180, C + C)
+
+
+def daylight():
+    """1996: white ribs that open to a slot of sky, a polished floor, and a ball stopped again and again in its flight."""
+    white = '#f4f6f8'; T = dict(wall='#eef1f4', low='#e3e8ed', trim='#c9d1d9', trim_gloss=0.55, floor='#b4babf', shine=0.85, metal='#9fb0c0', bronze='#5b7590', back='#dfe5ea', sill='#c3c9cf')
+    r = Room('1996', 16.8, 7, LONG); top = 5.62; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; slot, rise = 1.15, 2.9; n = 12
+    arc = [(slot + (X - slot) * math.cos(math.pi / 2 * i / n), top + rise * math.sin(math.pi / 2 * i / n)) for i in range(n + 1)]; far = [0]
+    for a, b in zip(arc, arc[1:]): far.append(far[-1] + math.dist(a, b))
+    for s in (-1, 1):                                                       # the skin over the ribs
+        V = [(s * x, y, z) for z in (0, -L) for x, y in arc]; F = [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]
+        r.flat(f'wing{s}', V, F if s < 0 else [f[::-1] for f in F], [(j, d / far[-1]) for j in (0, 1) for d in far], (L, far[-1]), white, 0.1, 0, PLASTER, dense=0.7, angle=180)
+        for i in range(41): r.put(wing(X, slot, rise, white), 0, top, -0.02 - 0.699 * i + (-0.03 if i == 0 else 0.03 if i == 40 else 0), 0 if s > 0 else math.pi)
+        g.paint(white, 0.4); q = [(s * (X - 0.0), top - 0.1, 0), (s * (X - 0.0), top - 0.1, -L)]; g.sweep([(0, 0), (0.16, 0.0), (0.2, 0.05), (0.2, 0.12), (0.17, 0.12), (0.17, 0.06), (0, 0.06)], q if s < 0 else q[::-1], cut=1.0)
+        r.glow.paint((0.75, 0.9, 1), 0, 0, 0, 1.6).box(s * (X - 0.1), top - 0.03, -L / 2, 0.05, 0.02, L - 0.1, 0.002); r.light('AREA', (s * (X - 0.12), top + 0.05, -L / 2), (s * (X - 1.6), top + 2, -L / 2), 170, (0.78, 0.9, 1), 0.08, size_y=L - 0.4)
+        g.paint(white, 0.4).box(s * slot, top + rise - 0.22, -L / 2, 0.14, 0.62, L, 0.02, cut={'z': 1.4})
+    for z, to in ((0, -1), (-L, 1)):                                        # the end walls, up to the ribs
+        ring = arc + [(-x, y) for x, y in arc[::-1]]; V = [(0, top, z)] + [(x, y, z) for x, y in ring]; m = len(ring); r.flat('gable', V, [(0, i + 1, i + 2) if to > 0 else (0, i + 2, i + 1) for i in range(m - 1)], [((x + X) / (2 * X), (y - top) / rise) for x, y, _ in V], (2 * X, rise), T['wall'], 0.05, 0, PLASTER)
+        g.paint(white, 0.45)
+        for s in (-1, 1):
+            for i in range(5): g.box(s * (X - 0.16 - 0.27 * i), 0, z + to * 0.1, 0.05, top + 0.9 - i * 0.03, 0.34 - 0.055 * i, 0.012, cut={'y': 0.8})
+    clouds(r, 3.2, top + rise + 2.2, ('#9cc4ee', '#f7fafc'), 1.25, 8, 44); r.light('AREA', (0, top + rise + 0.3, -L / 2), (0, 0, -L / 2), 1500, (0.95, 0.98, 1), 2.1, size_y=L - 0.4)
+    for i in range(29): g.paint(white, 0.4).box(0, top + rise + 0.2, -0.05 - i * (L - 0.1) / 28, 2 * slot, 0.16, 0.05, 0.008)
+    dash = T['metal']; g.paint(dash, 0.8, 1); run(r, [(0, 0), (0.02, 0), (0.02, 0.09), (0, 0.09)]); run(r, [(0, 0), (0.035, 0.0), (0.035, 0.025), (0, 0.025)], 1.13); g.paint(T['low'], 0.4)
+    for s in (-1, 1): g.sheet((s * (X - 0.012), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
+    a = DOOR['w'] / 2 + 0.36
+    for z, to in ((0, -1), (-L, 1)):
+        for s in (-1, 1): g.sheet((min(s * a, s * X), 0, z + to * 0.012) if to > 0 else (max(s * a, s * X), 0, z + to * 0.012), ((X - a) * to, 0, 0), (0, UP, 0), 12, 4)
+    m = 34; g.paint('#c9d1d9', 0.6, 1)                                      # one ball, stopped 34 times: down, a bounce, and up a little
+    for i in range(m):
+        t = i / (m - 1); z = lerp(-1.6, -L + 1.6, t); b = 0.7; y = lerp(6.55, 4.55, (t / b) ** 1.7) if t < b else 4.55 + 1.15 * (t - b) / (1 - b) * (1.55 - 0.55 * (t - b) / (1 - b)); x = 0.16 * math.sin(t * 2.6) if t < b else 0.16 * math.sin(b * 2.6) - 0.9 * (t - b)
+        r.put(red_ball(), x, y, z, 0.35, 0.115); g.tube([(x, y + 0.11, z), (x, top + rise + 0.2, z)], 0.0028, 3, caps=False)
+    r.sky = (0.5, 0.56, 0.64); r.expo = 0.8; aims(r, 170, (1, 0.98, 0.95), y=6.2, page=False); stands(r, '1996', '#7a1f28')
+    for z in (-3.5, -10.5, -17.5, -24.5): r.lamp((0, top + rise, z), (0.95, 1.0, 1.05), 3.8)
+    for i in range(4): z = -4 - 6.2 * i; r.shafts.append(dict(p=[0.3, top + rise + 0.3, z], to=[-1.2, 0, z - 0.8], w=1.6, c=[0.045, 0.05, 0.055]))
+    g.paint('#ffffff', 0.5)                                                 # the halved ball, on a low round stand
+    with g.at(-5.0, 0, -25.0): g.lathe([(1.5, 0), (1.5, 0.05), (1.62, 0.07), (1.62, 0.24), (1.6, 0.26), (0, 0.26)], 56)
+    c1, c2 = (-5.45, 1.13, -25.3), (-4.15, 0.27, -24.55)
+    with g.at(*c1, yaw=0.75, pitch=1.32, k=0.86): g.join(cut_ball())
+    with g.at(c2[0] - 0.05, 0.27 + 0.02, c2[2], yaw=0.9, pitch=math.pi, k=0.62): g.join(cut_ball(2))
+    beam(r, (-2.6, 6.2, -22.6), (-5.0, 0.9, -25.0), 200, (1, 0.98, 0.95), 0.75, page=False)
+    for x, z, k in ((-7.5, 0.95, 1), (7.5, 0.95, 1.1), (7.45, 27.1, 1.05), (7.4, 22.4, 0.95)): r.put(small_tree(white, int(z) + (x > 0)), x, 0, -z, z, k)
+    for x, z in ((-X + 0.5, 16.3), (X - 0.5, 9.1), (-X + 0.5, 9.1), (X - 0.5, 16.3)): r.put(ribbon_bench(white), x, 0, -z, math.pi / 2)
+    return r
+
+
+# ---------- 2021 to now: a ground at night ----------
+@piece
+def seat(g, c):
+    """A tip-up seat, its back to +z, on a step at y = 0."""
+    g.paint(c, 0.45).add([(-0.21, 0.36, -0.16), (0.21, 0.36, -0.16), (0.21, 0.33, 0.16), (-0.21, 0.33, 0.16), (-0.2, 0.42, 0.2), (0.2, 0.42, 0.2), (0.19, 0.8, 0.28), (-0.19, 0.8, 0.28)], [(3, 2, 1, 0), (7, 6, 5, 4)], 20)
+
+
+@piece
+def floodlight(g, steel, tall):
+    """A mast with a leaning frame of lamps, which face -z before it is turned."""
+    g.paint(steel, 0.5, 0.6)
+    for x in (-1, 1): g.tube([(x * 0.75, 0, 0.5), (x * 0.4, tall, 0)], [0.13, 0.08], 6); g.tube([(x * 0.75, 0, -0.5), (x * 0.4, tall, 0)], [0.1, 0.06], 6)
+    n = 9
+    for i in range(n): a, b = i / n, (i + 1) / n; q = lambda t: lerp(0.75, 0.4, t); s = 1 if i % 2 else -1; g.tube([(s * q(a), a * tall, 0.5 * (1 - a)), (-s * q(b), b * tall, 0.5 * (1 - b))], 0.035, 4); g.tube([(-q(a), a * tall, 0.5 * (1 - a)), (q(a), a * tall, 0.5 * (1 - a))], 0.035, 4)
+    with g.at(0, tall, 0, pitch=-0.42):
+        for y in (0, 0.7, 1.4, 2.1, 2.8): g.box(0, y, 0.12, 4.4, 0.07, 0.07, 0.01)
+        for x in (-2.1, -0.7, 0.7, 2.1): g.box(x, -0.1, 0.14, 0.07, 3.1, 0.07, 0.01)
+        for y in (0.3, 1.0, 1.7, 2.4):
+            for x in range(6):
+                with g.at((x - 2.5) * 0.72, y + 0.05, 0.05, pitch=-math.pi / 2): g.lathe([(0.12, -0.16), (0.27, 0.06), (0.25, 0.06), (0.1, -0.05)], 10, 40)
+
+
+@piece
+def roller(g, green, iron):
+    """A heavy roller: two iron drums, a frame, a box of weights and a long handle."""
+    with g.at(0, 0.56, 0, roll=math.pi / 2):
+        for s in (-1, 1):
+            with g.at(0, s * 0.33, 0): g.paint(iron, 0.7, 0.8).lathe([(0.1, -0.3), (0.5, -0.3), (0.5, -0.315), (0.545, -0.315), (0.56, -0.3), (0.56, 0.3), (0.545, 0.315), (0.5, 0.315), (0.5, 0.3), (0.1, 0.3)], 44, 30); g.paint(iron, 0.35, 0.6); [g.tube([(0.1 * math.sin(a), q * 0.31, 0.1 * math.cos(a)), (0.5 * math.sin(a), q * 0.31, 0.5 * math.cos(a))], 0.028, 5) for q in (-1, 1) for a in [TAU * i / 6 for i in range(6)]]
+        g.paint('#8a8f92', 0.7, 1).tube([(0, -0.82, 0), (0, 0.82, 0)], 0.045, 12)
+    g.paint(green, 0.45)
+    for s in (-1, 1): g.tube([(s * 0.76, 0.56, 0), (s * 0.76, 0.74, 0.55), (s * 0.7, 0.8, 0.78), (s * 0.22, 0.86, 0.98), (s * 0.16, 1.0, 1.9)], 0.034, 8); g.tube([(s * 0.76, 0.56, 0), (s * 0.76, 0.86, -0.5), (s * 0.76, 0.88, -0.66)], 0.034, 8); g.ball(s * 0.79, 0.56, 0, 0.075, 12, 8)
+    g.tube([(-0.76, 0.88, -0.66), (0.76, 0.88, -0.66)], 0.034, 8).tube([(-0.7, 0.8, 0.78), (0.7, 0.8, 0.78)], 0.03, 8).tube([(-0.62, 1.0, 1.9), (0.62, 1.0, 1.9)], 0.03, 10); g.box(0, 1.16, -0.06, 1.1, 0.2, 0.62, 0.03); [g.tube([(s * 0.76, 0.72, z), (s * 0.5, 1.18, z)], 0.026, 6) for s in (-1, 1) for z in (-0.3, 0.3)]
+    g.paint('#1a1a1a', 0.2); [g.tube([(s * 0.62, 1.0, 1.9), (s * 0.4, 1.0, 1.9)], 0.037, 10) for s in (-1, 1)]
+
+
+def floodlit():
+    """2021: a ground at night. The roof has gone: banks of seats climb behind the walls, under white steel and floodlights."""
+    steel, white = '#aebccb', '#e8edf2'; T = dict(wall='#1c2937', low='#111a24', trim='#3a4d61', trim_gloss=0.5, floor='#3f6b3f', shine=0.06, metal='#8fa6ba', bronze='#dbe4ec', back='#0b1118', sill='#27323d')
+    r = Room('2021', 17, 9, LONG); top = 5.62; shell(r, T, wall_top=top); g, X, L = r.own, r.w / 2, r.long; cool = (0.9, 0.95, 1); q = random.Random(11)
+    g.paint(T['trim'], 0.5); round_top(r, [(0, -0.05), (0.06, -0.05), (0.08, 0), (0.08, 0.06), (-0.3, 0.06), (-0.3, -0.05)], top)
+    for s in (-1, 1):                                                       # hoardings round the foot of the walls, with a line of light on them
+        g.paint(T['low'], 0.4); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
+        r.glow.paint((0.25, 0.75, 1), 0, 0, 0, 1.5).box(s * (X - 0.05), UP - 0.02, -L / 2, 0.02, 0.035, L - 0.1, 0.002).box(s * (X + 0.06), top + 0.16, -L / 2, 0.05, 0.16, L - 0.2, 0.01); r.light('AREA', (s * (X - 0.1), UP, -L / 2), (s * (X - 1.5), 0, -L / 2), 26, (0.3, 0.75, 1), 0.06, size_y=L - 0.4)
+    a = DOOR['w'] / 2 + 0.36
+    for z, to in ((0, -1), (-L, 1)):
+        for s in (-1, 1): g.paint(T['low'], 0.4).sheet((min(s * a, s * X), 0, z + to * 0.02) if to > 0 else (max(s * a, s * X), 0, z + to * 0.02), ((X - a) * to, 0, 0), (0, UP, 0), 12, 4)
+    g.paint(T['trim'], 0.6, 0.6); run(r, [(0, 0), (0.04, 0), (0.04, 0.04), (0, 0.04)], UP); g.paint(white, 0.3, 0, CLOTH); run(r, [(0.5, 0.0), (0.72, 0.0), (0.61, 0.16), (0.5, 0.0)][::-1], gap=0.9)         # the boundary rope
+    rows, d, up = 11, 0.82, 0.62; hues = ('#25456e', '#2d5488', '#1d3860', '#d8dfe6')
+    for s in (-1, 1):
+        yaw = s * math.pi / 2
+        for i in range(rows):
+            x, y = X + 0.75 + i * d, top - 0.1 + i * up; g.paint('#55606b', 0.1, 0, STONE); u, v = (0, 0, -(L - 0.6) * (1 if s < 0 else -1)), (0, up, 0); p = (s * (x - 0.36), y - up, -0.3 if s < 0 else -L + 0.3); g.sheet(p, u, v, 14, 1); p = (s * (x - 0.36), y, p[2]); g.sheet(p, u, (s * d, 0, 0), 14, 1)
+            for j in range(44):
+                if j in (10, 11, 32, 33): continue                          # the ways up
+                r.put(seat(hues[0 if (k := q.random()) < 0.5 else 1 if k < 0.8 else 2 if k < 0.965 else 3]), s * x, y, -0.7 - j * 0.618, yaw)
+        back = X + 0.75 + rows * d; g.paint('#2a3440', 0.2).sheet((s * back, top - 0.2 + (rows - 1) * up, -0.3 if s < 0 else -L + 0.3), (0, 0, -(L - 0.6) * (1 if s < 0 else -1)), (0, 2.1, 0), 14, 2)
+        yb = top + rows * up + 1.9                                          # white arms that hold the roof over the seats
+        for i in range(8): z = -4.2 - i * 2.8; g.paint(white, 0.4).tube(curve([(s * (back + 0.4), yb - 2.4, z), (s * (back + 0.3), yb + 0.2, z), (s * (back - 1.2), yb + 1.3, z), (s * (back - 4), yb + 1.75, z), (s * (back - 6.8), yb + 1.6, z)], 10), [0.17, 0.17, 0.16, 0.15, 0.14, 0.13, 0.12, 0.1, 0.09, 0.07, 0.05], 6)
+        g.paint(white, 0.2); w = curve([(s * (back + 0.2), yb + 0.42, 0), (s * (back - 1.2), yb + 1.5, 0), (s * (back - 4), yb + 1.95, 0), (s * (back - 6.9), yb + 1.75, 0)], 8); V = [(x, y, z) for z in (-3.6, -9.2, -14, -18.8, -24.4) for x, y, _ in w]; k = len(w); F = [(j * k + i, j * k + i + 1, (j + 1) * k + i + 1, (j + 1) * k + i) for j in range(4) for i in range(k - 1)]; g.add(V, F if s > 0 else [f[::-1] for f in F], 60)
+        r.glow.paint((0.92, 0.97, 1), 0, 0, 0, 4.0)
+        for i in range(13): r.glow.box(s * (back - 6.7), yb + 1.5, -4.4 - i * 1.6, 0.12, 0.1, 0.9, 0.01)
+        r.light('AREA', (s * (back - 6.6), yb + 1.4, -L / 2), (s * 2, 0, -L / 2), 1500, cool, 0.3, size_y=20); r.light('AREA', (s * (back - 3), yb + 1.0, -L / 2), (s * (back - 3), 0, -L / 2), 500, cool, 2, size_y=20)
+        for z, turn in ((1.5, 1), (-L - 1.5, -1)):                          # a floodlight at each corner
+            tx, tall = s * (X + 6.5), 17.0; dx, dz = -tx, (-L / 2 - z); yaw = math.atan2(-dx, -dz); r.put(floodlight(steel, tall), tx, 0, z, yaw)
+            for i in range(4):
+                for j in range(6):
+                    with r.glow.at(tx, tall, z, yaw):
+                        with r.glow.at(0, 0, 0, pitch=-0.42), r.glow.at((j - 2.5) * 0.72, 0.35 + 0.7 * i, -0.02): r.glow.paint((0.93, 0.97, 1), 0, 0, 0, 7).ball(0, 0, 0, (0.23, 0.23, 0.06), 8, 5)
+            m = (tx + math.sin(yaw) * -0.6, tall + 1.3, z - math.cos(yaw) * 0.6); r.light('SPOT', m, (0, 0, -L / 2 + (z + L / 2) * 0.25), 60000, cool, 0.7, 1.3, 0.5); r.lamp(m, (1.35, 1.45, 1.6), 5, 6.5)
+    z0, z1 = -(L - 20.12) / 2, -(L + 20.12) / 2                             # a pitch at its true size: 22 yards by 10 feet
+    r.flat('pitch', [(-1.525, 0.012, z0 + 1.22), (1.525, 0.012, z0 + 1.22), (1.525, 0.012, z1 - 1.22), (-1.525, 0.012, z1 - 1.22)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (3.05, 22.56), '#b79f72', 0.08, 0, STONE); g.paint('#f3f3ee', 0.1)
+    for z, to in ((z0, -1), (z1, 1)): g.box(0, 0.0125, z, 2.64, 0.003, 0.05, 0.001).box(0, 0.0125, z + to * 1.22, 3.6, 0.003, 0.05, 0.001); [g.box(x, 0.0125, z - to * 0.0, 0.05, 0.003, 2.44, 0.001) for x in (-1.32, 1.32)]
+    r.sky = (0.03, 0.045, 0.08); r.expo = 1.0; aims(r, 300, cool, y=8.2, page=False); stands(r, '2021', '#2a5fa0'); r.put(roller('#2c5a3a', '#4a4f55'), -5.2, 0, -25.4, 0.7)
+    for x, z in ((-X + 0.45, 16.3), (X - 0.45, 9.1), (-X + 0.45, 9.1), (X - 0.45, 16.3)): r.put(slat_bench('#c9d2da', '#2c3947'), x, 0, -z, math.pi / 2)
+    return r
+
+
+ROOMS = {'1877': gaslight, '1902': skylight, '1920': deco, '1946': midcentury, '1971': neon, '1996': daylight, '2021': floodlit}
 
 
 def show(names):

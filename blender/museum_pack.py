@@ -31,6 +31,16 @@ def picture(name, A, top, quality):
     Image.fromarray(root(A, top)[::-1]).save(ROOT / name, 'WEBP', quality=quality, method=6); print(f'  {name}: {os.path.getsize(ROOT / name) // 1024} KB, {A.shape[1]} x {A.shape[0]}, top {top:.2f}')
 
 
+def calm(A, reach=3, soft=0.16):
+    """Takes the speckle out of a picture of light but keeps its edges: each dot becomes the mean of the dots near it that are about as bright. Black is no surface at all."""
+    real = A.sum(2) > 0; g = np.log(np.maximum(A.mean(2), 1e-4)); k = np.pad(g, 1, 'edge'); g = sum(k[1 + y:k.shape[0] - 1 + y, 1 + x:k.shape[1] - 1 + x] for y in (-1, 0, 1) for x in (-1, 0, 1)) / 9
+    total, weight = np.zeros_like(A), np.zeros(g.shape)
+    for y in range(-reach, reach + 1):
+        for x in range(-reach, reach + 1):
+            G, R, B = (np.roll(v, (y, x), (0, 1)) for v in (g, real, A)); w = R * np.exp(-(x * x + y * y) / (reach * 1.2) ** 2 - ((G - g) / soft) ** 2); total += B * w[:, :, None]; weight += w
+    return np.where(real[:, :, None], total / np.maximum(weight, 1e-9)[:, :, None], 0)
+
+
 def pieces(d): write('shared.json', {k[2:]: shape(d['P/' + k[2:]], d['N/' + k[2:]], d['C/' + k[2:]], d['S/' + k[2:]], d['T/' + k[2:]]) for k in d.files if k.startswith('P/')})
 
 
@@ -40,7 +50,7 @@ def room(id, d):
     shared = json.loads((ROOT / 'shared.json').read_text(encoding='utf-8')) if (ROOT / 'shared.json').exists() else {}
     mine = {n: get(n) for n in names}; uses = {n: hashlib.sha1((mine[n]['p'] + mine[n]['i']).encode()).hexdigest()[:10] for n in names if n in shared}
     for n in uses: assert shared[n]['p'] == mine[n]['p'] and shared[n]['i'] == mine[n]['i'], f'{n} has changed: write the pieces again, then bake every room'
-    A = d['map'][:, :, :3] * expo; mtop = min(5.0, float(np.percentile(A[A.sum(2) > 0], 99.8)) * 1.02); picture(f'{id}.webp', A, mtop, 90); env = d['env'] * expo; etop = 6.0; picture(f'{id}-env.webp', env, etop, 82)
+    A = calm(d['map'][:, :, :3].astype(float) * expo); mtop = min(5.0, float(np.percentile(A[A.sum(2) > 0], 99.8)) * 1.02); picture(f'{id}.webp', A, mtop, 90); env = d['env'] * expo; etop = 6.0; picture(f'{id}-env.webp', env, etop, 82)
     flats = []
     for i, f in enumerate(info['flats']): uv = d[f'uv{i}'] * [f['rect'][2], f['rect'][3]] + [f['rect'][0], f['rect'][1]]; flats.append(dict(role=f['role'], c=num(f['c'], 4), s=f['s'][:3], rect=num(f['rect'], 6), p=num(d[f'fp{i}'], 3), n=num(d[f'fn{i}'], 2), i=[int(v) for v in d[f'ft{i}'].ravel()], at=num(d[f'at{i}'], 3), uv=num(uv, 5)))
     out = dict(plan=info['plan'], shapes={n: s for n, s in mine.items() if n not in uses}, uses=uses, puts=[[n, *num(v, 4), *num(t, 4)] for n, v, t in info['puts']], light=b64(root(L, top)), top=round(top, 4), map=round(mtop, 4), env=etop, eye=info['eye'], flats=flats,

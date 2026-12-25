@@ -33,7 +33,8 @@ const LIT = `
 uniform sampler2D map; uniform float mapTop; vec3 lit(vec3 c, vec2 q) { vec3 l = texture2D(map, q).rgb; return c * l * l * mapTop; }
 #else
 vec3 lit(vec3 c, vec2 q) { return c; }
-#endif`;
+#endif
+`;
 const SOLID_FRAG = `${COMMON}${LAMPS}${LIT} varying vec3 vN, vP, vC, vS; varying vec2 vU, vL;
 // Grain, veins and weave, by what a surface is made of (the list is in blender/museum_kit.py)
 float grain(int made, vec3 p, vec3 n, float near) {
