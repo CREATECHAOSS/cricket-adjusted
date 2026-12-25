@@ -248,6 +248,7 @@
     // ---------- the club's records ----------
     function recordCard() {
       const c = career(), s = c.season, r = C.records(c), b = c.best, last = c.log.slice(-12).reverse();
+      const top = c.tops || {}, kept = top.since > 1 ? `; kept since season ${top.since}` : '';
       const award = (title, name, note) => make('div', null, make('dt', null, title), make('dd', null, name, make('small', null, note)));
       const board = (title, col, l, k) => make('section', null, make('h3.tc-h3', null, title), make('table.tc-table.df-board', null, heads([['Player'], [col], ['M', 'Matches']]),
         make('tbody', null, l.map((x) => make(`tr${s.squads[0].includes(x.id) ? '.is-you' : ''}`, null, make('td', null, x.n, make('small', null, plural(x.s, 'season'))), num(x[k], x.m))))));
@@ -262,7 +263,8 @@
       return make('section.tc-card', null, make('h3.tc-h3', null, c.log.some((x) => x.club) ? 'Your record as a manager' : `${s.names[0]}: the record so far`), make('dl.df-awards', null,
         award('Titles', String(r.titles), `in ${plural(r.seasons, 'season')}`),
         r.served && award('Longest-serving player', r.served.n, `${plural(r.served.s, 'season')}, ${plural(r.served.m, 'match')}`),
-        b && award('Best win', `v ${b.them || s.names[b.h === 0 ? b.a : b.h]}`, `${margin()}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}, season ${b.no}`)),
+        b && award('Best win', `v ${b.them || s.names[b.h === 0 ? b.a : b.h]}`, `${margin()}, ${b.k ? TITLES[b.k].toLowerCase() : `round ${b.round + 1}`}, season ${b.no}`),
+        top.hs && award('Highest score', `${top.hs.n}, ${top.hs.x[0]}${top.hs.x[1] ? '*' : ''}`, `off ${top.hs.x[2]} v ${top.hs.them}, season ${top.hs.no}${kept}`), top.bf && award('Best bowling', `${top.bf.n}, ${top.bf.x.join('/')}`, `v ${top.bf.them}, season ${top.bf.no}${kept}`)),
       make('div.df-three.df-years', null, make('section', null, make('h3.tc-h3', null, c.log.length > last.length ? `Last ${last.length} seasons` : 'Season by season'), make('table.tc-table.df-board', null, heads([['Season'], ['Won–lost'], ['Finish']]),
         make('tbody', null, last.map((x) => make(`tr${x.at[x.me || 0] === 1 ? '.is-you' : ''}`, null, make('td', null, `Season ${x.no}${x.club ? `, ${x.club}` : ''}`, make('small', null, `Champions: ${s.names[x.at.indexOf(1)]}`)), num(`${x.won}–${x.lost}${x.tied ? `–${x.tied}` : ''}`, x.at[x.me || 0] === 1 ? 'Champions' : nth(x.at[x.me || 0]))))))),
       board('Most runs for the club', 'Runs', r.runs, 'r'), board('Most wickets for the club', 'Wkts', r.wickets, 'w')),
