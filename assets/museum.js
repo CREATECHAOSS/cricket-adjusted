@@ -152,12 +152,13 @@
   const names = [];
   function tags() {
     const w = canvas.clientWidth, h = canvas.clientHeight, v = scene.lens.matrixWorldInverse.elements, m = scene.lens.projectionMatrix.elements, s = space(), taken = [], list = [];
+    const at = (...p) => { const q = [0, 1, 2].map((i) => v[i] * p[0] + v[4 + i] * p[1] + v[8 + i] * p[2] + v[12 + i]); return q[2] > -1.2 ? null : [((m[0] * q[0] + m[8] * q[2]) / -q[2] + 1) / 2 * w, (1 - (m[5] * q[1] + m[9] * q[2]) / -q[2]) / 2 * h, -q[2]]; };   // where a point is on the screen
     if (!walk && !tour) for (const e of s.exhibits) {
       if (chosen === e || e.kind === 'column') continue;              // the columns carry their own
-      const y = e.kind === 'floor' ? 0.1 : e.kind === 'column' ? 2.75 : e.foot || e.kind === 'balls' ? Math.min(e.y + e.t / 2 + 0.05, 3.9) : e.kind === 'board' ? s.h > 6 ? 6.2 : 5.5 : 4.9, p = [e.x, y, e.z], q = [0, 1, 2].map((i) => v[i] * p[0] + v[4 + i] * p[1] + v[8 + i] * p[2] + v[12 + i]);
-      if (q[2] > -1.2) continue;
-      const x = ((m[0] * q[0] + m[8] * q[2]) / -q[2] + 1) / 2 * w, yy = (1 - (m[5] * q[1] + m[9] * q[2]) / -q[2]) / 2 * h;
-      list.push({e, x, y: yy, d: -q[2]});
+      const y = e.kind === 'floor' ? 0.1 : e.foot || e.kind === 'balls' ? Math.min(e.y + e.t / 2 + 0.05, 3.9) : e.kind === 'board' ? s.h > 6 ? 6.2 : 5.5 : 4.9, on = at(e.x, y, e.z);
+      if (!on) continue;
+      if (e.kind === 'board') { const a = at(-2.1, C.DOOR.h + 0.4, e.z), b = at(2.1, C.DOOR.h + 1.7, e.z); if (a && b) taken.push([Math.min(a[0], b[0]), b[1], Math.max(a[0], b[0]), a[1]]); }   // no names over the scoreboard
+      list.push({e, x: on[0], y: on[1], d: on[2]});
     }
     list.sort((a, b) => a.d - b.d); let n = 0;
     const edge = app.classList.contains('has-card') && getComputedStyle(card).position === 'absolute' ? w - card.offsetWidth - 20 : w;
