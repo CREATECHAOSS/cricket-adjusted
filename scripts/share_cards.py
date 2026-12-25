@@ -23,6 +23,7 @@ CARDS = {
     'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
+    'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }
 PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'
@@ -90,7 +91,7 @@ def draw_picture_card(picture, headline, under, fonts):
     return im.resize((1200, 630), Image.LANCZOS)
 
 
-PICTURES = {'home': 'ground', 'last-over': 'last-over', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline'}
+PICTURES = {'home': 'ground', 'last-over': 'last-over', 'draft': 'draft', 'replay': 'replay', 'timeless': 'timeless', 'globe': 'globe', 'skyline': 'skyline', 'museum': 'museum'}
 
 
 def main():

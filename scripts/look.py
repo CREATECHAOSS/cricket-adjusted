@@ -245,6 +245,34 @@ def globe(page, shot):
     shot('page', full_page=True)
 
 
+def museum(page, shot):
+    state = lambda what, wait=90_000: page.wait_for_function(f'(() => {{ const s = window.MUSEUM && MUSEUM.state(); return s && ({what}); }})()', timeout=wait)
+
+    def see(where, name):
+        frames = page.evaluate('MUSEUM.state().frames')
+        page.evaluate('(to) => MUSEUM.jump(to)', where)
+        state(f's.frames > {frames} && !s.moving')
+        page.wait_for_timeout(200)
+        shot(name)
+    state('s.ready', 180_000)
+    shot('door')
+    page.locator('#mu-on').click()                                     # one real walk; the rest are jumps, as every step is slow here
+    state('s.at === "1877" && !s.moving', 180_000)
+    shot('walked-in')
+    rooms = page.evaluate("fetch(MUSEUM_DATA.museum).then((r) => r.json()).then((m) => m.rooms.map((r) => r.id))")
+    kinds = ['bat', 'scales', 'floor', 'batter', 'bowler', 'tower', 'balls', 'stars', 'studs', 'board']
+    for n, room in enumerate(rooms):
+        see(room, f'room{n + 1}')
+        see(f'{room}-own', f'room{n + 1}-own')
+        for kind in kinds[n::len(rooms)]:
+            see(f'{room}-{kind}', f'room{n + 1}-{kind}')
+    see('gap-1914', 'gap')
+    see('hall', 'hall')
+    see('hall-batting-average', 'hall-column')
+    page.locator('.mu-room summary').first.click()
+    shot('page', full_page=True)
+
+
 SCROLL = '''async () => {
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
   scrollTo(0, 0);
@@ -283,7 +311,7 @@ def mystery(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

@@ -48,6 +48,7 @@ NAV = """<nav class="site-nav">
       <a href="{root}skyline/"{s}>Skyline</a>
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
+      <a href="{root}museum/"{h}>The Long Room</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -55,10 +56,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyo'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyo') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyoh'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyoh') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -357,6 +358,64 @@ def globe_page(body, repo):
 </html>
 """
 
+def museum_rooms(museum):
+    """Everything on show in The Long Room, as a list to read. assets/museum.js copies its labels from here, so the words are in one place."""
+    from html import escape
+    count = lambda n, one: f'{n:,} {one}{"" if n == 1 else "s"}'
+
+    def things(prefix, items):
+        out = []
+        for e in items:
+            facts = ''.join(f'<div><dt>{escape(str(k))}</dt><dd>{escape(str(v))}</dd></div>' for k, v in e['facts'])
+            out.append(f"""<article class="mu-thing" id="x-{prefix}-{e['id']}"><h4>{escape(e['title'])}</h4><p class="mu-label">{escape(e['label'])}</p><dl class="mu-facts">{facts}</dl><p class="mu-link"><a href="{escape(e['link'][0])}">{escape(e['link'][1])}</a></p><button type="button" class="mu-see" data-see="{prefix}-{e['id']}">See it in 3D</button></article>""")
+        return '<div class="mu-list">\n' + '\n'.join(out) + '\n</div>'
+    out, rooms = [], museum['rooms']
+    for n, r in enumerate(rooms):
+        for g in museum['gaps']:
+            if g['before'] == n:
+                out.append(f"""<p class="mu-gap" id="room-{g['id']}"><b>{g['title']}</b> {escape(g['label'])}</p>""")
+        out.append(f"""<details class="mu-room" id="room-{r['id']}"><summary><h3>{r['years']}</h3> <span>Room {n + 1} of {len(rooms)}. {count(r['tests'], 'Test')}, {count(r['sides'], 'side')}, {count(r['debuts'], 'new player')}.</span></summary>
+{things(r['id'], r['exhibits'])}
+</details>""")
+    records = museum['hall']['records']
+    out.append(f"""<details class="mu-room" id="room-hall"><summary><h3>The unbroken</h3> <span id="mu-hall">{count(len(records), 'record')} that {'has' if len(records) == 1 else 'have'} stood for {museum['meta']['stood']} years or more. The glass roof is second place.</span></summary>
+{things('hall', records)}
+</details>""")
+    return '\n'.join(out)
+
+def museum_page(body, repo):
+    """The Long Room: assets/museum.js fetches the rooms, then three.js, the shapes and the drawing if the browser has WebGL."""
+    from datetime import date
+    for asset in ('assets/theme.css', 'assets/museum-core.js', 'assets/museum.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = dict(museum='data/museum/museum.json', walls='data/museum/walls.json', three='assets/vendor/three.min.js', build='assets/museum-build.js', scene='assets/museum-scene.js')
+    museum = json.load(open('data/museum/museum.json', encoding='utf-8'))
+    m, day = museum['meta'], lambda d: f"{date.fromisoformat(d).day} {date.fromisoformat(d):%B %Y}"
+    words = dict(wall=m['wall'], gap=m['gap'], series=m['series_gap'], measures=m['measures'], stood=m['stood'], tests=f"{m['tests']:,}", first=day(m['first']), last=day(m['last']),
+                 missing=f" {m['missing']} recent Tests are in neither, so they are not here." if m['missing'] > 1 else ' One recent Test is in neither, so it is not here.' if m['missing'] else '')
+    for k, v in words.items():
+        body = body.replace('{{MU_%s}}' % k.upper(), str(v))
+    body = body.replace('{{MUSEUM}}', museum_rooms(museum))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Room: walk through Test cricket since 1877</title>
+<meta name="description" content="A 3D museum of men's Test cricket with a room for each era: giant bats, towers of runs, a star for every player, and the records nobody has broken.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.MUSEUM_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
+</head>
+<body>
+{nav_html('h')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['h'])}
+</main>
+</body>
+</html>
+"""
+
 def skyline_page(body, repo):
     """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
     for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
@@ -449,6 +508,9 @@ if __name__ == '__main__':
     os.makedirs('globe', exist_ok=True)
     g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
     open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
+    os.makedirs('museum', exist_ok=True)
+    h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
+    open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()
