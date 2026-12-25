@@ -864,9 +864,9 @@ def daylight():
     a = DOOR['w'] / 2 + 0.36
     for z, to in ((0, -1), (-L, 1)):
         for s in (-1, 1): g.sheet((min(s * a, s * X), 0, z + to * 0.012) if to > 0 else (max(s * a, s * X), 0, z + to * 0.012), ((X - a) * to, 0, 0), (0, UP, 0), 12, 4)
-    m = 34; g.paint('#c9d1d9', 0.6, 1)                                      # one ball, stopped 34 times: down, a bounce, and up a little
+    m = 34; g.paint('#c9d1d9', 0.6, 1)                                      # one ball, stopped 34 times: down, a bounce, and up a little, ending short of the scoreboard
     for i in range(m):
-        t = i / (m - 1); z = lerp(-1.6, -L + 1.6, t); b = 0.7; y = lerp(6.55, 4.55, (t / b) ** 1.7) if t < b else 4.55 + 1.15 * (t - b) / (1 - b) * (1.55 - 0.55 * (t - b) / (1 - b)); x = 0.16 * math.sin(t * 2.6) if t < b else 0.16 * math.sin(b * 2.6) - 0.9 * (t - b)
+        t = i / (m - 1); z = lerp(-1.6, -L + 5, t); b = 0.7; y = lerp(6.55, 4.55, (t / b) ** 1.7) if t < b else 4.55 + 1.15 * (t - b) / (1 - b) * (1.55 - 0.55 * (t - b) / (1 - b)); x = 0.16 * math.sin(t * 2.6) if t < b else 0.16 * math.sin(b * 2.6) - 0.9 * (t - b)
         r.put(red_ball(), x, y, z, 0.35, 0.115); g.tube([(x, y + 0.11, z), (x, top + rise + 0.2, z)], 0.0028, 3, caps=False)
     r.sky = (0.2, 0.24, 0.3); r.light('SUN', (3.2, 10, 1.6), (0, 0, 0), 7, (1, 0.95, 0.86), 0.01); r.expo = 0.85; aims(r, 170, (1, 0.98, 0.95), y=6.2, page=False); stands(r, '1996', '#7a1f28')
     for z in (-3.5, -10.5, -17.5, -24.5): r.lamp((0, top + rise, z), (0.95, 1.0, 1.05), 3.8)
