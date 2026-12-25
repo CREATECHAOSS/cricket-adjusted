@@ -192,5 +192,5 @@
   // What to paste in a chat: how each ball went and nothing about the match.
   const SQUARE = {wd: '➕', W: '❌', '•': '⚫'};
   const share = (no, s, url) => [`The Last Over ${no}: ${s.done === 'won' ? `won ${s.balls ? `with ${s.balls} ball${s.balls === 1 ? '' : 's'} left` : 'off the last ball'}` : s.done === 'tied' ? 'tied' : 'lost'}`, s.log.map((o) => { const t = label(o); return SQUARE[t] || (o.how ? SQUARE.W : `${t}\ufe0f\u20e3`); }).join(''), url].join('\n');
-  return {Days, resume, tally, share, start, bowl, hit, after, label, window: window_, aim, stop, random, clean, LEAD, LAG, ZONES, FAR, FIELDS, ROPE, BAT, KEEPER, BOWLER, DEEP, toRope};
+  return {BACK, Days, resume, tally, share, start, bowl, hit, after, label, window: window_, aim, stop, random, clean, LEAD, LAG, ZONES, FAR, FIELDS, ROPE, BAT, KEEPER, BOWLER, DEEP, toRope};
 });

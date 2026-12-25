@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Last Over: finish a real IPL chase</title>
+<title>The Last Over: finish a real IPL chase, or defend it</title>
 <link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
@@ -17,9 +17,9 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Six balls left. Can you finish it: Bat through the last over of a real IPL chase, in 3D.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Bat through the last over of a real IPL chase in a 3D stadium: the real target, the real bowler, your timing.">
+<meta name="description" content="Bat or bowl the last over of a real IPL chase in a 3D stadium: the real target, the real players, your timing.">
 <link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
-<script>window.LAST_OVER_DATA = {"chases": "../data/last-over/chases.json?v=49d30ff6", "days": "../data/last-over/days.json?v=dc2d4aaa"}; window.STADIUM = {"module": "../assets/stadium.mjs?v=9c0c66d8", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
+<script>window.LAST_OVER_DATA = {"chases": "../data/last-over/chases.json?v=49d30ff6", "days": "../data/last-over/days.json?v=dc2d4aaa"}; window.STADIUM = {"module": "../assets/stadium.mjs?v=daec642b", "trophy": "../assets/trophy.mjs?v=e8f8c493", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
 </head>
 <body>
 <nav class="site-nav">
@@ -45,8 +45,8 @@
 </nav>
 <script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
 <main class="site-wrap">
-<!-- The Last Over: bat through the last over of a real IPL chase. Drawn by assets/last-over.js and assets/stadium.mjs, ruled by
-     assets/last-over-core.js, from data/last-over/chases.json (scripts/last_over.py). -->
+<!-- The Last Over: bat or bowl the last over of a real IPL chase. Drawn by assets/last-over.js and assets/stadium.mjs, ruled by
+     assets/last-over-core.js and, for the bowler, assets/last-over-bowl.js, from data/last-over/chases.json (scripts/last_over.py). -->
 <link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
 <style>
 .lo{display:flex;flex-direction:column;gap:22px}
@@ -68,6 +68,10 @@
 .lo-pick i+b{padding-right:66px}
 .lo-pick i{position:absolute;right:15px;top:14px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--color-ok)}
 .lo-pick i.is-tried{color:var(--color-fg-muted)}
+.lo-ends{display:flex;align-self:flex-start;border:1px solid var(--color-border-line);border-radius:999px;overflow:hidden;background:var(--color-panel)}
+.lo-ends button{min-width:96px;min-height:44px;padding:0 22px;border:0;background:none;color:var(--color-fg);font:600 15px/1 var(--font-anthropic-sans);cursor:pointer}
+.lo-ends button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
+.lo-ends button:focus-visible{outline:3px solid var(--accent);outline-offset:-4px;border-radius:999px}
 .lo-find{display:grid;gap:6px;max-width:520px;font-size:14px;font-weight:600}
 .lo .lo-find input{width:100%;height:44px;font-size:16px}
 #lo-stage>.tc-btn{align-self:flex-start}
@@ -86,6 +90,11 @@
 .lo-field.is-flat{background:linear-gradient(#12203f,#17375a 34%,#2c6a33 34%,#3f8433)}
 .lo-map{position:absolute;z-index:2;left:10px;top:10px;width:clamp(112px,23%,200px);border-radius:50%;filter:drop-shadow(0 2px 6px rgb(0 0 0/.4))}
 .is-flat .lo-map{left:50%;top:4%;width:auto;height:74%;transform:translateX(-50%)}
+.is-bowl .lo-map svg{transform:rotate(180deg)}
+.is-bowl.is-flat .lo-map{left:44%}
+.lo-pitch{display:none}
+.is-bowl.is-flat .lo-pitch{display:block;position:absolute;z-index:1;right:19%;top:16%;height:58%}
+.lo-pitch svg{display:block;height:100%;width:auto}
 .lo-map svg{display:block;width:100%;height:100%}
 .lo-map path[data-zone]{fill:rgb(255 255 255/.06);stroke:none;cursor:pointer}
 .lo-map path[data-zone].is-on{fill:rgb(255 178 122/.36)}
@@ -96,6 +105,9 @@
 .lo-say span{padding:8px 15px;border-radius:9px;background:rgb(8 14 34/.8);font:600 16px/1.35 var(--font-anthropic-sans)}
 .lo-say span:empty{display:none}
 .lo-say.is-big span{font-size:clamp(20px,3.4vw,30px)}
+.is-bowl .lo-say.is-big span{font-size:clamp(15px,2vw,19px);font-weight:500}
+.is-bowl .lo-say.is-big b{display:block;font-size:1.5em}
+.lo-hunch{margin:0;font-size:16px;line-height:1.45}
 .lo-bar{position:absolute;z-index:2;left:50%;bottom:14px;width:min(92%,640px);height:32px;transform:translateX(-50%);border:1px solid rgb(255 255 255/.34);border-radius:999px;background:rgb(8 14 34/.78);overflow:hidden;pointer-events:none}
 .lo-bar i{position:absolute;top:0;bottom:0}
 .lo-bar .lo-ok{background:#c98a3a}
@@ -109,6 +121,10 @@
 .lo-shots>div button[aria-pressed=true]{background:var(--color-fg);color:var(--color-bg)}
 .lo-shots button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 .lo-shots .lo-go{min-height:52px;height:auto;border-radius:10px;font-size:17px;touch-action:manipulation}
+.lo-shots.is-bowl{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1.1fr) minmax(150px,.9fr);align-items:end}
+.lo-shots.is-bowl>div{flex-direction:column;gap:5px;border:0;border-radius:0;background:none;overflow:visible}
+.lo-shots.is-bowl>div small{color:var(--color-fg-muted);font-size:12.5px}
+.lo-shots.is-bowl>div>div{display:flex;border:1px solid var(--color-border-line);border-radius:10px;overflow:hidden;background:var(--color-panel)}
 .lo-end{display:flex;flex-direction:column;gap:14px}
 .lo-end:focus{outline:none}
 .lo-won{margin:0;font:600 clamp(28px,5vw,44px)/1.08 var(--font-anthropic-serif);letter-spacing:-.015em}
@@ -123,6 +139,14 @@
   .lo-shots{grid-template-columns:minmax(0,1fr)}
   .lo-shots .lo-go{min-height:60px;order:-1}
   .lo-map{width:31%}
+  .lo-field.is-bowl{aspect-ratio:8/7}
+  .is-bowl.is-flat .lo-map{left:41%}
+  .is-bowl.is-flat .lo-pitch{right:3%;top:22%;height:44%}
+  .lo-shots.is-bowl{grid-template-columns:minmax(0,1fr);gap:8px}
+  .lo-shots.is-bowl>div{flex-direction:row;align-items:center}
+  .lo-shots.is-bowl>div small{flex:0 0 34px}
+  .lo-shots.is-bowl>div>div{flex:1 1 0;min-width:0}
+  .lo-shots.is-bowl>div button{min-height:46px;padding:4px;font-size:13.5px}
   .lo-tools button{padding:0 10px;font-size:12px}
 }
 </style>
@@ -130,23 +154,26 @@
 <div class="tc lo" data-theme="editorial" id="lo">
   <header class="tc-masthead" id="lo-head">
     <p class="tc-eyebrow">The Last Over · Data through 31 May 2026</p>
-    <h1 class="tc-title">Six balls left. Can you finish it?</h1>
-    <p class="tc-lede">Take over a real IPL chase at the start of its last over. The target, the batters and the bowler are real. <b>You bat.</b></p>
+    <h1 class="tc-title" id="lo-title">Six balls left. Can you finish it?</h1>
+    <p class="tc-lede">Take over a real IPL chase at the start of its last over. The target, the batters and the bowler are real. <b id="lo-you">You bat.</b></p>
   </header>
   <p class="tc-vh" id="lo-live" role="status" aria-live="polite"></p>
   <div id="lo-stage"><p class="tc-note">Loading the chases…</p></div>
   <details class="tc-card">
     <summary class="tc-h3">How to play, and what is real</summary>
     <p class="tc-p">Look at where the fielders are, pick a side of the ground, and choose to hit along the ground or in the air. Then face the ball and tap once, just before it reaches the bat. The bar shows when: green is the middle of the bat, orange is off-centre, and outside it you miss. Hit early and the ball goes towards leg; hit late and it goes towards off. A shot in the air can clear the rope, but it is harder to time and can be caught.</p>
-    <p class="tc-p"><b>On a keyboard:</b> the left, up and right arrows choose leg, straight or off, the down arrow swaps ground and air, and the space bar faces the ball and hits it.</p>
+    <p class="tc-p"><b>With the ball:</b> choose Bowl at the top. Pick the ball, the line and the field, then run in and tap once, as the arm comes over. In the green the ball lands where you meant it. Too early and it floats up as a full toss or a half-volley, too late and it drops short, and either can be a wide. A yorker leaves you less room than a length ball. The batter learns: the line under the ground says what they’re waiting for, and they go by what you have bowled so far. It is a good guess, not a promise.</p>
+    <p class="tc-p"><b>On a keyboard:</b> the left, up and right arrows choose leg, straight or off, the down arrow swaps ground and air, and the space bar faces the ball and hits it. When you bowl, 1 to 4 choose the ball, left and right the line, up and down the field, and the space bar runs in and lets go.</p>
     <p class="tc-p"><b>The over of the day</b> is the same for everybody and changes at midnight where you are. An average player, by computer, wins about three Mondays in four and one Sunday in six. Leaving half-way doesn’t give you another go: it waits for you.</p>
     <p class="tc-p"><b>What is real:</b> the match, the target, who was batting, who came in next, who bowled the last over and what happened in it. How well the batter and bowler do at the end of an innings changes how much room you have: the bar is wider for AB de Villiers than for a number eleven, and narrower against Jasprit Bumrah. Those ratings are the ones <a href="../draft/">The Draft</a> plays with, and they cover whole careers.</p>
-    <p class="tc-p"><b>What is made up:</b> the field, where each ball pitches, how fast it comes and everything you do. The data records none of them. One bowler bowls the whole over, everyone bats right-handed, and there are no no-balls or byes.</p>
+    <p class="tc-p"><b>What is made up:</b> the field, where each ball pitches, how fast it comes and everything you do. When you bowl, the batter’s guesses and shots are made up too. The data records none of them. One bowler bowls the whole over, everyone bats right-handed, and there are no no-balls or byes.</p>
     <p class="tc-p"><b>How hard is it?</b> We played every over 20 times by computer. Timing every ball perfectly won 92% of them, being about 0.03 seconds out won 68%, and 0.055 seconds out won 45%. Tapping at random won 4%. The real batters won 199 of the 380 chases.</p>
+    <p class="tc-p"><b>And with the ball?</b> Letting go at the perfect moment and mixing it up defended 73%. Being about 0.055 seconds out defended 54%, but only 35% if all six balls were the same. Random balls and random taps defended 10%. The real bowlers defended 165 of the 380.</p>
   </details>
 </div>
-<script src="../assets/last-over-core.js?v=01c66294"></script>
-<script src="../assets/last-over.js?v=55b287e9"></script>
+<script src="../assets/last-over-core.js?v=0bbf19f3"></script>
+<script src="../assets/last-over-bowl.js?v=3c39c4f4"></script>
+<script src="../assets/last-over.js?v=ec8b6c84"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

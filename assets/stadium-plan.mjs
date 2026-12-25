@@ -110,10 +110,10 @@ export function plan(e, rng, spin) {
 }
 
 // ---------- a ball someone is facing (assets/last-over-core.js) ----------
-// d: {line, bounce, arrive, turn, wide}. The path if nobody touches it: to the bat, then through to the keeper. `arrive` is when it gets to the bat.
+// d: {line, bounce, arrive, turn, wide, toss}. A full toss never lands. The path if nobody touches it: to the bat, then through to the keeper. `arrive` is when it gets to the bat.
 const HAND = [-0.83, 2.62, -8.6];
 export function approach(d) {
-  const drop = [d.line - (d.turn || 0) - (d.wide ? 0 : d.line * 0.25), 0.1, d.bounce], bat = [d.line, d.length === 'short' ? 1.15 : d.length === 'yorker' ? 0.28 : 0.75, CREASE - 0.3], share = Math.min(Math.max((d.bounce - HAND[2]) / (bat[2] - HAND[2]), 0.4), 0.94);
+  const drop = [d.line - (d.turn || 0) - (d.wide ? 0 : d.line * 0.25), d.toss ? 1 : 0.1, d.bounce], bat = [d.line, d.length === 'short' ? 1.15 : d.length === 'yorker' ? 0.28 : 0.75, CREASE - 0.3], share = Math.min(Math.max((d.bounce - HAND[2]) / (bat[2] - HAND[2]), 0.4), 0.94);
   return {segs: [{a: HAND, b: drop, h: 0.25, d: d.arrive * share}, {a: drop, b: bat, h: 0.05, d: d.arrive * (1 - share)}, {a: bat, b: [FIELD[KEEPER][0], 0.9, FIELD[KEEPER][1] - 0.5], h: 0.3, d: 0.5}],
     contact: d.arrive, chaser: -1, chase: null, runs: 0, out: null, over: false, end: d.arrive + 1.1};
 }

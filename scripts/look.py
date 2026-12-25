@@ -191,11 +191,11 @@ def timeless(page, shot):
     poster(page, shot, 'cup-poster')
 
 
-# Hits the ball when the marker on the bar is this far along; 78 is the right moment.
+# Hits the ball, or lets go of it, when the marker on the bar is this far along; 78 is the right moment with the bat and 86 with the ball.
 SWING = """(spot) => new Promise((ok) => {
-  const mark = document.querySelector('.lo-mark'), go = document.querySelector('.lo-go'), began = performance.now();
+  const mark = document.querySelector('.lo-mark'), go = document.querySelector('.lo-go'), began = performance.now(), ask = go.textContent;
   const look = () => {
-    if (go.textContent !== 'Hit!') return ok('decided: ' + go.textContent);
+    if (go.textContent !== ask) return ok('decided: ' + go.textContent);
     if (parseFloat(mark.style.left) >= spot) { go.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true})); return ok('swung'); }
     if (performance.now() - began > 40000) return ok('never came');
     requestAnimationFrame(look);
@@ -237,6 +237,43 @@ def last_over(page, shot):
         page.wait_for_timeout(1500)
         shot(f'{way}-end', full_page=True)
     press(page, 'Back')
+    page.locator('.lo-pick').first.wait_for()
+    shot('list-after', full_page=True)
+
+
+def last_over_bowl(page, shot):
+    page.locator('.lo-pick').first.wait_for()
+    shot('list', full_page=True)
+    for way, where in (('3d', '?bowl&m=981005&s=20'), ('flat', '?bowl&m=1359487&s=3&r=12')):
+        if way == 'flat':
+            page.evaluate("localStorage.setItem('last-over', JSON.stringify({flat: true}))")
+        page.goto(page.url.split('?')[0] + where)
+        go = page.locator('.lo-go:enabled')
+        go.wait_for(timeout=90_000)
+        if way == '3d' and not page.locator('.lo-field canvas').count():
+            raise AssertionError('the 3D ground did not open')
+        page.wait_for_timeout(1500)
+        shot(f'{way}-ready')
+        for ball in range(12):
+            for title, n in (('Ball', ball % 4), ('Line', ball % 3), ('Field', ball % 3)):
+                page.locator(f'.lo-shots [aria-label="{title}"] button').nth(n).click()
+            go.click()
+            if ball == 0:
+                page.wait_for_timeout(700)
+                shot(f'{way}-run-up')
+            said = page.evaluate(SWING, 86 if ball % 4 else 70)
+            if said == 'never came':
+                raise AssertionError('the run-up never ended')
+            page.wait_for_timeout(700)
+            shot(f'{way}-ball{ball}')
+            page.locator('.lo-go:enabled, .lo-end').first.wait_for(timeout=90_000)
+            if ball < 3:
+                shot(f'{way}-after{ball}')
+            if page.locator('.lo-end').count():
+                break
+        page.wait_for_timeout(1500)
+        shot(f'{way}-end', full_page=True)
+    press(page, 'All the chases')
     page.locator('.lo-pick').first.wait_for()
     shot('list-after', full_page=True)
 
@@ -341,7 +378,7 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
-PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
