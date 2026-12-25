@@ -28,10 +28,10 @@ Written 24 December 2026. The site rates the past; this plan adds a match simula
 | 3f | **On this day** (home page, built 25 December 2026): a great performance from a Test that began on today's date | Done: rebuilt from the scorecards with every weekly refresh, and checked against them | – |
 | 4 | **Links and share cards** (24 December 2026) | Done: every page has a preview card. Players on the Tests and White-Ball pages, Draft teams and changed balls have their own links. A picture for each player would need a page file each, so all links to a page share its card | – |
 | 5 | **Living Talent** (`scripts/living.py`, tried 25 December 2026): ageing curves and ratings that move through a career | **Not passed, not published.** On Tests since 1990 moving ratings predict a batter's next Test no better than his career record, and an age curve makes them worse; for bowlers the gain can't be told from none (README, Living Talent) | – |
-| 6 | **The Oracle**: dated forecasts for tournaments, with a scorecard of hits and misses | IPL 2027 forecasts are published before its first ball | 1 |
+| 6 | **The Oracle** (`scripts/oracle.py`, tried 25 December 2026): IPL odds before the first ball, from squads alone | **Not passed, not published.** Over the 13 seasons 2014–2026 its match odds were no better than a coin's, and its edge at naming the top four could be luck (README, The Oracle) | 1 |
 | 7 | **Women's cricket**: the same pipeline for women's internationals, WBBL and WPL | Own ratings, own page, in the weekly refresh | Bowling styles |
 | 8 | **Test engine** (`assets/test-engine.js`, tried 24 December 2026): declarations, draws, wearing pitches | **Not passed, not published.** On 384 held-out Tests (2012–2017 and 2024–2026) innings, the share of draws and the odds of a win passed (its result odds are level with Elo's), but it can't tell which Tests will be drawn (README, Test engine). Next try: draw odds, perhaps from a rain forecast, judged on Tests from 2027 on | 1 |
-| 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | 1, 6 |
+| 9 | **ODI World Cup**, 2 October to 21 November 2027 | Odds published before the first match and scored after the last | A method that passes: the Oracle’s did not |
 
 ## Not doing
 

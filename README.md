@@ -284,6 +284,23 @@ Anything that puts players of different eras in one match has to let the reader 
 
 Batters with faded records get worse the faster the fade (a half-life of 1.5 years costs 1.08 on the tuning years). Men who are dropped can't be judged, so a collapse that ends a career is seen only up to its last Test. Match level and opposition use whole careers, for every version alike.
 
+### The Oracle: tried, not published
+
+Could an IPL season be forecast before its first ball? `scripts/oracle.py` rates every player from the T20s before 1 January of each season (Model B), adds up each squad by how much its men had played in the two years before, and gives every side a chance of winning each match, of the top four and of the title. Whatever is fitted is fitted on earlier seasons only. The rule was written before the first run: a lower Brier score for the top four than equal chances over 2014–2026, with the 90% interval (seasons resampled) below 0, and better match odds than a coin.
+
+| Against equal chances (below 0 is better) | Squads | Last season's results | Knowing how much each man would play |
+|---|---|---|---|
+| Match odds, log loss, 837 matches | +0.0015 (−0.0037 to +0.0075) | +0.0014 | −0.0039 (−0.0087 to +0.0010) |
+| Top four, Brier score, 114 sides | −0.0084 (−0.0206 to +0.0012) | +0.0056 | −0.0285 (−0.0477 to −0.0094) |
+| Title, log loss, 13 titles | +0.10 | +0.11 | −0.14 |
+
+It fails both halves of the rule, so the site gives no IPL odds. The last column shows why it is hard: even with each man's share of the season known, which nobody has beforehand, a match is nearly a coin toss. The test is kind to the method, because a squad here is the men who did play.
+
+```
+python scripts/oracle.py ratings --raw-dir raw --out DIR      # about two minutes: one fit a season
+python scripts/oracle.py test    --raw-dir raw --out DIR
+```
+
 ### Frozen T20 forecasts
 
 `data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
