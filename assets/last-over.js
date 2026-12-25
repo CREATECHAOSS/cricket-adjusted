@@ -35,7 +35,7 @@
   // The over everybody gets today. It is played once, and a half-played one waits.
   function daily() {
     const no = days.no(new Date()), {id, seed} = days.pick(no), all = store.get(), taps = all.day && all.day.no === no ? all.day.taps : [], c = byId[id], s = L.resume(c, D.players, seed, taps), r = all.record;
-    const nums = r && make('dl.lo-nums', null, [['Played', r.played], ['Won', `${Math.round(100 * r.won / r.played)}%`], ['Wins in a row', r.last >= no - 1 ? r.run : 0], ['Best run', r.best]].map(([k, v]) => make('div', null, make('dt', null, k), make('dd', null, String(v)))));
+    const nums = r && make('dl.lo-nums', null, [['Played', r.played], ['Won', `${Math.round(100 * r.won / r.played)}%`], ['Wins in a row', r.last >= no - 1 ? r.run : 0], ['Most in a row', r.best]].map(([k, v]) => make('div', null, make('dt', null, k), make('dd', null, String(v)))));
     const text = s.done ? `${s.done === 'won' ? 'You won it' : s.done === 'tied' ? 'You tied it' : 'You lost it'}: ${many(s.made, 'run')} when you needed ${c.need}. Another at midnight.`
       : taps.length ? `You need ${s.need} from ${s.balls}.` : 'The same chase, the same fields and the same balls for everybody. You get one go. Mondays are kind and Sundays are not.';
     const note = make('p.tc-note', {role: 'status'});
