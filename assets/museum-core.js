@@ -11,6 +11,14 @@
   const EYE = 1.66, LONG = 28, MARGIN = 1.5, DOOR = {w: 3.4, h: 3.7, deep: 0.9}, DARK = {w: 4.2, h: 3.6, long: 8}, HALL = {r: 12.4, ring: 8.3, roof: 4.8}, YARD = 26;
   // Size of each room; the last one is used again for any room that opens later. The years on the walls take a metre each, so every room is as long.
   const SIZES = [{w: 15, h: 5.6}, {w: 14.4, h: 6.6}, {w: 16, h: 7.2}, {w: 16.4, h: 5.8}, {w: 16, h: 6}, {w: 16.8, h: 7}, {w: 17, h: 9}];
+  // Furniture a visitor walks round, room by room: x across, s along from the entrance, and the space it takes. The two at 12.6 are the ropes round
+  // the statues. scripts/test_museum.js finds anything modelled that is missing here.
+  const ROPES = [[-4.9, 12.6, 1.6], [4.9, 12.6, 1.6]], sides = (x, r = 0.55) => [[-x, 16.3, r], [x, 9.1, r], [-x, 9.1, r], [x, 16.3, r]].flatMap(([a, b, c]) => [[a, b - 0.5, c], [a, b + 0.5, c]]);
+  const PROPS = {
+    1877: [...ROPES, ...sides(7.08), [-6.8, 0.85, 1], [6.8, 0.85, 1], [-6.85, 27.2, 1], [6.75, 22.4, 1], [-4.9, 27.8, 1.1], [3.1, 27.8, 0.5]],
+    1902: [...ROPES, ...sides(6.78), [-6.4, 0.95, 1], [6.4, 0.95, 1], [-6.4, 27.1, 1], [6.4, 27.1, 1], [6.35, 22.4, 1], [-4.9, 25.6, 0.7]],
+    1920: [...ROPES, ...sides(7.58), [-4.9, 27.0, 0.8], [-6.3, 25.3, 0.7], [-3.4, 24.9, 0.7]],
+  };
   // Where things stand: x across, s along from the room's entrance, the height of the middle, the space it takes (wide, tall), and its foot.
   const PLACES = {
     bat: {x: -4.7, s: 5, y: 1.85, w: 1.9, t: 3.5, foot: 0.75}, scales: {x: 4.7, s: 5.6, y: 1.7, w: 2.8, t: 3.2, foot: 0.8},
@@ -94,6 +102,7 @@
   }
   function open(p, x, z, s = at(p, z), r = 0.45) {                                // can a visitor stand here?
     if (s.exhibits.some((e) => e.foot && Math.hypot(e.x - x, e.z - z) < e.foot + r)) return false;
+    if ((PROPS[s.id] || []).some(([px, along, size]) => Math.hypot(px - x, s.z0 - along - z) < size + r)) return false;
     if (within(s, x, z, r)) return true;
     return Math.abs(x) < DOOR.w / 2 - r && z < 6 && z > p.hall.z0 - 2 * r;       // the line of doors
   }
@@ -216,5 +225,5 @@
   }
   const spot = (list, z) => { const s = list.find((r) => z <= r.space.z0 + DOOR.deep && z >= r.space.z1); return s ? s.x + s.w * clamp((s.space.z0 - z) / (s.space.z0 - s.space.z1), 0, 1) : z > 0 ? 0 : list[list.length - 1].x + list[list.length - 1].w; };
 
-  return {EYE, LONG, MARGIN, DOOR, DARK, HALL, YARD, ORDER, TOUR, SIZES, STUD, plan, viewOf, entry, fov, at, open, step, route, walk, clear, yearZ, starsOf, studsOf, ray, pick, find, tour, strip, spot, dice, clamp, mix, ease, turnTo, heading};
+  return {EYE, LONG, MARGIN, DOOR, PROPS, DARK, HALL, YARD, ORDER, TOUR, SIZES, STUD, plan, viewOf, entry, fov, at, open, step, route, walk, clear, yearZ, starsOf, studsOf, ray, pick, find, tour, strip, spot, dice, clamp, mix, ease, turnTo, heading};
 });

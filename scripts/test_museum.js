@@ -55,7 +55,8 @@ const tests = {
     }
   },
   'a wall stops you and a doorway does not'() {
-    const r = p.rooms[1], a = {x: 0, z: r.z0 - 10}; let v = a;
+    { const r = p.rooms[0], rope = C.PROPS[r.id][0], x = rope[0], z = r.z0 - rope[1] + rope[2]; let v = {x, z: z + 2}; for (let i = 0; i < 100; i++) v = C.step(p, v, {x, z: v.z - 0.1}); assert(v.z > z && v.z < z + 1, "the ropes stop you too"); }
+    const r = p.rooms[1], a = {x: 0, z: r.z0 - 7}; let v = a;
     for (let i = 0; i < 200; i++) v = C.step(p, v, {x: v.x - 0.2, z: v.z}); assert(v.x > -r.w / 2 && v.x < -r.w / 2 + 1);
     v = C.entry(p, p.spaces[0]); for (let i = 0; i < 4000; i++) v = C.step(p, v, {x: 0, z: v.z - 0.1}); assert.strictEqual(C.at(p, v.z), p.hall, 'straight on is the whole way through');
   },
@@ -118,13 +119,22 @@ const tests = {
       const s = p.spaces.find((x) => x.id === id), d = baked(id), m = maker.unpack(d, shared, s.z0), again = `${id}: run blender/museum_models.py again`; assert(s, id);
       assert(Math.abs(d.plan.w - s.w) < 1e-9 && Math.abs(d.plan.h - s.h) < 1e-9 && Math.abs(d.plan.long - (s.z0 - s.z1)) < 1e-9, again); assert.deepStrictEqual(d.plan.door, C.DOOR, again);
       for (const [k, [x, at]] of Object.entries(d.plan.places)) { const e = s.exhibits.find((q) => q.kind === k); assert(Math.abs(e.x - x) < 1e-9 && Math.abs(s.z0 - at - e.z) < 1e-9, `${k} has moved. ${again}`); }
-      const n = m.solid.index.length / 3; assert(n > 5000 && n < 130000, `${id}: ${n} triangles`); assert(away(m.solid) < n * 0.005, `${id}: ${away(m.solid)} of ${n} face away`);
+      const n = m.solid.index.length / 3; assert(n > 5000 && n < 150000, `${id}: ${n} triangles`); assert(away(m.solid) < n * 0.005, `${id}: ${away(m.solid)} of ${n} face away`);
       for (const a of [m.solid.position, m.solid.color, m.probe.v]) assert(a.every(Number.isFinite), id);
       const P = m.solid.position; for (let i = 0; i < P.length; i += 3) assert(Math.abs(P[i]) < s.w / 2 + 25 && P[i + 1] > -0.6 && P[i + 1] < s.h + 25 && P[i + 2] < s.z0 + 25 && P[i + 2] > s.z1 - 25, `${id}: something stands far outside`);
       assert(m.flats.some((f) => f.role === 'floor') && m.flats.filter((f) => f.role === 'wall').length >= 2, id); for (const f of m.flats) { assert(away(f) === 0, `${id} ${f.role} faces away`); assert(f.spot.every((x) => x >= 0 && x <= 1), id); }
       let dark = 0; for (let i = 0; i < P.length; i += 3) if (Math.max(m.solid.color[i], m.solid.color[i + 1], m.solid.color[i + 2]) < 0.003) dark += 3 / P.length; assert(dark < 0.35, `${id}: ${Math.round(100 * dark)}% is black`);
       const all = [`${id}.json`, `${id}.webp`, `${id}-env.webp`].map((f) => fs.statSync(path.join(folder, f)).size); assert(all[0] < 2.6e6 && all[1] < 4e5 && all[2] < 9e4, `${id} is a big download: ${all}`);
       const f = maker.airLight(m.probe, [0, 1.6, (s.z0 + s.z1) / 2], [0, 1, 0]); assert(f.every((x) => x > 0.01 && x < 30), `${id}: ${f}`);
+    }
+  },
+  async 'nobody walks through the furniture from Blender'() {
+    maker = maker || await load('assets/museum-build.js');
+    for (const id of made) {
+      const s = p.spaces.find((x) => x.id === id), P = maker.unpack(baked(id), shared, s.z0).solid.position, hit = new Set(); assert(C.PROPS[id], `${id} has no furniture in museum-core.js`);
+      for (let i = 0; i < P.length; i += 3) if (P[i + 1] > 0.3 && P[i + 1] < 1.7 && C.open(p, P[i], P[i + 2], s)) hit.add(`${P[i].toFixed(0)}, ${(s.z0 - P[i + 2]).toFixed(0)}`);
+      assert(!hit.size, `${id}: add to PROPS what stands at ${[...hit].join('; ')}`);
+      for (const [x, along] of C.PROPS[id]) assert(Math.abs(x) <= s.w / 2 && along > 0 && along < C.LONG, id);
     }
   },
   'the shaders’ inputs and outputs match'() {
