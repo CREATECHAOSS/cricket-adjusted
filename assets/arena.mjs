@@ -103,7 +103,7 @@ function show(T, group, {small, kits, rng, spots, house}) {
   for (let i = 0; i < RING; i++) [[0.06, -0.7], [0.94, -0.7], [0.94, -0.16], [0.06, -0.16]].forEach(([u, q], k) => { const a = (i + u) / RING * TAU, [r, y] = place(1, a, 1.006, q); edge.p.setXYZ(i * 4 + k, Math.sin(a) * r, y, Math.cos(a) * r); });
 
   // each beam is a strip turned to the camera, bright along its middle
-  const N = small ? 12 : 24, ALONG = 6, index = [];
+  const N = 24, ALONG = 6, index = [];
   for (let b = 0; b < N; b++) for (let i = 0; i < ALONG; i++) for (let s = 0; s < 2; s++) { const v = b * (ALONG + 1) * 3 + i * 3 + s; index.push(v, v + 1, v + 4, v, v + 4, v + 3); }
   const beams = make(T.Mesh, N * (ALONG + 1) * 3, new T.MeshBasicMaterial({...thin, side: T.DoubleSide}), 'beams', index), from = Array.from({length: N}, (_, i) => { const a = (i + 0.5) / N * TAU, [r, y] = place(1, a, 0.97, 0.5); return {a, at: new T.Vector3(Math.sin(a) * r, y, Math.cos(a) * r), out: new T.Vector3(Math.sin(a), 0, Math.cos(a)), side: new T.Vector3(Math.cos(a), 0, -Math.sin(a))}; });
   const dir = new T.Vector3(), wide = new T.Vector3(), eye = new T.Vector3();

@@ -352,7 +352,7 @@ def arena(page, shot):
     }""")
     page.wait_for_timeout(3000)
     shot('open')
-    page.evaluate("void GROUND.play({kind: 'run', bat: 6, runs: 6}, {side: 0}).then(() => { window.SIX = true; })")
+    page.evaluate("void GROUND.play({kind: 'run', bat: 6, runs: 6}, {side: 0, team: 'My XI', score: '193/4', note: 'Won by 6 wickets'}).then(() => { window.SIX = true; })")
     page.wait_for_function('window.SIX', timeout=90_000)
     shot('six')
     page.evaluate('GROUND.win(0)')

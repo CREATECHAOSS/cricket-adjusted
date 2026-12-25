@@ -208,7 +208,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
   const fireworks = (side) => { if (!calm) sparks.next = [0, 1, 2, 3, 4, 5].map((k) => [0.15 + k * 0.24, k, k % 2 ? '#ffe9b8' : KITS[side]]); };
 
   // ---------- one delivery ----------
-  let now = null, clock = 0, idle = 0, glory = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
+  let now = null, clock = 0, idle = 0, glory = 0, won = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
   const pos = [47, 44, 69], look = [0, 4, 0];                                  // inside the ground, clear of the roof and the screens
   const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
   let fov = 40, field = FIELD, held = false;                                 // field: where the fielders stand for this ball; held: the camera waits behind the batter
@@ -335,7 +335,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
       sg.attributes.position.needsUpdate = sg.attributes.color.needsUpdate = true;
       if (sparks.left <= 0) { fire.visible = false; sparks.v.fill(0); sparks.p.fill(-999); }
     }
-    joy = joy.map((v) => Math.max(v - dt * 0.42, 0));
+    joy = joy.map((v, i) => Math.max(v - dt * 0.42, glory > 1 && i === won ? 0.8 : 0));
     cheer.uCheer.value.set(calm ? 0 : Math.min(joy[0], 1), calm ? 0 : Math.min(joy[1], 1)); cheer.uTime.value = calm ? 0 : clock;
     cheer.uWave.value = !calm && !now && idle > 5 ? ((idle - 5) * 0.9) % TAU : -9;                                                        // a Mexican wave when play stops
     if (show) { show.step(dt, clock, !now && idle > HOLD && !held, Math.max(...joy), camera); lamps.forEach((l, i) => { l.intensity = bright[i] * show.dimmed(); }); }
@@ -365,7 +365,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     if (mode === 'free') return;
     const tv = [2.5, 15, -61], pitch = [0, 1.1, 1.5];
     if (!now) {
-      if (glory > 0 && !calm && !held) { const u = glory / 15; aim([-34 + 22 * u, 5 + 5 * (1 - u), -52], [lerp(26, -26, u), 30, 60], 58 * clamp(1.5 / camera.aspect, 1, 1.4), glory > 14.8 ? 1 : 1 - Math.exp(-dt * 2)); }       // the winners' lights: the stands, the roof and the sky
+      if (glory > 0 && !calm && !held) { const u = glory / 15; const slim = clamp(1.5 / camera.aspect - 1, 0, 1); aim([-34 + 22 * u, 5 + 5 * (1 - u), -52 - 12 * slim], [lerp(26, -26, u), 30 - 8 * slim, 60], 58 + 14 * slim, glory > 14.8 ? 1 : 1 - Math.exp(-dt * 2)); }       // the winners' lights: the stands, the roof and the sky
       else if (calm && !held) aim([-30, 47, -78], [0, 0, 4], 46, 1);
       else if (idle > HOLD && !held) { drone += dt * 0.07; const up = 0.5 - 0.5 * Math.cos(drone * 1.3 + 0.9); aim([Math.sin(drone) * 84, 27 + 36 * up, Math.cos(drone) * 84], [0, 9 - 8 * up, 0], 50, 1 - Math.exp(-dt * 1.4)); }       // round the ground inside the edge of the roof, up to see the field and down to see the stands
     } else if (calm && now.live) facingView(o, now.t, now.contact, dt);
@@ -407,7 +407,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
   const stage = () => { const tall = clamp(1.5 / camera.aspect, 1, 1.7); held = true; if (end === 'bowl') aim(calm ? IN : MARK, AT_THEM, 20 * Math.min(tall, 1.2), 1); else aim(BEHIND, DOWN_THE_PITCH, 27 * tall, 1); idle = 0; };      // back to where the reader stands, to see the field
   return {scene, camera, bowl, frame, board, bowlTo, hit, runIn, release, mark, waiting: () => !!now && now.waiting, clock: () => (now ? now.t : null), again: () => { if (now && now.waiting) Object.assign(now, {t: -RUNUP, marks: {}, flown: []}); },
     set: (list, side, who = 'bat') => { if (!now) { end = who; field = list || FIELD; if (side != null) kit = side ? [1, 0] : [0, 1]; reset(); places(); stage(); } },
-    skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); lights('win', side); idle = 0; held = false; glory = 15; },
+    skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); lights('win', side); idle = 0; held = false; glory = 15; won = side; if (KITS[side]) banner('WINNERS', KITS[side]); },
     mode: (m) => { mode = m; }, state: () => ({now, men, ball})};
 }
 
