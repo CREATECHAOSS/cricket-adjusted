@@ -68,3 +68,28 @@ for (const e of [{kind: 'run', bat: 0, runs: 0}, {kind: 'run', bat: 2, runs: 2},
 }
 assert.deepEqual([...full].sort(), ['bat', 'glove', 'hat', 'head', 'helmet', 'limb', 'pad', 'shoe', 'torso']);
 console.log(`${Object.keys(MODELS).length} models ok, ${triangles} triangles; ${POSES.length} poses ok; stadium plan: ${n} deliveries ok`);
+
+// The arena: every corner is where Blender put it, the seats are where sixes land, and nothing stands between a camera and the play.
+const {place, seats, arena} = await import('../assets/arena.mjs'), {CHECK, ARENA} = await import('../assets/arena-models.mjs');
+for (const [k, A, p, q, r, y] of CHECK) { const got = place(k, A, p, q); assert(Math.hypot(got[0] - r, got[1] - y) < 0.02, `place ${k} ${A}`); }
+const chairs = seats();
+assert(chairs.length > 15000 && chairs.every((c) => Math.abs(c.y - P.seatHeight(c.r)) < 0.75 && c.light.every((v) => v >= 0 && v <= 2) && c.light[1] > 0.02), 'seats');
+for (const small of [false, true]) {
+  const w = world(T, {crowd: 60, small}), home = w.scene.getObjectByName('arena'), solid = home.children.filter((o) => ['stands', 'fittings'].includes(o.name)), drawn = solid.reduce((n, o) => n + o.geometry.index.count / 3, 0);
+  assert(solid.length === 7 && drawn > 20000 && drawn < (small ? 50000 : 80000), `${drawn} triangles`);
+  for (const o of solid) { const {position, color} = o.geometry.attributes; assert(position.array.every(Number.isFinite) && color.array.every((v) => v >= 0 && v <= 2.1), o.name); assert(Math.max(...[0, 1, 2].map((i) => o.geometry.index.array[i])) < position.count); }
+  if (small) continue;
+  w.scene.updateMatrixWorld(true);
+  const ray = new T.Raycaster(), clear = (what) => {
+    const from = w.camera.position.clone(), b = w.state().ball, marks = [[0, 1, 9], [0, 1, -9], ...(b.visible ? [b.position.toArray()] : [])];
+    w.camera.updateMatrixWorld(true); w.camera.updateProjectionMatrix();
+    for (const m of marks) { const to = new T.Vector3(...m), seen = to.clone().project(w.camera); if (Math.abs(seen.x) > 1 || Math.abs(seen.y) > 1 || seen.z > 1) continue; const d = to.clone().sub(from), far = d.length(); ray.set(from, d.normalize()); ray.far = far - 0.6; const hit = ray.intersectObjects(solid, false)[0]; assert(!hit, `${what}: ${hit && hit.object.name} is in front of ${m.map((v) => v.toFixed(1))} from ${from.toArray().map((v) => v.toFixed(1))}`); }
+  };
+  for (const calm of [false, true]) {
+    const g = calm ? world(T, {crowd: 20, calm}) : w; if (calm) { w.camera.position.copy(g.camera.position); w.camera.quaternion.copy(g.camera.quaternion); w.camera.fov = g.camera.fov; clear('still'); continue; }
+    for (let i = 0; i < 1000; i++) { w.frame(0.1); if (i % 12 === 0) clear('drone'); }
+    for (const e of [{kind: 'run', bat: 6, runs: 6}, {kind: 'run', bat: 6, runs: 6}, {kind: 'run', bat: 4, runs: 4}, {kind: 'run', bat: 1, runs: 1}, {kind: 'wicket', how: 'caught', bat: 0, runs: 0}]) { w.bowl(e, {}, rng); for (let i = 0; w.busy() && i < 400; i++) { w.frame(1 / 20); if (i % 6 === 0) clear(JSON.stringify(e)); } }
+  }
+}
+assert(fs.statSync(new URL('../assets/arena-models.mjs', import.meta.url)).size + fs.statSync(new URL('../assets/arena-crowd.webp', import.meta.url)).size < 400 * 1024, 'the arena is over 400 KB');
+console.log(`arena ok: ${chairs.length} seats`);
