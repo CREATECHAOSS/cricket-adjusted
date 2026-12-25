@@ -376,11 +376,12 @@ def showcase(r, x, z, thing, stone, metal, h=1.0, w=0.62, tall=1.15, kind=MARBLE
     r.glass.paint('#ffffff').box(x, h + 0.02, z, w - 0.01, tall, w - 0.01, 0.002); r.put(thing, x, h, z, 0.5, 1.12); r.light('SPOT', (x, h + tall + 2.2, z + 0.9), (x, h + 0.4, z), 260, (1, 0.9, 0.75), 0.08, 0.5, 0.6)
 
 
-def clouds(r, half, y, colours, e=1.0, nx=20, nz=44):
-    """Sky above a glass roof: it shines, and lights nothing itself."""
+def clouds(r, wide, tall, base, colours, e=1.0, nx=20, nz=44):
+    """Sky just outside a glass roof: a long dome, closed at both ends, that shines and lights nothing itself."""
     V, C = [], []; q = random.Random(4); w = [(q.uniform(0.15, 0.5), q.uniform(0.1, 0.35), q.uniform(0, 6)) for _ in range(6)]
     for j in range(nz + 1):
-        for i in range(nx + 1): x, z = lerp(-half, half, i / nx), -r.long * j / nz; V.append((x, y, z)); k = sum(math.sin(a * x * 2.2 + b * z * 2.6 + c) for a, b, c in w) / 6; C.append(mix(colours[0], colours[1], smooth(0.5 + 1.6 * k)))
+        z = -r.long * clamp((j - 1) / (nz - 2)); k = 0 if j in (0, nz) else 1
+        for i in range(nx + 1): a = (i / nx - 0.5) * math.pi; V.append((k * wide * math.sin(a), base + k * tall * math.cos(a), z)); x = 11 * a; t = sum(math.sin(f * x * 2.2 + g * z * 2.6 + h) for f, g, h in w) / 6; C.append(mix(colours[0], colours[1], smooth(0.5 + 1.6 * t)))
     F = [(j * (nx + 1) + i, (j + 1) * (nx + 1) + i, (j + 1) * (nx + 1) + i + 1, j * (nx + 1) + i + 1) for j in range(nz) for i in range(nx)]; r.glow.paint('#ffffff', 0, 0, 0, e).add(V, F, 180, C)
 
 
@@ -414,7 +415,7 @@ def skylight():
             g.paint(white, 0.3, 0, PLASTER)
             for k in range(13): a = math.pi * (k + 0.5) / 13; g.tube([(0.35 * math.cos(a), 0.35 * math.sin(a), 0.02), (1.55 * math.cos(a), 1.55 * math.sin(a), 0.04)], [0.015, 0.075], 6)
             for R in (0.33, 1.7): g.tube([(R * math.cos(a), R * math.sin(a), 0.03) for a in [math.pi * k / 24 for k in range(25)]], 0.045, 6)
-    clouds(r, 11, 13, ('#7fb0e6', '#f4f7fb'), 1.15)
+    clouds(r, half + 0.4, rise + 0.4, spring - 0.05, ('#7fb0e6', '#f4f7fb'), 1.15)
     for x in (-X + 1.0, -3.05, 3.05, X - 1.0):
         for z, yaw in ((-L, 0), (0, math.pi)): r.put(pilaster(0.42, top - 0.1, white), x, 0, z, yaw)
     r.sky = (0.62, 0.72, 0.95); r.light('SUN', (6, 14, 4), (0, 0, 0), 9, (1, 0.93, 0.8), 0.012); r.expo = 0.5; aims(r, 260, (1, 0.93, 0.82))
@@ -612,7 +613,7 @@ def rubber_plant(g, pot, wood, seed=1):
 def ring_light(r, x, y, z, R, c, e, rim='#ffffff'):
     """A round well of daylight in the ceiling."""
     with r.own.at(x, y, z): r.own.paint(rim, 0.2, 0, PLASTER).lathe([(R + 0.07, 0.0), (R + 0.07, -0.05), (R + 0.03, -0.07), (R, -0.05), (R, 0.0)][::-1], 40)
-    with r.glow.at(x, y - 0.008, z): r.glow.paint(c, 0, 0, 0, e).lathe([(R, 0), (0, 0)], 40)
+    with r.glow.at(x, y - 0.008, z): r.glow.paint(c, 0, 0, 0, e).lathe([(0, 0), (R, 0)], 40)
 
 
 def midcentury():
@@ -732,7 +733,7 @@ def mirror_ball(g):
 
 def neon():
     """1971: brown and orange, tubes of light, televisions and arches of colour."""
-    brown, dark = '#4a2415', '#2a1510'; T = dict(wall='#b9703f', low=brown, trim='#5a2c18', trim_kind=PLANK, floor='#a56a48', shine=0.12, metal='#d8963c', bronze='#c9c2b6', back='#2a120b', sill='#3a1c12')
+    brown, dark = '#4a2415', '#2a1510'; T = dict(wall='#b9703f', low=brown, trim='#5a2c18', trim_kind=PLANK, floor='#a56a48', shine=0.12, metal='#d8963c', bronze='#8f867a', back='#2a120b', sill='#3a1c12')
     r = Room('1971', 16, 6, LONG); shell(r, T); g, X, L, h = r.own, r.w / 2, r.long, r.h
     r.flat('ceiling', [(-X, h, -L), (X, h, -L), (X, h, 0), (-X, h, 0)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], (r.w, L), '#7a4630', 0.35, dense=0.7)
     for s in (-1, 1): g.paint(brown, 0.45, 0, WOOD); g.sheet((s * (X - 0.02), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
@@ -856,7 +857,7 @@ def daylight():
         g.paint(white, 0.45)
         for s in (-1, 1):
             for i in range(5): g.box(s * (X - 0.16 - 0.27 * i), 0, z + to * 0.1, 0.05, top + 0.9 - i * 0.03, 0.34 - 0.055 * i, 0.012, cut={'y': 0.8})
-    clouds(r, 3.2, top + rise + 2.2, ('#9cc4ee', '#f7fafc'), 1.25, 8, 44); r.light('AREA', (0, top + rise + 0.3, -L / 2), (0, 0, -L / 2), 750, (0.9, 0.96, 1), 2.1, size_y=L - 0.4)
+    clouds(r, 1.7, 1.5, top + rise + 0.3, ('#9cc4ee', '#f7fafc'), 1.25, 8, 44); r.light('AREA', (0, top + rise + 0.3, -L / 2), (0, 0, -L / 2), 750, (0.9, 0.96, 1), 2.1, size_y=L - 0.4)
     for i in range(29): g.paint(white, 0.4).box(0, top + rise + 0.2, -0.05 - i * (L - 0.1) / 28, 2 * slot, 0.16, 0.05, 0.008)
     dash = T['metal']; g.paint(dash, 0.8, 1); run(r, [(0, 0), (0.02, 0), (0.02, 0.09), (0, 0.09)]); run(r, [(0, 0), (0.035, 0.0), (0.035, 0.025), (0, 0.025)], 1.13); g.paint(T['low'], 0.4)
     for s in (-1, 1): g.sheet((s * (X - 0.012), 0, 0 if s < 0 else -L), (0, 0, -L if s < 0 else L), (0, UP, 0), 56, 4)
