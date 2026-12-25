@@ -47,7 +47,8 @@ class Museum(unittest.TestCase):
         cls.missing = len(box['meta']['checks']['added_test_numbers_missing'])
         grounds = {m[1]: m for m in cls.globe['matches']}
         for i, t in enumerate(cls.tests):
-            t.update(day=date.fromisoformat(t['date']), ground_id=cls.globe['grounds'][grounds[t['test_no']][2]]['id'], home=grounds[t['test_no']][6])
+            g = grounds.get(t['test_no'])                         # None at a ground not yet in grounds.csv
+            t.update(day=date.fromisoformat(t['date']), ground_id=g and cls.globe['grounds'][g[2]]['id'], home=g[6] if g else -1)
         cls.room_of, cls.inside = {}, []
         for n, r in enumerate(cls.out['rooms']):
             last = cls.out['rooms'][n + 1]['start'] if n + 1 < len(cls.out['rooms']) else 9999
@@ -149,7 +150,7 @@ class Museum(unittest.TestCase):
             self.assertEqual(facts['Result'], t['result'])
             self.assertTrue(s['said'] in (None, t['result']))
             self.assertEqual(facts['Closest by wickets'].split()[0], str(sum(self.tests[j]['result'].endswith('won by 1 wicket') for j in here)))
-            self.assertEqual(e['link'][0], f"../globe/#{t['ground_id']}")
+            self.assertEqual(e['link'][0], f"../globe/#{t['ground_id']}" if t['ground_id'] else '../globe/')
 
     def test_floor(self):
         seen = set()
@@ -265,6 +266,8 @@ class Museum(unittest.TestCase):
             want = Counter((self.names[p], self.tests[self.first[p]]['day'].year, len(self.played[p]), self.careers[self.ids[p]]['runs'] or 0, self.careers[self.ids[p]]['wkts'] or 0) for p in new)
             self.assertEqual(Counter((x[0], x[1], x[2], x[4], x[5]) for x in self.walls['rooms'][n]['players']), want)
         for n, r, e, facts, here in self.rooms('studs'):
+            s = self.said(e, r'One for each Test, a column to a year\. Gold: the home side won\. Blue: the visitors won\. White: a draw\.(?P<tie> Red: a tie\.)?(?P<grey> Grey: won on neutral ground\.)? Tap one to see which Test it is\.')
+            self.assertEqual((bool(s['tie']), bool(s['grey'])), ('Ties' in facts, 'Won on neutral ground' in facts))
             self.assertEqual(num(e['title'].split()[0]), len(here))
             self.assertEqual(sum(num(v) for v in facts.values()), len(here))
             self.assertEqual(num(facts.get('Draws', '0')), sum('drawn' in self.tests[i]['result'] for i in here))
@@ -296,6 +299,21 @@ class Museum(unittest.TestCase):
             out[title] = {i: int(x[1]) for i, t in enumerate(self.tests) if (x := re.search(pattern, t['result']))}
         return out
 
+    def set_on(self, title, table, low):
+        """The day the last Test of the record began"""
+        k = (min if low else max)(table, key=table.get)
+        if isinstance(k, str):
+            return max(self.tests[max(m)]['day'] for p, m in self.played.items() if self.names[p] == k)
+        if isinstance(k, int):
+            return self.tests[k]['day']
+        if 'series' in title:
+            return max(self.tests[i]['day'] for i, first in self.series().items() if first == k[0])
+        return self.tests[(self.bowl if 'Wickets' in title else self.bat)[k[0]]['m']]['day']
+
+    def stood(self, day):
+        today = self.tests[-1]['day']
+        return today.year - day.year - ((today.month, today.day) < (day.month, day.day)) >= self.out['meta']['stood']
+
     def test_hall(self):
         today, table, shown = self.tests[-1]['day'], self.records(), {e['v']['what']: e for e in self.out['hall']['records']}
         self.assertLessEqual(set(shown), set(table))
@@ -305,10 +323,7 @@ class Museum(unittest.TestCase):
             e = shown.get(title)
             if not e:                                             # shared, or set too lately
                 if order[0] != order[1]:
-                    holder = [self.names[p] for p in self.played if self.names[p] == max(all_, key=all_.get)] or [None]
-                    self.assertIn(title, ('Runs in a career', 'Hundreds in a career', 'Tests played', 'Biggest win by runs', 'Biggest win by an innings', 'Longest career'), (title, holder))
-                    last = max(self.tests[max(self.played[p])]['day'] for p in self.played if self.names[p] == holder[0])
-                    self.assertGreater(last.replace(year=last.year + self.out['meta']['stood']), today)
+                    self.assertFalse(self.stood(self.set_on(title, all_, low)), title)
                 continue
             s = self.said(e, rf"(?P<who>[^,]+), .+?\. Nobody has (?:been lower|passed it) since (?P<day>{DAY})\. (?:Second is (?P<second>.+) with (?P<b>[\d,.]+)|Second place is (?P<c>[\d,.]+), shared by (?P<n>\d+)), so the column stands (?P<lead>\d+)% clear of the roof\.")
             say = (lambda v: f'{v:.2f}') if isinstance(order[0], float) else (lambda v: f'{v:,}')
@@ -318,7 +333,8 @@ class Museum(unittest.TestCase):
             self.assertEqual(int(s['lead']), int(f'{100 * lead:.0f}'))
             self.assertAlmostEqual(e['v']['lead'], lead, delta=1e-4)
             day, facts = when(s['day']), dict(map(tuple, e['facts']))
-            self.assertLessEqual(day.replace(year=day.year + self.out['meta']['stood']), today)
+            self.assertEqual(day, self.set_on(title, all_, low), title)
+            self.assertTrue(self.stood(day))
             whole = today.year - day.year - ((today.month, today.day) < (day.month, day.day))
             self.assertEqual((facts['Has stood for'], e['v']['year'], facts['Record'].split()[0]), (f'{whole} years', str(day.year), say(order[0])))
             if 'win' not in title:                                # the holder is the one the scorecards give, and so is the runner-up

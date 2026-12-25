@@ -17,6 +17,7 @@
     floor: {x: 0, s: 12.6, y: 0, w: 5.4, t: 3.6, foot: 0}, batter: {x: -4.9, s: 12.6, y: 1.95, w: 2.3, t: 3.4, foot: 0.85}, bowler: {x: 4.9, s: 12.6, y: 2.05, w: 2.3, t: 3.7, foot: 0.85},
     tower: {x: -4.8, s: 20, y: 1.9, w: 1.9, t: 4, foot: 1}, balls: {x: 4.8, s: 20, y: 2.35, w: 2.5, t: 3.6, foot: 0}, own: {x: 5, s: 25, y: 1.5, w: 2.6, t: 3, foot: 1.2},
   };
+  const GAPS = [2.6, 9.1, 16.3];                                                 // where nothing stands in front of a wall: of these, the one nearest the middle of its years
   const ORDER = ['bat', 'scales', 'floor', 'batter', 'bowler', 'stars', 'studs', 'tower', 'balls', 'own', 'board'], TOUR = ['bat', 'batter', 'stars', 'tower', 'balls', 'own', 'board'];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
   const turnTo = (a, b) => { const d = (b - a) % (2 * Math.PI); return a + (d > Math.PI ? d - 2 * Math.PI : d < -Math.PI ? d + 2 * Math.PI : d); };   // b, by the shorter way from a
@@ -51,7 +52,7 @@
     return {spaces, museum, rooms: spaces.filter((s) => s.kind === 'room'), hall, exhibits: spaces.flatMap((s) => s.exhibits), length: -hall.z1};
   }
   function stand(room, kind) {
-    const mid = room.z0 - 16.3, half = room.w / 2;                                // the walls are seen from between the statues and the tower
+    const half = room.w / 2, full = MARGIN + (+room.data.years.slice(-4) + 1 - room.start) / 2, mid = room.z0 - GAPS.reduce((a, b) => (Math.abs(b - full) < Math.abs(a - full) ? b : a));
     if (kind === 'stars') return {x: -half, z: mid, y: 2.8, w: 6.4, t: 3.6, foot: 0, from: [1, 0]};
     if (kind === 'studs') return {x: half, z: mid, y: 2.2, w: 6.4, t: 3.6, foot: 0, from: [-1, 0]};
     if (kind === 'board') return {x: 0, z: room.z1, y: DOOR.h + 1.1, w: 6.4, t: 5.4, foot: 0, from: [0, 1]};

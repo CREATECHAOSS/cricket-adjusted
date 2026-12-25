@@ -22,6 +22,10 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 from statistics import mean, pstdev
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from globe import winner  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data' / 'museum'
@@ -73,8 +77,12 @@ class Book:
         self.matches = [dict(zip(box['match_cols'], m)) for m in box['matches']]
         placed = {m[1]: m for m in globe['matches']}
         for i, m in enumerate(self.matches):
-            _, _, ground, _, _, won, home, _, _ = placed[m['test_no']]
-            m.update(i=i, day=date.fromisoformat(m['date']), home=home, won=won, globe=globe['grounds'][ground]['id'])
+            if m['test_no'] in placed:
+                _, _, ground, _, _, won, home, _, _ = placed[m['test_no']]
+            else:                                                                    # a ground not yet in data/globe/grounds.csv: nobody is at home
+                ground, home, won = None, -1, winner(m['result'], [self.teams[m['t1']], self.teams[m['t2']]])
+                won = [m['t1'], m['t2']][won] if won >= 0 else won
+            m.update(i=i, day=date.fromisoformat(m['date']), home=home, won=won, globe='' if ground is None else globe['grounds'][ground]['id'])
             m['kind'] = {-1: DRAW, -2: TIE}.get(won, NEUTRAL if home < 0 else HOME if won == home else AWAY)
             m['place'] = m['ground'] if not m['city'] or m['city'] in m['ground'] else f"{m['ground']}, {m['city']}"
             m['said'] = m['result'].replace('by 1 innings', 'by an innings')
@@ -194,7 +202,7 @@ def exhibits(book, rooms, n, table, own):
                  f"{sides}, {close['place']}, {day(close['day'])}. {close['said']}. The beam drops one degree for each run.")
         wickets = sum(m['result'].endswith('by 1 wicket') for m in matches)
         show('scales', 'Closest finish: ' + ('a tie' if not gap else count(gap, 'run')), label,
-             [('Result', close['said']), ('Closest by wickets', count(wickets, 'win') + ' by one wicket')], [f"../globe/#{close['globe']}", 'The ground on the globe'], gap=gap)
+             [('Result', close['said']), ('Closest by wickets', count(wickets, 'win') + ' by one wicket')], [f"../globe/#{close['globe']}".rstrip('#'), 'The ground on the globe'], gap=gap)
 
     # 3. The floor: who played whom
     met, caps = Counter(tuple(sorted((m['t1'], m['t2']))) for m in matches), Counter(t for m in matches for t in (m['t1'], m['t2']))
@@ -267,7 +275,7 @@ def exhibits(book, rooms, n, table, own):
     show('stars', count(len(came), 'star'), f'One for each player whose first Test was in this room, by year. A bigger star went on to play more Tests: the biggest is {names[big]}, with {len(book.played[big])}. Tap one to see who it is.',
          [('First Tests', f'{len(came):,}'), ('Played only one', f'{sum(len(book.played[p]) == 1 for p in came):,}')], ['../galaxy/', 'Every player with ten Tests, in The Galaxy'])
     kinds = Counter(m['kind'] for m in matches)
-    show('studs', count(len(matches), 'stud'), 'One for each Test, a column to a year. Gold: the home side won. Blue: the visitors won. White: a draw. Tap one to see which Test it is.',
+    show('studs', count(len(matches), 'stud'), 'One for each Test, a column to a year. Gold: the home side won. Blue: the visitors won. White: a draw.' + (' Red: a tie.' if kinds[TIE] else '') + (' Grey: won on neutral ground.' if kinds[NEUTRAL] else '') + ' Tap one to see which Test it is.',
          [(w, kinds[k]) for w, k in (('Home wins', HOME), ('Away wins', AWAY), ('Draws', DRAW), ('Ties', TIE), ('Won on neutral ground', NEUTRAL)) if kinds[k]], ['../globe/', 'Every Test on the globe'])
     return out
 
@@ -318,7 +326,7 @@ def records(book):
             x = re.search(pattern, m['result'])
             if x:
                 other = m['t1'] if m['won'] == m['t2'] else m['t2']
-                out.append((int(x[1]), teams[m['won']], f"against {teams[other]}, {m['place']}", m['day'], [f"../globe/#{m['globe']}", 'The ground on the globe']))
+                out.append((int(x[1]), teams[m['won']], f"against {teams[other]}, {m['place']}", m['day'], [f"../globe/#{m['globe']}".rstrip('#'), 'The ground on the globe']))
         return out
     c = book.careers
     span = [((end(x) - begin(x)).days, *who(x)) for x in c]
@@ -347,7 +355,7 @@ def hall(book):
     today, out = book.matches[-1]['day'], []
     for what, unit, rows, less in records(book):
         (a, who, extra, set_, link), (b, second, *_) = rows[0], rows[1]
-        if a == b or set_.replace(year=set_.year + STOOD) > today:
+        if a == b or (set_.year + STOOD, set_.month, set_.day) > (today.year, today.month, today.day):
             continue
         say = (lambda v: f'{v:.2f}') if isinstance(a, float) else (lambda v: f'{v:,}')
         lead = (b / a if less else a / b) - 1
