@@ -1,4 +1,4 @@
-"""Runs test_draft_engine.js, test_draft_season.js, test_draft_career.js and test_draft_online.js: python -m unittest discover -s scripts -p test_draft_engine.py (needs Node; skipped without it)"""
+"""Runs test_draft_engine.js, test_draft_season.js, test_draft_career.js, test_draft_blood.js and test_draft_online.js: python -m unittest discover -s scripts -p test_draft_engine.py (needs Node; skipped without it)"""
 
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -8,7 +8,7 @@ import unittest
 
 
 NODE = shutil.which('node')
-SCRIPTS = {'engine': [], 'season': [], 'online': [], **{f'career {i}': ['part', str(i), '3'] for i in range(3)}}
+SCRIPTS = {'engine': [], 'season': [], 'blood': [], 'online': [], **{f'career {i}': ['part', str(i), '3'] for i in range(3)}}
 
 
 @unittest.skipUnless(NODE, 'Node is not installed')
@@ -36,6 +36,9 @@ class DraftEngine(unittest.TestCase):
         listed = [line for i in range(3) for line in self.done[f'career {i}'].stdout.splitlines() if line.startswith('ok  ')]
         self.assertEqual(len(listed), len(set(listed)))
         self.assertGreaterEqual(len(listed), 15)
+
+    def test_blood(self):
+        self.check('blood')
 
     def test_online(self):
         self.check('online')
