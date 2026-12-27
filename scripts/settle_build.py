@@ -1,7 +1,8 @@
 """The numbers behind the Getting In page, for T20s, the one format that passed (see settle_test.py).
 
     python scripts/heavy.py --need 3 scripts/settle_build.py WORK check     # runs still to come, foretold for 2022-26
-    python scripts/heavy.py --need 3 scripts/settle_build.py WORK           # data/settle/settle.json and data/home/settle.svg
+    python scripts/heavy.py --need 3 scripts/settle_build.py WORK           # data/settle/settle.json
+    python scripts/settle_build.py picture                                  # data/home/settle.svg, from that file
 
 Each man has one number of his own, his level: how much likelier than the usual man in his place he is to be out on any
 ball. Everybody shares the settling curve. Runs still to come follow from the two, his scoring speed, and how fast overs and
@@ -175,7 +176,24 @@ def main(work, d):
     json.dump({who['names'][s[j]]: [round(float(v), 3) for v in V[j, [0, 10, 30]]] for j in range(4)}, open('scripts/settle_fixture.json', 'w', newline='\n'))
 
 
+def picture():
+    """The home page's card: danger against the first ball, from the published file."""
+    mid, lo, hi = json.load(open('data/settle/settle.json', encoding='utf-8'))['curve']
+    x, y = lambda t: 130 + 19 * t, lambda v: 470 - 200 * v
+    line = lambda c: ' '.join(f'{x(t):.0f},{y(v):.1f}' for t, v in enumerate(c))
+    back = ' '.join(f'{x(t):.0f},{y(v):.1f}' for t, v in reversed(list(enumerate(lo))))
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>']
+    for v in (0, 1, 2):
+        out.append(f'<path d="M130 {y(v):.0f}H890" stroke="#33446e" stroke-width="2"/><text x="112" y="{y(v) + 9:.0f}" font-size="26" fill="#b9c6e4" text-anchor="end">{v}×</text>')
+    out += [f'<polygon points="{line(hi)} {back}" fill="#ffb27a" opacity=".22"/>', f'<polyline points="{line(mid)}" fill="none" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+            f'<circle cx="{x(0)}" cy="{y(1):.0f}" r="11" fill="#fff"/>', f'<text x="{x(10):.0f}" y="{y(mid[10]) + 72:.0f}" font-size="30" font-weight="600" fill="#fff">{mid[10]:.1f}× as likely to be out</text>',
+            '<text x="130" y="515" font-size="26" fill="#b9c6e4">1st ball</text><text x="890" y="515" font-size="26" fill="#b9c6e4" text-anchor="end">41st</text></svg>']
+    open('data/home/settle.svg', 'w', encoding='utf-8', newline='\n').write('\n'.join(out))
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'picture':
+        sys.exit(picture())
     work = sys.argv[1]
     d = read(work, G)
     check(d, *map(int, sys.argv[3:])) if sys.argv[2:3] == ['check'] else main(work, d)

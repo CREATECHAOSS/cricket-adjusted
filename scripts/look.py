@@ -403,6 +403,20 @@ def rain(page, shot):
     shot('all', full_page=True)
 
 
+def getting_in(page, shot):
+    page.locator('#gi-man').wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#gi-q').fill('narine')
+    page.wait_for_timeout(200)
+    shot('search')
+    page.keyboard.press('Enter')
+    page.locator('#gi-over').fill('6')
+    press(page, '6 and 7')
+    page.wait_for_timeout(300)
+    shot('narine', full_page=True)
+
+
 def one_cricket(page, shot):
     page.locator('#oc-body').wait_for()
     page.wait_for_timeout(1000)
@@ -417,7 +431,7 @@ def one_cricket(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'getting-in': ('getting-in/', getting_in), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
