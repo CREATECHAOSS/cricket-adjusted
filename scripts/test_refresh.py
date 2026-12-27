@@ -1,9 +1,11 @@
 """Checks for refresh_all.py and verify_refresh.py: python -m unittest discover -s scripts -p test_refresh.py"""
 from email.message import Message
+import importlib.util
 import io
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -111,6 +113,12 @@ class Home(unittest.TestCase):
 
 
 class Browser(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('playwright'), 'Playwright is not installed')
+    def test_the_photographer_starts(self):
+        """A merge can keep a page in look.py's list and lose the steps for it."""
+        r = subprocess.run([sys.executable, str(ra.ROOT / 'scripts/look.py'), '--help'], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_a_page_that_freezes_is_stopped_and_named(self):
         run = lambda code, limit: in_time([sys.executable, '-c', code], limit)
         self.assertEqual(run('print("[[], 3]")', 20), ([], 3, 0))
