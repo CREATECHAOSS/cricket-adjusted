@@ -3,6 +3,7 @@ from email.message import Message
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -102,7 +103,8 @@ class Home(unittest.TestCase):
         """Two branches adding a card in the same place can merge into one card with two pictures."""
         home = (ra.ROOT / 'index.html').read_text(encoding='utf-8')
         cards = [c.split('</a>')[0] for c in home.split('<a class="card')[1:]]
-        self.assertEqual(home.count('<a '), home.count('</a>'))
+        for tag in ('a', 'div', 'h2', 'p'):
+            self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
         self.assertTrue(all(c.count('<h2>') == 1 for c in cards))
         where = [c.split('href="')[1].split('"')[0] for c in cards]
         self.assertEqual(len(where), len(set(where)))
