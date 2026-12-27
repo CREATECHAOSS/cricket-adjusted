@@ -12,6 +12,7 @@ from myth_words import GAPS, INNINGS, MEASURES, NO_DRAWING, OVERS, PAIR, READING
 
 FMTS = ('TEST', 'ODI', 'T20')
 DEST = Path(__file__).resolve().parent.parent / 'data' / 'myths' / 'results.json'
+LAST = '2026-12-21'                          # the newest match behind the tables; change it when they are built again (by hand)
 RATE, POWER = .05, 2.8                       # Benjamini-Hochberg; 2.8 standard errors is what an 80% chance of a clear answer needs
 
 
@@ -97,7 +98,7 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
         count[t['verdict']] = count.get(t['verdict'], 0) + 1
     return dict(claims=claims, sections=SECTIONS, untestable=[dict(say=a, why=b) for a, b in UNTESTABLE], changes=CHANGES, counts=count, cut=cut,
                 formats={f: {k: confirm[f]['_'][k] for k in ('cost', 'swing', 'matches', 'balls', 'ball_matches')} | {'look_matches': look[f]['_']['matches'], 'look_balls': look[f]['_']['balls']} for f in FMTS},
-                costly=costly(claims))
+                costly=costly(claims), last=LAST)
 
 
 def tidy(t):

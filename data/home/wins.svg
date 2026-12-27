@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M330 36V504" stroke="#33446e" stroke-width="2"/>
+<text x="308" y="71" font-size="28" font-weight="600" fill="#ffb27a" text-anchor="end">Kohli</text>
+<path d="M338 62H810" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M729 62H890" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="809.7" cy="62.0" r="11" fill="#ffb27a"/>
+<text x="308" y="123" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Muralidaran</text>
+<path d="M338 114H795" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M726 114H865" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="795.5" cy="114.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="175" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Tendulkar</text>
+<path d="M338 166H794" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M709 166H879" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="793.9" cy="166.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="227" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Pollock</text>
+<path d="M338 218H768" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M706 218H830" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="767.9" cy="218.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="279" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Akram</text>
+<path d="M338 270H689" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M624 270H754" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="688.8" cy="270.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="331" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Ponting</text>
+<path d="M338 322H681" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M616 322H746" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="681.0" cy="322.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="383" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">McGrath</text>
+<path d="M338 374H676" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M613 374H738" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="675.7" cy="374.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="435" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">de Villiers</text>
+<path d="M338 426H667" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M605 426H728" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="666.8" cy="426.0" r="11" fill="#8fa6d8"/>
+<text x="308" y="487" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Sharma</text>
+<path d="M338 478H657" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M583 478H732" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="657.4" cy="478.0" r="11" fill="#8fa6d8"/>
+</svg>
