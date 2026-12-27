@@ -7,7 +7,8 @@
 #oc-body{display:flex;flex-direction:column;gap:22px}
 .oc-find{position:relative;max-width:420px}
 .oc-find label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
-.oc-find input{width:100%;min-height:44px;font-size:16px}
+.oc .oc-find input{width:100%;height:44px;padding:0 12px;font-size:16px}
+.oc .tc-seg{align-self:flex-start;max-width:100%}
 #oc-found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin-top:4px;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 #oc-found button:hover,#oc-found button:focus-visible{border-color:var(--accent)}
 #oc-found small,.oc li small{color:var(--color-fg-muted)}
@@ -66,7 +67,11 @@ b.oc-num{color:var(--accent);font-weight:650}
   .oc-track{height:32px}.oc-range{top:8px}.oc-said{top:5px}.oc-real{top:7px}
   .oc-name small{display:inline;margin-left:6px}
   .oc-key .oc-range,.oc-key .oc-said,.oc-key .oc-real{top:auto}
-  .oc-scores table{font-size:13px}
+  .oc-scores tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+  .oc-scores th,.oc-scores td{padding:2px 0;border:0;text-align:left}
+  .oc-scores tr>:first-child,.oc-scores tr>:last-child{grid-column:1/-1;padding-left:0}
+  .oc-scores tbody tr>:first-child,.oc-scores tbody tr>:last-child{font-weight:600}
+  .oc-scores small{font-weight:400}
 }
 </style>
 
@@ -80,7 +85,7 @@ b.oc-num{color:var(--accent);font-weight:650}
   <p class="tc-note" id="oc-wait">Loading {{OC_BOWLERS}} bowlers…</p>
   <div id="oc-body" hidden>
     <section class="tc-card" id="oc-man" aria-labelledby="oc-name">
-      <div class="oc-find"><label for="oc-q">Find a bowler</label><input type="search" id="oc-q" placeholder="Anderson, Narine, Starc…" autocomplete="off"><div id="oc-found"></div></div>
+      <div class="oc-find"><label for="oc-q">Find a bowler</label><input class="tc-search" type="search" id="oc-q" placeholder="Anderson, Narine, Starc…" autocomplete="off"><div id="oc-found"></div></div>
       <div><h2 id="oc-name" tabindex="-1"></h2><p class="tc-note" id="oc-about"></p></div>
       <p id="oc-headline"></p>
       <div class="tc-seg" id="oc-view" role="group" aria-label="Show"><button type="button" data-view="comp" aria-pressed="true">By competition</button><button type="button" data-view="phase" aria-pressed="false">By part of the innings</button></div>
@@ -93,7 +98,7 @@ b.oc-num{color:var(--accent);font-weight:650}
       <div><h2 class="tc-h3">Scored off like him</h2><ul class="oc-men" id="oc-twins"></ul><p class="tc-note">The closest matches on those nine numbers. It says nothing about wickets or pace.</p></div>
     </section>
     <section class="tc-card">
-      <div class="tc-controls"><label>Competition <select id="oc-comp"></select></label><label><input type="checkbox" id="oc-recent" checked> Only men who have bowled since 2025</label></div>
+      <div class="tc-controls"><label>Competition <select class="dash-select" id="oc-comp"></select></label><label><input type="checkbox" id="oc-recent" checked> Only men who have bowled since 2025</label></div>
       <p class="tc-note" id="oc-average"></p>
       <h2 class="tc-h3" id="oc-never-h"></h2>
       <p class="tc-note">Hardest to score off by forecast, among those who have never bowled there, with the range for a first 30 innings. The ranges overlap, so read it as a shortlist, not a ranking. It’s about runs only: a cheap bowler may take no wickets.</p>

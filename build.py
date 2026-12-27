@@ -38,10 +38,10 @@ NAV = """<nav class="site-nav">
   <a class="nav" href="{root}tests/"{t}>Tests</a>
   <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
   <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
-  <a class="nav" href="{root}one-cricket/"{c}>One Cricket</a>
   <details class="nav-more"{on}>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
       <a href="{root}draft/"{d}>The Draft</a>
@@ -59,7 +59,7 @@ NAV = """<nav class="site-nav">
 
 def nav_html(which, root='../'):
     cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohc'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyoh') else '', **cur)
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohc') else '', **cur)
 
 PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all', 'c': 'one_cricket'}
 
