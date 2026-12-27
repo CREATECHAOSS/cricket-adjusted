@@ -404,6 +404,18 @@ def sides(page, shot):
     shot('leagues', full_page=True)
 
 
+def rain(page, shot):
+    page.locator('.rr-rules').wait_for()
+    shot('top')
+    page.get_by_role('button', name='Kolkata cut short, 2011').click()
+    page.locator('#rr-more').click()
+    page.wait_for_timeout(300)
+    shot('second-break')
+    page.get_by_role('button', name='India’s tie in Napier, 2022').click()
+    page.wait_for_timeout(300)
+    shot('all', full_page=True)
+
+
 def one_cricket(page, shot):
     page.locator('#oc-body').wait_for()
     page.wait_for_timeout(1000)
@@ -418,7 +430,7 @@ def one_cricket(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'sides': ('sides/', sides), 'one-cricket': ('one-cricket/', one_cricket), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'sides': ('sides/', sides), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
