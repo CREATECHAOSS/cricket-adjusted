@@ -19,6 +19,14 @@ Practice, 2017-21 (used to choose how fast a man's own start fades): 1 passed in
 (0.8 to 3.5); Tests only with a very short start (4 balls), 3.1 (0.9 to 5.2), the best of four tried, so it flatters; T20
 0.1 (-0.7 to 0.9), nothing there. My first run said batters don't differ at all; made-up batters who did showed the
 estimate was too timid because old seasons counted for less, and it now counts them in full.
+
+THE FINAL LOOK, 2022-26, taken once on 28 December 2026. Gains per 100 innings (a) and in the score's miss x1000 (b):
+            innings   shared over flat: a, b                         shared over same: a, b
+    T20     47,587    0.37 (0.29 to 0.44), 1.45 (1.24 to 1.64)       0.69 (0.61 to 0.78), 2.33 (1.79 to 2.88)     1 PASSED
+    ODI      6,245    0.09 (-0.04 to 0.22), 0.96 (0.46 to 1.45)      0.58 (0.36 to 0.80), 2.02 (0.18 to 3.67)     1 not passed
+    TEST     7,334    0.18 (-0.01 to 0.36), 0.12 (-0.45 to 0.66)     0.58 (0.37 to 0.80), 0.48 (-1.08 to 2.15)    1 not passed
+ 2 not passed anywhere. Own settling carried over: Tests 0.86 (-0.12 to 1.85), ODI 0.67 (-1.13 to 2.51), T20 0.56 (-0.26
+ to 1.36). All three lean the right way, so batters may differ a little; it can't be shown, and no man gets a curve of his own.
 """
 import sys
 
