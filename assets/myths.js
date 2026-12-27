@@ -17,6 +17,7 @@
   const button = (text, onclick, main) => make(`button.tc-btn${main ? '.tc-btn-primary' : ''}`, {type: 'button', onclick}, text);
   const cls = (t) => `is-${VERDICTS[t.verdict][0]}`;
   const verdict = (t) => make(`span.ml-verdict.${cls(t)}`, null, make('i', {'aria-hidden': 'true'}, VERDICTS[t.verdict][1]), VERDICTS[t.verdict][2]);
+  const plain = (s) => s.replace(/\blook half\b/g, 'practice half');      // the charge sheet's word for it
   const quoted = (c) => `“${c.say}”`;
 
   // ---------------------------------------------------------------- drawings
@@ -27,12 +28,12 @@
     return e;
   }
   const bigStrip = (t) => make('div', null, strip(t, true), make('p.ml-ends', null, make('span', null, 'The other way round'), make('span', null, `Too small to matter (under ${t.tiny}${C.UNITS[t.unit]})`), make('span', null, 'As they say')),
-    make('p.tc-note', {style: 'margin-top:6px'}, `The dot is the result${t.look ? ', the ring what the first half of the matches said' : ''}, the line where the truth probably lies.`));
+    make('p.tc-note', {style: 'margin-top:6px'}, `The dot is the result${t.look ? ', the ring what the practice half of the matches said' : ''}, the line where the truth probably lies.`));
   function slices(t) {
     const s = C.slices(t);
     if (!s) return null;
     const grid = () => s.ticks.map((k) => make(`em${s.zero !== null && Math.abs(k.v) < 1e-9 ? '.is-zero' : ''}`, {style: `left:${k.at}%`}));
-    const under = [t.by && `By ${t.by}.`, t.before && 'Rings: the half of the matches where they were named. Dots: the other half.'].filter(Boolean).join(' ');
+    const under = [t.by && `By ${plain(t.by)}.`, t.before && 'Rings: the half of the matches where they were named. Dots: the other half.'].filter(Boolean).join(' ');
     return make(`figure.ml-slices.${cls(t)}`, null, make('figcaption', null, t.measure, under && make('small', null, under)),
       s.rows.map((r) => make('div.ml-slice', null, make('span', null, r.name), make('div.ml-plot', null, grid(), make('u', {style: `left:${r.lo}%;width:${Math.max(0, r.hi - r.lo)}%`}),
         r.before !== null && make('s', {style: `left:${r.before}%`}), make('b', {style: `left:${r.at}%`})), make('span', null, r.text, r.before !== null && make('span.tc-vh', null, `, from ${r.beforeText}`)))),
@@ -43,12 +44,12 @@
   const dialog = make('dialog.ml-dialog', {'aria-labelledby': 'ml-title', onclick: (e) => { if (e.target === dialog) dialog.close(); }, onclose: () => { if (location.hash.startsWith('#say-')) history.replaceState(null, '', location.pathname + location.search); }});
   function evidence(t) {
     return [make('p.ml-lead', null, t.says), bigStrip(t), slices(t), make('p', null, [C.size(t), M.why(t)].filter(Boolean).join(' ')),
-      make('p.tc-note', null, C.range(t), t.look ? ` The first half of the matches said ${C.signed(t.look[0])}.` : '')];
+      make('p.tc-note', null, C.range(t), t.look ? ` The practice half of the matches said ${C.signed(t.look[0])}.` : '')];
   }
   function open(c, fmt) {
     const l = c.trials.slice().sort((a, b) => (b.fmt === fmt) - (a.fmt === fmt));
     dialog.replaceChildren(make('div.ml-full', null, make('div.ml-top', null, make('h2', {id: 'ml-title', tabIndex: -1}, quoted(c)), button('Close', () => dialog.close())),
-      make('p', null, make('b', null, 'The test. '), c.how), c.reading && make('p', null, make('b', null, 'Our reading. '), c.reading),
+      make('p', null, make('b', null, 'The test. '), plain(c.how)), c.reading && make('p', null, make('b', null, 'Our reading. '), c.reading),
       l.map((t) => make('section.ml-case', null, make('header', null, make('h3', null, FORMATS[t.fmt]), verdict(t)), evidence(t)))));
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -60,8 +61,8 @@
   // ---------------------------------------------------------------- the docket and the costliest beliefs
   function docket() {
     const order = Object.keys(VERDICTS);
-    return make('section.ml-docket', {'aria-label': 'Every trial'}, Object.keys(FORMATS).map((f) => make('div.ml-row', null, FORMATS[f], make('div', null,
-      M.trials.filter((t) => t.fmt === f).sort((a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict)).map((t) => make(`button.ml-sq.${cls(t)}`, {type: 'button', title: quoted(t.of), 'aria-label': `${t.of.say}, ${FORMATS[f]}`, onclick: opens(t)}))))),
+    return make('section.ml-docket', {'aria-label': 'The count of verdicts'}, Object.keys(FORMATS).map((f) => make('div.ml-row', null, FORMATS[f], make('div', {'aria-hidden': 'true'},
+      M.trials.filter((t) => t.fmt === f).sort((a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict)).map((t) => make(`button.ml-sq.${cls(t)}`, {type: 'button', tabIndex: -1, title: quoted(t.of), onclick: opens(t)}))))),
       make('div.ml-key', null, order.map((v) => make('span', null, verdict({verdict: v}), ' ', make('b', null, String(M.data.counts[v] || 0))))));
   }
   function costliest() {
@@ -70,13 +71,16 @@
     const row = ([c, l]) => {
       const t = l[0], [big, small] = [C.num(t.win), t.gap ? 'points of win chance between the two' : 'points of win chance given away a match'];
       return make('li', null, make('p.ml-say', null, make('button', {type: 'button', onclick: opens(t)}, quoted(c))), make('p.ml-big', null, big, make('small', null, small)),
-        make('p', null, l.map((x) => `${FORMATS[x.fmt]}: ${x.says}`).join(' ')), c.reading && make('p.tc-note', null, c.reading));
+        make('p', null, [...new Set(l.map((x) => x.says))].map((says) => `${l.filter((x) => x.says === says).map((x) => FORMATS[x.fmt]).join(' and ')}: ${says}`).join(' ')), c.reading && make('p.tc-note', null, c.reading));
     };
+    return make('section.ml-sec', {id: 'costliest'}, make('div', null, make('h2.tc-h2', null, 'The costliest false beliefs'), make('p.tc-p', null, 'Sides plan around these, and the truth is the other way round.')),
+      make('ol.ml-cost', null, [...by].map(row)));
+  }
+  function lists() {                           // after the questions: they give some of the answers away
     const list = (l, tail) => make('ul.ml-list', null, l.map((t) => make('li', null, make('button', {type: 'button', onclick: opens(t)}, make('span', null, t.of.say), make('span', null, tail(t))))));
     const once = (l) => l.filter((t, i) => l.findIndex((x) => x.claim === t.claim) === i);
     const points = (t) => `${FORMATS[t.fmt]}, ${C.num(t.win)}`;
-    return make('section.ml-sec', {id: 'costliest'}, make('div', null, make('h2.tc-h2', null, 'The costliest false beliefs'), make('p.tc-p', null, 'Sides plan around these, and the truth is the other way round.')),
-      make('ol.ml-cost', null, [...by].map(row)),
+    return make('section.ml-sec', {id: 'sorted'}, make('h2.tc-h2', null, 'What to stop saying, and what to keep'),
       make('div.ml-three', null,
         make('div', null, make('h3', null, 'Heard every match, and backwards'), make('p.tc-note', null, 'The gap or cost in points of win chance.'), list(once(M.heard).slice(0, 6), points)),
         make('div', null, make('h3', null, 'Sides do it, and it buys nothing'), make('p.tc-note', null, 'Any gain is too small to matter.'), list(M.wasted.slice(0, 6), (t) => FORMATS[t.fmt])),
@@ -97,7 +101,7 @@
     const i = G.votes.length, t = G.list[i];
     const votes = make('div.ml-votes', null, ANSWERS.map(([v, word]) => make('button', {type: 'button', 'data-v': v, onclick: () => vote(v)}, word)));
     guess.replaceChildren(make('div.tc-card-head', null, make('div', null, make('p.tc-eyebrow', {style: 'margin:0'}, `Guess first · ${i + 1} of ${ROUND}`)), dots(i)),
-      make('p.ml-ask', {tabIndex: -1}, quoted(t.of)), make('p.tc-p', null, make('b', null, `In ${FORMATS[t.fmt]}. `), t.of.how), votes, make('div.ml-answer', {hidden: true}));
+      make('p.ml-ask', {tabIndex: -1}, quoted(t.of)), make('p.tc-p', null, make('b', null, `In ${FORMATS[t.fmt]}. `), plain(t.of.how)), votes, make('div.ml-answer', {hidden: true}));
   }
   function vote(v) {
     const i = G.votes.length, t = G.list[i];
@@ -166,7 +170,7 @@
   }
   fetch(window.MYTHS_DATA).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((data) => {
     M = C.Myths(data);
-    stage.replaceChildren(docket(), costliest(), guess, wall(), dialog);
+    stage.replaceChildren(docket(), costliest(), guess, lists(), wall(), dialog);
     round(store.get().rounds ? Date.now() : 1);
     follow();
     window.addEventListener('hashchange', follow);

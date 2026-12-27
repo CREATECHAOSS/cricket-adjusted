@@ -94,7 +94,7 @@ WORDS = {
     'experience': ('A typical edge in caps was worth {x} points beyond recent results.', 'A typical edge in caps cost {x} points beyond recent results.'),
     'same-team': ('After a win, unchanged sides did {x} points better than those with two or more changes.', 'After a win, unchanged sides did {x} points worse than those with two or more changes.'),
     'quick-turnaround': ('On a short turnaround seamers cost {x} more runs per 100 balls.', 'On a short turnaround seamers cost {x} fewer runs per 100 balls.'),
-    'bowling-captain': ('Bowlers bowled a {x}% smaller share of the overs as captain.', 'Bowlers bowled a {x}% bigger share of the overs as captain.'),
+    'bowling-captain': ('Bowlers’ share of the overs was {x}% smaller when they were captain.', 'Bowlers’ share of the overs was {x}% bigger when they were captain.'),
     'new-captain': ('A captain’s first five matches went {x} points better than his next ten.', 'A captain’s first five matches went {x} points worse than his next ten.'),
     'chokers': ('South Africa did {x} points worse in knockouts than their usual.', 'South Africa did {x} points better in knockouts than their usual.'),
     'unpredictable': ('Pakistan’s results were {x} points a match further from the odds than other leading sides’.', 'Pakistan’s results were {x} points a match closer to the odds than other leading sides’.'),

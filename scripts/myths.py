@@ -1041,7 +1041,7 @@ def eighty_seven(C, **_):
     e = n[7] / np.delete(n, 7).mean()
     se = e * np.sqrt(1 / max(n[7], 1) + 1 / np.delete(n, 7).sum())
     m = 2 * C.all[(C.all.half == C.part) & ((C.all['first'] == 'Australia') | (C.all.second == 'Australia'))].shape[0]
-    return verdictless(100 * (e - 1), 100 * se, n.sum(), runs=(n[7] - np.delete(n, 7).mean()) * C.cost / m, bars=[[s, x, np.sqrt(x)] for s, x in zip(range(80, 95), n)], axis='out on', zero=False)
+    return verdictless(100 * (e - 1), 100 * se, n.sum(), runs=(n[7] - np.delete(n, 7).mean()) * C.cost / m, bars=[[s, x, np.sqrt(x)] for s, x in zip(range(80, 95), n)], axis='score', zero=False)
 
 
 def tired(C, long, short, **_):
