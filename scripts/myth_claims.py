@@ -271,6 +271,8 @@ CHANGES = [
     'Before any result: “starve him of the strike” counts a wait of 8 balls, not 12. Waits of 12 come up about once a match, too rarely to test.',
     'Before any result: the 19th-over trial compares the best bowler with overs left, not the better of the last two used. When a chase ends in the 19th over nobody knows who would have bowled the 20th.',
     'After the look part, before the confirm part: balls are no longer compared inside the same innings. An innings, or a batter’s stay, stops at the wicket, so what happened decides what gets compared. On the look part that alone made the second new ball look worth 69% more wickets (21% without the flaw) and a set batter twice as likely to follow his partner. Each ball is now set against the day as it stood before it.',
+    'After the confirm part: two trials still compared inside a match, the flaw above, and both had come out true. “A set batter’s wicket is worth two” (15 runs in ODIs) counted the set batter’s own stand as runs added after the earlier wicket. “You can catch up later” (T20) judged a slow starter against a match average his own slow start had pulled down. Their drawings didn’t match their headlines, and on made-up matches with nothing going on the first still found an effect. Both were put right and run again. The other trials of this kind passed the same check.',
+    'After the confirm part: “South Africa choke” first came out true in T20s, on three knockout matches, all lost. Three results that agree look like no luck at all, which made the range far too narrow. Groups of under 30 matches now borrow the spread of the rest if it is wider. No other trial has a group that small.',
 ]
 
 if __name__ == '__main__':

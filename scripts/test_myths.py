@@ -46,10 +46,17 @@ class Toy:
         d['live'], d['pace'] = True, True
         d['wkt'] = d.wkt.astype(int)
         d['kind'] = np.where(d.wkt == 1, 'bowled', '')
+        d['tot'], d['year'], d['comp'], d['pos'], d['mid'] = d.groupby('innings').runs.cumsum() - d.runs, 2010, 'Test', d.bat_code + 1, d.match
         d['kw'], d['kr'] = myths.conditions(d, (15, .5), (800, .5))
         self.d = d
 
-    p, y = myths.Court.p, myths.Court.y
+    p, y, part = myths.Court.p, myths.Court.y, 'look'
+
+    def card(self, name):
+        """The stand for each wicket, as on a scorecard."""
+        d = self.d
+        t = d.groupby(['match', 'inn', 'down']).runs.sum().reset_index()
+        return t.assign(mid=t.match, wkt=t.down + 1, half='look')
 
 
 class NothingGoingOn(unittest.TestCase):
@@ -82,6 +89,13 @@ class NothingGoingOn(unittest.TestCase):
         for on, off in (('80 <= over < 90', '65 <= over < 80'), ('bf < 10', 'bf >= 30'), ('50 <= score < 58', '36 <= score < 48')):
             self.nothing(myths.balls(self.toy, on=on, off=off), 25)
         self.nothing(myths.spell(self.toy, tired=4), 12)
+
+    def test_what_a_wicket_or_a_slow_start_leads_to(self):
+        self.nothing(myths.set_wicket(self.toy, set=60, new=10), 6)
+        self.nothing(myths.catch_up(self.toy, start=30, last=60), 3)
+        self.nothing(myths.hot_bowler(self.toy), 7)
+        self.nothing(myths.bad_over(self.toy, bad=9, good=3), 4)
+        self.nothing(myths.big_stand(self.toy), 8)
 
     def test_a_real_effect_is_found_at_its_size(self):
         r = myths.after_wicket(Toy(seed=2, follow=1.5), who='set', set=30)

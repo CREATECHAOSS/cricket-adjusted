@@ -103,3 +103,87 @@ WORDS = {
     'sena': ('There, Asian top sevens did {x} runs per 100 balls worse than other visitors, against their own records.', 'There, Asian top sevens did {x} runs per 100 balls better than other visitors, against their own records.'),
 }
 REPEAT = ('Of the edge players showed on one half of the matches, {x}% came back on the other half.', 'None of the edge players showed on one half of the matches came back on the other: it went {x}% the other way.')
+
+# --------------------------------------------------------------------------------------------------- added after the confirm part, for the drawings
+# What the numbers in a drawing are. By claim, else by unit.
+VALUE = {
+    'wkt': 'Wickets, % more or less likely than expected', 'r100': 'Runs per 100 balls, against expected', 'win': 'Points of win chance beyond the sides’ strength',
+    'avg': 'Average, % above or below his other matches', 'runs': 'Runs, against expected', 'repeat': 'Runs per 100 balls better or worse than the others',
+    'home-umpires': 'Visitors’ share of lbws, % above or below the home side’s', 'spin-asia': '% cheaper a spinner’s wicket was than a seamer’s',
+    'seam-england': '% cheaper a seamer’s wicket was than a spinner’s', 'spin-late': 'Change in wickets from the first half of a Test to the second, %',
+    'part-timer': 'Runs saved per 100 balls, against expected', 'old-ball': 'Value to the batting side, runs per 100 balls', 'short-spells': 'What a seamer cost, runs per 100 balls against expected',
+    'quick-turnaround': 'What a seamer cost, runs per 100 balls against expected', 'bad-first-over': 'Cost for the rest of the day, runs per 100 balls against expected',
+    'left-arm-quick': 'Runs per 100 balls saved against right-handers rather than left-handers', 'allrounder-load': 'His batting, runs per 100 balls faced against his usual',
+    'crawl-to-fifty': 'Scoring rate, runs per 100 balls against expected', 'catch-up': 'Scoring rate later on, runs per 100 balls against expected',
+    'set-wicket': 'Runs the side added afterwards, against losing a new man', 'form': 'Next innings, runs against his usual', 'bowling-form': 'Next match, runs saved against his usual',
+    'best-at-top': 'The side’s total, runs beyond its strength', 'pinch-hitter': 'Runs added after he came in, against a regular batter', 'nightwatchman': 'Runs added after he came in, against a regular batter',
+    'farm': 'Runs the stand went on to add', 'finish-strong': 'Points of win chance, for the same total', 'big-stand': 'The next stand, % longer or shorter than expected',
+    'double-at-30': 'Final total, % above or below double', 'time-out': 'Wickets in the time-out overs, % up on the overs around them', 'eighty-seven': 'Times an Australian was out on it',
+    'bunnies': 'Wickets per 100 balls more or less than expected', 'slow-starters': 'Wickets per 100 balls more or less than expected', 'lucky-captains': 'Tosses won, points above or below half',
+}
+# Axis names in the results that say what the numbers are, not what the slices are.
+MEASURES = {'% overturned': 'Reviews that overturned the decision, %', '% won by the side that won it': '% of matches won by the side that won that part of the innings',
+            '% won by the side with': '% of matches won by the side with', '% won by the stronger side': '% of matches won by the stronger side', '% of the points': 'Points taken, % (a draw is half)',
+            'points of surprise a match': 'Points of surprise a match', 'what a wicket adds': 'Points of win chance a wicket added', 'win chance for a typical edge': 'Points of win chance for a typical edge',
+            'win chance for a typical step up': 'Points of win chance for a typical step up', 'favourites, against their odds': 'How favourites did against their odds, points',
+            'home side’s edge': 'The home side’s edge, points of win chance', 'change in the points': 'Change in win chance, points', 'runs saved by the better man, per 100 balls': 'Runs per 100 balls a top bowler saved over a poor one',
+            'visiting top sevens, runs per 100 balls beyond their records': 'Visiting top sevens, runs per 100 balls against their own records', 'for the same total': 'Points of win chance, for the same total'}
+# (compared with, on trial), where the results only say that
+PAIR = {'final-bat': ('other games', 'knockouts'), 'toss-asia': ('elsewhere', 'in Asia'), 'rain': ('other matches', 'rain-ruled'), 'undercooked': ('later matches', 'first match'), 'chokers': ('other games', 'knockouts')}
+OVERS = {'over'}                                          # counted from nought in the results, from one by everybody else
+INNINGS = ('first', 'second', 'third', 'fourth')
+# Two ways of doing something set side by side: the size is the gap between them, not what a side would gain by changing.
+GAPS = {'powerplay', 'strike-rotation', 'wickets-in-hand', 'early-wickets', 'bowlers-win', 'strike-rate', 'finish-strong', 'lottery', 'knockouts-level', 'winning-habit', 'first-test', 'home-shrinks', 'experience', 'new-captain'}
+NO_DRAWING = {'winning-habit'}                            # in a short run of results, a win is followed by fewer wins by arithmetic alone
+
+# What we make of it. Our reading, not a measurement: no numbers here, and nothing the trial didn't show is stated as fact.
+READING = {
+    'strike-rotation': 'Few dots and many boundaries usually go together. This asks which matters when the two sides differ on both, and in T20 it is the boundaries.',
+    'part-timer': 'The surprise wicket is remembered. The overs that went for plenty while everyone waited for it are not. Part-timers took fewer wickets here as well as costing more.',
+    'powerplay': 'The powerplay matters. The end matters more: the side that bowls and bats better there wins more often.',
+    'one-brings-two': 'New batters in white-ball cricket probably take fewer risks, and the drawing shows it wearing off as they settle. In Tests the old saying may still have something in it.',
+    'get-him-early': 'In Tests a new batter is fighting to survive. In white-ball cricket he may look around for a few balls, and it is the set man who takes the risks.',
+    'first-ball': 'A likely reason: he blocks it. The drawing shows the danger rising over the next few balls.',
+    'nineties': 'If nerves were costing wickets, the nineties would be a dangerous place. Batters may well slow down there. If so, it works.',
+    'crawl-to-fifty': 'In white-ball cricket the last few runs come slowly. A side pays for it, but only a little.',
+    'six-then-out': 'It may be the bowler’s doing, or the batter may simply still be swinging. The balls can’t tell us which.',
+    'set-wicket': 'At the same over, score and wickets down, sides went on to make much the same total whether they had lost a set man or a new one.',
+    'set-at-end': 'Batters who have been in a while do much better in the last overs than equally good men who have just arrived.',
+    'bowl-first': 'Captains have worked this out: most now bowl.',
+    'bat-first': 'If there is an edge in ODIs or Tests, it is too small for these matches to show.',
+    'toss': 'Worth something in Tests and T20s, and nothing we can see in ODIs.',
+    'second-new-ball': 'The clearest gift in Test cricket. The drawing shows wickets no more frequent than usual in the overs before, then jumping when the new ball arrives.',
+    'new-ball': 'True where the bowlers attack. In T20 the opening overs are when batters take their time.',
+    'pinch-hitter': 'Sides did no better after promoting a hitter than after sending in a regular batter.',
+    'nightwatchman': 'The night is survived, but the runs don’t come back later.',
+    'maiden': 'In Tests and ODIs a quiet over at one end did nothing for the bowler at the other.',
+    'hot-bowler': 'A bowler who has just struck is no likelier to strike again than he was before.',
+    'change': 'The first over of a new spell is remembered when it works.',
+    'bad-first-over': 'One expensive over says almost nothing about the next one.',
+    'form': 'Form exists on paper. Knowing it tells a selector next to nothing about the next innings.',
+    'bunnies': 'Most famous match-ups are what luck looks like across thousands of pairs of players. Very little of the edge comes back.',
+    'chasers': 'In T20, men who had done better chasing in one half of the matches did not do so in the other.',
+    'death-bowlers': 'In T20, good bowlers are good at the death too. There is no sign of a separate breed.',
+    'finishers': 'In T20 some men really are better at the end than the rest of their record suggests, though only a small part of any gap you see is real.',
+    'spin-players': 'The most lasting of the personal quirks we tried, and in T20 the only one a captain could plan around with confidence.',
+    'big-match': 'Too few big matches to say. What there is does not flatter the legend.',
+    'winning-habit': 'Good sides win a lot. Once that is allowed for, the last result adds nothing.',
+    'experience': 'Caps may partly stand in for quality that recent results haven’t caught up with.',
+    'declare': 'Sides that batted on did better than their strength and position suggested. But a side well on top also finds it easier to bat on, so read this one gently.',
+    'bowlers-win': 'Both matter. But an edge in batting was worth more.',
+    'left-arm-quick': 'The angle is supposed to hurt right-handers. If anything, left-arm seamers did relatively better against left-handers.',
+    'turn-away': 'The rare piece of dressing-room advice that is right in every format.',
+    'left-right': 'Bowlers do have to change their line. It didn’t cost them anything worth having.',
+    'wrist-spin': 'In Tests and ODIs finger spinners held their own, once the batters and the situation were allowed for.',
+    'chokers': 'Three knockout matches is no evidence at all, which is the point: the legend rests on very few games.',
+    'opening': 'Harder in ODIs, not in Tests, once you allow for how good openers are.',
+    'big-stand': 'A big stand usually means a good pitch, and the next pair bats on it too.',
+    'tired-openers': 'A side that has fielded all day has often been watching a good pitch.',
+    'hat-trick': 'One guess: a batter who will not play a shot. In Tests and ODIs there have been far too few to say.',
+    'reviews': 'Batters know if they hit it. Bowlers hope.',
+    'bat-last': 'Every innings gets harder than the one before.',
+    'home': 'The biggest edge on this page that nobody has to earn.',
+    'dead-rubber': 'If sides switch off when the series is won, it doesn’t show in Tests.',
+    'thrashing': 'No sign of scars in ODIs.',
+    'best-at-top': 'The balls a side’s best batter never gets to face are the ones it can’t get back.',
+}

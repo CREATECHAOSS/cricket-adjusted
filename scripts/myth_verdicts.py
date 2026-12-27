@@ -8,7 +8,7 @@ from pathlib import Path
 
 from myth_claims import CHANGES, CLAIMS, SECTIONS, UNTESTABLE
 from myth_data import OUT
-from myth_words import REPEAT, WORDS
+from myth_words import GAPS, INNINGS, MEASURES, NO_DRAWING, OVERS, PAIR, READING, REPEAT, VALUE, WORDS
 
 FMTS = ('TEST', 'ODI', 'T20')
 DEST = Path(__file__).resolve().parent.parent / 'data' / 'myths' / 'results.json'
@@ -63,7 +63,7 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
             r, l = confirm[f].get(c['id']), look[f].get(c['id'])
             tiny = c['tiny'][f] if isinstance(c['tiny'], dict) else c['tiny']
             used = c['seen'].get(f) == ''                       # looked at before, and no fresh matches to settle it
-            t = dict(claim=c['id'], fmt=f, tiny=tiny, **r, look=None if l is None else [l['est'], l['se']])
+            t = dict(claim=c['id'], fmt=f, unit=c['unit'], tiny=tiny, **r, look=None if l is None else [l['est'], l['se']])
             t['used'] = used
             swing = confirm[f]['_']['swing']
             if t['win'] is None and t['runs'] is not None:
@@ -82,7 +82,7 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
     for c in CLAIMS:
         mine = [t for k, t in trials if k is c]
         kinds = {t['verdict'] for t in mine}
-        claims.append(dict(id=c['id'], section=c['section'], say=c['say'], how=c['how'], unit=c['unit'], act=c['act'], seen=c['seen'],
+        claims.append(dict(id=c['id'], section=c['section'], say=c['say'], how=c['how'], unit=c['unit'], act=c['act'], seen=c['seen'], reading=READING.get(c['id'], ''),
                            verdict=kinds.pop() if len(kinds) == 1 else 'depends', trials=[tidy(t) for t in mine]))
     count = {}
     for _c, t in trials:
@@ -94,10 +94,25 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
 
 def tidy(t):
     out = {}
-    for k, v in t.items():
+    for k, v in drawing(t).items():
         out[k] = float(f'{v:.4g}') if isinstance(v, float) else [float(f'{x:.4g}') if isinstance(x, float) else x for x in v] if isinstance(v, list) and k != 'bars' else v
-    out['bars'] = [[b[0], *(float(f'{x:.4g}') for x in b[1:])] for b in t['bars']]
+    out['bars'] = [[b[0], *(float(f'{x:.4g}') for x in b[1:])] for b in out['bars']]
     return out
+
+
+def drawing(t):
+    """The slices behind a trial, named the way a reader would: `measure` says what the numbers are, `by` what the slices are."""
+    t, i = dict(t), t['claim']
+    axis, bars = t.pop('axis', ''), [b for b in t['bars'] if all(x == x for x in b[1:])]
+    if i in PAIR:
+        bars = [[n, *b[1:]] for n, b in zip(PAIR[i], bars)]
+    if axis in OVERS:
+        bars = [['–'.join(str(int(x) + 1) for x in b[0].split('–')), *b[1:]] for b in bars]
+    if axis == 'innings':
+        bars = [[INNINGS[int(b[0])], *b[1:]] for b in bars]
+    if i in NO_DRAWING or [b[0] for b in bars] == ['compared with', 'on trial']:           # nothing in it that the result itself doesn't show
+        bars = []
+    return dict(t, bars=bars, by='' if axis in MEASURES else axis, measure=MEASURES.get(axis) or VALUE.get(i) or VALUE[t['unit']], gap=i in GAPS)
 
 
 def costly(claims):

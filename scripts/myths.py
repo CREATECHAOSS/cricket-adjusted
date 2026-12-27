@@ -114,7 +114,13 @@ def level(y, on, off, m):
 def two(a, b):
     """Difference of two independent means, in points."""
     a, b = np.asarray(a, float), np.asarray(b, float)
-    return 100 * (a.mean() - b.mean()), 100 * np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
+    return 100 * (a.mean() - b.mean()), 100 * np.sqrt(spread(a, b) / len(a) + spread(b, a) / len(b))
+
+
+def spread(a, other):
+    """Variance of a. A handful of matches can't show how much results vary (three defeats look like no luck at all), so fewer than 30
+    borrow the other group's, if that is wider."""
+    return max(a.var(ddof=1), other.var(ddof=1)) if len(a) < 30 else a.var(ddof=1)
 
 
 def one(a):
@@ -763,21 +769,19 @@ def free_hit(C, **_):
 def catch_up(C, start, last, **_):
     d = C.d[C.d.live].copy()
     d['y'] = C.y(d, 'full', 'runs')
-    g = d.groupby('match').y
-    d['adj'] = d.y - (g.transform('sum') - d.y) / (g.transform('size') - 1)
     k = codes(d.innings, d.bat_code)[0]
     n = d.groupby(k).size()
     early = d.y.where(d.bf < start, 0).groupby(k).sum()
     ok = n >= last
     a, b = np.quantile(early[ok], [1 / 3, 2 / 3])
     s, late = early.reindex(k).to_numpy(), (d.bf >= start).to_numpy() & ok.reindex(k).to_numpy()
-    e, se = level(d.adj, late & (s <= a), late & (s >= b), d.match)
+    e, se = level(d.y, late & (s <= a), late & (s >= b), d.match)
     bars = []
     edges = np.quantile(early[ok], np.linspace(0, 1, 6))
     for i in range(5):
         x = late & (s >= edges[i]) & (s <= edges[i + 1])
         c, m = codes(d.match[x])
-        q, w = sums(lambda t: t[0] / t[1], np.stack([total(d.adj[x].to_numpy(), c, m), total(np.ones(x.sum()), c, m)], 1))
+        q, w = sums(lambda t: t[0] / t[1], np.stack([total(d.y[x].to_numpy(), c, m), total(np.ones(x.sum()), c, m)], 1))
         bars.append([['slowest fifth', '2', '3', '4', 'fastest fifth'][i], 100 * q, 100 * w])
     lost = early[ok]
     return value_result(C, d, e, se, late & (s <= a), bars=bars, axis='how he started', behind=float(lost[lost >= b].mean() - lost[lost <= a].mean()))
@@ -807,7 +811,7 @@ def set_wicket(C, set, new, **_):
     nxt = d.groupby('innings').left.shift(-1)
     w = d[(d.wkt == 1) & (d.pos <= 6) & nxt.notna()].assign(after=nxt)
     on, off = (w.bf >= set).to_numpy(), (w.bf <= new).to_numpy()
-    e, se = gap(w.after, on, off, w.match, w.match)
+    e, se = level(w.after, on, off, w.match)                    # not inside a match: the runs that got him set came after the earlier wicket
     bars, edges = [], [0, new // 2, new, set // 2, set, set * 2, 9999]
     for lo, hi in zip(edges, edges[1:]):
         x = ((w.bf >= lo) & (w.bf < hi)).to_numpy()
@@ -1129,7 +1133,7 @@ def side(C, a, only=None, less=None, flip=False, comp=None, **_):
         return win_result(e, se, len(s), bars=by if len(by) > 2 else [['no edge', 0, 0], ['on trial', e, se]], axis='decade' if len(by) > 2 else '')
     x, y = s[s.eval(only)], s[s.eval(less)]
     e, se = two(x.res, y.res)
-    return win_result(sign * e, se, len(x), len(x) / len(s), bars=[['the rest', *one(y.res)], ['on trial', *one(x.res)]], others=len(y))
+    return win_result(sign * e, se, len(x), len(x) / len(s), bars=[['the rest', *one(y.res)], ['on trial', 100 * x.res.mean(), 100 * np.sqrt(spread(x.res, y.res) / len(x))]], others=len(y))
 
 
 def toss_choice(C, right, country=None, **_):
