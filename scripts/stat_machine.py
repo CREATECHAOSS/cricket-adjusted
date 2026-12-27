@@ -6,6 +6,7 @@
     python scripts/stat_machine.py freeze --out DIR                               # writes data/stat-machine/ladders.json
     python scripts/heavy.py scripts/stat_machine.py held      T20 bat --out DIR   # then, once, the held-out men
     python scripts/stat_machine.py verdicts --out DIR
+    python scripts/heavy.py scripts/stat_machine.py publish   T20 bat --out DIR   # every man's figures; then scripts/stat_machine_page.py --out DIR
 
 A candidate is WHO (batter, bowler, the man at the other end) x WHAT (runs, wickets, dots, ...) x WHEN (a set of balls) x HOW
 (the rate then; the rate then against the rest of his balls; a slope; a spread).
@@ -445,7 +446,11 @@ class Table:
         i = np.arange(len(R)) if flag is None else np.flatnonzero(flag)
         return csr_matrix((np.ones(len(i), np.float32), i, np.searchsorted(self.pm[i], np.arange(self.npm + 1))), (self.npm, len(R))) @ R
 
+    whole = False                                                    # True: one 'half' that is his whole career, for the final figures
+
     def halves(self, S):                                             # half x split x player x column
+        if self.whole:
+            return (self.cut[-self.np:] @ S)[None, None]
         H = (self.cut @ S).reshape(SPLITS + 1, self.np, S.shape[1])
         return np.stack([H[:-1], H[-1:] - H[:-1]])
 
@@ -491,7 +496,7 @@ def shares(A, B, w, d0, d1, fold):
     return np.stack(out)
 
 
-def assess(T, d, I, dy, Iy, known, share, tiers=('avsr_', 'new_')):
+def assess(T, d, I, dy, Iy, known, share, tiers=('avsr_', 'new_'), sets=None):
     """d, I: half x split x player x m; dy, Iy: player-year x m. known: (halves, years, how many of them are average and strike rate
     and the facts of a career). -> dict of arrays, m long. D_ is for the men used in discovery, C_ for those held out."""
     m = d.shape[-1]
@@ -504,7 +509,7 @@ def assess(T, d, I, dy, Iy, known, share, tiers=('avsr_', 'new_')):
     for j in range(m):                                               # outcomes counted over the same balls share their weights
         groups.setdefault(I[0, 0, :, j].tobytes(), []).append(j)
     res = {}
-    for tag, men in (('D', ~T.held), ('C', T.held)):
+    for tag, men in sets or (('D', ~T.held), ('C', T.held)):
         W, D, Km = w[:, :, men], d[:, :, men], K[:, :, men]
         ww, fold = W[0] * W[1], T.fold[men]
         ymen = men[T.yp]
@@ -930,7 +935,8 @@ def verdicts(out):
         ok[x] = np.isin(np.arange(len(p)), o[:n.max() + 1 if len(n) else 0])
     for i, r in enumerate(every):
         real = bool(ok['t'][i] and r['C']['next'] > RULE['next'])
-        r['verdict'] = 'confirmed' if real and ok['add'][i] and r['C']['left'] >= LEFT else 'repeats' if real else 'failed'
+        sound = r['C']['check'] <= CHECK and r['C']['left'] <= 1.5   # added after they were opened: it can only turn a pass into a fail
+        r['verdict'] = 'confirmed' if real and sound and ok['add'][i] and r['C']['left'] >= LEFT else 'repeats' if real else 'failed'
     for g in f['groups']:
         print(g['group'], g['who'])
         for r in g['rungs']:
@@ -938,15 +944,57 @@ def verdicts(out):
     (DATA / 'ladders-held-out.json').write_text(json.dumps(f, indent=1) + '\n', encoding='utf-8')
 
 
+def publish(group, out, role):
+    """Every man this time: what each candidate is worth, and every man's figure on each rung. Nothing is chosen here."""
+    M = Machine(group, role)
+    T, b = M.T, M.b
+    everyone = (('A', np.ones(T.np, bool)),)
+    balls_ = np.bincount(T.player, M.base[:, M.col['n_faced']], T.np)
+    raw = np.array([np.asarray(y, float)[M.T.rows][m[M.T.rows]].mean() for y, m in ((o[1], outcomes(b, role)[1][o[2]]) for o in M.outs)])
+    rows = []
+    for when, within, family, how, names, d, i, dy, iy, share in M.blocks():
+        r = assess(T, d, i, dy, iy, M.known, share, tiers=('avsr_',), sets=everyone)
+        df = pd.DataFrame(r)
+        df['per_ball'] = (i[0] + i[1]).mean(0).sum(0) / balls_.sum()  # evidence gathered with every ball he faces or bowls, of any kind
+        for k, v in dict(who=role, what=names, when=when, within=within, family=family, how=how).items():
+            df[k] = v
+        rows.append(df)
+    pd.concat(rows, ignore_index=True).to_parquet(out / f'{group}_{role}_all.parquet')
+    rungs = next(g for g in json.loads((DATA / 'ladders-held-out.json').read_text())['groups'] if (g['group'], g['who']) == (group, role))['rungs']
+    keys = [tuple(r[k] for k in KEY) for r in rungs]
+    T.whole = True
+    got, usual = {}, {}
+    for when, within, family, how, names, d, i, dy, iy, share in M.blocks({(k[2], k[3]) for k in keys}):
+        for j, n in enumerate(names):
+            got[role, n, when, within, how] = d[0, 0, :, j], i[0, 0, :, j]
+    for k in keys:                                                   # what usually happens on those balls
+        if k[1] in M.names:
+            o = M.outs[M.names.index(k[1])]
+            m = outcomes(b, role)[1][o[2]][T.rows]
+            for c in k[2:4]:
+                m = m & (M.cx[c][0] if c in M.cx else True)
+            usual[k] = float(np.asarray(o[1], float)[T.rows][m].mean())
+        else:
+            usual[k] = 0.
+    team = pd.Series(b['year'][T.rows]).groupby(T.player[T.pm])
+    men = dict(id=[b['ids'][w] for w in T.who], name=[b['names'][b['ids'][w]] for w in T.who], balls=balls_.astype(int).tolist(),
+               first=team.min().tolist(), last=team.max().tolist())
+    x_sd = {k: (float(np.nanmean(np.asarray(x, float)[T.rows])), float(np.nanstd(np.asarray(x, float)[T.rows]))) for k, x in M.X.items() if k in {q[2] for q in keys}}
+    np.savez(out / f'{group}_{role}_men.npz', d=np.stack([got[k][0] for k in keys], -1), i=np.stack([got[k][1] for k in keys], -1))
+    (out / f'{group}_{role}_men.json').write_text(json.dumps(dict(men=men, usual=[usual[k] for k in keys], x=x_sd, keys=keys, raw=dict(zip(M.names, raw)),
+                                                                  matches=int(len(np.unique(b['match']))), balls=int(b['n']), through=str(np.datetime64(int(b['date'].max()), 'D')))))
+    M.say('published')
+
+
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('do', choices=['run', 'nonsense', 'ladder', 'freeze', 'held', 'verdicts'])
+    a.add_argument('do', choices=['run', 'nonsense', 'ladder', 'freeze', 'held', 'verdicts', 'publish'])
     a.add_argument('group', choices=['TEST', 'ODI', 'T20'], nargs='?')
     a.add_argument('who', choices=['bat', 'bowl'], nargs='?')
     a.add_argument('--out', required=True, type=Path)
     o = a.parse_args()
     o.out.mkdir(parents=True, exist_ok=True)
     if o.group:
-        dict(run=run, nonsense=nonsense, ladder=ladder, held=held)[o.do](o.group, o.out, o.who)
+        dict(run=run, nonsense=nonsense, ladder=ladder, held=held, publish=publish)[o.do](o.group, o.out, o.who)
     else:
         dict(freeze=freeze, verdicts=verdicts)[o.do](o.out)
