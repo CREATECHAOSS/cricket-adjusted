@@ -9,7 +9,7 @@ from unittest import mock
 import zipfile
 
 import refresh_all as ra
-from verify_refresh import PAGES, compare, strict
+from verify_refresh import PAGES, compare, in_time, strict
 
 
 def match(date='2026-12-20', teams=('India', 'Australia'), **info):
@@ -94,6 +94,16 @@ class Refresh(unittest.TestCase):
         self.assertEqual({f'{k}index.html' for k in PAGES}, pages)
         workflow = (ra.ROOT / '.github' / 'workflows' / 'refresh-data.yml').read_text(encoding='utf-8')
         self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
+
+
+class Browser(unittest.TestCase):
+    def test_a_page_that_freezes_is_stopped_and_named(self):
+        run = lambda code, limit: in_time([sys.executable, '-c', code], limit)
+        self.assertEqual(run('print("[[], 3]")', 20), ([], 3, 0))
+        errors, views, goes = run('import time; time.sleep(60)', .5)
+        self.assertEqual((views, goes), (0, 2))
+        self.assertIn('froze', errors[0])
+        self.assertIn('ValueError: no', run('raise ValueError("no")', 20)[0][0])
 
 
 if __name__ == '__main__':
