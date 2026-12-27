@@ -169,7 +169,7 @@ def judge(fmt, cuts, end, kw, sims=2000):
             some = o[k].mean(1) > (1 if k == 'm' else .5)
             other[k].append(((real[k] >= lo) & (real[k] <= hi))[some])
             by_cut.append(dict(cut=cut, what=k, real=int(real[k].sum()), forecast=round(float(o[k].mean(1).sum()))))
-    res = dict(format=fmt, cuts=list(cuts), end=end, by_cut=by_cut, also={k: round(float(np.concatenate(v).mean()), 3) for k, v in other.items()}, questions={})
+    res = dict(format=fmt, cuts=list(cuts), end=end, by_cut=by_cut, also={k: round(float(np.concatenate(v).mean()), 3) if len(np.concatenate(v)) else None for k, v in other.items()}, questions={})
     for k in WHAT:
         d = {n: np.concatenate(v) for n, v in D[k].items() if len(v) == len(cuts)}
         names = [n for n in ('model', 'usual', 'share', 'alike') if 'crps ' + n in d]
@@ -205,7 +205,7 @@ def main():
     if 'save' in sys.argv:
         out = ROOT / 'data' / 'careers' / 'tests'
         out.mkdir(parents=True, exist_ok=True)
-        (out / f'{fmt}_{mode}.json').write_text(json.dumps(res, indent=1), encoding='utf-8', newline='\n')
+        (out / f'{fmt}_{mode}.json').write_text(json.dumps(res, indent=1, allow_nan=False), encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

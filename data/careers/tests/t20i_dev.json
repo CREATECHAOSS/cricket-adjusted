@@ -56,8 +56,8 @@
  ],
  "also": {
   "m": 0.876,
-  "h": NaN,
-  "f": NaN
+  "h": null,
+  "f": null
  },
  "questions": {
   "runs": {
