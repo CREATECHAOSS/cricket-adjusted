@@ -18,6 +18,7 @@
   const matches = (n) => `${C.whole(n)} match${n === 1 ? '' : 'es'}`;
   let page, map, men = {}, at = {format: 'T20', role: 'bat'}, who = {};
   const key = () => `${at.format}-${at.role}`, group = () => page.groups[key()];
+  const usual = () => (at.role === 'bat' ? 'average and strike rate' : 'average and economy rate');
   const plural = () => `${at.format === 'TEST' ? 'Test' : at.format} ${NAMES[at.role].toLowerCase()}`;
 
   // A canvas as wide as its box, sharp on any screen
@@ -105,7 +106,7 @@
       : 'Once you know a bowler’s average and economy rate, almost nothing else the machine built tells you more about him. What’s left is about bowling straight and behind the line.')
       + ` The lists show the five highest and lowest among men with at least ${C.whole(g.least)} balls, with 90% ranges. The thin line is the usual.`;
     $('sm-kept').replaceChildren(...g.rungs.map((r) => make('article.tc-card', {}, make('h3.tc-h3', {}, r.name), make('p.tc-note', {}, r.says, r.often && !r.rate ? ' Shown as so many more or fewer than usual.' : '', r.rate ? ` The usual is ${C.show(r, r.usual)}${r.unit === '%' ? '%' : ''}.` : ''), forest(r),
-      make('p.sm-facts', {}, `As much him as luck after ${C.whole(r.half)} balls, about ${matches(r.games)}. `, r.left > .97 ? 'Average and strike rate tell you nothing about it.' : `Average and strike rate explain ${100 - Math.round(100 * r.left)}% of it.`, r.site ? ' The site shows a version of this on other pages.' : ''))));
+      make('p.sm-facts', {}, `As much him as luck after ${C.whole(r.half)} balls, about ${matches(r.games)}. `, r.left > .97 ? `A${usual().slice(1)} tell you nothing about it.` : `A${usual().slice(1)} explain ${100 - Math.round(100 * r.left)}% of it.`, r.site ? ' The site shows a version of this on other pages.' : ''))));
   }
 
   // ---- From skill to luck ----
@@ -115,13 +116,13 @@
     map = map || await get(STAT_MACHINE_DATA.map);
     const g = group(), rows = map[key()], none = g.tried - g.repeat;
     $('sm-map-words').textContent = `Each dot is one of the ${C.whole(rows.length)} ${at.role === 'bat' ? 'batting' : 'bowling'} stats that did repeat in ${NAMES[at.format]}. The further left, the fewer balls it takes to tell a man’s own number from luck. Another ${C.whole(none)} never repeated, so they have no place on this line at all.`;
-    $('sm-key').replaceChildren(...[['--cds-chart-reference', 'Mostly average and strike rate again'], ['--series-2', 'Says something they don’t'], ['--series-1', 'Survived to the end']].map(([c, t]) => make('span', {}, make('i', {style: `background:var(${c})`}), t)));
+    $('sm-key').replaceChildren(...[['--cds-chart-reference', `Mostly ${usual()} again`], ['--series-2', 'Says something they don’t'], ['--series-1', 'Survived to the end']].map(([c, t]) => make('span', {}, make('i', {style: `background:var(${c})`}), t)));
     const canvas = make('canvas', {role: 'img', 'aria-label': `${rows.length} stats by the balls each needs. The quickest are listed under the chart.`}), tip = make('div.tc-tip', {hidden: true});
     const ticks = [100, 300, 1000, 3000, 10000, 30000, 100000], narrow = $('sm-map').clientWidth < 520;
     const axis = make('div.sm-axis', {}, ticks.filter((t, i) => !narrow || i % 2 === 0).map((t) => make('span', {style: `left:${(Math.log10(t) - LOW) / (HIGH - LOW) * 100}%`}, C.whole(t) + (t === 100 ? ' balls' : ''))));
     $('sm-map').replaceChildren(canvas, axis, tip);
     const quick = rows.filter((r) => r[1] >= 50).sort((a, b) => a[0] - b[0]).slice(0, 4).map((r) => r[2].toLowerCase());
-    $('sm-map-note').textContent = `Quickest to show among those average and strike rate miss: ${quick.join('; ')}. The longest career here is ${g.longest_name}’s ${C.whole(g.longest)} balls.`;
+    $('sm-map-note').textContent = `Quickest to show among those ${usual()} miss: ${quick.join('; ')}. The longest career here is ${g.longest_name}’s ${C.whole(g.longest)} balls.`;
     paintMap(canvas);
     const show = (e) => {
       const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
@@ -129,7 +130,7 @@
       for (const d of dots) { const far = (d.px - x) ** 2 + (d.py - y) ** 2; if (far < near) { near = far; best = d; } }
       tip.hidden = !best;
       if (!best) return;
-      tip.replaceChildren(make('strong', {}, best.name), make('span', {}, `${C.whole(Number(best.balls.toPrecision(2)))} balls. ${best.left < 3 ? 'All of it' : best.left > 97 ? 'None of it' : `${100 - best.left}% of it`} is average and strike rate.`));
+      tip.replaceChildren(make('strong', {}, best.name), make('span', {}, `${C.whole(Number(best.balls.toPrecision(2)))} balls. ${best.left < 3 ? 'All of it' : best.left > 97 ? 'None of it' : `${100 - best.left}% of it`} is ${usual()}.`));
       tip.style.left = Math.max(0, Math.min(b.width - tip.offsetWidth, best.px - tip.offsetWidth / 2)) + 'px';
       tip.style.top = (best.py - tip.offsetHeight - 10) + 'px';
     };

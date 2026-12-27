@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
 <style>
 .sm [hidden]{display:none!important}
-.sm{gap:44px}
+.sm,.sm-chosen{display:flex;flex-direction:column;gap:44px;min-width:0}
 .sm section{display:flex;flex-direction:column;gap:18px;min-width:0}
 .sm-head{display:grid;gap:8px}
 .sm-funnel{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--color-border-line)}
@@ -132,7 +132,7 @@
 .sm-fine p,.sm-fine li{line-height:1.6;max-width:var(--measure)}
 .sm-fine ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
 @media (max-width:760px){
-  .sm{gap:36px}
+  .sm,.sm-chosen{gap:36px}
   .sm-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sm-night{padding:18px 14px}
   .sm-field{grid-template-columns:minmax(0,1fr)}
@@ -170,6 +170,7 @@
     <p class="tc-p">Batters have real habits in how they score. But out of 11,835 ways of asking whether a man gets out, or gets wickets, more in one situation than another, <b>not one held up</b>. That doesn’t prove there’s nothing there: wickets are rare, so small differences could hide. If they’re there, they’re too small for these records to show. The nearest thing to an exception came from another sort of question: T20 batters do differ in how fast their risk of getting out climbs as the overs go by. As a check, 7,344 stats made from coin tosses went through the same test. None passed.</p>
   </section>
 
+  <div class="sm-chosen">
   <div class="sm-bar" id="sm-bar" role="group" aria-label="Choose a format and a role"></div>
 
   <section aria-labelledby="sm-h-man">
@@ -207,6 +208,8 @@
     <div class="tc-card"><div class="sm-wait" id="sm-wait"></div></div>
   </section>
 
+  </div>
+
   <section aria-labelledby="sm-h-grave">
     <div class="sm-head">
       <h2 class="tc-h2" id="sm-h-grave">The graveyard</h2>
@@ -243,7 +246,7 @@
   </details>
 </div>
 <script src="../assets/stat-machine-core.js?v=c456b9d1"></script>
-<script src="../assets/stat-machine.js?v=fc10d810"></script>
+<script src="../assets/stat-machine.js?v=bb378bcf"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
