@@ -5,6 +5,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
+- **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **The Last Over** (`last-over/`): a game. Take over a real IPL chase that came down to its last over and bat it yourself in the 3D stadium: pick a gap, time the shot, and compare with what really happened. Or bowl it: pick the ball and the field, and let go at the right moment against a batter who learns. One over a day is the same for everybody.
@@ -394,6 +395,39 @@ It fails both halves of the rule, so the site gives no IPL odds. The last column
 ```
 python scripts/oracle.py ratings --raw-dir raw --out DIR      # about two minutes: one fit a season
 python scripts/oracle.py test    --raw-dir raw --out DIR
+```
+
+### One Cricket: how a bowler is scored off travels, wickets and batting don't pass
+
+`one-cricket/` asks how a player would do in a format he has never played. One model covers the 4.5 million balls of `scripts/every_ball.py` (men's Tests, ODIs and T20Is between full members, and 11 T20 leagues; Afghanistan's matches are missing there).
+
+**The model** (`scripts/one_cricket.py`). First, par: how often a wicket, a four, a six and other runs should come from each ball, given the format, innings, over, wickets down, how long the batter has been in, the season, the ground and the opponent, fitted by turns. Every player becomes a table of what happened against par in 14 competitions. Then a factor model: the log of each rate is an average for his kind, six hidden skills times that competition's loadings, and a leftover that belongs to that competition alone, with the noise of the counts taken off. T20 leagues are pulled towards each other, so a small league borrows from the rest. Older seasons count for less (12 years to fall to 37%). Drift within a career beyond that was not modelled.
+
+**The test** (`scripts/one_cricket_backtest.py`, results in `data/one-cricket/tests/`). On each 1 January the model saw only earlier matches, and forecast the first 30 innings of every man who then appeared in a competition new to him with 200 balls elsewhere. Settings were chosen on debuts of 2012–2020 and on hiding one format at a time from established players (to 2020). The rule was committed before the debuts of 2021–2026 were scored, once. Loss is Poisson deviance per debut over the counts, lower is better; ranges are 95%, resampling whole players. “One rating” is a regression from his shrunk rating over all his other formats.
+
+| 2021–2026 | Debuts | Average newcomer | One rating | Model | Lead over newcomer | Lead over one rating | |
+|---|---|---|---|---|---|---|---|
+| Bowlers: ones and twos, fours, sixes | 971 | 4.20 | 3.55 | 3.36 | +0.85 [0.66, 1.04] | +0.19 [0.07, 0.31] | published |
+| Bowlers: total runs | 971 | 1.16 | 1.05 | 1.02 | +0.14 [0.06, 0.22] | +0.04 [−0.02, 0.10] | shown, with that said |
+| Bowlers: wickets | 971 | 1.05 | 1.05 | 1.06 | −0.01 [−0.04, 0.02] | −0.01 [−0.04, 0.02] | **failed** |
+| Batters: all four | 1,088 | 5.69 | 4.94 | 4.98 | +0.71 [0.39, 1.00] | −0.04 [−0.23, 0.12] | **failed** |
+| Bowlers, new part of the innings: scoring | 453 | 4.45 | 4.07 | 3.85 | +0.60 [0.33, 0.85] | +0.22 [0.03, 0.42] | published |
+| Bowlers, new part of the innings: wickets | 453 | 1.00 | 1.00 | 1.00 | 0.00 [−0.04, 0.03] | 0.00 [−0.04, 0.03] | **failed** |
+
+- **The written rule failed for bowling as a whole**, because it judged wickets and runs together and wickets came out slightly worse than the average newcomer. Runs were split from wickets after seeing that. They are published because the scoring half beat both baselines, range above nothing, on 2012–2020 as well as on 2021–2026. The parts-of-the-innings test was written afterwards with the split declared first.
+- **The gain is small in practice.** A typical miss on a man's runs a ball over his first 30 innings is 7.2%, against 7.2% for one rating and 7.6% for the average newcomer: luck over 30 innings hides most of it. A fuller regression with all four ratings, batting place and workload comes to 3.50 on scoring, still behind the model's 3.36 (lead +0.14 [0.06, 0.23]); on parts of the innings its lead over that one is not proven (+0.09 [−0.04, 0.22]).
+- **Batting looked good first.** On 2012–2020 the model beat one rating by a clear margin. On 2021–2026 it did not, so there are no batters on the page. Batters' first balls from pace or spin, or in a new part of the innings, fell short on 2012–2020 already and were not looked at again.
+- **Ranges.** The 80% ranges held 80–86% of the time over the four counts and total runs on 2021–2026. Over whole careers they are too narrow in Tests (69%), so the page widens them there until four in five are inside.
+- **The years 2021–2026 are now used up.** A changed model needs debuts from 2027 on to be tested.
+
+The page is not part of the weekly refresh: its numbers stop at the date it shows. To rebuild it, with the Cricsheet ZIPs in `raw/`:
+
+```
+python scripts/every_ball.py
+python scripts/one_cricket.py cache
+python scripts/one_cricket_tables.py all            # and 2010 2011 ... 2026 for the tests
+python scripts/one_cricket_page.py                  # data/one-cricket/bowlers.json and the home page's picture
+python scripts/one_cricket_backtest.py bowl final save        # bat or bowl; add phase or style; without final, the 2012-2020 debuts
 ```
 
 ### Perfect Innings: the best plan, not published
