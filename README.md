@@ -5,6 +5,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Tests** (`tests/`): era-adjusted averages for every Test batter (20+ innings) and bowler (50+ wickets) since 1877; an expected-runs / expected-wickets model (Bat+, Bowl+, Survival+, Scoring+) on ball-by-ball Tests since 2001; Kimber-style match factors.
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
+- **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
@@ -15,9 +16,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below); each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners, which is rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -82,11 +84,13 @@ Three things still need a person:
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
+| `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). By hand, not in the weekly refresh |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
+| `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -357,6 +361,39 @@ python scripts/museum.py                                           # after hist_
 python -m unittest discover -s scripts -p "test_museum.py"         # every label, the floor plan, the shapes and the drawing
 ```
 
+### Match Winners
+
+Cricket's version of baseball's Wins Above Replacement: the matches a side won because it had a man and not the next one available. `scripts/wins.py` does Tests (1877 on) and ODIs (1971 on) from scorecards and T20Is from the balls, all between full members.
+
+- **From runs to wins.** An innings or a spell is set against what an average man would have done with it in that match: that pitch, that innings, those opponents (whose own strength is worked out in the same way, in turns, against the average man of their time). In Tests the lead is counted in wickets, because a Test is won by taking 20. In ODIs and T20Is it is runs, as a share of the match's usual total, and speed counts as well as wickets. A straight line through past matches turns the lead into a share of a win; a draw or tie is half. In Tests 30 runs are worth 0.07 of a win where wickets cost 20 runs each, and 0.02 where they cost 45.
+- **The stand-in** is anyone who had played no more than two of his side's last ten matches. What stand-ins did, by batting place, by ball bowled and by era, is the zero line; keepers have their own. Eleven of them would win 41% of Tests, 40% of ODIs and 45% of T20Is against an average side. "Take him out of the team" uses his own side's earlier stand-ins instead, because strong sides have better men waiting.
+- **Ranges.** The matches are dealt again 300 times and everything refitted; the ± holds 90% of the answers.
+- **Not counted.** Dropped catches aren't on record. Catches and stumpings above the usual number were tried and added nothing to forecasts, so nobody is credited for fielding, nor for captaincy. Wins are against a man's own time only: the Era Ladder below found that scorecards can't say how the standard changed.
+- **Part-time bowlers** are held against stand-ins who bowl for a living, so some come out below zero (Tendulkar's ODI bowling, for one).
+
+**The checks** (`scripts/wins_check.py`; every figure is in `data/wins/check.json`). The rule was committed before the matches of 2024 to 2026 were looked at. A format is published only if (a) the players' wins add up to the side's real results by year, with r of .75 or more; (b) last year's player wins forecast this year's results better than last year's results, and than last year's batting and bowling averages; (c) results drop when a regular is missing, by an amount whose 90% range is above 0 and takes in what was promised.
+
+| | (a) r, 2024–26 | (b) log loss × 1,000, 2024–26: home side only / results / averages / **player wins** / Elo | (c) drop for each win promised | |
+|---|---|---|---|---|
+| Tests | .91 | 688 / 665 / 668 / **675** / 623 | 0.68 (0.23 to 1.12) | second look, below |
+| ODIs | .75 | 667 / 707 / 726 / **684** / 651 | 0.71 (0.36 to 1.06) | passed |
+| T20Is | .87 | 692 / 666 / 645 / **620** / 615 | 1.56 (0.60 to 2.52) | passed |
+| T20 leagues | .76 | 693 / 693 / 693 / **694** / 684 | 0.48 (−0.13 to 1.09) | **failed** |
+
+- **T20 leagues: tried, not published.** Players' wins add up to what a side did, but say nothing about what it will do next year, and nor does anything else that uses one year alone. Squads change too much. The drop when a man is missing can't be told from zero either.
+- **Tests failed the first look** on 122 matches, by a margin with a range of −30 to +53: too few to tell. One second look was planned and committed before it was run, on 1,047 Tests (1905 to 1984, which nothing here had touched, and 2024 to 2026 again), with the model unchanged. Player wins scored 676 against 682 for results (90% range of the gap: −15 to +3) and 685 for averages (−17 to −2), so Tests are published. The lead over results is small and could be luck.
+- **Elo wins everywhere.** A rating that remembers every past result forecasts better than one year of player wins in every format. This is a way to share out credit, not the best way to pick a winner. In the 172 newest ODIs even backing the home side did better.
+- **Check (c) was tried three ways** on the years used for tuning. Against stand-ins from every side, ODIs fell short (0.53). A side's own stand-ins gave 0.93, but some had played in the matches being judged. The version kept uses only a side's earlier stand-ins.
+- **Old ODIs.** Scorecards don't show when runs were scored. Worked out ball by ball for 2003 to 2023, careers correlate .98 with the bat and .96 with the ball, and forecasts are no better (624.0 against 624.1), so every ODI uses its scorecard.
+
+```sh
+python scripts/every_ball.py                       # raw/every_ball, from Cricsheet's ZIPs
+python scripts/heavy.py scripts/wins_data.py       # one row per man and match, in .refresh/wins (a few minutes)
+python scripts/heavy.py scripts/wins.py            # data/wins/players.json and years.json, under a minute
+python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --second and --gather for the rest
+python -m unittest discover -s scripts -p "test_wins.py"
+```
+
 ### Era Ladder: why there is no all-time standard
 
 `scripts/era_ladder.py` asks whether overlapping Test careers can show how much the standard of batting has risen since 1877. **They can't**, so no era rating is published. (Audit only: it writes nothing.)
@@ -470,6 +507,31 @@ python scripts/heavy.py scripts/perfect_trade.py T20 WORK 2022
 python scripts/heavy.py scripts/perfect_usual.py T20 WORK 2022
 python scripts/heavy.py scripts/perfect_test.py T20 WORK 2022       # --old: the seasons before; --second: the second rule
 python scripts/perfect_placebo.py WORK 2022
+```
+
+### The Rain Rule
+
+When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the chase as likely as it was. It fits the runs an innings still holds (balls left, wickets down, size of the target) to whether real chases came off. The rule for publishing is in `rain_test.py`, committed before the final seasons were scored; each season is judged with earlier seasons only.
+
+| Final look | Ours | D/L table (2002) | DLS, rebuilt | Run rate |
+|---|---|---|---|---|
+| T20, side in front won (2,737 chases, 2022–26) | 84.9% | 82.5% | 82.4% | 79.4% |
+| T20, chance moved by the new target, points | 3.6 | 8.0 | 7.7 | 12.6 |
+| T20, same, first innings cut short | 7.2 | 12.3 | 11.8 | 30.6 |
+| T20, first-innings total missed by, runs | 19.6 | 20.8 | – | 25.7 |
+| ODI, side in front won (342 chases, 2020–26) | 88.0% | 86.8% | 87.3% | 80.0% |
+
+- **T20 passed, ODIs did not.** In ODIs ours was clearly better than run rate, but its lead over D/L was within the ranges, so nothing is offered for them.
+- **DLS is a rebuild.** Its current numbers aren't public. `rain_dl.py` works them back from 74 real T20 targets (and the ODI ones) since 2015; 37 of 47 stopped chases land within two runs.
+- **Where the gain comes from** (`rain_why.py`, looked at afterwards): D/L starts every chase level, ours starts a chase of 220 behind. In chases of 165 to 182 ours names the leader no better than DLS. Its shortened targets were fairer at every size.
+- **Wickets** look slightly cheaper than before 2015, but the ranges overlap.
+
+```sh
+python scripts/heavy.py scripts/rain_data.py WORK
+python scripts/rain_test.py WORK practice          # or final; add 1, 2, 3 or 4 for one part
+python scripts/rain_real.py WORK WORK/real.json
+python scripts/rain_build.py WORK wickets 0        # then 1 and 2
+python scripts/rain_build.py WORK
 ```
 
 ### Frozen T20 forecasts

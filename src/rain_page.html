@@ -1,0 +1,175 @@
+<!-- The Rain Rule: a T20 rain calculator. Drawn by assets/rain.js, arithmetic in assets/rain-engine.js, numbers from data/rain/rain.json
+     (scripts/rain_build.py). The tests are in scripts/rain_test.py and scripts/rain_why.py. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.rr{display:flex;flex-direction:column;gap:26px}
+.rr [hidden]{display:none!important}
+.rr-calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);border:1px solid var(--color-border-line);border-radius:14px;overflow:hidden;background:var(--color-panel)}
+.rr-form{display:flex;flex-direction:column;gap:18px;padding:24px}
+.rr-form fieldset{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;border:0;min-width:0}
+.rr-form legend{padding:0;margin-bottom:10px;font:600 18px/1.3 var(--font-anthropic-serif)}
+.rr-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:12px;align-items:end}
+.rr .rr-in input{height:46px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:600 18px/1 var(--font-anthropic-sans);font-variant-numeric:tabular-nums;letter-spacing:0;width:100%;box-sizing:border-box}
+.rr .rr-in input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rr .rr-in input[aria-invalid="true"]{border-color:var(--color-bad)}
+.rr-when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rr-when button,.rr-try button{min-height:44px;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:500 14px/1.25 var(--font-anthropic-sans);cursor:pointer}
+.rr-when button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.rr button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rr-try{display:flex;flex-wrap:wrap;gap:8px}
+.rr-try button{text-align:left}
+.rr-breaks{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.rr-err{margin:0;color:var(--color-bad);font-size:14px;font-weight:600}
+.rr-out{display:flex;flex-direction:column;gap:22px;padding:26px;background:#13202e;color:#fff}
+.rr-out p{margin:0;line-height:1.55;color:#cdd7e2;max-width:52ch}
+.rr-out p b{color:#fff}
+.rr-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.rr-big b{font:600 clamp(64px,10vw,104px)/.9 var(--font-anthropic-serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.rr-big span{font-size:17px;color:#cdd7e2}
+.rr-rules{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.rr-rules th,.rr-rules td{padding:9px 0;border-top:1px solid #33455a;text-align:right;font-weight:400}
+.rr-rules th:first-child{text-align:left}
+.rr-rules thead th{border:0;color:#a9b8c8;font-size:13px}
+.rr-rules .is-ours{font-weight:600;color:#ffb27a}
+.rr-rules .is-ours th{font-weight:600}
+.rr-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px}
+
+.rr-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rr-bars{display:grid;gap:7px;margin:0}
+.rr-bars div{display:grid;grid-template-columns:148px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px}
+.rr-bars dt{color:var(--color-fg)}
+.rr-bars dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.rr-bars i{display:block;height:14px;border-radius:3px;background:var(--series-2)}
+.rr-bars .is-ours i{background:var(--accent)}
+.rr-scroll{overflow-x:auto}
+.rr-grid{border-collapse:separate;border-spacing:2px;width:100%;min-width:300px;font-size:13px;font-variant-numeric:tabular-nums;text-align:center}
+.rr-grid th{font-weight:500;color:var(--color-fg-muted);padding:4px 2px}
+.rr-grid td{height:30px;padding:0 2px;border-radius:4px;color:var(--color-fg);background:color-mix(in srgb,var(--accent) calc(var(--v)*.62%),var(--color-panel))}
+.rr-grid td.is-none{background:none;color:var(--color-fg-muted)}
+.rr-svg{display:block;width:100%;height:auto;max-width:440px}
+.rr-svg text{fill:var(--color-fg);font:13px var(--font-anthropic-sans)}
+.rr-svg .is-soft{fill:var(--color-fg-muted);font-size:12px}
+.rr-real{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.rr-real li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--color-border-line)}
+.rr-real h3{margin:0;font-size:15.5px;font-weight:600;line-height:1.35}
+.rr-real p{margin:0;grid-column:1;color:var(--color-fg-muted);font-size:14px;line-height:1.5}
+.rr-real .rr-pair{grid-column:2;grid-row:1/span 2;display:grid;grid-template-columns:auto auto;gap:0 16px;text-align:right;align-content:center}
+.rr-pair small{font-size:12px;color:var(--color-fg-muted)}
+.rr-pair b{font:600 24px/1.15 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.rr-pair b:last-child{color:var(--accent)}
+@media (max-width:860px){.rr-calc,.rr-two{grid-template-columns:minmax(0,1fr)}.rr-form,.rr-out{padding:20px}}
+@media (max-width:480px){.rr-real li{grid-template-columns:minmax(0,1fr)}.rr-real .rr-pair{grid-column:1;grid-row:auto;justify-content:start;text-align:left;gap:0 26px}.rr-bars div{grid-template-columns:122px minmax(0,1fr) 42px}.rr-grid{font-size:12px}}
+</style>
+
+<div class="tc rr" data-theme="editorial" id="rr">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Rain Rule · Men’s T20s</p>
+    <h1 class="tc-title">Rain shouldn’t change who’s winning</h1>
+    <p class="tc-lede">When overs are lost, our rule sets the target that leaves the chase <b>exactly as likely as it was</b>. Put in any T20 and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
+  </header>
+
+  <section class="rr-calc" aria-label="Rain calculator">
+    <form class="rr-form" id="rr-form" novalidate>
+      <fieldset>
+        <legend>First innings</legend>
+        <div class="rr-in">
+          <label>Runs<input id="rr-runs" inputmode="numeric" autocomplete="off" value="214"></label>
+          <label data-cut hidden>Overs faced<input id="rr-faced" inputmode="decimal" autocomplete="off" value="13"></label>
+          <label data-cut hidden>Wickets down<input id="rr-out" inputmode="numeric" autocomplete="off" value="4"></label>
+        </div>
+        <label><input type="checkbox" id="rr-cut"> Rain ended it early</label>
+      </fieldset>
+      <fieldset>
+        <legend>When did it rain on the chase?</legend>
+        <div class="rr-when" id="rr-when">
+          <button type="button" data-when="before" aria-pressed="true">Before it began</button>
+          <button type="button" data-when="during" aria-pressed="false">In the middle</button>
+          <button type="button" data-when="end" aria-pressed="false">It never restarted</button>
+        </div>
+        <ol class="rr-breaks" id="rr-breaks" hidden></ol>
+        <div class="rr-in">
+          <label data-for="before">Overs to chase in<input id="rr-overs" inputmode="decimal" autocomplete="off" value="15"></label>
+          <label data-for="during end" hidden>Chasers’ runs<input id="rr-score" inputmode="numeric" autocomplete="off" value="75"></label>
+          <label data-for="during end" hidden>Wickets down<input id="rr-down" inputmode="numeric" autocomplete="off" value="4"></label>
+          <label data-for="during end" hidden>Overs bowled<input id="rr-bowled" inputmode="decimal" autocomplete="off" value="9"></label>
+          <label data-for="during" hidden>Overs lost<input id="rr-lost" inputmode="decimal" autocomplete="off" value="4"></label>
+        </div>
+        <p class="rr-err" id="rr-err" role="alert" hidden></p>
+        <div class="rr-try">
+          <button type="button" id="rr-more" hidden>It rained again later</button>
+          <button type="button" id="rr-undo" hidden>Remove the last break</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Or try a real one</legend>
+        <div class="rr-try" id="rr-try"></div>
+      </fieldset>
+    </form>
+    <div class="rr-out" id="rr-result" aria-live="polite"><p>Loading the numbers…</p></div>
+  </section>
+
+  <section class="rr-sec">
+    <h2 class="tc-h2">Did it pass?</h2>
+    <p class="tc-p">We stopped and shortened 2,737 full T20 chases from 2022 to 2026 on paper. Each season was judged with numbers from earlier seasons only.</p>
+    <div class="rr-two">
+      <div class="rr-sec">
+        <h3 class="tc-h3">The side in front went on to win</h3>
+        <dl class="rr-bars" id="rr-leader"></dl>
+        <p class="tc-note">Chases stopped at every over from the 5th. Ours beat both D/L versions by 2 to 3 points.</p>
+      </div>
+      <div class="rr-sec">
+        <h3 class="tc-h3">How far a new target moved the chance of winning</h3>
+        <dl class="rr-bars" id="rr-moved"></dl>
+        <p class="tc-note">Percentage points, lower is better. DLS moved it towards the chasers by about 4 on average.</p>
+      </div>
+    </div>
+    <div class="rr-two">
+      <div class="rr-sec">
+        <h3 class="tc-h3">“Level” with the rule, yet how many won?</h3>
+        <div id="rr-level"></div>
+      </div>
+      <div class="rr-sec">
+        <h3 class="tc-h3">Why the two rules differ</h3>
+        <p class="tc-p">DLS asks if the chasers are keeping pace with the score. Every chase starts level, whether it’s for 120 or 220. Ours asks who’d have won, so a side chasing 220 starts behind.</p>
+        <p class="tc-p">That’s a choice, and you may prefer theirs. In middling chases of 165 to 182, ours picked the leader <b>no better</b> than DLS. Its shortened targets were fairer at every size.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rr-sec">
+    <h2 class="tc-h2">Real matches where the target was most unfair</h2>
+    <p class="tc-p" id="rr-real-note"></p>
+    <ol class="rr-real" id="rr-new"></ol>
+    <h3 class="tc-h3">Stopped for good, and ours says otherwise</h3>
+    <ol class="rr-real" id="rr-stopped"></ol>
+  </section>
+
+  <div class="rr-two">
+    <section class="rr-sec">
+      <h2 class="tc-h2">What’s left of an innings</h2>
+      <p class="tc-p">Share of a chase still to come, in percent, by overs left and wickets down.</p>
+      <div class="tc-seg" id="rr-which" style="width:fit-content"><button type="button" data-which="ours" aria-pressed="true">Ours</button><button type="button" data-which="table" aria-pressed="false">D/L table</button></div>
+      <div class="rr-scroll" tabindex="0" role="region" aria-label="Share of a chase still to come"><table class="rr-grid" id="rr-grid"></table></div>
+      <p class="tc-note">For a target of 170. A dash means fewer than 30 real chases have been there. The D/L table is the one published in 2002.</p>
+    </section>
+    <section class="rr-sec">
+      <h2 class="tc-h2">Is a wicket worth less now?</h2>
+      <p class="tc-p">Runs a wicket takes off a first innings. It looks a little cheaper than it was, but the ranges overlap, so we can’t be sure.</p>
+      <div id="rr-wickets"></div>
+    </section>
+  </div>
+
+  <details class="tc-details">
+    <summary>What we know and don’t</summary>
+    <ul>
+      <li><b>Today’s DLS numbers aren’t public.</b> Ours is a rebuild from <span id="rr-targets"></span> real targets since 2015. For chases that never restarted, <span id="rr-close"></span> of its scores are within two runs of the official one. Some miss by more.</li>
+      <li><b>One-day matches are missing.</b> Our rule was clearly better than plain run rate there, but on 342 chases it wasn’t clearly better than D/L. So we don’t offer it.</li>
+      <li><b>Our target depends on the chase so far.</b> A side well ahead gets a gentler one than a side behind. DLS ignores that.</li>
+      <li><b>Both sides are taken as average.</b> The rule doesn’t know who’s batting next or how the pitch has changed.</li>
+      <li><b>A first innings that stopped and restarted isn’t covered</b>, because we haven’t tested it.</li>
+      <li>Fitted on 6,656 full T20s: internationals between full members and 11 leagues, 2005 to 2026.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/rain-engine.js"></script>
+<script src="../assets/rain.js"></script>
