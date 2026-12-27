@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Cricket: how any bowler would go in any format</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How would he go where he’s never bowled?">
+<meta property="og:description" content="One model of every ball, from Tests to eleven T20 leagues.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/one-cricket/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/one-cricket.png?v=8c6a118e">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How would he go where he’s never bowled: One model of every ball, from Tests to eleven T20 leagues.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="How expensive would he be in a format he has never bowled in? One model of every ball in Tests, ODIs, T20Is and 11 T20 leagues.">
+<link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
+<script>window.ONE_CRICKET_DATA = "../data/one-cricket/bowlers.json?v=1e81be2f";</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../one-cricket/" aria-current="page">One Cricket</a>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- One Cricket: how any bowler is, or would be, scored off in every competition. Drawn by assets/one-cricket.js from
+     data/one-cricket/bowlers.json (scripts/one_cricket_page.py). The test numbers come from data/one-cricket/tests (scripts/one_cricket_backtest.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.oc{display:flex;flex-direction:column;gap:22px}
+.oc [hidden]{display:none!important}
+#oc-body{display:flex;flex-direction:column;gap:22px}
+.oc-find{position:relative;max-width:420px}
+.oc-find label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.oc .oc-find input{width:100%;height:44px;padding:0 12px;font-size:16px}
+.oc .tc-seg{align-self:flex-start;max-width:100%}
+#oc-found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin-top:4px;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#oc-found button:hover,#oc-found button:focus-visible{border-color:var(--accent)}
+#oc-found small,.oc li small{color:var(--color-fg-muted)}
+#oc-man{scroll-margin-top:76px}
+#oc-name{margin:0;font:600 clamp(26px,3.6vw,38px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em;outline:none}
+#oc-headline{margin:0;font-size:17px;line-height:1.5;max-width:var(--measure)}
+.oc-list{list-style:none;margin:0;padding:0}
+.oc-row{display:grid;grid-template-columns:158px minmax(0,1fr) 66px 52px;gap:0 14px;align-items:center;min-height:42px;border-bottom:1px solid var(--color-border-line)}
+.oc-name{font-size:14px;font-weight:600;line-height:1.25}
+.oc-name small{display:block;font-size:12px;font-weight:400}
+.oc-num{text-align:right;font-size:14.5px;color:var(--color-fg-muted)}
+b.oc-num{color:var(--accent);font-weight:650}
+.oc-head{min-height:30px;font-size:12px;color:var(--color-fg-muted)}
+.oc-head .oc-num{font-size:12px}
+.oc-scale{position:relative;display:flex;justify-content:space-between;white-space:nowrap}
+.oc-scale span:nth-child(2){position:absolute;transform:translateX(-50%)}
+.oc-track{position:relative;height:42px}
+.oc-track i{position:absolute;display:block}
+.oc-mid{top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.oc-range{top:15px;height:12px;border-radius:6px;background:var(--series-2);opacity:.24}
+.oc-said{top:12px;height:18px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--series-2)}
+.oc-real{top:14px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--color-panel)}
+.oc-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:13px;color:var(--color-fg-muted)}
+.oc-key span{display:inline-flex;align-items:center;gap:7px}
+.oc-key i{position:static;display:inline-block;margin:0}
+.oc-key .oc-range{width:30px}
+.oc details{margin-top:8px}
+.oc summary{cursor:pointer;min-height:32px;font-size:14px}
+.oc-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+.oc-two>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.oc-print{width:100%;border-collapse:separate;border-spacing:3px;font-size:14px}
+.oc-print th{padding:4px 6px;font-size:12.5px;font-weight:500;color:var(--color-fg-muted);text-align:center}
+.oc-print th[scope=row]{text-align:left}
+.oc-print td{padding:11px 4px;border-radius:6px;text-align:center;font-weight:600;background:var(--color-bg)}
+.oc-print .is-less{background:color-mix(in srgb,var(--color-ok) calc(var(--t)*46%),var(--color-bg))}
+.oc-print .is-more{background:color-mix(in srgb,var(--accent) calc(var(--t)*46%),var(--color-bg))}
+.oc-men{list-style:none;margin:0;padding:0;font-size:14.5px}
+.oc-men li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--color-border-line)}
+.oc-men li small{grid-row:2;grid-column:1;font-size:12.5px}
+.oc-men li>b{font-weight:650}
+.oc-men li>span{min-width:84px;text-align:right;color:var(--color-fg-muted);font-size:13px}
+.oc-men .oc-none{display:block;color:var(--color-fg-muted)}
+.oc-who{justify-self:start;min-height:26px;padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:3px;cursor:pointer}
+.oc-who:hover{color:var(--accent)}
+.oc-who:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.oc-scores{overflow-x:auto}
+.oc-scores table{width:100%;border-collapse:collapse;font-size:14px}
+.oc-scores th,.oc-scores td{padding:9px 10px 9px 0;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:bottom}
+.oc-scores th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted)}
+.oc-scores tr>:first-child{text-align:left}.oc-scores tr>:last-child{text-align:left;padding-left:12px}
+@media (max-width:760px){.oc-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .oc .tc-card{padding:16px 14px}
+  .oc-row{grid-template-columns:minmax(0,1fr) 58px 44px;padding-top:8px}
+  .oc-row .oc-track,.oc-row .oc-scale{grid-row:2;grid-column:1/-1}
+  .oc-track{height:32px}.oc-range{top:8px}.oc-said{top:5px}.oc-real{top:7px}
+  .oc-name small{display:inline;margin-left:6px}
+  .oc-key .oc-range,.oc-key .oc-said,.oc-key .oc-real{top:auto}
+  .oc-scores tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+  .oc-scores th,.oc-scores td{padding:2px 0;border:0;text-align:left}
+  .oc-scores tr>:first-child,.oc-scores tr>:last-child{grid-column:1/-1;padding-left:0}
+  .oc-scores tbody tr>:first-child,.oc-scores tbody tr>:last-child{font-weight:600}
+  .oc-scores small{font-weight:400}
+}
+</style>
+
+<div class="tc oc" data-theme="editorial" id="oc">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">One Cricket · Data through 21 December 2026</p>
+    <h1 class="tc-title">How would he go where he’s never bowled?</h1>
+    <p class="tc-lede">One model of every ball in men’s Tests, ODIs, T20Is and 11 T20 leagues. It gives each bowler a few hidden skills that go with him everywhere, then says <b>how expensive he would be</b> in any of them. It can’t say how many wickets he would take: we tried, and it failed.</p>
+  </header>
+  <p class="tc-vh" id="oc-live" role="status" aria-live="polite"></p>
+  <p class="tc-note" id="oc-wait">Loading 1,347 bowlers…</p>
+  <div id="oc-body" hidden>
+    <section class="tc-card" id="oc-man" aria-labelledby="oc-name">
+      <div class="oc-find"><label for="oc-q">Find a bowler</label><input class="tc-search" type="search" id="oc-q" placeholder="Anderson, Narine, Starc…" autocomplete="off"><div id="oc-found"></div></div>
+      <div><h2 id="oc-name" tabindex="-1"></h2><p class="tc-note" id="oc-about"></p></div>
+      <p id="oc-headline"></p>
+      <div class="tc-seg" id="oc-view" role="group" aria-label="Show"><button type="button" data-view="comp" aria-pressed="true">By competition</button><button type="button" data-view="phase" aria-pressed="false">By part of the innings</button></div>
+      <p class="oc-key"><span><i class="oc-said"></i>forecast from the rest of his cricket</span><span><i class="oc-range"></i>four in five should land in here</span><span><i class="oc-real"></i>what really happened</span></p>
+      <div id="oc-chart"></div>
+      <p class="tc-note">For a place he has bowled in, the forecast is made with that part of his record hidden. Runs off the bat only, no wides or no-balls. The real figure allows for when, where and to whom he bowled, so it isn’t his career economy rate. Fewer than 120 balls in one place is too few to compare.</p>
+    </section>
+    <section class="tc-card oc-two">
+      <div><h2 class="tc-h3">What he gives away</h2><div id="oc-print"></div><p class="tc-note">Against the average bowler in the same situations, with everything known about him counted and small samples pulled towards the average. Where he hasn’t played, it’s the forecast.</p></div>
+      <div><h2 class="tc-h3">Scored off like him</h2><ul class="oc-men" id="oc-twins"></ul><p class="tc-note">The closest matches on those nine numbers. It says nothing about wickets or pace.</p></div>
+    </section>
+    <section class="tc-card">
+      <div class="tc-controls"><label>Competition <select class="dash-select" id="oc-comp"></select></label><label><input type="checkbox" id="oc-recent" checked> Only men who have bowled since 2025</label></div>
+      <p class="tc-note" id="oc-average"></p>
+      <h2 class="tc-h3" id="oc-never-h"></h2>
+      <p class="tc-note">Hardest to score off by forecast, among those who have never bowled there, with the range for a first 30 innings. The ranges overlap, so read it as a shortlist, not a ranking. It’s about runs only: a cheap bowler may take no wickets.</p>
+      <ol class="oc-men" id="oc-never"></ol>
+    </section>
+    <section class="tc-card">
+      <h2 class="tc-h3" id="oc-odd-h"></h2>
+      <p class="tc-note">Bowlers whose real record there is furthest outside what the rest of their cricket says. Some are true specialists. Some are the model’s mistakes, and some are luck: one man in five should be outside his range anyway.</p>
+      <div class="oc-two"><div><h3 class="tc-h3">Much cheaper than forecast</h3><ul class="oc-men" id="oc-cheap"></ul></div><div><h3 class="tc-h3">Much dearer than forecast</h3><ul class="oc-men" id="oc-dear"></ul></div></div>
+    </section>
+  </div>
+  <section class="tc-card">
+    <h2 class="tc-h3">Can you trust it?</h2>
+    <p class="tc-p">Partly, and here is which part. Every 1 January from 2021 to 2026 the model saw only earlier matches, then forecast the first 30 innings of every man who played somewhere new that year, if he had 200 balls on file elsewhere. It was up against two simpler guesses: the average newcomer to that competition, and one rating carried over from the rest of his cricket.</p>
+    <div class="oc-scores" tabindex="0" role="region" aria-label="Test results"><table>
+      <thead><tr><th scope="col">Size of the error, lower is better</th><th scope="col">Average newcomer</th><th scope="col">One rating</th><th scope="col">This model</th><th scope="col"></th></tr></thead>
+      <tbody><tr><td>How a bowler is scored off, new competition<br><small>971 first appearances</small></td><td>4.20</td><td>3.55</td><td>3.36</td><td>Passed</td></tr>
+<tr><td>The same, new part of the innings<br><small>453 first appearances</small></td><td>4.45</td><td>4.07</td><td>3.85</td><td>Passed</td></tr>
+<tr><td>A bowler’s total runs, new competition<br><small>971 first appearances</small></td><td>1.16</td><td>1.05</td><td>1.02</td><td>Ahead of the newcomer; not proven against one rating</td></tr>
+<tr><td>A bowler’s wickets, new competition<br><small>971 first appearances</small></td><td>1.05</td><td>1.05</td><td>1.06</td><td>Failed</td></tr>
+<tr><td>A batter’s runs and dismissals, new competition<br><small>1,088 first appearances</small></td><td>5.69</td><td>4.94</td><td>4.98</td><td>Failed</td></tr></tbody>
+    </table></div>
+    <p class="tc-p"><b>What passed.</b> How a bowler is scored off (ones and twos, fours, sixes) travels with him, to a new competition and to a new part of the innings. Total runs, the figure most people want, are a weaker claim: the model beat the average newcomer, but not provably the single rating. Over 30 innings luck hides most of the difference: its typical miss is 7.2%, the single rating’s 7.2% and the average newcomer’s 7.6%.</p>
+    <p class="tc-p"><b>What failed.</b> Wickets: on 2021–2026 nothing we tried said how often a man would take them somewhere new any better than “like the average newcomer”. Batting: the model beat the average newcomer, but not the single rating, so there are no batters here.</p>
+    <p class="tc-p"><b>A rule we bent.</b> We wrote down beforehand that bowling would be judged on runs and wickets together. On that rule it failed. We split them after seeing the result, and publish the runs because they passed on both sets of years, 2012–2020 and 2021–2026.</p>
+    <p class="tc-p"><b>What it can’t know.</b> Players are picked for reasons that aren’t in these numbers: first-class form, fitness, pace, a new trick. Tests here start in December 2001, and 4.3 million balls by these bowlers are counted. ODIs and T20Is are those between full members, and Afghanistan’s matches are missing. A long Test career strays further from the forecast than a first 30 innings does, so Test ranges have been widened to fit.</p>
+  </section>
+</div>
+<script src="../assets/one-cricket-core.js?v=060c5eca"></script>
+<script src="../assets/one-cricket.js?v=686604aa"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>
