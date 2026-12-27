@@ -6,6 +6,7 @@
 c.born[p]      birth date in decimal years (nan where nobody has it); c.style[p] how he bowls
 c.y[k][p, i]   what man p did in year c.y0 + i, for k in m (matches he batted or bowled in), runs, outs, h (hundreds), w (wickets), f (five-fors)
 c.n[t, i]      matches his team t played that year; c.team[p, i] is the team he last played for by then (-1 before his debut)
+c.show[p] his name for a page (T20Is: his full name where he has played Tests or ODIs), c.lastday[p] the date of his last match
 
 Reads data/tests/hist_tests_box.json, data/white-ball/hist_odi_box.json and data/white-ball/wb_ml_T20I.json (T20Is between full members
 and World Cup matches only, so totals there are a little under the official ones). Birth dates: the players_info.csv of the two archives in
@@ -83,13 +84,15 @@ def load(fmt):
     for t, i in zip(sides, year):
         for s in t:
             n[s, i - y0] += 1
-    seen, last = set(), {}
+    day = [str(r[1 if fmt == 't20i' else 0])[:10] for r in d['matches']]
+    seen, last, lastday = set(), {}, [''] * P
     for rows, keys in ((bat, ('runs', 'outs', 'h')), (bowl, ('w', 'f'))):
         for p, m, t, *v in rows:
             i = year[m] - y0
             if (p, m) not in seen:
                 seen.add((p, m))
                 y['m'][p, i] += 1
+                lastday[p] = max(lastday[p], day[m])
             if teams[t] in FULL:
                 last[p, i] = t
             for k, x in zip(keys, v):
@@ -116,7 +119,8 @@ def load(fmt):
             if k not in b and ' ' in names[p] and len(hit) == 1 and 16 <= debut - hit[0][0] <= 40:
                 born[p], style[p] = hit[0][:2]
     c = SimpleNamespace(fmt=fmt, names=names, ids=ids, teams=teams, full=np.array([t in FULL for t in teams]), born=born, style=style,
-                        y=y, n=n, team=team, y0=y0, y1=y1, last_date=max(str(r[1 if fmt == 't20i' else 0]) for r in d['matches']))
+                        lastday=lastday, show=list(names),
+                        y=y, n=n, team=team, y0=y0, y1=y1, last_date=max(day))
     if fmt == 't20i':
         lend_births(c)
     return c
@@ -133,12 +137,16 @@ def lend_births(c):
         for p, k in enumerate(o.ids):
             t = o.team[p, -1]
             if t >= 0 and by_id.get(k) and o.y['m'][p, 2000 - o.y0:].sum():
-                got.setdefault((by_id[k], o.teams[t]), set()).add((o.born[p], o.style[p]))
+                got.setdefault((by_id[k], o.teams[t]), set()).add((o.born[p], o.style[p], o.names[p]))
     for p, name in enumerate(c.names):
         t = c.team[p, -1]
-        hit = {x for x in got.get((name, c.teams[t]), ()) if x[0] == x[0]} if t >= 0 else ()
+        hit = got.get((name, c.teams[t]), ()) if t >= 0 else ()
+        full = {x[2] for x in hit}
+        if len(full) == 1:
+            c.show[p] = full.pop()
+        hit = {x[:2] for x in hit if x[0] == x[0]}
         if len(hit) == 1:
-            c.born[p], c.style[p] = next(iter(hit))
+            c.born[p], c.style[p] = hit.pop()
 
 
 if __name__ == '__main__':

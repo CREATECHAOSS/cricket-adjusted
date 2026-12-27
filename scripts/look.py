@@ -392,8 +392,22 @@ def one_cricket(page, shot):
     shot('narine', full_page=True)
 
 
+def careers(page, shot):
+    page.locator('#cf-extra').wait_for()
+    page.wait_for_timeout(1000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#cf-format button').nth(1).click()
+    page.wait_for_timeout(800)
+    page.locator('#cf-q').fill('gill')
+    page.keyboard.press('Enter')
+    page.locator('#cf-when button').nth(1).click()
+    page.wait_for_timeout(500)
+    shot('gill', full_page=True)
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'one-cricket': ('one-cricket/', one_cricket), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
