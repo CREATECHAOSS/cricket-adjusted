@@ -461,6 +461,29 @@ def myths(page, shot):
         press(page, 'Close')
 
 
+def stat_machine(page, shot):
+    page.locator('.sm-row').first.wait_for()
+    page.locator('#sm-map canvas').wait_for()
+    shot('all', full_page=True)
+    page.get_by_role('button', name='Tests', exact=True).click()
+    page.locator('#sm-find').fill('pant')
+    page.locator('#sm-hits button').first.wait_for()
+    page.locator('#sm-find').scroll_into_view_if_needed()
+    shot('search')
+    page.locator('#sm-hits button').first.click()
+    page.locator('#sm-man').get_by_text('RR Pant').wait_for()
+    page.locator('#sm-h-man').scroll_into_view_if_needed()
+    shot('pant')
+    page.get_by_role('button', name='Bowlers', exact=True).click()
+    page.locator('#sm-man').get_by_text('Test bowlers', exact=False).wait_for()
+    page.locator('#sm-map canvas').scroll_into_view_if_needed()
+    box = page.locator('#sm-map canvas').bounding_box()
+    page.mouse.move(box['x'] + box['width'] * .45, box['y'] + box['height'] - 12)
+    shot('map')
+    page.locator('details.tc-card summary').click()
+    shot('bowlers', full_page=True)
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
