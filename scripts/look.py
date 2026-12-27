@@ -391,8 +391,21 @@ def wins(page, shot):
     shot('t20is', full_page=True)
 
 
+def sides(page, shot):
+    page.locator('#gs-best button').first.wait_for()
+    shot('odis', full_page=True)
+    page.get_by_role('button', name='Reigns').click()
+    page.get_by_role('button', name='Most surprising').click()
+    page.locator('#gs-chart svg').hover()
+    page.wait_for_timeout(400)
+    shot('hover')
+    press(page, 'T20 leagues')
+    page.wait_for_timeout(400)
+    shot('leagues', full_page=True)
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'sides': ('sides/', sides), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
