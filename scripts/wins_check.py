@@ -14,6 +14,11 @@ The rule, written before the years from FINAL on were looked at. A format is pub
 On the years for tuning, (c) was tried three ways. Against stand-ins everywhere ODIs fell short (0.53 for each 1), because strong sides have better
 men waiting. His own side's stand-ins of the time gave 0.93, but some of them played in the very matches being judged. So only the side's
 earlier stand-ins count, which gave 0.71 to 0.91.
+
+The last look, 2024 to 2026: ODIs and T20Is passed (b). The T20 leagues didn't: nothing here beat a coin. Tests didn't either, by 10 points with a range
+of -30 to +53 on 122 matches, too few to tell a weak number from bad luck. So one second look at Tests was planned, and committed before it was run
+(--second): the Tests of 1905 to 1984, which no forecast here had touched, together with those of 2024 to 2026, nothing in the model changed. Player
+wins must have the lower log loss against both baselines on all of them together. Whatever it says is the verdict.
 """
 import json
 import sys
@@ -34,7 +39,7 @@ def home(T):
     return (m.country == m.t0).astype(float).to_numpy() - (m.country == m.t1).astype(float).to_numpy()
 
 
-def adds_up(T, split):
+def adds_up(T, split, on=None):
     """Side-seasons from `split` on, with the price of a win fixed on the matches before it."""
     early = (T.m.year < split).to_numpy()
     V = value(T, price=early)
@@ -46,8 +51,9 @@ def adds_up(T, split):
     raw -= np.repeat(raw.reshape(-1, 2).mean(1), 2)                # extras and run outs are nobody's
     res = np.c_[T.m.res, 1 - T.m.res].ravel()
     d = pd.DataFrame(dict(team=T.team.ravel(), when=np.repeat(T.when.to_numpy(), 2), year=np.repeat(T.m.year.to_numpy(), 2), res=res, war=war, raw=raw, n=1))
-    base = d[d.year < split].res.mean() - d[d.year < split].war.mean()
-    g = d[d.year >= split].groupby(['when', 'team']).agg(n=('n', 'sum'), won=('res', 'sum'), war=('war', 'sum'), raw=('raw', 'sum'), year=('year', 'first')).reset_index()
+    base = .5 - (d.war[(d.year < split) & (True if on is None else np.repeat(on, 2))]).mean()
+    d['on'] = True if on is None else np.repeat(on, 2)
+    g = d[(d.year >= split) & d.on].groupby(['when', 'team']).agg(n=('n', 'sum'), won=('res', 'sum'), war=('war', 'sum'), raw=('raw', 'sum'), year=('year', 'first')).reset_index()
     g = g[g.n >= 5]
     g['by_war'], g['by_margin'] = base * g.n + g.war, g.n / 2 + g.raw
     f = lambda c: dict(r=round(float(np.corrcoef(g[c] / g.n, g.won / g.n)[0, 1]), 3), slope=round(float(np.polyfit(g[c] / g.n, g.won / g.n, 1)[0]), 3), off=round(float(np.sqrt(((g[c] - g.won) ** 2).mean())), 2),
@@ -167,7 +173,7 @@ def steady(x):
     return noise / real
 
 
-def missing(T, x, first=0, last=9999, own=True):
+def missing(T, x, first=0, last=9999, own=True, on=None):
     """Matches a regular missed. A regular played at least 7 of his side's last 10 and played for it again within the next 10. His number is his
     wins a match over the matches he did play, pulled in by what chance adds, so the matches he missed have no say in it. Sides are compared
     with themselves, in spells of three years. own: he is held against his own side's stand-ins of the time, not stand-ins everywhere."""
@@ -194,7 +200,7 @@ def missing(T, x, first=0, last=9999, own=True):
         lost[ms.m, ms.side], gone_n[ms.m, ms.side] = gone @ rate[pi], gone.sum(1)
     lost -= gone_n * waiting
     y = T.m.year.to_numpy()
-    use = (y >= first) & (y <= last)
+    use = (y >= first) & (y <= last) & (True if on is None else on)
     a = pd.factorize(np.r_[T.m.comp + T.m.t0, T.m.comp + T.m.t1])[0].reshape(2, -1)
     s = np.unique(a * 1000 + (y - 1870) // 3, return_inverse=True)[1].reshape(2, -1)
     n, r = s.max() + 1, np.arange(T.M)
@@ -227,7 +233,44 @@ def check(fmt, final=False):
     return out
 
 
+def second():
+    """The second look at Tests: 1905-1984, never forecast before, and 2024-2026 again. Each year from the years before it."""
+    T = Table('TEST')
+    F = pd.concat([features(T, y) for y in [*range(1895, 1985), *range(FROM['TEST'], 2027)]], ignore_index=True)
+    F['elo'] = elo(T)[F.m]
+    parts = [forecast(F, 1905, 1984), forecast(F[F.year >= FROM['TEST']], FINAL, 2026)]
+    rows = pd.concat([p[0] for p in parts])
+    miss = {k: np.r_[parts[0][2][k], parts[1][2][k]] for k in MODELS}
+    right = {k: np.r_[parts[0][1][k], parts[1][1][k]] for k in MODELS}
+    block = (rows.year.astype(str) + [''.join(sorted((T.m.t0[i], T.m.t1[i]))) for i in rows.m]).to_numpy()
+    out = {}
+    for name, on in (('together', rows.year > 0), ('1905-1984', rows.year < 1985), ('2024-2026', rows.year > 2000)):
+        on = on.to_numpy()
+        out[name] = dict(matches=int(on.sum()), models={k: dict(loss=round(miss[k][on].mean() * 1000, 1), gap=gap(miss['player wins'][on], miss[k][on], block[on]),
+                         right=round(float(((right[k] > .5) == (rows.res > .5))[on & (rows.res != .5)].mean()), 3)) for k in MODELS})
+    return out
+
+
+def apart():
+    """(a) and (c) for T20Is and the leagues on their own."""
+    T = Table('T20')
+    x = per_match(T, value(T))
+    out = {}
+    for name, on in (('T20I', T.m.comp == 'T20I'), ('leagues', T.m.comp != 'T20I')):
+        out[name] = dict(adds=adds_up(T, FROM['T20'] + 5, on.to_numpy()), adds_final=adds_up(T, FINAL, on.to_numpy()), missing=missing(T, x, on=on.to_numpy()))
+    return out
+
+
 if __name__ == '__main__':
+    for flag, job in (('--second', second), ('--apart', apart)):
+        if flag in sys.argv:
+            r = job()
+            (DATA / f'check{flag[1:]}.json').write_text(json.dumps(r, indent=1), encoding='utf-8')
+            for k, v in r.items():
+                print(k, v.get('matches', ''))
+                for a, b in (v['models'] if 'models' in v else v).items():
+                    print('    ', a, b)
+            sys.exit()
     final = '--final' in sys.argv
     for fmt in [a for a in sys.argv[1:] if not a.startswith('--')] or ['TEST', 'ODI', 'T20']:
         r = check(fmt, final)
