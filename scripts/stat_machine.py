@@ -16,7 +16,7 @@ wickets down, balls faced, place in the order, kind of bowling, ball of the over
 record in OTHER matches and against OTHER men, then how the rest of the match went. A player's own record is never in it, so
 one half of his matches cannot leak into the other. Batters are those who bat in the top seven, bowlers those who bowl regularly.
 
-For each candidate, over 8 random halvings of each man's matches:
+For each candidate, over 6 random halvings of each man's matches:
   t         does it repeat? (mean product of the two halves, players as the unit)
   avsr_t    the same, once what it shares with average, strike rate and the facts of a career is taken off;
   new_t     and once dots, fours and sixes are taken off too. The shares come from products ACROSS halves, so

@@ -1,0 +1,197 @@
+<!-- The Stat Machine: 50,000 made-up statistics and the ones that turned out to be about the player. Drawn by assets/stat-machine.js from
+     data/stat-machine/ (scripts/stat_machine.py tests, scripts/stat_machine_page.py writes). Numbers in double braces are filled in by build.py. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.sm [hidden]{display:none!important}
+.sm{gap:44px}
+.sm section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.sm-head{display:grid;gap:8px}
+.sm-funnel{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--color-border-line)}
+.sm-funnel li{padding:14px 18px 0 0;font-size:14px;line-height:1.45;color:var(--color-fg-muted)}
+.sm-funnel b{display:block;font:600 clamp(26px,4vw,42px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em;color:var(--color-fg);font-variant-numeric:tabular-nums}
+.sm-funnel li:last-child b{color:var(--accent)}
+.sm-night{--speck:#27374c;--lit:#ffc46b;background:#0d1826;color:#e9eef5;border-radius:12px;padding:24px;display:grid;gap:18px}
+.sm-night p{margin:0;color:#b4c0cf;font-size:14px;line-height:1.55;max-width:var(--measure)}
+.sm-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 32px}
+.sm-field h3{margin:0;font:600 19px/1.2 var(--font-anthropic-serif)}
+.sm-field figure{margin:0;display:grid;gap:5px;min-width:0}
+.sm-field figcaption{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:1.3;color:#b4c0cf}
+.sm-field figcaption b{color:#ffc46b;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sm-field figcaption b.is-none{color:#b4c0cf}
+.sm-field canvas{display:block;width:100%}
+.sm-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px;background:color-mix(in srgb,var(--color-panel) 95%,transparent);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.sm-bar p{margin:0;font-size:13px;color:var(--color-fg-muted)}
+.sm-ask{position:relative;max-width:440px}
+.sm-ask label{display:block;font-size:14px;font-weight:600;margin-bottom:6px;letter-spacing:0;text-transform:none;color:var(--color-fg)}
+.sm-ask input{box-sizing:border-box;width:100%;height:46px;padding:0 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:16px}
+.sm-ask input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.sm-hits{position:absolute;z-index:10;left:0;right:0;top:100%;margin-top:4px;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:10px;box-shadow:var(--cds-shadow-popover);overflow:hidden}
+.sm-hits button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:8px 14px;border:0;background:none;color:inherit;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.sm-hits button:hover,.sm-hits button:focus-visible{background:var(--accent-soft)}
+.sm-hits small{color:var(--color-fg-muted);white-space:nowrap}
+.sm-hits p{margin:0;padding:12px 14px;font-size:14px;color:var(--color-fg-muted)}
+.sm-rows{display:grid;gap:0;margin:0}
+.sm-row{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,2fr) minmax(150px,1.25fr);gap:4px 18px;align-items:center;padding:9px 0;border-top:1px solid var(--color-border-line);font-size:14px;line-height:1.35}
+.sm-row dt{font-weight:600}
+.sm-row dt small{display:block;font-weight:400;color:var(--color-fg-muted);font-size:12.5px}
+.sm-row dd{margin:0}
+.sm-row dd:last-child{color:var(--color-fg-muted);font-size:13px}
+.sm-row.is-clear dd:last-child{color:var(--color-fg)}
+.sm-track{position:relative;height:22px;background:linear-gradient(var(--cds-chart-axis),var(--cds-chart-axis)) 50% 0/1px 100% no-repeat}
+.sm-track i{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--cds-chart-reference);opacity:.55}
+.sm-track u{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--cds-chart-reference);box-shadow:0 0 0 2px var(--color-panel)}
+.is-clear .sm-track i,.is-clear .sm-track u{background:var(--series-1)}
+.sm-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--color-fg-muted)}
+.sm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr));gap:16px}
+.sm-cards .tc-card{gap:10px}
+.sm-forest{display:grid;gap:1px;font-size:13px}
+.sm-forest h4{margin:4px 0 2px;font:600 12.5px/1.2 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.sm-forest div{display:grid;grid-template-columns:minmax(0,118px) minmax(0,1fr) 52px;gap:10px;align-items:center;min-height:23px}
+.sm-forest span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-forest b{text-align:right;font-weight:600;white-space:nowrap}
+.sm-forest .sm-track{background:none;height:18px}
+.sm-forest .sm-track s{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.sm-forest .sm-track i{background:var(--series-1)}
+.sm-forest .sm-track u{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--series-1)}
+.sm-facts{margin:auto 0 0;padding:10px 0 0;border-top:1px solid var(--color-border-line);font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
+.sm-plot{position:relative}
+.sm-plot canvas{display:block;width:100%;touch-action:pan-y}
+.sm-axis{position:relative;height:36px;font-size:12px;color:var(--color-fg-muted)}
+.sm-axis span{position:absolute;top:6px;transform:translateX(-50%);white-space:nowrap}
+.sm-axis span:first-child{transform:none}.sm-axis span:last-child{transform:translateX(-100%)}
+.sm-plot .tc-tip{white-space:normal;width:max-content;max-width:240px}
+.sm-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:13px;color:var(--color-fg-muted)}
+.sm-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.sm-wait{display:grid;font-size:14px}
+.sm-wait div{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) 128px;gap:14px;align-items:center;min-height:30px}
+.sm-wait .sm-track{background:linear-gradient(var(--cds-chart-grid),var(--cds-chart-grid)) 0 50%/100% 1px no-repeat}
+.sm-wait .sm-track i{left:0;background:var(--series-2);opacity:1}
+.sm-wait .sm-track u{background:var(--series-2)}
+.sm-wait .is-none .sm-track i{background:repeating-linear-gradient(90deg,var(--cds-chart-reference) 0 5px,transparent 5px 9px);height:2px;margin-top:-1px}
+.sm-wait .is-none .sm-track u{background:var(--color-panel);border:2px solid var(--cds-chart-reference);box-sizing:border-box}
+.sm-wait b{font-weight:600;text-align:right;white-space:nowrap}.sm-wait .is-none b{font-weight:400;color:var(--color-fg-muted)}
+.sm-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.35}
+.sm-table th,.sm-table td{padding:10px 12px 10px 0;text-align:left;vertical-align:top;border-top:1px solid var(--color-border-line);font-weight:400}
+.sm-table thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--color-fg-muted)}
+.sm-table tbody th{min-width:0}
+.sm-table small{display:block;color:var(--color-fg-muted);font-size:12.5px}
+.sm-table b{font-weight:600}
+.sm-table .is-nothing b,.sm-table .is-blank{color:var(--color-fg-muted);font-weight:400}
+.sm-table .is-real b{color:var(--accent)}
+.sm-table .is-group th{padding-top:22px;font:600 17px/1.2 var(--font-anthropic-serif);border-top:0}
+.sm-fine{display:grid;gap:12px}
+.sm-fine p,.sm-fine li{line-height:1.6;max-width:var(--measure)}
+.sm-fine ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+@media (max-width:760px){
+  .sm{gap:36px}
+  .sm-funnel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sm-night{padding:18px 14px}
+  .sm-field{grid-template-columns:minmax(0,1fr)}
+  .sm-field>div+div{margin-top:14px}
+  .sm-row{grid-template-columns:minmax(0,1fr);gap:3px;padding:11px 0}
+  .sm-bar p{display:none}
+  .sm-wait div{grid-template-columns:minmax(0,104px) minmax(0,1fr) 92px;gap:10px;font-size:13px;min-height:38px;line-height:1.2}
+  .sm-table{font-size:13px}
+  .sm-table th,.sm-table td{padding-right:8px}
+  .sm-table small{font-size:11.5px}
+}
+@media (min-width:761px){.sm-field{grid-auto-flow:column;grid-template-rows:auto}.sm-field>div{display:grid;gap:12px;align-content:start}}
+@media (max-width:760px){.sm-field>div{display:grid;gap:12px}}
+</style>
+
+<div class="tc sm" data-theme="editorial" id="sm">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Stat Machine · Data through {{stat_machine.through}}</p>
+    <h1 class="tc-title">Which cricket stats are real?</h1>
+    <p class="tc-lede">A program made up {{SM_TRIED}} statistics about batters and bowlers, from “singles off off-spin” to “wickets in his first over”. It tried every one on {{SM_BALLS}} million balls, asking one thing: does this say something about the player, or was it luck?</p>
+    <ol class="sm-funnel">
+      <li><b>{{SM_TRIED}}</b> made up and tested</li>
+      <li><b>{{SM_REPEAT}}</b> say something about the player: they come out the same way in his other matches and the year after</li>
+      <li><b>{{SM_BEYOND}}</b> of those aren’t just average and strike rate again</li>
+      <li><b>{{SM_KEPT}}</b> are left once each has to add to the ones before it</li>
+    </ol>
+  </header>
+
+  <section aria-labelledby="sm-h-law">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-law">How he scores is his own. When he gets out mostly isn’t.</h2>
+      <p class="tc-p">“He’s different against spin.” “He’s a different bowler at the death.” The machine asked {{SM_COMPARE}} questions like that, setting each man against himself. Every speck below is one question, and it’s lit if the answer kept repeating.</p>
+    </div>
+    <div class="sm-night" id="sm-specks"><p>Loading the specks…</p></div>
+    <p class="tc-p">Batters have real habits in how they score. But out of {{SM_WKT}} ways of asking whether a man gets out, or gets wickets, more in one situation than another, <b>not one held up</b>. That doesn’t prove there’s nothing there: wickets are rare, so small differences could hide. If they’re there, they’re too small for these records to show. The nearest thing to an exception came from another sort of question: T20 batters do differ in how fast their risk of getting out climbs as the overs go by. As a check, {{SM_COINS}} stats made from coin tosses went through the same test. None passed.</p>
+  </section>
+
+  <div class="sm-bar" id="sm-bar" role="group" aria-label="Choose a format and a role"></div>
+
+  <section aria-labelledby="sm-h-man">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-man">Look a player up</h2>
+      <p class="tc-p">Where he stands on the stats that survived. The line is the 90% range. In the middle, he’s like everyone else.</p>
+    </div>
+    <div class="sm-ask"><label for="sm-find">Player</label><input id="sm-find" type="text" autocomplete="off" spellcheck="false" placeholder="Type a surname"><div class="sm-hits" id="sm-hits" hidden></div></div>
+    <p class="tc-vh" id="sm-live" role="status" aria-live="polite"></p>
+    <div class="tc-card" id="sm-man"><p class="tc-note">Loading the players…</p></div>
+  </section>
+
+  <section aria-labelledby="sm-h-kept">
+    <div class="sm-head"><h2 class="tc-h2" id="sm-h-kept"></h2><p class="tc-p" id="sm-kept-words"></p></div>
+    <div class="sm-cards" id="sm-kept"></div>
+  </section>
+
+  <section aria-labelledby="sm-h-map">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-map">From skill to luck</h2>
+      <p class="tc-p" id="sm-map-words"></p>
+    </div>
+    <div class="tc-card">
+      <p class="sm-key" id="sm-key"></p>
+      <div class="sm-plot" id="sm-map"></div>
+      <p class="tc-note" id="sm-map-note"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="sm-h-wait">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-wait">The stats everyone quotes</h2>
+      <p class="tc-p">How many balls before each one is as much about him as about luck. Below that it’s mostly luck. A dashed line means the machine never saw it repeat, and shows the fewest balls it could possibly need.</p>
+    </div>
+    <div class="tc-card"><div class="sm-wait" id="sm-wait"></div></div>
+  </section>
+
+  <section aria-labelledby="sm-h-grave">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-grave">The graveyard</h2>
+      <p class="tc-p">Things said on air every week, and whether they’re ever true of one man more than another. Teams may well bat worse in a chase. The question here is whether some batters are chasers and others aren’t. Where nothing showed, the small print is the fewest balls you’d have to watch him for even if the difference were as big as the records allow.</p>
+    </div>
+    <div class="tc-card"><table class="sm-table" id="sm-grave"></table></div>
+  </section>
+
+  <section aria-labelledby="sm-h-pairs">
+    <div class="sm-head">
+      <h2 class="tc-h2" id="sm-h-pairs">Does it matter who’s at the other end?</h2>
+      <p class="tc-p">Does he really have trouble with that one bowler? For scoring, yes: it repeats years later, even after allowing for how he plays that kind of bowling. For getting out to him, there’s nothing you could see, and even a pair who’ve met in different years has typically shared only {{SM_PAIR_BALLS}}, so a bunny is nearly always a story about a few balls. Partners and the bowler at the other end barely matter.</p>
+    </div>
+    <div class="tc-card"><table class="sm-table" id="sm-pairs"></table>
+      <p class="tc-note">Runs: the usual size of the difference, as a share of his scoring rate. Wickets: the biggest usual difference the records still allow. To check the test could see anything at all, made-up differences of 10% in runs and 20% in wickets were hidden in the same matches. It found them in all three formats.</p>
+    </div>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it was done, and what went wrong</summary>
+    <div class="sm-fine">
+      <p>Tests, ODIs and T20 internationals between the men’s Test-playing countries, and 11 T20 leagues: {{SM_MATCHES}} matches. Each ball is set against what’s usual for the league, year, over, wickets down, balls faced, place in the order, kind of bowling, ground, and how good the man at the other end is in his other matches. What’s left is added up for each man in each match.</p>
+      <ul>
+        <li><b>Made up, not picked.</b> The machine joins a thing to count, a situation (or two) and a way of measuring it. No one chose which to try.</li>
+        <li><b>Does it repeat?</b> A man’s matches are split in two at random, six times over. A real trait agrees in both halves and again from one year to the next.</li>
+        <li><b>Men kept back.</b> Half of all players were set aside. The {{SM_RUNGS}} stats for the final list were chosen on the other half and written down before the ones kept back were looked at. {{SM_HELD}} repeated there; {{SM_KEPT}} also added something to the ones before them. Nothing was swapped in for those that fell.</li>
+        <li><b>Batters</b> means men who bat in the top seven. Bowlers are regular ones. Both need at least 200 balls.</li>
+        <li><b>The numbers shown</b> are pulled towards the usual, more for a man with fewer balls, so they’re estimates of what he’s like and not a count of what happened.</li>
+      </ul>
+      <p><b>The first try failed.</b> It asked whether a stat was new to everything this site already shows, and picked 23. The test was broken: it called “twos” new even though they can be worked out exactly from runs, ones, fours and sixes. That was found after the kept-back men had been looked at once. The list was then built again, one stat at a time, with a check that sums like that come out as nothing, and written down before those men were used for it. So they were clean for this list, but not untouched. One rule was also tightened after seeing the results. It could only strike stats off.</p>
+      <p><b>What it can’t say.</b> “Nothing seen” is never “nothing there”. A stat here is about differences between players, so something that affects everyone equally won’t show. Leagues of different strength are set against their own usual. And {{SM_KEPT}} is a count of what this machine could build, not of everything there is to know about a cricketer.</p>
+      <p>The results, the first try’s included, are in <a href="https://github.com/{{SM_REPO}}/tree/main/data/stat-machine">data/stat-machine</a>, and the code is <a href="https://github.com/{{SM_REPO}}/blob/main/scripts/stat_machine.py">scripts/stat_machine.py</a>. For the equations, see the <a href="https://github.com/{{SM_REPO}}#the-stat-machine">README</a>.</p>
+    </div>
+  </details>
+</div>
+<script src="../assets/stat-machine-core.js"></script>
+<script src="../assets/stat-machine.js"></script>

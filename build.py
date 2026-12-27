@@ -19,6 +19,7 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -49,6 +50,7 @@ NAV = """<nav class="site-nav">
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
+      <a href="{root}stat-machine/"{a}>The Stat Machine</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -56,10 +58,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyoh'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyoh') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyoha'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyoha') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'a': 'stat_machine', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -418,6 +420,41 @@ def museum_page(body, repo):
 </html>
 """
 
+def stat_machine_page(body, repo):
+    """The Stat Machine: assets/stat-machine.js fetches the numbers (scripts/stat_machine_page.py); the counts in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/stat-machine-core.js', 'assets/stat-machine.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    at = 'data/stat-machine/'
+    p = json.load(open(at + 'page.json', encoding='utf-8'))
+    t, met = p['total'], p['pairs']['balls']
+    out = sum(x[r]['n'] for x in p['law'] if x['name'].startswith(('Getting out', 'How he')) for r in ('bat', 'bowl'))
+    words = dict(tried=f"{t['tried']:,}", balls=f"{t['balls'] / 1e6:.1f}", repeat=f"{t['repeat']:,}", beyond=f"{t['repeat'] - t['same']:,}", kept=t['confirmed'], compare=f"{t['pairs']:,}",
+                 wkt=f'{out:,}', coins=f"{t['coins']['n']:,}", matches=f"{t['matches']:,}", rungs=t['rungs'], held=t['held'], repo=repo,
+                 pair_balls=f"{met['TEST']} balls in Tests, {met['ODI']} in ODIs and {met['T20']} in T20s")
+    for k, v in words.items():
+        body = body.replace('{{SM_%s}}' % k.upper(), str(v))
+    far = lambda f: f'../{at}{f}.json?v=' + ver(f'{at}{f}.json')
+    data = dict(page=far('page'), map=far('map'), men={g: far(f'men-{g}') for g in p['groups']})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stat Machine: which cricket stats are real?</title>
+<meta name="description" content="A program made up {words['tried']} cricket statistics and tried every one on {words['balls']} million balls. See which are about the player, which are luck, and where anyone stands on the {words['kept']} that survived.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.STAT_MACHINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('a')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+</main>
+</body>
+</html>
+"""
+
 def skyline_page(body, repo):
     """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
     for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
@@ -513,6 +550,9 @@ if __name__ == '__main__':
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
+    os.makedirs('stat-machine', exist_ok=True)
+    a = stat_machine_page(open('src/stat_machine_page.html', encoding='utf-8').read(), repo)
+    open('stat-machine/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()

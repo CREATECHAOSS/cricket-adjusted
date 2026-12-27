@@ -71,6 +71,51 @@ FAMOUS = [
     ('He bowls better on Tuesdays (a joke, as a check)', 'bowl', 'net', 'z_tuesday'),
 ]
 
+WHATS = dict(runs='Runs', bound='Boundaries', four='Fours', six='Sixes', dot='Dot balls', one='Singles', two='Twos and threes', hard='Ones turned into twos', running='Runs without boundaries',
+             sixshare='Sixes per boundary', net='Runs less the cost of wickets', caught='Caught', bowled='Bowled', lbw='Leg before', stumped='Stumped', wide='Wides', noball='No-balls')
+SIDES = dict(v_rf='right-arm seam', v_lf='left-arm seam', v_os='off-spin', v_ls='leg-spin', v_la='left-arm spin', v_pace='seam', v_spin='spin', v_leftarm='left-armers')
+WHENS = dict(
+    all='all balls', new_ball='first 15 overs', overs_15_40='overs 16 to 40', old_ball='overs 41 to 80', second_new='second new ball', late='after 95 overs', inn1='first innings', inn2='second innings',
+    inn3='third innings', inn4='fourth innings', second_dig='second time round', behind='over 100 behind', level='sides within 100', ahead='over 100 ahead', trail_big='over 250 behind',
+    powerplay='powerplay', middle='middle overs', death='death overs', first2='first two overs', last2='last overs', chasing='chasing', ask_low='chasing at an easy rate', ask_fair='chasing at a fair rate',
+    ask_high='chasing at a steep rate', ask_huge='chasing at a huge rate', tight_finish='tight finishes', down0='none down', down1_3='one to three down', down4_6='four to six down', down7='seven or more down',
+    collapse='three down early', ball1='first ball of the over', ball6='last ball of the over', ball1_2='first two balls of the over', ball5_6='last two balls of the over', bf_first='batter’s first ball',
+    set_='batter well set', off_mark='batter yet to score', thirties='batter in his thirties', forties='batter in his forties', after50='batter just past fifty', past50='batter past fifty', eighties='batter in his eighties',
+    nineties='batter in his nineties', after100='batter just past a hundred', aft_dot='after a dot ball', aft_dot2='after two dots', aft_dot3='after three dots', aft_four='after a four', aft_six='after a six',
+    aft_bound='after a boundary', aft_one='after a single', dry='long after a boundary', aft_wkt1='just after a wicket', aft_wkt6='in the over after a wicket', aft_wkt12='in the two overs after a wicket',
+    stand_long='long after a wicket', aft_big='after an expensive over', aft_quiet='after a quiet over', p_new='new partner', p_set='partner well set', p_tail='batting with the tail', p_top='partner from the top three',
+    p_ahead='partner well ahead of him', p_behind='partner well behind him', bw_first='bowler’s first over', bw_new_spell='first over of a spell', bw_tired='long spells', bw_late='late in a bowler’s day',
+    bw_got1='bowler has a wicket', bw_got2='bowler has two wickets', bw_hit='bowler just hit for a boundary', bw_dotted='after the bowler’s dot ball', bw_struck='bowler has just struck', bw_extra='after a wide or no-ball',
+    bw_costly='bowler being hit', toss='won the toss', home='at home', away='away', asia='in Asia', to_top='to the top three', to_middle='to numbers four to seven', to_tail='to the tail', to_new='to new batters',
+    busy='three days’ rest or fewer', rusty='after two months off', after_duck='after a duck', after_fail='after a failure', after_fifty='after a fifty')
+RISES = dict(bf='the longer the batter is in', over='as the overs go by', down='as wickets fall', partner_bf='the longer his partner is in', bowler_balls='the more the bowler has bowled', spell='as the spell goes on',
+             year='as the years go by', pos='down the order', since_wkt='the longer since a wicket', since_bound='the longer since a boundary', lead='as the lead grows', ask='as the asking rate climbs',
+             opp_runs='against freer scorers and dearer bowlers', opp_wkt='against easier wickets and better bowlers', pitch_runs='on quicker-scoring days', pitch_wkt='on days when wickets fall')
+CUTS = dict(TEST=(0, 10, 30, 60, 100, 150), ODI=(0, 10, 20, 40, 60, 100), T20=(0, 5, 10, 20, 30, 45))
+BANDS = [('Fours and sixes', 'bound four six sixshare'), ('Singles, twos and threes', 'one two hard running'), ('Runs', 'runs'), ('Dot balls', 'dot'), ('Runs less the cost of wickets', 'net'), ('Wides and no-balls', 'wide noball'),
+         ('Getting out, or getting him out', 'wkt'), ('How he’s out, or how he gets them', 'caught bowled lbw stumped')]
+
+
+def label(g, r, what, when, within, how):
+    """A stat in plain words, for the chart."""
+    def at(w):
+        if w in SIDES:
+            return f'v {SIDES[w]}'
+        if w[:2] == 'bf' and w[2:].isdigit():
+            i, cut = int(w[2:]), CUTS[g]
+            return f'batter’s first {cut[1]} balls' if i == 0 else f'batter’s balls {cut[i] + 1} to {cut[i + 1]}' if i < 5 else f'batter past {cut[5]} balls'
+        return WHENS[w]
+    name = WHATS.get(what) or ('Getting out' if r == 'bat' else 'Wickets') if what in WHATS or what == 'wkt' else dict(KNOWN[r]).get(what, what[0].upper() + what[1:])
+    if how == 'innings':
+        return name
+    if how == 'slope':
+        return f'{name}, {RISES[when]}'
+    if how == 'streak':
+        return f'{name}: one straight after another'
+    if how == 'spread':
+        return f'{name}: how much his matches differ'
+    return f'{name}: {at(when)}' + (f', {at(within)}' if within else '') + (', against the rest' if how == C else '')
+
 
 def tables(out):
     """Every candidate, with the discovery men (D_), the held-out men (C_) and everybody (A_) side by side."""
@@ -122,7 +167,7 @@ def rungs(out, t, ladders):
                     times *= (hi - lo) / m['x'][q][1]
                 usual = m['usual'][j] * times
                 big = np.flatnonzero(balls >= FOR_LEADERS[g][r])
-                rate = k[4] == 'rate' and usual + e[big].min() * times > 0      # rare things are shown as so many more or fewer than usual
+                rate = bool(k[4] == 'rate' and usual + e[big].min() * times > 0)     # rare things are shown as so many more or fewer than usual
                 usual = usual if rate else 0
                 order = big[np.argsort(-e[big])]
 
@@ -141,7 +186,7 @@ def rungs(out, t, ladders):
             for s in shown:
                 for q in s['most'] + s['least']:
                     q['name'], q['years'] = men['name'][q['p']], f"{men['first'][q['p']]}–{str(men['last'][q['p']])[2:]}"
-            pages[f'{g}-{r}'] = dict(rungs=shown, tried=int((t[g, r].family != 'nonsense').sum()), repeat=int((t[g, r].ok & (t[g, r].family != 'nonsense')).sum()), men=len(balls), matches=m['matches'],
+            pages[f'{g}-{r}'] = dict(rungs=shown, tried=int((t[g, r].family != 'nonsense').sum()), repeat=int((t[g, r].ok & (t[g, r].family != 'nonsense')).sum()), men=len(balls), least=FOR_LEADERS[g][r], matches=m['matches'],
                                      balls=m['balls'], through=m['through'], game=round(float(t[g, r].balls_a_match.iloc[0]), 1), longest=int(balls.max()), longest_name=men['name'][int(balls.argmax())])
     return pages
 
@@ -176,32 +221,63 @@ def famous(t, base):
 
 
 def law(t):
-    """Of the comparisons of a man with himself, how many repeat, by what is counted."""
+    """The comparisons of a man with himself, by what is counted. lit: the places, in the order the machine wrote them, of those that repeat."""
     a = pd.concat(t.values())
     a = a[(a.how == C) & (a.family != 'nonsense')]
-    a['kind'] = a.what.map(dict(runs='Runs', bound='Boundaries', four='Fours', six='Sixes', dot='Dots', one='Singles', two='Twos and threes', wkt='Wickets', caught='How he gets out', bowled='How he gets out', lbw='How he gets out', stumped='How he gets out'))
-    n = a.dropna(subset='kind').groupby(['kind', 'who']).ok.agg(['size', 'sum']).reset_index()
-    return [dict(kind=k, **{r: [int(v['size'].iloc[0]), int(v['sum'].iloc[0])] for r, v in x.groupby('who')}) for k, x in n.groupby('kind')]
+    rows = []
+    for name, whats in BANDS:
+        row = dict(name=name)
+        for r in ROLES:
+            ok = a[a.what.isin(whats.split()) & (a.who == r)].ok.values
+            row[r] = dict(n=len(ok), lit=np.flatnonzero(ok).tolist())
+        rows.append(row)
+    assert sum(x[r]['n'] for x in rows for r in ROLES) == len(a)
+    return rows
 
 
-def chart(t, pages, ladders):
-    """Every stat that repeats: how long it takes, and how much of it average and strike rate miss."""
-    words = {k: sorted({str(v) for a in t.values() for v in a[k]}) for k in ('what', 'when', 'within', 'how')}
-    at = {k: {v: i for i, v in enumerate(x)} for k, x in words.items()}
+def chart(t, ladders):
+    """Every stat that repeats: how many balls it takes, how much of it average and strike rate miss, and what it is."""
     groups = {}
     for (g, r), a in t.items():
-        lad = {tuple(x[k] for k in KEY[1:]) for x in next(x for x in ladders['groups'] if (x['group'], x['who']) == (g, r))['rungs'] if x['verdict'] == 'confirmed'}
-        a = a[a.ok & (a.family != 'nonsense')]
-        groups[f'{g}-{r}'] = [[int(round(100 * np.log10(x.half))), int(round(100 * x.left)), *(at[k][getattr(x, k)] for k in ('what', 'when', 'within', 'how')), int((x.what, x.when, x.within, x.how) in lad)]
-                              for x in a.itertuples()]
-    return dict(words=words, groups=groups)
+        lad = {tuple(x[k] for k in KEY[1:]): x for x in next(x for x in ladders['groups'] if (x['group'], x['who']) == (g, r))['rungs'] if x['verdict'] == 'confirmed'}
+        rows = []
+        for x in a[a.ok & (a.family != 'nonsense')].itertuples():
+            k = (x.what, x.when, x.within, x.how)
+            rows.append([int(round(100 * np.log10(x.half))), int(round(100 * x.left)), NAMES[k][0] if k in lad else label(g, r, *k), int(k in lad)])
+        groups[f'{g}-{r}'] = sorted(rows)
+    return groups
+
+
+def pair_rows(out):
+    """One man against another, matches in different years apart: runs, then wickets, as a share of what is usual."""
+    asked = [('The bowler he’s facing', 'one bowler, years apart'), ('… beyond what sort of bowler he is', 'one bowler, for his type, years apart'), ('His partner', 'one partner, years apart'),
+             ('For a bowler: who has the other end', 'one other end, years apart')]
+    rows = {g: {(x['asked'], x['what']): x for x in json.loads((out / f'{g}_pairs.json').read_text())} for g in FORMATS}
+    many = {g: x['one bowler, years apart', 'runs'] for g, x in rows.items()}
+    cell = lambda x: dict(t=round(x['t'], 1), size=round(100 * x['sd'] / x['base'], 1), most=round(100 * x['most'] / x['base'], 1), half=two(x['half']) if x['half'] > 0 else None)
+    return dict(rows=[dict(name=n, cells={g: dict(runs=cell(rows[g][k, 'runs']), wkt=cell(rows[g][k, 'wkt'])) for g in FORMATS}) for n, k in asked],
+                pairs={g: int(x['units']) for g, x in many.items()}, balls={g: int(round(x['balls'])) for g, x in many.items()},
+                planted={g: [round(rows[g]['planted 10%, years apart', 'runs']['t'], 1), round(rows[g]['planted 20%, years apart', 'wkt']['t'], 1)] for g in FORMATS})
+
+
+def picture(rows, cell=4.8, across=200):
+    """The home page's picture: a speck for every question about batters, lit if the answer repeats."""
+    y, back, lit = 0, [], []
+    for x in rows:
+        n, deep = x['bat']['n'], -(-x['bat']['n'] // across)
+        if n:
+            back.append(f'<path d="M0 {y * cell:.1f}h960v{(n // across) * cell:.1f}h{(n % across - across) * cell:.1f}v{cell if n % across else 0}H0z"/>')
+            lit += [f'M{i % across * cell:.1f} {(y + i // across) * cell:.1f}h4v4h-4z' for i in x['bat']['lit']]
+            y += deep + .5
+    top = (540 - y * cell) / 2
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><defs><pattern id="s" width="4.8" height="4.8" patternUnits="userSpaceOnUse"><rect width="3.4" height="3.4" fill="#2a3b52"/></pattern></defs>'
+            f'<rect width="960" height="540" fill="#0d1826"/><g transform="translate(0 {top:.1f})"><g fill="url(#s)">{"".join(back)}</g><path fill="#ffc46b" d="{"".join(lit)}"/></g></svg>\n')
 
 
 def main(out):
     t = tables(out)
     ladders = json.loads((DATA / 'ladders-held-out.json').read_text())
     pages = rungs(out, t, ladders)
-    pairs = [x for g in FORMATS for x in json.loads((out / f'{g}_pairs.json').read_text())]
     coins = {k: v for k, v in zip(('n', 't3'), np.sum([[len(z), ((z.D_t > 3) & (z.C_t > 2)).sum()] for z in
              (pd.read_parquet(out / f'{g}_{r}_nonsense.parquet').query('how == @C') for g in FORMATS for r in ROLES)], 0).tolist())}
     every = pd.concat([a[a.family != 'nonsense'] for a in t.values()])
@@ -210,10 +286,11 @@ def main(out):
     total = dict(tried=len(every), repeat=len(rep), same=int((rep.left < .2).sum()), balls=sum(pages[f'{g}-bat']['balls'] for g in FORMATS), matches=sum(pages[f'{g}-bat']['matches'] for g in FORMATS),
                  rungs=len(lad), confirmed=sum(r['verdict'] == 'confirmed' for r in lad), held=sum(r['verdict'] != 'failed' for r in lad), coins=coins, through=max(p['through'] for p in pages.values()),
                  pairs=int(((every.how == C)).sum()))
-    page = dict(total=total, groups=pages, known=known(t), famous=famous(t, pages), law=law(t), pairs=pairs)
+    page = dict(total=total, groups=pages, known=known(t), famous=famous(t, pages), law=law(t), pairs=pair_rows(out))
     clean = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n'
     (DATA / 'page.json').write_text(clean(page), encoding='utf-8', newline='\n')
-    (DATA / 'map.json').write_text(clean(chart(t, pages, ladders)), encoding='utf-8', newline='\n')
+    (DATA / 'map.json').write_text(clean(chart(t, ladders)), encoding='utf-8', newline='\n')
+    (DATA.parent / 'home/stat-machine.svg').write_text(picture(page['law']), encoding='utf-8', newline='\n')
     print(json.dumps(total))
 
 
