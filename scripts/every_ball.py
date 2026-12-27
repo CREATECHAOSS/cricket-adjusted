@@ -35,17 +35,19 @@ def root():
     return Path(os.environ.get('CRICKET_RAW') or Path(git).parent / 'raw')
 
 
-def build(comp):
+def build(comp, everyone=False, more=(), out=None):
+    """everyone: every national side, not only full members. more: further archives to read. out: another folder for the table."""
     path = root() / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip')
     rows = []
-    with zipfile.ZipFile(path) as z:
+    for path in (path, *more):
+      with zipfile.ZipFile(path) as z:
         for name in sorted(n for n in z.namelist() if n.endswith('.json')):
             d = json.loads(z.read(name))
             i = d['info']
             t = i['teams']
             if i.get('gender') != 'male' or len(t) != 2:
                 continue
-            if comp in ('TEST', 'ODI', 'T20I') and not set(t) <= FULL_MEMBERS:
+            if not everyone and comp in ('TEST', 'ODI', 'T20I') and not set(t) <= FULL_MEMBERS:
                 continue
             if comp == 'TEST' and i.get('match_type') != 'Test':
                 continue
@@ -64,8 +66,9 @@ def build(comp):
                                      i.get('toss', {}).get('winner') == bat, tgt.get('runs'), tgt.get('overs'), i.get('overs')))
                         legal += not ('wides' in e or 'noballs' in e)
     d = pd.DataFrame(rows, columns=COLS)
-    (root() / 'every_ball').mkdir(exist_ok=True)
-    d.to_parquet(root() / 'every_ball' / f'{comp}.parquet')
+    out = Path(out or root() / 'every_ball')
+    out.mkdir(exist_ok=True)
+    d.to_parquet(out / f'{comp}.parquet')
     return f'{comp} {d.mid.nunique()} matches {len(d)} balls'
 
 
