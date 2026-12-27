@@ -1,0 +1,393 @@
+{
+ "format": "test",
+ "cuts": [
+  1985,
+  1990,
+  1995,
+  2000
+ ],
+ "end": 2010,
+ "by_cut": [
+  {
+   "cut": 1985,
+   "what": "runs",
+   "men": 179,
+   "real": 141999,
+   "forecast": 171760,
+   "miss": {
+    "model": 626.7,
+    "usual": 675.2,
+    "share": 672.3,
+    "alike": 680.4
+   },
+   "crps": {
+    "model": 454.69,
+    "usual": 526.86,
+    "share": 504.54,
+    "alike": 496.81
+   }
+  },
+  {
+   "cut": 1985,
+   "what": "w",
+   "men": 179,
+   "real": 3760,
+   "forecast": 6456,
+   "miss": {
+    "model": 17.8,
+    "usual": 18.9,
+    "share": 18.2,
+    "alike": 18.5
+   },
+   "crps": {
+    "model": 14.65,
+    "usual": 14.67,
+    "share": 14.54,
+    "alike": 14.54
+   }
+  },
+  {
+   "cut": 1985,
+   "what": "m",
+   "real": 3018,
+   "forecast": 3659
+  },
+  {
+   "cut": 1985,
+   "what": "h",
+   "real": 303,
+   "forecast": 370
+  },
+  {
+   "cut": 1985,
+   "what": "f",
+   "real": 168,
+   "forecast": 425
+  },
+  {
+   "cut": 1990,
+   "what": "runs",
+   "men": 173,
+   "real": 170724,
+   "forecast": 152925,
+   "miss": {
+    "model": 684.8,
+    "usual": 805.8,
+    "share": 794.4,
+    "alike": 780.9
+   },
+   "crps": {
+    "model": 521.58,
+    "usual": 670.99,
+    "share": 604.62,
+    "alike": 593.43
+   }
+  },
+  {
+   "cut": 1990,
+   "what": "w",
+   "men": 173,
+   "real": 4231,
+   "forecast": 5277,
+   "miss": {
+    "model": 18.8,
+    "usual": 20.0,
+    "share": 20.1,
+    "alike": 19.7
+   },
+   "crps": {
+    "model": 14.98,
+    "usual": 15.97,
+    "share": 15.83,
+    "alike": 16.12
+   }
+  },
+  {
+   "cut": 1990,
+   "what": "m",
+   "real": 3462,
+   "forecast": 3266
+  },
+  {
+   "cut": 1990,
+   "what": "h",
+   "real": 372,
+   "forecast": 351
+  },
+  {
+   "cut": 1990,
+   "what": "f",
+   "real": 190,
+   "forecast": 335
+  },
+  {
+   "cut": 1995,
+   "what": "runs",
+   "men": 219,
+   "real": 236184,
+   "forecast": 202390,
+   "miss": {
+    "model": 779.2,
+    "usual": 854.8,
+    "share": 832.8,
+    "alike": 842.0
+   },
+   "crps": {
+    "model": 593.1,
+    "usual": 695.8,
+    "share": 637.43,
+    "alike": 668.55
+   }
+  },
+  {
+   "cut": 1995,
+   "what": "w",
+   "men": 219,
+   "real": 7040,
+   "forecast": 6795,
+   "miss": {
+    "model": 25.2,
+    "usual": 26.5,
+    "share": 26.7,
+    "alike": 27.1
+   },
+   "crps": {
+    "model": 19.79,
+    "usual": 21.03,
+    "share": 19.72,
+    "alike": 21.39
+   }
+  },
+  {
+   "cut": 1995,
+   "what": "m",
+   "real": 4821,
+   "forecast": 4257
+  },
+  {
+   "cut": 1995,
+   "what": "h",
+   "real": 536,
+   "forecast": 429
+  },
+  {
+   "cut": 1995,
+   "what": "f",
+   "real": 331,
+   "forecast": 387
+  },
+  {
+   "cut": 2000,
+   "what": "runs",
+   "men": 265,
+   "real": 260191,
+   "forecast": 220946,
+   "miss": {
+    "model": 754.9,
+    "usual": 794.1,
+    "share": 786.4,
+    "alike": 795.8
+   },
+   "crps": {
+    "model": 537.78,
+    "usual": 625.02,
+    "share": 558.06,
+    "alike": 598.47
+   }
+  },
+  {
+   "cut": 2000,
+   "what": "w",
+   "men": 265,
+   "real": 7539,
+   "forecast": 7167,
+   "miss": {
+    "model": 22.2,
+    "usual": 23.4,
+    "share": 23.7,
+    "alike": 23.5
+   },
+   "crps": {
+    "model": 16.34,
+    "usual": 18.81,
+    "share": 18.22,
+    "alike": 18.09
+   }
+  },
+  {
+   "cut": 2000,
+   "what": "m",
+   "real": 5154,
+   "forecast": 4749
+  },
+  {
+   "cut": 2000,
+   "what": "h",
+   "real": 606,
+   "forecast": 449
+  },
+  {
+   "cut": 2000,
+   "what": "f",
+   "real": 310,
+   "forecast": 356
+  }
+ ],
+ "also": {
+  "m": 0.847,
+  "h": 0.864,
+  "f": 0.948
+ },
+ "questions": {
+  "runs": {
+   "men": 836,
+   "crps": {
+    "model": 531.13,
+    "usual": 632.06,
+    "share": 577.03,
+    "alike": 594.02
+   },
+   "miss": {
+    "model": 719.3,
+    "usual": 786.9,
+    "share": 775.7,
+    "alike": 780.1
+   },
+   "lead": {
+    "usual": [
+     100.93,
+     59.936,
+     152.847
+    ],
+    "share": [
+     45.9,
+     19.029,
+     75.116
+    ],
+    "alike": [
+     62.89,
+     26.847,
+     103.622
+    ]
+   },
+   "inside": 0.799,
+   "above": 0.13,
+   "brier": {
+    "model": 0.115,
+    "usual": 0.1305,
+    "share": 0.1232,
+    "alike": 0.129
+   },
+   "marks": 1429,
+   "odds": [
+    [
+     0.046,
+     0.061,
+     834
+    ],
+    [
+     0.299,
+     0.375,
+     184
+    ],
+    [
+     0.505,
+     0.542,
+     144
+    ],
+    [
+     0.694,
+     0.655,
+     116
+    ],
+    [
+     0.906,
+     0.874,
+     151
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "passed": true
+  },
+  "w": {
+   "men": 836,
+   "crps": {
+    "model": 16.6,
+    "usual": 17.92,
+    "share": 17.33,
+    "alike": 17.79
+   },
+   "miss": {
+    "model": 21.4,
+    "usual": 22.5,
+    "share": 22.6,
+    "alike": 22.6
+   },
+   "lead": {
+    "usual": [
+     1.318,
+     0.081,
+     2.7
+    ],
+    "share": [
+     0.731,
+     -0.32,
+     1.937
+    ],
+    "alike": [
+     1.188,
+     -0.28,
+     2.861
+    ]
+   },
+   "inside": 0.849,
+   "above": 0.099,
+   "brier": {
+    "model": 0.1069,
+    "usual": 0.1182,
+    "share": 0.1161,
+    "alike": 0.1217
+   },
+   "marks": 891,
+   "odds": [
+    [
+     0.053,
+     0.038,
+     505
+    ],
+    [
+     0.298,
+     0.327,
+     147
+    ],
+    [
+     0.505,
+     0.471,
+     102
+    ],
+    [
+     0.693,
+     0.65,
+     60
+    ],
+    [
+     0.904,
+     0.896,
+     77
+    ]
+   ],
+   "rule": [
+    false,
+    true,
+    true,
+    true
+   ],
+   "passed": false
+  }
+ }
+}
