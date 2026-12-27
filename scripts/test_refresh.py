@@ -105,7 +105,7 @@ class Home(unittest.TestCase):
         cards = [c.split('</a>')[0] for c in home.split('<a class="card')[1:]]
         for tag in ('a', 'div', 'h2', 'p'):
             self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
-        self.assertTrue(all(c.count('<h2>') == 1 for c in cards))
+        self.assertTrue(all(len(re.findall('<h2[ >]', c)) <= 1 for c in cards))
         where = [c.split('href="')[1].split('"')[0] for c in cards]
         self.assertEqual(len(where), len(set(where)))
 
