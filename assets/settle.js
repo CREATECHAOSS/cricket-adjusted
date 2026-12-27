@@ -45,8 +45,8 @@
     $('gi-ahead').innerHTML = chart([{ y: avg.ahead }, { y: him.ahead, band: [lo.ahead, hi.ahead], him: true }], n, most, steps(most, 10), (v) => v, `${man.name}: ${Math.round(him.ahead[0])} runs coming at the start, ${Math.round(him.ahead[n - 1])} at ball ${n}`);
     $('gi-key-him').textContent = man.name; $('gi-key-avg').textContent = `Average ${place}`;
     const gap = him.ahead[0] - avg.ahead[0], later = Math.min(20, n - 1);
-    $('gi-worth').innerHTML = `<b>Get him early?</b> Out first ball, ${esc(man.name)} is short of ${Math.round(him.ahead[0])} runs. Out after ${later} balls, ${Math.round(him.ahead[later])}. ` +
-      (Math.abs(gap) < 1 ? `That’s much like any ${place}.` : `As he walks in, that’s ${Math.abs(gap).toFixed(0)} ${gap > 0 ? 'more' : 'fewer'} than the average ${place} has coming.`);
+    $('gi-worth').innerHTML = `<b>Get him early?</b> Out first ball, ${esc(man.name)} misses the ${Math.round(him.ahead[0])} runs he’d make on average. Out after ${later} balls, he misses ${Math.round(him.ahead[later])} more. ` +
+      (Math.abs(gap) < 1 ? `That’s much like any ${place}.` : `As he walks in, he has ${Math.abs(gap).toFixed(0)} ${gap > 0 ? 'more' : 'fewer'} coming than the average ${place}.`);
   }
 
   function pick(m, quiet) {
