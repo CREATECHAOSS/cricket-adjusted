@@ -93,7 +93,7 @@ def wins():
     parts = [f'<path d="M{x(0):.0f} 36V504" stroke="{LINE}" stroke-width="2"/>']
     for i, (w, h, name) in enumerate(rows):
         y, col = 62 + i * 52, PEACH if i == 0 else SOFT
-        parts += [text(x(0) - 22, y + 9, name.split()[-1], 28, WHITE if i else PEACH, 'end'), f'<path d="M{x(0) + 8:.0f} {y}H{x(w):.0f}" stroke="{LINE}" stroke-width="2" stroke-dasharray="2 7"/>',
+        parts += [text(x(0) - 22, y + 9, name.split(' ', 1)[-1], 28, WHITE if i else PEACH, 'end'), f'<path d="M{x(0) + 8:.0f} {y}H{x(w):.0f}" stroke="{LINE}" stroke-width="2" stroke-dasharray="2 7"/>',
                   f'<path d="M{x(w - h):.0f} {y}H{x(w + h):.0f}" stroke="{col}" stroke-width="7" stroke-linecap="round" opacity=".45"/>', dot(x(w), y, 11, col)]
     return svg(parts)
 
