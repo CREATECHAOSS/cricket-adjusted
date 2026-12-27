@@ -100,8 +100,7 @@ def table(o, m):
     M.values = [Q.backwards(M, x) for x in Q.SCALE]
     axes = dict(lead=list(range(-600, 601, 25)), wkts=list(range(10)), left=[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450])
     q = pd.MultiIndex.from_product([range(4), axes['lead'], axes['wkts'], axes['left']], names=['inn', 'lead', 'wkts', 'over_left']).to_frame(index=False)
-    q['t'] = 449.5 - q.over_left
-    q.loc[q.over_left == 0, 't'] = 449.
+    q['t'] = np.minimum(450. - q.over_left, 449)
     q['side'], q['mid'] = 0, 'x'
     q['left'], q['set'] = q.wkts.map(M.usual['left']), q.wkts.map(M.usual['set'])
     q['gw'] = q['ew'] = .165 * q.t
@@ -150,7 +149,7 @@ def write(o, m):
         own = own.groupby(['mid', 'who', 'side', 'bat']).u.sum().unstack('bat', fill_value=0.).reset_index()
         own['u'] = own[0] + own[1]
         v = b[b.n == 0].copy()
-        g = b.groupby(['mid', 'inn', 'over'])
+        g = b.groupby(['mid', 'inn', 'over'], sort=False)                       # in the order they were bowled, as in v
         v['r'], v['k'] = (g.runs.sum() + g.extras.sum()).to_numpy(), g.kind.agg(lambda x: (x != '').sum()).to_numpy()
         out = years[int(y)] = {}
         for x, q in v.groupby('mid', sort=False):

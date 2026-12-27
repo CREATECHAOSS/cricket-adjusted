@@ -25,6 +25,7 @@ CARDS = {
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
     'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
+    'myths': ('myths/', 'Is anything they say about cricket true?', 'More than a hundred old sayings, tried on every ball on file.', '4 W • 6 • W'),
     'one-cricket': ('one-cricket/', 'How would he go where he’s never bowled?', 'One model of every ball, from Tests to eleven T20 leagues.', '• 1 • 4 • 2'),
     'long-game': ('long-game/', 'How every Test was won, lost or saved', 'The odds after every over, the great turnarounds and the men who made them.', '• • W 1 4 •'),
     'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
