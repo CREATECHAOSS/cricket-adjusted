@@ -46,7 +46,7 @@ NAV = """<nav class="site-nav">
     <summary>Play &amp; explore</summary>
     <div>
       <a href="{root}wins/"{v}>Match Winners</a>
-      <a href="{root}long-game/"{q}>The Long Game</a>
+      <a href="{root}long-game/"{j}>The Long Game</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
@@ -66,10 +66,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabq'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabq') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabj'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabj') else '', **cur)
 
-PAGE_FACTS = {'q': 'long_game', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'j': 'long_game', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -317,10 +317,10 @@ def long_game_page(body, repo):
 <script>window.LONG_GAME = {json.dumps(files, separators=(',', ':'))};</script>
 </head>
 <body>
-{nav_html('q')}
+{nav_html('j')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['q'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['j'])}
 </main>
 </body>
 </html>
