@@ -1,0 +1,121 @@
+"""Myth Lab: turn what the trials found into verdicts, by the rule in scripts/myth_claims.py, and write data/myths/results.json.
+
+    python scripts/myths.py verdicts
+"""
+import json
+import math
+from pathlib import Path
+
+from myth_claims import CHANGES, CLAIMS, SECTIONS, UNTESTABLE
+from myth_data import OUT
+from myth_words import REPEAT, WORDS
+
+FMTS = ('TEST', 'ODI', 'T20')
+DEST = Path(__file__).resolve().parent.parent / 'data' / 'myths' / 'results.json'
+RATE, POWER = .05, 2.8                       # Benjamini-Hochberg; 2.8 standard errors is what an 80% chance of a clear answer needs
+
+
+def chance(z):
+    return math.erfc(abs(z) / math.sqrt(2))
+
+
+def cutoff(ps, rate=RATE):
+    """The largest p that is still clear when all of them are judged together."""
+    ps = sorted(ps)
+    return max((p for i, p in enumerate(ps, 1) if p <= rate * i / len(ps)), default=0)
+
+
+def judge(est, se, tiny, cut, look=None, equal=False):
+    """The rule. est: above zero is the belief's way. look: the same number on the look part, or None where there isn't one."""
+    lo, hi = est - 1.96 * se, est + 1.96 * se
+    clear = chance(est / se) <= cut and (look is None or look * est > 0)
+    if equal:                                 # the belief is that two things are the same
+        return 'true' if max(abs(lo), abs(hi)) < tiny else 'false' if clear and abs(est) >= tiny else "can't tell"
+    if clear and est >= tiny:
+        return 'true'
+    if clear and est > 0:
+        return 'true but tiny'
+    if clear and -est >= tiny:
+        return 'backwards'
+    return 'false' if hi < tiny else "can't tell"
+
+
+def num(x):
+    x = abs(x)
+    return f'{x:.0f}' if x >= 9.95 else f'{x:.1f}'
+
+
+def sentence(claim, est):
+    yes, no = REPEAT if claim['unit'] == 'repeat' else WORDS[claim['id']]
+    return (yes if est >= 0 else no).replace('{x}', num(est))
+
+
+UNIT = {'wkt': '% likelier', 'r100': 'runs per 100 balls', 'win': 'points of win chance', 'pts': 'points', 'avg': '%', 'repeat': '% comes back', 'runs': 'runs'}
+
+
+def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding='utf-8'))):
+    look, confirm = ({f: load(p, f) for f in FMTS} for p in ('look', 'confirm'))
+    trials = []
+    for n, c in enumerate(CLAIMS):
+        for f in FMTS:
+            if f not in c['par']:
+                continue
+            r, l = confirm[f].get(c['id']), look[f].get(c['id'])
+            tiny = c['tiny'][f] if isinstance(c['tiny'], dict) else c['tiny']
+            used = c['seen'].get(f) == ''                       # looked at before, and no fresh matches to settle it
+            t = dict(claim=c['id'], fmt=f, tiny=tiny, **r, look=None if l is None else [l['est'], l['se']])
+            t['used'] = used
+            swing = confirm[f]['_']['swing']
+            if t['win'] is None and t['runs'] is not None:
+                t['win'] = t['runs'] * swing
+            elif t['runs'] is None and t['win'] is not None:
+                t['runs'] = t['win'] / swing
+            trials.append((c, t))
+    cut = cutoff([chance(t['est'] / t['se']) for c, t in trials if not t['used']])
+    for c, t in trials:
+        t['p'] = chance(t['est'] / t['se'])
+        t['verdict'] = "can't tell" if t['used'] else judge(t['est'], t['se'], t['tiny'], cut, t['look'] and t['look'][0], t.get('equal', False))
+        t['range'] = [t['est'] - 1.96 * t['se'], t['est'] + 1.96 * t['se']]
+        t['missed'] = POWER * t['se']
+        t['says'] = sentence(c, t['est'])
+    claims = []
+    for c in CLAIMS:
+        mine = [t for k, t in trials if k is c]
+        kinds = {t['verdict'] for t in mine}
+        claims.append(dict(id=c['id'], section=c['section'], say=c['say'], how=c['how'], unit=c['unit'], act=c['act'], seen=c['seen'],
+                           verdict=kinds.pop() if len(kinds) == 1 else 'depends', trials=[tidy(t) for t in mine]))
+    count = {}
+    for _c, t in trials:
+        count[t['verdict']] = count.get(t['verdict'], 0) + 1
+    return dict(claims=claims, sections=SECTIONS, untestable=[dict(say=a, why=b) for a, b in UNTESTABLE], changes=CHANGES, counts=count, cut=cut,
+                formats={f: {k: confirm[f]['_'][k] for k in ('cost', 'swing', 'matches', 'balls', 'ball_matches')} | {'look_matches': look[f]['_']['matches'], 'look_balls': look[f]['_']['balls']} for f in FMTS},
+                costly=costly(claims))
+
+
+def tidy(t):
+    out = {}
+    for k, v in t.items():
+        out[k] = float(f'{v:.4g}') if isinstance(v, float) else [float(f'{x:.4g}') if isinstance(x, float) else x for x in v] if isinstance(v, list) and k != 'bars' else v
+    out['bars'] = [[b[0], *(float(f'{x:.4g}') for x in b[1:])] for b in t['bars']]
+    return out
+
+
+def costly(claims):
+    """Beliefs that came out backwards and that sides act on, by the win chance given away a match."""
+    out = [(c['id'], t['fmt'], abs(t['win'])) for c in claims if c['act'] for t in c['trials'] if t['verdict'] == 'backwards' and t['win'] is not None]
+    return [list(x[:2]) for x in sorted(out, key=lambda x: -x[2])]
+
+
+def main():
+    r = build()
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    DEST.write_text(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    print(r['counts'], 'cut', round(r['cut'], 4), len(DEST.read_bytes()) // 1024, 'KB')
+    for c in r['claims']:
+        for t in c['trials']:
+            print(f"{c['id']:20s}{t['fmt']:5s}{t['verdict']:14s}{t['est']:8.1f} [{t['range'][0]:.1f}, {t['range'][1]:.1f}] tiny {t['tiny']}  win {t['win'] if t['win'] is None else round(t['win'], 2)}  look {t['look'] and round(t['look'][0], 1)}")
+    print('costly', r['costly'])
+
+
+if __name__ == '__main__':
+    main()

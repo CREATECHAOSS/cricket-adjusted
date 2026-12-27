@@ -11,16 +11,17 @@ HOW A TRIAL WORKS
 EXPECTED
   Models are fitted inside each part on its own (every_ball.expected: a ball is priced by a model that never saw its match).
     full  who is batting and bowling, the over, wickets down, balls faced, innings, year, competition
-    who   who is batting and bowling, year, competition (for claims about the over, the innings or how set a batter is)
+    who   who is batting and bowling, year, competition (for claims about the over or the innings)
+    sit   who is batting and bowling, the over, wickets down, innings, year, competition (for claims about how set a batter is)
     any   who is batting, the over, wickets down, balls faced, innings, year, competition (for claims about kinds of bowler)
   For match results: win 1, draw or tie half, loss 0, less what the sides' earlier results (Elo) and home advantage say.
   `value` is runs less the price of the wickets: runs - xr - c * (wickets - p), with c the runs a wicket costs in that format.
 
 COMPARISONS
-  Balls are compared inside the same innings (or the same bowler's day) wherever the claim allows, so a bad pitch does not look like
-  pressure. After-a-wicket and after-a-quiet-spell comparisons are off by a little even when nothing is going on, so the same count
-  is run on 40 copies of the matches with wickets dealt at random from the model, and that is taken off.
-  All intervals treat a match as one piece.
+  Expected runs and wickets are scaled by how the day has gone: the innings so far, and the other innings of the match. Only balls before
+  the one in question count, so a bad pitch does not look like pressure, and nothing leaks back from how the innings ended. (Whole innings
+  or places compared with each other are left unscaled: there the day is the point.) All intervals treat a match as one piece.
+  scripts/test_myths.py runs the ball-by-ball trials on made-up matches where nothing is going on, and they find nothing.
 
 VERDICTS (on the confirm part; `tiny` is the smallest effect worth having, fixed here in advance)
   1. A trial is `clear` when it survives a Benjamini-Hochberg correction at 5% across every trial, and the look part agrees on the sign.
@@ -67,9 +68,9 @@ claim('bowl-england', 'toss', 'In England, win the toss and have a bowl', 'toss_
 claim('toss-asia', 'toss', 'In Asia the toss decides the Test', 'side', 'The toss winner’s edge in Tests in India, Pakistan, Sri Lanka, Bangladesh and the UAE, less the edge elsewhere.',
       'win', tiny=3, T=dict(a='toss', only='asia', less='not asia'))
 claim('first-morning', 'toss', 'The first morning belongs to the bowlers', 'balls', 'Wickets in the first 15 overs of the match, against the first 15 overs of the second innings.',
-      'wkt', T=dict(on='over < 15 and inn == 0', off='over < 15 and inn == 1', model='who', within='match'))
+      'wkt', T=dict(on='over < 15 and inn == 0', off='over < 15 and inn == 1', model='who', plain=True))
 claim('bat-last', 'toss', 'Batting last is the hardest job in Test cricket', 'balls', 'Wickets per ball in the fourth innings against the first, given who is batting and bowling.',
-      'wkt', T=dict(on='inn == 3', off='inn == 0', model='who', within='match'))
+      'wkt', T=dict(on='inn == 3', off='inn == 0', model='who', plain=True))
 claim('chase-200', 'toss', 'Anything over 200 is a nightmare in the fourth innings', 'chase_range', 'Sides set 200 to 249 to win a Test: how far below an even game they finish, given their strength.',
       'win', tiny=5, T=dict(lo=200, hi=249))
 claim('rain', 'toss', 'Rain helps the side batting second', 'side', 'Sides batting second in matches settled by Duckworth-Lewis, less sides batting second in the rest.',
@@ -90,12 +91,12 @@ claim('spin-late', 'toss', 'Spinners come into their own late in a Test', 'four'
 
 # ------------------------------------------------------------------------------------------------------------------- with the ball
 claim('new-ball', 'ball', 'The new ball is when you take wickets', 'balls', 'Wickets with the new ball (first 10 overs; T20: first 3) against the middle of the innings, given who is batting and bowling.',
-      'wkt', T=dict(on='over < 10', off='20 <= over < 80', model='who', within='innings'), O=dict(on='over < 10', off='15 <= over < 40', model='who', within='innings'),
-      W=dict(on='over < 3', off='6 <= over < 15', model='who', within='innings'))
+      'wkt', T=dict(on='over < 10', off='20 <= over < 80', model='who'), O=dict(on='over < 10', off='15 <= over < 40', model='who'),
+      W=dict(on='over < 3', off='6 <= over < 15', model='who'))
 claim('second-new-ball', 'ball', 'Take the second new ball the moment it’s due', 'balls', 'Wickets in overs 81 to 90 of an innings, against overs 66 to 80, given who is batting and bowling.',
-      'wkt', T=dict(on='80 <= over < 90', off='65 <= over < 80', model='who', within='innings'), act='take the second new ball at once')
+      'wkt', T=dict(on='80 <= over < 90', off='65 <= over < 80', model='who'), act='take the second new ball at once')
 claim('old-ball', 'ball', 'Cash in when the ball is old', 'balls', 'Value to the batting side in overs 41 to 80, against overs 16 to 40.',
-      'r100', T=dict(on='40 <= over < 80', off='15 <= over < 40', model='who', within='innings', what='value'))
+      'r100', T=dict(on='40 <= over < 80', off='15 <= over < 40', model='who', what='value'))
 claim('short-spells', 'ball', 'Five overs, then give the quick a rest', 'spell', 'What a seamer’s sixth and later overs in a spell cost, against overs two to five of the same spell.',
       'r100', T=dict(tired=6, style='Pace'), act='rest a quick after five overs')
 claim('change', 'ball', 'A bowling change brings a wicket', 'change', 'Wickets in the first over of a bowler’s new spell, against the later overs of his spells that day. Opening spells are left out.',
@@ -116,19 +117,19 @@ claim('bad-first-over', 'ball', 'One bad over: take him off', 'bad_over', 'Runs 
       'r100', O=dict(bad=9, good=5), W=dict(bad=12, good=5), act='take a bowler off after one bad over')
 claim('best-at-death', 'ball', 'Keep your best bowler for the death', 'best_death', 'How much more a top-quarter bowler saves over a below-average one at the death than in the powerplay.',
       'r100', O=dict(pp=10, death=40), W=dict(pp=6, death=16), act='hold the best bowler back')
-claim('nineteenth', 'ball', 'The 19th over matters more than the 20th', 'nineteenth', 'Sides defending 12 to 36 off the last two overs: those who gave the 19th to the better of their last two bowlers, against those who kept him for the 20th.',
+claim('nineteenth', 'ball', 'The 19th over matters more than the 20th', 'nineteenth', 'Sides defending 12 to 36 off the last two overs: those who gave the 19th to the best bowler with overs left, against those who held him back.',
       'win', tiny=3, W=dict(lo=12, hi=36), act='bowl the best man in the 19th')
 claim('spin-new-ball', 'ball', 'Don’t bowl spin in the powerplay', 'balls', 'What spin costs in the powerplay beyond what those bowlers and batters lead you to expect, against pace in the same overs.',
-      'r100', O=dict(on='over < 10 and spin', off='over < 10 and pace', model='full', within='innings', what='value'),
-      W=dict(on='over < 6 and spin', off='over < 6 and pace', model='full', within='innings', what='value'), act='keep spinners out of the powerplay')
+      'r100', O=dict(on='over < 10 and spin', off='over < 10 and pace', model='full', what='value'),
+      W=dict(on='over < 6 and spin', off='over < 6 and pace', model='full', what='value'), act='keep spinners out of the powerplay')
 claim('spin-death', 'ball', 'Never bowl spin at the death', 'balls', 'What spin costs in the last four overs (ODI: ten) beyond what those bowlers and batters lead you to expect, against pace in the same overs.',
-      'r100', O=dict(on='over >= 40 and spin', off='over >= 40 and pace', model='full', within='innings', what='value'),
-      W=dict(on='over >= 16 and spin', off='over >= 16 and pace', model='full', within='innings', what='value'), act='keep spinners away from the death')
+      'r100', O=dict(on='over >= 40 and spin', off='over >= 40 and pace', model='full', what='value'),
+      W=dict(on='over >= 16 and spin', off='over >= 16 and pace', model='full', what='value'), act='keep spinners away from the death')
 claim('wrist-spin', 'ball', 'Wrist spin wins the middle overs', 'balls', 'What wrist spinners save against finger spinners in the same innings (white ball: the middle overs only).',
-      'r100', T=dict(on='wrist', off='finger', model='any', within='innings', what='saved'), O=dict(on='10 <= over < 40 and wrist', off='10 <= over < 40 and finger', model='any', within='innings', what='saved'),
-      W=dict(on='6 <= over < 16 and wrist', off='6 <= over < 16 and finger', model='any', within='innings', what='saved'))
+      'r100', T=dict(on='wrist', off='finger', model='any', what='saved'), O=dict(on='10 <= over < 40 and wrist', off='10 <= over < 40 and finger', model='any', what='saved'),
+      W=dict(on='6 <= over < 16 and wrist', off='6 <= over < 16 and finger', model='any', what='saved'))
 claim('turn-away', 'ball', 'Always turn it away from the bat', 'balls', 'What a spinner saves when his stock ball leaves the bat, against when it comes in, beyond what that bowler and batter lead you to expect.',
-      'r100', **{k: dict(on='away', off='into', model='full', within='innings', what='saved') for k in 'TOW'}, act='pick the bowler by which hand the batter uses')
+      'r100', **{k: dict(on='away', off='into', model='full', what='saved') for k in 'TOW'}, act='pick the bowler by which hand the batter uses')
 claim('left-arm-quick', 'ball', 'Left-arm quicks trouble right-handers', 'four', 'What left-arm seamers save against right-handers rather than left-handers, less the same gap for right-arm seamers.',
       'r100', **{k: dict(a='left_pace', b='right_hand', model='full', what='saved', among='pace') for k in 'TOW'})
 claim('reviews', 'ball', 'Bowlers review with the heart, batters with the head', 'reviews', 'How often a batter’s review gets the decision overturned, less how often the fielding side’s does.', 'pts', T=dict(), O=dict(), W=dict())
@@ -136,32 +137,32 @@ claim('free-hit', 'ball', 'A free hit is a gift', 'free_hit', 'Runs off the bat 
 
 # -------------------------------------------------------------------------------------------------------------------- with the bat
 claim('get-him-early', 'bat', 'Get him early: a batter is weakest before he’s in', 'balls', 'Wickets in a batter’s first 10 balls, against balls 31 on (T20: 21 on), given who he is and who is bowling.',
-      'wkt', T=dict(on='bf < 10', off='bf >= 30', model='who', within='innings'), O=dict(on='bf < 10', off='bf >= 30', model='who', within='innings'), W=dict(on='bf < 10', off='bf >= 20', model='who', within='innings'))
-claim('first-ball', 'bat', 'The first ball is the most dangerous', 'balls', 'Wickets on a batter’s first ball, against his next nine.', 'wkt', **{k: dict(on='bf == 0', off='1 <= bf < 10', model='who', within='innings') for k in 'TOW'})
+      'wkt', T=dict(on='bf < 10', off='bf >= 30', model='sit'), O=dict(on='bf < 10', off='bf >= 30', model='sit'), W=dict(on='bf < 10', off='bf >= 20', model='sit'))
+claim('first-ball', 'bat', 'The first ball is the most dangerous', 'balls', 'Wickets on a batter’s first ball, against his next nine.', 'wkt', **{k: dict(on='bf == 0', off='1 <= bf < 10', model='sit') for k in 'TOW'})
 claim('nineties', 'bat', 'The nervous nineties', 'balls', 'Wickets between 90 and 99, against 75 to 89 and 105 to 119. Tests and ODIs: only scorecards from before the ball-by-ball years count.',
-      'wkt', T=dict(score=(90, 99)), O=dict(score=(90, 99)), W=dict(on='90 <= score < 100', off='75 <= score < 90 or 105 <= score < 120', model='full', within='match'), seen={T: 'scorecards', O: 'scorecards'})
+      'wkt', T=dict(score=(90, 99)), O=dict(score=(90, 99)), W=dict(on='90 <= score < 100', off='75 <= score < 90 or 105 <= score < 120', model='full'), seen={T: 'scorecards', O: 'scorecards'})
 claim('crawl-to-fifty', 'bat', 'Batters crawl to a fifty', 'balls', 'Runs a ball from 44 to 49, against 34 to 43 and 52 to 60 in the same innings (lower is the belief’s way).',
-      'r100', **{k: dict(on='44 <= score < 50', off='34 <= score < 44 or 52 <= score < 61', model='full', within='innings', what='slower') for k in 'TOW'})
-claim('after-hundred', 'bat', 'He gets his hundred and throws it away', 'balls', 'Wickets from 100 to 109, against 75 to 89.', 'wkt', **{k: dict(on='100 <= score < 110', off='75 <= score < 90', model='full', within='match') for k in 'TO'})
-claim('after-fifty', 'bat', 'Fifty up, and the mind wanders', 'balls', 'Wickets from 50 to 57, against 36 to 47.', 'wkt', **{k: dict(on='50 <= score < 58', off='36 <= score < 48', model='full', within='match') for k in 'TOW'})
+      'r100', **{k: dict(on='44 <= score < 50', off='34 <= score < 44 or 52 <= score < 61', model='full', what='slower') for k in 'TOW'})
+claim('after-hundred', 'bat', 'He gets his hundred and throws it away', 'balls', 'Wickets from 100 to 109, against 75 to 89.', 'wkt', **{k: dict(on='100 <= score < 110', off='75 <= score < 90', model='full') for k in 'TO'})
+claim('after-fifty', 'bat', 'Fifty up, and the mind wanders', 'balls', 'Wickets from 50 to 57, against 36 to 47.', 'wkt', **{k: dict(on='50 <= score < 58', off='36 <= score < 48', model='full') for k in 'TOW'})
 claim('nelson', 'bat', 'Nelson: 111 is unlucky', 'balls', 'Wickets with the total on 111, 222, 333 or 444, against totals within 15 runs either side.', 'wkt',
-      **{k: dict(on='nelson == 0', off='nelson != 0 and abs(nelson) <= 15', model='full', within='innings') for k in 'TOW'})
+      **{k: dict(on='nelson == 0', off='nelson != 0 and abs(nelson) <= 15', model='full') for k in 'TOW'})
 claim('eighty-seven', 'bat', 'Eighty-seven is the devil’s number for Australians', 'eighty_seven', 'Australian batters out on 87, against the scores from 80 to 94 around it, on every scorecard since 1877 (ODIs: 1971).', 'wkt', tiny=15, T=dict(), O=dict())
 claim('catch-up', 'bat', 'Take your time, you can catch up later', 'catch_up', 'Batters who lasted 30 balls (ODI: 60): how much faster the slowest third of starters scored after ball 15 (30) than the quickest third did, beyond expected.',
       'r100', O=dict(start=30, last=60), W=dict(start=15, last=30), act='let the top order start slowly')
 claim('stuck-on-nought', 'bat', 'Get off the mark or you’ll get out', 'balls', 'Wickets for batters still on nought after 10 balls, against batters who have scored, between balls 11 and 25.',
-      'wkt', T=dict(on='score == 0 and 10 <= bf < 25', off='score > 0 and 10 <= bf < 25', model='full', within='match'), O=dict(on='score == 0 and 10 <= bf < 25', off='score > 0 and 10 <= bf < 25', model='full', within='match'))
-claim('starve', 'bat', 'Starve him of the strike and he’ll give it away', 'balls', 'Wickets on a batter’s first ball back after 12 or more at the other end, against after one to three.', 'wkt',
-      **{k: dict(on='wait >= 12 and bf > 0', off='1 <= wait <= 3 and bf > 0', model='full', within='innings') for k in 'TOW'})
+      'wkt', T=dict(on='score == 0 and 10 <= bf < 25', off='score > 0 and 10 <= bf < 25', model='full'), O=dict(on='score == 0 and 10 <= bf < 25', off='score > 0 and 10 <= bf < 25', model='full'))
+claim('starve', 'bat', 'Starve him of the strike and he’ll give it away', 'balls', 'Wickets on a batter’s first ball back after 8 or more at the other end, against after one to three.', 'wkt',
+      **{k: dict(on='wait >= 8 and bf > 0', off='1 <= wait <= 3 and bf > 0', model='full') for k in 'TOW'})
 claim('set-at-end', 'bat', 'You need a set batter at the end', 'balls', 'Value of balls faced by a set batter (20 balls; ODI: 40) at the death, against one new to the crease (8 or fewer), given who they are.',
-      'r100', O=dict(on='over >= 40 and bf >= 40', off='over >= 40 and bf < 8', model='who', within='innings', what='value'), W=dict(on='over >= 16 and bf >= 20', off='over >= 16 and bf < 8', model='who', within='innings', what='value'),
+      'r100', O=dict(on='over >= 40 and bf >= 40', off='over >= 40 and bf < 8', model='sit', what='value'), W=dict(on='over >= 16 and bf >= 20', off='over >= 16 and bf < 8', model='sit', what='value'),
       act='hold a set batter back for the last overs')
 claim('set-wicket', 'bat', 'A set batter’s wicket is worth two', 'set_wicket', 'Runs the side adds after losing a set top-six batter, against losing a new one at the same over, score and wickets down (lower is the belief’s way).',
       'runs', tiny={T: 10, O: 5, W: 3}, T=dict(set=60, new=10), O=dict(set=40, new=10), W=dict(set=20, new=6))
 claim('left-right', 'bat', 'A left and a right together put bowlers off', 'balls', 'Value to the batting side with one left-hander and one right-hander in, against two of the same hand.', 'r100',
-      **{k: dict(on='mixed', off='same_hand', model='full', within='innings', what='value') for k in 'TOW'}, act='send in a left-hander to keep the mix')
+      **{k: dict(on='mixed', off='same_hand', model='full', what='value') for k in 'TOW'}, act='send in a left-hander to keep the mix')
 claim('opening', 'bat', 'Opening is the hardest job', 'balls', 'Wickets in the first 20 balls of batters who came in during the first five overs, against those who came in during overs 21 to 60 (ODI: 11 to 35).',
-      'wkt', T=dict(on='bf < 20 and came_in < 5', off='bf < 20 and 20 <= came_in < 60', model='who', within='innings'), O=dict(on='bf < 20 and came_in < 5', off='bf < 20 and 10 <= came_in < 35', model='who', within='innings'))
+      'wkt', T=dict(on='bf < 20 and came_in < 5', off='bf < 20 and 20 <= came_in < 60', model='who'), O=dict(on='bf < 20 and came_in < 5', off='bf < 20 and 10 <= came_in < 35', model='who'))
 claim('best-at-top', 'bat', 'Your best batter should face the most balls', 'best_top', 'Side’s total beyond its strength when a top-tenth batter comes in at 1 to 3, against the same batter coming in at 4 to 6.',
       'runs', tiny={O: 5, W: 3}, O=dict(), W=dict(), act='hide the best batter in the middle order')
 claim('pinch-hitter', 'bat', 'Send in a pinch-hitter', 'promoted', 'Runs the side adds after a usual number 7 or lower comes in at the fall of the first four wickets, against a regular batter in the same spot.',
@@ -183,8 +184,8 @@ claim('tired-openers', 'bat', 'Keep them in the field and the openers will go', 
 claim('allrounder-load', 'bat', 'Bowl him into the ground and he can’t bat', 'load', 'Batting of top-seven players who had just bowled 20 or more overs, against the same players after fewer than 10. Runs per 100 balls faced, wickets priced in.', 'r100', T=dict(heavy=120, light=60))
 
 # ---------------------------------------------------------------------------------------------------------------------- momentum
-claim('one-brings-two', 'momentum', 'One brings two', 'after_wicket', 'Wickets in the 12 balls after a wicket, against the rest of the innings, given who is batting and bowling. The new batter’s nerves count as part of it.',
-      'wkt', T=dict(who='both', model='who', n=12), O=dict(who='both', model='who', n=12), W=dict(who='both', model='who', n=12))
+claim('one-brings-two', 'momentum', 'One brings two', 'after_wicket', 'Wickets in the 12 balls after a wicket, against the rest of the balls, given who is batting and bowling. The new batter’s nerves count as part of it.',
+      'wkt', T=dict(who='both', model='sit', n=12), O=dict(who='both', model='sit', n=12), W=dict(who='both', model='sit', n=12))
 claim('partner-follows', 'momentum', 'Lose your partner and you’re next', 'after_wicket', 'Wickets of a set batter (30 balls; T20: 15) in the 12 balls after his partner goes, against the rest of his innings.',
       'wkt', T=dict(who='set', set=30, model='full', n=12), O=dict(who='set', set=30, model='full', n=12), W=dict(who='set', set=15, model='full', n=12), seen={T: '', O: 'associates', W: 'associates'})
 claim('big-stand', 'momentum', 'Break a big stand and two go', 'big_stand', 'Runs added for the next wicket after a stand of 100 or more, against after a stand of 20 to 60 for the same wicket, set against the rest of the innings (lower is the belief’s way).', 'avg', T=dict(), O=dict())
@@ -264,7 +265,13 @@ UNTESTABLE = [
 ]
 
 # ----------------------------------------------------------------------------------------- anything changed after the first commit, and why
-CHANGES = []
+CHANGES = [
+    'Before any result: every expected chance is recalibrated. The shared ball model put wickets 5% too high in Tests and ODIs on matches it had not seen, and 15% too high for batters past 80 balls.',
+    'Before any result: claims about how set a batter is now allow for the over and the wickets down as well as the players. A practice run on associate matches showed late-innings hitting being mistaken for carelessness.',
+    'Before any result: “starve him of the strike” counts a wait of 8 balls, not 12. Waits of 12 come up about once a match, too rarely to test.',
+    'Before any result: the 19th-over trial compares the best bowler with overs left, not the better of the last two used. When a chase ends in the 19th over nobody knows who would have bowled the 20th.',
+    'After the look part, before the confirm part: balls are no longer compared inside the same innings. An innings, or a batter’s stay, stops at the wicket, so what happened decides what gets compared. On the look part that alone made the second new ball look worth 69% more wickets (21% without the flaw) and a set batter twice as likely to follow his partner. Each ball is now set against the day as it stood before it.',
+]
 
 if __name__ == '__main__':
     print(len(CLAIMS), 'claims,', sum(len(c['par']) for c in CLAIMS), 'trials')
