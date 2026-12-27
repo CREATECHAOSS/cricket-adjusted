@@ -164,7 +164,7 @@
     $('sm-grave').replaceChildren(make('thead', {}, make('tr', {}, make('th', {scope: 'col'}, 'The saying'), FORMATS.map(([, n]) => make('th', {scope: 'col'}, n)))), ...ROLES.map(([r]) => make('tbody', {}, body(r))));
   }
   function pairs() {
-    const cell = (c) => make(c.runs.t > 3 ? 'td.is-real' : 'td', {}, make('b', {}, c.runs.t > 3 ? `Runs ±${Math.round(c.runs.size)}%` : `Runs under ${Math.ceil(c.runs.most)}%`), make('small', {}, `wickets under ${Math.ceil(c.wkt.most)}%`));
+    const cell = (c) => make(c.runs.t >= 3 ? 'td.is-real' : 'td', {}, make('b', {}, c.runs.t >= 3 ? `Runs ±${Math.round(c.runs.size)}%` : `Runs under ${Math.ceil(c.runs.most)}%`), make('small', {}, `wickets under ${Math.ceil(c.wkt.most)}%`));
     $('sm-pairs').replaceChildren(make('thead', {}, make('tr', {}, make('th', {scope: 'col'}, 'What might matter to a batter'), FORMATS.map(([, n]) => make('th', {scope: 'col'}, n)))),
       make('tbody', {}, page.pairs.rows.map((r) => make('tr', {}, make('th', {scope: 'row'}, r.name), FORMATS.map(([k]) => cell(r.cells[k]))))));
   }
