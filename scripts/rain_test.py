@@ -1,7 +1,7 @@
 """Is the rain rule fairer? Tests on full matches cut short on paper.
 
-    python scripts/rain_test.py WORK practice [123]      # T20 2016-21, ODI 2011-19: used to check the tests have the power
-    python scripts/rain_test.py WORK final [123]         # T20 2022-26, ODI 2020-26: one look
+    python scripts/rain_test.py WORK practice [1234]      # T20 2016-21, ODI 2011-19: used to check the tests have the power
+    python scripts/rain_test.py WORK final [1234]         # T20 2022-26, ODI 2020-26: one look
 
 THE RULE FOR PUBLISHING, written on 28 December 2026 before anything from the final seasons was scored.
 Every season is judged with a model fitted on earlier seasons only. T20 and ODI pass or fail separately.
@@ -21,6 +21,19 @@ side's score instead, and 1 is the test that does not depend on that choice.
 Practice, 28 December: T20 leader 84.4% right against 78.6 run rate, 82.1 Standard, 82.0 rebuilt; chance moved 3.6 points
 against 12.0, 8.1, 7.7; totals missed by 18.7 runs against 24.8, 25.9, 19.4. ODI 88.5% against 81.4, 86.8, 87.7; 6.5 points
 against 18.8, 9.1, 9.3; 31.5 runs against 44.8, 40.7, 32.9. All differences clear of zero.
+
+THE FINAL LOOK, 28 December. T20, 2,737 chases of 2022-26: PASSED on all three. Leader 84.9% right against 79.4 run rate,
+82.5 Standard, 82.4 rebuilt (+2.4, range 1.7 to 3.1, over the Standard); chance moved 3.6 points against 12.6, 8.0, 7.7;
+totals missed by 19.6 runs against 25.7, 27.9, 20.8. ODI, 342 chases of 2020-26: NOT PASSED. Clearly better than run rate
+throughout and ahead of both D/L editions on all three, but not clearly: leader +1.2 (-0.5 to +3.0), chance moved -1.2
+(-2.5 to +0.2) against the Standard, totals -36 squared runs (-78 to +7). So nothing is published for ODIs.
+
+A FOURTH PART, for T20 first innings that rain ends early, written after that look but before this part was run on the
+final seasons. The first side's lost overs are paid for at our price (runs so far + day factor x runs to come), which gives
+a full-length score, and that score is then cut to the chasers' overs as in 2. Innings are cut at random after the 5th
+over and the chasers get between 5 overs and as many as the first side faced. Two judges fitted on the held-out seasons
+(first-innings states, and chases) say how far the chasers' chance moves. Needed for the calculator to offer it: moved
+clearly less than under run rate, the Standard Edition and the rebuilt DLS.
 """
 import json
 import sys
@@ -219,12 +232,54 @@ def totals(d, g, first, last, out):
         print(f'   ours less {q}, squared runs: {a[0]:+.0f} ({a[1]:+.0f} to {a[2]:+.0f})')
 
 
+def first_cut(c, d, g, rules, dls, first, last, out, draws=20):
+    """4. A first innings ended by rain with u overs unused; the chasers then get N overs."""
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    fits = first_yearly(d, g, first, last)
+    k = (d['year'] >= first) & (d['year'] <= last)
+    d = {q: v[k] for q, v in d.items()}
+    r, full, u, w, s = np.random.default_rng(2), OVERS[g], d['left'] / 6, d['down'], d['score'].astype(float)
+    won = np.zeros(max(c['match'].max(), d['match'].max()) + 1)
+    won[c['match']] = c['won']
+    y, X = won[d['match']], np.c_[u, w, s, s / (full - u)]
+    k = (full - u >= 5) & (r.random(len(u)) < .5) & (s > 10)
+    N = np.floor(5 + r.random(len(u)) * (full - u - 4))
+    G, t, F = each_year(fits, d['year'], lambda f, k: f[1]), full == 20, np.full(len(u), float(full))
+    r1, r2 = 1 - share(u * 6, w, full * 6), share(N * 6, 0, full * 6)
+    lo, hi = np.full(len(u), .1), np.full(len(u), 8.)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        up = later(dls, F, 0, mid, t) - later(dls, u, w, mid, t) < s
+        lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+    whole = each_year(fits, d['year'], lambda f, k: total_from(f[0], g, u[k], w[k], s[k])) + 1
+    ours = each_year(rules, d['year'], lambda p, k: need_after(p, F[k], 0 * w[k], whole[k], whole[k], N[k], g))
+    need = {'run rate': np.floor(s * N / (full - u)) + 1, 'D/L standard': np.floor(np.where(r2 < r1, s * r2 / r1, s + G * (r2 - r1))) + 1,
+            'DLS rebuilt': np.floor(later(dls, N, 0, lo, t)) + 1, 'ours': ours}
+    ids, res, tilt = np.unique(c['match']), {q: [] for q in need}, {q: [] for q in need}
+    for b in range(draws + 1):
+        m = np.bincount(ids[r.integers(0, len(ids), len(ids))], minlength=len(won)) if b else np.ones(len(won))
+        j = judge(c, m[c['match']], b)
+        a = HistGradientBoostingClassifier(max_iter=80, learning_rate=.08, max_leaf_nodes=8, min_samples_leaf=300, l2_regularization=20,
+                                           monotonic_cst=[-1, 1, -1, -1], early_stopping=False).fit(X, y, sample_weight=m[d['match']])
+        before = a.predict_proba(X[k])[:, 1]
+        for q, n in need.items():
+            e = j(N[k], 0 * w[k], n[k], whole[k]) - before
+            res[q].append(100 * np.average(np.abs(e), weights=m[d['match'][k]]))
+            tilt[q].append(100 * np.average(e, weights=m[d['match'][k]]))
+    print(g, 'first innings cut, chance moved:', {q: (float(round(v[0], 2)), 'to chasers', float(round(tilt[q][0], 2))) for q, v in res.items()}, k.sum())
+    for q in list(need)[:-1]:
+        x = np.array(res['ours']) - np.array(res[q])
+        e = x[1:].std(ddof=1)
+        out[g, 'first cut', q] = (x[0], x[0] - 1.96 * e, x[0] + 1.96 * e)
+        print(f'   ours less {q}: {x[0]:+.2f} ({x[0] - 1.96 * e:+.2f} to {x[0] + 1.96 * e:+.2f})')
+
+
 def main(work, look, parts='123'):
     dls = reconstruct(json.load(open(work + '/rain_hits.json')))[0]
     out = {}
     for g, (first, last) in LOOKS[look].items():
         c, d = states(work, g)
-        if '1' in parts or '2' in parts:
+        if set(parts) & set('124'):
             rules = yearly(c, g, first, last)
         k = (c['year'] >= first) & (c['year'] <= last)
         t = {q: v[k] for q, v in c.items()}
@@ -235,6 +290,8 @@ def main(work, look, parts='123'):
             lost_overs(t, g, rules, dls, out)
         if '3' in parts:
             totals(d, g, first, last, out)
+        if '4' in parts and g == 'T20':
+            first_cut(t, d, g, rules, dls, first, last, out)
     return out
 
 
