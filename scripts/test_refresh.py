@@ -97,6 +97,17 @@ class Refresh(unittest.TestCase):
         self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
 
 
+class Home(unittest.TestCase):
+    def test_every_card_is_closed_and_there_once(self):
+        """Two branches adding a card in the same place can merge into one card with two pictures."""
+        home = (ra.ROOT / 'index.html').read_text(encoding='utf-8')
+        cards = [c.split('</a>')[0] for c in home.split('<a class="card')[1:]]
+        self.assertEqual(home.count('<a '), home.count('</a>'))
+        self.assertTrue(all(c.count('<h2>') == 1 for c in cards))
+        where = [c.split('href="')[1].split('"')[0] for c in cards]
+        self.assertEqual(len(where), len(set(where)))
+
+
 class Browser(unittest.TestCase):
     def test_a_page_that_freezes_is_stopped_and_named(self):
         run = lambda code, limit: in_time([sys.executable, '-c', code], limit)
