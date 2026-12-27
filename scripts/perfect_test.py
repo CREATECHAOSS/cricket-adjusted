@@ -38,6 +38,14 @@ seasons for overs 1-6, 7-11, 12-16 and 17-20 apart. On the old seasons the mende
 only if tests 1, 2 and the chases' half of 4 all pass here too, first innings only if 1, 3 and their half of 4 do; and the page and the
 README must say that the first rule was failed.
 
+Result, 27 December 2026: FAILED. Chasers with a bigger target took more risk but made no more runs (1), and the plan's slope was
+-0.23 ± 0.29 (2). Test 3 (4.03 ± 1.18) and both halves of 4 passed. Nothing is published. perfect_placebo.py, run afterwards, says why the
+push may have been no luck there: chasers who faced a bigger one were weaker in their other matches too.
+
+The third and last rule, for matches not yet played: once 1,500 full-length chases from 1 January 2027 on are on file (about the end of
+2029), run `python scripts/perfect_test.py T20 WORK 2022 --second --since 2027` once. The numbers are frozen in
+data/forecasts/perfect_innings.json. Publishing needs the same tests as the second rule.
+
 Before 2022, where all this was worked out, test 2 gave 0.88 ± 0.18 (standard error) in T20 and 0.55 ± 0.37 in ODIs, and test 3
 0.60 ± 0.73 and -1.6 ± 1.0. ODIs have a quarter of the judged balls, so they are likely to fail for want of matches.
 """
@@ -54,6 +62,7 @@ from perfect_trade import Trade, pool
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 W = 5
+FROZEN = Path(__file__).resolve().parent.parent / 'data' / 'forecasts' / 'perfect_innings.json'
 
 
 def luck_of(f, g):
@@ -66,27 +75,31 @@ def luck_of(f, g):
     return q
 
 
+def numbers(g, work, judged):
+    """What the old seasons say: the trade, and how far a push of 10 runs (k) or a tail 0.1 runs a ball better (kt) moves the log odds of a wicket."""
+    old = json.loads((work / f'{g}_trade_{judged}.json').read_text())
+    shift = lambda keep: float(np.mean([x['d_risk'] / x['risk'] / (1 - x['risk']) for x in old['rows'] if keep(x)]))
+    return dict(power=old['clean']['power'], ends=old['clean']['ends'], k=shift(lambda x: x['why'] == 'target' and 'all' in x['where']), kt=shift(lambda x: x['why'] == 'tail'))
+
+
 class Judge:
-    def __init__(self, g, work, judged):
-        self.g, self.J, self.t20 = g, judged, g == 'T20'
+    def __init__(self, g, work, judged, frozen=None, since=None):
+        self.g, self.J, self.t20, self.since = g, judged, g == 'T20', since or judged
         self.d, self.F = pd.read_parquet(work / f'{g}.parquet'), dict(np.load(work / f'{g}.npz'))
         self.fresh = None                                           # second rule: where the matches never used before are
-        self.old = json.loads((work / f'{g}_trade_{judged}.json').read_text())
-        c = self.old['clean']
-        self.power, self.ends = c['power'], c['ends']
+        x = frozen or numbers(g, work, judged)
+        self.power, self.ends, self.k, self.kt = x['power'], x['ends'], x['k'], x['kt']
+        self.ks = x.get('ks')                                       # second rule: how far luck moves each part of a chase, from the old seasons
         self.recent = range(judged - (3 if self.t20 else 6), judged)
         self.u = settings(self.d[self.d.year < judged], g, self.recent)
         self.plan = Plan(g, self.u, self.ends, self.power)
         self.usual = self.plan.first('usual')
-        self.k = np.mean([x['d_risk'] / x['risk'] / (1 - x['risk']) for x in self.old['rows'] if x['why'] == 'target' and 'all' in x['where']])
         self.phases = [0, 6, 11, 16, 20] if self.t20 else [0, 10, 25, 40, 50]
-        self.ks = None                                              # second rule: how far luck moves each part of a chase, from the old seasons
-        self.kt = np.mean([x['d_risk'] / x['risk'] / (1 - x['risk']) for x in self.old['rows'] if x['why'] == 'tail'])
 
     def part(self, new=True):
         if new and self.fresh:
             return pd.read_parquet(self.fresh / 'T20A.parquet'), dict(np.load(self.fresh / 'T20A.npz'))
-        q = (self.d.year >= self.J if new else self.d.year < self.J).to_numpy()
+        q = (self.d.year >= self.since if new else self.d.year < self.J).to_numpy()
         return self.d[q].reset_index(drop=True), {k: v[q] for k, v in self.F.items()}
 
     def gain(self, f):
@@ -251,9 +264,10 @@ def verdict(r):
 if __name__ == '__main__':
     g, work, judged = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3])
     new, second = '--old' not in sys.argv, '--second' in sys.argv
-    j = Judge(g, work, judged)
-    if new and second:
-        j.fresh, j.ks = work, json.loads((work / f'{g}_test_{judged}_old.json').read_text())['ks']['k']
+    since = int(sys.argv[sys.argv.index('--since') + 1]) if '--since' in sys.argv else None
+    j = Judge(g, work, judged, json.loads(FROZEN.read_text()) if second and new else None, since)
+    if new and second and not since:
+        j.fresh = work
     r = dict(j.pushes(new), **(j.level() if new else {}))
     if new:
         r['direct'] = j.direct(work) if not second else {}

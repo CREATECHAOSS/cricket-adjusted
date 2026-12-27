@@ -2,6 +2,7 @@
 
     python scripts/heavy.py scripts/perfect_data.py T20 WORK      # WORK/T20.parquet + WORK/T20.npz, about half a minute
     python scripts/heavy.py scripts/perfect_data.py ODI WORK
+    python scripts/heavy.py scripts/perfect_data.py T20A WORK     # T20 internationals with an associate side, for the second rule
 
 Unlike every_ball.expected(), nothing here looks ahead: a batter's or bowler's record is made only of earlier matches, and is
 measured against the three seasons before the match. So the output can be used to test a forecast.

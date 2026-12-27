@@ -1,7 +1,8 @@
 """Perfect Innings, step 2: how a ball usually ends for this batter and bowler, in this over, with this score on the board.
 
-    python scripts/heavy.py --need 3 scripts/perfect_usual.py T20 WORK 2022     # judged seasons 2022 on, fitted only on earlier ones
-    python scripts/heavy.py --need 3 scripts/perfect_usual.py T20 WORK 9999     # every season, for the page: each match from the other half
+    python scripts/heavy.py --need 2 scripts/perfect_usual.py T20 WORK 2022     # judged seasons 2022 on, fitted only on earlier ones
+
+Used only by test 5 of perfect_test.py.
 
 Writes WORK/<g>_usual_<year>.npy: the chances of dot, 1, 2-3, 4, 6 and a bowler's wicket on every ball that isn't a wide.
 """
