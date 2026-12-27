@@ -2,6 +2,8 @@
 
     python scripts/heavy.py scripts/wins_check.py [TEST ODI T20]            # the years the settings were chosen on
     python scripts/heavy.py scripts/wins_check.py --final                   # the years kept for one last look (FINAL on)
+    ... --second, --apart, --odi-balls                                      # the extra looks described below
+    python scripts/wins_check.py --gather                                   # what all of those found -> data/wins/check.json, which the page quotes
 
 (a) do the wins of a side's men add up to its real results, season by season?
 (b) do last year's player wins see this year's results coming better than last year's results, and than batting and bowling averages?
@@ -18,7 +20,9 @@ earlier stand-ins count, which gave 0.71 to 0.91.
 The last look, 2024 to 2026: ODIs and T20Is passed (b). The T20 leagues didn't: nothing here beat a coin. Tests didn't either, by 10 points with a range
 of -30 to +53 on 122 matches, too few to tell a weak number from bad luck. So one second look at Tests was planned, and committed before it was run
 (--second): the Tests of 1905 to 1984, which no forecast here had touched, together with those of 2024 to 2026, nothing in the model changed. Player
-wins must have the lower log loss against both baselines on all of them together. Whatever it says is the verdict.
+wins must have the lower log loss against both baselines on all of them together. Whatever it says is the verdict. It said yes: 675.9 against 682.0
+for last year's results and 685.3 for averages, on 1,047 Tests. (The first run stopped on a division by zero in the averages after years without a
+Test; that was mended, nothing else.)
 """
 import json
 import sys
@@ -92,7 +96,7 @@ def features(T, year, k=20, back=1, decay=.85):
         i = (y[d.m] < year) & (y[d.m] >= year - back)
         return np.bincount(d.pid[i].map(code), d.loc[i, col].to_numpy(float), n)
     R, O, C, W = total(T.b, 'runs'), total(T.b, 'outs'), total(T.w, 'conc'), total(T.w, 'wkts')
-    lb, lw = R.sum() / O.sum(), C.sum() / W.sum()
+    lb, lw = (R.sum() + 30) / (O.sum() + 1), (C.sum() + 30) / (W.sum() + 1)      # after a year without a match every man has the usual average
     bat, bowl = (R + 5 * .75 * lb) / (O + 5), (C + 8 * 1.1 * lw) / (W + 8)
     cp, side = man[cur], (2 * x.m + x.side).to_numpy()[cur]
     tot = lambda v: np.bincount(side, v, 2 * T.M)
@@ -207,7 +211,7 @@ def missing(T, x, first=0, last=9999, own=True, on=None):
     D = coo_matrix((np.r_[np.ones(T.M), -np.ones(T.M)], (np.r_[r, r], np.r_[s[0], s[1]])), shape=(T.M, n)).tocsr()[use]
     X = hstack([D, home(T)[use][:, None], (lost[:, 0] - lost[:, 1])[use][:, None]]).tocsc()
     yy = T.m.res.to_numpy()[use] - .5
-    H = (X.T @ X + diags(np.r_[np.ones(n), 0, 0])).tocsc()
+    H = (X.T @ X + diags(np.r_[np.ones(n), 1e-6, 1e-9])).tocsc()
     c = spsolve(H, X.T @ yy)
     e, v = yy - X @ c, np.r_[np.zeros(n + 1), 1]
     se = np.sqrt(((X @ spsolve(H, v)) ** 2 * e ** 2).sum())
@@ -224,7 +228,7 @@ def check(fmt, final=False):
     for part, G in {'all': F, **({'T20I': F[F.comp == 'T20I'], 'IPL': F[F.comp == 'IPL'], 'leagues': F[F.comp != 'T20I']} if fmt == 'T20' else {})}.items():
         rows, p, miss = forecast(G, lo, hi)
         block = rows.year.astype(str) + [''.join(sorted((T.m.comp[i] + T.m.t0[i], T.m.t1[i]))) for i in rows.m]
-        out['forecast'][part] = dict(matches=len(rows), models={k: dict(loss=round(miss[k].mean() * 1000, 1), gap=gap(miss['player wins'], miss[k], block), right=round(float(((p[k] > .5) == (rows.res > .5))[rows.res != .5].mean()), 3)) for k in MODELS})
+        out['forecast'][part] = dict(matches=len(rows), models={k: dict(loss=round(float(miss[k].mean() * 1000), 1), gap=gap(miss['player wins'], miss[k], block), right=round(float(((p[k] > .5) == (rows.res > .5))[rows.res != .5].mean()), 3)) for k in MODELS})
     x = per_match(T, value(T))
     span = (lo, hi) if final else (0, FINAL - 1)
     out['missing'], out['missing_any'] = missing(T, x, *span), missing(T, x, *span, own=False)
@@ -246,7 +250,7 @@ def second():
     out = {}
     for name, on in (('together', rows.year > 0), ('1905-1984', rows.year < 1985), ('2024-2026', rows.year > 2000)):
         on = on.to_numpy()
-        out[name] = dict(matches=int(on.sum()), models={k: dict(loss=round(miss[k][on].mean() * 1000, 1), gap=gap(miss['player wins'][on], miss[k][on], block[on]),
+        out[name] = dict(matches=int(on.sum()), models={k: dict(loss=round(float(miss[k][on].mean() * 1000), 1), gap=gap(miss['player wins'][on], miss[k][on], block[on]),
                          right=round(float(((right[k] > .5) == (rows.res > .5))[on & (rows.res != .5)].mean()), 3)) for k in MODELS})
     return out
 
@@ -261,15 +265,56 @@ def apart():
     return out
 
 
+def odi_balls():
+    """ODIs since 2002, both ways: from the scorecard, which is what is published, and against the usual ball of the same over."""
+    out, seen = {}, {}
+    for name, balls in (('scorecard', False), ('balls', True)):
+        T = Table('ODI', balls=balls)
+        x = per_match(T, value(T))
+        x = x[x.year >= 2003]
+        seen[name] = x.groupby(['pid', 'year'])[['b', 'w']].sum().add_prefix(name), x.groupby('pid')[['b', 'w']].sum().add_prefix(name)
+        F = pd.concat([features(T, y) for y in range(1998, FINAL)], ignore_index=True)
+        out[name] = round(float(forecast(F, 2003, FINAL - 1)[2]['player wins'].mean() * 1000), 1)
+    for k, what in enumerate(('season', 'career')):
+        j = seen['scorecard'][k].join(seen['balls'][k])
+        out[what] = {a: round(float(np.corrcoef(j['scorecard' + b], j['balls' + b])[0, 1]), 3) for a, b in (('bat', 'b'), ('bowl', 'w'))}
+    return out
+
+
+def gather():
+    """One small file with the figures the page and the README quote."""
+    read = lambda k: json.loads((DATA / f'check{k}.json').read_text(encoding='utf-8'))
+    apart_, second_ = read('-apart'), read('-second')
+    keep = lambda f: dict(matches=f['matches'], **{k: f['models'][m]['loss'] for k, m in (('coin', 'home side only'), ('results', "last year's results"), ('averages', 'batting and bowling averages'), ('wins', 'player wins'), ('elo', 'Elo, all past results'))},
+                          over_results=f['models']["last year's results"]['gap'], over_averages=f['models']['batting and bowling averages']['gap'])
+    adds = lambda a: dict(sides=a['sides'], r=a['players']['r'], off=a['players']['off'], coin=a['coin'], matches=a['matches'])
+    out = {}
+    for fmt in ('TEST', 'ODI'):
+        d, f = read(f'_{fmt}'), read(f'_{fmt}_final')
+        out[fmt] = dict(adds=adds(d['adds']), adds_last=adds(f['adds']), forecast=keep(d['forecast']['all']), last=keep(f['forecast']['all']), missing=f['missing_all'])
+    out['TEST']['second'] = keep(second_['together'])
+    d, f = read('_T20'), read('_T20_final')
+    for part in ('T20I', 'leagues'):
+        out[part] = dict(adds=adds(apart_[part]['adds']), adds_last=adds(apart_[part]['adds_final']), forecast=keep(d['forecast'][part]), last=keep(f['forecast'][part]), missing=apart_[part]['missing'])
+    out['odi_balls'] = read('-odi-balls')
+    for k in ('TEST', 'ODI', 'T20I', 'leagues'):
+        v, g = out[k], out[k].get('second') or out[k]['last']
+        low = lambda f: f['wins'] < min(f['results'], f['averages'])
+        v['passed'] = bool(min(v['adds']['r'], v['adds_last']['r']) >= .75 and low(v['forecast']) and low(g) and v['missing']['lo'] > 0 and v['missing']['lo'] <= 1 <= v['missing']['hi'])
+    path = DATA.parent.parent / 'data' / 'wins' / 'check.json'
+    path.write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == '__main__':
-    for flag, job in (('--second', second), ('--apart', apart)):
+    if '--gather' in sys.argv:
+        gather()
+        sys.exit()
+    for flag, job in (('--second', second), ('--apart', apart), ('--odi-balls', odi_balls)):
         if flag in sys.argv:
             r = job()
             (DATA / f'check{flag[1:]}.json').write_text(json.dumps(r, indent=1), encoding='utf-8')
-            for k, v in r.items():
-                print(k, v.get('matches', ''))
-                for a, b in (v['models'] if 'models' in v else v).items():
-                    print('    ', a, b)
+            print(json.dumps(r, indent=1))
             sys.exit()
     final = '--final' in sys.argv
     for fmt in [a for a in sys.argv[1:] if not a.startswith('--')] or ['TEST', 'ODI', 'T20']:

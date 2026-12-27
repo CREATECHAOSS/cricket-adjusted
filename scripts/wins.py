@@ -267,21 +267,83 @@ def own_next(T, x, k=60, width=4, before=False):
     return S / (C + k)
 
 
-if __name__ == '__main__':
-    import time
-    from wins_data import names
-    N = names()
-    for fmt in sys.argv[1:] or FMTS:
-        t = time.time()
+SHOW = dict(TEST='TEST', ODI='ODI', T20='T20I')        # what is published; the T20 leagues failed the forecast test (wins_check.py)
+LEAST, DEALS = 10, 300                                 # matches in a format before a man is listed; times the matches are dealt again for the ranges
+
+
+def ranges(T, x, deals=DEALS, seed=7):
+    """Half the width of the 90% range of each man's career wins: every match dealt again 0, 1, 2... times, everything fitted afresh, and his
+    total put back to the matches he played."""
+    rng = np.random.default_rng(seed)
+    n = np.bincount(x.p, minlength=T.P)
+    out = np.zeros((deals, T.P), 'float32')
+    for d in range(deals):
+        w = rng.poisson(1, T.M)
+        V = value(T, w)
+        got = np.bincount(T.b.p, (V['vb'] - V['nextb']) * w[T.b.m], T.P) + np.bincount(T.w.p, (V['vw'] - V['nextw']) * w[T.w.m], T.P)
+        out[d] = got * n / np.maximum(np.bincount(x.p, w[x.m], T.P), 1)
+    lo, hi = np.quantile(out, [.05, .95], axis=0)
+    return (hi - lo) / 2
+
+
+def export(names, deals=DEALS):
+    people, years, meta, teams = {}, {}, {}, []
+    for fmt, show in SHOW.items():
         T = Table(fmt)
-        t1 = time.time()
         V = value(T)
-        t2 = time.time()
         x = per_match(T, V)
-        print(f'\n{fmt} load {t1 - t:.1f}s fit {t2 - t1:.1f}s slope {V["slope"].round(4)} keepers {x.keeper.sum() / T.M / 2:.2f} stand-ins {x.stand.mean():.3f}')
-        print('next man, share of a win a match: bat by place', (V['base_b'] * V['s'].mean()).round(4), 'bowl a ball', V['base_w'] * V['s'].mean())
-        print('eleven stand-ins lose, a match:', round(-(np.r_[V['nextb'], V['nextw']].sum() / T.M / 2), 3))
-        for by in (['pid'], ) + ((['pid', 'comp'],) if fmt == 'T20' else ()):
-            c = x.groupby(by).agg(n=('m', 'size'), first=('year', 'min'), last=('year', 'max'), bat=('b', 'sum'), bowl=('w', 'sum'), wins=('wins', 'sum')).reset_index()
-            c['name'] = c.pid.map(N)
-            print(c.nlargest(25, 'wins').drop(columns='pid').round(1).to_string(index=False))
+        x['own'] = x.wins - own_next(T, x)
+        half = ranges(T, x, deals)
+        on = (T.m.comp == show).to_numpy()
+        x = x[on[x.m]].copy()
+        res = T.m.res.to_numpy()[x.m]
+        x['res'] = np.where(x.side == 0, res, 1 - res)
+        x['won'], x['drew'], x['lost'] = x.res == 1, x.res == .5, np.where(x.res == 0, x.wins, 0)
+        g = x.groupby('p')
+        n = g.m.transform('size')
+        noise = ((x.wins - g.wins.transform('mean')) ** 2).sum() / (len(x) - x.p.nunique())
+        spread = np.sqrt((g.wins.var(ddof=0) * g.size() + 20 * noise) / (g.size() + 20))       # how much one match of his swings, for the ranges of a season
+        side = 2 * x.m + x.side
+        nobody = -(np.bincount(2 * T.b.m + T.b.side, V['nextb'], 2 * T.M) + np.bincount(2 * T.w.m + T.w.side, V['nextw'], 2 * T.M))
+        per = pd.Series(T.m.year[on])
+        meta[show] = dict(matches=int(on.sum()), first=str(T.m.date[on].min()), last=str(T.m.date[on].max()), stand_ins=round(float(.5 - nobody.reshape(-1, 2)[on].mean()), 3),
+                          stand_in_share=round(float(x.stand.mean()), 3), price=[round(float(v), 4) for v in np.atleast_1d(V['slope'])[:2]] if fmt == 'TEST' else round(float(V['s'][on][0]), 4))
+        if fmt == 'TEST':                                                                          # what 30 runs are worth when wickets cost 20, 30 and 45 runs
+            meta[show]['by_pitch'] = {k: round(float(V['slope'][0] + V['slope'][1] * np.log(k / 30)) * 30 / k, 4) for k in (20, 30, 45)}
+        tot = pd.DataFrame(dict(runs=T.b.groupby('p').runs.sum(), outs=T.b.groupby('p').outs.sum(), balls=T.b.balls.fillna(0).groupby(T.b.p).sum(), place=T.b.groupby('p').pos.median(),
+                                conc=T.w.groupby('p').conc.sum(), wkts=T.w.groupby('p').wkts.sum(), sent=T.w.groupby('p').balls.sum())).fillna(0)
+        c = g.agg(pid=('pid', 'first'), n=('m', 'size'), first=('year', 'min'), last=('year', 'max'), won=('won', 'sum'), drew=('drew', 'sum'), bat=('b', 'sum'), bowl=('w', 'sum'), own=('own', 'sum'),
+                  lost=('lost', 'sum'), keep=('keeper', 'mean'), ct=('ct', 'sum'), st=('st', 'sum')).join(tot).fillna(0)
+        c['half'], c['swing'] = half[c.index], spread
+        main = x.groupby(['p', 'team']).size().reset_index(name='k').sort_values('k', ascending=False)
+        side_of = main.groupby('p').team.agg(list)
+        y = x.groupby(['p', 'year']).agg(n=('m', 'size'), won=('won', 'sum'), drew=('drew', 'sum'), bat=('b', 'sum'), bowl=('w', 'sum'), own=('own', 'sum'), lost=('lost', 'sum'))
+        y = y.round(3).reset_index()
+        for t in sorted(set(x.team)):
+            if t not in teams:
+                teams.append(t)
+        for p, r in c[c.n >= LEAST].iterrows():
+            q = people.setdefault(r.pid, dict(name=names.get(r.pid, r.pid), teams=[], f={}))
+            q['teams'] += [i for i in (teams.index(t) for t in side_of[p]) if i not in q['teams']]
+            ints = [int(r[k]) for k in ('n', 'first', 'last', 'won', 'drew')]
+            q['f'][show] = ints + [round(float(r[k]), 2) for k in ('bat', 'bowl', 'half', 'own', 'lost')] + [int(r.runs), int(r.outs), int(r.balls), int(r.place), int(r.conc), int(r.wkts), int(r.sent), round(float(r.keep), 2), int(r.ct), int(r.st), round(float(r.swing), 4)]
+        listed = dict(zip(c.index[c.n >= LEAST], c.pid[c.n >= LEAST]))
+        for r in y[y.p.isin(listed)].itertuples(index=False):
+            years.setdefault(listed[r.p], {}).setdefault(show, []).append([int(r.year), int(r.n), int(r.won), int(r.drew), r.bat, r.bowl, r.own, r.lost])
+        print(show, meta[show], 'men', len(listed), flush=True)
+    order = sorted(people, key=lambda p: -sum(f[5] + f[6] for f in people[p]['f'].values()))
+    OUT.mkdir(parents=True, exist_ok=True)
+    clean = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('-0.0,', '0,').replace('-0.0]', '0]')
+    head = dict(script='scripts/wins.py', least=LEAST, deals=deals, formats=meta)
+    cols = 'n first last won drew bat bowl half own lost runs outs balls place conc wkts sent keep ct st swing'.split()
+    for name, d in (('players', dict(meta=head, teams=teams, cols=cols, players=[[p, people[p]['name'], people[p]['teams'], people[p]['f']] for p in order])),
+                    ('years', dict(cols='year n won drew bat bowl own lost'.split(), players=[years[p] for p in order]))):
+        (OUT / f'{name}.json').write_text(clean(d), encoding='utf-8', newline='\n')
+        print(name, len(order), 'men', (OUT / f'{name}.json').stat().st_size // 1024, 'KB')
+
+
+if __name__ == '__main__':
+    from wins_data import names
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--deals', type=int, default=DEALS)
+    export(names(), ap.parse_args().deals)
