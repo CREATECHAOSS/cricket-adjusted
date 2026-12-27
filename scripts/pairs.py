@@ -51,7 +51,7 @@ SINGLE_WORTH = .02
 GAPS = (45, 200, 400, 800, 1500)                # days; the first is about a series
 FOLDS = 20
 RELATION = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 8: 5, 12: 6}     # neither; same striker; same partner; both; my striker was his partner; the other way; both, ends swapped
-CHANGES = []                                    # anything altered after the first commit, and when
+CHANGES = ['After the first look (ODI batters), before any confirm: two matches from the same half are compared apart from two from different halves.']
 
 
 # ---------------------------------------------------------------------------------------------------------------------- parts
@@ -179,7 +179,8 @@ def stage(down):
 
 def spread(T, q, which, strata=slice(None)):
     """The variance between pairs (`pair`), or between men in what they do for a partner (`partner`), and its standard error by leaving out folds.
-    T: a table() already cut to the halves wanted, summed over that axis."""
+    T: a table() cut to the halves wanted. Two matches from one half and one from each are compared apart: a record holds the other
+    matches of its own half, which pushes leftovers there a little against each other."""
     T = T[strata]
     N, P = T[..., 0], T[..., q]
     whole = [v.sum((-1, -2)).reshape(-1, 7) for v in (N, P)]
@@ -209,3 +210,140 @@ def spread(T, q, which, strata=slice(None)):
 def size(v, usual):
     """What a pair in the top tenth gains, as a share of what is usual. Below nought if the variance came out below nought."""
     return float(np.sign(v) * TOP * np.sqrt(abs(v)) / usual)
+
+
+
+
+# ------------------------------------------------------------------------------------------------------------ what kind of pair
+def line(y, X, w, match, k):
+    """Weighted least squares: coefficient k and its standard error, with a match as one piece."""
+    A = (X * w[:, None]).T @ X
+    b = np.linalg.solve(A, X.T @ (w * y))
+    u = X * (w * (y - X @ b))[:, None]
+    g = pd.factorize(match)[0]
+    U = np.stack([np.bincount(g, u[:, j]) for j in range(X.shape[1])], 1)
+    inv = np.linalg.inv(A)
+    return b[k], np.sqrt((inv @ (U.T @ U) @ inv)[k, k])
+
+
+def others(x, who, col, prior):
+    """Per ball, what `who` has left over (col) in other matches with other partners, pulled towards nought."""
+    t = x[['a', 'b', 'mid', 'n']].assign(y=x[col])
+    out = []
+    for c in ('y', 'n'):
+        whole = t.groupby(who)[c].transform('sum') - t.groupby([who, 'mid'])[c].transform('sum')
+        out.append(whole - (t.groupby(['a', 'b'])[c].transform('sum') - t.groupby(['a', 'b', 'mid'])[c].transform('sum')))
+    return (out[0] / (out[1] + prior)).to_numpy()
+
+
+def dummies(v):
+    return [(v == k) * 1. for k in np.unique(v)[1:]]
+
+
+def single(which, part, fmt, role):
+    """Mean gain per ball to the side using the pair, and its standard error."""
+    x = pd.read_parquet(OUT / f'{fmt}_{role}.parquet')
+    st = np.minimum(x.down, 9).map(stage).to_numpy()
+    if which == 'practice':                      # balls together and apart before this match, in every match on file
+        two = pd.Series(np.where(x.a < x.b, x.a + ' ' + x.b, x.b + ' ' + x.a), index=x.index)
+        for name, key in (('both', two), ('ea', x.a), ('eb', x.b)):
+            daily = x.groupby([key.rename('k'), 'date']).n.sum()
+            before = daily.groupby(level=0).cumsum() - daily
+            x[name] = before.reindex(pd.MultiIndex.from_arrays([key, x.date])).to_numpy()
+        x['eb'] = x.eb.fillna(0)
+    keep = (x.half == part).to_numpy()
+    x, st = x[keep].reset_index(drop=True), st[keep]
+    n, y = x.n.to_numpy(float), (x.value / x.n).to_numpy()
+    base = [np.ones(len(x))] + dummies(st)
+    if which == 'opposites':
+        t = x.groupby('a')[['got', 'n']].sum()
+        rate = x.got.sum() / x.n.sum()
+        t2 = x[['a', 'mid', 'got', 'n']]
+        own = t2.groupby('a')[['got', 'n']].transform('sum') - t2.groupby(['a', 'mid'])[['got', 'n']].transform('sum')
+        pace = ((own.got + 200 * rate) / (own.n + 200)).to_numpy()
+        him = pd.Series(pace, index=pd.MultiIndex.from_arrays([x.a, x.mid])).groupby(level=[0, 1]).first()
+        other = him.reindex(pd.MultiIndex.from_arrays([x.b, x.mid])).to_numpy()
+        ok = np.isfinite(other)
+        za, zb = ((v - pace.mean()) / pace.std() for v in (pace, other))
+        X = np.stack(base + [za, zb, za ** 2, zb ** 2] + [za * s for s in dummies(st)] + [zb * s for s in dummies(st)] + [za * zb], 1)[ok]
+        e, se = line(y[ok], X, n[ok], x.mid[ok], -1)
+        return -2 * e, 2 * se, int(n[ok].sum())
+    if which == 'practice':
+        long, short = (x.both >= 300).to_numpy(), (x.both < 50).to_numpy()
+        ok = long | short
+        X = np.stack(base + [others(x, 'a', 'value', 600), others(x, 'b', 'value', 600), np.log1p(x.ea / 100), np.log1p(x.eb / 100), long * 1.], 1)[ok]
+        e, se = line(y[ok], X, n[ok], x.mid[ok], -1)
+        return e, se, int(n[long].sum())
+    kind = lambda b: np.select([b.isin([1, 2]), b >= 3], [1., -1.], 0.)
+    ta, tb = kind(x.bowls), kind(x.bowls_b)
+    ok = (ta != 0) & (tb != 0)
+    X = np.stack(base + [ta, tb] + [ta * s for s in dummies(st)] + [tb * s for s in dummies(st)] + [ta * tb], 1)[ok]
+    e, se = line(y[ok], X, n[ok], x.mid[ok], -1)
+    return -2 * e, 2 * se, int(n[ok & (ta != tb)].sum())
+
+
+BANDS = {'all': slice(None), 'opening': (slice(None), slice(1, 2)), 'middle': (slice(None), slice(2, 4)), 'tail': (slice(None), slice(4, 5))}
+
+
+def usual(fmt, role, what):
+    u = json.load(open(OUT / f'{fmt}_unit.json'))
+    return u['runs' if what == 'value' else 'bowler' if (role, what) == ('bowl', 'wickets') else what]
+
+
+def products(fmt, role):
+    """table() for one format, kept on disk: it takes a minute."""
+    f = OUT / f'{fmt}_{role}_table.npy'
+    if not f.exists():
+        np.save(f, table(pd.read_parquet(OUT / f'{fmt}_{role}.parquet'), WHAT[role]))
+    return np.load(f)
+
+
+def run(part, fmt, role):
+    T = products(fmt, role)
+    T = T[:1] if part == 'look' else T[1:]
+    out = []
+    for q, what in enumerate(WHAT[role], 1):
+        for which in ('pair', 'partner', 'own'):
+            for band, cut in BANDS.items():
+                if band == 'all' or (which == 'pair' and what == 'value' and role == 'bat'):
+                    e, se = spread(T, q, which, cut)
+                    u = usual(fmt, role, what)
+                    out.append(dict(fmt=fmt, role=role, what=what, which=which, band=band, est=e, se=se, size=size(e, u), missed=size(2.8 * se, u), most=size(max(e + 1.96 * se, 0), u)))
+                    print(f"{fmt} {role} {what:8} {which:8} {band:8} z {e / se:5.1f}  top tenth {size(e, u):+.1%}  could miss {size(2.8 * se, u):.1%}  at most {size(max(e + 1.96 * se, 0), u):.1%}", flush=True)
+    for which in SINGLE[role]:
+        e, se, n = single(which, part, fmt, role)
+        u = usual(fmt, role, 'value')
+        out.append(dict(fmt=fmt, role=role, what='value', which=which, band='all', est=e, se=se, size=e / u, missed=2.8 * se / u, most=(e + 1.96 * se) / u, least=(e - 1.96 * se) / u, n=n))
+        print(f'{fmt} {role} {which:10} z {e / se:5.1f}  {e / u:+.1%}  could miss {2.8 * se / u:.1%}  {n} balls', flush=True)
+    json.dump(out, open(OUT / f'{part}_{fmt}_{role}.json', 'w'))
+
+
+def verdicts():
+    """Every test judged by the rule at the top of this file."""
+    from myth_verdicts import chance, cutoff, judge
+    rows = []
+    for fmt in FORMATS:
+        for role in WHAT:
+            look = {(r['what'], r['which']): r for r in json.load(open(OUT / f'look_{fmt}_{role}.json')) if r['band'] == 'all'}
+            for r in json.load(open(OUT / f'confirm_{fmt}_{role}.json')):
+                if r['band'] == 'all' and r['which'] != 'own':
+                    rows.append(dict(r, look=look[r['what'], r['which']]['est'], look_size=look[r['what'], r['which']]['size']))
+    cut = cutoff([chance(r['est'] / r['se']) for r in rows])
+    for r in rows:
+        u = usual(r['fmt'], r['role'], r['what'])
+        worth = (WORTH[r['what']] * u / TOP) ** 2 if r['which'] in ('pair', 'partner') else SINGLE_WORTH * u
+        r['verdict'] = judge(r['est'], r['se'], worth, cut, r['look'])
+        r['p'] = chance(r['est'] / r['se'])
+    return rows, cut
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'parts':
+        parts(sys.argv[2])
+    elif sys.argv[1] == 'verdicts':
+        rows, cut = verdicts()
+        print('cut', round(cut, 4))
+        for r in rows:
+            print(f"{r['fmt']:4} {r['role']:4} {r['what']:8} {r['which']:9} z {r['est'] / r['se']:5.1f} {r['size']:+7.1%} (look {r['look_size']:+.1%}) could miss {r['missed']:.1%} at most {r['most']:.1%}  {r['verdict']}")
+    else:
+        run(*sys.argv[1:4])
