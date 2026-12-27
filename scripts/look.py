@@ -379,6 +379,19 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
+def one_cricket(page, shot):
+    page.locator('#oc-body').wait_for()
+    page.wait_for_timeout(1000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#oc-q').fill('narine')
+    page.keyboard.press('Enter')
+    press(page, 'By part of the innings')
+    page.locator('#oc-comp').select_option(label='IPL')
+    page.wait_for_timeout(500)
+    shot('narine', full_page=True)
+
+
 def myths(page, shot):
     page.locator('.ml-card').first.wait_for()
     shot('all', full_page=True)
@@ -407,7 +420,7 @@ def myths(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'one-cricket': ('one-cricket/', one_cricket), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
@@ -418,6 +431,7 @@ def main():
     ap.add_argument('--only', default=','.join(PAGES))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    ThreadingHTTPServer.request_queue_size = 128            # Python's own 5 is less than one page asks for at once
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     bad = []
@@ -426,7 +440,7 @@ def main():
             for device in a.device or DEVICES:
                 for name in a.only.split(','):
                     folder, steps = PAGES[name]
-                    errors, began = [], time.perf_counter()
+                    errors, began, waiting = [], time.perf_counter(), {}
                     browser = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
                     try:
                         page = browser.new_context(**DEVICES[device]).new_page()
@@ -434,6 +448,9 @@ def main():
                         page.on('console', lambda m, e=errors: m.type == 'error' and e.append(f'console: {m.text[:400]}'))
                         page.on('pageerror', lambda x, e=errors: e.append(f'script error: {x}'))
                         page.on('response', lambda r, e=errors: r.status >= 400 and e.append(f'HTTP {r.status}: {r.url}'))
+                        page.on('request', lambda r, w=waiting: w.update({r: time.perf_counter()}))
+                        for done in ('requestfinished', 'requestfailed'):
+                            page.on(done, lambda r, w=waiting: w.pop(r, None))
                         page.goto(f'http://127.0.0.1:{server.server_port}/{folder}', wait_until='load')
 
                         def shot(what, **more):
@@ -454,6 +471,7 @@ def main():
                             steps(page, shot)
                         except Exception as e:
                             errors.append(' '.join(str(e).split())[:400])
+                            errors += [f'still waiting for {r.url.split("/", 3)[3]} after {time.perf_counter() - t:.0f}s' for r, t in waiting.items() if time.perf_counter() - t > 5]
                             shot('stuck')
                     except Exception as e:
                         errors.append(' '.join(str(e).split())[:400])

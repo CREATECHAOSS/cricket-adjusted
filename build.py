@@ -19,6 +19,7 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
+    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -40,6 +41,7 @@ NAV = """<nav class="site-nav">
   <details class="nav-more"{on}>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
       <a href="{root}draft/"{d}>The Draft</a>
@@ -57,10 +59,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohb'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohb') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohcb'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohcb') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'b': 'all', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'b': 'all', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -386,6 +388,40 @@ def museum_rooms(museum):
 </details>""")
     return '\n'.join(out)
 
+def myths_page(body, repo):
+    """Myth Lab: assets/myths.js fetches the verdicts (scripts/myths.py); the counts and lists in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/myths-core.js', 'assets/myths.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    r = json.load(open('data/myths/results.json', encoding='utf-8'))
+    say, n, balls = html.escape, r['counts'], sum(f['balls'] + f['look_balls'] for f in r['formats'].values())
+    row = lambda k, f: (f"<li><b>{k}.</b> {f['matches'] + f['look_matches']:,} matches, {f['balls'] + f['look_balls']:,} balls of them on file ball by ball. "
+                        f"A wicket costs {f['cost']:.0f} runs, and ten runs are worth {10 * f['swing']:.1f} points of win chance.</li>")
+    words = dict(claims=len(r['claims']), trials=sum(n.values()), balls=f'{balls / 1e6:.1f}', true=n['true'] + n['true but tiny'], false=n['false'], back=n['backwards'], open=n["can't tell"],
+                 cannot=''.join(f"<div><dt>{say(x['say'])}</dt><dd>{say(x['why'])}</dd></div>" for x in r['untestable']), changes=''.join(f'<li>{say(x)}</li>' for x in r['changes']),
+                 formats=''.join(row(k, r['formats'][f]) for f, k in (('TEST', 'Tests'), ('ODI', 'ODIs'), ('T20', 'T20s'))), repo=repo)
+    for k, v in words.items():
+        body = body.replace('{{ML_%s}}' % k.upper(), str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myth Lab: cricket's sayings, put on trial</title>
+<meta name="description" content="{words['claims']} things cricket people say, tested on millions of balls of Tests, ODIs and T20s. Guess first, then see which are true, false or backwards.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.MYTHS_DATA = {json.dumps('../data/myths/results.json?v=' + ver('data/myths/results.json'))};</script>
+</head>
+<body>
+{nav_html('b')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['b'])}
+</main>
+</body>
+</html>
+"""
+
+
 def museum_page(body, repo):
     """The Long Room: assets/museum.js fetches the rooms, then three.js, the shapes and the drawing if the browser has WebGL."""
     from datetime import date
@@ -419,34 +455,35 @@ def museum_page(body, repo):
 </html>
 """
 
-def myths_page(body, repo):
-    """Myth Lab: assets/myths.js fetches the verdicts (scripts/myths.py); the counts and lists in the text come from the same file."""
-    for asset in ('assets/theme.css', 'assets/myths-core.js', 'assets/myths.js'):
+def one_cricket_page(body, repo):
+    """One Cricket: assets/one-cricket.js fetches the bowlers. The page quotes the tests saved by scripts/one_cricket_backtest.py."""
+    for asset in ('assets/theme.css', 'assets/one-cricket-core.js', 'assets/one-cricket.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    r = json.load(open('data/myths/results.json', encoding='utf-8'))
-    say, n, balls = html.escape, r['counts'], sum(f['balls'] + f['look_balls'] for f in r['formats'].values())
-    row = lambda k, f: (f"<li><b>{k}.</b> {f['matches'] + f['look_matches']:,} matches, {f['balls'] + f['look_balls']:,} balls of them on file ball by ball. "
-                        f"A wicket costs {f['cost']:.0f} runs, and ten runs are worth {10 * f['swing']:.1f} points of win chance.</li>")
-    words = dict(claims=len(r['claims']), trials=sum(n.values()), balls=f'{balls / 1e6:.1f}', true=n['true'] + n['true but tiny'], false=n['false'], back=n['backwards'], open=n["can't tell"],
-                 cannot=''.join(f"<div><dt>{say(x['say'])}</dt><dd>{say(x['why'])}</dd></div>" for x in r['untestable']), changes=''.join(f'<li>{say(x)}</li>' for x in r['changes']),
-                 formats=''.join(row(k, r['formats'][f]) for f, k in (('TEST', 'Tests'), ('ODI', 'ODIs'), ('T20', 'T20s'))), repo=repo)
+    data, tests = 'data/one-cricket/bowlers.json', {k: json.load(open(f'data/one-cricket/tests/{k}-final.json', encoding='utf-8')) for k in ('bowl-comp', 'bowl-phase', 'bat-comp')}
+    meta = json.load(open(data, encoding='utf-8'))['meta']
+    rows = [('How a bowler is scored off, new competition', 'bowl-comp', 'scoring', 'Passed'), ('The same, new part of the innings', 'bowl-phase', 'scoring', 'Passed'),
+            ('A bowler’s total runs, new competition', 'bowl-comp', 'runs', 'Ahead of the newcomer; not proven against one rating'), ('A bowler’s wickets, new competition', 'bowl-comp', 'out', 'Failed'),
+            ('A batter’s runs and dismissals, new competition', 'bat-comp', 'all four', 'Failed')]
+    cells = lambda t, what: ''.join(f'<td>{tests[t]["loss"][what][k]:.2f}</td>' for k in ('newcomer', 'regression', 'model'))
+    words = dict(scores='\n'.join(f'<tr><td>{name}<br><small>{tests[t]["debuts"]:,} first appearances</small></td>{cells(t, what)}<td>{said}</td></tr>' for name, t, what, said in rows),
+                 bowlers=f'{meta["bowlers"]:,}', played=meta['played'], balls=f'{meta["balls"] / 1e6:.1f}', miss=tests['bowl-comp']['miss']['model'], miss1=tests['bowl-comp']['miss']['regression'], miss0=tests['bowl-comp']['miss']['newcomer'])
     for k, v in words.items():
-        body = body.replace('{{ML_%s}}' % k.upper(), str(v))
+        body = body.replace('{{OC_%s}}' % k.upper(), str(v))
     return f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Myth Lab: cricket's sayings, put on trial</title>
-<meta name="description" content="{words['claims']} things cricket people say, tested on millions of balls of Tests, ODIs and T20s. Guess first, then see which are true, false or backwards.">
+<title>One Cricket: how any bowler would go in any format</title>
+<meta name="description" content="How expensive would he be in a format he has never bowled in? One model of every ball in Tests, ODIs, T20Is and 11 T20 leagues.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.MYTHS_DATA = {json.dumps('../data/myths/results.json?v=' + ver('data/myths/results.json'))};</script>
+<script>window.ONE_CRICKET_DATA = "../{data}?v={ver(data)}";</script>
 </head>
 <body>
-{nav_html('b')}
+{nav_html('c')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['b'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['c'])}
 </main>
 </body>
 </html>
@@ -550,6 +587,9 @@ if __name__ == '__main__':
     os.makedirs('myths', exist_ok=True)
     b = myths_page(open('src/myths_page.html', encoding='utf-8').read(), repo)
     open('myths/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
+    os.makedirs('one-cricket', exist_ok=True)
+    c = one_cricket_page(open('src/one_cricket_page.html', encoding='utf-8').read(), repo)
+    open('one-cricket/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()
