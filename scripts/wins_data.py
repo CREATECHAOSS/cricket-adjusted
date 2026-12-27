@@ -9,10 +9,11 @@ Tests (1877 on) and ODIs (1971 on) between full members come from the scorecards
 
     match   mk comp date season venue country t0 t1 res        res: 1 side 0 won, 0 side 1 won, .5 drawn or tied, NaN no result
     xi      mk side pid ct st ro                               the eleven (and any substitute who batted or bowled); catches, stumpings, run outs
-    bat     mk side inn pid pos runs balls outs  [dre]         one row per innings
-    bowl    mk side inn pid balls conc wkts      [dre]
+    bat     mk side inn pid pos runs balls outs  [cost pr pc]  one row per innings
+    bowl    mk side inn pid balls conc wkts      [cost pr pc]
 
-dre (limited overs, where every ball is on file) is the change in the runs a side can still expect, summed over his balls.
+Where every ball of a limited-overs match is on file: cost is what the wickets took off the runs a side could still expect; pr and pc are the
+usual runs and the usual cost of wickets in the overs he batted or bowled in, so a man is held against the same part of an innings.
 ODIs have it from 2002 in a separate pair of files, ODIB_bat and ODIB_bowl.
 """
 import argparse
@@ -154,7 +155,7 @@ def save(fmt, m, x, bat, bowl, tag=''):
         bat['inn'], bowl['inn'] = bat.side + 1, 2 - bowl.side
     bat['pos'] = bat.groupby(['mk', 'side', 'inn'], sort=False).cumcount() + 1
     keep = lambda d, c: d[[k for k in c.split() if k in d]].reset_index(drop=True)
-    bat, bowl = keep(bat, 'mk side inn pid pos runs balls outs dre'), keep(bowl, 'mk side inn pid balls conc wkts dre')
+    bat, bowl = keep(bat, 'mk side inn pid pos runs balls outs cost pr pc'), keep(bowl, 'mk side inn pid balls conc wkts cost pr pc')
     if not tag:
         x = x[x.mk.isin(t0.index)]
         more = pd.concat([bat[['mk', 'side', 'pid']], bowl[['mk', 'side', 'pid']]]).drop_duplicates()
@@ -206,22 +207,23 @@ def balls(group, full):
     d['left_'] = (d.length - d.legal).clip(0, full).astype(int)
     t = resources(d, full)
     legal = (~(d.wide | d.nb)).astype(int)
-    after = t[(d.left_ - legal).clip(lower=0), (d.down + fell).clip(upper=10)]
-    d['dre'] = after - t[d.left_, d.down]
     # a run-out non-striker pays for the wicket; everything else is the striker's
     ro_non = (d.kind != '') & (d.out == d.non)
     wicket = np.where(d.kind != '', t[(d.left_ - legal).clip(lower=0), (d.down + fell).clip(upper=10)] - t[(d.left_ - legal).clip(lower=0), d.down], 0)
     d['outs'] = fell
     faced = ~d.wide
+    d['cost'] = -wicket
+    # the usual ball of that over of an innings: runs and wickets' worth
+    pr, pc = (d.groupby('over')[c].transform('mean') for c in ('tot', 'cost'))
     a = pd.DataFrame(dict(mk=d.mk, inn=d.inn + 1, team=d.bat, pid=d.striker_id, runs=d.runs, balls=faced.astype(int), outs=np.where(ro_non, 0, fell),
-                          dre=np.where(faced, d.dre - np.where(ro_non, wicket, 0), np.where(ro_non, 0, wicket))))
-    n = pd.DataFrame(dict(mk=d.mk, inn=d.inn + 1, team=d.bat, pid=d.non_id, runs=0, balls=0, outs=np.where(ro_non, 1, 0), dre=np.where(ro_non, wicket, 0.)))
+                          cost=np.where(ro_non, 0, d.cost), pr=np.where(faced, pr, 0), pc=np.where(faced, pc, 0)))
+    n = pd.DataFrame(dict(mk=d.mk, inn=d.inn + 1, team=d.bat, pid=d.non_id, runs=0, balls=0, outs=np.where(ro_non, 1, 0), cost=np.where(ro_non, d.cost, 0.), pr=0., pc=0.))
     a['k'], n['k'] = np.arange(len(d)) * 2, np.arange(len(d)) * 2 + 1
-    bat = pd.concat([a, n]).sort_values('k').groupby(['mk', 'inn', 'team', 'pid'], sort=False)[['runs', 'balls', 'outs', 'dre']].sum().reset_index()
+    bat = pd.concat([a, n]).sort_values('k').groupby(['mk', 'inn', 'team', 'pid'], sort=False)[['runs', 'balls', 'outs', 'cost', 'pr', 'pc']].sum().reset_index()
     own = d.kind.isin(BOWLERS)
     w = pd.DataFrame(dict(mk=d.mk, inn=d.inn + 1, team=d.bowl, pid=d.bowler_id, balls=legal, conc=d.tot - d.byes, wkts=own.astype(int),
-                          dre=d.dre - np.where((d.kind != '') & ~own, wicket, 0)))
-    bowl = w.groupby(['mk', 'inn', 'team', 'pid'], sort=False)[['balls', 'conc', 'wkts', 'dre']].sum().reset_index()
+                          cost=np.where(own, d.cost, 0), pr=pr, pc=pc))
+    bowl = w.groupby(['mk', 'inn', 'team', 'pid'], sort=False)[['balls', 'conc', 'wkts', 'cost', 'pr', 'pc']].sum().reset_index()
     ends = d.groupby('ing', sort=False).tail(1)
     end = pd.DataFrame(dict(mk=ends.mk, inn=ends.inn + 1, team=ends.bat, total=ends.total,
                             start=t[ends.length.astype(int), 0], stop=t[(ends.left_ - legal[ends.index]).clip(lower=0), (ends.down + fell[ends.index]).clip(upper=10)]))
