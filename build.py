@@ -391,6 +391,9 @@ def museum_page(body, repo):
     for asset in ('assets/theme.css', 'assets/museum-core.js', 'assets/museum.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     files = dict(museum='data/museum/museum.json', walls='data/museum/walls.json', three='assets/vendor/three.min.js', build='assets/museum-build.js', scene='assets/museum-scene.js')
+    if os.path.exists('assets/museum/shared.json'):
+        files['shared'] = 'assets/museum/shared.json'
+    made = {f[14:-5]: {k: f'../{q}?v={ver(q)}' for k, q in (('data', f), ('light', f[:-5] + '.webp'), ('env', f[:-5] + '-env.webp'))} for f in sorted(x.replace(os.sep, '/') for x in glob.glob('assets/museum/*.json')) if not f.endswith('shared.json')}      # the rooms modelled in Blender
     museum = json.load(open('data/museum/museum.json', encoding='utf-8'))
     m, day = museum['meta'], lambda d: f"{date.fromisoformat(d).day} {date.fromisoformat(d):%B %Y}"
     words = dict(wall=m['wall'], gap=m['gap'], series=m['series_gap'], measures=m['measures'], stood=m['stood'], tests=f"{m['tests']:,}", first=day(m['first']), last=day(m['last']),
@@ -406,7 +409,7 @@ def museum_page(body, repo):
 <title>The Long Room: walk through Test cricket since 1877</title>
 <meta name="description" content="A 3D museum of men's Test cricket with a room for each era: giant bats, towers of runs, a star for every player, and the records nobody has broken.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.MUSEUM_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
+<script>window.MUSEUM_DATA = {json.dumps({**{k: f'../{f}?v={ver(f)}' for k, f in files.items()}, 'rooms': made})};</script>
 </head>
 <body>
 {nav_html('h')}

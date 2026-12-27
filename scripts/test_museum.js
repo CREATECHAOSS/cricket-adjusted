@@ -10,6 +10,17 @@ const good = (v) => ['x', 'y', 'z', 'yaw', 'pitch'].every((k) => Number.isFinite
 const lists = (s) => (s.kind === 'room' ? {stars: C.starsOf(s, walls.rooms[s.n].players), studs: C.studsOf(s, walls.rooms[s.n].tests), kinds: walls.rooms[s.n].tests.map((t) => t[3])} : null);
 const more = {next: '2027–2051', since: 1877, seal: {tests: museum.meta.tests, players: museum.meta.players}};
 let maker;
+// The rooms modelled in Blender: assets/museum/ROOM.json, made by blender/museum_models.py and museum_pack.py
+const folder = path.join(root, 'assets', 'museum'), made = fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => f.endsWith('.json') && f !== 'shared.json').map((f) => f.slice(0, -5)) : [], shared = made.length ? JSON.parse(text('assets/museum/shared.json')) : {}, baked = (id) => JSON.parse(text(`assets/museum/${id}.json`));
+const away = (g) => {                                      // how many triangles face the wrong way
+  let wrong = 0; const n = g.position.length / 3;
+  for (let i = 0; i < g.index.length; i += 3) {
+    const q = [0, 1, 2].map((j) => g.index[i + j]); assert(q.every((j) => j < n));
+    const [A, D, E] = q.map((j) => [g.position[3 * j], g.position[3 * j + 1], g.position[3 * j + 2]]), u = D.map((x, j) => x - A[j]), v = E.map((x, j) => x - A[j]), N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...N);
+    if (l > 1e-7 && sum(N.map((x, j) => x / l * (g.normal[3 * q[0] + j] + g.normal[3 * q[1] + j] + g.normal[3 * q[2] + j]))) < -30) wrong++;
+  }
+  return wrong;
+};
 
 const tests = {
   'the rooms follow each other without a break'() {
@@ -101,12 +112,27 @@ const tests = {
       const q = C.plan(fake), b = maker.build(C, q.rooms[2], lists(q.rooms[2]), more); assert(b.solid.position.every(Number.isFinite), `${what} ${value}`); for (const s of SHAPES) assert(good(C.viewOf(q, q.rooms[2].exhibits.find((e) => e.kind === 'own'), s)));
     }
   },
+  async 'the rooms from Blender fit the plan, and their light fits them'() {
+    maker = maker || await load('assets/museum-build.js'); assert(made.length, 'no rooms in assets/museum');
+    for (const id of made) {
+      const s = p.spaces.find((x) => x.id === id), d = baked(id), m = maker.unpack(d, shared, s.z0), again = `${id}: run blender/museum_models.py again`; assert(s, id);
+      assert(Math.abs(d.plan.w - s.w) < 1e-9 && Math.abs(d.plan.h - s.h) < 1e-9 && Math.abs(d.plan.long - (s.z0 - s.z1)) < 1e-9, again); assert.deepStrictEqual(d.plan.door, C.DOOR, again);
+      for (const [k, [x, at]] of Object.entries(d.plan.places)) { const e = s.exhibits.find((q) => q.kind === k); assert(Math.abs(e.x - x) < 1e-9 && Math.abs(s.z0 - at - e.z) < 1e-9, `${k} has moved. ${again}`); }
+      const n = m.solid.index.length / 3; assert(n > 5000 && n < 130000, `${id}: ${n} triangles`); assert(away(m.solid) < n * 0.005, `${id}: ${away(m.solid)} of ${n} face away`);
+      for (const a of [m.solid.position, m.solid.color, m.probe.v]) assert(a.every(Number.isFinite), id);
+      const P = m.solid.position; for (let i = 0; i < P.length; i += 3) assert(Math.abs(P[i]) < s.w / 2 + 25 && P[i + 1] > -0.6 && P[i + 1] < s.h + 25 && P[i + 2] < s.z0 + 25 && P[i + 2] > s.z1 - 25, `${id}: something stands far outside`);
+      assert(m.flats.some((f) => f.role === 'floor') && m.flats.filter((f) => f.role === 'wall').length >= 2, id); for (const f of m.flats) { assert(away(f) === 0, `${id} ${f.role} faces away`); assert(f.spot.every((x) => x >= 0 && x <= 1), id); }
+      let dark = 0; for (let i = 0; i < P.length; i += 3) if (Math.max(m.solid.color[i], m.solid.color[i + 1], m.solid.color[i + 2]) < 0.003) dark += 3 / P.length; assert(dark < 0.35, `${id}: ${Math.round(100 * dark)}% is black`);
+      const all = [`${id}.json`, `${id}.webp`, `${id}-env.webp`].map((f) => fs.statSync(path.join(folder, f)).size); assert(all[0] < 2.6e6 && all[1] < 4e5 && all[2] < 9e4, `${id} is a big download: ${all}`);
+      const f = maker.airLight(m.probe, [0, 1.6, (s.z0 + s.z1) / 2], [0, 1, 0]); assert(f.every((x) => x > 0.01 && x < 30), `${id}: ${f}`);
+    }
+  },
   'the shaders’ inputs and outputs match'() {
     const s = text('assets/museum-scene.js'), part = (n) => s.match(new RegExp(`const ${n} = \`([^]*?)\`;`))[1].replace(/\$\{(\w+)\}/g, (_, k) => part(k));
     const names = (t) => [...t.matchAll(/varying (\w+) ([^;]+);/g)].flatMap((m) => m[2].split(',').map((n) => `${m[1]} ${n.trim()}`)).sort();
     for (const [v, f] of [['SOLID_VERT', 'SOLID_FRAG'], ['SOLID_VERT', 'WALL_FRAG'], ['SOLID_VERT', 'GLASS_FRAG'], ['FLOOR_VERT', 'FLOOR_FRAG'], ['WORDS_VERT', 'WORDS_FRAG'], ['HALO_VERT', 'HALO_FRAG'], ['SKY_VERT', 'SKY_FRAG'], ['STAR_VERT', 'STAR_FRAG']]) {
       for (const n of names(part(f))) assert(names(part(v)).includes(n), `${f} reads ${n}`);
-      for (const t of [part(v), part(f)]) { for (const [a, b] of ['()', '{}', '[]']) assert.strictEqual(t.split(a).length, t.split(b).length, `${f} ${a}`); assert(!/\b(sample|input|output|filter|half|flat|smooth|active|common|partition|resource|patch|cast|union|goto|this|using|fixed|noise[1-4])\b/.test(t.replace(/\/\/.*/g, '')), `${f} uses a reserved word`); }
+      for (const t of [part(v), part(f)]) { assert(!/#(endif|else)[ \t]*[^\s]/.test(t), `${f}: something follows #endif on its line`); for (const [a, b] of ['()', '{}', '[]']) assert.strictEqual(t.split(a).length, t.split(b).length, `${f} ${a}`); assert(!/\b(sample|input|output|filter|half|flat|smooth|active|common|partition|resource|patch|cast|union|goto|this|using|fixed|noise[1-4])\b/.test(t.replace(/\/\/.*/g, '')), `${f} uses a reserved word`); }
     }
   },
   async 'the rooms are drawn, and only what can be seen'() {
@@ -115,12 +141,12 @@ const tests = {
     const pen = () => new Proxy({}, {get: (o, k) => (k in o ? o[k] : k === 'measureText' ? (t) => ({width: String(t).length * 20}) : k === 'getImageData' ? (x, y, w, h) => ({data: new Uint8ClampedArray(4 * w * h).fill(200)}) : (...a) => { if (k === 'fillText') { assert(!/undefined|NaN|null/.test(a[0]), a[0]); seen.names.push(String(a[0])); } for (const n of a) if (typeof n === 'number') assert(Number.isFinite(n), `${String(k)}(${a})`); }), set: (o, k, v) => { o[k] = v; return true; }});
     const renderer = {setClearColor() {}, setPixelRatio(r) { seen.ratio = r; }, setSize() {}, setRenderTarget(t) { seen.target = t; }, render(s, c) { seen.draws++; seen.scene = s; s.updateMatrixWorld(); }};
     for (const phone of [false, true]) {
-      const s = createScene({THREE, core: C, maker, plan: p, walls, phone, renderer, paper: (width, height) => ({width, height, getContext: pen})});
+      const s = createScene({THREE, core: C, maker, plan: p, walls, phone, renderer, fetchRoom: (id, ask) => (ask ? made.includes(id) : id === made[made.length - 1] && phone ? Promise.reject(new Error('left out')) : Promise.resolve({data: baked(id), shared, light: {width: 8, height: 8}, env: {width: 8, height: 4}})), paper: (width, height) => ({width, height, getContext: pen})});
       s.resize(1000, 600, 3); assert.strictEqual(seen.ratio, phone ? 1.6 : 2);
-      assert.strictEqual(s.draw(C.entry(p, p.spaces[0], 1.6)), false, 'the next room is not ready'); s.raise(1);
+      assert.strictEqual(s.draw(C.entry(p, p.spaces[0], 1.6)), false, 'the next room is not ready'); if (made.includes(p.spaces[1].id)) assert(!s.raise(1), 'its files have not come'); for (let i = 0; i < p.spaces.length; i++) await s.load(i); s.raise(1);
       for (let i = s.next(); i >= 0; i = s.next()) s.raise(i);
       const uses = {}; seen.scene.traverse((o) => { if (o.geometry) for (const k in o.geometry.attributes) { uses[k] = 1; assert(o.geometry.attributes[k].array.every(Number.isFinite), k); } });
-      for (const m of text('assets/museum-scene.js').matchAll(/attribute \w+ ([^;`]+);/g)) for (const k of m[1].split(',')) assert(uses[k.trim()], `no geometry has ${k}`);
+      for (const m of text('assets/museum-scene.js').matchAll(/attribute \w+ ([^;`]+);/g)) for (const k of m[1].split(',')) if (k.trim() !== 'spot' || !phone) assert(uses[k.trim()], `no geometry has ${k}`);
       for (const q of p.spaces) { assert.strictEqual(s.draw(C.entry(p, q, 1.6)), true, q.id); const n = seen.scene.children.filter((o) => o.isGroup && o.visible).length; assert(n >= 1 && n <= 5, `${n} rooms drawn from ${q.id}`); }
       const across = p.rooms[3]; s.draw({x: 0, y: C.EYE, z: (across.z0 + across.z1) / 2, yaw: Math.PI / 2, pitch: 0}); assert.strictEqual(seen.scene.children.filter((o) => o.isGroup && o.visible).length, 1, 'facing a wall, the other rooms are left out');
       s.choose(p.exhibits[0]); s.choose(s.marks[p.rooms[0].id].star[0]); s.choose(null); s.slide(100); s.draw(C.entry(p, p.hall, 1.6)); assert(s.slow()); s.plain(); assert(!s.slow()); const was = seen.draws; s.draw(C.entry(p, p.rooms[0], 1.6)); assert.strictEqual(seen.draws, was + 1, 'no second drawing for the reflection');

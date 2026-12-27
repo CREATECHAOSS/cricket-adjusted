@@ -3,6 +3,9 @@
 //
 // Light is worked out once, here, from as many lamps as a room likes, so drawing a frame costs the same whatever the light: no lights and no shadows
 // are left for the graphics card. Colours are linear light; a corner that glows by itself keeps its colour whatever falls on it.
+//
+// Some rooms are modelled and lit in Blender instead (blender/museum_models.py; the files are in assets/museum/). `unpack` reads one, and build() then
+// adds only what the data decides: the exhibits, the stars, the studs and the words, lit by the same baked light.
 
 const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t);
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -80,10 +83,46 @@ export function kit() {
 }
 const about = (axis, a, o = [0, 0, 0]) => { const c = Math.cos(a), s = Math.sin(a), [i, j] = axis === 'x' ? [1, 2] : axis === 'z' ? [0, 1] : [2, 0]; return (p, way) => { const q = way ? p.slice() : sub(p, o), r = q.slice(); r[i] = c * q[i] - s * q[j]; r[j] = s * q[i] + c * q[j]; return way ? r : [r[0] + o[0], r[1] + o[1], r[2] + o[2]]; }; };
 
+// ---------- a room from Blender ----------
+const bytes = (t) => { const s = atob(t), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
+function shapeOf(o) { return {size: o.size, p: new Int16Array(bytes(o.p).buffer), n: new Int8Array(bytes(o.n).buffer), c: bytes(o.c), s: bytes(o.s), i: new Uint16Array(bytes(o.i).buffer), e: o.e ? bytes(o.e) : null}; }
+// What museum_pack.py wrote, with every shape stood where it goes; z0 is where the room begins. shared: the shapes used in more than one room.
+export function unpack(d, shared, z0) {
+  const shapes = {}, get = (k) => shapes[k] || (shapes[k] = shapeOf(d.shapes[k] || shared[k])), light = bytes(d.light), list = d.puts.map((q) => [get(q[0]), q]), many = (f) => list.reduce((a, q) => a + f(q[0]), 0), n = many((o) => o.p.length / 3);
+  if (light.length !== 3 * n) throw new Error(`light for ${light.length / 3} corners of ${n}`);
+  const solid = {position: new Float32Array(3 * n), normal: new Int8Array(3 * n), color: new Float32Array(3 * n), shine: new Uint8Array(3 * n), index: new Uint32Array(many((o) => o.i.length))}; let v = 0, t = 0;
+  for (const [o, [, x, y, z, yaw, kx, ky, kz, r, g, b]] of list) {
+    const c = Math.cos(yaw), s = Math.sin(yaw), K = [kx, ky, kz].map((k) => k * o.size / 32767), tint = [r, g, b], m = o.p.length / 3, flip = kx * ky * kz < 0;
+    for (let i = 0; i < m; i++) {
+      const j = 3 * i, q = 3 * (v + i), px = o.p[j] * K[0], pz = o.p[j + 2] * K[2], a = [o.n[j] / kx, o.n[j + 1] / ky, o.n[j + 2] / kz], l = 127 / (Math.hypot(...a) || 1);
+      solid.position[q] = x + px * c + pz * s; solid.position[q + 1] = y + o.p[j + 1] * K[1]; solid.position[q + 2] = z0 + z - px * s + pz * c;
+      solid.normal[q] = Math.round(l * (a[0] * c + a[2] * s)); solid.normal[q + 1] = Math.round(l * a[1]); solid.normal[q + 2] = Math.round(l * (a[2] * c - a[0] * s));
+      for (let k = 0; k < 3; k++) { solid.color[q + k] = (o.c[j + k] / 255) ** 2 * tint[k] * (light[q + k] / 255) ** 2 * d.top; solid.shine[q + k] = o.s[j + k]; }
+    }
+    for (let i = 0; i < o.i.length; i += 3) { solid.index[t++] = v + o.i[i]; solid.index[t++] = v + o.i[i + (flip ? 2 : 1)]; solid.index[t++] = v + o.i[i + (flip ? 1 : 2)]; }
+    v += m;
+  }
+  const own = (o, bright) => { if (!o) return null; const q = shapeOf(o), m = q.p.length / 3, out = {position: new Float32Array(3 * m), normal: q.n, color: new Float32Array(3 * m), shine: new Uint8Array(3 * m), index: new Uint32Array(q.i)}; for (let i = 0; i < 3 * m; i++) { out.position[i] = q.p[i] * q.size / 32767 + (i % 3 === 2 ? z0 : 0); out.color[i] = (q.c[i] / 255) ** 2 * (bright ? q.e[Math.floor(i / 3)] / 255 * 8 : 1); } return out; };
+  const flats = d.flats.map((f) => { const m = f.p.length / 3, by = (a) => Float32Array.from({length: 3 * m}, (_, i) => a[i % 3]); return {role: f.role, rect: f.rect, position: Float32Array.from(f.p, (x, i) => (i % 3 === 2 ? x + z0 : x)), normal: Int8Array.from(f.n, (x) => Math.round(127 * x)), color: by(f.c), shine: Uint8Array.from({length: 3 * m}, (_, i) => Math.round(i % 3 === 2 ? 16 * f.s[2] : 255 * f.s[i % 3])), uv: new Float32Array(f.at), spot: new Float32Array(f.uv), index: new Uint32Array(f.i)}; });
+  const at = (l) => [l[0], l[1], l[2] + z0], P = d.probe;
+  return {plan: d.plan, solid, flats, glow: own(d.glow, true), glass: own(d.glass), map: d.map, env: d.env, eye: at(d.eye), sky: d.sky, probe: {n: P.n, lo: at(P.lo), hi: at(P.hi), v: Float32Array.from(bytes(P.v), (x) => (x / 255) ** 2 * P.top)}, lamps: d.lamps.map((l) => ({p: at(l), c: l.slice(3, 6), r: l[6]})), halos: d.halos.map((l) => ({p: at(l), c: l.slice(3, 6), size: l[6]})), shafts: d.shafts.map((l) => ({...l, p: at(l.p), to: at(l.to)}))};
+}
+// The light in the air at p that a surface facing n would catch: six ways at each point of a grid, mixed
+export function airLight(g, p, n) {
+  const at = [0, 1, 2].map((k) => clamp((p[k] - g.lo[k]) / (g.hi[k] - g.lo[k]), 0, 1) * (g.n[k] - 1)), a = at.map((x, k) => Math.min(Math.floor(x), g.n[k] - 2)), f = at.map((x, k) => x - a[k]), L = [0, 0, 0];
+  for (let c = 0; c < 8; c++) {
+    const w = (c & 1 ? f[0] : 1 - f[0]) * (c & 2 ? f[1] : 1 - f[1]) * (c & 4 ? f[2] : 1 - f[2]); if (w < 1e-4) continue;
+    const q = 18 * (((a[0] + (c & 1)) * g.n[1] + a[1] + (c >> 1 & 1)) * g.n[2] + a[2] + (c >> 2));
+    for (let k = 0; k < 3; k++) { const m = w * n[k] * n[k], o = q + 6 * k + (n[k] < 0 ? 3 : 0); L[0] += m * g.v[o]; L[1] += m * g.v[o + 1]; L[2] += m * g.v[o + 2]; }
+  }
+  return L;
+}
+
 // ---------- light ----------
 // room: {sky, ground (light from above and below), lamps: [{p, c, r}], box: walls that darken the corners near them, block: upright things that cast a
 // shadow on the floor}
 function lightAt(room, p, n, corners = true) {
+  if (room.air) return airLight(room.air, p, n);
   const up = n[1] * 0.5 + 0.5, L = [0, 1, 2].map((k) => mix(room.ground[k], room.sky[k], up));
   if (corners && room.box) {
     const [x0, x1, y0, y1, z0, z1] = room.box, d = (v) => 1 - 0.55 * Math.exp(-Math.max(0, v) / 0.45);
@@ -104,9 +143,8 @@ export function bake(k, room, corners = true) {
     const g = k.S[i + 2], L = g ? [g, g, g] : lightAt(room, [k.P[i], k.P[i + 1], k.P[i + 2]], [k.N[i], k.N[i + 1], k.N[i + 2]], corners);
     out[i] = k.C[i] * L[0]; out[i + 1] = k.C[i + 1] * L[1]; out[i + 2] = k.C[i + 2] * L[2];
   }
-  const S = new Float32Array(k.S.length / 3 * 2);
-  for (let i = 0; i < S.length / 2; i++) { S[2 * i] = k.S[3 * i]; S[2 * i + 1] = k.S[3 * i + 1]; }
-  return {position: new Float32Array(k.P), normal: new Float32Array(k.N), color: out, shine: S, uv: new Float32Array(k.U), index: new Uint32Array(k.I)};
+  const byte = (a, m) => a.map((x) => Math.round(m * x));
+  return {position: new Float32Array(k.P), normal: new Int8Array(byte(k.N, 127)), color: out, shine: new Uint8Array(k.S.map((x, i) => (i % 3 === 2 ? 0 : Math.round(255 * x)))), uv: new Float32Array(k.U), index: new Uint32Array(k.I)};
 }
 // Light on the floor as a picture, w by h dots over the box, with soft shadows under what stands there. Kept as the square root of a quarter.
 export function floorLight(room, w, h) {
@@ -278,20 +316,20 @@ function copyAs(k, o, f) { const first = k.P.length / 3; for (let i = 0; i < o.P
 
 const MAKE = {
   bat(k, T, v) {
-    plinth(k, T, 0.62, 0.34); k.stand(k.home[0], k.home[1] + 0.34, k.home[2], k.home[3]); bat(k, v.level / 10);
+    if (!k.made) plinth(k, T, 0.62, 0.34); k.stand(k.home[0], k.home[1] + 0.34, k.home[2], k.home[3]); bat(k, v.level / 10);
     k.stand(k.home[0], k.home[1], k.home[2], k.home[3]).paint(T.metal, 0.7, 1).rod([0.98, 0, 0], [0.98, 0.34 + 3.5, 0], 0.022).tube(0.98, 0, 0, 0.14, 0.05); const near = v.others.indexOf(v.level);
     v.others.forEach((h, i) => { const y = 0.34 + h / 10; k.paint(i === near ? T.accent : T.metal, 0.6, 1, i === near ? 1.3 : 0).rod([0.98, y, 0], [i === near ? 0.3 : 0.8, y, 0], i === near ? 0.014 : 0.011); });
   },
   scales(k, T, v) {
-    plinth(k, T, 0.72, 0.4); k.paint(T.metal, 0.85, 1).turn(0, 0, [[0.34, 0.4], [0.3, 0.46], [0.09, 0.56], [0.055, 0.8], [0.055, 1.6], [0.09, 1.66], [0.055, 1.72], [0.05, 2.62], [0.1, 2.68], [0.05, 2.76], [0, 2.86]], 24);
+    if (!k.made) plinth(k, T, 0.72, 0.4); k.paint(T.metal, 0.85, 1).turn(0, 0, [[0.34, 0.4], [0.3, 0.46], [0.09, 0.56], [0.055, 0.8], [0.055, 1.6], [0.09, 1.66], [0.055, 1.72], [0.05, 2.62], [0.1, 2.68], [0.05, 2.76], [0, 2.86]], 24);
     const a = Math.min(v.gap, 24) * Math.PI / 180, y = 2.62, L = 1.12, end = (s) => [s * L * Math.cos(a), y - s * L * Math.sin(a), 0]; k.rod(end(-1), end(1), 0.036, 0.036, 12).ball(0, y, 0.0, 0.085, 16, 10);
     for (const s of [-1, 1]) { const e = end(s), py = e[1] - 1.05; k.paint(T.metal, 0.85, 1).ball(e[0], e[1], 0, 0.05, 12, 8); for (let i = 0; i < 3; i++) { const b = i * TAU / 3 + 0.5; k.rod(e, [e[0] + 0.36 * Math.sin(b), py, 0.36 * Math.cos(b)], 0.007, 0.007, 5); } k.turn(e[0], 0, [[0, py - 0.12], [0.22, py - 0.09], [0.38, py], [0.4, py + 0.015], [0.36, py + 0.01], [0.2, py - 0.07], [0, py - 0.095]], 28); k.paint(s > 0 ? T.accent : T.bronze, 0.6).ball(e[0], py + 0.05, 0, 0.15, 20, 14); }
   },
   floor() {},
-  batter(k, T) { plinth(k, T, 0.86, 0.72); k.stand(k.home[0] - 0.12 * Math.cos(0.5), k.home[1] + 0.72, k.home[2], 0.35, 1.18).paint(T.bronze, 0.62, 1).copy(statue('batter')); },
-  bowler(k, T) { plinth(k, T, 0.86, 0.72); k.stand(k.home[0], k.home[1] + 0.72, k.home[2], Math.PI - 0.5, 1.18).paint(T.bronze, 0.62, 1).copy(statue('bowler')); },
+  batter(k, T) { if (k.made) return; plinth(k, T, 0.86, 0.72); k.stand(k.home[0] - 0.12 * Math.cos(0.5), k.home[1] + 0.72, k.home[2], 0.35, 1.18).paint(T.bronze, 0.62, 1).copy(statue('batter')); },
+  bowler(k, T) { if (k.made) return; plinth(k, T, 0.86, 0.72); k.stand(k.home[0], k.home[1] + 0.72, k.home[2], Math.PI - 0.5, 1.18).paint(T.bronze, 0.62, 1).copy(statue('bowler')); },
   tower(k, T, v) {
-    plinth(k, T, 0.92, 0.3); const per = 22, R = 0.68, h = 0.068, d = 0.15; let i = 0;
+    if (!k.made) plinth(k, T, 0.92, 0.3); const per = 22, R = 0.68, h = 0.068, d = 0.15; let i = 0;
     v.tests.forEach((runs, t) => { const tone = ink(T.bricks[t % T.bricks.length]); for (let j = 0; j < runs; j++, i++) { const row = Math.floor(i / per), a = (i % per + (row % 2) / 2) / per * TAU, wide = TAU * R / per * 0.94, c = Math.cos(a), s = Math.sin(a), y = 0.3 + row * h, b = 0.9 + 0.2 * ((i * 73 % 17) / 17); k.paint(shade(tone, b), 0.15); const H = h * 0.92, q = (x, yy, z) => [s * (R + z) + c * x, y + yy, c * (R + z) - s * x], w = wide / 2;
       const face = (n, ...ps) => { const m = k.P.length / 3; for (const p of ps) k.dot(q(...p), [n[0] * c + n[2] * s, n[1], -n[0] * s + n[2] * c]); k.I.push(m, m + 1, m + 2, m, m + 2, m + 3); };
       face([0, 0, 1], [-w, 0, 0], [w, 0, 0], [w, H, 0], [-w, H, 0]); face([0, 1, 0], [-w, H, 0], [w, H, 0], [w, H, -d], [-w, H, -d]); face([1, 0, 0], [w, 0, 0], [w, 0, -d], [w, H, -d], [w, H, 0]); face([-1, 0, 0], [-w, 0, -d], [-w, 0, 0], [-w, H, 0], [-w, H, -d]); } });
@@ -308,14 +346,17 @@ const MAKE = {
 // ---------- the rooms ----------
 // Everything in one space, lit: {solid, wall, glass, floor, lamps, halos, shafts, texts, light}. Texts are places for words: {id, p, u, v} with the
 // words' style, which the scene draws on a canvas.
-export function build(core, s, walls, near = {}) {
+// made: the room from Blender, if it has one (see unpack), or {bare: true} for the exhibits alone.
+export function build(core, s, walls, near = {}, made = null) {
   const T = lookOf(s), k = kit(), wall = kit(), glass = kit(), out = {look: T, texts: [], halos: [], shafts: [], lamps: [], block: [], space: s};
-  for (const q of [k, glass]) q.stand2 = (o, p, f) => copyAs(q, o, (x, w) => { const y = f ? f(x, w) : x; return w ? y : [y[0] + p[0], y[1] + p[1], y[2] + p[2]]; });
+  k.made = made; for (const q of [k, glass]) q.stand2 = (o, p, f) => copyAs(q, o, (x, w) => { const y = f ? f(x, w) : x; return w ? y : [y[0] + p[0], y[1] + p[1], y[2] + p[2]]; });
   const room = {sky: [0, 0, 0], ground: [0, 0, 0], lamps: [], block: out.block, open: false, box: [-s.w / 2, s.w / 2, 0, s.h, s.z0, s.z1]}, lamp = (p, c, r, glowSize = 0.9, more) => { room.lamps.push({p, c, r, ...more}); out.lamps.push({p, c}); if (glowSize) out.halos.push({p, size: glowSize, c}); };
   const say = (id, style, p, u, v, words) => out.texts.push({id, style, p, u, v, words, look: T});
-  ({yard, dark, room: era, hall}[s.kind])();
+  if (made && !made.bare) { room.air = made.probe; out.made = made; out.lamps.push(...made.lamps); out.halos.push(...made.halos); out.shafts.push(...made.shafts); }
+  if (!made || !made.bare || s.kind === 'room') ({yard, dark, room: era, hall}[s.kind])();
+  if (made && made.bare) return {raw: k};
   out.wall = bake(wall, room); out.solid = bake(k, room, false); out.glass = bake(glass, {...room, lamps: []}, false);
-  out.light = floorLight(room, ...(s.kind === 'dark' ? [16, 32] : s.kind === 'yard' ? [48, 64] : [96, s.kind === 'hall' ? 96 : 160]));
+  if (!made) out.light = floorLight(room, ...(s.kind === 'dark' ? [16, 32] : s.kind === 'yard' ? [48, 64] : [96, s.kind === 'hall' ? 96 : 160]));
   for (const t of out.texts) t.lit = lightAt(room, [0, 1, 2].map((i) => t.p[i] + (t.u[i] + t.v[i]) / 2), unit(cross(t.u, t.v)), false);
   out.box = room.box; out.haze = T.haze; out.sky = room.sky; out.ground = room.ground;
   return out;
@@ -332,6 +373,7 @@ export function build(core, s, walls, near = {}) {
   }
   function era() {
     const {w, h, z0, z1} = s, X = w / 2, mid = (z0 + z1) / 2, data = s.data, L = core.LONG; room.sky = T.sky; room.ground = T.ground; room.open = T.lamp === 'towers';
+    if (!made) {
     // Walls: the patterned part above, wood or stone below, a rail between
     const up = 1.16, pale = ink(T.wall); wall.paint(pale, 0.05);
     for (const side of [-1, 1]) { const n = L * 2, m = Math.round((h - up) * 2); if (side < 0) wall.sheet([-X, up, z0], [0, 0, z1 - z0], [0, h - up, 0], n, m, [0, 0, L / 2, (h - up) / 2]); else wall.sheet([X, up, z1], [0, 0, z0 - z1], [0, h - up, 0], n, m, [0, 0, L / 2, (h - up) / 2]); }
@@ -342,6 +384,7 @@ export function build(core, s, walls, near = {}) {
     }
     for (const [z, to] of [[z0, -1], [z1, 1]]) for (const x of [-1, 1]) { const a = core.DOOR.w / 2 + 0.36, len = X - a; k.paint(T.low, 0.3).box(x * (a + len / 2), 0, z + to * 0.03, len, up, 0.06, 0.5); k.paint(T.trim, 0.4).box(x * (a + len / 2), up, z + to * 0.06, len, 0.07, 0.12, 0.7); }
     roof(w, h, z0, z1);
+    }
     // The walls' years: stars on the left for players, studs on the right for Tests
     const gold = ink(T.star); walls.stars.forEach((m) => star(m, gold)); const tones = [ink('#f4f1ea'), ink('#e9b13c'), ink('#3f8fe0'), ink('#8a8f98'), ink('#ff5a6a')];
     k.stand(); walls.studs.forEach((m) => { const c = tones[walls.kinds[m.i]]; k.paint(c, 0.75); dome(m, c); });
@@ -349,7 +392,7 @@ export function build(core, s, walls, near = {}) {
     for (const y of years) { const z = core.yearZ(s, y); say(`y${y}`, 'year', [-X + 0.09, 0.78, z + 0.42], [0, 0, -0.84], [0, 0.34, 0], String(y)); say(`y${y}`, 'year', [X - 0.09, 0.78, z - 0.42], [0, 0, 0.84], [0, 0.34, 0], String(y)); }
     say('big', 'big', [-3, 0.012, z0 - 2.2], [6, 0, 0], [0, 0, -1.5], data.years);
     // The scoreboard over the way out, and where it leads
-    const bw = 5.4, by = core.DOOR.h + 0.62, bh = Math.min(1.75, h - by - 0.3); k.paint(T.trim, 0.4).box(0, by - 0.1, z1 + 0.12, bw + 0.24, bh + 0.2, 0.22, 1); say('board', 'board', [-bw / 2, by, z1 + 0.235], [bw, 0, 0], [0, bh, 0], data.exhibits.find((e) => e.id === 'board').v);
+    const bw = 5.4, by = core.DOOR.h + 0.62, bh = Math.min(1.75, h - by - 0.3); if (!made) k.paint(T.trim, 0.4).box(0, by - 0.1, z1 + 0.12, bw + 0.24, bh + 0.2, 0.22, 1); say('board', 'board', [-bw / 2, by, z1 + 0.235], [bw, 0, 0], [0, bh, 0], data.exhibits.find((e) => e.id === 'board').v);
     if (near.next) say('next', 'sign', [-1.35, core.DOOR.h + 0.045, z1 + 0.145], [2.7, 0, 0], [0, 0.25, 0], near.next);
     for (const e of s.exhibits) {
       if (!PLACED.has(e.kind)) continue;
