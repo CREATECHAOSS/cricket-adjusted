@@ -274,6 +274,7 @@ def odi_balls():
         x = x[x.year >= 2003]
         seen[name] = x.groupby(['pid', 'year'])[['b', 'w']].sum().add_prefix(name), x.groupby('pid')[['b', 'w']].sum().add_prefix(name)
         F = pd.concat([features(T, y) for y in range(1998, FINAL)], ignore_index=True)
+        F['elo'] = 0.
         out[name] = round(float(forecast(F, 2003, FINAL - 1)[2]['player wins'].mean() * 1000), 1)
     for k, what in enumerate(('season', 'career')):
         j = seen['scorecard'][k].join(seen['balls'][k])
