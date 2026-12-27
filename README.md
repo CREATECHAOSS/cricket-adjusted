@@ -16,6 +16,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below), except Match Winners, which is rebuilt by hand; each page says how far it runs.
@@ -89,6 +90,7 @@ Three things still need a person:
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
+| `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -505,6 +507,31 @@ python scripts/heavy.py scripts/perfect_trade.py T20 WORK 2022
 python scripts/heavy.py scripts/perfect_usual.py T20 WORK 2022
 python scripts/heavy.py scripts/perfect_test.py T20 WORK 2022       # --old: the seasons before; --second: the second rule
 python scripts/perfect_placebo.py WORK 2022
+```
+
+### The Rain Rule
+
+When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the chase as likely as it was. It fits the runs an innings still holds (balls left, wickets down, size of the target) to whether real chases came off. The rule for publishing is in `rain_test.py`, committed before the final seasons were scored; each season is judged with earlier seasons only.
+
+| Final look | Ours | D/L table (2002) | DLS, rebuilt | Run rate |
+|---|---|---|---|---|
+| T20, side in front won (2,737 chases, 2022–26) | 84.9% | 82.5% | 82.4% | 79.4% |
+| T20, chance moved by the new target, points | 3.6 | 8.0 | 7.7 | 12.6 |
+| T20, same, first innings cut short | 7.2 | 12.3 | 11.8 | 30.6 |
+| T20, first-innings total missed by, runs | 19.6 | 20.8 | – | 25.7 |
+| ODI, side in front won (342 chases, 2020–26) | 88.0% | 86.8% | 87.3% | 80.0% |
+
+- **T20 passed, ODIs did not.** In ODIs ours was clearly better than run rate, but its lead over D/L was within the ranges, so nothing is offered for them.
+- **DLS is a rebuild.** Its current numbers aren't public. `rain_dl.py` works them back from 74 real T20 targets (and the ODI ones) since 2015; 37 of 47 stopped chases land within two runs.
+- **Where the gain comes from** (`rain_why.py`, looked at afterwards): D/L starts every chase level, ours starts a chase of 220 behind. In chases of 165 to 182 ours names the leader no better than DLS. Its shortened targets were fairer at every size.
+- **Wickets** look slightly cheaper than before 2015, but the ranges overlap.
+
+```sh
+python scripts/heavy.py scripts/rain_data.py WORK
+python scripts/rain_test.py WORK practice          # or final; add 1, 2, 3 or 4 for one part
+python scripts/rain_real.py WORK WORK/real.json
+python scripts/rain_build.py WORK wickets 0        # then 1 and 2
+python scripts/rain_build.py WORK
 ```
 
 ### Frozen T20 forecasts

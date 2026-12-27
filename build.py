@@ -54,6 +54,7 @@ NAV = """<nav class="site-nav">
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
+      <a href="{root}rain/"{a}>The Rain Rule</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -61,10 +62,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvc'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvc') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvca'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvca') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -282,6 +283,30 @@ def mystery_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['y'])}
+</main>
+</body>
+</html>
+"""
+
+def rain_page(body, repo):
+    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py, run by hand)."""
+    for asset in ('assets/theme.css', 'assets/rain-engine.js', 'assets/rain.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rain Rule: a fairer target when overs are lost</title>
+<meta name="description" content="A T20 rain calculator that keeps a chase as likely as it was, compared with Duckworth-Lewis-Stern, and the real matches where the target was most unfair.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RAIN_DATA = {json.dumps('../data/rain/rain.json?v=' + ver('data/rain/rain.json'))};</script>
+</head>
+<body>
+{nav_html('a')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
 </main>
 </body>
 </html>
@@ -561,6 +586,9 @@ if __name__ == '__main__':
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('rain', exist_ok=True)
+    a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
+    open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
