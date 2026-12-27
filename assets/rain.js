@@ -4,6 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const overs = (b) => Math.floor(b / 6) + (b % 6 ? '.' + b % 6 : '');
+  const whose = (n) => esc(n) + (/s$/.test(n) ? '’' : '’s');
   const pct = (p) => p <= 0 ? '0%' : p < .01 ? 'under 1%' : p > .99 && p < 1 ? 'over 99%' : Math.round(100 * p) + '%';
   const RULES = [['ours', 'Ours'], ['dls', 'DLS, our rebuild'], ['table', 'D/L published table'], ['rate', 'Plain run rate']];
   const NAMES = { NTB: 'England’s T20 Blast', SMA: 'Syed Mushtaq Ali Trophy', T20I: 'T20 international', SAT: 'SA20', ILT: 'ILT20' };
@@ -137,34 +138,34 @@
   }
 
   function level() {
-    const L = D.result.level, x = (v) => 130 + 4 * v;
+    const L = D.result.level, x = (v) => 88 + 2.3 * v;
     let y = 34, out = `<text class="is-soft" x="${x(50)}" y="14" text-anchor="middle">Half</text><line x1="${x(50)}" x2="${x(50)}" y1="20" y2="196" stroke="var(--cds-chart-reference)" stroke-dasharray="3 4"/>`;
     L.targets.forEach((t, i) => {
       out += `<text x="0" y="${y + 17}">${t}</text>`;
       [['dls', 'var(--series-2)'], ['ours', 'var(--accent)']].forEach(([k, c], j) => {
         const [m, lo, hi] = L[k][i], yy = y + 4 + 20 * j;
-        out += `<line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".45"/><circle cx="${x(m)}" cy="${yy}" r="6" fill="${c}"/><text x="${x(hi) + 10}" y="${yy + 4.5}">${m}%</text>`;
+        out += `<line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".45"/><circle cx="${x(m)}" cy="${yy}" r="6" fill="${c}"/><text x="${x(hi) + 9}" y="${yy + 4.5}">${m}%</text>`;
       });
       y += 56;
     });
     const say = L.targets.map((t, i) => `targets ${t}: DLS ${L.dls[i][0]}%, ours ${L.ours[i][0]}%`).join('; ');
-    $('rr-level').innerHTML = `<svg class="rr-svg" viewBox="0 0 560 204" role="img" aria-label="Share of chases won by sides level with each rule. ${say}">${out}</svg>` +
+    $('rr-level').innerHTML = `<svg class="rr-svg" viewBox="0 0 360 204" role="img" aria-label="Share of chases won by sides level with each rule. ${say}">${out}</svg>` +
       '<p class="tc-legend"><span><i style="background:var(--series-2)"></i>Within 5 runs of DLS’s par</span><span><i style="background:var(--accent)"></i>Given 40 to 60% by ours</span></p><p class="tc-note">By size of target. Lines are 95% ranges.</p>';
   }
 
   function wickets() {
     const W = D.wickets, names = { '1st, after 3 overs': '1st wicket, after 3 overs', '2nd, after 6 overs': '2nd, after 6', '4th, after 10 overs': '4th, after 10', '6th, after 15 overs': '6th, after 15' };
-    const x = (v) => 190 + 36 * v, shades = ['var(--cds-chart-reference)', 'var(--series-2)', 'var(--accent)'];
-    let y = 20, out = '';
+    const x = (v) => 8 + 36 * v, shades = ['var(--cds-chart-reference)', 'var(--series-2)', 'var(--accent)'];
+    let y = 18, out = '';
     W[0].points.forEach((p, i) => {
-      out += `<text x="0" y="${y + 22}">${names[p]}</text>`;
+      out += `<text x="0" y="${y - 6}">${names[p]}</text>`;
       W.forEach((w, j) => {
-        const [m, lo, hi] = w.first[i], yy = y + 18 * j;
+        const [m, lo, hi] = w.first[i], yy = y + 12 + 18 * j;
         out += `<line x1="${x(lo)}" x2="${x(hi)}" y1="${yy}" y2="${yy}" stroke="${shades[j]}" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="${x(m)}" cy="${yy}" r="5.5" fill="${shades[j]}"/><text x="${x(hi) + 10}" y="${yy + 4.5}">${m.toFixed(1)}</text>`;
       });
-      y += 74;
+      y += 80;
     });
-    $('rr-wickets').innerHTML = `<svg class="rr-svg" viewBox="0 0 560 296" role="img" aria-label="Runs lost with each wicket. ${W[0].points.map((p, i) => `${p}: ${W.map((w) => `${w.spell.join(' to ')} ${w.first[i][0]}`).join(', ')}`).join('; ')}">${out}</svg>` +
+    $('rr-wickets').innerHTML = `<svg class="rr-svg" viewBox="0 0 360 312" role="img" aria-label="Runs lost with each wicket. ${W[0].points.map((p, i) => `${p}: ${W.map((w) => `${w.spell.join(' to ')} ${w.first[i][0]}`).join(', ')}`).join('; ')}">${out}</svg>` +
       `<p class="tc-legend">${W.map((w, j) => `<span><i style="background:${shades[j]}"></i>${w.spell.join('–')}</span>`).join('')}</p><p class="tc-note">For an average day. Lines are 95% ranges.</p>`;
   }
 
@@ -188,10 +189,10 @@
     const list = D.matches.filter((r) => r.kind !== 'stopped').sort((a, b) => Math.abs(b.chance - b.before) - Math.abs(a.chance - a.before)).slice(0, 10);
     $('rr-new').innerHTML = list.map((r) => {
       const helped = r.chance > r.before ? r.second : r.first;
-      return `<li><h3>${esc(r.second)} chasing ${esc(r.first)}’s ${r.s1}${r.kind === 'first cut' ? ` in ${overs(r.b1)} overs` : ''}</h3><p>${esc(about(r))}. The new target in ${r.target_overs} overs helped ${esc(helped)}: the chasers’ chance went from ${pct(r.before)} to ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Real target', 'Ours')}</li>`;
+      return `<li><h3>${esc(r.second)} chasing ${whose(r.first)} ${r.s1}${r.kind === 'first cut' ? ` in ${overs(r.b1)} overs` : ''}</h3><p>${esc(about(r))}. The new target in ${r.target_overs} overs helped ${esc(helped)}: the chasers’ chance went from ${pct(r.before)} to ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Real target', 'Ours')}</li>`;
     }).join('');
     const wrong = D.matches.filter((r) => r.kind === 'stopped' && (r.chance > .5) !== (r.winner === r.second)).sort((a, b) => Math.abs(b.chance - .5) - Math.abs(a.chance - .5));
-    $('rr-stopped').innerHTML = wrong.map((r) => `<li><h3>${esc(r.second)} ${r.s2}/${r.w2} after ${r.target_overs} overs, chasing ${esc(r.first)}’s ${r.s1}</h3><p>${esc(about(r))}. We gave the chasers ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Needed on DLS', 'Ours')}</li>`).join('');
+    $('rr-stopped').innerHTML = wrong.map((r) => `<li><h3>${esc(r.second)} ${r.s2}/${r.w2} after ${r.target_overs} overs, chasing ${whose(r.first)} ${r.s1}</h3><p>${esc(about(r))}. We gave the chasers ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Needed on DLS', 'Ours')}</li>`).join('');
     const stopped = D.matches.filter((r) => r.kind === 'stopped').length, fresh = D.matches.length - stopped;
     $('rr-real-note').innerHTML = `Judged with our rule as it stood that season, so it can differ from the calculator’s. We could place ${D.matches.length} of ${D.seen.hits} rain-hit T20s since 2010: ${fresh} with a new target and ${stopped} stopped for good. For the rest, the scorecard doesn’t show when it rained. A few of these may have lost their overs just after the chase began.`;
   }
