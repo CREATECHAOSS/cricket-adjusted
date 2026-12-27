@@ -49,7 +49,9 @@ def now():
             last = np.maximum(o['last'][i], cut)
             first = int(np.argmax(c.y['m'][p] > 0))
             history = np.cumsum(c.y['runs'][p])[first:].astype(int).tolist()
-            marks = [] if f == 't20i' else [[k, round(float(q), 3)] for k in MARKS if had[p] < k <= 4 * had[p] and (q := (cum[-1, i] >= k).mean()) >= .02][:6]
+            marks = [] if f == 't20i' else [[k, round(float(q), 3)] for k in MARKS if had[p] < k <= 4 * had[p] and (q := (cum[-1, i] >= k).mean()) >= .02]
+            marks = [x for x in marks if x[1] <= .99] or marks[:1]
+            marks = [marks[j] for j in sorted({round(j) for j in np.linspace(0, len(marks) - 1, 6)})] if len(marks) > 6 else marks
             rows.append([c.show[p], c.teams[m.team[p]], round(cut + 1 - c.born[p], 1) if np.isfinite(c.born[p]) else None, c.lastday[p], c.y0 + first,
                          history, path.tolist(), round(float((o['last'][i] == 0).mean()), 3), np.quantile(last, [.1, .5, .9]).round().astype(int).tolist(), marks,
                          int(c.y['m'][p].sum())])
@@ -113,7 +115,7 @@ def picture():
              f'<polyline points="{pts([(t, q[2]) for t, q in fan])}" fill="none" stroke="{PEACH}" stroke-width="5"/>',
              f'<polyline points="{pts([(first, 0), *((m[4] + i, v) for i, v in enumerate(m[5]))])}" fill="none" stroke="{WHITE}" stroke-width="5" stroke-linejoin="round"/>',
              dot(x(cut), y(m[5][-1]), 9, WHITE), text(774, y(end) + 11, f'{round(end, -2):,}', 34, PEACH), text(60, 510, first + 1, 24, SOFT, 'start', 400), text(x(cut), 510, cut, 24, SOFT, 'middle', 400),
-             text(x(cut) - 120, y(m[5][-1]) + 90, 'Root', 34, WHITE)]
+             text(x(cut) - 10, y(m[5][-1]) + 76, 'Root', 34, WHITE)]
     (ROOT / 'data' / 'home' / 'careers.svg').write_text(svg(parts), encoding='utf-8', newline='\n')
 
 

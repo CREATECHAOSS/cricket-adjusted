@@ -20,7 +20,7 @@
   let C, man, fmt = 'test', all = false, extra, then = 'test';
 
   function svg(p, W) {
-    const H = W < 520 ? 270 : 340, L = 46, R = W < 520 ? 58 : 76, T = 14, B = 30, y0 = p.debut - 1, y1 = Math.max(C.lastYear(p), C.meta.cut + 2), cut = C.meta.cut;
+    const H = W < 520 ? 270 : 340, L = 54, R = W < 520 ? 66 : 78, T = 14, B = 30, y0 = p.debut - 1, y1 = Math.max(C.lastYear(p), C.meta.cut + 2), cut = C.meta.cut;
     const top = Math.max(p.finish.hi, p.now, 50) * 1.06, x = (y) => L + ((W - L - R) * (y - y0)) / (y1 - y0), y = (v) => H - B - ((H - T - B) * v) / top, f = (n) => n.toFixed(1);
     const line = (pts) => pts.map(([a, b], i) => `${i ? 'L' : 'M'}${f(x(a))} ${f(y(b))}`).join('');
     const fan = [[cut, p.now, p.now, p.now, p.now, p.now], ...p.fan.map((q, i) => [cut + 1 + i, ...q])];
@@ -42,7 +42,7 @@
   function chart() {
     const box = $('cf-chart'), W = Math.max(280, Math.round(box.clientWidth)), p = man;
     box.innerHTML = svg(p, W);
-    const s = box.firstChild, hair = s.querySelector('.cf-hair'), L = 46, R = W < 520 ? 58 : 76, y0 = p.debut - 1, y1 = Math.max(C.lastYear(p), C.meta.cut + 2);
+    const s = box.firstChild, hair = s.querySelector('.cf-hair'), L = 54, R = W < 520 ? 66 : 78, y0 = p.debut - 1, y1 = Math.max(C.lastYear(p), C.meta.cut + 2);
     const read = (e) => {
       const b = s.getBoundingClientRect(), k = Math.round(y0 + ((e.clientX - b.left) * (W / b.width) - L) / (W - L - R) * (y1 - y0)), year = Math.min(y1, Math.max(p.debut, k)), q = C.at(p, year), at = L + ((W - L - R) * (year - y0)) / (y1 - y0);
       hair.setAttribute('transform', `translate(${at.toFixed(1)} 0)`); hair.setAttribute('visibility', 'visible');
@@ -98,7 +98,7 @@
       make('span', {'aria-hidden': 'true'}, num(about(mid))), make('b', {'aria-hidden': 'true'}, num(real)));
     const head = () => make('li.cf-head', {'aria-hidden': 'true'}, make('span', null, 'At 25'), make('span.cf-track'), make('span', null, 'Forecast'), make('span', null, 'Real'));
     $('cf-great').replaceChildren(head(), ...d.great.slice(0, 14).map(row)); $('cf-missed').replaceChildren(head(), ...d.missed.slice(0, 7).map(row));
-    $('cf-then').textContent = `Those are the winners, picked with hindsight, so most sit high in their range. The fair count is everybody: of ${num(d.men)} men of 25 since ${d.since} whose careers are over, ${Math.round(100 * d.inside)}% finished inside the range. Of the ${d.top} it expected to make 4,000 or more, ${Math.round(100 * d.top_inside)}% did, and they averaged ${num(d.top_real)} against a forecast of ${num(d.top_said)}.`;
+    $('cf-then').textContent = `Both lists were picked with hindsight. The fair count is everybody: of ${num(d.men)} men of 25 since ${d.since} whose careers are over, ${Math.round(100 * d.inside)}% finished inside the range. For the ${d.top} men it expected to make 4,000 or more, the range held for ${Math.round(100 * d.top_inside)}%, and they averaged ${num(d.top_real)} runs against a forecast of ${num(d.top_said)}.`;
     for (const b of document.querySelectorAll('#cf-when button')) b.setAttribute('aria-pressed', String(b.dataset.f === then));
   }
   const load = (k) => (files[k] = files[k] || fetch(window.CAREERS_DATA[k]).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }));
