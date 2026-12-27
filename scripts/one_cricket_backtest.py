@@ -260,6 +260,7 @@ def report(R, pred, O, E, inn, phi):
     out['cover']['runs'] = [int(big.sum()), round(float(np.mean(np.abs(q[big]) < 1.2816)), 3)]
     print(f'  runs: inside 80% range {out["cover"]["runs"]}, spread {q[big].std():.2f}, mean {q[big].mean():+.2f}')
     miss = {k: np.abs(np.log((O[big] @ RUNS + 1) / ((E * np.exp(v))[big] @ RUNS + 1))) for k, v in pred.items()}
+    out['miss'] = {k: round(100 * float(np.median(v)), 1) for k, v in miss.items()}
     print('  typical miss on runs a ball, 60+ expected events: ' + ', '.join(f'{k} {100 * np.median(v):.1f}%' for k, v in miss.items()))
     return out
 
@@ -275,4 +276,9 @@ if __name__ == '__main__':
     print(who, VIEW, opt)
     years, stop = (range(2021, 2027), 2028) if final else (range(2012, 2021), 2021)
     R, pred, O, E, inn, phi = run(who, opt, list(years), stop)
-    report(R, pred, O, E, inn, phi)
+    out = report(R, pred, O, E, inn, phi)
+    if 'save' in sys.argv:                                  # one small file for each test, joined by the page builder
+        import json
+        f = Path(__file__).resolve().parent.parent / 'data' / 'one-cricket' / 'tests' / f'{who}-{VIEW}-{"final" if final else "early"}.json'
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
