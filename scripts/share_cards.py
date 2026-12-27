@@ -26,6 +26,7 @@ CARDS = {
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
     'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
     'one-cricket': ('one-cricket/', 'How would he go where he’s never bowled?', 'One model of every ball, from Tests to eleven T20 leagues.', '• 1 • 4 • 2'),
+    'long-game': ('long-game/', 'How every Test was won, lost or saved', 'The odds after every over, the great turnarounds and the men who made them.', '• • W 1 4 •'),
     'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }

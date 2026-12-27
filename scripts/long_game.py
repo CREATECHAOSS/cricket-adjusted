@@ -267,6 +267,7 @@ def judge(s, R):
     out['draws'] = lead(only, 'lookup')
     out['draws_part'] = {n: lead(only, 'lookup', i) for n, i in (('early', t < 180), ('late', t >= 180))}
     out['days'] = {k: [round(float(per_match(s, v, t // DAY == d).mean()), 4) for d in range(5)] for k, v in mark.items()}
+    out['parts'] = {k: [round(float(per_match(s, v, i).mean()), 4) for i in (t < 180, t >= 180)] for k, v in mark.items()}
     out['calibration'] = {}
     for part, at in (('early', (45, 135)), ('late', (225, 315, 405))):
         i = np.isin(t, at)

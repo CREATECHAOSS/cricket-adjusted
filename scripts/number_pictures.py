@@ -1,10 +1,11 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,long-game}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
 tests       every Test batter with 50 innings or more, by average adjusted for his time: one dot each, stacked
 white-ball  every IPL batter with 300 balls or more: balls faced across, Runs Added up
 wins        the nine men who won their sides the most matches in Tests, ODIs and T20Is together, with the range on each
+long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
 """
 from collections import defaultdict
@@ -98,9 +99,23 @@ def wins():
     return svg(parts)
 
 
+def long_game():
+    import base64
+    index = read('data/long-game/index.json')
+    t = next(t for t in index['tests'] if t[1] == '2019-08-22' and t[4] == 'Headingley')
+    b = base64.b64decode(read(f'data/long-game/{t[1][:4]}.json')[t[0]]['odds'])
+    a, d = [b[i] / 250 for i in range(0, len(b), 4)] + [float(t[6] == 0)], [b[i] / 250 for i in range(1, len(b), 4)] + [float(t[6] == 1)]
+    x, y = lambda i: 40 + 880 * i / (len(a) - 1), lambda v: 40 + 460 * v
+    line = lambda f: [f'{x(i):.0f} {y(f(i)):.0f}' for i in range(len(a))]
+    top, low = line(lambda i: 1 - a[i] - d[i]), line(lambda i: 1 - a[i])
+    band = lambda p, q, fill: f'<path d="M{"L".join(p)}L{"L".join(reversed(q))}Z" fill="{fill}"/>'
+    return svg([band([f'{x(0):.0f} {y(0):.0f}', f'{x(len(a) - 1):.0f} {y(0):.0f}'], top, SOFT), band(top, low, LINE), band(low, [f'{x(0):.0f} {y(1):.0f}', f'{x(len(a) - 1):.0f} {y(1):.0f}'], PEACH),
+                text(62, 84, t[3], 30, '#0a1024'), text(62, 480, t[2], 30, '#0a1024')])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('long-game', long_game)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

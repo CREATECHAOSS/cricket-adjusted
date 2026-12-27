@@ -403,6 +403,31 @@ def rain(page, shot):
     shot('all', full_page=True)
 
 
+def long_game(page, shot):
+    page.locator('.lg-stars li').first.wait_for()
+    page.locator('.lg-seg button').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    for name in ('Escapes', 'Biggest spells', 'Players', 'Wildest rides'):
+        press(page, name)
+        page.locator('#lists').scroll_into_view_if_needed()
+        shot(name.lower().replace(' ', '-'))
+    press(page, 'Escapes')
+    page.locator('.lg-list button').first.click()
+    page.wait_for_timeout(1200)
+    shot('escape')
+    page.locator('#lg-q').fill('india australia 2020')
+    page.wait_for_timeout(300)
+    shot('found')
+    page.locator('#lg-found button').first.click()
+    page.wait_for_timeout(1200)
+    shot('picked')
+    page.get_by_role('button', name='Bat out the last day').click()
+    page.locator('#try').scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    shot('try')
+
+
 def one_cricket(page, shot):
     page.locator('#oc-body').wait_for()
     page.wait_for_timeout(1000)
@@ -417,7 +442,7 @@ def one_cricket(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

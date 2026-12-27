@@ -124,10 +124,11 @@ def honest():
     w, code = 1 / s.groupby('mid').t.transform('size').to_numpy(), pd.factorize(s.mid)[0]
     draws = np.random.default_rng(1).multinomial(code.max() + 1, np.full(code.max() + 1, 1 / (code.max() + 1)), 1000)
     out = {}
-    for name, cols in (('win', (('a', 0), ('b', 2))), ('draw', (('d', 1),))):
+    fine = (0, .05, .2, .4, .6, .8, .95, 1.01)
+    for name, cols, cuts in (('win', (('a', 0), ('b', 2)), fine), ('draw', (('d', 1),), (*fine[:5], 1.01))):               # few Tests were ever nearly sure to be drawn
         p, y = np.concatenate([s[c] for c, _ in cols]), np.concatenate([(s.end == j) * 1. for _, j in cols])
         ww, cc, rows = np.tile(w, len(cols)), np.tile(code, len(cols)), []
-        for lo, hi in zip((0, .05, .2, .4, .6, .8, .95), (.05, .2, .4, .6, .8, .95, 1.01)):
+        for lo, hi in zip(cuts, cuts[1:]):
             i = (p >= lo) & (p < hi)
             n, k = (np.bincount(cc[i], ww[i] * v, code.max() + 1) for v in (1., y[i]))
             r = 100 * (draws @ k) / np.maximum(draws @ n, 1e-9)
@@ -190,6 +191,8 @@ def write(o, m):
     for y, d in years.items():
         dump(f'{y}.json', d)
     dump('table.json', table(o, m.reset_index()))
+    verdict = {k: dict(json.load(open(L.OUT / f'{f}.json')), years=[min(y), max(y)]) for k, f, y in (('final', 'final', L.FINAL), ('build', 'dev', L.BUILD))}
+    (DEST / 'check.json').write_text(json.dumps(verdict, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':
