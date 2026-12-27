@@ -201,16 +201,21 @@ def total_from(q, g, u, w, score):
     return score + day * m
 
 
-def first_yearly(d, g, first, last):
-    out, q0 = {}, np.r_[start(g)[:11], 0, .5, np.log(40.)]
+def total_fit(d, g, w):
+    """Least squares on full totals, one row per over, `w` the weight of each."""
+    q0 = np.r_[start(g)[:11], 0, .5, np.log(40.)]
     pull = np.r_[1, 1, np.full(9, .5), 1e-3, .5, 1]
+    f = lambda x: (w * (total_from(q0 + x * pull, g, d['left'] / 6, d['down'], d['score']) - d['total']) ** 2).sum() / 900. / 6 + .5 * (x ** 2).sum()
+    return q0 + minimize(f, np.zeros(14), method='L-BFGS-B', options=dict(maxiter=80)).x * pull
+
+
+def first_yearly(d, g, first, last):
+    out = {}
     for y in range(first, last + 1):
         k = (d['year'] < y) & ((d['left'] // 6 + d['match']) % 3 == 0)
-        w = .5 ** ((y - 1 - d['year'][k]) / MEMORY[g])
-        u, down, score, total = d['left'][k] / 6, d['down'][k], d['score'][k], d['total'][k]
-        f = lambda x: (w * (total_from(q0 + x * pull, g, u, down, score) - total) ** 2).sum() / 900. / 6 + .5 * (x ** 2).sum()
-        x = minimize(f, np.zeros(14), method='L-BFGS-B', options=dict(maxiter=80)).x
-        out[y] = q0 + x * pull, np.average(d['total'][d['year'] < y][::7], weights=.5 ** ((y - 1 - d['year'][d['year'] < y][::7]) / MEMORY[g]))
+        old = d['year'] < y
+        out[y] = (total_fit({q: v[k] for q, v in d.items()}, g, .5 ** ((y - 1 - d['year'][k]) / MEMORY[g])),
+                  np.average(d['total'][old][::7], weights=.5 ** ((y - 1 - d['year'][old][::7]) / MEMORY[g])))
     return out
 
 

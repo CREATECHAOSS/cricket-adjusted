@@ -379,7 +379,19 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
-PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+def rain(page, shot):
+    page.locator('.rr-rules').wait_for()
+    shot('top')
+    page.get_by_role('button', name='Kolkata cut short, 2011').click()
+    page.locator('#rr-more').click()
+    page.wait_for_timeout(300)
+    shot('second-break')
+    page.get_by_role('button', name='India’s tie in Napier, 2022').click()
+    page.wait_for_timeout(300)
+    shot('all', full_page=True)
+
+
+PAGES = {'home': ('', home), 'rain': ('rain/', rain), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
