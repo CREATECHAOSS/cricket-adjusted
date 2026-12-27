@@ -21,6 +21,9 @@ def facts():
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
+    o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
+    out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
+                        league_right=round(100 * c['LEAGUES']['last_close']['right']))
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -43,6 +46,7 @@ NAV = """<nav class="site-nav">
     <summary>Play &amp; explore</summary>
     <div>
       <a href="{root}wins/"{v}>Match Winners</a>
+      <a href="{root}sides/"{e}>Greatest Sides</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
       <a href="{root}draft/"{d}>The Draft</a>
@@ -59,10 +63,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohv'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohv') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohve'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohve') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
+PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'n': 'all'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -363,6 +367,31 @@ def wins_page(body, repo):
 </html>
 """
 
+def sides_page(body, repo):
+    """Greatest Sides: assets/sides.js fetches the strength of every ODI and league side, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/sides-core.js', 'assets/sides.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/sides/{k}.json?v={ver(f"data/sides/{k}.json")}' for k in ('odi', 'leagues', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greatest Sides: the strongest cricket teams of their time</title>
+<meta name="description" content="Every ODI side since 1971 and every T20 league side, rated match by match: the greatest peaks, longest reigns, biggest upsets and any two sides of the same time against each other.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SIDES_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('e')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['e'])}
+</main>
+</body>
+</html>
+"""
+
 def globe_page(body, repo):
     """Test Grounds: assets/globe.js fetches the grounds and the land, then three.js if the browser has WebGL."""
     for asset in ('assets/theme.css', 'assets/globe-core.js', 'assets/globe.js'):
@@ -541,6 +570,9 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('sides', exist_ok=True)
+    e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
+    open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))

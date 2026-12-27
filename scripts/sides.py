@@ -119,7 +119,7 @@ def hosts(m):
     return out
 
 
-def eleven(G, K=12., half=6., debut=-.02):
+def eleven(G, K=12., half=6., debut=-.02, both=False):
     """Before each match: how much better one eleven's records are than the other's. A man's record fades (half: years) and is pulled to a newcomer's."""
     n, s, when = np.zeros(len(G.pids)), np.zeros(len(G.pids)), np.zeros(len(G.pids))
     out, fade = np.zeros(G.M), np.log(2) / (half * 365.25)
@@ -137,10 +137,10 @@ def eleven(G, K=12., half=6., debut=-.02):
         for k, p in enumerate(G.men[i]):
             s[p] += G.did[i][k] + q[1 - k] / max(len(p), 1)
             n[p] += 1
-    return lev[:, 0] - lev[:, 1]
+    return lev if both else lev[:, 0] - lev[:, 1]
 
 
-def kalman(G, xi, q=.004, r=.12, p0=.05, w=.6, beta=.5, vb=.02, h0=.05, vh=.002, qh=.0, back=1., cap=9., new=0., join=1.):
+def kalman(G, xi, q=.004, r=.12, p0=.05, w=.6, beta=.5, vb=.02, h0=.05, vh=.002, qh=.0, back=1., cap=9., new=0., join=1., see=None):
     """Mean and variance of the lead before each match. State: every side, the common home edge, each country's own, and what the elevens' records are worth."""
     S, L, C = len(G.teams), len(G.lands), len(G.comps)
     N = S + L + C + 1
@@ -174,6 +174,8 @@ def kalman(G, xi, q=.004, r=.12, p0=.05, w=.6, beta=.5, vb=.02, h0=.05, vh=.002,
         g = Ph / (v + r)
         m += g * (y[i] - mu[i])
         P -= np.outer(g, Ph)
+        if see:
+            see(i, m, P)
     return mu, var
 
 
@@ -237,3 +239,199 @@ def forecast(G, d, D, years, fit_from):
         if now.any():
             p[now] = odds(learn(d, D, G.res, (G.year >= fit_from) & (G.year < y)), d[now], None if D is None else D[now])
     return p
+
+
+# ---- what the page shows (only the groups that passed sides_check.py) ----
+
+TOP, KNOWN = 8, 20                                                                      # an ODI side is set against the average of the eight strongest; it is ranked after 20 matches
+SHOWN = {'ODI': 1980, 'LEAGUES': 2011}                                                  # odds beforehand exist from here on
+
+
+def track(name):
+    """Run the rating over every match, keeping what a page needs: odds beforehand, and each side's strength with its doubt."""
+    s = dict(SET[name])
+    F = Games(name)
+    lev = eleven(F, *s.pop('elevens'), both=True)[F.on]
+    H = F.only()
+    S, L = len(H.teams), len(H.lands)
+    usual, count, last = np.zeros((S, 5)), np.zeros(S, int), np.full(S, -10 ** 6)
+    keep = []
+
+    def see(i, m, P):
+        for t, v in ((H.a[i], lev[i, 0]), (H.b[i], lev[i, 1])):
+            usual[t] = np.r_[usual[t, 1:], v] if count[t] else v
+            count[t] += 1
+            last[t] = H.day[i]
+        if name == 'ODI':
+            k = np.flatnonzero((count >= KNOWN) & (last > H.day[i] - 730))            # still playing: a match in the last two years
+        else:
+            k = np.flatnonzero((count > 0) & (last > H.day[i] - 300) & np.isin(np.arange(S), np.r_[H.a[H.comp == H.comp[i]], H.b[H.comp == H.comp[i]]]))
+        if len(k) < 4:
+            return
+        u = usual[k].mean(1)
+        v = m[k] + m[-1] * u
+        top = np.argsort(-v)[:TOP] if name == 'ODI' else np.arange(len(k))
+        W = np.zeros((len(k), len(m)))                                                  # each side minus the average of the sides it is set against
+        W[np.arange(len(k)), k] = 1
+        W[:, k[top]] -= 1 / len(top)
+        W[:, -1] = u - u[top].mean()
+        idx = np.r_[k, len(m) - 1]
+        A = W[:, idx]
+        keep.append((i, k, W @ m, np.sqrt(np.einsum('ij,jk,ik->i', A, P[np.ix_(idx, idx)], A))))
+        see.end = m.copy(), P.copy()
+
+    mu, var = kalman(H, lev[:, 0] - lev[:, 1], **s, see=see)
+    y = s['w'] * 9 * np.tanh(H.z / 9) + (1 - s['w']) * (H.res - .5)
+    on = H.year >= SHOWN[name]
+    size = float(np.sqrt(np.mean(((y - mu) ** 2 / (var + s['r']))[on])))               # the doubt, made as wide as the misses were
+    c = float(learn(mu, None, H.res, H.year >= SHOWN[name] - 5)[0])
+    P = forecast(H, mu, None, range(SHOWN[name], H.year.max() + 1), SHOWN[name] - (6 if name == 'ODI' else 3))
+    m, V = see.end
+    e = [S + L, *range(S, S + L)]
+    home = {'common': [float(m[S + L]), size * float(np.sqrt(V[S + L, S + L]))]}
+    if name != 'ODI':                                                                   # a league side's usual ground is home by degrees: what it is usually worth
+        far = np.abs(H.home)
+        home['common'] = [float(np.mean(far[far > .15])) * v for v in home['common']]
+    for j, land in enumerate(H.lands):
+        h = np.array([S + j, S + L]) if len(H.comps) == 1 else None
+        if h is not None:
+            home[land] = [float(m[h].sum()), size * float(np.sqrt(V[np.ix_(h, h)].sum()))]
+    return H, P, [(i, k, v, size * d) for i, k, v, d in keep], c, home
+
+
+def scored(H, i):
+    """The match as a row: date, the two sides, ground, result."""
+    r = H.m.iloc[i]
+    return dict(d=str(r.date)[:10], a=H.teams[H.a[i]].split('|')[1], b=H.teams[H.b[i]].split('|')[1], at=r.venue.split(',')[0], land=r.country)
+
+
+def upsets(H, P, n=25, comp=None):
+    """The wins that were least likely beforehand."""
+    ok = np.isfinite(P[:, 0]) & (H.res != .5) & np.isfinite(H.res) & (True if comp is None else H.comp == comp)
+    p = np.where(H.res == 1, P[:, 0], P[:, 2])
+    out = []
+    for i in np.flatnonzero(ok)[np.argsort(p[ok], kind='stable')][:n]:
+        r = scored(H, i)
+        if H.res[i] != 1:
+            r['a'], r['b'] = r['b'], r['a']
+        out.append(dict(d=r['d'], won=r['a'], lost=r['b'], at=r['at'], land=r['land'], p=round(float(p[i]), 3)))
+    return out
+
+
+def reigns(H, keep, least=180):
+    """Spells at number one, by the rating after every match. sure: the share of the spell's days on which it led by more than the doubt in both."""
+    top = [(H.day[i], k[np.argsort(-v)[0]], v, d) for i, k, v, d in keep]
+    out, start = [], 0
+    for j in range(1, len(top) + 1):
+        if j == len(top) or top[j][1] != top[start][1]:
+            end = top[j][0] if j < len(top) else H.day[-1]
+            days = np.diff([*[t[0] for t in top[start:j]], end])
+            lead = []
+            for _, _, v, d in top[start:j]:
+                a, b = np.argsort(-v)[:2]
+                lead.append(v[a] - v[b] > 1.645 * np.hypot(d[a], d[b]))
+            if end - top[start][0] >= least:
+                out.append(dict(t=H.teams[top[start][1]].split('|')[1], a=day(top[start][0]), b=day(end), days=int(end - top[start][0]),
+                                sure=round(float(np.average(lead, weights=np.maximum(days, 1e-9))), 2), now=j == len(top)))
+            start = j
+    return sorted(out, key=lambda r: -r['days'])
+
+
+def day(n):
+    return str((pd.Timestamp('1877-01-01') + pd.Timedelta(days=int(n))).date())
+
+
+def series(H, keep, P, gap=21, least=3):
+    """Three or more meetings of two sides in one country, none more than three weeks after the last: how strong the weaker side was, and how it went."""
+    at = {i: (dict(zip(k, v)), dict(zip(k, d))) for i, k, v, d in keep}
+    g, out = {}, []
+    for i in range(H.M):
+        a, b = sorted((H.a[i], H.b[i]))
+        key = (a, b, H.m.country[i])
+        if key in g and H.day[i] - H.day[g[key][-1]] <= gap:
+            g[key].append(i)
+        else:
+            if key in g:
+                out.append((key, g[key]))
+            g[key] = [i]
+    out += list(g.items())
+    rows = []
+    for (a, b, land), n in out:
+        done = [i for i in n if np.isfinite(H.res[i])]
+        before = at.get(n[0] - 1)
+        if len(done) < least or not before or a not in before[0] or b not in before[0]:
+            continue
+        won = sum(H.res[i] == (H.a[i] == a) for i in done if H.res[i] != .5)
+        lost = sum(H.res[i] != (H.a[i] == a) for i in done if H.res[i] != .5)
+        p = [P[i, 0] if H.a[i] == a else P[i, 2] for i in done if np.isfinite(P[i, 0])]
+        name = lambda t: H.teams[t].split('|')[1]
+        rows.append(dict(a=name(a), b=name(b), land=land, d=day(H.day[n[0]]), e=day(H.day[n[-1]]), won=int(won), lost=int(lost), tied=int(len(done) - won - lost),
+                         sa=float(before[0][a]), sb=float(before[0][b]), exp=round(float(sum(p)), 2) if len(p) == len(done) else None))
+    return rows
+
+
+def export():
+    import json
+    check = json.loads((DATA.parent.parent / 'data' / 'sides' / 'check.json').read_text(encoding='utf-8'))
+    out = DATA.parent.parent / 'data' / 'sides'
+    write = lambda f, o: (out / f).write_text(json.dumps(o, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    r3 = lambda v: round(float(v), 3)
+
+    assert check['ODI']['passed'] and check['LEAGUES']['passed']
+    H, P, keep, c, home = track('ODI')
+    short = [t.split('|')[1] for t in H.teams]
+    days = np.array([H.day[i] for i, *_ in keep])
+    marks = pd.date_range('1975-01-01', pd.Timestamp('1877-01-01') + pd.Timedelta(days=int(H.day[-1])) + pd.offsets.QuarterBegin(startingMonth=1), freq='QS')
+    line = {}
+    for q, t in enumerate(marks):
+        j = np.searchsorted(days, (t - pd.Timestamp('1877-01-01')).days) - 1
+        if j < 0:
+            continue
+        _, k, v, d = keep[j]
+        for a, b, e in zip(k, v, d):
+            line.setdefault(short[a], []).append([q, r3(b), r3(e)])
+    peak = {}
+    for i, k, v, d in keep:
+        for a, b, e in zip(k, v, d):
+            if short[a] not in peak or b > peak[short[a]]['v']:
+                peak[short[a]] = dict(v=r3(b), e=r3(e), d=day(H.day[i]))
+    won = np.isfinite(H.res)
+    rec = {short[t]: [int(((H.a == t) | (H.b == t))[won].sum()), int((((H.a == t) & (H.res == 1)) | ((H.b == t) & (H.res == 0))).sum())] for t in range(len(short))}
+    S = series(H, keep, P)
+    strong = sorted(S, key=lambda r: -min(r['sa'], r['sb']))[:15]
+    turn = []
+    for r in S:
+        if r['exp'] is not None:
+            n = r['won'] + r['lost'] + r['tied']
+            up = r['won'] - r['exp'] if r['won'] > r['lost'] else r['lost'] - (n - r['exp']) if r['lost'] > r['won'] else -9
+            turn.append((up, r))
+    shock = [r for up, r in sorted(turn, key=lambda x: -x[0])[:15]]
+    for r in S:
+        r['sa'], r['sb'] = r3(r['sa']), r3(r['sb'])
+    write('odi.json', dict(from_=1975, c=r3(c), n=H.M, first=str(H.m.date[0])[:10], last=str(H.m.date.iloc[-1])[:10], line=line, peak=peak, record=rec, reigns=reigns(H, keep)[:15],
+                           upsets=upsets(H, P), strong=strong, shock=shock, home={k: [r3(v[0]), r3(v[1])] for k, v in home.items() if k == 'common' or (H.m.country == k).sum() >= 60}))
+
+    H, P, keep, c, home = track('LEAGUES')
+    short = [t.split('|')[1] for t in H.teams]
+    got = {}
+    for i, k, v, d in keep:
+        played = {H.a[i], H.b[i]}
+        for a, b, e in zip(k, v, d):
+            if a in played:
+                got.setdefault((H.m.comp[i], str(H.m.season[i]), a), []).append((b, e, i))
+    L = {}
+    for comp in H.comps:
+        on = (H.m.comp == comp).to_numpy()
+        seasons = list(dict.fromkeys(H.m.season[on].astype(str)))
+        sides = {}
+        for (cc, s, a), x in got.items():
+            if cc == comp and len(x) >= 5:
+                won = sum(H.res[i] == (H.a[i] == a) for _, _, i in x if H.res[i] != .5 and np.isfinite(H.res[i]))
+                n = sum(np.isfinite(H.res[i]) for _, _, i in x)
+                sides.setdefault(short[a], []).append([seasons.index(s), r3(np.mean([t[0] for t in x])), r3(np.mean([t[1] for t in x])), int(n), int(won)])
+        L[comp] = dict(n=int(on.sum()), seasons=seasons, sides=sides, upsets=upsets(H, P, 10, H.comps.index(comp)))
+    write('leagues.json', dict(c=r3(c), n=H.M, last=str(H.m.date.max())[:10], home=[r3(home['common'][0]), r3(home['common'][1])], comps=L))
+
+
+if __name__ == '__main__':
+    export()

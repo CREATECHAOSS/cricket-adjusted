@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greatest Sides: the strongest cricket teams of their time</title>
+<meta name="description" content="Every ODI side since 1971 and every T20 league side, rated match by match: the greatest peaks, longest reigns, biggest upsets and any two sides of the same time against each other.">
+<link rel="stylesheet" href="../assets/site.css?v=98cd1bf7">
+<script>window.SIDES_DATA = {"odi": "../data/sides/odi.json?v=b3954cbf", "leagues": "../data/sides/leagues.json?v=93539f67", "check": "../data/sides/check.json?v=95da64c2"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../wins/">Match Winners</a>
+      <a href="../sides/" aria-current="page">Greatest Sides</a>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- Greatest Sides: how strong each ODI side and T20 league side has been. assets/sides.js runs the page and assets/sides-core.js does the sums,
+     from data/sides (scripts/sides_data.py, scripts/sides.py, scripts/sides_check.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.gs{--c1:#B5432A;--c2:#1F78C8;--c3:#C79A1B;--c4:#7A3E9D;gap:22px}
+@media (prefers-color-scheme:dark){.gs{--c1:#D9583A;--c2:#4AA3F5;--c3:#B79D2C;--c4:#9048C8}}
+.gs-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 10px;background:color-mix(in srgb,var(--color-panel) 95%,transparent);backdrop-filter:blur(10px);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.gs-bar .tc-seg button{padding:0 18px}
+.gs .tc-table td button{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.gs .tc-table td button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.gs .tc-table button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.gs .tc-table small{display:block;color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.gs .tc-wrap{--row:50px}
+.gs .tc-table td.gs-big{font-size:15px;font-weight:650}
+.gs .tc-table td.gs-big span{display:block;font-size:11.5px;font-weight:400;color:var(--color-fg-muted)}
+.gs-range{width:26%;min-width:150px}
+.gs-track{position:relative;height:18px}
+.gs-track i{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c1) 30%,var(--color-panel))}
+.gs-track b{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c1)}
+.gs-track u{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.gs-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gs-chip{display:inline-flex;align-items:center;height:36px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);font-size:13.5px}
+.gs-chip button{height:100%;border:0;background:none;color:var(--color-fg);font:inherit;cursor:pointer}
+.gs-chip button:first-child{display:flex;align-items:center;gap:8px;padding:0 4px 0 13px}
+.gs-chip button:last-child{padding:0 12px 0 6px;color:var(--color-fg-muted);font-size:16px}
+.gs-chip i{width:10px;height:10px;border-radius:50%;flex:none}
+.gs-chip.is-on{border-color:var(--color-fg);box-shadow:inset 0 0 0 1px var(--color-fg)}
+.gs-chip.is-out button:first-child{color:var(--color-fg-muted)}
+.gs-chip button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:999px}
+.gs-chart{position:relative;min-width:0}
+.gs-chart svg{display:block;width:100%;overflow:visible}
+.gs-chart text{font:11.5px var(--font-anthropic-sans);fill:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.gs-chart text.is-name{fill:var(--color-fg);font-weight:600}
+.gs-chart .g{stroke:var(--cds-chart-grid)}
+.gs-chart .z{stroke:var(--cds-chart-axis)}
+.gs-chart .halo{paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;stroke-linejoin:round}
+.gs-tip{position:absolute;z-index:6;pointer-events:none;max-width:250px;padding:9px 12px;border-radius:8px;background:var(--color-fg);color:var(--color-bg);box-shadow:var(--cds-shadow-popover);font-size:12.5px;line-height:1.5}
+.gs-tip b{display:block}
+.gs-tip span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.gs-tip i{width:9px;height:9px;border-radius:50%;flex:none}
+.gs .tc-table td.is-best{font-weight:650;color:var(--accent)}
+.gs-plain th small{text-transform:none;letter-spacing:0}
+.gs .gs-plain th{height:auto;padding-block:8px}
+.gs-plain td{height:auto;padding-block:9px;white-space:normal}
+.gs-wait{color:var(--color-fg-muted);font-size:14px}
+.gs [hidden]{display:none!important}
+.gs #gs-best-wrap{max-height:calc(var(--head) + var(--row)*12 + 2px)}
+.gs-bar label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--color-fg-muted)}
+.gs-meet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 26px;align-items:start}
+.gs-form{display:flex;flex-direction:column;gap:14px}
+.gs-form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--color-fg-muted)}
+.gs-form select{width:100%;box-sizing:border-box}
+.gs-form output{font-size:15px;font-weight:600;color:var(--color-fg)}
+.gs-form input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--accent)}
+.gs-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gs-odds{display:flex;gap:2px;height:26px}
+.gs-odds i{border-radius:4px;min-width:3px}
+.gs-ends{display:flex;justify-content:space-between;margin:8px 0 12px;font-size:13.5px;color:var(--color-fg-muted)}
+.gs-ends span:last-child{text-align:right}
+.gs-ends b{display:block;font-size:27px;line-height:1.2;font-weight:600;color:var(--color-fg)}
+.gs-plain th[scope=row]{text-align:left}
+.gs-plain th small{display:block;font-weight:400;color:var(--color-fg-muted)}
+@media (max-width:900px){.gs-meet{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .gs-bar{padding:6px;gap:6px 10px}
+  .gs-bar > .tc-seg{flex:1 1 100%}.gs-bar > .tc-seg button{flex:1 1 0;padding:0 4px}
+  .gs-bar label{flex:1 1 100%;padding-left:6px}.gs-bar label select{flex:1}
+  .gs .tc-table :is(th,td).gs-xs{display:none}
+  .gs .tc-table :is(th,td){padding-inline:7px}
+  .gs .tc-table td{white-space:normal}
+  .gs .tc-table td.tc-num{white-space:nowrap}
+  .gs .tc-table th{white-space:normal;line-height:1.25}
+  .gs #gs-where{flex-wrap:wrap;height:auto}.gs #gs-where button{flex:1 1 100%;min-height:36px}
+  .gs .gs-plain :is(th,td){padding-inline:5px}.gs .gs-plain th{font-size:10.5px;letter-spacing:0;text-transform:none}.gs .gs-plain{font-size:12.5px}
+}
+</style>
+
+<div class="tc gs" data-theme="editorial" id="gs">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Greatest Sides · Matches to 21 December 2026</p>
+    <h1 class="tc-title">Which side was the greatest?</h1>
+    <p class="tc-lede">Every side here carries a rating that moves after each match, by how much it won or lost, where, and who was playing. It covers <b>4,798 ODIs</b> since 1971 and 6,047 matches in eleven T20 leagues. Each side is measured against the sides of its own time. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
+  </header>
+  <p class="tc-vh" id="gs-live" role="status" aria-live="polite"></p>
+
+  <div class="gs-bar">
+    <div class="tc-seg" id="gs-view" role="group" aria-label="Which matches"><button type="button" data-v="ODI" aria-pressed="true">ODIs</button><button type="button" data-v="LEAGUES" aria-pressed="false">T20 leagues</button></div>
+    <label id="gs-which" hidden>League <select class="dash-select" id="gs-comp"></select></label>
+  </div>
+
+  <section class="tc-card" id="lines">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Rise and fall</h2>
+      <p class="tc-note" id="gs-lines-note"></p>
+    </div></div>
+    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
+    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
+    <p class="tc-note" id="gs-range"></p>
+  </section>
+
+  <section class="tc-card" id="best">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="gs-best-title">The greatest peaks</h2>
+      <p class="tc-note" id="gs-best-note"></p>
+    </div>
+      <div class="tc-seg" id="gs-list" role="group" aria-label="Which list" data-only="ODI"><button type="button" data-l="peaks" aria-pressed="true">Peaks</button><button type="button" data-l="reigns" aria-pressed="false">Reigns</button></div>
+    </div>
+    <div class="tc-wrap" id="gs-best-wrap" tabindex="0" role="region" aria-label="Greatest sides, table"><table class="tc-table"><thead><tr id="gs-best-head"></tr></thead><tbody id="gs-best"><tr><td class="gs-wait">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="meet">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Set two sides against each other</h2>
+      <p class="tc-note">Both as they were at the same moment. Sides from different times can’t be compared this way, so there is only one date.</p>
+    </div></div>
+    <div class="gs-meet">
+      <div class="gs-form">
+        <label>When <output id="gs-moment" for="gs-when"></output><input type="range" id="gs-when" min="0" max="1" step="1"></label>
+        <div class="gs-pair"><label>One side <select class="dash-select" id="gs-a"></select></label><label>The other <select class="dash-select" id="gs-b"></select></label></div>
+        <div class="tc-seg" id="gs-where" role="group" aria-label="Where they play"><button type="button" data-at="" aria-pressed="true">Neutral ground</button><button type="button" data-at="a" aria-pressed="false">First at home</button><button type="button" data-at="b" aria-pressed="false">Second at home</button></div>
+      </div>
+      <div id="gs-meet" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="upsets">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">The biggest upsets</h2>
+      <p class="tc-note" id="gs-upsets-note"></p>
+    </div></div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Biggest upsets, table"><table class="tc-table"><thead><tr><th scope="col" class="tc-num">#</th><th scope="col">Match</th><th scope="col" class="tc-num">Date</th><th scope="col" class="tc-num">Chance</th></tr></thead><tbody id="gs-upsets"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="series" data-only="ODI">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="gs-series-title">When two great sides met</h2>
+      <p class="tc-note" id="gs-series-note"></p>
+    </div>
+      <div class="tc-seg" id="gs-ties" role="group" aria-label="Which series"><button type="button" data-s="strong" aria-pressed="true">Strongest</button><button type="button" data-s="shock" aria-pressed="false">Most surprising</button></div>
+    </div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Series, table"><table class="tc-table"><thead><tr id="gs-series-head"></tr></thead><tbody id="gs-series"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="home" data-only="ODI">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">What home is worth</h2>
+      <p class="tc-note" id="gs-home-note"></p>
+    </div></div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Home advantage by country, table"><table class="tc-table"><thead><tr><th scope="col">Country</th><th scope="col" class="tc-num">Home side wins</th><th scope="col" class="gs-range gs-xs">Range</th></tr></thead><tbody id="gs-home"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Does it hold up?</h2>
+      <p class="tc-note">The settings were chosen on older matches and the rule for passing was written down. Only then was it tried, once, on the newest ones.</p>
+    </div></div>
+    <p class="tc-p">Three ways to give the odds of every match from earlier matches only. The number is how wrong they were, times 1,000: lower is better. Elo is the well-known chess rating, tuned on the same older matches. Tests can be drawn, so their numbers run higher.</p>
+    <div class="tc-wrap"><table class="tc-table gs-plain" id="gs-proof"></table></div>
+    <p class="tc-p"><b>ODIs passed.</b> The rating beat Elo on the newest matches and on the older ones. The newest alone are too few to be sure of the gap over Elo, but all 4,674 matches together leave little doubt.</p>
+    <p class="tc-p"><b>T20 leagues passed, narrowly.</b> Most of the gain came from India’s Syed Mushtaq Ali Trophy, where the sides are very unequal. In the other ten leagues it was level with Elo, and only a little better than backing the home side. It called 56% of those matches right.</p>
+    <p class="tc-p"><b>Tests failed.</b> The rating was well ahead of Elo on the Tests from 1901 to 2020, but slightly behind on the 243 since. The rule said it had to win both, so it isn’t shown.</p>
+    <p class="tc-p"><b>T20Is failed.</b> It beat Elo easily, but its odds were too cautious: big favourites won even more often than it said. The odds had to be honest too, so it isn’t shown.</p>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>The rating.</b> Before each match, two ratings and the ground give the odds. Afterwards both ratings move by how far the result and its margin differed from what was expected. A heavy win counts for more than a narrow one. A side with little record moves faster than one with a long one.</p>
+    <p class="tc-p"><b>Who was playing.</b> Each eleven also brings the records of its men, from their earlier matches, with old matches fading away. This matters a good deal in the leagues, where sides change every year, and only a little in ODIs.</p>
+    <p class="tc-p"><b>Home.</b> In ODIs each country has a home advantage of its own, pulled towards the average where few matches were played. In the leagues, home is the ground a side has played at most often.</p>
+    <p class="tc-p"><b>As it stood that day.</b> A rating uses only the matches already played, never later ones. So it rises a little after a side really improves, and falls a little after it declines.</p>
+    <p class="tc-p"><b>Only against its own time.</b> Results can’t say whether the ODI sides of 1986 were better or worse than those of today. When West Indies stand at 83% and India at 72%, it means West Indies were further ahead of their rivals. It doesn’t say who would win if they met.</p>
+    <p class="tc-p"><b>The ranges</b> hold nine of every ten answers. A side’s very best day is chosen because it was high, so luck helped a little there. Where two ranges overlap a lot, the order isn’t settled.</p>
+    <p class="tc-p"><b>What’s counted.</b> Every men’s ODI with a result in our records, whoever played, except those of made-up sides such as an Asia XI. Tied matches move the ratings but aren’t scored in the test. In the leagues, a side sold and given a new name starts again as a new side, apart from the IPL’s simple renamings.</p>
+    <p class="tc-p"><b>Dates.</b> The records are complete to 21 December 2026, not updated every week like the rest of the site. This is history, not betting advice.</p>
+  </details>
+</div>
+<script src="../assets/sides-core.js?v=0eeba98d"></script>
+<script src="../assets/sides.js?v=e0d6bc78"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>
