@@ -1,0 +1,208 @@
+{
+ "TEST": {
+  "adds": {
+   "sides": 306,
+   "r": 0.855,
+   "off": 0.97,
+   "coin": 1.76,
+   "matches": 9.4
+  },
+  "adds_last": {
+   "sides": 26,
+   "r": 0.907,
+   "off": 0.77,
+   "coin": 1.73,
+   "matches": 8.7
+  },
+  "forecast": {
+   "matches": 1385,
+   "coin": 675.1,
+   "results": 654.6,
+   "averages": 647.5,
+   "wins": 632.4,
+   "elo": 611.2,
+   "over_results": "-22.2 (-31.1 to -13.5)",
+   "over_averages": "-15.0 (-21.4 to -8.7)"
+  },
+  "last": {
+   "matches": 122,
+   "coin": 687.5,
+   "results": 665.1,
+   "averages": 667.8,
+   "wins": 675.4,
+   "elo": 623.2,
+   "over_results": "+10.3 (-30.0 to +52.7)",
+   "over_averages": "+7.6 (-26.4 to +41.7)"
+  },
+  "missing": {
+   "absences": 5774,
+   "matches": 2335,
+   "steady": 16.5,
+   "promised": 0.0096,
+   "drop": 0.68,
+   "lo": 0.23,
+   "hi": 1.12
+  },
+  "second": {
+   "matches": 1047,
+   "coin": 688.5,
+   "results": 682.0,
+   "averages": 685.3,
+   "wins": 675.9,
+   "elo": 656.3,
+   "over_results": "-6.1 (-15.1 to +2.6)",
+   "over_averages": "-9.4 (-17.3 to -1.5)"
+  },
+  "passed": true
+ },
+ "ODI": {
+  "adds": {
+   "sides": 370,
+   "r": 0.828,
+   "off": 1.96,
+   "coin": 3.55,
+   "matches": 18.7
+  },
+  "adds_last": {
+   "sides": 31,
+   "r": 0.754,
+   "off": 1.43,
+   "coin": 2.13,
+   "matches": 10.9
+  },
+  "forecast": {
+   "matches": 3317,
+   "coin": 682.8,
+   "results": 652.8,
+   "averages": 647.7,
+   "wins": 631.0,
+   "elo": 606.4,
+   "over_results": "-21.8 (-27.7 to -15.9)",
+   "over_averages": "-16.7 (-22.0 to -10.9)"
+  },
+  "last": {
+   "matches": 172,
+   "coin": 666.5,
+   "results": 707.1,
+   "averages": 726.1,
+   "wins": 683.6,
+   "elo": 651.1,
+   "over_results": "-23.4 (-50.3 to +3.1)",
+   "over_averages": "-42.4 (-67.2 to -18.1)"
+  },
+  "missing": {
+   "absences": 10579,
+   "matches": 3748,
+   "steady": 15.9,
+   "promised": 0.0109,
+   "drop": 0.71,
+   "lo": 0.36,
+   "hi": 1.06
+  },
+  "passed": true
+ },
+ "T20I": {
+  "adds": {
+   "sides": 111,
+   "r": 0.796,
+   "off": 1.57,
+   "coin": 2.77,
+   "matches": 13.9
+  },
+  "adds_last": {
+   "sides": 32,
+   "r": 0.867,
+   "off": 1.76,
+   "coin": 3.23,
+   "matches": 16.9
+  },
+  "forecast": {
+   "matches": 509,
+   "coin": 695.4,
+   "results": 685.5,
+   "averages": 669.1,
+   "wins": 667.1,
+   "elo": 656.5,
+   "over_results": "-18.4 (-36.0 to -1.4)",
+   "over_averages": "-2.0 (-14.8 to +10.7)"
+  },
+  "last": {
+   "matches": 273,
+   "coin": 691.6,
+   "results": 665.5,
+   "averages": 644.8,
+   "wins": 620.3,
+   "elo": 614.5,
+   "over_results": "-45.2 (-65.7 to -24.7)",
+   "over_averages": "-24.6 (-36.4 to -12.7)"
+  },
+  "missing": {
+   "absences": 3008,
+   "matches": 976,
+   "steady": 23.5,
+   "promised": 0.0068,
+   "drop": 1.56,
+   "lo": 0.6,
+   "hi": 2.52
+  },
+  "passed": true
+ },
+ "leagues": {
+  "adds": {
+   "sides": 886,
+   "r": 0.775,
+   "off": 1.2,
+   "coin": 1.88,
+   "matches": 10.8
+  },
+  "adds_last": {
+   "sides": 268,
+   "r": 0.759,
+   "off": 1.2,
+   "coin": 1.85,
+   "matches": 11.3
+  },
+  "forecast": {
+   "matches": 3454,
+   "coin": 693.1,
+   "results": 691.6,
+   "averages": 691.0,
+   "wins": 689.3,
+   "elo": 680.8,
+   "over_results": "-2.4 (-5.4 to +0.5)",
+   "over_averages": "-1.7 (-4.2 to +0.8)"
+  },
+  "last": {
+   "matches": 1539,
+   "coin": 693.1,
+   "results": 693.4,
+   "averages": 693.2,
+   "wins": 693.6,
+   "elo": 683.7,
+   "over_results": "+0.2 (-4.2 to +4.6)",
+   "over_averages": "+0.4 (-2.6 to +3.5)"
+  },
+  "missing": {
+   "absences": 9340,
+   "matches": 4371,
+   "steady": 23.5,
+   "promised": 0.0036,
+   "drop": 0.48,
+   "lo": -0.13,
+   "hi": 1.09
+  },
+  "passed": false
+ },
+ "odi_balls": {
+  "scorecard": 624.1,
+  "balls": 624.0,
+  "season": {
+   "bat": 0.97,
+   "bowl": 0.943
+  },
+  "career": {
+   "bat": 0.984,
+   "bowl": 0.955
+  }
+ }
+}
