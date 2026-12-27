@@ -1,14 +1,14 @@
-"""The crowd of the 3D ground: eight little people in six poses, modelled and photographed in Blender for assets/arena-crowd.webp.
+"""The crowd of the 3D ground: eight little people in eight poses, modelled and photographed in Blender for assets/arena-crowd.webp.
 
     python blender/run.py blender/arena_crowd.py raw.npz      (Blender: a few seconds)
     python blender/arena_crowd.py raw.npz                     (Python with Pillow: writes the picture)
 
 Each cell of the sheet is one person, 1.7 m wide and 2.75 m high, feet at the bottom. Rows: sitting, clapping, on their feet, on their feet
-again, sitting from behind, standing from behind. It isn't in real colours: red is how bright a dot is, green says it takes the colour
+again, sitting from behind, on their feet from behind, standing about, standing about from behind. It isn't in real colours: red is how bright a dot is, green says it takes the colour
 of the shirt, blue that it takes the colour of the skin. assets/arena.mjs gives every seat a shirt, a skin and the light where it is.
 """
 import math, sys
-COLS, ROWS, CW, CH, WIDE, HIGH = 8, 6, 80, 128, 1.7, 2.75
+COLS, ROWS, CW, CH, WIDE, HIGH = 8, 8, 80, 128, 1.7, 2.75
 
 
 def picture(src):
@@ -31,6 +31,7 @@ try: import bpy
 except ImportError: picture(sys.argv[1]); sys.exit()
 import numpy as np
 from mathutils import Vector
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
 out = sys.argv[sys.argv.index('--') + 1]
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 
@@ -64,7 +65,7 @@ lerp_ = lambda a, b, t: a + (b - a) * t
 class Person:
     """x to the person's left as seen from the front (the right of the picture), y away from the camera, z up. Real metres, drawn 1.15 times life size."""
     def __init__(self, col, row, kind):
-        self.o = Vector(((col + 0.5) * WIDE, 0, (ROWS - 1 - row) * HIGH + 0.02)); self.k = 1.15 * kind.get('tall', 1); self.kind = kind; self.back = row > 3
+        self.o = Vector(((col + 0.5) * WIDE, 0, (ROWS - 1 - row) * HIGH + 0.02)); self.k = 1.15 * kind.get('tall', 1); self.kind = kind; self.back = row in (4, 5, 7); self.idle = row > 5
         self.pose(row)
 
     def at(self, p): x, y, z = p; return self.o + Vector((-x if self.back else x, -y if self.back else y, z)) * self.k
@@ -96,15 +97,15 @@ class Person:
         if style == 'hat': self.blob((hx, hy, hz + 0.05), (0.19, 0.2, 0.018), PALE); self.blob((hx, hy, hz + 0.09), (0.103, 0.11, 0.075), PALE)
         if not self.back:
             for s in (-1, 1): self.blob((hx + s * 0.034, hy - 0.088, hz + 0.012), (0.014, 0.012, 0.012), HAIR)
-            if not sit or row == 1: self.blob((hx, hy - 0.09, hz - 0.055), (0.03, 0.015, 0.02 if row != 1 else 0.01), HAIR)       # shouting
+            if not (sit or self.idle) or row == 1: self.blob((hx, hy - 0.09, hz - 0.055), (0.03, 0.015, 0.02 if row != 1 else 0.01), HAIR)       # shouting
             if K.get('beard'): self.blob((hx, hy - 0.045, hz - 0.075), (0.07, 0.065, 0.05), HAIR)
-        arms = {0: K['sit'], 1: K.get('clap', CLAP), 2: K['up'], 3: K['up2'], 4: K['sit'], 5: K['up']}[row]
+        arms = {0: K['sit'], 1: K.get('clap', CLAP), 2: K['up'], 3: K['up2'], 4: K['sit'], 5: K['up'], 6: K.get('stand', SIDE), 7: K.get('stand', SIDE)}[row]
         for s, (el, ha) in zip((-1, 1), arms):
             sh = (s * 0.19 * w + X, lean, chest - 0.01); el = (s * el[0] + X, el[1] + lean, chest + el[2]); ha = (s * ha[0] + X, ha[1] + lean, chest + ha[2])
             mid = tuple(a * 0.35 + b * 0.65 for a, b in zip(sh, el)); long = K.get('sleeves')
             self.limb(sh, mid if not long else el, 0.062, 0.058, K.get('shirt', SHIRT)); self.limb(mid, el, 0.044, 0.04, SKIN if not long else SHIRT); self.limb(el, ha, 0.04 if not long else 0.045, 0.032 if not long else 0.042, SKIN if not long else SHIRT); self.blob(ha, (0.045, 0.04, 0.055), SKIN)
         tips = [tuple((s * h[0] + X, h[1] + lean, chest + h[2])) for s, (_, h) in zip((-1, 1), arms)]
-        thing = K.get('holds')
+        thing = None if self.idle else K.get('holds')
         if thing == 'flag' and not sit:
             a = tips[1]; top = (a[0] + 0.1, a[1], a[2] + 0.3); self.limb((a[0] - 0.05, a[1], a[2] - 0.2), top, 0.012, 0.012, PALE); self.cloth(top, -0.72, 0.4, 0.05 if row == 2 else -0.06)
         if thing == 'scarf' and not sit: a, b = tips; self.limb((a[0] - 0.06, a[1] - 0.02, a[2]), (b[0] + 0.06, b[1] - 0.02, b[2]), 0.055, 0.055, SHIRT); [self.limb((p[0] + s * 0.07, p[1], p[2]), (p[0] + s * 0.09, p[1], p[2] - 0.28), 0.05, 0.05, DARKSHIRT) for s, p in ((-1, a), (1, b))]
@@ -132,6 +133,8 @@ class Person:
 
 # arms: (elbow, hand) for each side: outwards, towards us, up from the shoulders
 LAP = [((0.25, -0.08, -0.28), (0.1, -0.34, -0.36))] * 2
+SIDE = [((0.25, 0.03, -0.28), (0.235, -0.07, -0.54))] * 2
+HIPS = [((0.36, 0.04, -0.22), (0.19, -0.05, -0.4))] * 2
 CLAP = [((0.27, -0.16, -0.24), (0.035, -0.34, -0.04))] * 2
 FOLD = [((0.26, -0.1, -0.26), (-0.1, -0.2, -0.2)), ((0.26, -0.12, -0.24), (-0.08, -0.24, -0.15))]
 VEE = [((0.36, -0.02, 0.2), (0.44, -0.04, 0.5))] * 2
@@ -144,13 +147,13 @@ PHONE = [((0.25, -0.1, -0.27), (0.1, -0.3, -0.34)), ((0.24, -0.22, -0.16), (0.1,
 CHIN = [((0.25, -0.1, -0.27), (0.12, -0.32, -0.34)), ((0.2, -0.28, -0.24), (0.06, -0.2, 0.08))]
 KINDS = [
     dict(sit=LAP, up=VEE, up2=HIGH_, hair='short', legs=CLOTH, beard=True),
-    dict(sit=PHONE, up=FIST, up2=VEE, hair='long', holds='phone', wide=0.88, turn=1),
-    dict(sit=FOLD, up=VEE, up2=FIST2, hair='cap', wide=1.12, band=4),
+    dict(sit=PHONE, up=FIST, up2=VEE, hair='long', holds='phone', wide=0.88, turn=1, stand=PHONE),
+    dict(sit=FOLD, up=VEE, up2=FIST2, hair='cap', wide=1.12, band=4, stand=FOLD),
     dict(sit=LAP, up=HOLD, up2=HOLD, hair='short', holds='flag', turn=-1),
-    dict(sit=CHIN, up=FIST2, up2=VEE, hair='hat', wide=1.05, sleeves=True, lean=-0.06, legs=SHOE),
+    dict(sit=CHIN, up=FIST2, up2=VEE, hair='hat', wide=1.05, stand=HIPS, sleeves=True, lean=-0.06, legs=SHOE),
     dict(sit=LAP, up=VEE, up2=VEE, hair='bun', holds='scarf', wide=0.86, tall=0.94),
     dict(sit=CLAP, up=HIGH_, up2=VEE, hair='cap', tall=0.74, wide=0.95, turn=1, sway=1),
-    dict(sit=FOLD, up=HOLD, up2=HOLD, hair='bald', holds='sign', wide=1.08, legs=SHOE),
+    dict(sit=FOLD, up=HOLD, up2=HOLD, hair='bald', holds='sign', wide=1.08, stand=FOLD, legs=SHOE),
 ]
 for r in range(ROWS):
     for c, k in enumerate(KINDS): Person(c, r, k)
@@ -161,9 +164,8 @@ for v, e in (((-0.7, -1, 1.2), 2.0), ((1, -0.6, 0.9), 1.1), ((0.2, 1, 0.8), 0.7)
     l = bpy.data.lights.new('s', 'SUN'); l.energy = e; l.angle = 0.2; o = bpy.data.objects.new('s', l); sc.collection.objects.link(o); o.rotation_euler = Vector(v).to_track_quat('Z', 'Y').to_euler()
 # two sides of the sheet are scaled alike by hand: a cell is WIDE by HIGH metres but CW by CH dots
 sc.render.resolution_x, sc.render.resolution_y = COLS * CW * 3, ROWS * CH * 3; sc.render.pixel_aspect_x = 1; sc.render.pixel_aspect_y = (HIGH / CH) / (WIDE / CW)
-sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 2; sc.render.film_transparent = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9; sc.view_settings.view_transform = 'Raw'
+sc.render.engine = 'CYCLES'; use(sc); sc.cycles.samples = 24; sc.cycles.use_denoising = False; sc.cycles.max_bounces = 2; sc.render.film_transparent = True; sc.view_settings.view_transform = 'Raw'
 sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_mode = 'RGBA'; got = {}
-import os
 for name, flat in (('shade', 0), ('mask', 1)):
     for m in bpy.data.materials: m.node_tree.nodes['mix'].inputs[0].default_value = flat
     if flat: sc.cycles.samples = 12; sc.cycles.max_bounces = 0

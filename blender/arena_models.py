@@ -17,6 +17,7 @@ instead, because it sweeps up at the sides: `place()` here and in assets/arena.m
 import base64, json, math, os, struct, sys
 import bpy
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from graphics import use
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 QUICK = 'quick' in args
@@ -32,7 +33,7 @@ rgb = lambda h: np.array([lin(int(h[i:i + 2], 16) / 255) for i in (1, 3, 5)])
 
 CONCRETE, PALE, DARK, STEEL, WHITE = rgb('#8d93a3'), rgb('#b9bdc9'), rgb('#2a3048'), rgb('#c3cad8'), rgb('#f2f1ea')
 SEAT, SEAT2, NAVY, BRICK, SLATE = rgb('#22479f'), rgb('#e27a3f'), rgb('#1c2a57'), rgb('#a4573f'), rgb('#4b566e')
-WARM, COOL, LAMP, FIN = rgb('#ffbf73'), rgb('#bcd4ff'), rgb('#fff1cf'), rgb('#6f8dff')
+WARM, COOL, LAMP, FIN = rgb('#ffa64d'), rgb('#bcd4ff'), rgb('#fff1cf'), rgb('#6f8dff')
 
 # ---------- where a corner is ----------
 BAY, ROOF, MAST, POLE = 0, 1, 2, 3
@@ -460,7 +461,7 @@ def light_up(parts):
     """The light on each face's corners, by Blender: for the bay once for each place in a quarter, for the others where they stand."""
     from mathutils import Vector
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 24 if QUICK else 90; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3; sc.render.threads_mode = 'FIXED'; sc.render.threads = 9
+    sc.render.engine = 'CYCLES'; use(sc); sc.cycles.samples = 24 if QUICK else 90; sc.cycles.max_bounces = sc.cycles.diffuse_bounces = 1 if QUICK else 3
     b, x, t, s = parts; polys, cols, glows = [], [], []
     def stood(part, A=0.0, turn=None, move=None, mirror=False):
         for f, P in zip(part.faces, corners(part, A, turn)):

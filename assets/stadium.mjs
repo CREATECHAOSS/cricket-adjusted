@@ -31,10 +31,11 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
   scene.fog = new T.Fog('#2a2148', 230, 640);
   const mat = (color, o) => new T.MeshLambertMaterial({color, ...o}), glow = (color, o) => new T.MeshBasicMaterial({color, toneMapped: false, ...o});
   const put = (geo, m, name) => { const x = new T.Mesh(geo, m); x.name = name || ''; scene.add(x); return x; };
-  scene.add(new T.HemisphereLight('#cfdcff', '#31502c', 1.9));
-  for (const [x, z, k] of [[70, -50, 1.7], [-80, 40, 1.1]]) { const l = new T.DirectionalLight('#fff4e0', k); l.position.set(x, 90, z); scene.add(l); }
+  const lamps = [new T.HemisphereLight('#cfdcff', '#31502c', 1.9)]; scene.add(lamps[0]);
+  for (const [x, z, k] of [[70, -50, 1.7], [-80, 40, 1.1]]) { const l = new T.DirectionalLight('#fff4e0', k); l.position.set(x, 90, z); scene.add(l); lamps.push(l); }
+  const bright = lamps.map((l) => l.intensity);
 
-  const {group, cheer} = arena(T, {crowd, small, calm, rng, art, kits: KITS, skins: SKIN});      // sky, city, stands, crowd, floodlights and grass
+  const {group, cheer, show} = arena(T, {crowd, small, calm, rng, art, kits: KITS, skins: SKIN});      // sky, city, stands, crowd, floodlights and grass
   scene.add(group);
 
   // ---------- the middle ----------
@@ -203,10 +204,11 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     }
     fire.visible = true; sparks.left = 2.6;
   }
+  const lights = (what, side, a) => { if (show) show.start(what, side, a); }, dark = () => { if (show) show.stop(); };
   const fireworks = (side) => { if (!calm) sparks.next = [0, 1, 2, 3, 4, 5].map((k) => [0.15 + k * 0.24, k, k % 2 ? '#ffe9b8' : KITS[side]]); };
 
   // ---------- one delivery ----------
-  let now = null, clock = 0, idle = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
+  let now = null, clock = 0, idle = 0, glory = 0, won = 0, mode = 'tv', drone = 0.6, joy = [0, 0], info = null;
   const pos = [47, 44, 69], look = [0, 4, 0];                                  // inside the ground, clear of the roof and the screens
   const HOLD = 2.5;                                                          // seconds the last picture stays after a ball
   let fov = 40, field = FIELD, held = false;                                 // field: where the fielders stand for this ball; held: the camera waits behind the batter
@@ -225,7 +227,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     const n = Math.hypot(...hitTo) || 1, dir = hitTo.map((v) => v / n), far = Math.hypot(p.segs[p.segs.length - 1].b[0], p.segs[p.segs.length - 1].b[2]);
     let deep = p.contact != null && (p.over || (p.chase && Math.hypot(...p.chase.at) > 34));
     kit = i.side ? [1, 0] : [0, 1]; info = i; field = FIELD; held = false;
-    reset(); places();
+    reset(); places(); dark(); glory = 0;
     const contact = p.contact != null ? p.contact : 0.78, stroke = p.contact == null ? (e.kind === 'wide' ? 'leave' : 'drive') : p.over || e.bat > 1 || e.kind === 'wicket' ? (dir[0] < -0.45 ? 'pull' : 'drive') : e.bat ? 'drive' : 'block';
     now = {e, p, dir, deep, far, contact, stroke, t: -RUNUP, runup: RUNUP, done: false, marks: {}, flown: []};
     ball.visible = true; tail.count = 0;
@@ -236,7 +238,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
   const DOWN = 0.11;                                                         // seconds for the bat to come down
   function bowlTo(d, i = {}) {
     kit = i.side ? [1, 0] : [0, 1]; info = i; field = d.field || FIELD;
-    reset(); places();
+    reset(); places(); dark(); glory = 0;
     now = {e: {kind: d.wide ? 'wide' : 'run', bat: 0, runs: 0}, p: approach(d), d, live: true, waiting: true, swung: null, dir: [0, 1], deep: false, far: 0, contact: d.arrive, stroke: 'leave', t: -RUNUP, runup: RUNUP, done: false, marks: {}, flown: []};
     ball.visible = true; tail.count = 0;
     banner('CRICKET, ADJUSTED');
@@ -301,7 +303,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     else if (p.out && t > tell + 0.45) u0.pose = F.blend(F.STAND, F.OUT, ease((t - tell - 0.45) / 0.3));
     if (p.out) {
       once('smash', p.out.at, () => { if (p.out.how === 'bowled') smash(1, true); if (p.out.how === 'runout') smash(p.out.end, false); });
-      once('gone', p.out.at + 0.1, () => { joy[kit[1]] = 1; board(info, 'OUT!'); banner('OUT!', '#b3231b'); });
+      once('gone', p.out.at + 0.1, () => { joy[kit[1]] = 1; lights('out', kit[1]); board(info, 'OUT!'); banner('OUT!', '#b3231b'); });
       const v = t - p.out.at - 0.25;
       if (v > 0) {
         const c = men[FIRST + (p.out.how === 'caught' ? p.chaser : BOWLER)], meet = p.out.how === 'caught' ? c.at : [1.5, -4];
@@ -314,7 +316,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
         out.pose = {...F.STAND, head: [0, 1.62, 0.12], bat: [0.1, -1, 0.2]};
       }
     }
-    if (p.over) once('rope', tell, () => { joy[side] = e.bat >= 6 ? 1.15 : 0.85; const w = e.bat >= 6 ? 'SIX!' : 'FOUR!'; board(info, w); banner(w, KITS[side]); if (e.bat >= 6) fireworks(side); });
+    if (p.over) once('rope', tell, () => { joy[side] = e.bat >= 6 ? 1.15 : 0.85; const w = e.bat >= 6 ? 'SIX!' : 'FOUR!'; board(info, w); banner(w, KITS[side]); lights(e.bat >= 6 ? 'six' : 'four', side, Math.atan2(now.dir[0], now.dir[1])); if (e.bat >= 6) fireworks(side); });
     if (!now.waiting) once('score', p.out || p.over ? p.end - 0.35 : Math.max(p.end - 0.5, contact), () => board(info));
     // the ball: in the bowler's hand, then on its path
     if (t < 0) { const h = b.pose.hr, c = Math.cos(b.yaw), n = Math.sin(b.yaw); ball.position.set(b.at[0] + (h[0] * c + h[2] * n) * SIZE, h[1] * SIZE, b.at[1] + (h[2] * c - h[0] * n) * SIZE); }
@@ -333,9 +335,10 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
       sg.attributes.position.needsUpdate = sg.attributes.color.needsUpdate = true;
       if (sparks.left <= 0) { fire.visible = false; sparks.v.fill(0); sparks.p.fill(-999); }
     }
-    joy = joy.map((v) => Math.max(v - dt * 0.42, 0));
+    joy = joy.map((v, i) => Math.max(v - dt * 0.42, glory > 1 && i === won ? 0.8 : 0));
     cheer.uCheer.value.set(calm ? 0 : Math.min(joy[0], 1), calm ? 0 : Math.min(joy[1], 1)); cheer.uTime.value = calm ? 0 : clock;
     cheer.uWave.value = !calm && !now && idle > 5 ? ((idle - 5) * 0.9) % TAU : -9;                                                        // a Mexican wave when play stops
+    if (show) { show.step(dt, clock, !now && idle > HOLD && !held, Math.max(...joy), camera); lamps.forEach((l, i) => { l.intensity = bright[i] * show.dimmed(); }); }
     if (boards && !calm) boards.t.offset.x += dt * 0.03;
   }
 
@@ -362,7 +365,8 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     if (mode === 'free') return;
     const tv = [2.5, 15, -61], pitch = [0, 1.1, 1.5];
     if (!now) {
-      if (calm && !held) aim([-30, 47, -78], [0, 0, 4], 46, 1);
+      if (glory > 0 && !calm && !held) { const u = glory / 15; const slim = clamp(1.5 / camera.aspect - 1, 0, 1); aim([-34 + 22 * u, 5 + 5 * (1 - u), -52 - 12 * slim], [lerp(26, -26, u), 30 - 8 * slim, 60], 58 + 14 * slim, glory > 14.8 ? 1 : 1 - Math.exp(-dt * 2)); }       // the winners' lights: the stands, the roof and the sky
+      else if (calm && !held) aim([-30, 47, -78], [0, 0, 4], 46, 1);
       else if (idle > HOLD && !held) { drone += dt * 0.07; const up = 0.5 - 0.5 * Math.cos(drone * 1.3 + 0.9); aim([Math.sin(drone) * 84, 27 + 36 * up, Math.cos(drone) * 84], [0, 9 - 8 * up, 0], 50, 1 - Math.exp(-dt * 1.4)); }       // round the ground inside the edge of the roof, up to see the field and down to see the stands
     } else if (calm && now.live) facingView(o, now.t, now.contact, dt);
     else if (calm) aim([-22, 34, -80], [0, 0, 4], 44, 1);
@@ -392,7 +396,7 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
       now.t += dt; if (now.holding) now.t = Math.min(now.t, -0.001);
       act(dt);
       if (now.t >= now.p.end && !now.waiting) { now = null; idle = 0; ball.visible = false; }
-    } else idle += dt;
+    } else { idle += dt; glory -= dt; }
     physics(dt); shoot(dt);
     const gap = camera.position.distanceTo(ball.position), size = Math.max(0.065, gap * 0.0021 * Math.tan(camera.fov * TAU / 720) / Math.tan(0.13));
     ball.scale.setScalar(size);
@@ -403,14 +407,14 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
   const stage = () => { const tall = clamp(1.5 / camera.aspect, 1, 1.7); held = true; if (end === 'bowl') aim(calm ? IN : MARK, AT_THEM, 20 * Math.min(tall, 1.2), 1); else aim(BEHIND, DOWN_THE_PITCH, 27 * tall, 1); idle = 0; };      // back to where the reader stands, to see the field
   return {scene, camera, bowl, frame, board, bowlTo, hit, runIn, release, mark, waiting: () => !!now && now.waiting, clock: () => (now ? now.t : null), again: () => { if (now && now.waiting) Object.assign(now, {t: -RUNUP, marks: {}, flown: []}); },
     set: (list, side, who = 'bat') => { if (!now) { end = who; field = list || FIELD; if (side != null) kit = side ? [1, 0] : [0, 1]; reset(); places(); stage(); } },
-    skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); idle = 0; held = false; },
+    skip: () => { if (now && !now.waiting) { now.t = now.p.end; frame(0.001); } }, busy: () => !!now, sinceBall: () => (now ? 0 : idle), win: (side) => { joy[side] = 1.6; fireworks(side); lights('win', side); idle = 0; held = false; glory = 15; won = side; if (KITS[side]) banner('WINNERS', KITS[side]); },
     mode: (m) => { mode = m; }, state: () => ({now, men, ball})};
 }
 
 // Puts the ground in `host` and returns {play(event, info, speed), skip, win, show, close}. play() resolves when the ball is dead.
 export async function mount(host, three) {
   const T = await import(three), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, art = await sheet(T);
-  const renderer = new T.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'}), w = world(T, {crowd: small ? 9000 : 18000, calm, small, art});
+  const renderer = new T.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'}), w = world(T, {crowd: small ? 13000 : 18000, calm, small, art});
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
   const el = renderer.domElement;

@@ -342,6 +342,27 @@ def museum(page, shot):
     shot('page', full_page=True)
 
 
+def arena(page, shot):
+    """The 3D ground by itself, on a page that has its files: a six, a win and the quiet flight round the stands."""
+    page.locator('main').first.wait_for()
+    page.evaluate("""async () => {
+      const u = Object.fromEntries(Object.entries(window.STADIUM).map(([k, v]) => [k, new URL(v, document.baseURI).href])), box = document.createElement('div');
+      box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#000'; document.body.append(box); document.body.style.overflow = 'hidden';
+      window.GROUND = await (await import(u.module)).mount(box, u.three); GROUND.board({team: 'My XI', score: '187/4', note: 'Won by 6 wickets'});
+    }""")
+    page.wait_for_timeout(3000)
+    shot('open')
+    page.evaluate("void GROUND.play({kind: 'run', bat: 6, runs: 6}, {side: 0, team: 'My XI', score: '193/4', note: 'Won by 6 wickets'}).then(() => { window.SIX = true; })")
+    page.wait_for_function('window.SIX', timeout=90_000)
+    shot('six')
+    page.evaluate('GROUND.win(0)')
+    for i in range(3):
+        page.wait_for_timeout(5000)
+        shot(f'win{i}')
+    page.wait_for_timeout(20_000)
+    shot('drone')
+
+
 SCROLL = '''async () => {
   for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
   scrollTo(0, 0);
@@ -379,7 +400,7 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
-PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'arena': ('last-over/', arena), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
