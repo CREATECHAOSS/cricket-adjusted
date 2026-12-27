@@ -1,4 +1,5 @@
 """Tests for Myth Lab: python -m unittest discover -s scripts -p test_myths.py"""
+from importlib.util import find_spec
 import unittest
 
 import numpy as np
@@ -90,8 +91,11 @@ class NothingGoingOn(unittest.TestCase):
             self.nothing(myths.balls(self.toy, on=on, off=off), 25)
         self.nothing(myths.spell(self.toy, tired=4), 12)
 
-    def test_what_a_wicket_or_a_slow_start_leads_to(self):
+    @unittest.skipUnless(find_spec('sklearn'), 'scikit-learn is not installed')
+    def test_what_a_set_batters_wicket_leads_to(self):
         self.nothing(myths.set_wicket(self.toy, set=60, new=10), 8)
+
+    def test_what_a_slow_start_or_a_wicket_leads_to(self):
         self.nothing(myths.catch_up(self.toy, start=30, last=60), 3)
         self.nothing(myths.hot_bowler(self.toy), 7)
         self.nothing(myths.bad_over(self.toy, bad=9, good=3), 4)

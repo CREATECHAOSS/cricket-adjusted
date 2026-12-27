@@ -522,7 +522,7 @@ python -m unittest discover -s scripts -p "test_timeless.py"
 python scripts/heavy.py --need 3 scripts/myth_data.py             # once, from raw/every_ball/ and raw/historical/ (scorecards aren't in the repo)
 python scripts/heavy.py --need 3 scripts/myths.py look TEST       # and ODI, T20; then confirm
 python scripts/myths.py verdicts                                  # data/myths/results.json
-python -m unittest discover -s scripts -p "test_myths*.py"
+python -m unittest discover -s scripts -p "test_myths*.py"           # one check needs scikit-learn and is skipped without it, as on GitHub
 ```
 
 ## Sources
