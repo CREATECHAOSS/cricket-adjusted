@@ -30,7 +30,7 @@ over all the tests here, has the same sign in `look`, and is worth having; `tiny
 is not worth having; otherwise `can't tell`, with the size that would have been missed (2.8 standard errors). A variance clearly below nought means the method is broken.
 
 Also tried, on single balls with matches as clusters, look then confirm by the same rule: `opposites` (one quick scorer and one slow one against two alike, each
-man's own pace allowed for), `practice` (stands after 300 balls together against stands before 50, each man's leftover with others allowed for) and, for bowlers,
+man's own pace allowed for), `practice` (stands after 300 balls together against stands before 50, each man's leftover with others allowed for; see CHANGES) and, for bowlers,
 `mixture` (pace at one end and spin at the other against two alike). Worth having: 2% of ordinary scoring. A left and a right together was settled in Myth Lab.
 """
 import json
@@ -51,7 +51,10 @@ SINGLE_WORTH = .02
 GAPS = (45, 200, 400, 800, 1500)                # days; the first is about a series
 FOLDS = 20
 RELATION = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 8: 5, 12: 6}     # neither; same striker; same partner; both; my striker was his partner; the other way; both, ends swapped
-CHANGES = ['After the first look (ODI batters), before any confirm: two matches from the same half are compared apart from two from different halves.']
+CHANGES = ['After the first look (ODI batters), before any confirm: two matches from the same half are compared apart from two from different halves.',
+           'After the confirm: `practice` set old pairs against both men\'s records, with the balls each had faced allowed for. It came out backwards in T20 (3.5 runs per 100 balls), and its '
+           'drawing showed nothing of the kind. Pairs stay together because they have done well, so the records they were judged by were flattering. It now compares the same man, in the same year, '
+           'at the same stage of the innings, with an old partner and with a new one. Look and confirm were run again for it alone; nothing else moved.']
 
 
 # ---------------------------------------------------------------------------------------------------------------------- parts
@@ -236,6 +239,18 @@ def others(x, who, col, prior):
     return (out[0] / (out[1] + prior)).to_numpy()
 
 
+def shared(x):
+    """Balls each pair had faced together before this match, in every match on file."""
+    two = together(x)
+    daily = x.groupby([two.rename('k'), 'date']).n.sum()
+    return (daily.groupby(level=0).cumsum() - daily).reindex(pd.MultiIndex.from_arrays([two, x.date])).to_numpy()
+
+
+def man_year(x, st):
+    """The same man, in the same year, at the same stage of the innings."""
+    return (x.a + ' ' + x.date.str[:4] + ' ' + pd.Series(st, index=x.index).astype(str)).to_numpy()
+
+
 def dummies(v):
     return [(v == k) * 1. for k in np.unique(v)[1:]]
 
@@ -244,13 +259,8 @@ def single(which, part, fmt, role):
     """Mean gain per ball to the side using the pair, and its standard error."""
     x = pd.read_parquet(OUT / f'{fmt}_{role}.parquet')
     st = np.minimum(x.down, 9).map(stage).to_numpy()
-    if which == 'practice':                      # balls together and apart before this match, in every match on file
-        two = pd.Series(np.where(x.a < x.b, x.a + ' ' + x.b, x.b + ' ' + x.a), index=x.index)
-        for name, key in (('both', two), ('ea', x.a), ('eb', x.b)):
-            daily = x.groupby([key.rename('k'), 'date']).n.sum()
-            before = daily.groupby(level=0).cumsum() - daily
-            x[name] = before.reindex(pd.MultiIndex.from_arrays([key, x.date])).to_numpy()
-        x['eb'] = x.eb.fillna(0)
+    if which == 'practice':
+        x['both'] = shared(x)
     keep = (x.half == part).to_numpy()
     x, st = x[keep].reset_index(drop=True), st[keep]
     n, y = x.n.to_numpy(float), (x.value / x.n).to_numpy()
@@ -269,10 +279,9 @@ def single(which, part, fmt, role):
         e, se = line(y[ok], X, n[ok], x.mid[ok], -1)
         return -2 * e, 2 * se, int(n[ok].sum())
     if which == 'practice':
+        from myths import gap
         long, short = (x.both >= 300).to_numpy(), (x.both < 50).to_numpy()
-        ok = long | short
-        X = np.stack(base + [others(x, 'a', 'value', 600), others(x, 'b', 'value', 600), np.log1p(x.ea / 100), np.log1p(x.eb / 100), long * 1.], 1)[ok]
-        e, se = line(y[ok], X, n[ok], x.mid[ok], -1)
+        e, se = gap(y, long, short, man_year(x, st), None, n)
         return e, se, int(n[long].sum())
     kind = lambda b: np.select([b.isin([1, 2]), b >= 3], [1., -1.], 0.)
     ta, tb = kind(x.bowls), kind(x.bowls_b)
@@ -337,12 +346,141 @@ def verdicts():
     return rows, cut
 
 
+
+# ----------------------------------------------------------------------------------------------------------------- for Myth Lab
+LEAST = {'TEST': 300, 'ODI': 200, 'T20': 120}               # balls together in each half, to be drawn
+REGULAR = {'TEST': 1000, 'ODI': 600, 'T20': 300}            # balls together in all, to count as a regular pair
+SHOW = 8
+STEPS = (0, 50, 150, 300, 1000)
+
+
+def together(x):
+    return pd.Series(np.where(x.a < x.b, x.a + ' ' + x.b, x.b + ' ' + x.a), index=x.index)
+
+
+def fifths(x, who, col, least):
+    """[name, confirm, its error, look]: who beat their records most in the look half, and what they did in the other one, per 100 balls."""
+    t = x.assign(k=who).groupby(['k', 'half'])[[col, 'n']].sum().unstack('half').fillna(0)
+    t = t[(t['n', 'look'] >= least) & (t['n', 'confirm'] >= least)]
+    before, after = (100 * t[col, h] / t['n', h] for h in ('look', 'confirm'))
+    q = pd.qcut(before, 5, labels=False)
+    names = ['bottom fifth', '2', '3', '4', 'top fifth']
+    return [[names[i], float(after[q == i].mean()), float(after[q == i].std() / np.sqrt((q == i).sum())), float(before[q == i].mean())] for i in range(5)], len(t)
+
+
+def stand_average(t, A, B, w):
+    """Runs a wicket the pair made together, and what the two of them should have made: each ball's expectation, moved by what each man does with others.
+    w: how many times each match counts (one row per draw)."""
+    due = [0., 0.]
+    did = [0., 0.]
+    for m, o in ((A, B), (B, A)):
+        k = ((t.a == m) & (t.b == o)).to_numpy()
+        n = w[:, k] @ t.n.to_numpy()[k]
+        off = {}
+        for me, col in (((t.a == m) & (t.b != o), 'striker'), ((t.b == o) & (t.a != m), 'partner')):
+            j = me.to_numpy()
+            low = w[:, j] @ t.n.to_numpy()[j] + 600
+            off[col] = [(w[:, j] @ t[c].to_numpy()[j]) / low for c in ('runs', 'wickets')]
+        for i, (raw, left) in enumerate((('got', 'runs'), ('lost', 'wickets'))):
+            got = w[:, k] @ t[raw].to_numpy()[k]
+            did[i] = did[i] + got
+            due[i] = due[i] + got - w[:, k] @ t[left].to_numpy()[k] + n * (off['striker'][i] + off['partner'][i])
+    return did[0] / np.maximum(did[1], 1), due[0] / np.maximum(due[1], 1)
+
+
+def famous(fmt, x):
+    """The pairs with the most stands together: [names, runs, what they averaged, what the two of them should have, how far luck moves the gap 19 times in 20].
+    Chosen by stands, not by balls or runs: those who did well last longer. The luck is from drawing their matches again, 400 times."""
+    from every_ball import load
+    name = load(fmt, ['striker_id', 'striker']).drop_duplicates('striker_id', keep='last').set_index('striker_id').striker
+    two = together(x)
+    left = x.value - x.n * (others(x, 'a', 'value', 600) + others(x, 'b', 'value', 600))
+    noise = ((x.value - x.n * x.value.sum() / x.n.sum()) ** 2).sum() / x.n.sum()
+    p = x.assign(k=two, left=left).groupby('k').agg(n=('n', 'sum'), left=('left', 'sum'), stands=('innings', 'nunique'), got=('got', 'sum'))
+    p = p[p.n >= REGULAR[fmt]]
+    z, r, out = p.left / np.sqrt(p.n * noise), np.random.default_rng(1), []
+    for k, v in p.sort_values('stands', ascending=False).head(SHOW).iterrows():
+        A, B = k.split()
+        t = x[x.a.isin([A, B]) | x.b.isin([A, B])]
+        g, m = pd.factorize(t.mid)
+        w = np.vstack([np.ones(len(m)), r.multinomial(len(m), np.ones(len(m)) / len(m), 400)])[:, g]
+        did, due = stand_average(t, A, B, w)
+        out.append([f'{name[A]} and {name[B]}', int(v.got), round(float(did[0]), 1), round(float(due[0]), 1), round(float(1.96 * (did - due)[1:].std()), 1)])
+    return out, dict(regular=len(p), spread=round(float(z.std()), 3))
+
+
+def slices(x, y, by):
+    """Mean of y per 100 balls in each group, with a match as one piece."""
+    out = []
+    for k, t in x.assign(y=y).groupby(by, sort=True):
+        g = t.groupby('mid')[['y', 'n']].sum()
+        m = g.y.sum() / g.n.sum()
+        out.append([k, float(100 * m), float(100 * np.sqrt(((g.y - m * g.n) ** 2).sum()) / g.n.sum())])
+    return out
+
+
+def myths(fmt):
+    """The six sayings, in the shape scripts/myth_verdicts.py reads -> .refresh/myths/pairs_<part>_<fmt>.json"""
+    from myth_data import OUT as MYTHS
+    unit, out = json.load(open(OUT / f'{fmt}_unit.json')), {}
+    B, C = (pd.read_parquet(OUT / f'{fmt}_{r}.parquet') for r in WHAT)
+    game = {h: B[B.half == h].mid.nunique() for h in ('look', 'confirm')}
+    lb, lc = ((t.value - t.n * (others(t, 'a', 'value', 600) + others(t, 'b', 'value', 600))) for t in (B, C))
+    # leftovers with others are read inside one half, so what is drawn for a half owes nothing to the other
+    for t, l in ((B, lb), (C, lc)):
+        for h in game:
+            k = t.half == h
+            l[k] = t[k].value - t[k].n * (others(t[k], 'a', 'value', 600) + others(t[k], 'b', 'value', 600))
+    run = B.running.copy()
+    for h in game:
+        k = B.half == h
+        run[k] = B[k].running - B[k].n * others(B[k], 'a', 'running', 600)
+    draw = {}
+    draw['chemistry'], many = fifths(B.assign(l=lb), together(B), 'l', LEAST[fmt])
+    draw['tandem'], both = fifths(C.assign(l=lc), together(C), 'l', LEAST[fmt])
+    draw['good-runner'], men = fifths(B.assign(l=run), B.b, 'l', LEAST[fmt])
+    pairs_, luck = famous(fmt, B)
+    before = shared(B)
+    k = (B.half == 'confirm').to_numpy()
+    names = np.array(['under 50', '50–149', '150–299', '300–999', '1,000 or more'])
+    step = np.searchsorted(STEPS, before, side='right') - 1
+    own = B[k].assign(g=man_year(B[k], np.minimum(B[k].down, 9).map(stage).to_numpy())).groupby('g')[['value', 'n']].transform('sum')
+    draw['practice'] = [[names[int(a)], *b] for a, *b in slices(B[k], B[k].value - B[k].n * own.value / own.n, step[k])]
+    pace = B.groupby('a').got.sum() / B.groupby('a').n.sum()
+    fast = {m: pace > pace.reindex(B.a.unique()).loc[B.groupby('a').n.sum() >= LEAST[fmt]].median() for m in (0,)}[0]
+    top = (B.down <= 5).to_numpy() & k
+    alike = B.a.map(fast).astype(int) + B.b.map(fast).fillna(False).astype(int)
+    draw['opposites'] = [[['two slow scorers', 'one of each', 'two quick ones'][int(a)], *b] for a, *b in slices(B[top], B.value[top], alike[top])]
+    kc = (C.half == 'confirm').to_numpy() & (C.bowls > 0).to_numpy() & (C.bowls_b > 0).to_numpy()
+    kind = (C.bowls >= 3).astype(int) + (C.bowls_b >= 3).astype(int)
+    draw['mixture'] = [[['pace and pace', 'one of each', 'spin and spin'][int(a)], *b] for a, *b in slices(C[kc], C.value[kc], kind[kc])]
+    for part in game:
+        got = {(r['role'], r['what'], r['which']): r for role in WHAT for r in json.load(open(OUT / f'{part}_{fmt}_{role}.json')) if r['band'] == 'all'}
+        res = {}
+        for id, key, stand in (('chemistry', ('bat', 'value', 'pair'), unit['stand_runs']), ('tandem', ('bowl', 'value', 'pair'), unit['runs'] * C.n.sum() / C.innings.nunique() / 5),
+                               ('good-runner', ('bat', 'running', 'partner'), unit['running'] * unit['stand_balls'] / 2)):
+            r, s = got[key], (100 * TOP / usual(fmt, key[0], key[1])) ** 2
+            e = r['est'] * s
+            res[id] = dict(est=e, se=r['se'] * s, n=dict(chemistry=many, tandem=both).get(id, men), runs=float(np.sqrt(max(e, 0)) / 100 * stand), win=None, axis='their edge on the look half')
+        for id, role, share in (('practice', 'bat', 2), ('opposites', 'bat', 4), ('mixture', 'bowl', 2)):
+            r = got[role, 'value', id]
+            res[id] = dict(est=100 * r['est'], se=100 * r['se'], n=r['n'], runs=r['est'] * r['n'] / share / game[part], win=None, axis='balls together before' if id == 'practice' else '')
+        for id, r in res.items():
+            r['bars'] = [[a, *(round(v, 3) for v in b)] for a, *b in draw[id]]
+        res['chemistry'].update(pairs=pairs_, **luck)
+        json.dump(res, open(MYTHS / f'pairs_{part}_{fmt}.json', 'w', encoding='utf-8'), ensure_ascii=False)
+    print(fmt, json.dumps(draw), pairs_, luck, sep='\n')
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'parts':
         parts(sys.argv[2])
+    elif sys.argv[1] == 'myths':
+        for f in sys.argv[2:] or FORMATS:
+            myths(f)
     elif sys.argv[1] == 'verdicts':
         rows, cut = verdicts()
-        print('cut', round(cut, 4))
+        print('cut', cut)
         for r in rows:
             print(f"{r['fmt']:4} {r['role']:4} {r['what']:8} {r['which']:9} z {r['est'] / r['se']:5.1f} {r['size']:+7.1%} (look {r['look_size']:+.1%}) could miss {r['missed']:.1%} at most {r['most']:.1%}  {r['verdict']}")
     else:

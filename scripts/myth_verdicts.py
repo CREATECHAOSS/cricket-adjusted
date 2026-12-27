@@ -25,6 +25,10 @@ def cutoff(ps, rate=RATE):
     return max((p for i, p in enumerate(ps, 1) if p <= rate * i / len(ps)), default=0)
 
 
+def root(v):
+    return math.copysign(math.sqrt(abs(v)), v)
+
+
 def judge(est, se, tiny, cut, look=None, equal=False):
     """The rule. est: above zero is the belief's way. look: the same number on the look part, or None where there isn't one."""
     lo, hi = est - 1.96 * se, est + 1.96 * se
@@ -50,11 +54,11 @@ def sentence(claim, est):
     return (yes if est >= 0 else no).replace('{x}', num(est))
 
 
-UNIT = {'wkt': '% likelier', 'r100': 'runs per 100 balls', 'win': 'points of win chance', 'pts': 'points', 'avg': '%', 'repeat': '% comes back', 'runs': 'runs'}
+UNIT = {'wkt': '% likelier', 'r100': 'runs per 100 balls', 'win': 'points of win chance', 'pts': 'points', 'avg': '%', 'repeat': '% comes back', 'runs': 'runs', 'pair': '%'}
 
 
 def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding='utf-8'))):
-    look, confirm = ({f: load(p, f) for f in FMTS} for p in ('look', 'confirm'))
+    look, confirm = ({f: load(p, f) | load(f'pairs_{p}', f) for f in FMTS} for p in ('look', 'confirm'))
     trials = []
     for n, c in enumerate(CLAIMS):
         for f in FMTS:
@@ -74,9 +78,13 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
     cut = cutoff([chance(t['est'] / t['se']) for c, t in trials if not t['used']])
     for c, t in trials:
         t['p'] = chance(t['est'] / t['se'])
-        t['verdict'] = "can't tell" if t['used'] else judge(t['est'], t['se'], t['tiny'], cut, t['look'] and t['look'][0], t.get('equal', False))
+        spread = t['unit'] == 'pair'                         # how widely pairs differ is judged as a variance, and shown as its square root
+        t['verdict'] = "can't tell" if t['used'] else judge(t['est'], t['se'], t['tiny'] ** 2 if spread else t['tiny'], cut, t['look'] and t['look'][0], t.get('equal', False))
         t['range'] = [t['est'] - 1.96 * t['se'], t['est'] + 1.96 * t['se']]
         t['missed'] = POWER * t['se']
+        if spread:
+            t['square'] = [t['est'], t['se']]
+            t['est'], t['missed'], t['range'], t['look'] = root(t['est']), root(t['missed']), [root(x) for x in t['range']], [root(t['look'][0]), None]
         t['says'] = sentence(c, float(f"{t['est']:.4g}"))              # the number as it is published
     claims = []
     for c in CLAIMS:

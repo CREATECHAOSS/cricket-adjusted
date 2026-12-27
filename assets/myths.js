@@ -40,10 +40,19 @@
       make('div.ml-slice.ml-axis', {'aria-hidden': 'true'}, make('span'), make('div.ml-plot', null, s.ticks.map((k) => make('span', {style: `left:${k.at}%`}, k.text))), make('span')));
   }
 
+  /** The best-known pairs, beside what the two of them should have made. */
+  function known(t) {
+    if (!t.pairs) return null;
+    const cell = (x, tag = 'td') => make(tag, null, x), one = (x) => x.toFixed(1);
+    return make('figure.ml-pairs', null, make('figcaption', null, 'Runs a wicket for the pairs with the most stands', make('small', null, `Due: what the two men’s records, and what they do with others, say they should have made. Luck: how far chance alone moves the gap, 19 times in 20. ${C.lucky(t)}`)),
+      make('table', null, make('thead', null, make('tr', null, ['Pair', 'Made', 'Due', 'Luck'].map((x) => make('th', {scope: 'col'}, x)))),
+        make('tbody', null, t.pairs.map(([who, , did, due, luck]) => make(`tr${Math.abs(did - due) > luck ? '.is-past' : ''}`, null, make('th', {scope: 'row'}, who), cell(one(did)), cell(one(due)), cell(`±${luck.toFixed(0)}`))))));
+  }
+
   // ---------------------------------------------------------------- one saying in full
   const dialog = make('dialog.ml-dialog', {'aria-labelledby': 'ml-title', onclick: (e) => { if (e.target === dialog) dialog.close(); }, onclose: () => { if (location.hash.startsWith('#say-')) history.replaceState(null, '', location.pathname + location.search); }});
   function evidence(t) {
-    return [make('p.ml-lead', null, t.says), bigStrip(t), slices(t), make('p', null, [C.size(t), M.why(t)].filter(Boolean).join(' ')),
+    return [make('p.ml-lead', null, t.says), bigStrip(t), slices(t), known(t), make('p', null, [C.size(t), M.why(t)].filter(Boolean).join(' ')),
       make('p.tc-note', null, C.range(t), t.look ? ` The practice half of the matches said ${C.signed(t.look[0])}.` : '')];
   }
   function open(c, fmt) {

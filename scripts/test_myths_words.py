@@ -8,13 +8,18 @@ import subprocess
 import unittest
 
 from myth_claims import CHANGES, CLAIMS, UNTESTABLE
-from myth_verdicts import POWER, chance, costly, cutoff, judge, num, picture, sentence
+from myth_verdicts import POWER, chance, costly, cutoff, judge, num, picture, root, sentence
 from myth_words import GAPS, NO_DRAWING, PAIR, READING, VALUE, WORDS
 
 OPEN = "can't tell"
 ROOT = Path(__file__).resolve().parent.parent
 R = json.loads((ROOT / 'data' / 'myths' / 'results.json').read_text(encoding='utf-8'), parse_constant=lambda x: 1 / 0)
 TRIALS = [(c, t) for c in R['claims'] for t in c['trials']]
+
+
+def clear(t):
+    est, se = t.get('square') or (t['est'], t['se'])
+    return est / se
 
 
 class WordsMatchNumbers(unittest.TestCase):
@@ -27,14 +32,19 @@ class WordsMatchNumbers(unittest.TestCase):
         self.assertEqual([(x['say'], x['why']) for x in R['untestable']], [tuple(x) for x in UNTESTABLE])
 
     def test_every_verdict_follows_from_its_numbers(self):
-        cut = cutoff([chance(t['est'] / t['se']) for c, t in TRIALS if not t['used']])
+        cut = cutoff([chance(clear(t)) for c, t in TRIALS if not t['used']])
         self.assertAlmostEqual(cut, R['cut'], 3)
         for c, t in TRIALS:
             with self.subTest(c['id'], fmt=t['fmt']):
-                want = "can't tell" if t['used'] else judge(t['est'], t['se'], t['tiny'], R['cut'] * 1.001, t['look'] and t['look'][0], t.get('equal', False))
+                est, se, tiny = t['est'], t['se'], t['tiny']
+                if t['unit'] == 'pair':                            # judged as a variance, shown as its square root
+                    (est, se), tiny = t['square'], tiny ** 2
+                    self.assertAlmostEqual(root(est), t['est'], delta=.01 + .001 * abs(t['est']))
+                want = "can't tell" if t['used'] else judge(est, se, tiny, R['cut'] * 1.001, t['look'] and t['look'][0], t.get('equal', False))
                 self.assertEqual(t['verdict'], want)
-                self.assertAlmostEqual(t['range'][0], t['est'] - 1.96 * t['se'], delta=.01 * t['se'] + .01)
-                self.assertAlmostEqual(t['missed'], POWER * t['se'], delta=.01 * t['missed'])
+                show = root if t['unit'] == 'pair' else float
+                self.assertAlmostEqual(t['range'][0], show(est - 1.96 * se), delta=.01 * abs(t['range'][0]) + .01 * t['missed'])
+                self.assertAlmostEqual(t['missed'], show(POWER * se), delta=.01 * t['missed'])
 
     def test_true_and_backwards_held_on_both_halves(self):
         for c, t in TRIALS:
@@ -53,7 +63,7 @@ class WordsMatchNumbers(unittest.TestCase):
                 self.assertNotIn('{', t['says'])
         # the two sentences for a claim say opposite things: swapping one of these words for its partner turns one into the other
         turn = [('more', 'less'), ('more', 'fewer'), ('better', 'worse'), ('bigger', 'smaller'), ('longer', 'shorter'), ('slower', 'faster'), ('higher', 'lower'), ('shrunk', 'grown'), ('above', 'below'),
-                ('was worth', 'cost'), ('further from', 'closer to'), ('worth', 'worse'), ('worth', 'cost'), ('saved', 'cost'), ('gained', 'lost'), ('above', 'short of')]
+                ('was worth', 'cost'), ('further from', 'closer to'), ('worth', 'worse'), ('worth', 'cost'), ('saved', 'cost'), ('gained', 'lost'), ('above', 'short of'), ('gain', 'other way'), ('save', 'other way'), ('ran', 'other way')]
         for k, (yes, no) in WORDS.items():
             self.assertNotEqual(yes, no, k)
             self.assertEqual((yes.count('{x}'), no.count('{x}')), (1, 1), k)
@@ -83,10 +93,16 @@ class WordsMatchNumbers(unittest.TestCase):
             if c['id'] == 'set-wicket':                            # sides did not lose more after a set man than their drawing shows
                 self.assertLess(abs(t['est']), 3 * t['tiny'])
 
+    def test_the_famous_pairs(self):
+        for t in next(c for c in R['claims'] if c['id'] == 'chemistry')['trials']:
+            self.assertEqual(len(t['pairs']), 8)
+            self.assertGreaterEqual(sum(abs(did - due) <= luck for _, _, did, due, luck in t['pairs']), 7)       # what the reading says: together they make what two such players should
+            self.assertLess(t['spread'], 1.1)
+
     def test_our_reading_has_no_numbers_of_its_own(self):
         ids = {c['id'] for c in CLAIMS}
         self.assertLessEqual(set(READING) | set(PAIR) | GAPS | NO_DRAWING, ids)
-        self.assertLessEqual(set(VALUE) - {'wkt', 'r100', 'win', 'avg', 'runs', 'repeat', 'pts'}, ids)
+        self.assertLessEqual(set(VALUE) - {'wkt', 'r100', 'win', 'avg', 'runs', 'repeat', 'pts', 'pair'}, ids)
         for k, v in READING.items():
             self.assertNotRegex(v.replace('T20', ''), r'\d', k)
 

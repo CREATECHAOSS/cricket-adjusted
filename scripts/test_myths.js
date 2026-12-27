@@ -30,6 +30,10 @@ for (const t of M.trials) {
 }
 assert.strictEqual(C.place(1, 1), 60);
 
+const known = data.claims.find((c) => c.id === 'chemistry').trials;
+assert(known.every((t) => /^Chance covers (all )?\d/.test(C.lucky(t))));
+assert.strictEqual(C.lucky({pairs: [['a', 1, 40, 30, 9], ['b', 1, 40, 35, 9]]}), 'Chance covers 1 of these 2.');
+
 // Questions: ten different sayings with a clear answer, a mix of all three, the same for the same seed, none given away at the top of the page
 const seen = new Set();
 for (let seed = 1; seed <= 300; seed++) {

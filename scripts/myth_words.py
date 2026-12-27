@@ -102,6 +102,14 @@ WORDS = {
     'lottery': ('The stronger side won {x} points less often in T20Is than in ODIs.', 'The stronger side won {x} points more often in T20Is than in ODIs.'),
     'sena': ('There, Asian top sevens did {x} runs per 100 balls worse than other visitors, against their own records.', 'There, Asian top sevens did {x} runs per 100 balls better than other visitors, against their own records.'),
 }
+WORDS.update({
+    'chemistry': ('One pair in ten would gain {x}% over what the two men do apart.', 'Pairs who beat their two records did not do it again: if anything it went {x}% the other way.'),
+    'tandem': ('One pair in ten would save {x}% over what the two men do apart.', 'Pairs who beat their two records did not do it again: if anything it went {x}% the other way.'),
+    'good-runner': ('With the best tenth of partners, a batter ran {x}% more.', 'Running well with a partner did not carry over to others: if anything it went {x}% the other way.'),
+    'practice': ('With an old partner a batter did {x} runs per 100 balls better than with a new one, wickets priced in.', 'With an old partner a batter did {x} runs per 100 balls worse than with a new one, wickets priced in.'),
+    'opposites': ('A quick scorer and a slow one together were worth {x} runs per 100 balls more than two of a kind.', 'A quick scorer and a slow one together were worth {x} runs per 100 balls less than two of a kind.'),
+    'mixture': ('Pace and spin together saved {x} runs per 100 balls over two of a kind.', 'Pace and spin together cost {x} runs per 100 balls more than two of a kind.'),
+})
 REPEAT = ('Of the edge players showed on one half of the matches, {x}% came back on the other half.', 'None of the edge players showed on one half of the matches came back on the other: it went {x}% the other way.')
 
 # --------------------------------------------------------------------------------------------------- added after the confirm part, for the drawings
@@ -109,6 +117,8 @@ REPEAT = ('Of the edge players showed on one half of the matches, {x}% came back
 VALUE = {
     'wkt': 'Wickets, % more or less likely than expected', 'r100': 'Runs per 100 balls, against expected', 'win': 'Points of win chance beyond the sides’ strength',
     'avg': 'Average, % above or below his other matches', 'runs': 'Runs, against expected', 'repeat': 'Runs per 100 balls better or worse than the others',
+    'pair': 'Runs per 100 balls beyond both men’s records', 'practice': 'Runs per 100 balls against his usual that year', 'opposites': 'Runs per 100 balls, against expected',
+    'good-runner': 'Runs his partners ran per 100 balls, beyond their records', 'mixture': 'Runs saved per 100 balls, against expected',
     'home-umpires': 'Visitors’ share of lbws, % above or below the home side’s', 'spin-asia': '% cheaper a spinner’s wicket was than a seamer’s',
     'seam-england': '% cheaper a seamer’s wicket was than a spinner’s', 'spin-late': 'Change in wickets from the first half of a Test to the second, %',
     'part-timer': 'Runs saved per 100 balls, against expected', 'old-ball': 'Value to the batting side, runs per 100 balls', 'short-spells': 'What a seamer cost, runs per 100 balls against expected',
@@ -185,5 +195,11 @@ READING = {
     'home': 'The biggest edge on this page that nobody has to earn.',
     'dead-rubber': 'If sides switch off when the series is won, it doesn’t show in Tests.',
     'thrashing': 'No sign of scars in ODIs.',
+    'chemistry': 'Great pairs are great because both men are. Together they make about what two such players should, and what is left over does not come back.',
+    'tandem': 'A good bowler at the other end is worth having because he is a good bowler.',
+    'good-runner': 'The one trace of partnership we found: with some men at the other end, everybody runs a little more. It adds up to very little.',
+    'practice': 'If years of batting together helped, the same man would do better beside his old partner than beside a new one. He doesn’t.',
+    'opposites': 'Pick the better batters. It doesn’t matter whether they are alike.',
+    'mixture': 'In Tests, two of a kind did better if anything, probably because captains bowl two quicks or two spinners when the pitch asks for it.',
     'best-at-top': 'The balls a side’s best batter never gets to face are the ones it can’t get back.',
 }

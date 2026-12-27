@@ -41,11 +41,11 @@ SIZE
 
 SECTIONS = {
     'toss': 'The toss and the ground', 'ball': 'With the ball', 'bat': 'With the bat', 'momentum': 'Momentum',
-    'people': 'Some players are different', 'plan': 'Plans and selection', 'who': 'Teams and big games',
+    'people': 'Some players are different', 'pairs': 'In pairs', 'plan': 'Plans and selection', 'who': 'Teams and big games',
 }
 T, O, W = 'TEST', 'ODI', 'T20'
-TINY = {'wkt': 5, 'r100': 3, 'win': 2, 'avg': 5, 'repeat': 10, 'pts': 5}      # wkt: % more likely to be out. r100: runs per 100 balls.
-CLAIMS = []                                                                 # win, pts: points. avg: %. repeat: % of a gap that comes back
+TINY = {'wkt': 5, 'r100': 3, 'win': 2, 'avg': 5, 'repeat': 10, 'pts': 5, 'pair': 5}      # wkt: % more likely to be out. r100: runs per 100 balls.
+CLAIMS = []                                                                 # win, pts: points. avg: %. repeat: % of a gap that comes back. pair: % the top tenth gain
 
 
 def claim(id, section, say, test, how, unit, tiny=None, seen=None, act=None, **par):
@@ -246,6 +246,16 @@ claim('knockouts-level', 'who', 'Form goes out of the window in a knockout', 'fa
 claim('lottery', 'who', 'T20 is a lottery', 'lottery', 'How much less often the stronger side wins in T20 internationals than in ODIs, over the same pairs of sides and years.', 'win', W=dict())
 claim('sena', 'who', 'Asian batters can’t bat in Australia, England, New Zealand or South Africa', 'sena', 'What Asian sides’ top sevens lose there compared with other visiting sides’ top sevens, beyond what their records say (Tests: per 100 balls, wickets priced in).', 'r100', T=dict(), O=dict())
 
+# ------------------------------------------------------------------------------------------------------------------------- in pairs
+# Added on 28 December 2026. Their charge sheet, with the measures and thresholds, is scripts/pairs.py, committed before any of their results.
+APART = 'What a pair did beyond both men’s records, in one match and again in another, after taking off what each man shows with other partners. '
+claim('chemistry', 'pairs', 'Some pairs just click', 'pairs', APART + 'Runs, with wickets priced in. The size is what one pair in ten would gain.', 'pair', **{k: {} for k in 'TOW'}, act='keep a pair together')
+claim('tandem', 'pairs', 'Those two are twice the bowlers in tandem', 'pairs', APART + 'Runs saved, with wickets priced in, by two men bowling at opposite ends. The size is what one pair in ten would gain.', 'pair', **{k: {} for k in 'TOW'}, act='bowl two men together')
+claim('good-runner', 'pairs', 'A good runner makes his partner better', 'pairs', 'Ones, twos and threes a batter runs beyond his record with one man at the other end, and what different batters run with the same man in other matches. The size is what one partner in ten gives.', 'pair', **{k: {} for k in 'TOW'})
+claim('practice', 'pairs', 'They know each other’s game', 'pairs', 'The same batter, in the same year, at the same stage of the innings: with a partner he had already shared 300 balls with, against one he had shared under 50 with.', 'r100', tiny=dict(TEST=1, ODI=1.6, T20=2.5), **{k: {} for k in 'TOW'}, act='keep a pair together')
+claim('opposites', 'pairs', 'You want one to attack and one to drop anchor', 'pairs', 'A quick scorer with a slow one, against two of a kind, each man’s own pace allowed for.', 'r100', tiny=dict(TEST=1, ODI=1.6, T20=2.5), **{k: {} for k in 'TOW'}, act='pair a hitter with an anchor')
+claim('mixture', 'pairs', 'Pace at one end, spin at the other', 'pairs', 'What a pace bowler and a spinner save when they bowl together, against two of a kind, each man’s record allowed for.', 'r100', tiny=dict(TEST=1, ODI=1.6, T20=2.5), **{k: {} for k in 'TOW'}, act='mix pace and spin')
+
 # ----------------------------------------------------------------------------------------------------- what can't be tested here, and why
 UNTESTABLE = [
     ('Catches win matches', 'A dropped catch is not recorded, only the ones that stick. A side with more catches simply bowled the other out.'),
@@ -273,6 +283,8 @@ CHANGES = [
     'After the look part, before the confirm part: balls are no longer compared inside the same innings. An innings, or a batter’s stay, stops at the wicket, so what happened decides what gets compared. On the look part that alone made the second new ball look worth 69% more wickets (21% without the flaw) and a set batter twice as likely to follow his partner. Each ball is now set against the day as it stood before it.',
     'After the confirm part: two trials still compared inside a match, the flaw above, and both had come out true. “A set batter’s wicket is worth two” (15 runs in ODIs) counted the set batter’s own stand as runs added after the earlier wicket. “You can catch up later” (T20) judged a slow starter against a match average his own slow start had pulled down. Their drawings didn’t match their headlines, and on made-up matches with nothing going on the first still found an effect. Both were put right and run again. The other trials of this kind passed the same check.',
     'After the confirm part: “South Africa choke” first came out true in T20s, on three knockout matches, all lost. Three results that agree look like no luck at all, which made the range far too narrow. Groups of under 30 matches now borrow the spread of the rest if it is wider. No other trial has a group that small.',
+    '28 December 2026: six sayings about pairs were added. Their tests and thresholds were written down and saved to the public record before any of their results, like the rest, and all the trials were then judged together again.',
+    '28 December 2026, after the confirm part: “They know each other’s game” first set old pairs against both men’s records, and came out backwards in T20s. Its drawing showed nothing of the kind. Pairs stay together because they did well, which flatters the records they were judged by. It now compares one man’s stands with old and new partners in the same year, and nothing is left of it.',
 ]
 
 if __name__ == '__main__':

@@ -64,5 +64,20 @@ class Spread(unittest.TestCase):
         self.assertGreater(T[..., 6, :, :, 0].sum(), 0)
 
 
+class Famous(unittest.TestCase):
+    def test_two_men_with_nothing_special_make_what_they_are_due(self):
+        r, rows = np.random.default_rng(3), []
+        for m in range(1500):                                     # A and B are both better than their records say, whoever they bat with
+            for a, b in ((('A', 'B') if m % 3 else ('A', 'C')), ('B', 'D')):
+                n = r.geometric(1 / 40)
+                lift = .1 * (a in 'AB')
+                got, lost = r.poisson((.5 + lift) * n), r.random() < .6
+                rows.append((str(m), a, b, n, got, lost, got - .5 * n, lost - .6 / 40 * n))
+        t = pd.DataFrame(rows, columns='mid a b n got lost runs wickets'.split())
+        did, due = pairs.stand_average(t, 'A', 'B', np.ones((1, len(t))))
+        self.assertAlmostEqual(did[0] / due[0], 1, delta=.12)
+        self.assertGreater(due[0], 1.08 * 20 / .6)                 # it knows A and B do better than their records with others
+
+
 if __name__ == '__main__':
     unittest.main()

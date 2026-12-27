@@ -394,7 +394,7 @@ def myths(page, shot):
     page.locator('.ml-chips [data-v="backwards"]').click()
     page.locator('#wall').scroll_into_view_if_needed()
     shot('wall')
-    for what in ('second new ball', 'dot balls', 'bunny', 'review with', 'eighty'):
+    for what in ('second new ball', 'dot balls', 'bunny', 'review with', 'eighty', 'just click'):
         if page.locator('.ml-chips [aria-pressed="true"]').count():
             page.locator('.ml-chips [aria-pressed="true"]').click()
         page.locator('.ml-tools input').fill(what)

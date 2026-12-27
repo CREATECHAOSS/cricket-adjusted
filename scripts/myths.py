@@ -1734,7 +1734,7 @@ def run(part, fmt, only=()):
         out = json.load(open(path, encoding='utf-8'))
     out['_'] = dict(cost=C.cost, prior=C.prior, swing=C.swing, matches=int(((C.all.half == part) & ~C.all.assoc).sum()), balls=int(C.d.live.sum()), ball_matches=int(C.d.match.nunique()))
     for c in CLAIMS:
-        if fmt not in c['par'] or (only and c['id'] not in only):
+        if c['test'] == 'pairs' or fmt not in c['par'] or (only and c['id'] not in only):
             continue
         par, seen = c['par'][fmt], c['seen'].get(fmt)
         try:

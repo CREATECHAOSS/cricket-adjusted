@@ -66,6 +66,15 @@
 .ml-axis .ml-plot{overflow:visible}
 .ml-axis .ml-plot span{position:absolute;top:3px;transform:translateX(-50%)}
 
+.ml-pairs{margin:0}
+.ml-pairs figcaption{margin-bottom:8px;font-size:13.5px;font-weight:600;line-height:1.4}
+.ml-pairs small{display:block;font-weight:400;font-size:12.5px;color:var(--color-fg-muted)}
+.ml-pairs table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.3}
+.ml-pairs th,.ml-pairs td{padding:7px 0 7px 12px;border-top:1px solid var(--color-border-line);text-align:right;font-weight:400;font-variant-numeric:tabular-nums}
+.ml-pairs th:first-child{padding-left:0;text-align:left}
+.ml-pairs thead th{border-top:0;color:var(--color-fg-muted);font-size:12.5px}
+.ml-pairs .is-past :is(th,td){font-weight:700}
+
 /* guess first */
 .ml-guess{border-top:4px solid var(--accent-strong)}
 .ml .tc-card-head>.ml-dots{display:flex;flex-direction:row;gap:5px}
@@ -157,7 +166,7 @@
     <ul class="ml-notes">{{ML_CHANGES}}</ul>
     <h3 class="tc-h3">The evidence</h3>
     <ul class="ml-notes">{{ML_FORMATS}}</ul>
-    <p class="tc-p">Everything is public: <a href="https://github.com/{{ML_REPO}}/blob/main/scripts/myth_claims.py">the charges</a>, <a href="https://github.com/{{ML_REPO}}/blob/main/scripts/myths.py">the tests</a> and <a href="https://github.com/{{ML_REPO}}/blob/main/data/myths/results.json">the results</a>.</p>
+    <p class="tc-p">Everything is public: <a href="https://github.com/{{ML_REPO}}/blob/main/scripts/myth_claims.py">the charges</a> (<a href="https://github.com/{{ML_REPO}}/blob/main/scripts/pairs.py">those about pairs</a> apart), <a href="https://github.com/{{ML_REPO}}/blob/main/scripts/myths.py">the tests</a> and <a href="https://github.com/{{ML_REPO}}/blob/main/data/myths/results.json">the results</a>.</p>
   </details>
 </div>
 <script src="../assets/myths-core.js"></script>

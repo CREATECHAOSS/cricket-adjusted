@@ -8,7 +8,7 @@
     'backwards': ['back', '⇄', 'Backwards'], "can't tell": ['open', '?', 'Can’t tell'],
   };
   const ANSWERS = [['true', 'True'], ['false', 'Nothing in it'], ['backwards', 'The other way round']];
-  const UNITS = {wkt: '%', avg: '%', repeat: '%', r100: ' runs per 100 balls', win: ' points', pts: ' points', runs: ' runs'};
+  const UNITS = {wkt: '%', avg: '%', repeat: '%', r100: ' runs per 100 balls', win: ' points', pts: ' points', runs: ' runs', pair: '%'};
 
   const num = (x) => { x = Math.abs(x); return x >= 9.95 ? x.toFixed(0) : x.toFixed(1); };
   const signed = (x) => (num(x) === '0.0' ? '0' : (x < 0 ? '−' : '+') + num(x));
@@ -22,6 +22,7 @@
     const say = (s) => (best ? best + s[0].toLowerCase() + s.slice(1) : s);
     if (t.gap) return say(`${num(w)} points of win chance separate the two.`);
     if (t.unit === 'repeat') return say(`For the men who seem to have most of it, it is worth ${w < .05 ? 'next to nothing' : `about ${num(w)} points of win chance a match`}.`);
+    if (t.unit === 'pair') return say(`For a pair that good, it is worth ${w < .05 ? 'next to nothing' : `about ${num(w)} points of win chance a match`}.`);
     if (w < .05) return say('Over a match it adds up to next to nothing.');
     return say(`Over an average match it adds up to ${num(w)} points of win chance${r >= .05 ? `, or ${num(r)} runs` : ''}.`);
   }
@@ -42,6 +43,12 @@
     if (t.p <= cut) return 'The two halves of the matches disagreed.';
     if (t.p < .05) return `On its own this might convince you. With ${tests} tests at once, a few like it turn up by luck.`;
     return `Not enough cricket. We could easily have missed anything smaller than ${num(t.missed)}${UNITS[t.unit]}.`;
+  }
+
+  /** How many of the well-known pairs chance can account for. */
+  function lucky(t) {
+    const past = t.pairs.filter(([, , did, due, luck]) => Math.abs(did - due) > luck).length, n = t.pairs.length;
+    return past ? `Chance covers ${n - past} of these ${n}.` : `Chance covers all ${n} of these.`;
   }
 
   /** Where a number falls on the small drawing, 0 to 100. The middle fifth is what we had called too small to matter. */
@@ -121,6 +128,6 @@
   }
   const share = (right, url) => `Myth Lab: I got ${right.filter(Boolean).length} of ${right.length} cricket sayings right.\n${right.map((x) => (x ? '🟩' : '🟥')).join('')}\n${url}`;
 
-  const api = {FORMATS, VERDICTS, ANSWERS, UNITS, Myths, num, signed, size, range, why, place, slices, settled, matters, share};
+  const api = {FORMATS, VERDICTS, ANSWERS, UNITS, Myths, num, signed, size, range, why, lucky, place, slices, settled, matters, share};
   if (typeof module !== 'undefined') module.exports = api; else root.MythsCore = api;
 })(typeof window === 'undefined' ? globalThis : window);
