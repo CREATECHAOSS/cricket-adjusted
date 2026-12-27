@@ -20,9 +20,11 @@ def facts():
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
     w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
+    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -55,6 +57,8 @@ NAV = """<nav class="site-nav">
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
+      <a href="{root}stat-machine/"{z}>The Stat Machine</a>
+      <a href="{root}myths/"{b}>Myth Lab</a>
       <a href="{root}rain/"{a}>The Rain Rule</a>
       <a href="{root}selectors/"{q}>The Selectors</a>
     </div>
@@ -64,10 +68,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcaq'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcaq') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabzq'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabzq') else '', **cur)
 
-PAGE_FACTS = {'q': 'selectors', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -478,6 +482,40 @@ def museum_rooms(museum):
 </details>""")
     return '\n'.join(out)
 
+def myths_page(body, repo):
+    """Myth Lab: assets/myths.js fetches the verdicts (scripts/myths.py); the counts and lists in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/myths-core.js', 'assets/myths.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    r = json.load(open('data/myths/results.json', encoding='utf-8'))
+    say, n, balls = html.escape, r['counts'], sum(f['balls'] + f['look_balls'] for f in r['formats'].values())
+    row = lambda k, f: (f"<li><b>{k}.</b> {f['matches'] + f['look_matches']:,} matches, {f['balls'] + f['look_balls']:,} balls of them on file ball by ball. "
+                        f"A wicket costs {f['cost']:.0f} runs, and ten runs are worth {10 * f['swing']:.1f} points of win chance.</li>")
+    words = dict(claims=len(r['claims']), trials=sum(n.values()), balls=f'{balls / 1e6:.1f}', true=n['true'] + n['true but tiny'], false=n['false'], back=n['backwards'], open=n["can't tell"],
+                 cannot=''.join(f"<div><dt>{say(x['say'])}</dt><dd>{say(x['why'])}</dd></div>" for x in r['untestable']), changes=''.join(f'<li>{say(x)}</li>' for x in r['changes']),
+                 formats=''.join(row(k, r['formats'][f]) for f, k in (('TEST', 'Tests'), ('ODI', 'ODIs'), ('T20', 'T20s'))), repo=repo)
+    for k, v in words.items():
+        body = body.replace('{{ML_%s}}' % k.upper(), str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myth Lab: cricket's sayings, put on trial</title>
+<meta name="description" content="{words['claims']} things cricket people say, tested on millions of balls of Tests, ODIs and T20s. Guess first, then see which are true, false or backwards.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.MYTHS_DATA = {json.dumps('../data/myths/results.json?v=' + ver('data/myths/results.json'))};</script>
+</head>
+<body>
+{nav_html('b')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['b'])}
+</main>
+</body>
+</html>
+"""
+
+
 def museum_page(body, repo):
     """The Long Room: assets/museum.js fetches the rooms, then three.js, the shapes and the drawing if the browser has WebGL."""
     from datetime import date
@@ -540,6 +578,41 @@ def one_cricket_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['c'])}
+</main>
+</body>
+</html>
+"""
+
+def stat_machine_page(body, repo):
+    """The Stat Machine: assets/stat-machine.js fetches the numbers (scripts/stat_machine_page.py); the counts in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/stat-machine-core.js', 'assets/stat-machine.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    at = 'data/stat-machine/'
+    p = json.load(open(at + 'page.json', encoding='utf-8'))
+    t, met = p['total'], p['pairs']['balls']
+    out = sum(x[r]['n'] for x in p['law'] if x['name'].startswith(('Getting out', 'How he')) for r in ('bat', 'bowl'))
+    words = dict(tried=f"{t['tried']:,}", balls=f"{t['balls'] / 1e6:.1f}", repeat=f"{t['repeat']:,}", beyond=f"{t['repeat'] - t['same']:,}", kept=t['confirmed'], compare=f"{t['pairs']:,}",
+                 wkt=f'{out:,}', coins=f"{t['coins']['n']:,}", matches=f"{t['matches']:,}", rungs=t['rungs'], held=t['held'], repo=repo,
+                 pair_balls=f"{met['TEST']} balls in Tests, {met['ODI']} in ODIs and {met['T20']} in T20s")
+    for k, v in words.items():
+        body = body.replace('{{SM_%s}}' % k.upper(), str(v))
+    far = lambda f: f'../{at}{f}.json?v=' + ver(f'{at}{f}.json')
+    data = dict(page=far('page'), map=far('map'), men={g: far(f'men-{g}') for g in p['groups']})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stat Machine: which cricket stats are real?</title>
+<meta name="description" content="A program made up {words['tried']} cricket statistics and tried every one on {words['balls']} million balls. See which are about the player, which are luck, and where anyone stands on the {words['kept']} that survived.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.STAT_MACHINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('z')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['z'])}
 </main>
 </body>
 </html>
@@ -649,9 +722,15 @@ if __name__ == '__main__':
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
+    os.makedirs('myths', exist_ok=True)
+    b = myths_page(open('src/myths_page.html', encoding='utf-8').read(), repo)
+    open('myths/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
     os.makedirs('one-cricket', exist_ok=True)
     c = one_cricket_page(open('src/one_cricket_page.html', encoding='utf-8').read(), repo)
     open('one-cricket/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))
+    os.makedirs('stat-machine', exist_ok=True)
+    a = stat_machine_page(open('src/stat_machine_page.html', encoding='utf-8').read(), repo)
+    open('stat-machine/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()

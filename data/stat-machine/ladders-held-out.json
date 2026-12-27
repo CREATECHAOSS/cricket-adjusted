@@ -1,0 +1,1217 @@
+{
+ "rule": {
+  "t": 3,
+  "next": 1.64,
+  "add": 3
+ },
+ "left": 0.2,
+ "fdr": 0.05,
+ "groups": [
+  {
+   "group": "TEST",
+   "who": "bat",
+   "candidates": 3629,
+   "repeat": 760,
+   "beyond": 212,
+   "fakes": 0.0,
+   "null": [
+    0.68,
+    1.0
+   ],
+   "rungs": [
+    {
+     "who": "bat",
+     "what": "two",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.34,
+      "next": 3.31,
+      "add": 3.87,
+      "left": 0.74,
+      "check": 0.0
+     },
+     "C": {
+      "t": 3.79,
+      "next": 3.82,
+      "add": 2.9,
+      "left": 0.63,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "running",
+     "when": "v_la",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 5.54,
+      "next": 3.83,
+      "add": 4.71,
+      "left": 1.01,
+      "check": 0.0
+     },
+     "C": {
+      "t": 3.52,
+      "next": 2.96,
+      "add": 2.97,
+      "left": 1.2,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "hard",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.94,
+      "next": 3.3,
+      "add": 3.38,
+      "left": 0.56,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.44,
+      "next": 2.99,
+      "add": 3.12,
+      "left": 0.44,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "runs",
+     "when": "v_spin",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.9,
+      "next": 5.08,
+      "add": 4.35,
+      "left": 0.33,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.55,
+      "next": 3.62,
+      "add": 3.62,
+      "left": 0.21,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "six",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 3.52,
+      "next": 4.53,
+      "add": 4.12,
+      "left": 0.42,
+      "check": 0.02
+     },
+     "C": {
+      "t": 4.29,
+      "next": 3.94,
+      "add": 2.4,
+      "left": 0.34,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "one",
+     "when": "v_spin",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 5.32,
+      "next": 4.63,
+      "add": 3.41,
+      "left": 0.8,
+      "check": 0.02
+     },
+     "C": {
+      "t": 3.73,
+      "next": 3.43,
+      "add": 3.44,
+      "left": 0.44,
+      "check": 0.03
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "running",
+     "when": "v_spin",
+     "within": "aft_dot",
+     "how": "against the rest",
+     "D": {
+      "t": 5.41,
+      "next": 4.47,
+      "add": 3.15,
+      "left": 0.35,
+      "check": 0.04
+     },
+     "C": {
+      "t": 3.54,
+      "next": 2.7,
+      "add": 1.96,
+      "left": 0.22,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "bound",
+     "when": "bf",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 3.37,
+      "next": 2.04,
+      "add": 3.19,
+      "left": 0.94,
+      "check": 0.03
+     },
+     "C": {
+      "t": 3.89,
+      "next": 1.83,
+      "add": 2.49,
+      "left": 1.12,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    }
+   ]
+  },
+  {
+   "group": "TEST",
+   "who": "bowl",
+   "candidates": 4582,
+   "repeat": 405,
+   "beyond": 49,
+   "fakes": 0.0,
+   "null": [
+    0.16,
+    1.06
+   ],
+   "rungs": [
+    {
+     "who": "bowl",
+     "what": "noball",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.78,
+      "next": 5.1,
+      "add": 4.07,
+      "left": 1.03,
+      "check": 0.02
+     },
+     "C": {
+      "t": 4.22,
+      "next": 3.51,
+      "add": 4.29,
+      "left": 0.96,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bowl",
+     "what": "dot",
+     "when": "to_middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.77,
+      "next": 4.3,
+      "add": 3.85,
+      "left": 0.23,
+      "check": 0.02
+     },
+     "C": {
+      "t": 6.66,
+      "next": 4.52,
+      "add": 3.18,
+      "left": 0.17,
+      "check": 0.0
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bowl",
+     "what": "wide",
+     "when": "to_middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.04,
+      "next": 4.1,
+      "add": 3.98,
+      "left": 1.04,
+      "check": 0.02
+     },
+     "C": {
+      "t": 3.19,
+      "next": 2.58,
+      "add": 2.39,
+      "left": 0.95,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    }
+   ]
+  },
+  {
+   "group": "ODI",
+   "who": "bat",
+   "candidates": 6055,
+   "repeat": 903,
+   "beyond": 552,
+   "fakes": 1.5,
+   "null": [
+    0.17,
+    1.02
+   ],
+   "rungs": [
+    {
+     "who": "bat",
+     "what": "sixshare",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.64,
+      "next": 5.43,
+      "add": 5.81,
+      "left": 0.67,
+      "check": 0.0
+     },
+     "C": {
+      "t": 4.47,
+      "next": 4.15,
+      "add": 4.45,
+      "left": 0.73,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "dot",
+     "when": "v_spin",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 6.34,
+      "next": 5.01,
+      "add": 5.99,
+      "left": 0.93,
+      "check": 0.0
+     },
+     "C": {
+      "t": 5.06,
+      "next": 4.19,
+      "add": 3.91,
+      "left": 1.19,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "running",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.67,
+      "next": 4.45,
+      "add": 4.29,
+      "left": 0.34,
+      "check": 0.0
+     },
+     "C": {
+      "t": 4.32,
+      "next": 3.95,
+      "add": 4.22,
+      "left": 0.31,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "one",
+     "when": "v_spin",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 5.41,
+      "next": 4.57,
+      "add": 4.88,
+      "left": 0.43,
+      "check": 0.0
+     },
+     "C": {
+      "t": 4.68,
+      "next": 3.83,
+      "add": 4.28,
+      "left": 0.44,
+      "check": 0.02
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "hard",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.07,
+      "next": 3.61,
+      "add": 3.56,
+      "left": 0.75,
+      "check": 0.0
+     },
+     "C": {
+      "t": 3.58,
+      "next": 3.7,
+      "add": 3.23,
+      "left": 1.02,
+      "check": 0.02
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "one",
+     "when": "v_os",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.32,
+      "next": 5.07,
+      "add": 4.4,
+      "left": 0.42,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.86,
+      "next": 3.28,
+      "add": 2.53,
+      "left": 0.2,
+      "check": 0.03
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "six",
+     "when": "v_spin",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.42,
+      "next": 5.01,
+      "add": 4.26,
+      "left": 0.25,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.98,
+      "next": 4.45,
+      "add": 2.58,
+      "left": 0.21,
+      "check": 0.03
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "runs",
+     "when": "powerplay",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.43,
+      "next": 3.68,
+      "add": 4.71,
+      "left": 0.32,
+      "check": 0.01
+     },
+     "C": {
+      "t": 4.09,
+      "next": 3.06,
+      "add": 2.66,
+      "left": 0.08,
+      "check": 0.03
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "four",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.74,
+      "next": 5.9,
+      "add": 3.66,
+      "left": 0.2,
+      "check": 0.02
+     },
+     "C": {
+      "t": 3.71,
+      "next": 3.27,
+      "add": 1.79,
+      "left": 0.1,
+      "check": 0.03
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "runs",
+     "when": "past50",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.11,
+      "next": 4.97,
+      "add": 3.81,
+      "left": 0.41,
+      "check": 0.03
+     },
+     "C": {
+      "t": 3.33,
+      "next": 3.39,
+      "add": 0.08,
+      "left": 0.03,
+      "check": 0.03
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "sixshare",
+     "when": "v_spin",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 4.88,
+      "next": 3.94,
+      "add": 3.75,
+      "left": 0.33,
+      "check": 0.04
+     },
+     "C": {
+      "t": 3.81,
+      "next": 3.68,
+      "add": 2.31,
+      "left": 0.25,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "six",
+     "when": "middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.0,
+      "next": 5.05,
+      "add": 4.23,
+      "left": 0.2,
+      "check": 0.04
+     },
+     "C": {
+      "t": 4.18,
+      "next": 4.94,
+      "add": 0.82,
+      "left": 0.14,
+      "check": 0.09
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "hard",
+     "when": "middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 3.94,
+      "next": 4.0,
+      "add": 3.87,
+      "left": 0.24,
+      "check": 0.05
+     },
+     "C": {
+      "t": 3.66,
+      "next": 3.31,
+      "add": 1.03,
+      "left": 0.32,
+      "check": 0.09
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "hard",
+     "when": "middle",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 3.41,
+      "next": 2.74,
+      "add": 4.1,
+      "left": 0.85,
+      "check": 0.05
+     },
+     "C": {
+      "t": 2.18,
+      "next": 1.15,
+      "add": 0.9,
+      "left": 2.22,
+      "check": 0.66
+     },
+     "verdict": "failed"
+    },
+    {
+     "who": "bat",
+     "what": "bound",
+     "when": "since_bound",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 3.27,
+      "next": 3.28,
+      "add": 3.27,
+      "left": 1.09,
+      "check": 0.06
+     },
+     "C": {
+      "t": 1.94,
+      "next": 1.98,
+      "add": 2.72,
+      "left": 1.23,
+      "check": 0.67
+     },
+     "verdict": "repeats"
+    }
+   ]
+  },
+  {
+   "group": "ODI",
+   "who": "bowl",
+   "candidates": 6728,
+   "repeat": 404,
+   "beyond": 74,
+   "fakes": 0.0,
+   "null": [
+    0.09,
+    1.12
+   ],
+   "rungs": [
+    {
+     "who": "bowl",
+     "what": "wide",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.08,
+      "next": 4.96,
+      "add": 5.07,
+      "left": 1.05,
+      "check": 0.01
+     },
+     "C": {
+      "t": 5.83,
+      "next": 5.43,
+      "add": 2.13,
+      "left": 0.76,
+      "check": 0.03
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bowl",
+     "what": "three-fors",
+     "when": "innings",
+     "within": "innings",
+     "how": "innings",
+     "D": {
+      "t": 4.59,
+      "next": 2.68,
+      "add": 3.09,
+      "left": 0.4,
+      "check": 0.03
+     },
+     "C": {
+      "t": 4.63,
+      "next": 2.85,
+      "add": 0.28,
+      "left": 0.22,
+      "check": 0.06
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bowl",
+     "what": "noball",
+     "when": "middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 4.33,
+      "next": 3.13,
+      "add": 3.59,
+      "left": 0.94,
+      "check": 0.08
+     },
+     "C": {
+      "t": 3.48,
+      "next": 3.53,
+      "add": 0.55,
+      "left": 1.69,
+      "check": 1.89
+     },
+     "verdict": "repeats"
+    }
+   ]
+  },
+  {
+   "group": "T20",
+   "who": "bat",
+   "candidates": 8062,
+   "repeat": 1384,
+   "beyond": 1089,
+   "fakes": 3.5,
+   "null": [
+    0.1,
+    1.0
+   ],
+   "rungs": [
+    {
+     "who": "bat",
+     "what": "two",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 8.56,
+      "next": 6.4,
+      "add": 8.32,
+      "left": 1.02,
+      "check": 0.0
+     },
+     "C": {
+      "t": 6.53,
+      "next": 4.41,
+      "add": 6.74,
+      "left": 0.9,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "dot",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 8.68,
+      "next": 6.71,
+      "add": 7.25,
+      "left": 0.51,
+      "check": 0.0
+     },
+     "C": {
+      "t": 8.6,
+      "next": 6.53,
+      "add": 4.73,
+      "left": 0.27,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "sixshare",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 8.1,
+      "next": 6.53,
+      "add": 6.68,
+      "left": 0.36,
+      "check": 0.0
+     },
+     "C": {
+      "t": 7.66,
+      "next": 4.69,
+      "add": 7.07,
+      "left": 0.42,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "bound",
+     "when": "v_spin",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 7.56,
+      "next": 6.16,
+      "add": 7.46,
+      "left": 0.99,
+      "check": 0.0
+     },
+     "C": {
+      "t": 6.96,
+      "next": 5.32,
+      "add": 6.28,
+      "left": 1.26,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "runs",
+     "when": "v_os",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 5.86,
+      "next": 4.85,
+      "add": 6.5,
+      "left": 0.89,
+      "check": 0.0
+     },
+     "C": {
+      "t": 4.71,
+      "next": 3.82,
+      "add": 4.01,
+      "left": 0.69,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "six",
+     "when": "over",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 6.74,
+      "next": 5.25,
+      "add": 6.22,
+      "left": 0.88,
+      "check": 0.0
+     },
+     "C": {
+      "t": 5.02,
+      "next": 3.29,
+      "add": 4.45,
+      "left": 0.77,
+      "check": 0.0
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "bowled",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.11,
+      "next": 4.64,
+      "add": 4.68,
+      "left": 1.0,
+      "check": 0.0
+     },
+     "C": {
+      "t": 5.5,
+      "next": 3.26,
+      "add": 3.24,
+      "left": 0.76,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "four",
+     "when": "middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.78,
+      "next": 4.36,
+      "add": 5.38,
+      "left": 0.26,
+      "check": 0.02
+     },
+     "C": {
+      "t": 6.17,
+      "next": 5.82,
+      "add": 3.2,
+      "left": 0.24,
+      "check": 0.02
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "four",
+     "when": "middle",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 5.51,
+      "next": 3.35,
+      "add": 5.14,
+      "left": 0.64,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.39,
+      "next": 3.75,
+      "add": 2.48,
+      "left": 0.87,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "six",
+     "when": "since_wkt",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 5.37,
+      "next": 4.28,
+      "add": 4.68,
+      "left": 0.96,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.08,
+      "next": 3.07,
+      "add": 3.67,
+      "left": 0.97,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "not out",
+     "when": "innings",
+     "within": "innings",
+     "how": "innings",
+     "D": {
+      "t": 4.88,
+      "next": 4.19,
+      "add": 3.87,
+      "left": 0.24,
+      "check": 0.03
+     },
+     "C": {
+      "t": 4.61,
+      "next": 3.76,
+      "add": 1.91,
+      "left": 0.38,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "runs",
+     "when": "powerplay",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 6.11,
+      "next": 4.22,
+      "add": 4.68,
+      "left": 0.27,
+      "check": 0.03
+     },
+     "C": {
+      "t": 6.36,
+      "next": 3.95,
+      "add": 2.26,
+      "left": 0.25,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bat",
+     "what": "bound",
+     "when": "ball1_2",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.31,
+      "next": 5.14,
+      "add": 4.43,
+      "left": 0.21,
+      "check": 0.04
+     },
+     "C": {
+      "t": 5.87,
+      "next": 4.9,
+      "add": 0.68,
+      "left": 0.08,
+      "check": 0.06
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "bound",
+     "when": "ball1_2",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 4.36,
+      "next": 2.02,
+      "add": 4.43,
+      "left": 0.88,
+      "check": 0.05
+     },
+     "C": {
+      "t": 3.13,
+      "next": 3.46,
+      "add": 0.86,
+      "left": 0.53,
+      "check": 0.06
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bat",
+     "what": "dot",
+     "when": "over",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 6.17,
+      "next": 4.53,
+      "add": 4.36,
+      "left": 0.56,
+      "check": 0.05
+     },
+     "C": {
+      "t": 5.17,
+      "next": 4.34,
+      "add": 2.88,
+      "left": 0.5,
+      "check": 0.04
+     },
+     "verdict": "confirmed"
+    }
+   ]
+  },
+  {
+   "group": "T20",
+   "who": "bowl",
+   "candidates": 7266,
+   "repeat": 716,
+   "beyond": 192,
+   "fakes": 0.0,
+   "null": [
+    0.56,
+    1.0
+   ],
+   "rungs": [
+    {
+     "who": "bowl",
+     "what": "wide",
+     "when": "middle",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 7.25,
+      "next": 4.71,
+      "add": 6.69,
+      "left": 1.13,
+      "check": 0.0
+     },
+     "C": {
+      "t": 4.75,
+      "next": 4.16,
+      "add": 3.85,
+      "left": 1.0,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bowl",
+     "what": "noball",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.38,
+      "next": 5.24,
+      "add": 4.41,
+      "left": 1.13,
+      "check": 0.0
+     },
+     "C": {
+      "t": 6.25,
+      "next": 5.47,
+      "add": 5.85,
+      "left": 0.95,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bowl",
+     "what": "wide",
+     "when": "over",
+     "within": "slope",
+     "how": "slope",
+     "D": {
+      "t": 6.15,
+      "next": 4.62,
+      "add": 5.06,
+      "left": 1.08,
+      "check": 0.01
+     },
+     "C": {
+      "t": 5.05,
+      "next": 3.51,
+      "add": 3.33,
+      "left": 0.85,
+      "check": 0.01
+     },
+     "verdict": "confirmed"
+    },
+    {
+     "who": "bowl",
+     "what": "one",
+     "when": "off_mark",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 5.82,
+      "next": 5.44,
+      "add": 4.12,
+      "left": 0.77,
+      "check": 0.01
+     },
+     "C": {
+      "t": 5.16,
+      "next": 4.62,
+      "add": 1.03,
+      "left": 0.43,
+      "check": 0.01
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bowl",
+     "what": "one",
+     "when": "powerplay",
+     "within": "",
+     "how": "against the rest",
+     "D": {
+      "t": 4.71,
+      "next": 3.23,
+      "add": 3.98,
+      "left": 1.11,
+      "check": 0.01
+     },
+     "C": {
+      "t": 3.13,
+      "next": 3.85,
+      "add": 2.47,
+      "left": 1.67,
+      "check": 0.05
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bowl",
+     "what": "caught",
+     "when": "to_new",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 6.35,
+      "next": 4.94,
+      "add": 5.05,
+      "left": 0.84,
+      "check": 0.01
+     },
+     "C": {
+      "t": 4.95,
+      "next": 4.28,
+      "add": 2.66,
+      "left": 2.32,
+      "check": 0.09
+     },
+     "verdict": "repeats"
+    },
+    {
+     "who": "bowl",
+     "what": "four",
+     "when": "all",
+     "within": "",
+     "how": "rate",
+     "D": {
+      "t": 7.62,
+      "next": 5.7,
+      "add": 3.01,
+      "left": 0.4,
+      "check": 0.02
+     },
+     "C": {
+      "t": 6.8,
+      "next": 4.84,
+      "add": 1.43,
+      "left": 0.78,
+      "check": 0.06
+     },
+     "verdict": "repeats"
+    }
+   ]
+  }
+ ]
+}

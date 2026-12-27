@@ -16,11 +16,13 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
+- **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners, which is rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners and Myth Lab, which are rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -89,6 +91,9 @@ Three things still need a person:
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
+| `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
+| `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
@@ -663,6 +668,81 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## The Stat Machine
+
+A program writes statistics by the thousand and keeps those that measure something about a player that average, strike rate and the ones already kept don't. A candidate is who (batter or bowler) × what is counted × when (one situation or two) × how (the rate, the rate against the rest of his own balls, a slope, streaks, the spread between his matches). 49,949 were tried on 4.5 million balls.
+
+- **Against what's usual.** Each ball's outcome less an additive table (league and year, over and wickets down, balls faced, place in the order, kind of bowling, ball of the over, state of the chase, ground), less the opponent's record in other matches against other men, less how the rest of the match went. A player's own balls are never in his own baseline.
+- **Repeats.** His matches are halved at random six times. The mean product of the two halves is τ², the real spread between players; the split gap gives σ², the luck per ball; τ² ÷ (τ² + σ²/n) is how far to believe n balls, so half skill comes at n = σ²/τ². Players are the units of the t. One calendar year has to repeat in the next as well.
+- **News.** What a candidate shares with average, strike rate and the facts of a career is taken off by a regression on cross-half products, so luck in the known stats can't pass for news. Fitting with a man left in flatters it and leaving him out does the reverse; the two are averaged, and coin-toss stats give the zero.
+- **Two sets of men.** Half the players (a hash of the id) are for discovery. On them a ladder is climbed for each format and role: take the strongest stat left, count it as known, test the rest again. The 51 rungs were committed (`data/stat-machine/ladders.json`, commit `ec65ad9`) before the other half were scored on them. 50 repeat there and 35 also add something (Benjamini–Hochberg at 5%).
+- **Luck's own score.** Of 7,344 comparisons made of coin tosses none passed both sets of men. Swapping each man's second half with another man's passed discovery 1.5 times in ODI batting, 3.5 in T20 batting and never elsewhere.
+
+**What it found.** Batters differ in how they score by situation (685 of 20,976 comparisons repeat), bowlers hardly at all (42 of 19,008), and none of the 11,835 about getting out, or getting wickets, held up. Records can't show small differences there: the page gives, for each saying, the balls needed even at the largest difference allowed. A batter scoring off one particular bowler does repeat years later (t 9.6, 4.1 and 9.1 in Tests, ODIs and T20s; 6–12% of his rate), which overturns a rougher look that saw nothing; getting out to him doesn't. Partners and the bowler at the other end are worth at most a few per cent. Planted effects were recovered.
+
+**What failed.** The first design asked whether a stat was new given about 25 known ones. With that many noisy splits known, boundaries less fours less sixes, which is nothing, came out at four times its own size, so its 23 picks (`first-attempt.json`, held-out men opened once) say only whether they repeat. The ladder replaced it, with a check at every rung that such sums come to nothing. After the ladders were opened that check was also asked of the held-out men, with an upper limit on what may be left; it can only take a stat away.
+
+```powershell
+python scripts/heavy.py scripts/stat_machine.py run T20 bat --out WORK      # then nonsense, ladder; for each of TEST, ODI, T20 and bat, bowl
+python scripts/stat_machine.py freeze --out WORK
+python scripts/heavy.py scripts/stat_machine.py held T20 bat --out WORK     # then verdicts (once), publish
+python scripts/heavy.py scripts/stat_machine_pairs.py T20 --out WORK
+python scripts/stat_machine_page.py --out WORK
+python -m unittest discover -s scripts -p "test_stat_machine.py"
+```
+
+## Myth Lab
+
+115 sayings, 257 trials (a trial is one saying in one format). `scripts/myth_claims.py` holds every saying, its exact measure, the smallest effect worth having and the rule for a verdict. It was committed before any result was looked at; everything changed since is in its `CHANGES` list and on the page.
+
+- **Expected.** Each ball is set against what `every_ball.expected()` says for who is batting and bowling, the over, the wickets down and so on, fitted inside each half on matches the model didn't see. That model puts wickets about 5% too high on unseen matches, and 15% too high for a batter past 80 balls, so `myth_data.py` recalibrates it (`settle`). Expected runs and wickets then move with how the day has gone up to that ball. Match results are set against Elo strength and home advantage.
+- **Two halves.** A hash of the match id puts it in `look` or `confirm`. The verdict comes from `confirm`; `look` must agree on the sign. Intervals treat a match (or a player, a pair or a series) as one piece, and Benjamini-Hochberg at 5% runs across all the trials.
+- **Verdicts.** True 42, true but tiny 5, false 56, backwards 19, can't tell 135. “False” needs the 95% range to rule out an effect worth having. “Can't tell” comes with the effect that would have been missed (2.8 standard errors).
+- **Size.** Runs a match, and points of win chance a match from how thickly results lie around a tie. Where a trial sets two things side by side (powerplay against death overs, dot balls against boundaries) the size is the gap between them, not what a side would gain by changing.
+- **Seen before.** The nineties, set batters after a wicket, runs of dot balls and bowlers who have just struck had been looked at roughly on this data. They are settled only by scorecards from before ball-by-ball records or by internationals involving associate sides; without either they stay “can't tell”.
+
+**Two traps, both caught.** An innings, or a batter's stay, ends at the wicket, so comparing balls or wickets inside the same innings invents effects: on the look half it made the second new ball look worth 69% more wickets instead of 21%. Two trials still had a form of it when the confirm half was run (“a set batter's wicket is worth two” and “you can catch up later”). They came out true; the drawings didn't agree with the headlines, and `test_myths.py`, which runs the trials on made-up matches with nothing going on, showed why. Put right, neither is true.
+
+`myth_verdicts.py` writes every sentence from its number. `test_myths_words.py` judges every trial again from the published numbers and checks that the words, the counts, the page and the drawings say the same.
+
+```sh
+python scripts/heavy.py --need 3 scripts/myth_data.py             # once, from raw/every_ball/ and raw/historical/ (scorecards aren't in the repo)
+python scripts/heavy.py --need 3 scripts/myths.py look TEST       # and ODI, T20; then confirm
+python scripts/myths.py verdicts                                  # data/myths/results.json
+python -m unittest discover -s scripts -p "test_myths*.py"           # one check needs scikit-learn and is skipped without it, as on GitHub
+```
+
+## Better Together: no pair is more than its two men, as far as anyone can tell
+
+Which batting pairs, and which bowlers in tandem, do more than the two of them apart? `scripts/pairs.py` asked it on 28 December 2026, with the rules committed before any result. It is not a page of its own, because nothing worth one survived; the findings are six sayings in Myth Lab.
+
+- **Expected.** Each man's record in other matches, the bowler or batter, the over, wickets down, balls faced and how the day had gone before the stand began. Nothing knows who is at the other end.
+- **The test.** What is left over in one match is multiplied by what is left over in another, for every two stands by a side. A pair gets credit only for the agreement beyond what each man shows with *other* partners, compared at the same distance in time, in the same country and at the same stage of the innings. The answer is how widely pairs truly differ. On made-up matches it finds nothing when there is nothing, and a planted effect at its size.
+- **Result.** Of 24 tests for something a pair shares (value, wickets, runs, running and run-outs with the bat; value, wickets and runs with the ball; three formats), none passed. Size below is what one pair in ten would gain over the two men's records, as a share of ordinary scoring.
+
+| Runs, wickets priced in | Best guess | At most (95%) | Would have been missed |
+|---|---|---|---|
+| Batting, Tests | none | 13% | 18% |
+| Batting, ODIs | none | 7.5% | 9.5% |
+| Batting, T20 | 5% | 7.5% | 6.4% |
+| Bowling in tandem, Tests | 7.5% | 13% | 13% |
+| Bowling in tandem, ODIs | none | 3.6% | 8.2% |
+| Bowling in tandem, T20 | 2.4% | 4.9% | 5.1% |
+
+- **Famous pairs.** Over the 1,448 regular pairs, what is left over spreads 2 to 7% wider than pure luck would. Of the 24 with the most stands (eight a format), 23 are within what luck explains. Sangakkara and Jayawardene averaged 50 together in these Tests, and two such players were due 58, give or take 19.
+- **What did survive, though tiny.** With some men at the other end, everybody runs a little more: the best tenth of partners add 3.5% to a T20 batter's ones, twos and threes (5 standard errors, and the same size in Tests and ODIs, where it isn't settled). That is about a tenth of a run an over.
+- **Nothing else.** A hitter with an anchor does no better than two alike (T20, ODIs). An old partner is no better than a new one for the same man in the same year (T20; can't tell in Tests and ODIs). Pace and spin together save nothing over two of a kind (Tests, T20).
+- **So the best partner for any batter** is the best other batter. No finder was built, because it would only sort players by their own records.
+
+**A trap, caught.** The first test of old partners set them against their records and came out clearly *backwards* in T20. Pairs stay together because they did well, so those records were flattering. Its drawing disagreed with its headline, as with Myth Lab's other two; the fair comparison is one man's stands in one year.
+
+```sh
+python scripts/heavy.py --need 2.5 scripts/pairs.py parts ODI      # and TEST, T20; needs Myth Lab's tables
+python scripts/heavy.py --need 1.5 scripts/pairs.py look ODI bat   # and confirm; bat and bowl
+python scripts/pairs.py verdicts                                   # all 57 tests, judged on their own
+python scripts/heavy.py scripts/pairs.py myths && python scripts/myths.py verdicts
 ```
 
 ## Sources
