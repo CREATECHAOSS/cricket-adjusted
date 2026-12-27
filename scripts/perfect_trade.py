@@ -66,9 +66,23 @@ class Trade:
         row = dict(why=why, where=where, balls=len(rows), runs=mean[0], risk=mean[1], d_runs=b[0, 0], d_runs_se=V[0, 0]**.5, d_risk=b[0, 1],
                    d_risk_se=V[1, 1]**.5, a_wicket=b[0, 0] / b[0, 1], power=power, se=(J @ V @ J)**.5, ends=(rel[2:] / risk).round(3).tolist(),
                    strong=abs(b[0, 1]) / V[1, 1]**.5)
-        self.out.append({k: (round(float(v), 5) if isinstance(v, (float, np.floating)) else v) for k, v in row.items()})
+        row = {k: (round(float(v), 5) if isinstance(v, (float, np.floating)) else v) for k, v in row.items()}
+        self.out.append(row)
         print(f'{why:7s}{where:18s}{len(rows):8d} balls  runs {b[0,0]:+.4f} ± {V[0,0]**.5:.4f}  wickets {b[0,1]:+.5f} ± {V[1,1]**.5:.5f}  runs a wicket '
               f'{row["a_wicket"]:6.1f}  power {power:5.2f} ± {row["se"]:.2f}  ends {(rel[2:] / risk).round(2)}', flush=True)
+        return row
+
+    def residual(self, mask, controls):
+        """Runs and wickets left over after the controls, for the rows of the mask."""
+        rows, k = np.flatnonzero(mask), sum(c.shape[1] for c in controls) + 1
+        A, B, cuts = np.zeros((k, k)), np.zeros((k, 2)), np.array_split(rows, max(1, len(rows) // 60000))
+        part = lambda r: np.concatenate([np.ones((len(r), 1), 'float32')] + [c[r] for c in controls], 1).astype('float64')
+        for r in cuts:
+            X = part(r)
+            A += X.T @ X
+            B += X.T @ self.Y[r, :2]
+        b = np.linalg.solve(A + np.eye(k) * 1e-6 * len(rows), B)
+        return np.concatenate([self.Y[r, :2] - part(r) @ b for r in cuts])
 
     def run(self):
         d, F, t20 = self.d, self.F, self.g == 'T20'
@@ -86,8 +100,8 @@ class Trade:
         ok = ~np.isnan(luck) & (inn == 1) & full & (d.tgt - d.sc > 0).to_numpy()
         early = self.bend(np.nan_to_num(np.c_[d.m.map(q.s), d.m.map(q.w)]).astype('float32'))
         ground = np.nan_to_num(F['ven'])
-        for a, b in spans[1:3] + [(after, spans[2][1])] + spans[:1]:
-            self.fit('target', f'overs {a+1}-{b}', ok & within(a, b), np.nan_to_num(luck), self.who, ground, early, self.when, self.over)
+        for a, b in spans[:3] + [(after, spans[2][1])]:
+            self.fit('target', f'overs {a+1}-{b}' + ' all' * ((a, b) not in spans), ok & within(a, b), np.nan_to_num(luck), self.who, ground, early, self.when, self.over)
         lost = (d.blen.max() - d.blen).to_numpy('float32') / 60
         pitch = np.c_[ground, F['pit']]
         for a, b in ([(0, 6), (6, 20)] if t20 else [(10, 40)]):
@@ -103,9 +117,11 @@ class Trade:
         return self.out
 
 
-def pool(rows, whys, key='power'):
+def pool(rows, whys, least=3):
     """Inverse-variance average, and how much the estimates differ beyond their errors (DerSimonian-Laird)."""
-    r = [x for x in rows if x['why'] in whys and x['strong'] > 3]
+    r = [x for x in rows if x['why'] in whys and x['strong'] > least and 'all' not in x['where']]
+    if not r:
+        return dict(power=None, se=None, spread=None, ends=None, n=0)
     v, s = np.array([x['power'] for x in r]), np.array([x['se'] for x in r])
     w = s**-2.
     mean = (w * v).sum() / w.sum()
@@ -113,7 +129,7 @@ def pool(rows, whys, key='power'):
     w = 1 / (s**2 + tau2)
     mean = (w * v).sum() / w.sum()
     ends = sum(a * np.array(x['ends']) for a, x in zip(w, r)) / w.sum()
-    return dict(power=round(mean, 3), se=round(w.sum()**-.5, 3), spread=round(tau2**.5, 3), ends=ends.round(3).tolist(), n=len(r))
+    return dict(power=round(float(mean), 3), se=round(float(w.sum()**-.5), 3), spread=round(float(tau2**.5), 3), ends=ends.round(3).tolist(), n=len(r))
 
 
 if __name__ == '__main__':

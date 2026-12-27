@@ -31,8 +31,9 @@ def settings(d, g, years):
         late = np.maximum(t - .5, 0)
         end = np.maximum(t - .8, 0)
         block = np.eye(n)[o] if g == 'T20' else np.stack([np.maximum(0, 1 - abs(o - k) / 5) for k in range(0, 51, 5)], 1)
-        return np.c_[block * 3, w / 3, (w / 5)**2, np.maximum(w - 6, 0), eye * 2, eye * late[:, None] * 2, (w / 5) * t, (w / 5) * late, (w / 5) * end * 3]
-    fit = LogisticRegression(C=30, max_iter=600).fit(X(c.o.to_numpy(), c.w.to_numpy(), c.s.to_numpy()), c.k, sample_weight=c['count'])
+        down = np.eye(10)[w]
+        return np.c_[block * 3, down * 2, down * t[:, None] * 2, down * late[:, None] * 3, down * end[:, None] * 5, eye * 2, eye * late[:, None] * 2, eye * end[:, None] * 3]
+    fit = LogisticRegression(C=10, max_iter=1000).fit(X(c.o.to_numpy(), c.w.to_numpy(), c.s.to_numpy()), c.k, sample_weight=c['count'])
     o, w, s = (a.ravel() for a in np.meshgrid(np.arange(n), np.arange(10), np.arange(4), indexing='ij'))
     P = fit.predict_proba(X(o, w, s)).reshape(n, 10, 4, 6)
     extra = (q.extras.sum() / len(live))                          # wides, no-balls, byes: runs that come without a ball from the count
@@ -60,6 +61,16 @@ def tilt(P, ends, power, shift=SHIFT):
     return np.concatenate([q, np.broadcast_to(risk, want.shape)[..., None]], -1)
 
 
+EASE = [.32, .01, .2, -.82, -1.7, .95]                            # how endings change as a day gets harder, per unit of log odds of a wicket
+
+BEST_DAY = {'T20': .2, 'ODI': 0.}                               # how much of a big target is an easy ground; chosen on chases before 2022
+
+
+def easier(u, e):
+    """The same players on an easier day: e is the log of the extra runs a ball; wickets fall away with it."""
+    return dict(u, P=tilt(u['P'], EASE, -.55, np.array([-e / .55]))[..., 0, :])
+
+
 class Plan:
     def __init__(self, g, usual, ends, power, cap=None):
         self.g, self.u = g, usual
@@ -84,7 +95,7 @@ class Plan:
         gone = np.repeat(new[:, :1], 4, 1)
         if turn:
             stay, cross = cross, stay
-            gone = np.repeat(np.swapaxes(new, 1, 2)[:, :, :1].swapaxes(1, 2), 4, 1) if False else np.repeat(new[:, :, :1].swapaxes(1, 2), 4, 1)
+            gone = np.repeat(new[:, :, :1].swapaxes(1, 2), 4, 1)   # an over's last ball: the partner faces, the new man waits
         return stay, cross, gone
 
     def first(self, policy=None):
@@ -111,16 +122,16 @@ class Plan:
             best[t], price[t] = SHIFT[j], stay - gone
         return dict(V=V, attack=best, price=price)
 
-    def chase(self, most, policy=None, balls=None):
-        """Chance of winning with x runs needed, x = 0..most. Arrays are [balls bowled, down, striker, other, x]. policy as in first(),
-        or a function (over, down, needed array, balls left) -> shift."""
+    def chase(self, most, policy=None, balls=None, other=2):
+        """Chance of winning with x runs needed, x = 0..most. V is [balls left, down, striker's step, x] for a partner on step `other`;
+        attack is [balls bowled, ...], an index into SHIFT. policy as in first(), or a function (over, down, needed, balls left) -> shift."""
         u, n = self.u, balls or self.u['balls']
         N = most + 1
         V = np.zeros((10, 4, 4, N), 'float32')
         V[..., 0] = 1
-        out = np.zeros((n + 1, 10, 4, 4, N), 'float32')
-        out[0] = V
-        best = np.zeros((n, 10, 4, 4, N), 'int8')
+        out = np.zeros((n + 1, 10, 4, N), 'float32')
+        out[0] = V[:, :, other]
+        best = np.zeros((n, 10, 4, N), 'int8')
         gain = lambda A, r: np.concatenate([np.ones(A.shape[:-1] + (min(r, N),), 'float32'), A[..., :max(N - r, 0)]], -1) if r else A
         e = u['extra'] / (1 + u['extra'])                         # an extra run before the ball counts
         for b in range(1, n + 1):
@@ -151,5 +162,60 @@ class Plan:
             for x in range(1, N):                                 # extras first: x runs needed with a wide is x-1 needed, same ball
                 v[..., x] = (1 - e) * v[..., x] + e * v[..., x - 1]
             V = np.clip(v, 0, 1).astype('float32')
-            out[b], best[n - b] = V, j
+            out[b], best[n - b] = V[:, :, other], j[:, :, other]
         return dict(V=out, attack=best)
+
+
+def contrast(ends, ease, mix):
+    """Weights that read a shift in attack off how balls ended, without being fooled by an easy or hard day (`ease`)."""
+    mix = mix / mix.sum()
+    W0 = np.zeros((6, 6))
+    W0[1:, 1:] = np.linalg.inv(np.diag(mix[1:]) - np.outer(mix[1:], mix[1:]))
+    D = np.stack([np.asarray(ends) * mix, np.asarray(ease) * mix], 1)
+    return np.linalg.inv(D.T @ W0 @ D) @ D.T @ W0
+
+
+def chasing(d, u, g, ends, power):
+    """How hard teams usually attack in a chase, as a shift from the first innings' usual there: a table [over, down, required rate band].
+    Read off runs and wickets together: the shift that explains both best at the measured trade."""
+    q = d[(d.inn == 1) & (d.faced == 1) & (d.left > 0) & (d.tgt > d.sc)]
+    rate = 6 * (q.tgt - q.sc) / q.left
+    band, n = bands(rate.to_numpy(), g), u['over']
+    P = u['P'][q.over, q.down.clip(0, 9), np.digitize(q.bf, STEPS[g])]
+    r, w = P @ RUNS, P[:, W]
+    block, few = (q.over // (n // 10)).to_numpy(), np.digitize(q.down, [2, 4, 6])
+    cell = (block * 4 + few) * 30 + band
+    add = lambda x: np.bincount(cell, x, 1200)
+    # Poisson runs (spread 1.6 a run) and Bernoulli wickets: one Fisher step each, shrunk to the neighbours below
+    num = add((q.runs.to_numpy() - r) * power / 1.6) + add(q.wkt.to_numpy() - w)
+    den = add(r * power**2 / 1.6) + add(w * (1 - w))
+    num, den = num.reshape(10, 4, 30), den.reshape(10, 4, 30)
+    for _ in range(40):                                            # smooth over neighbouring blocks, wickets and rates
+        s = np.divide(num, den, out=np.zeros_like(num), where=den > 0) if _ == 0 else s
+        pad = np.pad(s, 1, mode='edge')
+        near = (pad[:-2, 1:-1, 1:-1] + pad[2:, 1:-1, 1:-1] + pad[1:-1, :-2, 1:-1] + pad[1:-1, 2:, 1:-1] + 2 * pad[1:-1, 1:-1, :-2] + 2 * pad[1:-1, 1:-1, 2:]) / 8
+        s = (num + 25 * near) / (den + 25)
+    table = np.zeros((n, 10, 30))
+    for o in range(n):
+        table[o] = s[o // (n // 10)][np.digitize(np.arange(10), [2, 4, 6])]
+    return table
+
+
+def bands(rate, g):
+    return np.clip(rate * (1.5 if g == 'T20' else 2), 0, 29).astype(int)
+
+
+def chase_policy(table, g):
+    return lambda o, down, need, left: table[o][np.arange(10)][:, bands(6 * need / left, g)][:, None, None, :]
+
+
+def partner(d, F):
+    """Balls faced so far by the man at the other end."""
+    out, seen, now = np.zeros(len(d), 'int16'), {}, -1
+    for j, (i, s, o, f) in enumerate(zip(d.i.tolist(), F['s'].tolist(), F['o'].tolist(), d.faced.tolist())):
+        if i != now:
+            seen, now = {}, i
+        out[j] = seen.get(o, 0)
+        if f:
+            seen[s] = seen.get(s, 0) + 1
+    return out
