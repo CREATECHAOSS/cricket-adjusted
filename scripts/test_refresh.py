@@ -3,6 +3,7 @@ from email.message import Message
 import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -95,6 +96,18 @@ class Refresh(unittest.TestCase):
         self.assertEqual({f'{k}index.html' for k in PAGES}, pages)
         workflow = (ra.ROOT / '.github' / 'workflows' / 'refresh-data.yml').read_text(encoding='utf-8')
         self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
+
+
+class Home(unittest.TestCase):
+    def test_every_card_is_closed_and_there_once(self):
+        """Two branches adding a card in the same place can merge into one card with two pictures."""
+        home = (ra.ROOT / 'index.html').read_text(encoding='utf-8')
+        cards = [c.split('</a>')[0] for c in home.split('<a class="card')[1:]]
+        for tag in ('a', 'div', 'h2', 'p'):
+            self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
+        self.assertTrue(all(len(re.findall('<h2[ >]', c)) <= 1 for c in cards))
+        where = [c.split('href="')[1].split('"')[0] for c in cards]
+        self.assertEqual(len(where), len(set(where)))
 
 
 class Browser(unittest.TestCase):
