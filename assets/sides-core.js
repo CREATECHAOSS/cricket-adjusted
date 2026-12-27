@@ -22,7 +22,9 @@
     pts.forEach((p, i) => { if (i && p.k - pts[i - 1].k === 1) out.at(-1).push(p); else out.push([p]); });
     return out;
   }
-  const league = (d, k) => ({...d.comps[k], c: d.c, home: d.home, key: k});
+  // The records call the IPL of 2008 '2007/08', and so on; everyone else goes by the year it was played.
+  const IPL = {'2007/08': '2008', '2009/10': '2010', '2020/21': '2020'};
+  const league = (d, k) => ({...d.comps[k], seasons: d.comps[k].seasons.map((s) => (k === 'IPL' && IPL[s]) || s), c: d.c, home: d.home, key: k});
   const sides = (g) => Object.keys(g.line || g.sides).sort((a, b) => a.localeCompare(b));
 
   // The best each side has been. In a league it is a season, and the league's first is left out: nobody had a record yet.

@@ -4,6 +4,7 @@
   const C = window.SidesCore, URLS = window.SIDES_DATA, $ = (id) => document.getElementById('gs-' + id), MOST = 4, HUES = ['--c1', '--c2', '--c3', '--c4'];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const pct = (p) => { const v = 100 * p; return v < 1 ? 'under 1%' : v > 99 ? 'over 99%' : `${Math.round(v)}%`; }, pc1 = (p) => `${(100 * p).toFixed(1)}%`;
+  const num = (n) => n.toLocaleString('en');
   const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   const date = (d) => `${+d.slice(8)} ${MONTHS[d.slice(5, 7) - 1]} ${d.slice(0, 4)}`, month = (d) => `${MONTHS[d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
   const span = (a, b) => (a.slice(0, 7) === b.slice(0, 7) ? month(a) : a.slice(0, 4) === b.slice(0, 4) ? `${MONTHS[a.slice(5, 7) - 1]}–${month(b)}` : `${month(a)} – ${month(b)}`);
@@ -106,7 +107,7 @@
 
   // ---- tables ----
   const side = (t) => `<button type="button" data-side="${esc(t)}">${esc(C.short(t))}</button>`;
-  const track = (r) => { const w = (p) => `${(100 * p).toFixed(1)}%`; return `<td class="gs-range gs-xs"><div class="gs-track" title="Between ${pct(r.lo)} and ${pct(r.hi)}"><u style="left:50%"></u><i style="left:${w(r.lo)};right:calc(100% - ${w(r.hi)})"></i><b style="left:${w(r.p)}"></b></div></td>`; };
+  const track = (r, rows) => { const lo = Math.min(.48, ...rows.map((x) => x.lo)), hi = Math.max(.52, ...rows.map((x) => x.hi)), w = (p) => `${(100 * (p - lo) / (hi - lo)).toFixed(1)}%`; return `<td class="gs-range gs-xs"><div class="gs-track" title="Between ${pct(r.lo)} and ${pct(r.hi)}"><u style="left:${w(.5)}"></u><i style="left:${w(r.lo)};right:calc(100% - ${w(r.hi)})"></i><b style="left:${w(r.p)}"></b></div></td>`; };
   function best() {
     const one = S.view === 'ODI';
     if (S.list === 'reigns') {
@@ -119,8 +120,8 @@
     const rows = C.peaks(g).slice(0, one ? 40 : 20);
     $('best-title').textContent = one ? 'The greatest peaks' : 'The strongest seasons';
     $('best-note').textContent = one ? 'Each side on its best day, against an average top-eight side of that time. Sides count from their 20th match.' : `Strength through one season, against an average side of that season. ${g.seasons.length > 1 ? 'The first season is left out, as nobody had a record yet.' : ''}`;
-    $('best-head').innerHTML = `<th scope="col" class="tc-num">#</th><th scope="col">Side</th><th scope="col">${one ? 'Peak' : 'Season'}</th><th scope="col" class="tc-num" aria-sort="descending">Would win</th><th scope="col" class="gs-range gs-xs">Range</th><th scope="col" class="tc-num">${one ? 'All ODIs won' : 'Won'}</th>`;
-    $('best').innerHTML = rows.map((r, i) => `<tr><td class="tc-num">${i + 1}</td><td>${side(r.t)}</td><td>${one ? month(r.when) : esc(r.when)}</td><td class="tc-num gs-big">${pct(r.p)}<span>${pct(r.lo)}–${pct(r.hi)}</span></td>${track(r)}<td class="tc-num">${r.won} of ${r.n}</td></tr>`).join('');
+    $('best-head').innerHTML = `<th scope="col" class="tc-num">#</th><th scope="col">Side</th><th scope="col">${one ? 'Peak' : 'Season'}</th><th scope="col" class="tc-num" aria-sort="descending">Would win</th><th scope="col" class="gs-range gs-xs">Range</th><th scope="col" class="tc-num gs-xs">${one ? 'All ODIs won' : 'Won'}</th>`;
+    $('best').innerHTML = rows.map((r, i) => `<tr><td class="tc-num">${i + 1}</td><td>${side(r.t)}</td><td>${one ? month(r.when) : esc(r.when)}</td><td class="tc-num gs-big">${pct(r.p)}<span>${pct(r.lo)}–${pct(r.hi)}</span></td>${track(r, rows)}<td class="tc-num gs-xs">${num(r.won)} of ${num(r.n)}</td></tr>`).join('');
   }
   function upsets() {
     const one = S.view === 'ODI', rows = one ? odi.upsets : g.upsets;
@@ -142,7 +143,7 @@
   function home() {
     const rows = Object.entries(odi.home).filter(([k]) => k !== 'common').map(([k, [v, e]]) => ({k, ...C.spread(odi.c, v, e)})).sort((a, b) => b.p - a.p), all = C.spread(odi.c, ...odi.home.common);
     $('home-note').textContent = `How often the home side would beat a side of its own strength. Everywhere together it is ${pct(all.p)}. The ranges overlap, so the order is loose.`;
-    $('home').innerHTML = rows.map((r) => `<tr><td>${esc(C.short(r.k))}</td><td class="tc-num gs-big">${pct(r.p)}<span>${pct(r.lo)}–${pct(r.hi)}</span></td>${track(r)}</tr>`).join('');
+    $('home').innerHTML = rows.map((r) => `<tr><td>${esc(C.short(r.k))}</td><td class="tc-num gs-big">${pct(r.p)}<span>${pct(r.lo)}–${pct(r.hi)}</span></td>${track(r, rows)}</tr>`).join('');
   }
 
   // ---- any two sides of the same time ----

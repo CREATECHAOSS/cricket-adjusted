@@ -51,7 +51,7 @@ const tests = {
     for (const t of C.sides(odi)) { const l = C.line(odi, t); assert(l.every((p, i) => !i || p.k > l[i - 1].k), t); }
   },
   'a league’s first season is no peak'() {
-    for (const k of Object.keys(leagues.comps)) { const g = C.league(leagues, k), p = C.peaks(g); assert(p.length > 3 && p.every((x) => x.when !== g.seasons[0] && x.won <= x.n), k); assert(C.LEAGUES[k], k); }
+    for (const k of Object.keys(leagues.comps)) { const g = C.league(leagues, k), p = C.peaks(g); assert.strictEqual(new Set(g.seasons).size, g.seasons.length); assert(p.length > 3 && p.every((x) => x.when !== g.seasons[0] && x.won <= x.n), k); assert(C.LEAGUES[k], k); }
   },
   async 'the page runs through every view'() {
     const p = page(); await new Promise((r) => setTimeout(r, 30));
@@ -62,7 +62,7 @@ const tests = {
     p.set('add', 'Kenya'); p.set('add', 'Netherlands'); p.set('when', '0', 'input'); p.set('when', String(C.moments(odi).length - 1), 'input'); p.clean();
     for (const x of ['pointermove', 'pointerdown']) p.$('chart').querySelector('svg').on[x].forEach((f) => f({clientX: 400}));
     p.$('chart').querySelector('svg').clientWidth = 1000; p.$('chart').querySelector('svg').on.pointermove[0]({clientX: 400});
-    p.press('view', {v: 'LEAGUES'}); assert(p.only.every((o) => o.hidden));
+    p.press('view', {v: 'LEAGUES'}); assert(p.only.every((o) => o.hidden)); assert(/>2020</.test(p.$('chart').innerHTML) && !/2007\/08/.test(p.$('chart').innerHTML));
     for (const k of Object.keys(leagues.comps)) { p.set('comp', k); assert(/<path|<circle/.test(p.$('chart').innerHTML), k); assert(/<tr>/.test(p.$('upsets').innerHTML), k); p.press('where', {at: 'a'}); p.clean(); }
     for (const t of C.sides(C.league(leagues, 'SMA')).slice(0, 5)) p.press('pick', {off: t});
     p.press('view', {v: 'ODI'}); p.clean(); assert(p.only.every((o) => !o.hidden)); assert.deepStrictEqual(p.errors, []);
