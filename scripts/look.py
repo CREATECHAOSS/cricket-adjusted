@@ -383,7 +383,7 @@ def wins(page, shot):
     page.locator('#wn-rows button').first.wait_for()
     shot('tests', full_page=True)
     press(page, 'All three')
-    page.get_by_role('button', name='Best five years').click()
+    page.get_by_role('button', name='Best 5 years').click()
     page.locator('#wn-rows button').first.click()
     page.wait_for_timeout(900)
     shot('without')

@@ -1,4 +1,4 @@
-"""Checks the home page's three charts against the data: python -m unittest discover -s scripts -p test_number_pictures.py"""
+"""Checks the home page's charts against the data: python -m unittest discover -s scripts -p test_number_pictures.py"""
 
 from pathlib import Path
 import re
@@ -12,7 +12,7 @@ import number_pictures as n  # noqa: E402
 
 class NumberPictures(unittest.TestCase):
     def test_published_from_todays_numbers(self):
-        for name, draw in (('tests', n.tests), ('white-ball', n.white_ball), ('leagues', n.leagues)):
+        for name, draw in (('tests', n.tests), ('white-ball', n.white_ball), ('leagues', n.leagues), ('wins', n.wins)):
             with self.subTest(name):
                 made = draw()
                 self.assertEqual((n.OUT / f'{name}.svg').read_text(encoding='utf-8'), made)

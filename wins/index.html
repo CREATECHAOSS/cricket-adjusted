@@ -4,8 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Match Winners: how many matches each cricketer won</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How many matches did he win?">
+<meta property="og:description" content="Every Test, ODI and T20I player, counted in the matches he won for his side.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/wins/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/wins.png?v=b3352ec5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How many matches did he win: Every Test, ODI and T20I player, counted in the matches he won for his side.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
-<link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
+<link rel="stylesheet" href="../assets/site.css?v=98cd1bf7">
 <script>window.WINS_DATA = {"players": "../data/wins/players.json?v=3e001c57", "years": "../data/wins/years.json?v=e1860704", "check": "../data/wins/check.json?v=dedb8c92"};</script>
 </head>
 <body>
@@ -109,6 +122,7 @@
 .wn-proof h3{margin:0 0 6px;font-size:15px;line-height:1.35}
 .wn-proof p{margin:0;font-size:14px;line-height:1.6}
 .wn .tc-table td.is-best{font-weight:650;color:var(--accent)}
+.wn-plain th small{text-transform:none;letter-spacing:0}
 .wn-plain td{height:auto;padding-block:9px;white-space:normal}
 .wn-wait{color:var(--color-fg-muted);font-size:14px}
 @media (max-width:900px){.wn-two,.wn-proof{grid-template-columns:minmax(0,1fr)}.wn-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -123,6 +137,8 @@
   .wn .tc-table td.tc-num{white-space:nowrap}
   .wn .tc-table th{white-space:normal;line-height:1.25}
   .wn-find{flex:1 1 100%}
+  .wn #wn-list button{padding:0 8px;font-size:12.5px}
+  .wn .wn-plain :is(th,td){padding-inline:5px}.wn .wn-plain th{font-size:10px;letter-spacing:0;text-transform:none}.wn .wn-plain{font-size:12.5px}
 }
 </style>
 
@@ -162,7 +178,7 @@
       <h2 class="tc-h2">Lay careers over each other</h2>
       <p class="tc-note">Up to four players. The line climbs each time a year goes well and falls when a stand-in would have done better.</p>
     </div>
-      <div class="tc-seg" id="wn-along" role="group" aria-label="Along the bottom"><button type="button" data-x="year" aria-pressed="true">By year</button><button type="button" data-x="n" aria-pressed="false">By matches played</button></div>
+      <div class="tc-seg" id="wn-along" role="group" aria-label="Along the bottom"><button type="button" data-x="n" aria-pressed="true">By matches played</button><button type="button" data-x="year" aria-pressed="false">By year</button></div>
     </div>
     <div class="wn-pick" id="wn-pick">
       <div class="wn-find"><input class="tc-search" id="wn-q" type="text" role="combobox" aria-expanded="false" aria-controls="wn-hits" aria-autocomplete="list" placeholder="Add a player" aria-label="Add a player" autocomplete="off" spellcheck="false"><ul id="wn-hits" role="listbox" aria-label="Players found" hidden></ul></div>
@@ -210,7 +226,7 @@
     </div></div>
     <div class="wn-proof" id="wn-proof"></div>
     <h3 class="tc-h3">Who wins next year?</h3>
-    <p class="tc-p">Each guess below uses only what was known the year before. The number is how wrong it was, times 1,000: lower is better, and knowing nothing scores 693.</p>
+    <p class="tc-p">Each guess below uses only what was known the year before. The number is how wrong it was, times 1,000: lower is better, and knowing nothing scores 693. The small figures are matches: all from 2024 to 2026, except the second look, which adds the Tests of 1905 to 1984.</p>
     <div class="tc-wrap"><table class="tc-table wn-plain" id="wn-guess"></table></div>
     <p class="tc-p" id="wn-guess-says"></p>
   </section>
@@ -225,11 +241,11 @@
     <p class="tc-p"><b>What’s missing.</b> Dropped catches aren’t in the records. Catches and stumpings are, but adding them didn’t improve the guesses about later matches, so nobody gets credit for fielding, or for captaincy. Keepers and great slip fielders are probably worth more than it says here.</p>
     <p class="tc-p"><b>Part-time bowlers can lose wins.</b> A batter who bowls a few overs is set against specialist stand-ins who bowl for a living. Sachin Tendulkar’s ODI bowling comes out below zero for that reason, though it often filled a gap his side had.</p>
     <p class="tc-p"><b>ODIs</b> use scorecards for every year, so 1975 and 2025 are treated alike. Worked out ball by ball since 2003, ODI careers come out almost the same.</p>
-    <p class="tc-p"><b>Who is here.</b> Men with at least 10 matches in a format, in matches between the twelve full members. The records are complete to 7 December 2026, not updated every week like the rest of the site.</p>
+    <p class="tc-p"><b>Who is here.</b> Men with at least 10 matches in a format, in matches between the twelve full members that had a result, a draw or a tie. The records are complete to 7 December 2026, not updated every week like the rest of the site.</p>
   </details>
 </div>
-<script src="../assets/wins-core.js?v=60c06062"></script>
-<script src="../assets/wins.js?v=df500857"></script>
+<script src="../assets/wins-core.js?v=c418504d"></script>
+<script src="../assets/wins.js?v=ccd519cc"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).

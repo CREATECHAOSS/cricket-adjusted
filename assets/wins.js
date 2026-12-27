@@ -6,7 +6,7 @@
   const fix = (v, d = 1) => { const s = Math.abs(v).toFixed(d); return (v < 0 && +s ? '−' : '') + s; }, range = (o) => `${fix(o.wins)} ±${fix(o.half)}`;
   const th = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), num = (n) => n.toLocaleString('en');
   const years = (o) => (o.first === o.last ? `${o.first}` : `${o.first}–${Math.floor(o.first / 100) === Math.floor(o.last / 100) ? String(o.last).slice(2) : o.last}`);
-  const S = {view: 'TEST', w: 1, list: 'careers', by: 'wins', team: '', role: '', era: '', find: '', shown: STEP, men: [], on: null, along: 'year', craft: 'bat', flat: false};
+  const S = {view: 'TEST', w: 1, list: 'careers', by: 'wins', team: '', role: '', era: '', find: '', shown: STEP, men: [], on: null, along: 'n', craft: 'bat', flat: false};
   const HUES = ['--c1', '--c2', '--c3', '--c4'];
   let g, check;
 
@@ -153,11 +153,12 @@
       ticks(x0, x1, small ? 4 : 8).filter((v) => !year || v === Math.round(v)).map((v) => `<text x="${X(v)}" y="${H - M.b + 18}" text-anchor="middle">${year ? v : num(v)}</text>`).join('') +
       `<text x="${W - M.r}" y="${H - 4}" text-anchor="end">${year ? 'Year' : S.view === 'ALL' ? 'Matches played' : `${C.LABEL[S.view]} played`}</text>`;
     for (const l of L) s += `<path d="M${l.pts.map((p) => `${X(at(p)).toFixed(1)},${Y(p.wins).toFixed(1)}`).join('L')}" fill="none" stroke="var(${l.x.hue})" stroke-width="${l.x === S.on ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
-    const ends = L.map((l) => { const p = l.pts[l.pts.length - 1]; return {l, p, x: X(at(p)), y: Y(p.wins), at: Y(p.wins)}; }).sort((a, b) => a.y - b.y);
-    if (!small) for (let k = 0; k < 40; k++) for (let i = 1; i < ends.length; i++) { const gap = 32 - (ends[i].at - ends[i - 1].at); if (gap > 0) { ends[i].at += gap / 2; ends[i - 1].at -= gap / 2; } }
+    const ends = L.map((l) => { const p = l.pts[l.pts.length - 1]; return {l, p, x: X(at(p)), y: Y(p.wins), at: Y(p.wins)}; }).sort((a, b) => a.y - b.y), side = small ? [] : ends.filter((e) => e.x > W - M.r - 90);
+    for (let k = 0; k < 40; k++) for (let i = 1; i < side.length; i++) { const gap = 32 - (side[i].at - side[i - 1].at); if (gap > 0) { side[i].at += gap / 2; side[i - 1].at -= gap / 2; } }
     for (const e of ends) {
       s += `<circle cx="${e.x}" cy="${e.y}" r="5" fill="var(${e.l.x.hue})" stroke="var(--color-panel)" stroke-width="2"/>`;
       if (small) s += `<text class="is-name halo" x="${e.x + 9}" y="${e.y + 4}">${fix(e.p.wins)}</text>`;
+      else if (!side.includes(e)) s += `<text class="is-name halo" x="${e.x + 10}" y="${e.y + 1}">${esc(e.l.x.m.name)}</text><text class="halo" x="${e.x + 10}" y="${e.y + 15}">${fix(e.p.wins)} ±${fix(e.p.half)}</text>`;
       else s += `<line x1="${e.x + 7}" y1="${e.y}" x2="${W - M.r + 10}" y2="${e.at}" stroke="var(--cds-chart-axis)"/><text class="is-name halo" x="${W - M.r + 14}" y="${e.at}">${esc(e.l.x.m.name)}</text><text x="${W - M.r + 14}" y="${e.at + 14}">${fix(e.p.wins)} ±${fix(e.p.half)}</text>`;
     }
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Running total of wins. ${esc(L.map((l) => `${l.x.m.name} ends on ${fix(l.pts[l.pts.length - 1].wins)}`).join(', '))}.">${s}<line class="z" id="wn-cross" y1="${M.t}" y2="${H - M.b}" visibility="hidden"/></svg>`;
@@ -182,9 +183,9 @@
       `<p class="wn-says">Against an ordinary stand-in he was worth <b>${range(c)} wins</b> in ${num(c.n)} matches: ${fix(c.bat)} with the bat and ${fix(c.bowl)} with the ball.${sure}</p>` +
       `<div class="wn-out">${C.FORMATS.filter((f) => (S.view === 'ALL' || f === S.view) && m.f[f]).map((f) => {
         const o = C.without(m, f), diff = Math.abs(o.own), bar = [['won', o.kept, 'won anyway'], ['his', o.gone, 'won because of him'], ['drew', o.drew, 'drawn or tied'], ['lost', o.lost, 'lost']];
-        return `<section><h4>${num(o.n)} ${C.LABEL[f]}: won ${o.won}, ${f === 'TEST' ? 'drew' : 'tied or no result'} ${o.drew}, lost ${o.lost}</h4><div class="wn-strip" role="img" aria-label="${bar.filter((b) => b[1] > 0).map((b) => `${fix(b[1])} ${b[2]}`).join(', ')}">${bar.filter((b) => b[1] > 0).map((b) => `<i class="${b[0]}" style="flex:${b[1].toFixed(2)}"></i>`).join('')}</div>` +
+        return `<section><h4>${num(o.n)} ${C.LABEL[f]}: won ${o.won}, ${f === 'TEST' ? 'drew' : 'tied'} ${o.drew}, lost ${o.lost}</h4><div class="wn-strip" role="img" aria-label="${bar.filter((b) => b[1] > 0).map((b) => `${fix(b[1])} ${b[2]}`).join(', ')}">${bar.filter((b) => b[1] > 0).map((b) => `<i class="${b[0]}" style="flex:${b[1].toFixed(2)}"></i>`).join('')}</div>` +
           `<p>${diff < .05 ? `With ${esc(side)}’s next man instead, about the same.` : `With ${esc(side)}’s next man instead: about ${fix(diff)} ${o.own > 0 ? 'fewer' : 'more'} ${diff >= .95 && diff < 1.05 ? 'win' : 'wins'}, give or take ${fix(o.half)}.`}</p></section>`;
-      }).join('')}</div><p class="wn-key"><span><i style="background:var(--c2)"></i>Won anyway</span><span><i style="background:var(--c1)"></i>Won because of him</span><span><i style="background:color-mix(in srgb,var(--c2) 35%,var(--color-panel))"></i>${S.view === 'TEST' ? 'Drawn or tied' : 'Drawn, tied'}</span><span><i style="background:var(--cds-chart-muted)"></i>Lost</span></p>`;
+      }).join('')}</div><p class="wn-key"><span><i style="background:var(--c2)"></i>Won anyway</span><span><i style="background:var(--c1)"></i>Won because of him</span><span><i style="background:color-mix(in srgb,var(--c2) 35%,var(--color-panel))"></i>${S.view === 'TEST' ? 'Drawn' : S.view === 'ALL' ? 'Drawn or tied' : 'Tied'}</span><span><i style="background:var(--cds-chart-muted)"></i>Lost</span></p>`;
   }
 
   function perYear() {
@@ -215,7 +216,7 @@
     const first = K.means[0], ar = K.means.find((k) => k.kind === 'all-rounder'), next = first === ar ? K.means[1] : first, se = (k) => { const v = K.men.filter((r) => r.kind === k.kind); return v.reduce((s, r) => s + (r.rate - k.mean) ** 2, 0) / v.length / v.length; };
     const gap = ar.mean - next.mean, noise = 1.645 * Math.sqrt(se(ar) + se(next)), both = K.both.slice(0, 3).map((r) => `${esc(r.m.name)} (${fix(r.x.bat)} and ${fix(r.x.bowl)})`);
     $('kinds-title').textContent = 'Are all-rounders worth more?';
-    $('kinds-says').innerHTML = `<b>${gap > noise ? `In ${many}, yes.` : gap < -noise ? `In ${many}, no.` : `In ${many}, not clearly.`}</b> Per 100 matches the average all-rounder brings ${fix(ar.mean)} wins and the average ${next.kind} ${fix(next.mean)}${Math.abs(gap) <= noise ? ', too close to separate' : ''}. Doing two jobs fairly well is worth about as much as doing one job well. ` +
+    $('kinds-says').innerHTML = `<b>${gap > noise ? `In ${many}, yes.` : gap > 0 ? `In ${many}, not clearly.` : `In ${many}, no.`}</b> Per 100 matches the average all-rounder brings ${fix(ar.mean)} wins and the average ${next.kind} ${fix(next.mean)}${Math.abs(gap) <= noise ? ', too close to separate' : ''}. Doing two jobs fairly well is worth about as much as doing one job well. ` +
       `Being clearly better than a stand-in at both is rare. The best at it, by wins with bat and with ball: ${both.slice(0, 2).join(', ')} and ${both[2]}.${S.view === 'ALL' ? ' This part uses Tests only.' : ''}`;
     $('kinds').innerHTML = K.means.map((k) => `<div${k === ar ? ' class="is-on"' : ''}><b>${{'all-rounder': 'All-rounders', batter: 'Batters', bowler: 'Bowlers', keeper: 'Keepers'}[k.kind]}</b><strong>${fix(k.mean)}</strong>wins per 100 ${many}. ${k.n} players with ${least} or more. Best: ${esc(k.best.m.name)}, ${fix(k.best.rate)}.</div>`).join('');
     scatter();
@@ -266,9 +267,9 @@
     $('proof').innerHTML = `<div><h3>The players add up to the side</h3><p>Add the wins of everyone who played for a side in a year and compare it with how often the side really won. Nothing forces the two to agree. The usual miss in a year, against the miss if you call every match a coin toss: Tests ${off(T)} wins, ODIs ${off(O)}, T20Is ${off(I)}.</p></div>` +
       `<div><h3>Last year’s wins say something about this year</h3><p>In years never used to build it, last year’s player wins beat last year’s results and last year’s averages in ODIs and T20Is. In Tests they did worse at first, over ${T.last.matches} matches. One second look, planned before running it and covering ${num(T.second.matches)} Tests from 1905–84 and 2024–26, put them ahead of both, but only just ahead of results.</p></div>` +
       `<div><h3>When he’s missing, results drop</h3><p>If the number is right, a side should lose that much when he sits out. Against what was promised, where 1 is exact, the drop was ${drop(T)}, ${drop(O)} and ${drop(I)}. So Tests and ODIs may be a little generous to stars.</p></div>`;
-    const cols = [['Tests', '2024–26', T.last], ['Tests', '1905–84 and 2024–26', T.second], ['ODIs', '2024–26', O.last], ['T20Is', '2024–26', I.last], ['T20 leagues', '2024–26', L.last]];
-    const rows = [['Which side is at home', 'coin'], ['Last year’s results', 'results'], ['Last year’s batting and bowling averages', 'averages'], ['Last year’s player wins', 'wins'], ['A rating from every past result', 'elo']];
-    $('guess').innerHTML = `<thead><tr><th scope="col">Guess made from</th>${cols.map((c) => `<th scope="col" class="tc-num">${c[0]}<br>${c[1]}<br>${num(c[2].matches)} matches</th>`).join('')}</tr></thead><tbody>${rows.map(([name, k]) => `<tr><td>${k === 'wins' ? `<b>${name}</b>` : name}</td>${cols.map((c) => `<td class="tc-num${k === 'wins' ? ' is-best' : ''}">${Math.round(c[2][k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    $('guess-says').innerHTML = `<b>T20 leagues failed.</b> Over ${num(L.last.matches)} league matches, last year’s player wins guessed no better than a coin, and neither did anything else that used one year. Squads change too much. So there is no IPL table here. <b>A rating from every past result beats player wins everywhere.</b> It knows which side is strong, though not who made it so. And in the ${O.last.matches} newest ODIs, simply backing the home side beat every guess made from one year.`;
+    const cols = [['Tests', T.last], ['Tests, 2nd look', T.second], ['ODIs', O.last], ['T20Is', I.last], ['T20 leagues', L.last]];
+    const rows = [['Who’s at home', 'coin'], ['Last year’s results', 'results'], ['Last year’s averages', 'averages'], ['Last year’s player wins', 'wins'], ['Every past result', 'elo']];
+    $('guess').innerHTML = `<thead><tr><th scope="col">Guess made from</th>${cols.map((c) => `<th scope="col" class="tc-num">${c[0]}<small>${num(c[1].matches)}</small></th>`).join('')}</tr></thead><tbody>${rows.map(([name, k]) => `<tr><td>${k === 'wins' ? `<b>${name}</b>` : name}</td>${cols.map((c) => `<td class="tc-num${k === 'wins' ? ' is-best' : ''}">${Math.round(c[1][k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    $('guess-says').innerHTML = `<b>T20 leagues failed.</b> Over ${num(L.last.matches)} league matches, last year’s player wins guessed no better than a coin, and neither did anything else that used one year. Squads change too much. So there is no IPL table here. <b>A rating built from every past result beats player wins everywhere.</b> It knows which side is strong, though not who made it so. And in the ${O.last.matches} newest ODIs, simply backing the home side beat every guess made from one year.`;
   }
 })();

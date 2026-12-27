@@ -48,31 +48,42 @@
     return rate(o);
   }
 
+  // How unsure k of his matches are, squared. Luck from match to match grows with the root of k; doubt about the yardstick itself (pitches, opponents,
+  // stand-ins) grows with k. Their sizes are set so that all his matches give the range of his career.
+  function doubt(x, k) {
+    const all = x.half ** 2, luck = Math.min(all, (Z * x.swing) ** 2 * x.n), part = k / x.n;
+    return luck * part + (all - luck) * part ** 2;
+  }
+  const unsure = (m, view, w, played) => Math.sqrt(formats(view).reduce((s, k) => s + (played[k] ? worth(k, view, w) ** 2 * doubt(m.f[k], played[k]) : 0), 0));
+  const plus = (a, b) => { const o = {...a}; for (const k in b) o[k] = (o[k] || 0) + b[k]; return o; };
+
   function seasons(g, m, view, w = 1) {
     const by = new Map();
     for (const k of formats(view)) for (const r of g.years[m.i][k] || []) {
-      const v = worth(k, view, w), o = by.get(r.year) || {first: r.year, last: r.year, n: 0, won: 0, drew: 0, bat: 0, bowl: 0, own: 0, lost: 0, sq: 0};
+      const v = worth(k, view, w), o = by.get(r.year) || {first: r.year, last: r.year, n: 0, won: 0, drew: 0, bat: 0, bowl: 0, own: 0, lost: 0, played: {}};
       for (const c of ['n', 'won', 'drew']) o[c] += r[c];
       for (const c of ['bat', 'bowl', 'own', 'lost']) o[c] += v * r[c];
-      o.sq += (v * m.f[k].swing) ** 2 * r.n;
+      o.played[k] = r.n;
       by.set(r.year, o);
     }
-    return [...by.values()].sort((a, b) => a.first - b.first).map(done);
+    return [...by.values()].sort((a, b) => a.first - b.first).map((o) => done(m, view, w, o));
   }
-  const done = (o) => { o.wins = o.bat + o.bowl; o.half = Z * Math.sqrt(o.sq); return rate(o); };
+  const done = (m, view, w, o) => { o.wins = o.bat + o.bowl; o.half = unsure(m, view, w, o.played); return rate(o); };
 
   // His best run of `span` calendar years, trimmed to the years he played.
-  function peak(ys, span = 5) {
+  function peak(g, m, view, w = 1, span = 5) {
+    const ys = seasons(g, m, view, w);
     let best = null;
     for (let i = 0; i < ys.length; i++) {
-      const o = {n: 0, won: 0, drew: 0, bat: 0, bowl: 0, own: 0, lost: 0, sq: 0, first: ys[i].first};
+      const o = {n: 0, won: 0, drew: 0, bat: 0, bowl: 0, own: 0, lost: 0, played: {}, first: ys[i].first};
       for (let j = i; j < ys.length && ys[j].first < ys[i].first + span; j++) {
-        for (const c of ['n', 'won', 'drew', 'bat', 'bowl', 'own', 'lost', 'sq']) o[c] += ys[j][c];
+        for (const c of ['n', 'won', 'drew', 'bat', 'bowl', 'own', 'lost']) o[c] += ys[j][c];
+        o.played = plus(o.played, ys[j].played);
         o.last = ys[j].first;
       }
       if (!best || o.bat + o.bowl > best.bat + best.bowl) best = o;
     }
-    return best && done(best);
+    return best && done(m, view, w, best);
   }
 
   function role(m, fmt) {
@@ -82,7 +93,7 @@
   // Over all three, he is what he was in the format he played most.
   const roleIn = (m, view) => role(m, view === 'ALL' ? FORMATS.filter((k) => m.f[k]).sort((a, b) => m.f[b].n - m.f[a].n)[0] : view);
 
-  const LISTS = {careers: 'Careers', years: 'Best years', peaks: 'Best five years', defeats: 'In defeats'};
+  const LISTS = {careers: 'Careers', years: 'Best years', peaks: 'Best 5 years', defeats: 'In defeats'};
   // q: {list, view, w, by: 'wins'|'rate', least, team, role, from, to, find}. The place of each man is his place before the search box narrows the list.
   function board(g, q) {
     const rows = [], find = q.find ? plain(q.find).trim() : '';
@@ -92,7 +103,7 @@
       if (!c || (q.role && roleIn(m, q.view) !== q.role)) continue;
       const add = (o) => { const mid = (o.first + o.last) / 2; if (o.n >= (q.least || 0) && (!q.from || mid >= q.from) && (!q.to || mid < q.to + 1)) rows.push({m, ...o}); };
       if (q.list === 'years') seasons(g, m, q.view, q.w).forEach(add);
-      else if (q.list === 'peaks') add(peak(seasons(g, m, q.view, q.w)));
+      else if (q.list === 'peaks') add(peak(g, m, q.view, q.w));
       else add(c);
     }
     const key = q.list === 'defeats' ? 'lost' : q.by || 'wins';
@@ -109,10 +120,10 @@
 
   // The line of a career: a point after each calendar year, by the year or by the matches played so far.
   function curve(g, m, view, w = 1) {
-    let wins = 0, n = 0, sq = 0;
+    let wins = 0, n = 0, played = {};
     const ys = seasons(g, m, view, w);
     if (!ys.length) return [];
-    return [{year: ys[0].first - 1, n: 0, wins: 0, half: 0}, ...ys.map((y) => { wins += y.wins; n += y.n; sq += y.sq; return {year: y.first, n, wins, half: Z * Math.sqrt(sq), got: y}; })];
+    return [{year: ys[0].first - 1, n: 0, wins: 0, half: 0}, ...ys.map((y) => { wins += y.wins; n += y.n; played = plus(played, y.played); return {year: y.first, n, wins, half: unsure(m, view, w, played), got: y}; })];
   }
 
   const AVERAGE = {bat: {least: {TEST: 40, ODI: 50, T20I: 30}, of: (x) => x.runs / x.outs, by: 1}, bowl: {least: {TEST: 100, ODI: 100, T20I: 40}, of: (x) => x.conc / x.wkts, by: -1}};
