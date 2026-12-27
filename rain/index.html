@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Rain shouldn’t change who’s winning: A fairer T20 target when overs are lost, compared with DLS.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A T20 rain calculator that keeps a chase as likely as it was, compared with Duckworth-Lewis-Stern, and the real matches where the target was most unfair.">
-<link rel="stylesheet" href="../assets/site.css?v=98cd1bf7">
+<link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
 <script>window.RAIN_DATA = "../data/rain/rain.json?v=69b8229c";</script>
 </head>
 <body>
@@ -30,6 +30,7 @@
   <details class="nav-more" data-on>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="../one-cricket/">One Cricket</a>
       <a href="../mystery/">Mystery Cricketer</a>
       <a href="../last-over/">The Last Over</a>
       <a href="../draft/">The Draft</a>
@@ -209,7 +210,7 @@
   <details class="tc-details">
     <summary>What we know and don’t</summary>
     <ul>
-      <li><b>Today’s DLS numbers aren’t public.</b> Ours is a rebuild from <span id="rr-targets"></span> real targets since 2015. When a chase was stopped, half its scores to win are within <span id="rr-median"></span> run of the official one, but some are off by several.</li>
+      <li><b>Today’s DLS numbers aren’t public.</b> Ours is a rebuild from <span id="rr-targets"></span> real targets since 2015. For chases that never restarted, <span id="rr-close"></span> of its scores are within two runs of the official one. Some miss by more.</li>
       <li><b>One-day matches are missing.</b> Our rule was clearly better than plain run rate there, but on 342 chases it wasn’t clearly better than D/L. So we don’t offer it.</li>
       <li><b>Our target depends on the chase so far.</b> A side well ahead gets a gentler one than a side behind. DLS ignores that.</li>
       <li><b>Both sides are taken as average.</b> The rule doesn’t know who’s batting next or how the pitch has changed.</li>
@@ -219,7 +220,7 @@
   </details>
 </div>
 <script src="../assets/rain-engine.js?v=8baeed37"></script>
-<script src="../assets/rain.js?v=0d86b740"></script>
+<script src="../assets/rain.js?v=ef93cf74"></script>
 
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
