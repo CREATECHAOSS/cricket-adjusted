@@ -21,7 +21,7 @@ NEAR = 60
 
 
 def write(name, x):
-    (DATA / f'{name}.json').write_text(json.dumps(x, separators=(',', ':'), ensure_ascii=False, default=lambda v: round(float(v), 1)), encoding='utf-8')
+    (DATA / f'{name}.json').write_text(json.dumps(x, separators=(',', ':'), ensure_ascii=False, allow_nan=False, default=lambda v: round(float(v), 1)), encoding='utf-8')
 
 
 def files(P, names):
@@ -57,14 +57,14 @@ def cases(P, names):
     m, k = m.merge(games), ['fmt', 'team', 'pid']
     s = spells(P)
     s = s[s.next.notna()]
-    lost = m[['fmt', 'team', 'no', 'pid_out', 'pid', 'real', 'margin', 'date']].rename(columns=dict(pid_out='man', pid='kept'))
-    j = s[k + ['no', 'next', 'missed', 'role', 'back', 'back_n', 'played']].rename(columns=dict(no='start', pid='man', role='as_a')).merge(lost, on=['fmt', 'team', 'man'])
+    lost = m[['fmt', 'team', 'no', 'pid_out', 'pid', 'real', 'margin', 'date', 'role']].rename(columns=dict(pid_out='man', pid='kept'))
+    j = s[k + ['no', 'next', 'missed', 'back', 'back_n', 'played', 'worth']].rename(columns=dict(no='start', pid='man')).merge(lost, on=['fmt', 'team', 'man'])
     j = j[(j.no >= j.start) & (j.no < j.next) & (j.margin > 0)]
-    a = j.groupby(['fmt', 'team', 'man', 'start']).agg(total=('real', 'sum'), games=('no', 'size'), margin=('margin', 'mean'), missed=('missed', 'first'), since=('date', 'min'), role=('as_a', 'first'), back=('back', 'first'), n=('back_n', 'first'),
+    a = j.groupby(['fmt', 'team', 'man', 'start']).agg(total=('real', 'sum'), games=('no', 'size'), margin=('margin', 'mean'), missed=('missed', 'first'), since=('date', 'min'), role=('role', lambda v: v.value_counts().index[0]), back=('back', 'first'), n=('back_n', 'first'), worth=('worth', 'first'),
                                                        played=('played', 'first'), who=('kept', lambda v: v.value_counts().index[0])).reset_index()
     for f in FMTS:
         for r in a[(a.fmt == f) & (a.games >= SPELL[f])].nlargest(12, 'total').itertuples():
-            out[f]['left'].append(dict(name=names[r.man], id=r.man, team=r.team, role=r.role, since=r.since, played=int(r.played), missed=int(r.missed), games=int(r.games), margin=round(r.margin, 1), kept=names[r.who], back=round(r.back, 1), n=int(r.n)))
+            out[f]['left'].append(dict(name=names[r.man], id=r.man, team=r.team, role=r.role, since=r.since, played=int(r.played), missed=int(r.missed), games=int(r.games), margin=round(r.margin, 1), kept=names[r.who], expected=round(r.worth, 1), back=round(r.back, 1), n=int(r.n)))
     x = P[P.picked].merge(games).merge(m[k + ['no', 'margin', 'real', 'pid_out']], how='left', on=k + ['no']).sort_values(k + ['no'], kind='stable')
     for (f, team, man), g in x.groupby(k, sort=False):
         good, best, i = (g.margin > 0).to_numpy(), None, 0
@@ -101,15 +101,24 @@ def follow(P):
     return out
 
 
-def unpicked(P, perf, names):
-    """Men never capped in any format by the end, with the highest T20 projection they ever had while playing."""
-    u = P[(P.fmt == 'T20I') & ~P.capped & ~P.capped_any]
+def unpicked(P):
+    """The best average projection of a man never capped, and how many such men there were (25 T20Is or more in which he was playing and not picked)."""
     capped = set(P[P.picked].pid)
-    u = u[~u.pid.isin(capped) & u.free]
-    a = u.groupby(['pid', 'team']).agg(n=('worth', 'size'), mean=('worth', 'mean'), first=('date', 'min'), last=('date', 'max'), role=('role', lambda v: v.mode()[0])).reset_index()
-    a = a[a.n >= 25].nlargest(15, 'mean')
-    L = perf[perf.fmt == 'LEAGUE'].groupby('pid').size()
-    return [dict(name=names[r.pid], id=r.pid, team=r.team, role=r.role, n=int(r.n), worth=round(r.mean, 1), first=r.first[:4], last=r.last[:4], games=int(L[r.pid])) for r in a.itertuples()]
+    u = P[(P.fmt == 'T20I') & ~P.capped & ~P.capped_any & P.free & ~P.pid.isin(capped)].groupby('pid').worth.agg(['size', 'mean'])
+    u = u[u['size'] >= 25]
+    return dict(men=len(u), best=float(u['mean'].max()), above=int((u['mean'] > 0).sum()))
+
+
+def card(P, pid, team, fmt='T20I'):
+    """The home page's picture: one man's career as the page draws it."""
+    g = P[(P.pid == pid) & (P.team == team) & (P.fmt == fmt) & (P.picked | P.free)].sort_values('date')
+    x, lo, hi = np.linspace(150, 900, len(g)), g.worth.min(), g.worth.max()
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#1d3a34"/><stop offset="1" stop-color="#0c1c1a"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>']
+    y = lambda v: 420 - (v - lo) / (hi - lo) * 280
+    out += [f'<path d="M110 {y(v):.0f}H920" stroke="#35564f" stroke-width="2"/><text x="96" y="{y(v) + 9:.0f}" font-size="26" fill="#b5cbc5" text-anchor="end">{"+" if v else ""}{v}</text>' for v in range(max(0, int(np.ceil(lo))), int(hi) + 1)]
+    out += [f'<circle cx="{a:.0f}" cy="{y(w):.0f}" r="8" ' + ('fill="#f2b15c"/>' if p else 'fill="#0f2521" stroke="#f1ede2" stroke-width="3"/>') for a, w, p in zip(x, g.worth, g.picked)]
+    out.append('<circle cx="122" cy="490" r="8" fill="#f2b15c"/><text x="142" y="499" font-size="26" fill="#f1ede2">picked</text><circle cx="262" cy="490" r="8" fill="none" stroke="#f1ede2" stroke-width="3"/><text x="282" y="499" font-size="26" fill="#f1ede2">left out</text><text x="920" y="499" font-size="26" fill="#b5cbc5" text-anchor="end">Kuldeep Yadav, T20Is</text></svg>')
+    (DATA.parent / 'home/selectors.svg').write_text('\n'.join(out), encoding='utf8', newline='\n')
 
 
 def main():
@@ -119,14 +128,19 @@ def main():
     late = pd.to_datetime(P.date) > pd.Timestamp(end) - pd.Timedelta(days=NEAR)
     P.loc[late & P.until.gt(NEAR), 'until'] = NEAR              # the last two months: nobody's next match is known yet
     P['free'] = (P.since <= NEAR) & (P.until <= NEAR)
+    q = P[P.picked].groupby(['fmt', 'role'])[['worth', 'did']].mean()          # everything on the page is against the usual man picked in that role
+    usual = P[['fmt', 'role']].merge(q.reset_index(), how='left', on=['fmt', 'role'])
+    P['worth'], P['did'] = P.worth - usual.worth.to_numpy(), (P.did - usual.did.to_numpy()).where(P.picked, 0)
     names = pd.read_parquet(WORK / 'people.parquet').set_index('pid').name.to_dict()
     check = json.loads((DATA / 'check.json').read_text(encoding='utf-8'))
     made = cases(P, names)
-    page = dict(through=end, check=check, follow=follow(P), cases=made, unpicked=unpicked(P, pd.read_parquet(WORK / 'perf.parquet', columns=['fmt', 'pid']), names),
+    page = dict(through=end, check=check, follow=follow(P), cases=made, unpicked=unpicked(P),
                 total=dict(matches=len(P[['fmt', 'date', 'team', 'opp']].drop_duplicates()), first=P.date.min()[:4], choices=int((~P.picked).sum()), drops=sum(d['drops'] for d in check['drops'].values()), back=sum(d['returned'] for d in check['drops'].values())),
                 teams=sorted(P.team.unique()))
     page['total']['men'] = files(P, names)
+    page['start'] = dict(TEST='k:12894', ODI='k:60806', T20I='k:67609')           # who the page opens on: Ashwin, Samson, Kuldeep Yadav
     write('page', page)
+    card(P, 'k:67609', 'India')
     return page
 
 
@@ -137,4 +151,4 @@ if __name__ == '__main__':
         print(f, *d['follow'][f][:12], sep='\n  ')
         for k in ('left', 'kept'):
             print(k, pd.DataFrame(d['cases'][f][k]).drop(columns='id').to_string(), sep='\n')
-    print(pd.DataFrame(d['unpicked']).to_string())
+    print(d['unpicked'])

@@ -16,6 +16,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
+- **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -89,6 +90,7 @@ Three things still need a person:
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
+| `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, run by hand: The Selectors (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -497,6 +499,26 @@ python scripts/rain_test.py WORK practice          # or final; add 1, 2, 3 or 4 
 python scripts/rain_real.py WORK WORK/real.json
 python scripts/rain_build.py WORK wickets 0        # then 1 and 2
 python scripts/rain_build.py WORK
+```
+
+### The Selectors
+
+`selectors/` sets every men's international side since 1990 beside the men who could have played. `scripts/selectors_model.py` projects what each was likely to do next from earlier matches only: his record in every format and in T20 leagues over several memories, age, workload and time away. The rule (`scripts/selectors_judge.py`) was chosen on matches up to 2014 and committed before 2015–2026 was opened.
+
+- **Batting projections pass.** Against career average plus last-ten average, squared error falls in all three formats, ranges above nought. The gain is 19% of what the simple rule itself explains in Tests, 20% in ODIs and 39% in T20Is. One match is still mostly luck: the correlation is 0.31, 0.21 and 0.15.
+- **Bowling projections don't.** Ahead in all three formats, but the ranges touch nought, so the page projects bowlers by the simple rule.
+- **Selectors can't be called wrong.** Where the numbers rated a man left out for five Tests, or ten ODIs or T20Is, above somebody picked in his role, he came back and beat that man by 3.7 runs a match in Tests (−2.3 to 8.9), 0.2 in ODIs (−1.1 to 1.6) and 0.8 in T20Is (0.0 to 1.6). All together that is 0.038 of a match's spread (−0.002 to 0.074). It had to be above nought. Bigger gaps did mean bigger differences in ODIs and T20Is.
+- **The first run passed** (0.054, 0.017 to 0.089; `data/selectors/first_run.json`). It used the bowling model that then failed its own test. With the simple rule for bowling it still passed, just (0.001 to 0.077). Then Afghans and associate players were found among the uncapped men of other countries, and mending that took it under. No rule or setting was changed.
+- **Matches are counted, not men.** A man who fails on his return is dropped again quickly, so averaging men makes every recall look a mistake: it turned a fair result into "13 runs worse" on the early years.
+- **Who never got the chance: no answer.** Only T20 leagues are on file, and 62 uncapped men did no better there the next season than those picked. Men with caps who were left out did do better in leagues, by 0.8 runs a match (0.2 to 1.5).
+- **Countries differ in how far picks follow the numbers**, and it repeats between odd and even years (rank correlation 0.79). That isn't the same as picking best: resting players counts against a side.
+- **1,586 of 3,214 long absences since 2015 never ended.** They are counted and never scored.
+
+```
+python scripts/heavy.py --need 2 scripts/selectors_data.py     # needs raw/; writes .refresh/selectors/
+python scripts/heavy.py --need 2 scripts/selectors_picks.py build
+python scripts/heavy.py --need 2 scripts/selectors_judge.py    # data/selectors/check.json
+python scripts/selectors_page.py                               # the page's files and the home picture
 ```
 
 ### Frozen T20 forecasts

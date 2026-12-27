@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from cricsheet_io import FULL_MEMBERS
-from selectors_model import CRAFTS, FMTS, HELD, MEMORY, RIDGE, START, WORK, design, everything, features, fit, lessons
+from selectors_model import CRAFTS, FMTS, HELD, MEMORY, RIDGE, START, WORK, days, design, everything, features, fit, lessons
 
 HOME = dict(SMA='India', NTB='England', BBL='Australia', BPL='Bangladesh', CPL='West Indies', LPL='Sri Lanka', PSL='Pakistan', SAT='South Africa', IPL='India')
 PLAIN = ('bowl',)                                              # the model did not clearly beat the simple rule for bowling in any format after 2015, so bowling uses the simple rule
@@ -73,9 +73,9 @@ def project(P, fmt, perf, st, people, usage, first, last, simple=()):
 
 
 def roles(P, usage, people, keepers):
-    P['day'], P['row'] = pd.to_datetime(P.date), np.arange(len(P))
+    P['day'], P['row'] = days(P.date), np.arange(len(P))
     P = pd.merge_asof(P.sort_values('day', kind='stable'), usage[['pid', 'day', 'bowls', 'bats']], on='day', by='pid', allow_exact_matches=False)
-    k = keepers.assign(day=pd.to_datetime(keepers.date), kept=pd.to_datetime(keepers.date))[['pid', 'day', 'kept']].sort_values('day')
+    k = keepers.assign(day=days(keepers.date), kept=days(keepers.date))[['pid', 'day', 'kept']].sort_values('day')
     P = pd.merge_asof(P, k, on='day', by='pid', allow_exact_matches=False).sort_values('row').reset_index(drop=True)
     P[['bowls', 'bats']] = P[['bowls', 'bats']].fillna(0)
     who = people.set_index('pid')

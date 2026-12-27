@@ -191,6 +191,7 @@ def main():
     P.index = 'k:' + P.player_id.astype(int).astype(str)
     people = pd.DataFrame(dict(pid=ids))
     people['name'] = people.pid.map(names)
+    people['name'] = people.name.fillna(people.pid.map(P.player_name))          # men who never batted or bowled
     people['born'], people['bats'], people['bowls'] = people.pid.map(P.dob), people.pid.map(P.batting_style), people.pid.map(P.bowling_style)
     back = {k: c for c, k in link.items()}
     people['cs'] = [back.get(p, p[2:] if p.startswith('c:') else None) for p in ids]

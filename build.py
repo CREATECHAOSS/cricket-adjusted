@@ -19,6 +19,7 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
+    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
     for f in out.values():
         if 'last' in f:
@@ -52,6 +53,7 @@ NAV = """<nav class="site-nav">
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
       <a href="{root}rain/"{a}>The Rain Rule</a>
+      <a href="{root}selectors/"{q}>The Selectors</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -59,10 +61,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohca'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohca') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohcaq'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohcaq') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'q': 'selectors', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -304,6 +306,42 @@ def rain_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+</main>
+</body>
+</html>
+"""
+
+def selectors_page(body, repo):
+    """The Selectors: assets/selectors.js fetches the numbers (scripts/selectors_page.py); the figures in the text come from the same files."""
+    for asset in ('assets/theme.css', 'assets/selectors-core.js', 'assets/selectors.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    at = 'data/selectors/'
+    p = json.load(open(at + 'page.json', encoding='utf-8'))
+    t, c = p['total'], p['check']
+    bat = {f: c['projections'][f + ' bat'] for f in ('TEST', 'ODI', 'T20I')}
+    out, share = c['league']['left out'], {f: round(100 * b['r_model'] ** 2) for f, b in bat.items()}
+    words = dict(sides=f"{t['matches']:,}", drops=f"{t['drops']:,}", men=f"{t['men']:,}", gone=f"{t['drops'] - t['back']:,}", bats=f"{sum(b['matches'] for b in bat.values()):,}", batgain=f"{bat['TEST']['gain']:.0f}%", batgain_odi=f"{bat['ODI']['gain']:.0f}%",
+                 batgain_t20=f"{bat['T20I']['gain']:.0f}%", share=f"about {share['TEST']}% in Tests, {share['ODI']}% in ODIs and {share['T20I']}% in T20Is", league=out['gain'], league_lo=f"{out['range'][0]:.1f}", league_hi=f"{out['range'][1]:.1f}",
+                 never=c['league']['never capped']['men'], repo=repo)
+    for k, v in words.items():
+        body = body.replace('{{SL_%s}}' % k.upper(), str(v))
+    far = lambda f: f'../{at}{f}.json?v=' + ver(f'{at}{f}.json')
+    data = dict(page=far('page'), players=far('players'), files={f[:-5]: far(f[:-5]) for f in sorted(os.listdir(at)) if f.startswith(('TEST-', 'ODI-', 'T20I-'))})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Selectors: would the numbers pick a better side?</title>
+<meta name="description" content="Every men’s international side since 1990 beside the men left out, with what each was likely to do next from earlier matches alone. Look up any player or match.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SELECTORS_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('q')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['q'])}
 </main>
 </body>
 </html>
@@ -561,6 +599,9 @@ if __name__ == '__main__':
     os.makedirs('rain', exist_ok=True)
     a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
     open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
+    os.makedirs('selectors', exist_ok=True)
+    q = selectors_page(open('src/selectors_page.html', encoding='utf-8').read(), repo)
+    open('selectors/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))

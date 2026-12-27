@@ -27,6 +27,10 @@ RIDGE, MEMORY = 5000, 25                                       # chosen on years
 LEAST = dict(TEST=60, ODI=18, T20I=12, LEAGUE=12)             # balls that count as a proper spell
 
 
+def days(x):
+    return pd.to_datetime(x).astype('datetime64[s]')
+
+
 def states(perf, craft):
     """After each of his matches in each kind of cricket: how many, and his mean over several memories. Sorted by date."""
     x = perf[perf[craft].notna()].sort_values(['fmt', 'pid', 'date'], kind='stable')
@@ -54,11 +58,11 @@ def states(perf, craft):
 def features(ask, st, people, usage):
     """ask: rows of (pid, date). What was known about him the day before."""
     f = ask[['pid', 'date']].reset_index(drop=True).copy()
-    f['i'], f['day'] = np.arange(len(f)), pd.to_datetime(f.date)
+    f['i'], f['day'] = np.arange(len(f)), days(f.date)
     f = f.sort_values('day', kind='stable')
     for fam in FAMILIES:
         s = st[st.fmt == fam].drop(columns='fmt').drop_duplicates(['pid', 'date'], keep='last')
-        s = s.assign(day=pd.to_datetime(s.date)).drop(columns='date').sort_values('day', kind='stable')
+        s = s.assign(day=days(s.date)).drop(columns='date').sort_values('day', kind='stable')
         s = s.assign(seen=s.day).rename(columns={c: f'{fam}_{c}' for c in ('n', 'all', 'ten', 'h15', 'h50', 'seen')})
         f = pd.merge_asof(f, s, on='day', by='pid', allow_exact_matches=False)
         f[f'{fam}_gap'] = ((f.day - f[f'{fam}_seen']).dt.days / 365.25).clip(0, 6).fillna(6)
@@ -74,7 +78,7 @@ def used(perf):
     """What he had been asked to do lately, over his last twenty matches of any sort: shares of an innings bowled and faced, how often he bowled a proper spell and how often he batted."""
     x = perf.sort_values(['pid', 'date'], kind='stable')
     size = x.fmt.map(dict(TEST=500, ODI=60, T20I=24, LEAGUE=24))
-    a = pd.DataFrame(dict(pid=x.pid, day=pd.to_datetime(x.date), share=(x.balls.fillna(0) / size).clip(0, 1), runs_share=(x.faced.fillna(x.runs * 2).fillna(0) / size).clip(0, 1),
+    a = pd.DataFrame(dict(pid=x.pid, day=days(x.date), share=(x.balls.fillna(0) / size).clip(0, 1), runs_share=(x.faced.fillna(x.runs * 2).fillna(0) / size).clip(0, 1),
                           bowls=(x.balls.fillna(0) >= x.fmt.map(LEAST)).astype(float), bats=x.bat.notna().astype(float)))
     k = ['share', 'runs_share', 'bowls', 'bats']
     a[k] = a.groupby('pid')[k].rolling(20, min_periods=1).mean().reset_index(level=0, drop=True)

@@ -379,6 +379,24 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
+def selectors(page, shot):
+    page.locator('#sl-man circle').first.wait_for()
+    page.locator('.sl-sides li').first.wait_for()
+    shot('all', full_page=True)
+    page.get_by_role('button', name='ODIs', exact=True).click()
+    page.locator('#sl-find').fill('samson')
+    page.locator('#sl-hits button').first.wait_for()
+    page.locator('#sl-find').scroll_into_view_if_needed()
+    shot('search')
+    page.locator('#sl-hits button').first.click()
+    page.locator('#sl-man').get_by_text('SV Samson').wait_for()
+    page.get_by_role('button', name='Tests', exact=True).click()
+    page.locator('#sl-choose select').first.select_option('England')
+    page.locator('#sl-match h3').get_by_text('England v').wait_for()
+    page.locator('details.tc-card summary').click()
+    shot('tests', full_page=True)
+
+
 def rain(page, shot):
     page.locator('.rr-rules').wait_for()
     shot('top')
@@ -405,7 +423,7 @@ def one_cricket(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
