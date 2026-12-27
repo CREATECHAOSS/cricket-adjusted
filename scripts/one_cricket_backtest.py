@@ -15,6 +15,10 @@ Settled on the 2012-2020 debuts and written down before 2021-2026 were looked at
   (a) the loss over all four outcomes (out, small runs, fours, sixes) beats the newcomer and the regression, 95% range above nothing;
   (b) neither the loss on wickets nor the loss on runs is worse than either of those two;
   (c) the 80% ranges hold between 75% and 85% of the time, over the four outcomes together.
+
+Situations (add `phase` or `style`): a man's first overs in a phase, or first balls from pace or spin, that he has never met in that
+format. Same settings, nothing tuned for it. Written down before any of it was run: being out and way of scoring are judged apart here,
+and each passes only if it beats the newcomer and the regression, 95% range above nothing, on 2012-2020 and then on 2021-2026.
 """
 import sys
 from pathlib import Path
@@ -31,7 +35,26 @@ RUNS = np.array([0, 1, 4, 6.])
 PRIOR = np.array([10, 60, 25, 12.])
 IDS = np.load(root() / 'one_cricket' / 'balls.npz')['ids']
 LATER, FIRST = {}, {}
-LIKE = np.where(np.arange(T * M) >= 2 * M, np.arange(T * M) % M, -1)
+VIEWS = {'comp': TASKS, 'phase': [f'{k} {p}' for k in ('Test', 'ODI', 'T20') for p in ('start', 'middle', 'end')],
+         'style': [f'{k} v {s}' for k in ('Test', 'ODI', 'T20') for s in ('pace', 'spin')]}
+
+
+def view(name):
+    """Choose what a cell is: a competition, or a phase or kind of bowling within Tests, ODIs and all T20s together."""
+    global VIEW, NAMES, T, LIKE
+    VIEW, NAMES = name, VIEWS[name]
+    T = len(NAMES)
+    c = np.arange(T * M)
+    LIKE = np.where(c >= 2 * M, c % M, -1) if name == 'comp' else np.full(T * M, -1)
+
+
+def cell(task, style, phase):
+    """Cell of each row, -1 where it has none (a bowler of unknown kind)."""
+    kind = np.minimum(task, 2)
+    return task if VIEW == 'comp' else kind * 3 + phase if VIEW == 'phase' else np.where(style < 2, kind * 2 + style, -1)
+
+
+view('comp')
 OPT = dict(k=6, tau=12., ridge=30., rounds=40, pool=1000., pf=1., g=1, minballs=200, sel=1e9, tpen=200., rpen=50., pairs=0)
 
 
@@ -40,21 +63,21 @@ def table(name, who, tau, now, n):
     z = np.load(root() / 'one_cricket' / f'upto_{name}.npz')
     k, v = (z['kb'], z['vb']) if who == 'bat' else (z['kw'], z['vw'])
     w = np.exp(-(now - k[:, 2] - .5).clip(0) / tau)[:, None]
-    cell = k[:, 0] * T + k[:, 1]
-    s = np.stack([np.bincount(cell, x, n * T) for x in np.concatenate([v * w, v], 1).T], 1).reshape(n, T, -1)
+    t = cell(k[:, 1], k[:, 3], k[:, -1])
+    s = np.stack([np.bincount((k[:, 0] * T + t)[t >= 0], x[t >= 0], n * T) for x in np.concatenate([v * w, v], 1).T], 1).reshape(n, T, -1)
     nv = v.shape[1]
     o, e, raw = s[..., :M], s[..., M:2 * M], s[..., nv:]
     # where he comes in, by kind of format, and how much he bowls
     kb, vb, kw, vw = z['kb'], z['vb'], z['kw'], z['vw']
     side = []
-    for tasks in ((0,), (1,), tuple(range(2, T))):
+    for tasks in ((0,), (1,), tuple(range(2, 14))):
         u = np.isin(kb[:, 1], tasks)
         i, d = np.bincount(kb[u, 0], vb[u, 9], n), np.bincount(kb[u, 0], vb[u, 10], n)
         side.append((np.where(i > 0, d / np.maximum(i, 1), np.nan), 6. / np.maximum(i, 1)))
     inns, spells = np.bincount(kb[:, 0], vb[:, 9], n), np.bincount(kw[:, 0], vw[:, 9], n)
     side.append((np.where(inns + spells > 0, np.log((spells + 1) / (inns + 1)), np.nan), 1. / np.maximum(inns + spells, 1)))
     if who == 'bowl':
-        for tasks in ((1,), tuple(range(2, T))):              # share of his balls at the start and at the end
+        for tasks in ((1,), tuple(range(2, 14))):              # share of his balls at the start and at the end
             for p in (0, 2):
                 u = np.isin(kw[:, 1], tasks)
                 b = np.bincount(kw[u, 0], vw[u, 8], n)
@@ -69,6 +92,8 @@ class Later:
     def __init__(self, who):
         z = np.load(root() / 'one_cricket' / 'innings.npz')
         k, v = z[f'k_{who}'], z[f'v_{who}']
+        c = cell(k[:, 1], k[:, 5], k[:, 6])
+        k, v = np.c_[k[:, 0], c, k[:, 2:]][c >= 0], v[c >= 0]
         key = ((k[:, 0].astype('int64') * T + k[:, 1]) * 11000 + k[:, 2]) * 60000 + k[:, 3] * 4 + k[:, 4]
         u, at, inv = np.unique(key, return_index=True, return_inverse=True)
         self.p, self.t, self.day = k[at, 0], k[at, 1], k[at, 2]
@@ -190,7 +215,7 @@ def run(who, opt, years, stop):
 def losses(pred, O, E, phi):
     """Per debut: Poisson deviance of wickets, squared error of runs over its expected scatter."""
     mu = E * np.exp(pred)
-    dev = lambda o, m: 2 * (np.where(o > 0, o * np.log(np.maximum(o, 1e-9) / m), 0) - (o - m))
+    dev = lambda o, m: 2 * (np.where(o > 0, o * np.log(np.maximum(o, 1e-9) / np.maximum(m, 1e-9)), 0) - (o - m))
     runs, rh = O @ RUNS, mu @ RUNS
     return np.stack([dev(O[:, 0], np.maximum(mu[:, 0], 1e-9)), dev(O[:, 1], mu[:, 1]) / phi[1] + dev(O[:, 2], mu[:, 2]) / phi[2] + dev(O[:, 3], np.maximum(mu[:, 3], 1e-9)) / phi[3],
                      (runs - rh)**2 / np.maximum((E * RUNS**2 * phi).sum(1), 1e-9)], 1)
@@ -218,8 +243,8 @@ def report(R, pred, O, E, inn, phi):
     for t in range(T):
         u = R['t'] == t
         if u.any():
-            out['by'][TASKS[t]] = [int(u.sum())] + [round(float((L[k][u, j] - L['model'][u, j]).mean()), 3) for j in (0, 1, 3) for k in ('newcomer', 'regression')]
-            print(f'     {TASKS[t]:5s}', out['by'][TASKS[t]])
+            out['by'][NAMES[t]] = [int(u.sum())] + [round(float((L[k][u, j] - L['model'][u, j]).mean()), 3) for j in (0, 1, 3) for k in ('newcomer', 'regression')]
+            print(f'     {NAMES[t]:5s}', out['by'][NAMES[t]])
     # calibration: does the 80% range for his count hold 80% of the time?
     for j in range(M):
         mu = E[:, j] * np.exp(pred['model'][:, j])
@@ -228,6 +253,14 @@ def report(R, pred, O, E, inn, phi):
         big = E[:, j] > 5
         out['cover'][MET[j]] = [int(big.sum()), round(float(np.mean(np.abs(q[big]) < 1.2816)), 3)]
         print(f'  {MET[j]}: spread of (real - said)/stated sd {q[big].std():.2f}, inside 80% range {np.mean(np.abs(q[big]) < 1.2816):.3f}, mean {q[big].mean():+.2f}, n {big.sum()}')
+    # and the runs, from the three ways of scoring together
+    mu = E * np.exp(pred['model'])
+    sd = np.sqrt(((phi * mu + mu**2 * (np.exp(R['var']) - 1)) * RUNS**2)[:, 1:].sum(1))
+    q, big = (O @ RUNS - mu @ RUNS) / np.maximum(sd, 1e-9), E.sum(1) > 60
+    out['cover']['runs'] = [int(big.sum()), round(float(np.mean(np.abs(q[big]) < 1.2816)), 3)]
+    print(f'  runs: inside 80% range {out["cover"]["runs"]}, spread {q[big].std():.2f}, mean {q[big].mean():+.2f}')
+    miss = {k: np.abs(np.log((O[big] @ RUNS + 1) / ((E * np.exp(v))[big] @ RUNS + 1))) for k, v in pred.items()}
+    print('  typical miss on runs a ball, 60+ expected events: ' + ', '.join(f'{k} {100 * np.median(v):.1f}%' for k, v in miss.items()))
     return out
 
 
@@ -238,7 +271,8 @@ if __name__ == '__main__':
         if '=' in a:
             k, v = a.split('=')
             opt[k] = type(OPT[k])(float(v))
-    print(who, opt)
+    view(next((a for a in sys.argv if a in VIEWS), 'comp'))
+    print(who, VIEW, opt)
     years, stop = (range(2021, 2027), 2028) if final else (range(2012, 2021), 2021)
     R, pred, O, E, inn, phi = run(who, opt, list(years), stop)
     report(R, pred, O, E, inn, phi)
