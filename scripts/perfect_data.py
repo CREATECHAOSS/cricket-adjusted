@@ -21,9 +21,9 @@ ENDS = ['dot', 'one', 'two', 'four', 'six', 'wicket']          # two = 2 or 3; f
 WORTH = {'T20': 7., 'ODI': 18.}                                # runs a wicket costs, only for ranking who is still to bat
 
 
-def elevens(g):
+def elevens(g, comps=None):
     rows = []
-    for c in GROUPS[g]:
+    for c in comps or GROUPS[g]:
         with zipfile.ZipFile(root() / FILES.get(c, f'leagues/{c.lower()}_male_json.zip')) as z:
             for n in z.namelist():
                 if n.endswith('.json'):
@@ -33,8 +33,28 @@ def elevens(g):
     return pd.DataFrame(rows, columns='comp mid team pid name'.split())
 
 
-def balls(g):
-    d = load(g, [c for c in COLS if c not in ('non', 'bowler', 'toss_won', 'ball', 'nb')])
+def fresh():
+    """Men's T20 internationals with at least one side that is not a full member: in no other file of this project."""
+    import every_ball
+    with zipfile.ZipFile(root() / FILES['T20I']) as z:
+        names = [n for n in z.namelist() if n.endswith('.json')]
+        teams = {t for n in names for t in json.loads(z.read(n))['info']['teams']}
+    known, write, got = every_ball.FULL_MEMBERS, pd.DataFrame.to_parquet, []
+    every_ball.FULL_MEMBERS = teams                                   # let everybody in, catch the table instead of writing it
+    pd.DataFrame.to_parquet = lambda d, *_, **__: got.append(d)
+    try:
+        every_ball.build('T20I')
+    finally:
+        every_ball.FULL_MEMBERS, pd.DataFrame.to_parquet = known, write
+    d = got[0]
+    return d[~(d.bat.isin(known) & d.bowl.isin(known))].assign(comp='T20A')
+
+
+def balls(g, extra=None):
+    keep = [c for c in COLS if c not in ('non', 'bowler', 'toss_won', 'ball', 'nb')]
+    d = load(g, keep)
+    if extra is not None:
+        d = pd.concat([d, extra[keep]], ignore_index=True)
     d = d[(d.overs == FULL[g]) & (d.inn < 2)].sort_values(['date', 'comp', 'mid', 'inn'], kind='stable').reset_index(drop=True)
     d['m'] = pd.factorize(d.comp + d.mid.astype(str))[0]
     d['i'] = d.m * 2 + d.inn
@@ -96,6 +116,8 @@ def features(d, g):
     val = pd.DataFrame({'p': s, 'm': m, 'v': R[:, 6] - WORTH[g] * R[:, 5], 'n': f * 1.}).groupby(['p', 'm'])[['v', 'n']].sum()
     run = val.groupby(level=0).cumsum().reset_index().sort_values('m')
     x = elevens(g)
+    if (d.comp == 'T20A').any():
+        x = pd.concat([x, x[x.comp == 'T20I'].assign(comp='T20A')])
     mm = d.groupby(['comp', 'mid']).m.first()
     x['m'] = mm.reindex(pd.MultiIndex.from_frame(x[['comp', 'mid']])).to_numpy()
     x = x.dropna(subset='m').astype({'m': int})
@@ -124,10 +146,17 @@ def features(d, g):
 
 
 if __name__ == '__main__':
-    g, work = sys.argv[1], Path(sys.argv[2])
+    name, work = sys.argv[1], Path(sys.argv[2])                       # T20, ODI, or T20A: the matches with an associate side
+    g = name[:3]
     work.mkdir(parents=True, exist_ok=True)
-    d = balls(g)
+    d = balls(g, fresh() if name == 'T20A' else None)
     out, ids = features(d, g)
+    if name == 'T20A':
+        q = (d.comp == 'T20A').to_numpy()
+        d, out = d[q].reset_index(drop=True), {k: v[q] for k, v in out.items()}
+        d['m'] = pd.factorize(d.m)[0]
+        d['i'] = d.m * 2 + d.inn
+    g = name
     np.savez(work / f'{g}.npz', **out)
     ids.to_csv(work / f'{g}_ids.csv', index=False)
     small = {c: 'int16' for c in 'over legal runs extras byes down sc bf final first tgt blen left year k tot'.split()}

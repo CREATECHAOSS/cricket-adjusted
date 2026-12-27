@@ -24,6 +24,20 @@ clustered by match.
             seasons before 2022 it had no power in T20 (slope 0.3 ± 1.1) and pointed the wrong way in ODIs (-0.7 ± 0.25), because
             sides hardly differ from day to day in how much risk they take, and what does differ is mostly how easy the day is.
 
+Result, 27 December 2026: T20 passed 1's trade and runs, 2 (1.09 ± 0.23), 3 (2.58 ± 0.84) and both halves of 4, but NOT the wickets half
+of 1 (interval -0.00035 to +0.00111 a ball), so by this rule neither T20 innings is published. ODIs failed 1 and the chases' half of 4.
+
+The wickets half was badly built. It fails on the very seasons it was fitted on (-0.0001 to +0.0011), so no true model could pass: one
+size of push, measured in overs 7 to 16, was used for the whole chase, though luck moves the first and the last overs half as much. That
+should have been checked before the run. Matches already judged can't be judged again with a mended test, so:
+
+The second rule, written on 27 December 2026 before any of these matches was looked at. `python scripts/perfect_test.py T20 WORK 2022 --second`
+judges the same T20 plan, fitted before 2022 as before, on the men's T20 internationals with at least one associate side (about 2,500, in
+no other file of this project; the T20A step of perfect_data.py). Tests 1 to 4 as above with one change: the push is measured on the old
+seasons for overs 1-6, 7-11, 12-16 and 17-20 apart. On the old seasons the mended wickets half gives +0.0006 to +0.0014. T20 chases are published
+only if tests 1, 2 and the chases' half of 4 all pass here too, first innings only if 1, 3 and their half of 4 do; and the page and the
+README must say that the first rule was failed.
+
 Before 2022, where all this was worked out, test 2 gave 0.88 ± 0.18 (standard error) in T20 and 0.55 ± 0.37 in ODIs, and test 3
 0.60 ± 0.73 and -1.6 ± 1.0. ODIs have a quarter of the judged balls, so they are likely to fail for want of matches.
 """
@@ -56,6 +70,7 @@ class Judge:
     def __init__(self, g, work, judged):
         self.g, self.J, self.t20 = g, judged, g == 'T20'
         self.d, self.F = pd.read_parquet(work / f'{g}.parquet'), dict(np.load(work / f'{g}.npz'))
+        self.fresh = None                                           # second rule: where the matches never used before are
         self.old = json.loads((work / f'{g}_trade_{judged}.json').read_text())
         c = self.old['clean']
         self.power, self.ends = c['power'], c['ends']
@@ -64,9 +79,13 @@ class Judge:
         self.plan = Plan(g, self.u, self.ends, self.power)
         self.usual = self.plan.first('usual')
         self.k = np.mean([x['d_risk'] / x['risk'] / (1 - x['risk']) for x in self.old['rows'] if x['why'] == 'target' and 'all' in x['where']])
+        self.phases = [0, 6, 11, 16, 20] if self.t20 else [0, 10, 25, 40, 50]
+        self.ks = None                                              # second rule: how far luck moves each part of a chase, from the old seasons
         self.kt = np.mean([x['d_risk'] / x['risk'] / (1 - x['risk']) for x in self.old['rows'] if x['why'] == 'tail'])
 
     def part(self, new=True):
+        if new and self.fresh:
+            return pd.read_parquet(self.fresh / 'T20A.parquet'), dict(np.load(self.fresh / 'T20A.npz'))
         q = (self.d.year >= self.J if new else self.d.year < self.J).to_numpy()
         return self.d[q].reset_index(drop=True), {k: v[q] for k, v in self.F.items()}
 
@@ -94,7 +113,14 @@ class Judge:
         base = [np.c_[gain, gain**2].astype('float32'), t.who, np.nan_to_num(t.F['ven']), self.early(f, t), t.when, t.over, t.down]
         # 1b: old curve against flat, runs and wickets of whole chases
         rest = t.residual(ok, base[1:])
-        said = np.stack([self.power * self.k * L * r, self.k * L * q * (1 - q)], 1)[ok]
+        o, k = f.over.to_numpy(), self.k
+        if not new:                                                 # measured here for the second rule
+            rows = [t.fit('push', f'k, overs {a+1}-{b}', ok & (o >= a) & (o < b), L, *base[1:]) for a, b in zip(self.phases, self.phases[1:])]
+            out['ks'] = {'k': [x['d_risk'] / x['risk'] / (1 - x['risk']) for x in rows]}
+            self.ks = out['ks']['k'] if '--second' in sys.argv else None
+        if self.ks:
+            k = np.array(self.ks)[np.digitize(o, self.phases[1:-1])]
+        said = np.stack([self.power * k * L * r, k * L * q * (1 - q)], 1)[ok]
         own = pd.factorize(m[ok])[0]
         by = lambda x: np.stack([np.bincount(own, x[:, c]) for c in (0, 1)], 1)
         better = by(rest**2 - (rest - said)**2)                      # squared error saved a chase, ball by ball
@@ -130,11 +156,11 @@ class Judge:
 
     def level(self):
         d, g, n = self.d, self.g, self.u['balls']
-        old, new = d.year.isin(self.recent), d.year >= self.J
-        end = (d.legal % 6 == 0) & (d.legal > 0) & (d.faced == 1)
+        e = self.part()[0]
+        end = lambda x: (x.legal % 6 == 0) & (x.legal > 0) & (x.faced == 1)
         out = {}
         # first innings: runs still to come
-        a, b = d[old & end & (d.inn == 0)], d[new & end & (d.inn == 0)]
+        a, b = d[d.year.isin(self.recent) & end(d) & (d.inn == 0)], e[end(e) & (e.inn == 0)]
         a, b = (x.drop_duplicates(['m', 'legal']) for x in (a, b))
         usual = (a.final - a.sc).groupby(a.legal).mean()
         s = np.digitize(b.bf, STEPS[g])
@@ -144,8 +170,8 @@ class Judge:
         out['total'].update(rmse=float(((rem - V)**2).mean()**.5), rmse_simple=float(((rem - b.legal.map(usual))**2).mean()**.5), bias=float((rem - V).mean()))
         # chases: who wins
         from sklearn.linear_model import LogisticRegression
-        q = end & (d.inn == 1) & (d.blen == n) & (d.winner != '') & (d.tgt > d.sc) & (d.left > 0)
-        a, b = (x.drop_duplicates(['m', 'legal']) for x in (d[(d.year < self.J) & q], d[new & q]))
+        q = lambda d: end(d) & (d.inn == 1) & (d.blen == n) & (d.winner != '') & (d.tgt > d.sc) & (d.left > 0)
+        a, b = (x.drop_duplicates(['m', 'legal']) for x in (d[(d.year < self.J) & q(d)], e[q(e)]))
         X = lambda x: np.c_[(rr := 6 * (x.tgt - x.sc) / x.left).clip(0, 36) / 6, x.left / n, x.down / 5, rr.clip(0, 36) / 6 * x.left / n, x.down / 5 * x.left / n]
         won = lambda x: (x.bat.astype(str) == x.winner.astype(str)).to_numpy()
         simple = LogisticRegression(max_iter=1000).fit(X(a), won(a)).predict_proba(X(b))[:, 1].clip(.003, .997)
@@ -224,12 +250,14 @@ def verdict(r):
 
 if __name__ == '__main__':
     g, work, judged = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3])
-    new = '--old' not in sys.argv
+    new, second = '--old' not in sys.argv, '--second' in sys.argv
     j = Judge(g, work, judged)
+    if new and second:
+        j.fresh, j.ks = work, json.loads((work / f'{g}_test_{judged}_old.json').read_text())['ks']['k']
     r = dict(j.pushes(new), **(j.level() if new else {}))
     if new:
-        r['direct'] = j.direct(work)
+        r['direct'] = j.direct(work) if not second else {}
         r['verdict'] = {k: bool(v) for k, v in verdict(r).items()}
-    (work / f'{g}_test_{judged}{"" if new else "_old"}.json').write_text(json.dumps(r, default=float))
+    (work / f'{g}_test_{judged}{"_second" * second if new else "_old"}.json').write_text(json.dumps(r, default=float))
     for k, v in r.items():
         print(k, {a: b for a, b in v.items() if a != 'rows'})
