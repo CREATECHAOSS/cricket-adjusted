@@ -2,9 +2,10 @@
 
     python scripts/heavy.py scripts/stat_machine.py run       T20 bat --out DIR   # one or two minutes for each format and role
     python scripts/heavy.py scripts/stat_machine.py nonsense  T20 bat --out DIR   # what luck looks like
-    python scripts/heavy.py scripts/stat_machine.py shortlist T20 bat --out DIR   # the best of them, on the discovery men only
-    python scripts/stat_machine.py freeze  --out DIR                              # writes data/stat-machine/shortlist.json
-    python scripts/stat_machine.py confirm --out DIR                              # then, once, opens the held-out men
+    python scripts/heavy.py scripts/stat_machine.py ladder    T20 bat --out DIR   # the different things there are to know, on the discovery men
+    python scripts/stat_machine.py freeze --out DIR                               # writes data/stat-machine/ladders.json
+    python scripts/heavy.py scripts/stat_machine.py held      T20 bat --out DIR   # then, once, the held-out men
+    python scripts/stat_machine.py verdicts --out DIR
 
 A candidate is WHO (batter, bowler, the man at the other end) x WHAT (runs, wickets, dots, ...) x WHEN (a set of balls) x HOW
 (the rate then; the rate then against the rest of his balls; a slope; a spread).
@@ -17,7 +18,7 @@ one half of his matches cannot leak into the other. Batters are those who bat in
 For each candidate, over 8 random halvings of each man's matches:
   t         does it repeat? (mean product of the two halves, players as the unit)
   avsr_t    the same, once what it shares with average, strike rate and the facts of a career is taken off;
-  new_t     and once everything else the site shows is taken off too (dots, fours, sixes, phases, pace and spin). The shares come from products ACROSS halves, so
+  new_t     and once dots, fours and sixes are taken off too. The shares come from products ACROSS halves, so
             noise in the known stats doesn't pass for news.
   next      does one calendar year repeat in the next?
   half      balls until half of the spread between players is skill
@@ -38,7 +39,7 @@ from venues import CITY_COUNTRY, TEAM_COUNTRY
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data/stat-machine'
-SPLITS, FOLDS, SEED = 6, 10, 2027
+SPLITS, FOLDS, SEED, CUT = 6, 10, 2027, .05
 WICKET = {'TEST': 32, 'ODI': 17, 'T20': 7}          # runs a wicket is worth, for the one "runs less wickets" number
 ASIA = {'India', 'Pakistan', 'Sri Lanka', 'Bangladesh', 'UAE'}
 TYPES = ['rf', 'lf', 'os', 'ls', 'la']              # right-arm pace, left-arm pace, off-spin, leg-spin (wrist), left-arm orthodox
@@ -485,12 +486,12 @@ def shares(A, B, w, d0, d1, fold):
     for V, c in [(Vt, ct)] + [(Vt - V, ct - c) for V, c in zip(Vs, cs)]:
         sd = np.sqrt(np.maximum(np.diag(V), 1e-12))
         ev, U = np.linalg.eigh(V / sd / sd[:, None])
-        good = ev > .05
+        good = ev > CUT
         out.append(U[:, good] @ ((U[:, good].T @ (c / sd[:, None])) / ev[good, None]) / sd[:, None])
     return np.stack(out)
 
 
-def assess(T, d, I, dy, Iy, known, share):
+def assess(T, d, I, dy, Iy, known, share, tiers=('avsr_', 'new_')):
     """d, I: half x split x player x m; dy, Iy: player-year x m. known: (halves, years, how many of them are average and strike rate
     and the facts of a career). -> dict of arrays, m long. D_ is for the men used in discovery, C_ for those held out."""
     m = d.shape[-1]
@@ -530,7 +531,7 @@ def assess(T, d, I, dy, Iy, known, share):
             gap = np.nan_to_num(1 / I[0] + 1 / I[1], posinf=0)[:, men]
         res[f'{tag}_sig2'] = (ww * (D[0] - D[1]) ** 2).sum((0, 1)) / np.maximum((ww * gap).sum((0, 1)), 1e-9)
         res[f'{tag}_men'], res[f'{tag}_mean'] = (ww.mean(0) > .05).sum(0), mean
-        for name, q in (('avsr_', few), ('new_', np.arange(K.shape[-1]))):
+        for name, q in zip(tiers, (few, np.arange(K.shape[-1]))):
             beta = np.zeros((1 + FOLDS, len(q), m))
             for js in groups.values():
                 wj = ww[:, :, js[0]]
@@ -548,29 +549,16 @@ def assess(T, d, I, dy, Iy, known, share):
     return res
 
 
-def known_stats(b, T, R, col, cx, role):
-    """What the site already says about a player, per half and per year, and facts about his career that no split changes."""
-    base = T.sums(R)
-    parts = [(base, 'runs', None), (base, 'wkt', None), (base, 'dot', None), (base, 'four', None), (base, 'six', None)]
-    splits = ['new_ball', 'second_dig'] if b['group'] == 'TEST' else ['powerplay', 'death', 'chasing']
-    if role == 'bat':
-        splits.append('v_spin')
-    S = {k: T.sums(R, cx[k][0]) for k in splits}
-    parts += [(S[k], o, base) for k in splits for o in ('runs', 'wkt')]
-    n = col['n_faced']
+def known_stats(b, T, R, col, role):
+    """What is taken as known, per half and per year: runs and wickets a ball (so average and strike rate, and how they bend), the facts
+    of a career, which no split changes, and then dots, fours and sixes. Phase and spin splits are left out on purpose: they are
+    so noisy that with them in, even boundaries less fours less sixes, which is nothing, came out as four times what it began as."""
+    base, n = T.sums(R), col['n_faced']
 
     def make(cut):
-        out = []
-        for s, o, rest in parts:
-            a = cut(s)
-            if rest is None:
-                out.append(a[..., col[o]] / (a[..., n] + 60))
-            else:
-                z = cut(rest)
-                d, i = contrast(a[..., col[o]], a[..., n], z[..., col[o]] - a[..., col[o]], z[..., n] - a[..., n])
-                out.append(d * i / (i + 60))
-        out += [out[0] ** 2, out[1] ** 2, out[0] * out[1]]
-        return np.stack(out, -1)
+        a = cut(base)
+        r = [a[..., col[o]] / np.maximum(a[..., n], 1) for o in ('runs', 'wkt', 'dot', 'four', 'six')]
+        return np.stack(r[:2] + [r[0] ** 2, r[1] ** 2, r[0] * r[1]] + r[2:], -1)
     H, Y = make(T.halves), make(T.years)
     # career facts, the same in both halves: when he played, where, and where he bats
     rows = T.rows
@@ -584,7 +572,7 @@ def known_stats(b, T, R, col, cx, role):
     F = F[:, F.std(0) > 1e-6]
     F = (F - F.mean(0)) / F.std(0)
     H = np.concatenate([H, np.broadcast_to(F, (*H.shape[:3], F.shape[1]))], -1)
-    few = np.r_[[0, 1], len(parts) + np.arange(3), len(parts) + 3 + np.arange(F.shape[1])]
+    few = np.r_[np.arange(5), 8 + np.arange(F.shape[1])]
     return H.astype(np.float64), np.concatenate([Y, F[T.player[T.ystart]]], -1).astype(np.float64), few
 
 
@@ -711,7 +699,7 @@ class Machine:
         self.X = slopes_x(b, role, R0, self.col)
         self.R = R0[T.rows]
         self.cx = {k: (f[T.rows], fam) for k, (f, fam) in contexts(b, role).items()}
-        self.known = known_stats(b, T, self.R, self.col, self.cx, role)
+        self.known = known_stats(b, T, self.R, self.col, role)
         self.base = T.sums(self.R)
         self.say(T.np, 'men', T.npm, 'player-matches')
 
@@ -841,115 +829,124 @@ def null(out, group, role, tag, x):
     return max(v.mean(), 0), max(v.std(), 1)
 
 
-# To be shortlisted, on the discovery men, against the null above; and at least 100 men with enough balls. Chosen where swapped fakes
-# all but vanish (about two in 50,000).
-RULE = dict(t=3, avsr_t=2.5, new_t=2.5, next=1.64)
-# To be confirmed, once, on the held-out men. Written before they were opened. Each of t, avsr_t and new_t is judged over the whole
-# shortlist at a false discovery rate of 5% (Benjamini-Hochberg):
-#   real    it repeats (t), and next year does too (next above 1.64)
-#   beyond  real, and average and strike rate don't explain it (avsr_t)
-#   new     beyond, and nothing else on the site explains it either (new_t)
+# The ladder. Start from average, strike rate and the facts of a career. Take the stat with the most to add, put it among the known,
+# and test everything again, until nothing passes. A rung must repeat (t), last into the next year (next), add to all the rungs
+# below (add) and keep at least a fifth of what it measures once they are taken off (left): a sum of known stats keeps none. More than
+# all of it can't be left, so that is a sum gone wrong; and once a rung is on the ladder, no rung may have anything left (check).
+RULE = dict(t=3, next=1.64, add=3)
+LEFT, MOST, CHECK, RUNGS = .2, 1.15, .1, 15
+RAW = ['average', 'strike rate', 'balls per dismissal', 'boundaries per ball', 'dots', 'bowling average', 'economy', 'balls per wicket']   # known already
+# Confirmed, once, on the held-out men, against the same rungs below: t and add at a false discovery rate of 5% over every rung of
+# every ladder (Benjamini-Hochberg), next above 1.64, and left at least a fifth.
 FDR = .05
 
 
-def passes(d, null_of, tag='D', kind='{}'):
-    ok = d[f'{tag}_men'] >= 100
-    for x, cut in RULE.items():
-        name = {'t': kind.format(''), 'avsr_t': 'avsr_' + kind.format(''), 'new_t': 'new_' + kind.format('')}.get(x) if kind != '{}' else x
-        if x == 'next' and kind != '{}':
-            continue
-        m, sd = null_of(x)
-        ok &= (d[f'{tag}_{name}'] - m) / sd > cut
-    return ok
-
-
-def shortlist(group, out, role):
-    """The discovery men only. Take the best stat that passes, add it to what is known, and test the rest again, until none passes."""
-    d = pd.read_parquet(out / f'{group}_{role}.parquet')
-    nulls = {x: null(out, group, role, 'D', x) for x in RULE}
-    real = ~d.family.isin(['nonsense', 'quoted'])
-    ok = d[real & passes(d, nulls.get)].copy()
-    fakes = sum(int((real & passes(d, nulls.get, kind='{}fake%d' % f)).sum()) for f in (0, 1))
-    report = dict(group=group, who=role, candidates=int(real.sum()), repeat=int((real & (d.D_t > 3.5)).sum()),
-                  beyond_avsr=int((real & (d.D_t > 3.5) & ((d.D_avsr_t - nulls['avsr_t'][0]) / nulls['avsr_t'][1] > 3)).sum()), passed=len(ok), fakes=fakes / 2,
-                  best_fake=round(float(d.D_fake0.max()), 2), null={k: [round(float(x), 2) for x in v] for k, v in nulls.items()}, stats=[])
-    if len(ok):
-        M = Machine(group, role)
-        got = {}
-        for when, within, family, how, names, dd, i, dy, iy, share in M.blocks({(w, x) for w, x in zip(ok.when, ok.within)}):
-            for j, n in enumerate(names):
-                got[role, n, when, within, how] = dd[..., j], i[..., j], dy[..., j], iy[..., j]
-        keys = [k for k in ok[KEY].itertuples(index=False, name=None)]
-        A = [np.stack([got[k][c] for k in keys], -1) for c in range(4)]
-        # plain stats before fancy ones: a condition costs a point, two cost two
-        cost = np.array([(k[2] != 'all') + (k[3] not in ('', 'slope', 'streak', 'spread')) for k in keys], float)
-        K, KY, few = M.known
-        left = np.arange(len(keys))
-        size = lambda i: np.quantile(i[i > 0], .5)
-        while len(left):
-            r = assess(M.T, *(x[..., left] for x in A), (K, KY, few), 1)
-            z = {x: (r[f'D_{x}'] - nulls[x][0]) / nulls[x][1] for x in RULE}
-            good = z['new_t'] > RULE['new_t']
-            if not good.any():
+def climb(M, stats, tag, nulls, pick=None):
+    """Walks the ladder. pick: rungs already chosen (to confirm them), or None to choose them from `stats` (discovery)."""
+    keys = pick or stats
+    got = {}
+    for when, within, family, how, names, dd, i, dy, iy, share in M.blocks({(k[2], k[3]) for k in keys}):
+        for j, n in enumerate(names):
+            got[M.role, n, when, within, how] = [x[..., j] for x in (dd, i, dy, iy)]
+    A = [np.stack([got[k][c] for k in keys], -1) for c in range(4)]
+    K, KY, few = M.known
+    K, KY = K[..., few], KY[..., few]
+    # a plain stat before a fancy one: each condition costs a point
+    cost = np.array([(k[2] not in ('all', 'innings')) + (k[3] not in ('', 'slope', 'streak', 'spread', 'innings')) for k in keys], float)
+    left, rungs, below = np.arange(len(keys)), [], np.arange(len(few))
+    while len(left):
+        r = assess(M.T, *(x[..., left] for x in A), (K, KY, below), 1, tiers=('add_',))
+        z = {'t': r[f'{tag}_t'], 'next': r[f'{tag}_next'], 'add': (r[f'{tag}_add_t'] - nulls[0]) / nulls[1]}
+        keep = r[f'{tag}_add_tau2'] / np.maximum(r[f'{tag}_tau2'], 1e-12)
+        if pick:
+            best = 0
+        else:
+            good = (z['t'] > RULE['t']) & (z['next'] > RULE['next']) & (z['add'] > RULE['add']) & (keep >= LEFT) & (keep <= MOST) & (r[f'{tag}_men'] >= 100)
+            if not good.any() or len(rungs) == RUNGS:
                 break
-            best = np.argmax(np.where(good, z['new_t'] - cost[left], -99))
-            k = keys[left[best]]
-            c = left[best]
-            report['stats'].append(dict(zip(KEY, k), D={x: round(float(z[x][best]), 2) for x in RULE}))
-            dd, i, dy, iy = (x[..., c] for x in A)
-            K = np.concatenate([K, (dd * i / (i + size(i)))[..., None]], -1)
-            KY = np.concatenate([KY, (dy * iy / (iy + size(i)))[..., None]], -1)
-            left = np.delete(left, best)
-        M.say(len(keys), 'passed;', len(report['stats']), 'different things')
-    (out / f'{group}_{role}_shortlist.json').write_text(json.dumps(report, indent=1))
-    print(json.dumps({k: v for k, v in report.items() if k != 'stats'}))
-    for x in report['stats']:
+            best = int(np.argmax(np.where(good, z['add'] - cost[left], -99)))
+        c = left[best]
+        rungs.append(dict(zip(KEY, keys[c]), **{tag: dict({x: round(float(v[best]), 2) for x, v in z.items()}, left=round(float(keep[best]), 2))}))
+        dd, i, dy, iy = (x[..., c] for x in A)
+        soft = np.quantile(i[i > 0], .5) / 10
+        was = K, KY, below
+        K = np.concatenate([K, (dd * i / (i + soft))[..., None]], -1)
+        KY = np.concatenate([KY, (dy * iy / (iy + soft))[..., None]], -1)
+        below = np.arange(K.shape[-1])
+        # the sums must still add up: what is on the ladder can have nothing left once it is on the ladder
+        on = [keys.index(tuple(g[k] for k in KEY)) for g in rungs]
+        again = assess(M.T, *(x[..., on] for x in A), (K, KY, below), 1, tiers=('add_',))
+        over = float(np.abs(again[f'{tag}_add_tau2'] / np.maximum(again[f'{tag}_tau2'], 1e-12)).max())
+        rungs[-1][tag]['check'] = round(over, 2)
+        if over > CHECK and not pick:
+            M.say('left out, the sums no longer add up:', *keys[c][1:], round(over, 2))
+            rungs.pop()
+            K, KY, below = was
+        left = np.delete(left, best)
+    return rungs
+
+
+def ladder(group, out, role):
+    """The discovery men only."""
+    d = pd.read_parquet(out / f'{group}_{role}.parquet')
+    nulls = null(out, group, role, 'D', 'avsr_t')
+    d = d[(d.family != 'nonsense') & (d.D_men >= 100) & ~d.what.isin(RAW)]
+    ok = d[(d.D_t > RULE['t']) & (d.D_next > RULE['next']) & ((d.D_avsr_t - nulls[0]) / nulls[1] > RULE['add'] - .5)]
+    fakes = sum(int(((d[f'D_fake{f}'] > RULE['t']) & ((d[f'D_avsr_fake{f}'] - nulls[0]) / nulls[1] > RULE['add'])).sum()) for f in (0, 1)) / 2
+    M = Machine(group, role)
+    rungs = climb(M, [k for k in ok[KEY].itertuples(index=False, name=None)], 'D', nulls) if len(ok) else []
+    report = dict(group=group, who=role, candidates=len(d), repeat=int((d.D_t > RULE['t']).sum()), beyond=len(ok), fakes=fakes, null=[round(float(x), 2) for x in nulls], rungs=rungs)
+    (out / f'{group}_{role}_ladder.json').write_text(json.dumps(report, indent=1))
+    M.say(json.dumps({k: v for k, v in report.items() if k != 'rungs'}))
+    for x in rungs:
         print('  ', *(x[k] for k in KEY[1:]), x['D'])
 
 
-def confirm(out):
-    from scipy.stats import norm
-    short = json.loads((DATA / 'shortlist.json').read_text())
-    rows = []
-    for g in short['groups']:
-        held = pd.read_parquet(out / f"{g['group']}_{g['who']}_held_out.parquet").set_index(KEY)
-        nulls = {x: null(out, g['group'], g['who'], 'C', x) for x in RULE}
-        for x in g['stats']:
-            r = held.loc[tuple(x[k] for k in KEY)]
-            rows.append(dict(group=g['group'], **{k: x[k] for k in KEY}, D=x['D'], C={k: round(float((r[f'C_{k}'] - m) / sd), 2) for k, (m, sd) in nulls.items()}))
-
-    def bh(z):
-        p = norm.sf(z)
-        o = np.argsort(p)
-        k = np.flatnonzero(p[o] <= FDR * np.arange(1, len(p) + 1) / len(p))
-        ok = np.zeros(len(p), bool)
-        ok[o[:k.max() + 1 if len(k) else 0]] = True
-        return ok
-    ok = {x: bh(np.array([r['C'][x] for r in rows])) for x in ('t', 'avsr_t', 'new_t')}
-    for i, r in enumerate(rows):
-        real = ok['t'][i] and r['C']['next'] > 1.64
-        beyond = real and ok['avsr_t'][i]
-        r['verdict'] = 'new' if beyond and ok['new_t'][i] else 'beyond' if beyond else 'real' if real else 'failed'
-        print(r['verdict'].ljust(7), r['group'], *(r[k] for k in KEY), '| D', *r['D'].values(), '| C', *r['C'].values())
-    (DATA / 'confirmed.json').write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8')
-
-
 def freeze(out):
-    """The shortlist, written down before the held-out men are looked at."""
-    g = [json.loads((out / f'{a}_{b}_shortlist.json').read_text()) for a in ('TEST', 'ODI', 'T20') for b in ('bat', 'bowl')]
+    """The ladders, written down before the held-out men are looked at."""
+    g = [json.loads((out / f'{a}_{b}_ladder.json').read_text()) for a in ('TEST', 'ODI', 'T20') for b in ('bat', 'bowl')]
     DATA.mkdir(exist_ok=True)
-    (DATA / 'shortlist.json').write_text(json.dumps(dict(rule=RULE, fdr=FDR, groups=g), indent=1) + '\n', encoding='utf-8')
+    (DATA / 'ladders.json').write_text(json.dumps(dict(rule=RULE, left=LEFT, fdr=FDR, groups=g), indent=1) + '\n', encoding='utf-8')
+
+
+def held(group, out, role):
+    """One ladder on the held-out men."""
+    g = next(g for g in json.loads((DATA / 'ladders.json').read_text())['groups'] if (g['group'], g['who']) == (group, role))
+    if g['rungs']:
+        g['rungs'] = [dict(a, C=c['C']) for a, c in zip(g['rungs'], climb(Machine(group, role), None, 'C', null(out, group, role, 'C', 'avsr_t'), [tuple(r[k] for k in KEY) for r in g['rungs']]))]
+    (out / f'{group}_{role}_held.json').write_text(json.dumps(g, indent=1))
+
+
+def verdicts(out):
+    from scipy.stats import norm
+    f = json.loads((DATA / 'ladders.json').read_text())
+    f['groups'] = [json.loads((out / f"{g['group']}_{g['who']}_held.json").read_text()) for g in f['groups']]
+    every = [r for g in f['groups'] for r in g['rungs']]
+    ok = {}
+    for x in ('t', 'add'):
+        p = norm.sf([r['C'][x] for r in every])
+        o = np.argsort(p)
+        n = np.flatnonzero(p[o] <= FDR * np.arange(1, len(p) + 1) / len(p))
+        ok[x] = np.isin(np.arange(len(p)), o[:n.max() + 1 if len(n) else 0])
+    for i, r in enumerate(every):
+        real = bool(ok['t'][i] and r['C']['next'] > RULE['next'])
+        r['verdict'] = 'confirmed' if real and ok['add'][i] and r['C']['left'] >= LEFT else 'repeats' if real else 'failed'
+    for g in f['groups']:
+        print(g['group'], g['who'])
+        for r in g['rungs']:
+            print('  ', r['verdict'].ljust(9), *(r[k] for k in KEY[1:]), '| D', r['D'], '| C', r['C'])
+    (DATA / 'ladders-held-out.json').write_text(json.dumps(f, indent=1) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('do', choices=['run', 'nonsense', 'shortlist', 'freeze', 'confirm'])
+    a.add_argument('do', choices=['run', 'nonsense', 'ladder', 'freeze', 'held', 'verdicts'])
     a.add_argument('group', choices=['TEST', 'ODI', 'T20'], nargs='?')
     a.add_argument('who', choices=['bat', 'bowl'], nargs='?')
     a.add_argument('--out', required=True, type=Path)
     o = a.parse_args()
     o.out.mkdir(parents=True, exist_ok=True)
     if o.group:
-        dict(run=run, nonsense=nonsense, shortlist=shortlist)[o.do](o.group, o.out, o.who)
+        dict(run=run, nonsense=nonsense, ladder=ladder, held=held)[o.do](o.group, o.out, o.who)
     else:
-        dict(freeze=freeze, confirm=confirm)[o.do](o.out)
+        dict(freeze=freeze, verdicts=verdicts)[o.do](o.out)
