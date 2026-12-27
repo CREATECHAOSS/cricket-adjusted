@@ -195,13 +195,18 @@ class Overs:
             out.append(mids.map(v).to_numpy())
         return out
 
-    def so_far(self, o, T):
-        """Runs and wickets in this match before now, and what such positions usually bring."""
+    def expected(self, o, T):
+        """Wickets and runs such positions usually bring in the over."""
         ew, er = np.zeros(len(o)), np.zeros(len(o))
         for p in range(4):
             i = (o.inn == p).to_numpy()
             X = features(p, o['lead'][i], o.wkts[i], T[i])
             ew[i], er[i] = np.exp(X @ self.wk[p]), np.exp(X @ self.rn[p])
+        return ew, er
+
+    def so_far(self, o, T):
+        """Runs and wickets in this match before now, and what such positions usually bring."""
+        ew, er = self.expected(o, T)
         c = pd.DataFrame(dict(gw=o.k.to_numpy(), ew=ew, gr=o.r.to_numpy(), er=er))
         g = c.groupby(o.mid.to_numpy())
         return {k: (g[k].cumsum() - c[k]).to_numpy() for k in c}

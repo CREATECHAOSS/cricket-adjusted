@@ -123,8 +123,8 @@ def elo(h, k=30, home=80):          # picked on 1985-2016
     return out
 
 
-def people(o, m):
-    """Adds, for each state: `left`, the summed batting averages of the men not yet out; `set`, how settled the two at the crease are; and for
+def people(o, m, every=False):
+    """Adds, for each state (every: gives, for each ball instead): `left`, the summed batting averages of the men not yet out; `set`, how settled the two at the crease are; and for
     each match how strong the two elevens' batting and bowling are. Averages are from Tests on file before this one, pulled towards 25
     by ten dismissals (batting) and towards 33 by thirty wickets (bowling)."""
     import zipfile
@@ -152,9 +152,9 @@ def people(o, m):
             t = h.bat.iloc[0]
             alive, faced = dict(av[t]), {}
             for (inn, ov), q in h.groupby(['inn', 'over'], sort=False):
-                a, b = q.striker_id.iloc[0], q.non_id.iloc[0]
-                rows.append((x, inn, ov, sum(alive.values()), min(faced.get(a, 0), 40) + min(faced.get(b, 0), 40)))
-                for s, k, w in zip(q.striker_id, q.kind, q.out):
+                for i, (s, b, k, w) in enumerate(zip(q.striker_id, q.non_id, q.kind, q.out)):
+                    if every or not i:
+                        rows.append((x, inn, ov, i, sum(alive.values()), min(faced.get(s, 0), 40) + min(faced.get(b, 0), 40)))
                     faced[s] = faced.get(s, 0) + 1
                     if k:
                         alive.pop(name[x].get(w, w), None)
@@ -164,8 +164,10 @@ def people(o, m):
                 add(outs, name[x].get(w, w), 1)
                 if k in BOWLERS:
                     add(wkts, b, 1)
-    r = pd.DataFrame(rows, columns=['mid', 'inn', 'over', 'left', 'set'])
-    o = o.merge(r, on=['mid', 'inn', 'over'], how='left')
+    r = pd.DataFrame(rows, columns=['mid', 'inn', 'over', 'n', 'left', 'set'])
+    if every:
+        return r
+    o = o.merge(r.drop(columns='n'), on=['mid', 'inn', 'over'], how='left')
     m['bat'], m['bowl'] = [np.log(sides[x, a][0] / sides[x, b][0]) for x, a, b in zip(m.mid, m['first'], m.other)], [np.log(sides[x, b][1] / sides[x, a][1]) for x, a, b in zip(m.mid, m['first'], m.other)]
     return o, m
 
@@ -279,6 +281,9 @@ def judge(s, R):
     return out
 
 
+settled = {}                                                  # the correction used for each year
+
+
 def forecast(o, m, years, first=2005):
     """Odds for every state of the years asked, each year from earlier ones, with the three rivals beside them."""
     import long_model as Q
@@ -296,6 +301,7 @@ def forecast(o, m, years, first=2005):
         r = pd.DataFrame(ratings(a, b, .5 ** ((y - when[when < y].to_numpy()) / 4.)), index=b.mid)
         R['ratings'].append(r.loc[s.mid].to_numpy())
         S.append(s)
+        settled[y] = t.tolist()
         print(y, dict(zip(Q.NAMES, t.round(2).tolist())), flush=True)
     return pd.concat(S, ignore_index=True), {k: np.concatenate(v) for k, v in R.items()}
 
@@ -337,4 +343,5 @@ if __name__ == '__main__':
         s[['mid', 'inn', 'over', 't', 'end', 'a', 'd', 'b']].to_parquet(OUT / f'{sys.argv[1]}.parquet')
         J = judge(s, R)
         json.dump(J, open(OUT / f'{sys.argv[1]}.json', 'w'), indent=1)
+        json.dump(settled, open(OUT / f'{sys.argv[1]}_settled.json', 'w'))
         print(json.dumps(J))
