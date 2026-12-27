@@ -20,7 +20,10 @@ def facts():
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
+    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
+    out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
+    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -42,6 +45,7 @@ NAV = """<nav class="site-nav">
   <details class="nav-more"{on}>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="{root}wins/"{v}>Match Winners</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
@@ -52,7 +56,9 @@ NAV = """<nav class="site-nav">
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
-      <a href="{root}stat-machine/"{a}>The Stat Machine</a>
+      <a href="{root}stat-machine/"{z}>The Stat Machine</a>
+      <a href="{root}myths/"{b}>Myth Lab</a>
+      <a href="{root}rain/"{a}>The Rain Rule</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -60,10 +66,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohca'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohca') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabz'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabz') else '', **cur)
 
-PAGE_FACTS = {'t': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'a': 'stat_machine', 'y': 'tests', 'o': 'IPL', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -286,6 +292,30 @@ def mystery_page(body, repo):
 </html>
 """
 
+def rain_page(body, repo):
+    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py, run by hand)."""
+    for asset in ('assets/theme.css', 'assets/rain-engine.js', 'assets/rain.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rain Rule: a fairer target when overs are lost</title>
+<meta name="description" content="A T20 rain calculator that keeps a chase as likely as it was, compared with Duckworth-Lewis-Stern, and the real matches where the target was most unfair.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RAIN_DATA = {json.dumps('../data/rain/rain.json?v=' + ver('data/rain/rain.json'))};</script>
+</head>
+<body>
+{nav_html('a')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+</main>
+</body>
+</html>
+"""
+
 def last_over_page(body, repo):
     """The Last Over: assets/last-over.js fetches the chases, then the 3D ground once a reader starts one. The page quotes scripts/last_over_check.js --write."""
     for asset in ('assets/theme.css', 'assets/last-over-core.js', 'assets/last-over-bowl.js', 'assets/last-over.js'):
@@ -334,6 +364,31 @@ def galaxy_page(body, repo):
 <div class="site-wrap">
 {FOOT.format(repo=repo, page=PAGE_FACTS['x'])}
 </div>
+</main>
+</body>
+</html>
+"""
+
+def wins_page(body, repo):
+    """Match Winners: assets/wins.js fetches every player's wins, by format and by year, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/wins-core.js', 'assets/wins.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/wins/{k}.json?v={ver(f"data/wins/{k}.json")}' for k in ('players', 'years', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Winners: how many matches each cricketer won</title>
+<meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WINS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('v')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['v'])}
 </main>
 </body>
 </html>
@@ -388,6 +443,40 @@ def museum_rooms(museum):
 {things('hall', records)}
 </details>""")
     return '\n'.join(out)
+
+def myths_page(body, repo):
+    """Myth Lab: assets/myths.js fetches the verdicts (scripts/myths.py); the counts and lists in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/myths-core.js', 'assets/myths.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    r = json.load(open('data/myths/results.json', encoding='utf-8'))
+    say, n, balls = html.escape, r['counts'], sum(f['balls'] + f['look_balls'] for f in r['formats'].values())
+    row = lambda k, f: (f"<li><b>{k}.</b> {f['matches'] + f['look_matches']:,} matches, {f['balls'] + f['look_balls']:,} balls of them on file ball by ball. "
+                        f"A wicket costs {f['cost']:.0f} runs, and ten runs are worth {10 * f['swing']:.1f} points of win chance.</li>")
+    words = dict(claims=len(r['claims']), trials=sum(n.values()), balls=f'{balls / 1e6:.1f}', true=n['true'] + n['true but tiny'], false=n['false'], back=n['backwards'], open=n["can't tell"],
+                 cannot=''.join(f"<div><dt>{say(x['say'])}</dt><dd>{say(x['why'])}</dd></div>" for x in r['untestable']), changes=''.join(f'<li>{say(x)}</li>' for x in r['changes']),
+                 formats=''.join(row(k, r['formats'][f]) for f, k in (('TEST', 'Tests'), ('ODI', 'ODIs'), ('T20', 'T20s'))), repo=repo)
+    for k, v in words.items():
+        body = body.replace('{{ML_%s}}' % k.upper(), str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myth Lab: cricket's sayings, put on trial</title>
+<meta name="description" content="{words['claims']} things cricket people say, tested on millions of balls of Tests, ODIs and T20s. Guess first, then see which are true, false or backwards.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.MYTHS_DATA = {json.dumps('../data/myths/results.json?v=' + ver('data/myths/results.json'))};</script>
+</head>
+<body>
+{nav_html('b')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['b'])}
+</main>
+</body>
+</html>
+"""
+
 
 def museum_page(body, repo):
     """The Long Room: assets/museum.js fetches the rooms, then three.js, the shapes and the drawing if the browser has WebGL."""
@@ -482,10 +571,10 @@ def stat_machine_page(body, repo):
 <script>window.STAT_MACHINE_DATA = {json.dumps(data)};</script>
 </head>
 <body>
-{nav_html('a')}
+{nav_html('z')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['z'])}
 </main>
 </body>
 </html>
@@ -570,6 +659,9 @@ if __name__ == '__main__':
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('rain', exist_ok=True)
+    a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
+    open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
@@ -583,9 +675,15 @@ if __name__ == '__main__':
     os.makedirs('globe', exist_ok=True)
     g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
     open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
+    os.makedirs('wins', exist_ok=True)
+    v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
+    open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
+    os.makedirs('myths', exist_ok=True)
+    b = myths_page(open('src/myths_page.html', encoding='utf-8').read(), repo)
+    open('myths/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
     os.makedirs('one-cricket', exist_ok=True)
     c = one_cricket_page(open('src/one_cricket_page.html', encoding='utf-8').read(), repo)
     open('one-cricket/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))

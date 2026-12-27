@@ -15,6 +15,7 @@ CARDS = {
     'tests': ('tests/', 'Test cricket, adjusted', 'Every Test batter and bowler since 1877, measured against their own time.', '• • 4 • 1 W'),
     'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.', '4 1 6 • 2 4'),
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
+    'wins': ('wins/', 'How many matches did he win?', 'Every Test, ODI and T20I player, counted in the matches he won for his side.', '4 W 1 6 W 4'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.', '1 6 • 4 6 6'),
     'replay': ('replay/', 'What if that ball had gone for six?', 'Open any full IPL match, change one ball and replay the rest.', '1 • 4 2 1 W>6'),
@@ -24,8 +25,10 @@ CARDS = {
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
     'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
+    'myths': ('myths/', 'Is anything they say about cricket true?', 'More than a hundred old sayings, tried on every ball on file.', '4 W • 6 • W'),
     'one-cricket': ('one-cricket/', 'How would he go where he’s never bowled?', 'One model of every ball, from Tests to eleven T20 leagues.', '• 1 • 4 • 2'),
     'stat-machine': ('stat-machine/', 'Which cricket stats are real?', '50,000 made up by a program, every one tested on 4.5 million balls.', '• • 1 • 4 •'),
+    'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }
 PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'

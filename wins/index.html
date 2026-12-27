@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Winners: how many matches each cricketer won</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How many matches did he win?">
+<meta property="og:description" content="Every Test, ODI and T20I player, counted in the matches he won for his side.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/wins/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/wins.png?v=b3352ec5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How many matches did he win: Every Test, ODI and T20I player, counted in the matches he won for his side.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
+<link rel="stylesheet" href="../assets/site.css?v=98cd1bf7">
+<script>window.WINS_DATA = {"players": "../data/wins/players.json?v=3e001c57", "years": "../data/wins/years.json?v=e1860704", "check": "../data/wins/check.json?v=dedb8c92"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../wins/" aria-current="page">Match Winners</a>
+      <a href="../one-cricket/">One Cricket</a>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+      <a href="../stat-machine/">The Stat Machine</a>
+      <a href="../myths/">Myth Lab</a>
+      <a href="../rain/">The Rain Rule</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- Match Winners: how many matches each player won for his side. assets/wins.js runs the page and assets/wins-core.js does the sums,
+     from data/wins (scripts/wins_data.py, scripts/wins.py, scripts/wins_check.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.wn{--c1:#B5432A;--c2:#1F78C8;--c3:#C79A1B;--c4:#7A3E9D;gap:22px}
+@media (prefers-color-scheme:dark){.wn{--c1:#D9583A;--c2:#4AA3F5;--c3:#B79D2C;--c4:#9048C8}}
+.wn-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 10px;background:color-mix(in srgb,var(--color-panel) 95%,transparent);backdrop-filter:blur(10px);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.wn-bar .tc-seg button{padding:0 18px}
+.wn-worth{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--color-fg-muted)}
+.wn-worth .tc-seg button{padding:0 12px}
+.wn-cell{display:flex;flex-direction:column;gap:2px;min-width:0}
+.wn .tc-table td button{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.wn .tc-table td button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.wn .tc-table button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.wn .tc-table small{display:block;color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.wn .tc-wrap{--row:46px}
+.wn-board .tc-wrap{max-height:calc(var(--head) + var(--row)*12 + 2px)}
+.wn .tc-table td.wn-big{font-size:15px;font-weight:650}
+.wn .tc-table td.wn-big span{display:block;font-size:11.5px;font-weight:400;color:var(--color-fg-muted)}
+.wn-range{width:26%;min-width:150px}
+.wn-track{position:relative;height:18px}
+.wn-track i{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c1) 30%,var(--color-panel))}
+.wn-track b{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c1)}
+.wn-track u{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.wn-more{align-self:center}
+.wn-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wn-chip{display:inline-flex;align-items:center;height:36px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);font-size:13.5px}
+.wn-chip button{height:100%;border:0;background:none;color:var(--color-fg);font:inherit;cursor:pointer}
+.wn-chip button:first-child{display:flex;align-items:center;gap:8px;padding:0 4px 0 13px}
+.wn-chip button:last-child{padding:0 12px 0 6px;color:var(--color-fg-muted);font-size:16px}
+.wn-chip i{width:10px;height:10px;border-radius:50%;flex:none}
+.wn-chip.is-on{border-color:var(--color-fg);box-shadow:inset 0 0 0 1px var(--color-fg)}
+.wn-chip.is-out button:first-child{color:var(--color-fg-muted)}
+.wn-chip button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:999px}
+.wn-find{position:relative;flex:0 1 230px;min-width:180px}
+.wn-find input{width:100%;height:36px;box-sizing:border-box}
+.wn-find ul{position:absolute;z-index:12;top:40px;left:0;min-width:270px;margin:0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.wn-find li{padding:7px 10px;border-radius:7px;font-size:13.5px;cursor:pointer}
+.wn-find li[aria-selected=true],.wn-find li:hover{background:var(--accent-soft)}
+.wn-find li small{display:block;color:var(--color-fg-muted);font-size:11.5px}
+.wn-two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px}
+.wn-chart{position:relative;min-width:0}
+.wn-chart svg{display:block;width:100%;overflow:visible}
+.wn-chart text{font:11.5px var(--font-anthropic-sans);fill:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.wn-chart text.is-name{fill:var(--color-fg);font-weight:600}
+.wn-chart .g{stroke:var(--cds-chart-grid)}
+.wn-chart .z{stroke:var(--cds-chart-axis)}
+.wn-chart .halo{paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;stroke-linejoin:round}
+.wn-tip{position:absolute;z-index:6;pointer-events:none;max-width:250px;padding:9px 12px;border-radius:8px;background:var(--color-fg);color:var(--color-bg);box-shadow:var(--cds-shadow-popover);font-size:12.5px;line-height:1.5}
+.wn-tip b{display:block}
+.wn-tip span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.wn-tip i{width:9px;height:9px;border-radius:50%;flex:none}
+.wn-man{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wn-name{font-family:var(--font-anthropic-serif);font-size:25px;font-weight:600;line-height:1.15;margin:0}
+.wn-name small{display:block;margin-top:3px;font:400 13px/1.4 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.wn-says{margin:0;font-size:15px;line-height:1.55}
+.wn-says b{color:var(--accent)}
+.wn-out{display:flex;flex-direction:column;gap:16px}
+.wn-out section{display:flex;flex-direction:column;gap:6px}
+.wn-out h4{margin:0;font-size:13.5px;font-weight:600}
+.wn-out p{margin:0;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
+.wn-strip{display:flex;gap:2px;height:22px}
+.wn-strip i{min-width:2px;border-radius:2px;background:var(--cds-chart-muted)}
+.wn-strip .won{background:var(--c2)}.wn-strip .his{background:var(--c1)}.wn-strip .drew{background:color-mix(in srgb,var(--c2) 35%,var(--color-panel))}
+.wn-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-size:12.5px;color:var(--color-fg-muted)}
+.wn-key span{display:inline-flex;align-items:center;gap:6px}
+.wn-key i{width:11px;height:11px;border-radius:3px}
+.wn-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wn-tiles div{padding:12px 14px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);font-size:12.5px;line-height:1.45;color:var(--color-fg-muted)}
+.wn-tiles div.is-on{border-color:var(--c1)}
+.wn-tiles b{display:block;color:var(--color-fg);font-size:13.5px}
+.wn-tiles strong{display:block;font-size:25px;font-weight:600;line-height:1.25;color:var(--color-fg)}
+.wn-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.wn-proof h3{margin:0 0 6px;font-size:15px;line-height:1.35}
+.wn-proof p{margin:0;font-size:14px;line-height:1.6}
+.wn .tc-table td.is-best{font-weight:650;color:var(--accent)}
+.wn-plain th small{text-transform:none;letter-spacing:0}
+.wn .wn-plain th{height:auto;padding-block:8px}
+.wn-plain td{height:auto;padding-block:9px;white-space:normal}
+.wn-wait{color:var(--color-fg-muted);font-size:14px}
+@media (max-width:900px){.wn-two,.wn-proof{grid-template-columns:minmax(0,1fr)}.wn-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+  .wn-bar{padding:6px;gap:6px 10px}
+  .wn-bar > .tc-seg{flex:1 1 100%}.wn-bar > .tc-seg button{flex:1 1 0;padding:0 4px}
+  .wn-worth{flex:1 1 100%;justify-content:space-between;padding-left:6px}
+  .wn-board .tc-controls label{flex:1 1 40%}.wn-board .tc-controls :is(select,input){width:100%;box-sizing:border-box}
+  .wn-board .tc-table :is(th,td).wn-xs{display:none}
+  .wn .tc-table :is(th,td){padding-inline:8px}
+  .wn .tc-table td{white-space:normal}
+  .wn .tc-table td.tc-num{white-space:nowrap}
+  .wn .tc-table th{white-space:normal;line-height:1.25}
+  .wn-find{flex:1 1 100%}
+  .wn #wn-list button{padding:0 8px;font-size:12.5px}
+  .wn .wn-plain :is(th,td){padding-inline:5px}.wn .wn-plain th{font-size:10px;letter-spacing:0;text-transform:none}.wn .wn-plain{font-size:12.5px}
+}
+</style>
+
+<div class="tc wn" data-theme="editorial" id="wn">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Match Winners · Matches to 7 December 2026</p>
+    <h1 class="tc-title">How many matches did he win?</h1>
+    <p class="tc-lede">Take a player out of every match he played and put an ordinary stand-in in his place. How many fewer would his side have won? This page has the answer for 2,101 men, from the first Test in 1877 to 2026, so batters, bowlers and all-rounders can go in <b>one table</b>.</p>
+  </header>
+  <p class="tc-vh" id="wn-live" role="status" aria-live="polite"></p>
+
+  <div class="wn-bar">
+    <div class="tc-seg" id="wn-view" role="group" aria-label="Which matches"><button type="button" data-v="TEST" aria-pressed="true">Tests</button><button type="button" data-v="ODI" aria-pressed="false">ODIs</button><button type="button" data-v="T20I" aria-pressed="false">T20Is</button><button type="button" data-v="ALL" aria-pressed="false">All three</button></div>
+    <div class="wn-worth" id="wn-worth" hidden><span id="wn-worth-label">A Test win counts as</span><div class="tc-seg" role="group" aria-labelledby="wn-worth-label"><button type="button" data-w="1" aria-pressed="true">1</button><button type="button" data-w="2" aria-pressed="false">2</button><button type="button" data-w="3" aria-pressed="false">3</button><button type="button" data-w="5" aria-pressed="false">5</button></div></div>
+  </div>
+
+  <section class="tc-card wn-board" id="table">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="wn-title">Most matches won</h2>
+      <p class="tc-note" id="wn-note"></p>
+    </div>
+      <div class="tc-seg" id="wn-list" role="group" aria-label="Which list"></div>
+    </div>
+    <form class="tc-controls" id="wn-filters" aria-label="Table filters">
+      <label>Order <select class="dash-select" name="by"><option value="wins">Total wins</option><option value="rate">Wins per 100 matches</option></select></label>
+      <label>Side <select class="dash-select" name="team"><option value="">All sides</option></select></label>
+      <label>Job <select class="dash-select" name="role"><option value="">Everyone</option><option value="batter">Batters</option><option value="bowler">Bowlers</option><option value="all-rounder">All-rounders</option><option value="keeper">Keepers</option></select></label>
+      <label>Years <select class="dash-select" name="era"><option value="">All years</option><option value="1877-1914">1877–1914</option><option value="1915-1945">1915–1945</option><option value="1946-1969">1946–1969</option><option value="1970-1989">1970–1989</option><option value="1990-2009">1990–2009</option><option value="2010-2100">2010 on</option></select></label>
+      <label>Name <input class="tc-search" type="search" name="find" placeholder="Search" autocomplete="off" spellcheck="false"></label>
+    </form>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Players by matches won, table"><table class="tc-table"><thead><tr id="wn-head"></tr></thead><tbody id="wn-rows"><tr><td class="wn-wait">Loading…</td></tr></tbody></table></div>
+    <button type="button" class="tc-btn wn-more" id="wn-more" hidden>Show more</button>
+  </section>
+
+  <section class="tc-card" id="careers">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Lay careers over each other</h2>
+      <p class="tc-note">Up to four players. The line climbs each time a year goes well and falls when a stand-in would have done better.</p>
+    </div>
+      <div class="tc-seg" id="wn-along" role="group" aria-label="Along the bottom"><button type="button" data-x="n" aria-pressed="true">By matches played</button><button type="button" data-x="year" aria-pressed="false">By year</button></div>
+    </div>
+    <div class="wn-pick" id="wn-pick">
+      <div class="wn-find"><input class="tc-search" id="wn-q" type="text" role="combobox" aria-expanded="false" aria-controls="wn-hits" aria-autocomplete="list" placeholder="Add a player" aria-label="Add a player" autocomplete="off" spellcheck="false"><ul id="wn-hits" role="listbox" aria-label="Players found" hidden></ul></div>
+    </div>
+    <div class="wn-chart" id="wn-curves"><p class="wn-wait">Loading…</p></div>
+  </section>
+
+  <section class="tc-card" id="without">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Take him out of the team</h2>
+      <p class="tc-note">Here the stand-in is his own side’s next man, not an ordinary one. Strong sides have better players waiting, so their stars are missed less.</p>
+    </div></div>
+    <div class="wn-two">
+      <div class="wn-man" id="wn-man"><p class="wn-wait">Loading…</p></div>
+      <div class="wn-man"><h3 class="tc-h3" id="wn-years-title">Year by year</h3><div class="wn-chart" id="wn-years"></div></div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="all-rounders">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="wn-kinds-title">Are all-rounders worth more?</h2>
+      <p class="tc-p" id="wn-kinds-says"></p>
+    </div></div>
+    <div class="wn-tiles" id="wn-kinds"></div>
+    <div class="wn-chart" id="wn-scatter"></div>
+  </section>
+
+  <section class="tc-card" id="underrated">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="wn-under-title">Better than their average</h2>
+      <p class="tc-note" id="wn-under-note"></p>
+    </div>
+      <div class="tc-controls">
+        <div class="tc-seg" id="wn-craft" role="group" aria-label="Batting or bowling"><button type="button" data-c="bat" aria-pressed="true">Batting</button><button type="button" data-c="bowl" aria-pressed="false">Bowling</button></div>
+        <div class="tc-seg" id="wn-way" role="group" aria-label="Which way"><button type="button" data-z="" aria-pressed="true">Underrated</button><button type="button" data-z="1" aria-pressed="false">Flattered</button></div>
+      </div>
+    </div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Average against wins, table"><table class="tc-table"><thead><tr id="wn-under-head"></tr></thead><tbody id="wn-under"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Does it hold up?</h2>
+      <p class="tc-note">Three checks, with the rule for passing written down first. A format that failed isn’t on this page.</p>
+    </div></div>
+    <div class="wn-proof" id="wn-proof"></div>
+    <h3 class="tc-h3">Who wins next year?</h3>
+    <p class="tc-p">Each guess below uses only what was known the year before. The number is how wrong it was, times 1,000: lower is better, and knowing nothing scores 693. The small figures are matches: all from 2024 to 2026, except the second look, which adds the Tests of 1905 to 1984.</p>
+    <div class="tc-wrap"><table class="tc-table wn-plain" id="wn-guess"></table></div>
+    <p class="tc-p" id="wn-guess-says"></p>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>From runs and wickets to wins.</b> Every innings and every spell is set against what an average player would have done with it in that match, on that pitch and against those opponents. That gives a lead, and past matches say how often a lead of that size wins. The same 30 runs are worth more where wickets are cheap: about <span id="wn-price"></span>.</p>
+    <p class="tc-p"><b>The stand-in.</b> A stand-in is anyone who had played no more than two of his side’s last ten matches. What stand-ins really did, by batting place or per ball bowled and for their own time, is the zero line. A keeper is set against stand-in keepers. Eleven stand-ins would win about <span id="wn-eleven"></span> of their matches against an average side, with a draw as half.</p>
+    <p class="tc-p"><b>Tests, ODIs and T20Is aren’t the same.</b> A Test is won by taking wickets, so runs and wickets are counted in wickets. In one-day matches the speed of the runs counts too, so a slow fifty can cost his side.</p>
+    <p class="tc-p"><b>The ± range.</b> The matches were dealt again 300 times at random and everything worked out afresh each time. The range holds nine of every ten answers. Two players whose ranges overlap a lot can’t be put in order. Single years are looser still, and the best years on any list had luck in them.</p>
+    <p class="tc-p"><b>Only against his own time.</b> Scorecards can’t say whether Test cricket in 1930 was stronger or weaker than today. So 10 wins for Bradman and 10 for Root mean the same thing to their own sides. They don’t say who would do better if they met.</p>
+    <p class="tc-p"><b>What’s missing.</b> Dropped catches aren’t in the records. Catches and stumpings are, but adding them didn’t improve the guesses about later matches, so nobody gets credit for fielding, or for captaincy. Keepers and great slip fielders are probably worth more than it says here.</p>
+    <p class="tc-p"><b>Part-time bowlers can lose wins.</b> A batter who bowls a few overs is set against specialist stand-ins who bowl for a living. Sachin Tendulkar’s ODI bowling comes out below zero for that reason, though it often filled a gap his side had.</p>
+    <p class="tc-p"><b>ODIs</b> use scorecards for every year, so 1975 and 2025 are treated alike. Worked out ball by ball since 2003, ODI careers come out almost the same.</p>
+    <p class="tc-p"><b>Who is here.</b> Men with at least 10 matches in a format, in matches between the twelve full members that had a result, a draw or a tie. The records are complete to 7 December 2026, not updated every week like the rest of the site.</p>
+  </details>
+</div>
+<script src="../assets/wins-core.js?v=c418504d"></script>
+<script src="../assets/wins.js?v=56c51061"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 7 December 2026.
+</footer>
+</main>
+</body>
+</html>

@@ -379,6 +379,30 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
+def wins(page, shot):
+    page.locator('#wn-rows button').first.wait_for()
+    shot('tests', full_page=True)
+    press(page, 'All three')
+    page.get_by_role('button', name='Best 5 years').click()
+    page.locator('#wn-rows button').first.click()
+    page.wait_for_timeout(900)
+    shot('without')
+    press(page, 'T20Is')
+    shot('t20is', full_page=True)
+
+
+def rain(page, shot):
+    page.locator('.rr-rules').wait_for()
+    shot('top')
+    page.get_by_role('button', name='Kolkata cut short, 2011').click()
+    page.locator('#rr-more').click()
+    page.wait_for_timeout(300)
+    shot('second-break')
+    page.get_by_role('button', name='India’s tie in Napier, 2022').click()
+    page.wait_for_timeout(300)
+    shot('all', full_page=True)
+
+
 def one_cricket(page, shot):
     page.locator('#oc-body').wait_for()
     page.wait_for_timeout(1000)
@@ -392,31 +416,35 @@ def one_cricket(page, shot):
     shot('narine', full_page=True)
 
 
-def stat_machine(page, shot):
-    page.locator('.sm-row').first.wait_for()
-    page.locator('#sm-map canvas').wait_for()
+def myths(page, shot):
+    page.locator('.ml-card').first.wait_for()
     shot('all', full_page=True)
-    page.get_by_role('button', name='Tests', exact=True).click()
-    page.locator('#sm-find').fill('pant')
-    page.locator('#sm-hits button').first.wait_for()
-    page.locator('#sm-find').scroll_into_view_if_needed()
-    shot('search')
-    page.locator('#sm-hits button').first.click()
-    page.locator('#sm-man').get_by_text('RR Pant').wait_for()
-    page.locator('#sm-h-man').scroll_into_view_if_needed()
-    shot('pant')
-    page.get_by_role('button', name='Bowlers', exact=True).click()
-    page.locator('#sm-man').get_by_text('Test bowlers', exact=False).wait_for()
-    page.locator('#sm-map canvas').scroll_into_view_if_needed()
-    box = page.locator('#sm-map canvas').bounding_box()
-    page.mouse.move(box['x'] + box['width'] * .45, box['y'] + box['height'] - 12)
-    shot('map')
-    page.locator('details.tc-card summary').click()
-    shot('bowlers', full_page=True)
+    page.locator('#guess').scroll_into_view_if_needed()
+    for i in range(10):
+        page.locator('#guess .ml-votes button').nth(i % 3).click()
+        if i < 2:
+            page.locator('#guess').scroll_into_view_if_needed()
+            page.locator('#guess').screenshot(path=shot.path(f'guess{i}'), type='jpeg', quality=80, scale='css')
+        press(page, 'Next saying' if i < 9 else 'See your score')
+    page.locator('#guess').scroll_into_view_if_needed()
+    shot('score')
+    page.locator('.ml-chips [data-v="backwards"]').click()
+    page.locator('#wall').scroll_into_view_if_needed()
+    shot('wall')
+    for what in ('second new ball', 'dot balls', 'bunny', 'review with', 'eighty', 'just click'):
+        if page.locator('.ml-chips [aria-pressed="true"]').count():
+            page.locator('.ml-chips [aria-pressed="true"]').click()
+        page.locator('.ml-tools input').fill(what)
+        page.locator('.ml-card').first.click()
+        page.locator('.ml-dialog[open]').wait_for()
+        shot(what.replace(' ', '-'))
+        page.locator('.ml-dialog').evaluate('(d) => { d.scrollTop = 520; }')
+        shot(what.replace(' ', '-') + '-down')
+        press(page, 'Close')
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'stat-machine': ('stat-machine/', stat_machine), 'one-cricket': ('one-cricket/', one_cricket), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
@@ -427,6 +455,7 @@ def main():
     ap.add_argument('--only', default=','.join(PAGES))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
+    ThreadingHTTPServer.request_queue_size = 128            # Python's own 5 is less than one page asks for at once
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     bad = []
@@ -435,7 +464,7 @@ def main():
             for device in a.device or DEVICES:
                 for name in a.only.split(','):
                     folder, steps = PAGES[name]
-                    errors, began = [], time.perf_counter()
+                    errors, began, waiting = [], time.perf_counter(), {}
                     browser = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
                     try:
                         page = browser.new_context(**DEVICES[device]).new_page()
@@ -443,6 +472,9 @@ def main():
                         page.on('console', lambda m, e=errors: m.type == 'error' and e.append(f'console: {m.text[:400]}'))
                         page.on('pageerror', lambda x, e=errors: e.append(f'script error: {x}'))
                         page.on('response', lambda r, e=errors: r.status >= 400 and e.append(f'HTTP {r.status}: {r.url}'))
+                        page.on('request', lambda r, w=waiting: w.update({r: time.perf_counter()}))
+                        for done in ('requestfinished', 'requestfailed'):
+                            page.on(done, lambda r, w=waiting: w.pop(r, None))
                         page.goto(f'http://127.0.0.1:{server.server_port}/{folder}', wait_until='load')
 
                         def shot(what, **more):
@@ -458,10 +490,12 @@ def main():
                                 errors.append(f'{what}: a table is wider than its card: {", ".join(clipped)}')
                             if (over := page.evaluate(WIDE)) > 1:
                                 errors.append(f'{what}: the page is {over}px wider than the screen')
+                        shot.path = lambda what: a.out / f'{name}-{what}-{device}.jpg'
                         try:
                             steps(page, shot)
                         except Exception as e:
                             errors.append(' '.join(str(e).split())[:400])
+                            errors += [f'still waiting for {r.url.split("/", 3)[3]} after {time.perf_counter() - t:.0f}s' for r, t in waiting.items() if time.perf_counter() - t > 5]
                             shot('stuck')
                     except Exception as e:
                         errors.append(' '.join(str(e).split())[:400])
