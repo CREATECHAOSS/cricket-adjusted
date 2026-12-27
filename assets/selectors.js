@@ -99,10 +99,10 @@
     if (f !== format || t !== team[f]) return;
     const n = file.matches.length;
     if (game[f] == null || game[f] >= n) game[f] = n - 1;
-    const i = game[f], m = C.match(file, i), year = m.date.slice(0, 4), name = (r) => file.men[r.man][0], go = (j) => { game[f] = j; matchCard(); };
+    const i = game[f], m = C.match(file, i), year = m.date.slice(0, 4), name = (r) => file.men[r.man][0], go = (j) => { if (f === format) game[f] = j; matchCard(); };
     const years = [...new Set(file.matches.map((x) => x[0].slice(0, 4)))].reverse(), teams = Object.keys(SELECTORS_DATA.files).filter((k) => k.startsWith(f + '-')).map((k) => k.slice(f.length + 1).replace(/-/g, ' '));
     const choose = (label, list, value, on) => make('label', {}, label, make('select', {onchange: (e) => on(e.target.value)}, list.map(([v, text]) => make('option', {value: v, selected: String(v) === String(value)}, text))));
-    $('sl-choose').replaceChildren(choose('Country', teams.map((x) => [x, x]), t, (v) => { team[f] = v; game[f] = null; matchCard(); }), choose('Year', years.map((x) => [x, x]), year, (v) => go(file.matches.findIndex((x) => x[0].startsWith(v)))),
+    $('sl-choose').replaceChildren(choose('Country', teams.map((x) => [x, x]), t, (v) => { team[format] = v; game[format] = null; matchCard(); }), choose('Year', years.map((x) => [x, x]), year, (v) => go(file.matches.findIndex((x) => x[0].startsWith(v)))),
       choose('Match', file.matches.map((x, j) => [j, `v ${x[1]}, ${C.day(x[0]).slice(0, -5)}`]).filter(([j]) => file.matches[j][0].startsWith(year)), i, (v) => go(Number(v))));
     const link = (r) => make('button.sl-name', {type: 'button', onclick: () => { pick(file.men[r.man][1]); $('sl-h-man').scrollIntoView({block: 'start'}); }}, name(r));
     const row = (r) => make(r.state ? 'li.is-out' : 'li', {}, link(r), make('b', {}, C.sign(r.worth)), make('span', {}, r.state ? (r.state === C.NEVER ? 'never capped' : 'left out') : C.sign(r.did)));
