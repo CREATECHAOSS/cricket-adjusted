@@ -19,8 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-TASKS = ['TEST', 'ODI', 'T20I', 'IPL', 'BBL', 'NTB', 'FRAN', 'SMA']
-TASK = {'TEST': 0, 'ODI': 1, 'T20I': 2, 'IPL': 3, 'BBL': 4, 'NTB': 5, 'SMA': 7}      # every other league is FRAN
+TASKS = 'TEST ODI T20I IPL BBL PSL CPL NTB SMA SAT ILT MLC BPL LPL'.split()           # from 2 on, all are T20
 MET = ['wkt', 'rot', 'four', 'six']                                                  # rot: runs that are not from a 4 or a 6
 KINDS = ['bowled', 'caught', 'lbw', 'stumped', 'hit wicket', 'caught and bowled']
 
@@ -29,6 +28,7 @@ def cache(out):
     import pandas as pd
     from every_ball import GROUPS, root
     parts, comps = [], sum(GROUPS.values(), [])
+    assert comps == TASKS
     for k, c in enumerate(comps):
         d = pd.read_parquet(root() / 'every_ball' / f'{c}.parquet',
                             columns=['mid', 'date', 'venue', 'inn', 'over', 'striker_id', 'bowler_id', 'runs', 'extras', 'byes', 'wide', 'kind'])
@@ -37,7 +37,7 @@ def cache(out):
         down = (fell.groupby([d.mid, d.inn], sort=False).cumsum() - fell).clip(0, 9)
         ok = (~d.wide).astype('int16')
         bf = ok.groupby([d.mid, d.inn, d.striker_id], sort=False).cumsum() - ok
-        parts.append(pd.DataFrame(dict(comp=np.int8(k), task=np.int8(TASK.get(c, 6)), match=c + d.mid, venue=d.venue.fillna('?'),
+        parts.append(pd.DataFrame(dict(task=np.int8(k), match=c + d.mid, venue=d.venue.fillna('?'),
                                        day=(pd.to_datetime(d.date) - pd.Timestamp('2000-01-01')).dt.days.astype('int16'),
                                        inn=d.inn.clip(0, 3).astype('int8'), over=d.over.clip(0, 200).astype('int16'), down=down.astype('int8'),
                                        bf=bf.astype('int16'), bat=d.striker_id, bowl=d.bowler_id, runs=d.runs.astype('int8'),
@@ -95,11 +95,12 @@ def par(d, rounds=6):
     live = ~d['wide']
     n = len(live)
     t = d['task']
+    kind = np.minimum(t, 2)                              # Test, ODI, T20
     ob = np.where(t == 0, np.minimum(d['over'] // 10, 12), np.where(t == 1, d['over'] // 5, d['over'] // 2))
     bfb = np.digitize(d['bf'], [5, 15, 30, 60, 120])
     year = d['day'] // 365
-    F = [(codes(t, d['inn'], ob, d['down']), (4, 20)), (codes(t, bfb), (4, 20)), (codes(d['comp'], year), (4, 20)),
-         (codes(t == 0, d['venue']), (25, 150)), (codes(t, d['bat']), (6, 60)), (codes(t, d['bowl']), (12, 100))]
+    F = [(codes(kind, d['inn'], ob, d['down']), (4, 20)), (codes(kind, bfb), (4, 20)), (codes(t, year), (4, 20)),
+         (codes(t, phase(d)), (4, 20)), (codes(t == 0, d['venue']), (25, 150)), (codes(t, d['bat']), (6, 60)), (codes(t, d['bowl']), (12, 100))]
     bat, bowl = [], []
     for m, y in enumerate(outcomes(d)):
         y = np.where(live, y, 0)
@@ -116,8 +117,8 @@ def par(d, rounds=6):
                 if j == 0:                       # the situation table is free to set the level
                     eff[j] = np.log((o + .5) / (e + .5)).astype('float32')
                 lin *= np.exp(eff[j])[c]
-        bat.append(lin / np.exp(eff[4])[F[4][0][0]])
-        bowl.append(lin / np.exp(eff[5])[F[5][0][0]])
+        bat.append(lin / np.exp(eff[5])[F[5][0][0]])
+        bowl.append(lin / np.exp(eff[6])[F[6][0][0]])
     return bat, bowl
 
 
@@ -125,10 +126,23 @@ class Skills:
     """log rate against par, player i, cell c:  x_i . B_c + L_c . z_i + s_ic,  z ~ N(0, I) of size k, s_ic ~ N(0, psi_c).
 
     `o`, `e` (players x cells) are counts and pars, `phi` how much more the counts scatter than Poisson. `g`, `gv` are extra cells that
-    are plain averages (where he bats, how much he bowls) with their error variance; NaN where not seen."""
+    are plain averages (where he bats, how much he bowls) with their error variance; NaN where not seen. `like` gives cells that should
+    resemble each other the same number (sixes in every T20 league): their means, loadings and psi are pulled towards their average, so
+    a league with little cricket on file borrows from the others. -1: on its own."""
 
-    def __init__(self, k=6, rounds=60, ridge=4., seed=0):
-        self.k, self.rounds, self.ridge, self.seed = k, rounds, ridge, seed
+    def __init__(self, k=6, rounds=40, ridge=30., like=None, pool=30., seed=0):
+        self.k, self.rounds, self.ridge, self.like, self.pool, self.seed = k, rounds, ridge, like, pool, seed
+
+    def towards(self, W, weight):
+        """For each cell, the average row of W over the cells like it."""
+        if self.like is None or self.pool <= 0:
+            return np.zeros_like(W), np.zeros(len(W), bool)
+        lk = np.r_[self.like, np.full(len(W) - len(self.like), -1)]
+        out, w = np.zeros_like(W), weight + 1e-6
+        for q in np.unique(lk[lk >= 0]):
+            u = lk == q
+            out[u] = (W[u] * w[u, None]).sum(0) / w[u].sum()
+        return out, lk >= 0
 
     def fit(self, o, e, phi, x, g=None, gv=None):
         n, c = o.shape
@@ -148,11 +162,14 @@ class Skills:
             H = np.concatenate([x, m], 1)
             hh = np.einsum('nc,ni,nj->cij', d, H, H, optimize=True)
             hh[:, -self.k:, -self.k:] += np.einsum('nc,nij->cij', d, V, optimize=True)
-            pen = np.diag(np.r_[np.full(x.shape[1], 1e-3), np.full(self.k, self.ridge)])
-            W = np.linalg.solve(hh + pen, np.einsum('nc,nc,ni->ci', d, np.nan_to_num(y), H, optimize=True)[..., None])[..., 0]
+            p = x.shape[1]
+            aim, tied = self.towards(np.concatenate([self.B, self.L], 1), (w > 0).sum(0))
+            pen = np.where(tied[:, None], np.r_[np.full(p, 5.), np.full(self.k, self.pool)], np.r_[np.full(p, 1e-3), np.full(self.k, self.ridge)])
+            rhs = np.einsum('nc,nc,ni->ci', d, np.nan_to_num(y), H, optimize=True) + pen * aim
+            W = np.linalg.solve(hh + pen[:, :, None] * np.eye(p + self.k), rhs[..., None])[..., 0]
             self.B, self.L = W[:, :x.shape[1]], W[:, x.shape[1]:]
             seen = w > 0
-            self.psi = np.maximum((np.where(seen, s**2 + sv, 0).sum(0) + 2 * .02) / (seen.sum(0) + 2), 1e-4)
+            self.psi = np.maximum((np.where(seen, s**2 + sv, 0).sum(0) + 10 * np.where(tied, self.towards(self.psi[:, None], seen.sum(0))[0][:, 0], .02)) / (seen.sum(0) + 10), 1e-4)
             eta = (x @ self.B.T + m @ self.L.T + s)[:, :c]
         # rotate the skills so they are uncorrelated and ordered by how much they explain
         u, sing, vt = np.linalg.svd(self.L, full_matrices=False)
