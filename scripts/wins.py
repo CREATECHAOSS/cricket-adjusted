@@ -286,7 +286,8 @@ def ranges(T, x, deals=DEALS, seed=7):
     return (hi - lo) / 2
 
 
-def export(names, deals=DEALS):
+def export(names, link, deals=DEALS):
+    who = lambda pid: link.get(pid, pid)                                                           # one man, one number: a newcomer's ODIs carry Cricsheet's until he is in the Test file
     people, years, meta, teams = {}, {}, {}, []
     for fmt, show in SHOW.items():
         T = Table(fmt)
@@ -323,11 +324,11 @@ def export(names, deals=DEALS):
             if t not in teams:
                 teams.append(t)
         for p, r in c[c.n >= LEAST].iterrows():
-            q = people.setdefault(r.pid, dict(name=names.get(r.pid, r.pid), teams=[], f={}))
+            q = people.setdefault(who(r.pid), dict(name=names.get(who(r.pid), names.get(r.pid, r.pid)), teams=[], f={}))
             q['teams'] += [i for i in (teams.index(t) for t in side_of[p]) if i not in q['teams']]
             ints = [int(r[k]) for k in ('n', 'first', 'last', 'won', 'drew')]
             q['f'][show] = ints + [round(float(r[k]), 2) for k in ('bat', 'bowl', 'half', 'own', 'lost')] + [int(r.runs), int(r.outs), int(r.balls), int(r.place), int(r.conc), int(r.wkts), int(r.sent), round(float(r.keep), 2), int(r.ct), int(r.st), round(float(r.swing), 4)]
-        listed = dict(zip(c.index[c.n >= LEAST], c.pid[c.n >= LEAST]))
+        listed = dict(zip(c.index[c.n >= LEAST], c.pid[c.n >= LEAST].map(who)))
         for r in y[y.p.isin(listed)].itertuples(index=False):
             years.setdefault(listed[r.p], {}).setdefault(show, []).append([int(r.year), int(r.n), int(r.won), int(r.drew), r.bat, r.bowl, r.own, r.lost])
         print(show, meta[show], 'men', len(listed), flush=True)
@@ -343,7 +344,7 @@ def export(names, deals=DEALS):
 
 
 if __name__ == '__main__':
-    from wins_data import names
+    from wins_data import linked, names
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--deals', type=int, default=DEALS)
-    export(names(), ap.parse_args().deals)
+    export(names(), linked(), ap.parse_args().deals)
