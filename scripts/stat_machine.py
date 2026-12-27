@@ -1,8 +1,10 @@
 """The Stat Machine: invents cricket statistics by the thousand and keeps the ones that measure something about a player.
 
-    python scripts/heavy.py scripts/stat_machine.py run TEST|ODI|T20 --out DIR     # about two minutes a format
-    python scripts/heavy.py scripts/stat_machine.py pairs --out DIR                # one bowler, one partner, one other end
-    python scripts/stat_machine.py judge --out DIR [--confirm]                     # who passes; --confirm opens the held-out men
+    python scripts/heavy.py scripts/stat_machine.py run       T20 bat --out DIR   # one or two minutes for each format and role
+    python scripts/heavy.py scripts/stat_machine.py nonsense  T20 bat --out DIR   # what luck looks like
+    python scripts/heavy.py scripts/stat_machine.py shortlist T20 bat --out DIR   # the best of them, on the discovery men only
+    python scripts/stat_machine.py freeze  --out DIR                              # writes data/stat-machine/shortlist.json
+    python scripts/stat_machine.py confirm --out DIR                              # then, once, opens the held-out men
 
 A candidate is WHO (batter, bowler, the man at the other end) x WHAT (runs, wickets, dots, ...) x WHEN (a set of balls) x HOW
 (the rate then; the rate then against the rest of his balls; a slope; a spread).
@@ -24,6 +26,7 @@ another man's; and nonsense stats, such as balls from bowlers whose names begin 
 """
 import argparse
 import hashlib
+import json
 import time
 from pathlib import Path
 
@@ -34,6 +37,7 @@ from every_ball import BOWLERS, load
 from venues import CITY_COUNTRY, TEAM_COUNTRY
 
 ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / 'data/stat-machine'
 SPLITS, FOLDS, SEED = 6, 10, 2027
 WICKET = {'TEST': 32, 'ODI': 17, 'T20': 7}          # runs a wicket is worth, for the one "runs less wickets" number
 ASIA = {'India', 'Pakistan', 'Sri Lanka', 'Bangladesh', 'UAE'}
@@ -794,31 +798,158 @@ class Machine:
 KEY = ['who', 'what', 'when', 'within', 'how']
 
 
-def run(group, out, roles):
-    for role in roles:
+def table(M):
+    rows = []
+    for when, within, family, how, names, d, i, dy, iy, share in M.blocks():
+        df = pd.DataFrame(assess(M.T, d, i, dy, iy, M.known, share))
+        for k, v in dict(who=M.role, what=names, when=when, within=within, family=family, how=how).items():
+            df[k] = v
+        rows.append(df)
+    df = pd.concat(rows, ignore_index=True)
+    df['group'], df['balls_a_match'] = M.group, M.base[:, M.col['n_faced']].sum() / M.T.npm
+    return df
+
+
+def run(group, out, role):
+    M = Machine(group, role)
+    df = table(M)
+    held = [c for c in df if c.startswith('C_')]
+    df.drop(columns=held).to_parquet(out / f'{group}_{role}.parquet')
+    df[[*KEY, *held]].to_parquet(out / f'{group}_{role}_held_out.parquet')      # not to be opened until the shortlist is written
+    M.say(len(df), 'candidates')
+
+
+def nonsense(group, out, role, n=72):
+    """Statistics that cannot mean anything: balls picked by tossing a coin for each match, innings, opponent, over or ball."""
+    M = Machine(group, role)
+    b, rows, rng = M.b, M.T.rows, np.random.default_rng(SEED + 1)
+    keys = [b['match'], b['innings'], b[ROLES[role][0]], b['innings'] * 1000 + b['over'], np.arange(b['n'])]
+    M.cx = {}
+    for i in range(n):
+        k = keys[i % len(keys)]
+        M.cx[f'coin{i}'] = ((rng.random(int(k.max()) + 1) < rng.choice([.15, .3, .5]))[k][rows], 'nonsense')
+    M.X = {}
+    df = table(M)
+    df[df.family == 'nonsense'].to_parquet(out / f'{group}_{role}_nonsense.parquet')
+    M.say((df.family == 'nonsense').sum(), 'nonsense stats')
+
+
+def null(out, group, role, tag, x):
+    """What this test gives a stat that means nothing: centre and spread, never kinder than the textbook's 0 and 1."""
+    z = pd.read_parquet(out / f'{group}_{role}_nonsense.parquet')
+    v = z[z.how == 'against the rest'][f'{tag}_{x}']
+    return max(v.mean(), 0), max(v.std(), 1)
+
+
+# To be shortlisted, on the discovery men, against the null above; and at least 100 men with enough balls. Chosen where swapped fakes
+# all but vanish (about two in 50,000).
+RULE = dict(t=3, avsr_t=2.5, new_t=2.5, next=1.64)
+# To be confirmed, once, on the held-out men. Written before they were opened. Each of t, avsr_t and new_t is judged over the whole
+# shortlist at a false discovery rate of 5% (Benjamini-Hochberg):
+#   real    it repeats (t), and next year does too (next above 1.64)
+#   beyond  real, and average and strike rate don't explain it (avsr_t)
+#   new     beyond, and nothing else on the site explains it either (new_t)
+FDR = .05
+
+
+def passes(d, null_of, tag='D', kind='{}'):
+    ok = d[f'{tag}_men'] >= 100
+    for x, cut in RULE.items():
+        name = {'t': kind.format(''), 'avsr_t': 'avsr_' + kind.format(''), 'new_t': 'new_' + kind.format('')}.get(x) if kind != '{}' else x
+        if x == 'next' and kind != '{}':
+            continue
+        m, sd = null_of(x)
+        ok &= (d[f'{tag}_{name}'] - m) / sd > cut
+    return ok
+
+
+def shortlist(group, out, role):
+    """The discovery men only. Take the best stat that passes, add it to what is known, and test the rest again, until none passes."""
+    d = pd.read_parquet(out / f'{group}_{role}.parquet')
+    nulls = {x: null(out, group, role, 'D', x) for x in RULE}
+    real = ~d.family.isin(['nonsense', 'quoted'])
+    ok = d[real & passes(d, nulls.get)].copy()
+    fakes = sum(int((real & passes(d, nulls.get, kind='{}fake%d' % f)).sum()) for f in (0, 1))
+    report = dict(group=group, who=role, candidates=int(real.sum()), repeat=int((real & (d.D_t > 3.5)).sum()),
+                  beyond_avsr=int((real & (d.D_t > 3.5) & ((d.D_avsr_t - nulls['avsr_t'][0]) / nulls['avsr_t'][1] > 3)).sum()), passed=len(ok), fakes=fakes / 2,
+                  best_fake=round(float(d.D_fake0.max()), 2), null={k: [round(float(x), 2) for x in v] for k, v in nulls.items()}, stats=[])
+    if len(ok):
         M = Machine(group, role)
-        rows = []
-        for when, within, family, how, names, d, i, dy, iy, share in M.blocks():
-            df = pd.DataFrame(assess(M.T, d, i, dy, iy, M.known, share))
-            for k, v in dict(who=role, what=names, when=when, within=within, family=family, how=how).items():
-                df[k] = v
-            rows.append(df)
-        df = pd.concat(rows, ignore_index=True)
-        df['group'], df['balls_a_match'] = group, M.base[:, M.col['n_faced']].sum() / M.T.npm
-        Path(out).mkdir(parents=True, exist_ok=True)
-        held = [c for c in df if c.startswith('C_')]
-        df.drop(columns=held).to_parquet(Path(out) / f'{group}_{role}.parquet')
-        df[[*KEY, *held]].to_parquet(Path(out) / f'{group}_{role}_held_out.parquet')
-        M.say(len(df), 'candidates')
+        got = {}
+        for when, within, family, how, names, dd, i, dy, iy, share in M.blocks({(w, x) for w, x in zip(ok.when, ok.within)}):
+            for j, n in enumerate(names):
+                got[role, n, when, within, how] = dd[..., j], i[..., j], dy[..., j], iy[..., j]
+        keys = [k for k in ok[KEY].itertuples(index=False, name=None)]
+        A = [np.stack([got[k][c] for k in keys], -1) for c in range(4)]
+        # plain stats before fancy ones: a condition costs a point, two cost two
+        cost = np.array([(k[2] != 'all') + (k[3] not in ('', 'slope', 'streak', 'spread')) for k in keys], float)
+        K, KY, few = M.known
+        left = np.arange(len(keys))
+        size = lambda i: np.quantile(i[i > 0], .5)
+        while len(left):
+            r = assess(M.T, *(x[..., left] for x in A), (K, KY, few), 1)
+            z = {x: (r[f'D_{x}'] - nulls[x][0]) / nulls[x][1] for x in RULE}
+            good = z['new_t'] > RULE['new_t']
+            if not good.any():
+                break
+            best = np.argmax(np.where(good, z['new_t'] - cost[left], -99))
+            k = keys[left[best]]
+            c = left[best]
+            report['stats'].append(dict(zip(KEY, k), D={x: round(float(z[x][best]), 2) for x in RULE}))
+            dd, i, dy, iy = (x[..., c] for x in A)
+            K = np.concatenate([K, (dd * i / (i + size(i)))[..., None]], -1)
+            KY = np.concatenate([KY, (dy * iy / (iy + size(i)))[..., None]], -1)
+            left = np.delete(left, best)
+        M.say(len(keys), 'passed;', len(report['stats']), 'different things')
+    (out / f'{group}_{role}_shortlist.json').write_text(json.dumps(report, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k != 'stats'}))
+    for x in report['stats']:
+        print('  ', *(x[k] for k in KEY[1:]), x['D'])
+
+
+def confirm(out):
+    from scipy.stats import norm
+    short = json.loads((DATA / 'shortlist.json').read_text())
+    rows = []
+    for g in short['groups']:
+        held = pd.read_parquet(out / f"{g['group']}_{g['who']}_held_out.parquet").set_index(KEY)
+        nulls = {x: null(out, g['group'], g['who'], 'C', x) for x in RULE}
+        for x in g['stats']:
+            r = held.loc[tuple(x[k] for k in KEY)]
+            rows.append(dict(group=g['group'], **{k: x[k] for k in KEY}, D=x['D'], C={k: round(float((r[f'C_{k}'] - m) / sd), 2) for k, (m, sd) in nulls.items()}))
+
+    def bh(z):
+        p = norm.sf(z)
+        o = np.argsort(p)
+        k = np.flatnonzero(p[o] <= FDR * np.arange(1, len(p) + 1) / len(p))
+        ok = np.zeros(len(p), bool)
+        ok[o[:k.max() + 1 if len(k) else 0]] = True
+        return ok
+    ok = {x: bh(np.array([r['C'][x] for r in rows])) for x in ('t', 'avsr_t', 'new_t')}
+    for i, r in enumerate(rows):
+        real = ok['t'][i] and r['C']['next'] > 1.64
+        beyond = real and ok['avsr_t'][i]
+        r['verdict'] = 'new' if beyond and ok['new_t'][i] else 'beyond' if beyond else 'real' if real else 'failed'
+        print(r['verdict'].ljust(7), r['group'], *(r[k] for k in KEY), '| D', *r['D'].values(), '| C', *r['C'].values())
+    (DATA / 'confirmed.json').write_text(json.dumps(rows, indent=1) + '\n', encoding='utf-8')
+
+
+def freeze(out):
+    """The shortlist, written down before the held-out men are looked at."""
+    g = [json.loads((out / f'{a}_{b}_shortlist.json').read_text()) for a in ('TEST', 'ODI', 'T20') for b in ('bat', 'bowl')]
+    DATA.mkdir(exist_ok=True)
+    (DATA / 'shortlist.json').write_text(json.dumps(dict(rule=RULE, fdr=FDR, groups=g), indent=1) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
     a = argparse.ArgumentParser()
-    a.add_argument('do', choices=['run', 'pairs', 'judge'])
-    a.add_argument('group', nargs='?')
-    a.add_argument('--out', required=True)
-    a.add_argument('--roles', default='bat,bowl')
-    a.add_argument('--confirm', action='store_true')
+    a.add_argument('do', choices=['run', 'nonsense', 'shortlist', 'freeze', 'confirm'])
+    a.add_argument('group', choices=['TEST', 'ODI', 'T20'], nargs='?')
+    a.add_argument('who', choices=['bat', 'bowl'], nargs='?')
+    a.add_argument('--out', required=True, type=Path)
     o = a.parse_args()
-    if o.do == 'run':
-        run(o.group, o.out, o.roles.split(','))
+    o.out.mkdir(parents=True, exist_ok=True)
+    if o.group:
+        dict(run=run, nonsense=nonsense, shortlist=shortlist)[o.do](o.group, o.out, o.who)
+    else:
+        dict(freeze=freeze, confirm=confirm)[o.do](o.out)
