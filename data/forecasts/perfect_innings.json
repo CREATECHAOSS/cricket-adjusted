@@ -1,0 +1,20 @@
+{
+ "what": "Perfect Innings, T20, fitted on matches before 2022 and frozen on 27 December 2026. Never rewritten; no page reads it. scripts/perfect_test.py has the rule.",
+ "power": 0.391,
+ "ends": [
+  -0.426,
+  -0.27,
+  0.609,
+  0.309,
+  1.128,
+  0.935
+ ],
+ "k": 0.073454,
+ "kt": 0.030537,
+ "ks": [
+  0.036755,
+  0.061692,
+  0.084962,
+  0.028171
+ ]
+}
