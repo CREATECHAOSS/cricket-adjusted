@@ -7,6 +7,7 @@
   const th = (n) => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), num = (n) => n.toLocaleString('en');
   const years = (o) => (o.first === o.last ? `${o.first}` : `${o.first}–${Math.floor(o.first / 100) === Math.floor(o.last / 100) ? String(o.last).slice(2) : o.last}`);
   const S = {view: 'TEST', w: 1, list: 'careers', by: 'wins', team: '', role: '', era: '', find: '', shown: STEP, men: [], on: null, along: 'n', craft: 'bat', flat: false};
+  const owns = (s) => s + (s.endsWith('s') ? '’' : '’s');
   const HUES = ['--c1', '--c2', '--c3', '--c4'];
   let g, check;
 
@@ -61,6 +62,7 @@
   }
 
   function choose(m) {
+    S.picked = true;
     let x = S.men.find((y) => y.m === m);
     if (!x) {
       if (S.men.length === MOST) S.men.splice(S.men.findIndex((y) => y !== S.on), 1);
@@ -97,8 +99,7 @@
   function people() {
     chips(); curves(); without(); perYear();
     const link = S.men.length ? '#' + [S.on, ...S.men.filter((x) => x !== S.on)].map((x) => x.m.slug).join('+') : ' ';
-    if (S.touched || location.hash) history.replaceState(null, '', link === ' ' ? location.pathname : link);
-    S.touched = true;
+    if (S.picked || location.hash) history.replaceState(null, '', link === ' ' ? location.pathname : link);
   }
 
   // ---- the table ----
@@ -109,7 +110,7 @@
     const one = C.ONE[S.view], many = S.view === 'ALL' ? 'matches' : C.LABEL[S.view], heavy = S.view === 'ALL' && S.w > 1 ? ` A Test win counts as ${S.w}.` : '';
     $('title').textContent = {careers: rate ? `Most wins per 100 ${many}` : 'Most matches won', years: 'Best single years', peaks: 'Best five years in a row', defeats: 'Most won for a losing side'}[S.list];
     $('note').textContent = ({careers: `Matches his side won because it had him and not a stand-in. ${rate ? `At least ${least} ${many}.` : ''}`, years: 'One calendar year at a time. The very best years are part skill and part luck.',
-      peaks: 'Each player’s best run of five calendar years.', defeats: 'What he added in the matches his side lost anyway. It wasn’t enough to save them, but it brought them closer.'}[S.list] + heavy).trim();
+      peaks: 'Each player’s best run of five calendar years.', defeats: 'What he added in the matches his side lost anyway. It wasn’t enough to save them, but it brought them closer.'}[S.list] + heavy + (S.era && S.list !== 'years' ? ' Players are listed under the middle of their years.' : '')).trim();
     const val = (r) => (lost ? r.lost : rate ? r.rate : r.wins), half = (r) => (lost ? 0 : rate ? r.rateHalf : r.half);
     const lo = Math.min(0, ...show.map((r) => val(r) - half(r))), hi = Math.max(.1, ...show.map((r) => val(r) + half(r))), pc = (v) => `${(100 * (v - lo) / (hi - lo)).toFixed(2)}%`;
     $('head').innerHTML = `<th scope="col" class="tc-num">#</th><th scope="col">Player</th><th scope="col" class="tc-num wn-xs">${S.view === 'ALL' ? 'Matches' : many}</th><th scope="col" class="tc-num wn-xs">Batting</th><th scope="col" class="tc-num wn-xs">Bowling</th>` +
@@ -184,7 +185,7 @@
       `<div class="wn-out">${C.FORMATS.filter((f) => (S.view === 'ALL' || f === S.view) && m.f[f]).map((f) => {
         const o = C.without(m, f), diff = Math.abs(o.own), bar = [['won', o.kept, 'won anyway'], ['his', o.gone, 'won because of him'], ['drew', o.drew, 'drawn or tied'], ['lost', o.lost, 'lost']];
         return `<section><h4>${num(o.n)} ${C.LABEL[f]}: won ${o.won}, ${f === 'TEST' ? 'drew' : 'tied'} ${o.drew}, lost ${o.lost}</h4><div class="wn-strip" role="img" aria-label="${bar.filter((b) => b[1] > 0).map((b) => `${fix(b[1])} ${b[2]}`).join(', ')}">${bar.filter((b) => b[1] > 0).map((b) => `<i class="${b[0]}" style="flex:${b[1].toFixed(2)}"></i>`).join('')}</div>` +
-          `<p>${diff < .05 ? `With ${esc(side)}’s next man instead, about the same.` : `With ${esc(side)}’s next man instead: about ${fix(diff)} ${o.own > 0 ? 'fewer' : 'more'} ${diff >= .95 && diff < 1.05 ? 'win' : 'wins'}, give or take ${fix(o.half)}.`}</p></section>`;
+          `<p>${diff < .05 ? `With ${esc(owns(side))} next man instead, about the same.` : `With ${esc(owns(side))} next man instead: about ${fix(diff)} ${o.own > 0 ? 'fewer' : 'more'} ${diff >= .95 && diff < 1.05 ? 'win' : 'wins'}, give or take ${fix(o.half)}.`}</p></section>`;
       }).join('')}</div><p class="wn-key"><span><i style="background:var(--c2)"></i>Won anyway</span><span><i style="background:var(--c1)"></i>Won because of him</span><span><i style="background:color-mix(in srgb,var(--c2) 35%,var(--color-panel))"></i>${S.view === 'TEST' ? 'Drawn' : S.view === 'ALL' ? 'Drawn or tied' : 'Tied'}</span><span><i style="background:var(--cds-chart-muted)"></i>Lost</span></p>`;
   }
 
