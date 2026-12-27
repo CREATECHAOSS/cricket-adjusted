@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
 <path d="M106 121L888 416" stroke="#33446e" stroke-width="3"/>
-<text x="48" y="510" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="start">forecast from his other cricket</text>
-<text x="912" y="60" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="end">what he really cost in Tests</text>
+<text x="48" y="510" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="start">← cheaper in the rest of his cricket</text>
+<text x="912" y="56" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="end">cheaper in Tests ↑</text>
 <circle cx="435.8" cy="186.5" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="566.7" cy="222.3" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="318.5" cy="216.6" r="5" fill="#8fa6d8" opacity="0.7"/>
@@ -115,6 +115,7 @@
 <circle cx="712.9" cy="431.6" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="554.8" cy="265.8" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="672.1" cy="324.1" r="5" fill="#8fa6d8" opacity="0.7"/>
+<circle cx="422.2" cy="83.4" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="524.2" cy="327.9" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="502.1" cy="358.0" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="656.8" cy="260.1" r="5" fill="#8fa6d8" opacity="0.7"/>
@@ -238,8 +239,10 @@
 <circle cx="631.3" cy="304.9" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="541.2" cy="347.1" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="576.9" cy="286.3" r="5" fill="#8fa6d8" opacity="0.7"/>
+<circle cx="556.5" cy="474.0" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="656.8" cy="410.5" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="670.4" cy="290.8" r="5" fill="#8fa6d8" opacity="0.7"/>
+<circle cx="702.7" cy="474.0" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="575.2" cy="222.3" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="548.0" cy="248.6" r="5" fill="#8fa6d8" opacity="0.7"/>
 <circle cx="556.5" cy="219.1" r="5" fill="#8fa6d8" opacity="0.7"/>
@@ -274,7 +277,7 @@
 <circle cx="177.4" cy="159.6" r="9" fill="#ffb27a"/>
 <circle cx="104.3" cy="263.9" r="9" fill="#ffb27a"/>
 <circle cx="624.5" cy="147.4" r="9" fill="#ffb27a"/>
-<text x="193" y="169" font-size="28" font-weight="600" fill="#ffb27a" text-anchor="start">Bumrah</text>
+<text x="163" y="200" font-size="28" font-weight="600" fill="#ffb27a" text-anchor="start">Bumrah</text>
 <text x="120" y="273" font-size="28" font-weight="600" fill="#ffb27a" text-anchor="start">Narine</text>
 <text x="640" y="156" font-size="28" font-weight="600" fill="#ffb27a" text-anchor="start">Boland</text>
 </svg>

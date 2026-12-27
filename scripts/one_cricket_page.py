@@ -123,13 +123,13 @@ def picture(players):
     """The home page's card: every bowler with 1,200 Test balls, forecast from the rest of his cricket across, what really happened up."""
     from number_pictures import LINE, PEACH, SOFT, dot, svg, text
     pts = [(p[7][1] / 10 - 100, p[7][3] / 10 - 100, p[7][2], p[0]) for p in players if p[7][0] >= 1200]
-    x, y = lambda v: 480 + 17 * v, lambda v: 262 + 6.4 * v                                # cheap is left and up
+    x, y = lambda v: 480 + 17 * v, lambda v: 262 + 6.4 * v                                # cheap is left and up; on the line, forecast and fact agree
     parts = [f'<path d="M{x(-22):.0f} {y(-22):.0f}L{x(24):.0f} {y(24):.0f}" stroke="{LINE}" stroke-width="3"/>',
-             text(48, 510, 'forecast from his other cricket', 24, SOFT, 'start', 400), text(912, 60, 'what he really cost in Tests', 24, SOFT, 'end', 400)]
+             text(48, 510, '← cheaper in the rest of his cricket', 24, SOFT, 'start', 400), text(912, 56, 'cheaper in Tests ↑', 24, SOFT, 'end', 400)]
     named = {'SM Boland': 'Boland', 'JJ Bumrah': 'Bumrah', 'SP Narine': 'Narine'}
-    keep = lambda a, b: 30 < x(a) < 930 and 84 < y(b) < 476
-    parts += [dot(x(a), y(b), 9 if n in named else 5, PEACH if n in named else SOFT, 1 if n in named else .7) for a, b, _, n in sorted(pts, key=lambda q: q[3] in named) if keep(a, b)]
-    parts += [text(x(a) + 16, y(b) + 9, named[n], 28, PEACH) for a, b, _, n in pts if n in named and keep(a, b)]
+    x, y = (lambda f, lo, hi: lambda v: min(hi, max(lo, f(v))))(x, 34, 926), (lambda f, lo, hi: lambda v: min(hi, max(lo, f(v))))(y, 82, 474)      # nobody is left out
+    parts += [dot(x(a), y(b), 9 if n in named else 5, PEACH if n in named else SOFT, 1 if n in named else .7) for a, b, _, n in sorted(pts, key=lambda q: q[3] in named)]
+    parts += [text(x(a) + (16 if n != 'JJ Bumrah' else -14), y(b) + (9 if n != 'JJ Bumrah' else 40), named[n], 28, PEACH) for a, b, _, n in pts if n in named]
     return svg(parts)
 
 
