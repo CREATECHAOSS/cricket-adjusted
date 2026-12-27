@@ -45,6 +45,20 @@ def links():
     return out
 
 
+def afghans(link, apps, names):
+    """Cricsheet withholds Afghanistan's matches, so its men's league records have to be tied to their scorecards by name: only where one league
+    name fits one Afghan, the busiest of each if there are more."""
+    caps = apps[(apps.team == 'Afghanistan') & apps.pid.str.startswith('k:')].pid.value_counts()
+    with zipfile.ZipFile(root() / 'historical/archive (2).zip') as z:
+        P = pd.read_csv(z.open('players_info.csv'), usecols=['player_id', 'player_name'])
+    full = dict(zip('k:' + P.player_id.astype(int).astype(str), P.player_name.astype(str).str.lower()))
+    club = apps[apps.pid.str.startswith('c:') & (apps.fmt == 'LEAGUE')].pid.value_counts()
+    by = {}
+    for c in club.index[::-1]:
+        by[names.get(c[2:], '').lower().replace('-', ' ')] = c
+    return {c[2:]: k for k in caps.index[::-1] if (c := by.get(full.get(k, '').replace('-', ' ')))}
+
+
 def box(path, fmt):
     d = json.loads((ROOT / path).read_text(encoding='utf-8'))
     ids, teams = np.array(d['player_ids']), np.array(d['teams'])
@@ -97,7 +111,7 @@ def t20():
 
 def elevens(link):
     """Everybody named in a side, whether or not he batted or bowled."""
-    rows, names = [], {}
+    rows, names, other = [], {}, {}
     for m, kz, fmt in ((hist_tests, 'kaggle_tests.zip', 'TEST'), (hist_odi, 'kaggle_odis.zip', 'ODI')):
         with zipfile.ZipFile(ROOT / 'data/baselines' / kz) as z:
             M = pd.read_csv(z.open(next(n for n in z.namelist() if 'Matches' in n)))
@@ -120,6 +134,9 @@ def elevens(link):
                     continue
                 i = json.loads(z.read(n))['info']
                 t, date = i['teams'], i['dates'][0]
+                if i.get('gender') == 'male' and fmt != 'LEAGUE':       # men of the associate countries
+                    who = i.get('registry', {}).get('people', {})
+                    other.update({link.get(who.get(p, p), 'c:' + who.get(p, p)): a for a in t if a not in FULL_MEMBERS for p in i.get('players', {}).get(a, [])})
                 if i.get('gender') != 'male' or len(t) != 2 or (fmt != 'LEAGUE' and not set(t) <= FULL_MEMBERS) or (fmt in last and date <= last[fmt]) or (comp == 'TEST' and i.get('match_type') != 'Test'):
                     continue
                 who = i.get('registry', {}).get('people', {})
@@ -127,7 +144,7 @@ def elevens(link):
                     for p in i.get('players', {}).get(a, []):
                         names[who.get(p, p)] = p
                         rows.append((fmt, comp, date, a, b, link.get(who.get(p, p), 'c:' + who.get(p, p))))
-    return pd.DataFrame(rows, columns=['fmt', 'comp', 'date', 'team', 'opp', 'pid']).drop_duplicates(), names
+    return pd.DataFrame(rows, columns=['fmt', 'comp', 'date', 'team', 'opp', 'pid']).drop_duplicates(), names, other
 
 
 def stumpings(link):
@@ -154,13 +171,17 @@ def stumpings(link):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     link = links()
+    apps, n4, other = elevens(link)
+    tied = afghans(link, apps, n4)
+    link.update(tied)
+    apps['pid'] = apps.pid.map(lambda p: tied.get(p[2:], p) if p.startswith('c:') else p)
+    print(len(tied), 'Afghans tied by name')
     tests, n1 = box('data/tests/hist_tests_box.json', 'TEST')
     odis, n2 = box('data/white-ball/hist_odi_box.json', 'ODI')
     short, n3 = t20()
     tie = lambda p: link.get(p, 'c:' + p)
     short['pid'] = short.pid.map(tie)
     whole = lambda p: tie(p[2:]) if p.startswith('c:') else p         # an ODI-only link can tie a Test player, and the other way round
-    apps, n4 = elevens(link)
     perf = pd.concat([tests, odis, short], ignore_index=True)
     perf['pid'], apps['pid'] = perf.pid.map(whole), apps.pid.map(whole)
     names = {**{tie(k): v for k, v in {**n3, **n4}.items()}, **{whole(k): v for k, v in n2.items()}, **{whole(k): v for k, v in n1.items()}}
@@ -182,6 +203,7 @@ def main():
     keep = stumpings(link)
     keep['pid'] = keep.pid.map(whole)
     keep.to_parquet(OUT / 'stumpings.parquet')
+    people['associate'] = people.pid.map({whole(k): v for k, v in other.items()})
     people['stumpings'] = people.pid.map(keep.groupby('pid').size()).fillna(0).astype(int)
     people.to_parquet(OUT / 'people.parquet')
     split = sorted(set(people.cs.dropna()) & {p[2:] for p in ids if p.startswith('c:')} & set(link))

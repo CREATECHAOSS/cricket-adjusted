@@ -22,6 +22,11 @@ men are drawn again at random (a man's matches stay together). Nothing below is 
    on file has more to leave out); order, how often a man picked was projected above a man in his role who was free and left out (a big
    pool gives no edge); and how much picked men beat their projections. A score may rank countries only if it repeats: countries' figures in odd and even years must agree
    (rank correlation, all formats together, better than 95% of shuffles).
+
+Afterwards. The one run is kept in data/selectors/first_run.json. It sent bowling back to the simple rule (part 1), so parts 2 to 4 had to be
+run again on the numbers the page shows ("published" there). Making the page then showed that Afghanistan's players, whose internationals
+Cricsheet withholds, and associate countries' players were being taken for uncapped Englishmen and Australians. That was mended in
+selectors_data.py and everything run again: check.json. No rule, setting or REAL figure was changed.
 """
 import json
 

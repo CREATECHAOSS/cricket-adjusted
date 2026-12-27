@@ -13,23 +13,25 @@ from cricsheet_io import FULL_MEMBERS
 from selectors_model import CRAFTS, FMTS, HELD, MEMORY, RIDGE, START, WORK, design, everything, features, fit, lessons
 
 HOME = dict(SMA='India', NTB='England', BBL='Australia', BPL='Bangladesh', CPL='West Indies', LPL='Sri Lanka', PSL='Pakistan', SAT='South Africa', IPL='India')
+PLAIN = ('bowl',)                                              # the model did not clearly beat the simple rule for bowling in any format after 2015, so bowling uses the simple rule
 SPELL = dict(TEST=5, ODI=10, T20I=10)                          # matches missed in a row that count as being left out
 
 
-def homes(apps):
-    """Country of every man: the one he has played for, or for the uncapped the home of the domestic league he has played most in."""
+def homes(apps, associate=()):
+    """Country of every man: the one he has played for, or for the uncapped the home of the domestic league he has played most in,
+    unless he has played for an associate country."""
     cap = apps[(apps.fmt != 'LEAGUE') & apps.team.isin(FULL_MEMBERS)].drop_duplicates('pid', keep='last').set_index('pid').team
     lg = apps[apps.comp.isin(HOME)]
     n = lg.groupby(['pid', 'comp']).size().rename('n').reset_index()
     n['n'] += n.comp.eq('SMA') * 1000 - n.comp.eq('IPL') * .5     # only Indians play the Syed Mushtaq Ali Trophy
     guess = n.sort_values('n').drop_duplicates('pid', keep='last').set_index('pid').comp.map(HOME)
-    return cap, guess
+    return cap, guess.drop(guess.index.intersection(list(associate)))
 
 
-def pool(apps, last):
+def pool(apps, last, associate=()):
     """Each side since 1990, and the men left out: capped in that format in the last three years, in any in the last two, or 20 league matches in two years."""
     apps = apps.sort_values('date', kind='stable')
-    cap, guess = homes(apps)
+    cap, guess = homes(apps, associate)
     when = lambda d: {p: np.sort(g) for p, g in d.assign(d=pd.to_datetime(d.date).to_numpy().astype('datetime64[D]').astype(int)).groupby('pid').d.agg(list).items()}
     days, lgd = when(apps), when(apps[apps.fmt == 'LEAGUE'])
     club = defaultdict(list)
@@ -53,19 +55,19 @@ def pool(apps, last):
     return pd.DataFrame(out, columns=['fmt', 'team', 'date', 'opp', 'pid', 'picked', 'since', 'until', 'capped', 'capped_any'])
 
 
-def project(P, fmt, perf, st, people, usage, first, last, simple=False):
+def project(P, fmt, perf, st, people, usage, first, last, simple=()):
     """What each man in P (rows of one format) was likely to be worth if picked, with every year fitted on the years before it."""
     y0 = P.date.str[:4].astype(int).to_numpy()
     for craft in CRAFTS:
         x, f = lessons(perf, fmt, craft, st[craft], people, usage)
-        X = design(f, fmt)[0 if simple else 1]
-        Q = design(features(P, st[craft], people, usage), fmt)[0 if simple else 1]
+        X = design(f, fmt)[0 if craft in simple else 1]
+        Q = design(features(P, st[craft], people, usage), fmt)[0 if craft in simple else 1]
         y, year, out = x[craft].to_numpy(float), x.date.str[:4].astype(int).to_numpy(), np.full(len(P), np.nan)
         top = np.quantile(np.abs(y[year < HELD]), .995)
         for Y in range(first, last + 1):
             old, now = year < Y, y0 == Y
             if now.any() and old.sum() > 300:
-                out[now] = fit(X[old], np.clip(y[old], -top, top), .5 ** ((Y - year[old]) / MEMORY), 1 if simple else RIDGE)(Q[now])
+                out[now] = fit(X[old], np.clip(y[old], -top, top), .5 ** ((Y - year[old]) / MEMORY), 1 if craft in simple else RIDGE)(Q[now])
         P[craft] = out
     return P
 
@@ -133,9 +135,9 @@ def main():
     if o.do == 'build':
         perf, people, usage, st = everything()
         apps = pd.read_parquet(WORK / 'apps.parquet')
-        P = pool(apps, '2026-12-31')
+        P = pool(apps, '2026-12-31', people.pid[people.associate.notna()])
         keepers = pd.read_parquet(WORK / 'stumpings.parquet')
-        done = [roles(project(P[P.fmt == f].reset_index(drop=True), f, perf, st, people, usage, max(1990, START[f]), 2026), usage, people, keepers) for f in FMTS]
+        done = [roles(project(P[P.fmt == f].reset_index(drop=True), f, perf, st, people, usage, max(1990, START[f]), 2026, PLAIN), usage, people, keepers) for f in FMTS]
         P = pd.concat(done, ignore_index=True)
         real = perf[perf.fmt.isin(FMTS)].groupby(['fmt', 'pid', 'date'])[['bat', 'bowl']].sum(min_count=1).rename(columns=dict(bat='did_bat', bowl='did_bowl')).reset_index()
         P = P.merge(real, how='left', on=['fmt', 'pid', 'date'])
