@@ -88,6 +88,7 @@ Three things still need a person:
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
+| `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -394,6 +395,50 @@ It fails both halves of the rule, so the site gives no IPL odds. The last column
 ```
 python scripts/oracle.py ratings --raw-dir raw --out DIR      # about two minutes: one fit a season
 python scripts/oracle.py test    --raw-dir raw --out DIR
+```
+
+### Perfect Innings: the best plan, not published
+
+How hard should a side attack on each ball, and what did it lose by batting too slowly or too wildly? `scripts/perfect_plan.py` works a T20 or ODI innings backwards from balls left, wickets down, how settled the batters are and, in a chase, the runs needed. **It failed its own test twice, so there is no page and no side or batter is called slow or reckless.**
+
+**The trade.** How hard a batter tries isn't on file, and batters attack more when it is easy, which makes attacking look cheap. So `perfect_trade.py` measures the extra runs and extra wickets that come from reasons to attack other than an easy day. The figures are the percentage more runs for 1% more risk (strictly, higher odds) of getting out, ± one standard error:
+
+| Reason to attack harder | T20 before 2022 | T20 2022–26 | T20Is with an associate side | ODIs before 2022 |
+|---|---|---|---|---|
+| The first side's last overs moved the target | 0.36 ± 0.05 | 0.33 ± 0.07 | 0.04 ± 0.09 | 0.24 ± 0.06 |
+| Rain cut the chase short | 0.56 ± 0.13 | 0.48 ± 0.31 | 0.34 ± 0.11 | 0.56 ± 0.12 |
+| The innings is running out | 0.40 ± 0.03 | 0.42 ± 0.03 | 0.43 ± 0.04 | 0.53 ± 0.03 |
+| **These three together** | **0.39 ± 0.02** | **0.38 ± 0.03** | **0.34 ± 0.07** | **0.45 ± 0.05** |
+| The simple way: fewer wickets down | 0.85 ± 0.10 | 0.92 ± 0.12 | no sensible answer | no sensible answer |
+
+The simple way doubles the reward for attacking. What can't be known: bowlers and fields also change late in an innings, and a reason that moves everybody says nothing about one batter's own trade.
+
+**The solver.** With teams' usual attack it gives a first innings of 158.6 in T20s and 266.0 in ODIs, against 157.3 and 263.2 in reality. A wicket after eight overs of a T20 costs 7.5 runs with one down and 14 with five down. Losses after run-outs, which have little to do with how hard the pitch is, are close to those prices except in the first 12 overs of a T20 (3 ± 1 runs more) and the first 25 of an ODI (8 ± 3 more). Best batting adds about 5 runs to a T20 innings (3 to 11 for a trade 0.1 either way), nearly all by attacking in overs 7 to 16 with wickets in hand. **That is what the plan claims, not something it proved.**
+
+**The tests.** The rule is in `perfect_test.py`, committed before each run. A side's own choice to attack can't test the plan, because the choice goes with an easy day. So the test uses sides pushed by luck: the first side's last overs move the target, and the plan says what a push is worth in each state. The slope is what the push was really worth against that (1 is a perfect plan, 0 a useless one). Everything is fitted on matches before 2022; brackets are 90% intervals.
+
+| | T20, 2022–26 | ODIs, 2022–26 | T20Is with an associate side |
+|---|---|---|---|
+| The push raises runs, as foretold | yes | not clear | **no** |
+| The push raises wickets, as foretold | **not clear** | not clear | **not clear** |
+| Chases: slope of the plan | 1.09 (0.71 to 1.48) | 1.72 (0.18 to 3.26) | **−0.23 (−0.71 to +0.25)** |
+| First innings, pushed by a better tail to come | 2.58 (1.20 to 3.96) | −1.7 (−6.3 to +2.8) | 4.03 (2.09 to 5.97) |
+| Totals foretold better than by average runs to come | yes | yes | yes |
+| Winners foretold better than by a plain logistic | yes | not clear | yes |
+
+- **First rule.** The T20 plan passed everything except the wickets half of the first test. That half was badly built: it fails even on the seasons it was fitted on, which should have been checked before the run. Judged matches can't be judged again, so the verdict stands. ODIs failed for want of matches.
+- **Second rule.** The half was mended and the plan judged on 2,511 men's T20Is with an associate side, which nothing here had used. It failed clearly. `perfect_placebo.py`, run afterwards, suggests why: the push was no luck there. For every 10 runs of it the chasers were 1.9 ± 0.3 runs an innings weaker in their other matches (0.4 and 0.3 ± 0.1 in the T20 columns above). That is an explanation after the fact, not a pass.
+- **Why a side's own choice is no test.** Read attack off half the balls of a T20 innings, set it against the other half, and the slope is 6.4 ± 0.6 on 2022–26: six times what even a perfect plan could earn. That is easy days, not good decisions.
+- **Sides can't be told apart.** Knowing the state, batter and bowler, how fast wickets fall in half an innings says nothing about the other half. Sixes, dots and twos do carry over, mostly because of the ground and the day. So “the most reckless side” or “the costliest slow innings” would have been noise, even with a plan that passed.
+
+**Next.** The T20 numbers are frozen in `data/forecasts/perfect_innings.json`. Once 1,500 full-length chases from 2027 on are on file (about the end of 2029) the same tests are run once more, and that settles it.
+
+```sh
+python scripts/heavy.py scripts/perfect_data.py T20 WORK            # also ODI, and T20A for the associates
+python scripts/heavy.py scripts/perfect_trade.py T20 WORK 2022
+python scripts/heavy.py scripts/perfect_usual.py T20 WORK 2022
+python scripts/heavy.py scripts/perfect_test.py T20 WORK 2022       # --old: the seasons before; --second: the second rule
+python scripts/perfect_placebo.py WORK 2022
 ```
 
 ### Frozen T20 forecasts

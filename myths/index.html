@@ -82,7 +82,8 @@
 .ml .ml-big{max-width:none;justify-self:end;font:600 clamp(24px,3vw,34px)/1 var(--font-anthropic-serif);color:var(--back);text-align:right;white-space:nowrap}
 .ml-big small{display:block;margin-top:5px;font:400 12.5px/1.3 var(--font-anthropic-sans);color:var(--color-fg-muted)}
 .ml-cost p{margin:0;line-height:1.55}
-.ml-cost li>p{grid-column:1/-1;max-width:var(--measure)}
+.ml-cost li>p:not(.ml-say,.ml-big){grid-column:1/-1;max-width:var(--measure)}
+.ml .ml-say{max-width:none}
 .ml-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
 .ml-three h3{margin:0 0 4px;font:600 19px/1.3 var(--font-anthropic-serif)}
 .ml-list{list-style:none;margin:10px 0 0;padding:0}

@@ -9,7 +9,7 @@ from unittest import mock
 import zipfile
 
 import refresh_all as ra
-from verify_refresh import compare, strict
+from verify_refresh import PAGES, compare, strict
 
 
 def match(date='2026-12-20', teams=('India', 'Australia'), **info):
@@ -86,6 +86,14 @@ class Refresh(unittest.TestCase):
         for group in ra.GROUPS.values():
             for f in group['files']:
                 self.assertTrue((ra.ROOT / f).exists(), f)
+
+    def test_no_page_is_left_out(self):
+        """Pages are put back if a refresh fails, checked for their date and committed: each step has to know every one of them."""
+        pages = {'index.html'} | {f'{p.parent.name}/index.html' for p in ra.ROOT.glob('*/index.html')}
+        self.assertEqual(set(ra.PAGES), pages)
+        self.assertEqual({f'{k}index.html' for k in PAGES}, pages)
+        workflow = (ra.ROOT / '.github' / 'workflows' / 'refresh-data.yml').read_text(encoding='utf-8')
+        self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
 
 
 if __name__ == '__main__':
