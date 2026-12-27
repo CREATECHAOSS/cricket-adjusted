@@ -14,6 +14,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **Myth Lab** (`myths/`): 109 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below); each page says how far it runs.
@@ -84,6 +85,7 @@ Three things still need a person:
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
+| `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
@@ -500,6 +502,27 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## Myth Lab
+
+109 sayings, 239 trials (a trial is one saying in one format). `scripts/myth_claims.py` holds every saying, its exact measure, the smallest effect worth having and the rule for a verdict. It was committed before any result was looked at; everything changed since is in its `CHANGES` list and on the page.
+
+- **Expected.** Each ball is set against what `every_ball.expected()` says for who is batting and bowling, the over, the wickets down and so on, fitted inside each half on matches the model didn't see. That model puts wickets about 5% too high on unseen matches, and 15% too high for a batter past 80 balls, so `myth_data.py` recalibrates it (`settle`). Expected runs and wickets then move with how the day has gone up to that ball. Match results are set against Elo strength and home advantage.
+- **Two halves.** A hash of the match id puts it in `look` or `confirm`. The verdict comes from `confirm`; `look` must agree on the sign. Intervals treat a match (or a player, a pair or a series) as one piece, and Benjamini-Hochberg at 5% runs across all the trials.
+- **Verdicts.** True 42, true but tiny 4, false 47, backwards 19, can't tell 127. “False” needs the 95% range to rule out an effect worth having. “Can't tell” comes with the effect that would have been missed (2.8 standard errors).
+- **Size.** Runs a match, and points of win chance a match from how thickly results lie around a tie. Where a trial sets two things side by side (powerplay against death overs, dot balls against boundaries) the size is the gap between them, not what a side would gain by changing.
+- **Seen before.** The nineties, set batters after a wicket, runs of dot balls and bowlers who have just struck had been looked at roughly on this data. They are settled only by scorecards from before ball-by-ball records or by internationals involving associate sides; without either they stay “can't tell”.
+
+**Two traps, both caught.** An innings, or a batter's stay, ends at the wicket, so comparing balls or wickets inside the same innings invents effects: on the look half it made the second new ball look worth 69% more wickets instead of 21%. Two trials still had a form of it when the confirm half was run (“a set batter's wicket is worth two” and “you can catch up later”). They came out true; the drawings didn't agree with the headlines, and `test_myths.py`, which runs the trials on made-up matches with nothing going on, showed why. Put right, neither is true.
+
+`myth_verdicts.py` writes every sentence from its number. `test_myths_words.py` judges every trial again from the published numbers and checks that the words, the counts, the page and the drawings say the same.
+
+```sh
+python scripts/heavy.py --need 3 scripts/myth_data.py             # once, from raw/every_ball/ and raw/historical/ (scorecards aren't in the repo)
+python scripts/heavy.py --need 3 scripts/myths.py look TEST       # and ODI, T20; then confirm
+python scripts/myths.py verdicts                                  # data/myths/results.json
+python -m unittest discover -s scripts -p "test_myths*.py"
 ```
 
 ## Sources

@@ -77,7 +77,7 @@ def build(load=lambda part, f: json.load(open(OUT / f'{part}_{f}.json', encoding
         t['verdict'] = "can't tell" if t['used'] else judge(t['est'], t['se'], t['tiny'], cut, t['look'] and t['look'][0], t.get('equal', False))
         t['range'] = [t['est'] - 1.96 * t['se'], t['est'] + 1.96 * t['se']]
         t['missed'] = POWER * t['se']
-        t['says'] = sentence(c, t['est'])
+        t['says'] = sentence(c, float(f"{t['est']:.4g}"))              # the number as it is published
     claims = []
     for c in CLAIMS:
         mine = [t for k, t in trials if k is c]
@@ -121,10 +121,25 @@ def costly(claims):
     return [list(x[:2]) for x in sorted(out, key=lambda x: -x[2])]
 
 
+def picture(r):
+    """The home page's card: a tile for every trial. Same night-blue ground as the other pictures there (scripts/number_pictures.py)."""
+    look = {'true': '#62B49B', 'true but tiny': '#D3AE57', 'false': '#E6ECFA', 'backwards': '#FF9C7D', "can't tell": None}
+    got = [t['verdict'] for v in look for c in r['claims'] for t in c['trials'] if t['verdict'] == v]
+    wide, step = 20, 43
+    tiles = []
+    for i, v in enumerate(got):
+        x, y, fill = 52 + i % wide * step, 14 + i // wide * step, look[v]
+        tiles.append(f'<rect x="{x}" y="{y}" width="34" height="34" rx="6" ' + (f'fill="{fill}"/>' if fill else 'fill="none" stroke="#33446e" stroke-width="2.5"/>'))
+    head = ('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/>'
+            '<stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>')
+    return head + '\n' + '\n'.join(tiles) + '</svg>\n'
+
+
 def main():
     r = build()
     DEST.parent.mkdir(parents=True, exist_ok=True)
     DEST.write_text(json.dumps(r, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    (DEST.parent.parent / 'home' / 'myths.svg').write_text(picture(r), encoding='utf-8', newline='\n')
     print(r['counts'], 'cut', round(r['cut'], 4), len(DEST.read_bytes()) // 1024, 'KB')
     for c in r['claims']:
         for t in c['trials']:

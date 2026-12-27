@@ -91,7 +91,7 @@ class NothingGoingOn(unittest.TestCase):
         self.nothing(myths.spell(self.toy, tired=4), 12)
 
     def test_what_a_wicket_or_a_slow_start_leads_to(self):
-        self.nothing(myths.set_wicket(self.toy, set=60, new=10), 6)
+        self.nothing(myths.set_wicket(self.toy, set=60, new=10), 8)
         self.nothing(myths.catch_up(self.toy, start=30, last=60), 3)
         self.nothing(myths.hot_bowler(self.toy), 7)
         self.nothing(myths.bad_over(self.toy, bad=9, good=3), 4)

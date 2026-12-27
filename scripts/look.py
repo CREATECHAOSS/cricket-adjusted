@@ -379,8 +379,35 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
+def myths(page, shot):
+    page.locator('.ml-card').first.wait_for()
+    shot('all', full_page=True)
+    page.locator('#guess').scroll_into_view_if_needed()
+    for i in range(10):
+        page.locator('#guess .ml-votes button').nth(i % 3).click()
+        if i < 2:
+            page.locator('#guess').scroll_into_view_if_needed()
+            page.locator('#guess').screenshot(path=shot.path(f'guess{i}'), type='jpeg', quality=80, scale='css')
+        press(page, 'Next saying' if i < 9 else 'See your score')
+    page.locator('#guess').scroll_into_view_if_needed()
+    shot('score')
+    page.locator('.ml-chips [data-v="backwards"]').click()
+    page.locator('#wall').scroll_into_view_if_needed()
+    shot('wall')
+    for what in ('second new ball', 'dot balls', 'bunny', 'review with', 'eighty'):
+        if page.locator('.ml-chips [aria-pressed="true"]').count():
+            page.locator('.ml-chips [aria-pressed="true"]').click()
+        page.locator('.ml-tools input').fill(what)
+        page.locator('.ml-card').first.click()
+        page.locator('.ml-dialog[open]').wait_for()
+        shot(what.replace(' ', '-'))
+        page.locator('.ml-dialog').evaluate('(d) => { d.scrollTop = 520; }')
+        shot(what.replace(' ', '-') + '-down')
+        press(page, 'Close')
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
@@ -422,6 +449,7 @@ def main():
                                 errors.append(f'{what}: a table is wider than its card: {", ".join(clipped)}')
                             if (over := page.evaluate(WIDE)) > 1:
                                 errors.append(f'{what}: the page is {over}px wider than the screen')
+                        shot.path = lambda what: a.out / f'{name}-{what}-{device}.jpg'
                         try:
                             steps(page, shot)
                         except Exception as e:

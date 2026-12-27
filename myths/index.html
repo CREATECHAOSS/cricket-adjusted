@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myth Lab: cricket's sayings, put on trial</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Is anything they say about cricket true?">
+<meta property="og:description" content="More than a hundred old sayings, tried on every ball on file.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/myths/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/myths.png?v=b7aebd15">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Is anything they say about cricket true: More than a hundred old sayings, tried on every ball on file.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="109 things cricket people say, tested on millions of balls of Tests, ODIs and T20s. Guess first, then see which are true, false or backwards.">
+<link rel="stylesheet" href="../assets/site.css?v=4a80ea04">
+<script>window.MYTHS_DATA = "../data/myths/results.json?v=dd4fe7b6";</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+      <a href="../myths/" aria-current="page">Myth Lab</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- Myth Lab: what cricket people say, tried on every ball on file. Drawn by assets/myths.js with the rules in assets/myths-core.js, from
+     data/myths/results.json (scripts/myths.py). The counts here are filled in by build.py from the same file. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ml{--yes:#1E7A5F;--tiny:#9A741B;--no:#38424B;--back:#B5432A;--open:#7C858C;display:flex;flex-direction:column;gap:30px}
+@media (prefers-color-scheme:dark){.ml{--yes:#4FB396;--tiny:#D3AE57;--no:#D5DADE;--back:#EB8669;--open:#8B9298}}
+.ml [hidden]{display:none!important}
+.ml .is-yes{--v:var(--yes)}.ml .is-tiny{--v:var(--tiny)}.ml .is-no{--v:var(--no)}.ml .is-back{--v:var(--back)}.ml .is-open{--v:var(--open)}
+.ml-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.ml .ml-go .tc-btn{min-height:44px;padding-inline:20px;font-size:15px}
+.ml-verdict{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;white-space:nowrap}
+.ml-verdict i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:5px;background:var(--v);color:var(--color-panel);font:700 12px/1 var(--font-anthropic-sans)}
+.is-open>i,.ml-verdict.is-open i{background:transparent;color:var(--v);box-shadow:inset 0 0 0 1.5px var(--v)}
+
+/* every trial, one square each */
+.ml-docket{display:grid;gap:12px}
+.ml-row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start;font-size:14px;font-weight:600}
+.ml-row>div{display:flex;flex-wrap:wrap;gap:3px}
+.ml-sq{width:15px;height:15px;padding:0;border:0;border-radius:3px;background:var(--v);cursor:pointer}
+.ml-sq.is-open{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--v) 60%,transparent)}
+.ml-sq:hover,.ml-sq:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
+.ml-key{display:flex;flex-wrap:wrap;gap:8px 18px}
+.ml-key b{font-variant-numeric:tabular-nums}
+
+/* the costliest */
+.ml-cost{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.ml-cost>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--color-border-line)}
+.ml-say{margin:0;font:600 clamp(20px,2.5vw,27px)/1.2 var(--font-anthropic-serif);letter-spacing:-.01em;text-wrap:balance}
+.ml-say button{all:unset;cursor:pointer}
+.ml-say button:hover{color:var(--accent)}
+.ml-say button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.ml-big{font:600 clamp(24px,3vw,34px)/1 var(--font-anthropic-serif);color:var(--back);text-align:right;white-space:nowrap}
+.ml-big small{display:block;margin-top:5px;font:400 12.5px/1.3 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.ml-cost p{margin:0;line-height:1.55}
+.ml-cost li>p{grid-column:1/-1;max-width:var(--measure)}
+.ml-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.ml-three h3{margin:0 0 4px;font:600 19px/1.3 var(--font-anthropic-serif)}
+.ml-list{list-style:none;margin:10px 0 0;padding:0}
+.ml-list li{border-top:1px solid var(--color-border-line)}
+.ml-list button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;min-height:44px;padding:9px 0;border:0;background:none;color:inherit;font:inherit;font-size:14.5px;line-height:1.35;text-align:left;cursor:pointer}
+.ml-list button:hover span:first-child{color:var(--accent)}
+.ml-list span+span{flex:none;color:var(--color-fg-muted);font-size:13px;white-space:nowrap}
+
+/* the drawings */
+.ml-strip{position:relative;height:18px;border-radius:3px;background:linear-gradient(90deg,transparent 40%,var(--color-border-line) 40% 60%,transparent 60%)}
+.ml-strip::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--color-border-line)}
+.ml-strip::after{content:"";position:absolute;left:50%;top:2px;bottom:2px;border-left:1px solid var(--cds-chart-reference)}
+.ml-strip u,.ml-plot u{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--v);opacity:.6;z-index:1}
+.ml-strip b,.ml-plot b{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--v);z-index:2;box-shadow:0 0 0 2px var(--color-panel)}
+.ml-strip s,.ml-plot s{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--v);z-index:1}
+.ml-strip.is-large{height:34px}
+.ml-ends{display:flex;justify-content:space-between;gap:8px;color:var(--color-fg-muted);font-size:12.5px;line-height:1.35}
+.ml-ends span:nth-child(2){text-align:center}.ml-ends span:last-child{text-align:right}
+.ml-slices{display:grid;gap:0;margin:0}
+.ml-slices figcaption{margin-bottom:8px;font-size:13.5px;font-weight:600;line-height:1.4}
+.ml-slices figcaption small{display:block;font-weight:400;font-size:12.5px;color:var(--color-fg-muted)}
+.ml-slice{display:grid;grid-template-columns:minmax(84px,30%) minmax(0,1fr) 46px;gap:10px;align-items:center;min-height:25px;font-size:13px;line-height:1.2}
+.ml-slice>span:first-child{text-align:right}
+.ml-slice>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.ml-plot{position:relative;align-self:stretch;overflow:hidden}
+.ml-plot em{position:absolute;top:0;bottom:0;border-left:1px solid var(--cds-chart-grid)}
+.ml-plot em.is-zero{border-left-color:var(--cds-chart-reference)}
+.ml-axis{min-height:18px;color:var(--color-fg-muted);font-size:11.5px}
+.ml-axis .ml-plot{overflow:visible}
+.ml-axis .ml-plot span{position:absolute;top:3px;transform:translateX(-50%)}
+
+/* guess first */
+.ml-guess{border-top:4px solid var(--accent-strong)}
+.ml-dots{display:flex;gap:6px}
+.ml-dots i{width:22px;height:6px;border-radius:3px;background:var(--color-border-line)}
+.ml-dots .is-now{background:var(--color-fg-muted)}.ml-dots .is-right{background:var(--yes)}.ml-dots .is-wrong{background:var(--back)}
+.ml-ask{margin:0;font:600 clamp(25px,4vw,40px)/1.14 var(--font-anthropic-serif);letter-spacing:-.015em;text-wrap:balance}
+.ml-ask:focus{outline:none}
+.ml-votes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ml-votes button{min-height:54px;padding:8px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:600 15.5px/1.25 var(--font-anthropic-sans);cursor:pointer}
+.ml-votes button:hover:not(:disabled){border-color:var(--accent);background:var(--color-bg)}
+.ml-votes button:disabled{cursor:default;color:var(--color-fg-muted)}
+.ml-votes .is-mine{border-width:2px;border-color:var(--v);color:var(--color-fg)!important}
+.ml-votes .is-answer{border-color:var(--v);background:color-mix(in srgb,var(--v) 12%,var(--color-panel));color:var(--color-fg)!important}
+.ml-votes small{display:block;margin-top:2px;font-weight:400;font-size:12.5px}
+.ml-answer{display:grid;gap:14px;padding-top:4px}
+.ml-answer>p{margin:0;line-height:1.6;max-width:var(--measure)}
+.ml-lead{font:600 clamp(18px,2.2vw,22px)/1.35 var(--font-anthropic-serif)}
+.ml-score{margin:0;font:600 clamp(44px,8vw,76px)/1 var(--font-anthropic-serif);letter-spacing:-.03em}
+
+/* the wall */
+.ml-tools{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end}
+.ml-tools label{flex:0 1 190px}
+.ml-tools label:has(input){flex:1 1 200px}
+.ml-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ml-chips button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px 0 9px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);color:var(--color-fg);font:500 13.5px/1 var(--font-anthropic-sans);cursor:pointer}
+.ml-chips button[aria-pressed=true]{border-color:var(--v,var(--color-fg));box-shadow:inset 0 0 0 1px var(--v,var(--color-fg))}
+.ml-chips i{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:var(--v);color:var(--color-panel);font:700 11px/1 var(--font-anthropic-sans)}
+.ml-wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.ml-wall>li{display:flex}
+.ml-card{display:flex;flex-direction:column;justify-content:space-between;gap:14px;width:100%;padding:16px 16px 14px;border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);color:var(--color-fg);font:inherit;text-align:left;cursor:pointer}
+.ml-card:hover{border-color:color-mix(in srgb,var(--color-fg) 35%,var(--color-border-line))}
+.ml-card>span:first-child{font:600 18px/1.28 var(--font-anthropic-serif);text-wrap:pretty}
+.ml-lines{display:grid;gap:7px}
+.ml-line{display:grid;grid-template-columns:40px 122px minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px}
+.ml-line .ml-verdict{font-size:13px}
+.ml-line .ml-verdict i{width:18px;height:18px;font-size:11px}
+.ml-none{margin:0;padding:22px 0;color:var(--color-fg-muted)}
+
+/* one saying in full */
+.ml-dialog{width:min(780px,100vw - 24px);max-height:min(92dvh,1100px);margin:auto;padding:0;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);color:var(--color-fg);overflow:auto;overscroll-behavior:contain}
+.ml-dialog::backdrop{background:rgba(15,18,22,.55)}
+.ml-full{display:grid;gap:18px;padding:22px 26px 28px}
+.ml-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ml-top h2{margin:0;font:600 clamp(23px,3.2vw,32px)/1.16 var(--font-anthropic-serif);letter-spacing:-.012em;text-wrap:balance}
+.ml-top h2:focus{outline:none}
+.ml-full p{margin:0;line-height:1.6}
+.ml-case{display:grid;gap:12px;padding-top:18px;border-top:1px solid var(--color-border-line)}
+.ml-case>header{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:center}
+.ml-case h3{margin:0;font:600 15px/1.3 var(--font-anthropic-sans)}
+.ml-cant{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px 28px;margin:0}
+.ml-cant dt{font:600 16.5px/1.3 var(--font-anthropic-serif)}
+.ml-cant dd{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+.ml-notes{margin:0;padding-left:1.2em;line-height:1.6;max-width:var(--measure)}
+.ml-notes li+li{margin-top:8px}
+.ml section>.tc-h2+.tc-p{margin-top:8px}
+.ml-sec{display:grid;gap:18px}
+@media (max-width:860px){.ml-three{grid-template-columns:minmax(0,1fr);gap:22px}}
+@media (max-width:640px){.ml-votes{grid-template-columns:minmax(0,1fr)}.ml-votes button{min-height:48px}.ml-full{padding:18px 16px 24px}.ml-row{grid-template-columns:44px minmax(0,1fr);font-size:13px}.ml-slice{grid-template-columns:minmax(72px,32%) minmax(0,1fr) 40px;gap:8px;font-size:12.5px}.ml-tools label{flex:1 1 140px}
+  .ml-cost>li{grid-template-columns:minmax(0,1fr)}.ml-big{text-align:left}.ml-big small{display:inline;margin-left:8px}}
+</style>
+
+<div class="tc ml" data-theme="editorial" id="ml">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Myth Lab</p>
+    <h1 class="tc-title">109 things cricket people say, put on trial</h1>
+    <p class="tc-lede">Rotate the strike. Bowlers hunt in pairs. One brings two. We wrote each saying down with the exact test it had to pass, then tried it on 4.5 million balls of men’s Tests, ODIs and T20s. Of 239 trials, <b>46 held up</b>, 47 came to nothing and <b>19 came out backwards</b>. For the other 127, even that much cricket can’t say.</p>
+    <div class="ml-go"><a class="tc-btn tc-btn-primary" href="#guess" id="ml-start">Guess first</a><a class="tc-btn" href="#wall">See every verdict</a></div>
+  </header>
+  <p class="tc-vh" id="ml-live" role="status" aria-live="polite"></p>
+  <div id="ml-stage" class="ml-sec"><p class="tc-note">Calling the witnesses…</p></div>
+
+  <section class="ml-sec" id="cannot">
+    <div><h2 class="tc-h2">What nobody can test, yet</h2><p class="tc-p">Some of the most famous sayings need things no scorer wrote down.</p></div>
+    <dl class="ml-cant"><div><dt>Catches win matches</dt><dd>A dropped catch is not recorded, only the ones that stick. A side with more catches simply bowled the other out.</dd></div><div><dt>He was never the same after being dropped</dt><dd>Same again: nobody wrote down the drops.</dd></div><div><dt>It swings under cloud</dt><dd>No weather, no movement and no ball speed in the data.</dd></div><div><dt>Pace wins: 150 clicks beats 135</dt><dd>Ball speed isn’t recorded.</dd></div><div><dt>The yorker is the best ball at the death</dt><dd>Neither length nor line is recorded, so a yorker looks like a half-volley.</dd></div><div><dt>A bouncer first up unsettles a new batter</dt><dd>Length isn’t recorded.</dd></div><div><dt>Dew makes chasing easier at night</dt><dd>The files don’t say which games were at night, or how wet the grass was. The toss trial shows the sum of everything that helps a chaser.</dd></div><div><dt>Reverse swing wins Tests on dry grounds</dt><dd>Movement isn’t recorded.</dd></div><div><dt>Batters fall just before lunch and just after tea</dt><dd>The time of day and the breaks aren’t recorded, only the overs.</dd></div><div><dt>A big crowd lifts the home side</dt><dd>Attendance isn’t recorded.</dd></div><div><dt>Sledging works</dt><dd>Nor is what was said.</dd></div><div><dt>Attacking fields take wickets</dt><dd>Where the fielders stood isn’t recorded.</dd></div><div><dt>A great keeper is worth 20 runs</dt><dd>Byes are recorded, but misses, half-chances and who kept wicket are not.</dd></div><div><dt>Go round the wicket to left-handers</dt><dd>The side of the wicket isn’t recorded.</dd></div></dl>
+  </section>
+
+  <details class="tc-card" id="method">
+    <summary class="tc-h3">How a trial works</summary>
+    <p class="tc-p"><b>The charge first.</b> Every saying, its test and the smallest effect worth having were written down and saved to the public record before we looked at any result.</p>
+    <p class="tc-p"><b>What should have happened.</b> Counting wickets isn’t enough: tail-enders come in late, and good bowlers bowl to good batters. So each ball is compared with what a model expects from who is batting and bowling, the over, the wickets down, how long the batter has been in, and how the day has gone so far. The model never saw the match it is judging. For results we use the two sides’ strength and home advantage.</p>
+    <p class="tc-p"><b>Two halves.</b> Matches were split in two by a rule that knows nothing about them. One half was for checking that the tests worked. The verdict comes from the other half, and both must point the same way.</p>
+    <p class="tc-p"><b>239 tests at once.</b> Try enough sayings and some will look true by luck. We allow for that, so a verdict of true or backwards needs far stronger evidence than one test would.</p>
+    <p class="tc-p"><b>The verdicts.</b> <b>True</b>: clear, and big enough to matter. <b>True but tiny</b>: clear, but too small to act on. <b>Backwards</b>: clear, the other way. <b>False</b>: any effect the way they say is smaller than would matter. <b>Can’t tell</b>: everything else, with the size of effect we could have missed.</p>
+    <p class="tc-p"><b>Win chance.</b> Sizes are turned into runs and points of win chance in an average match (100 points is a certain win), so a saying about the toss can be set beside one about the last over. A verdict says what happened, not always why. The line marked “Our reading” is opinion.</p>
+    <p class="tc-p"><b>Seen before.</b> A few sayings had already had a rough look on this site, the nineties among them. Those could only be settled with fresh matches: scorecards from before ball-by-ball records, or internationals involving the smaller nations.</p>
+    <h3 class="tc-h3">What we changed along the way</h3>
+    <ul class="ml-notes"><li>Before any result: every expected chance is recalibrated. The shared ball model put wickets 5% too high in Tests and ODIs on matches it had not seen, and 15% too high for batters past 80 balls.</li><li>Before any result: claims about how set a batter is now allow for the over and the wickets down as well as the players. A practice run on associate matches showed late-innings hitting being mistaken for carelessness.</li><li>Before any result: “starve him of the strike” counts a wait of 8 balls, not 12. Waits of 12 come up about once a match, too rarely to test.</li><li>Before any result: the 19th-over trial compares the best bowler with overs left, not the better of the last two used. When a chase ends in the 19th over nobody knows who would have bowled the 20th.</li><li>After the look part, before the confirm part: balls are no longer compared inside the same innings. An innings, or a batter’s stay, stops at the wicket, so what happened decides what gets compared. On the look part that alone made the second new ball look worth 69% more wickets (21% without the flaw) and a set batter twice as likely to follow his partner. Each ball is now set against the day as it stood before it.</li><li>After the confirm part: two trials still compared inside a match, the flaw above, and both had come out true. “A set batter’s wicket is worth two” (15 runs in ODIs) counted the set batter’s own stand as runs added after the earlier wicket. “You can catch up later” (T20) judged a slow starter against a match average his own slow start had pulled down. Their drawings didn’t match their headlines, and on made-up matches with nothing going on the first still found an effect. Both were put right and run again. The other trials of this kind passed the same check.</li><li>After the confirm part: “South Africa choke” first came out true in T20s, on three knockout matches, all lost. Three results that agree look like no luck at all, which made the range far too narrow. Groups of under 30 matches now borrow the spread of the rest if it is wider. No other trial has a group that small.</li></ul>
+    <h3 class="tc-h3">The evidence</h3>
+    <ul class="ml-notes"><li><b>Tests.</b> 2,641 matches, 1,737,950 balls of them on file ball by ball. A wicket costs 33 runs, and ten runs are worth 0.7 points of win chance.</li><li><b>ODIs.</b> 4,212 matches, 1,081,749 balls of them on file ball by ball. A wicket costs 15 runs, and ten runs are worth 4.8 points of win chance.</li><li><b>T20s.</b> 7,280 matches, 1,636,632 balls of them on file ball by ball. A wicket costs 6 runs, and ten runs are worth 11.0 points of win chance.</li></ul>
+    <p class="tc-p">Everything is public: <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/myth_claims.py">the charges</a>, <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/myths.py">the tests</a> and <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/myths/results.json">the results</a>.</p>
+  </details>
+</div>
+<script src="../assets/myths-core.js?v=038490e6"></script>
+<script src="../assets/myths.js?v=ddf2f1f6"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

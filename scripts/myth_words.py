@@ -119,7 +119,7 @@ VALUE = {
     'best-at-top': 'The side’s total, runs beyond its strength', 'pinch-hitter': 'Runs added after he came in, against a regular batter', 'nightwatchman': 'Runs added after he came in, against a regular batter',
     'farm': 'Runs the stand went on to add', 'finish-strong': 'Points of win chance, for the same total', 'big-stand': 'The next stand, % longer or shorter than expected',
     'double-at-30': 'Final total, % above or below double', 'time-out': 'Wickets in the time-out overs, % up on the overs around them', 'eighty-seven': 'Times an Australian was out on it',
-    'bunnies': 'Wickets per 100 balls more or less than expected', 'slow-starters': 'Wickets per 100 balls more or less than expected', 'lucky-captains': 'Tosses won, points above or below half',
+    'bunnies': 'Wickets per 100 balls more or less than expected', 'slow-starters': 'Wickets per 100 balls more or less than expected', 'lucky-captains': 'Tosses won, points above or below half', 'bowling-captain': 'His share of the overs, % above or below when he wasn’t captain',
 }
 # Axis names in the results that say what the numbers are, not what the slices are.
 MEASURES = {'% overturned': 'Reviews that overturned the decision, %', '% won by the side that won it': '% of matches won by the side that won that part of the innings',
