@@ -20,6 +20,8 @@ def facts():
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
+    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
+    out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
     for f in out.values():
         if 'last' in f:
@@ -42,6 +44,7 @@ NAV = """<nav class="site-nav">
   <details class="nav-more"{on}>
     <summary>Play &amp; explore</summary>
     <div>
+      <a href="{root}wins/"{v}>Match Winners</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
@@ -61,10 +64,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohcaq'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohcaq') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcaq'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcaq') else '', **cur)
 
-PAGE_FACTS = {'q': 'selectors', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'q': 'selectors', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -400,6 +403,31 @@ def galaxy_page(body, repo):
 </html>
 """
 
+def wins_page(body, repo):
+    """Match Winners: assets/wins.js fetches every player's wins, by format and by year, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/wins-core.js', 'assets/wins.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/wins/{k}.json?v={ver(f"data/wins/{k}.json")}' for k in ('players', 'years', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Match Winners: how many matches each cricketer won</title>
+<meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WINS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('v')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['v'])}
+</main>
+</body>
+</html>
+"""
+
 def globe_page(body, repo):
     """Test Grounds: assets/globe.js fetches the grounds and the land, then three.js if the browser has WebGL."""
     for asset in ('assets/theme.css', 'assets/globe-core.js', 'assets/globe.js'):
@@ -615,6 +643,9 @@ if __name__ == '__main__':
     os.makedirs('globe', exist_ok=True)
     g = globe_page(open('src/globe_page.html', encoding='utf-8').read(), repo)
     open('globe/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(g, known))
+    os.makedirs('wins', exist_ok=True)
+    v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
+    open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
