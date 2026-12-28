@@ -3,10 +3,10 @@
 // player: it watches the box his name is drawn in, so the page's script doesn't have to know about it.
 (function (root) {
   'use strict';
-  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LOST = 10, SCOUT = 11, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
+  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LOST = 10, SCOUT = 11, FILE = 12, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
   // how each page says who it's showing: its own address for him where it has one, his name where names there are never shared
   const SAME = {
-    wins: (r, who) => r[WINS] === who, selectors: (r, who) => !!r[PICKS] && r[PICKS].split('/')[1] === who,
+    player: (r, who) => !!r[FILE] && r[FILE] === who, wins: (r, who) => r[WINS] === who, selectors: (r, who) => !!r[PICKS] && r[PICKS].split('/')[1] === who,
     tests: (r, who) => !!r[TESTS] && r[SHORT] === who, 'white-ball': (r, who) => !!r[LAB] && r[SHORT] === who,
     'one-cricket': (r, who) => !!r[BOWLS] && r[SHORT] === who, 'getting-in': (r, who) => !!r[BATS] && r[SHORT] === who,
     twins: (r, who) => !!r[TWIN] && r[TWIN].split('/')[1] === who,
@@ -18,6 +18,7 @@
     const same = rows.filter((r) => SAME[page](r, who));
     if (same.length !== 1) return [];
     const r = same[0], out = [], add = (key, href, text) => { if (key !== page) out.push({page: key, href: `../${key}/${href}`, text}); };
+    if (r[FILE]) add('player', `#${r[FILE]}`, 'Everything on him');
     if (r[WINS]) add('wins', `#${r[WINS]}`, 'Matches he won');
     if (r[CAREER]) add('careers', `?f=${r[CAREER][0][0]}&p=${e(r[CAREER][0][1])}`, 'His career forecast');
     if (r[TWIN]) add('twins', `#${r[TWIN]}`, 'Who he plays like');

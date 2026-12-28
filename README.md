@@ -6,12 +6,14 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. It works out nothing of its own.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Record Book** (`records/`): cricket's history replayed 2,000 times to see which records were freaks, and the chance each falls by 2030, 2035 and 2040
@@ -73,6 +75,7 @@ python scripts/verify_refresh.py
   | Cricket Twins | by hand | needs archives that can't be published |
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
+  | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
@@ -91,10 +94,10 @@ Three things still need a person:
 
 ## The front door
 
-The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The four menus are Players, Matches, History and Games.
+The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The menu starts with The Player File, then five groups: Players, Next (the forecasts), Matches, History and Games. A group holds eight pages at most, which a test checks; The Player File has no row in the list, because it stands before the groups (`FILE` in `front.py`).
 
 - **What the numbers say.** The six results at the top of the home page are read from the data files each time `build.py` runs, with a range or a plain note that there isn't one. `scripts/test_front.py` works them out again from the same files. `src/home_page.html` holds the rest of the page; `index.html` is written from it, so don't edit that by hand.
-- **More on him.** Under a player's name on seven pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
+- **More on him.** Under a player's name on ten pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
 - **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
 
 ## Pages must agree
@@ -135,9 +138,11 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `player_file.py` (+ `test_player.py`, `test_player.js`) | `data/player/`: one small record per man for The Player File (below). At every build, about three seconds |
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
@@ -147,6 +152,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `burnout_data.py`, `burnout.py` (+ `test_burnout.py`) | `data/burnout/check.json`: workload, form and absence, tried and failed. Run by hand |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
@@ -466,6 +472,43 @@ python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --seco
 python -m unittest discover -s scripts -p "test_wins.py"
 ```
 
+### The Ledger
+
+When this site makes a forecast, is it right? `/ledger/` holds every dated forecast in one place. Each has its words, its date, the commit that proves the date, the rule for marking it and a simple guess to beat, all written before it could come true. The rules for the new ones, with the date they were set, are at the top of `scripts/ledger_model.py`.
+
+**What went in on 28 December 2026.**
+
+| Forecast | Settles | Simple guess |
+|---|---|---|
+| Matches, January to March 2027 (new) | as they are played | past results alone (Elo); in Tests, who is at home |
+| Men's runs and wickets, January to March 2027 (new): 454 and 339 men | mid-April 2027 | a quarter of his last year |
+| World Cup 2027 (`00ecb9d`) | November 2027 | equal chances |
+| The T20 model on trial (`4a83dc7`) | January 2028, by hand | the model in use |
+| Career Forecasts (`0cf8176`, corrected `a330db5`) | each January from 2028 | his last three years go on |
+| Perfect Innings, its last test (`04ed73b`) | about the end of 2029, by hand | sides that ignore the plan |
+| The Record Book (`e3d7fca`, corrected `a330db5`) | the ends of 2030, 2035 and 2040, by hand | the same chance for every record in a format |
+| The Scout (`d14e893`) | December 2031, or when a man gets there | 43% for everybody |
+
+**No fixtures, so strengths are frozen.** Cricsheet holds only finished matches. Each quarter's file fixes how strong every side is, and that fixes the chance for any two that meet. The method was chosen on matches to 2019 or 2020 and looked at once on later ones, each quarter from earlier matches only.
+
+| | Matches | Log loss | Simple guess | Lead (90% range) | |
+|---|---|---|---|---|---|
+| Tests, 2021–26 | 237 | 0.907 | 0.993 | 0.086 (0.038 to 0.134) | passed |
+| T20 internationals, 2023–26 | 1,775 | 0.523 | 0.587 | 0.064 (0.054 to 0.074) | passed |
+| T20 leagues, 2021–26 | 2,552 | 0.674 | 0.680 | 0.006 (0.003 to 0.010) | passed |
+| **ODIs, 2021–26** | 711 | 0.594 | 0.600 | 0.007 (−0.001 to 0.014) | **failed: not published** |
+
+Tests and T20 internationals stay "on trial", because Greatest Sides' ratings failed there on another question. One weakness turned up while the first quarter was being frozen. We left the odds alone, since the rules were set, and wrote it into the forecast: when a full member met an associate in 2023–26 (117 matches), the T20 odds would have said 77% and it won 85%.
+
+Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 for a quarter of his last year, wickets by 3.8 against 4.6. The 80% ranges held 81% and 83% of the time. Most misses are above the range, since nobody can make fewer than 0.
+
+**Nothing changes.** `lock()` refuses to write a file twice. `test_ledger.py` checks each file against its fingerprint, the fingerprints against the last commit, and the first eight against copies of its own. If a refresh misses the week before a quarter, its matches are frozen late, for later days only, and its men are skipped. Marks are worked out again each week, because Cricsheet corrects scorecards, but the refresh stops if marks go missing.
+
+```bash
+python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
+python scripts/test_ledger.py
+```
+
 ### World Cup 2027
 
 Who wins the men's ODI World Cup of October and November 2027, and how sure can anybody be? The forecast was made on 28 December 2026 from ODIs up to 7 December and is frozen in `data/forecasts/world_cup_2027.json`, to be marked when the tournament is over.
@@ -499,6 +542,17 @@ Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanis
 - **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
 
 `worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
+
+### The Player File
+
+Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `player/#virat-kohli+joe-root`. `scripts/player_file.py` copies each figure from the file behind the page that shows it, so the two can't disagree. `build.py` runs it every time, which keeps it in step with the weekly refresh at a cost of about three seconds.
+
+- **Who is who.** It starts from the same men as "More on him" (`player_links.people()`). A figure is joined by ID, by a short name nobody else in Cricsheet's records shares, or, for the all-time Test lists, by a career only he had: the same surname, first year and runs or wickets. If that isn't certain, the fact is left out. So is the era-adjusted average of about 40 men, because that list lacks a Test or two of theirs and the page would show two averages for one man.
+- **Counted here, the way the page counts it.** Two things aren't stored anywhere: The Selectors' totals for a man and the runs Getting In expects as he walks in. Both are redone in Python and tested against the pages' own JavaScript.
+- **His biggest ball** is looked for among the three that moved each match most, counts only if his side won, and credits a bowler only with wickets that are his.
+- **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
+- **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
+- **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
 
 ### The Scout
 
@@ -675,6 +729,30 @@ python -m unittest discover -s scripts -p "test_sides.py"
 - **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
+### Burnout: does bowling too much ruin fast bowlers? Match records can't show it
+
+`scripts/burnout.py` asked on 28 December 2026 whether a fast bowler's workload tells you what happens to him next. **None of its four claims passed, so there is no page.** The rules were committed before any result from 2022 on was looked at.
+
+**What it knew.** Every ball a man had bowled in men's Tests, ODIs, T20Is between full members and 11 T20 leagues: in the last 7, 28, 90 and 365 days and in his career, with his days of cricket, formats, leagues and sudden jumps. It was fitted on matches before 2022 and tested on 2022 to 21 December 2026, against a plain model of age, ability, form, past absences and fixtures.
+
+| Fast bowlers: does workload help forecast... | Tested on | Miss made smaller by | 95% range |
+|---|---|---|---|
+| how well he bowls in his next match | 13,458 matches | -0.04% | -0.22% to +0.14% |
+| a long absence starting now | 6,141 matches, 79 absences | -0.32% | -0.89% to +0.21% |
+| whether he still bowls 300 balls a year, three years on | 218 man-years | +2.36% | -2.46% to +6.65% |
+| how well he bowls over those three years | 192 man-years | +2.31% | -5.87% to +8.53% |
+
+A long absence is 120 days nowhere on file while his side played four or more matches in his formats. Injuries aren't on file: he may have been hurt, rested, dropped or finished.
+
+- **The same man against himself.** After 100 more balls than usual in a month, a fast bowler was 0.4 runs worse per 100 balls, with a range from 1.0 worse to 0.1 better (2005 to 2026). Spinners were 0.8 worse (0.2 to 1.5). So the small dip isn't special to fast bowling. Part of it may be that men are picked more after a good run and then come back to their usual level.
+- **The popular rule**, a week of more than one and a half times the month's average, didn't help either: -0.01%, range -0.02% to +0.01% for form and -0.08%, range -0.59% to +0.40% for absence. In the same-man comparison over all years, long absences were less common after a jump, by 0.5 in 100 matches (0.1 to 0.9). That is what you'd expect if fit men are the ones being bowled.
+- **Heavy bowlers last longer, if anything.** In the fitted model the men who bowled most were likelier to be there three years on. Good, fit men get bowled more, so this isn't a benefit of bowling.
+- **Fixtures he didn't choose.** The number of matches his side played in the last 28 days made no clear difference to his form or his absences.
+
+**This is not proof that workload is harmless.** To see how big a cost it could find, known costs were planted in the data. In the next-match test even 5 runs per 100 balls, for every 100 balls bowled in 28 days, only just showed. For absences it would have seen a risk 35% higher for every 100 balls, but not 20%. And tired or hurt men are rested, so their bad days never reach a scorecard.
+
+**What it can't see:** domestic first-class and 50-over cricket, nets, speed and injuries. A county or Ranji season is missing from a man's load. An answer would need injury records and every ball a man bowls, which boards keep and don't publish.
 
 ### The Time Machine: what would Bradman average today? Nobody can say
 
