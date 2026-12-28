@@ -1,4 +1,4 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,world-cup,sides,long-game}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,world-cup,sides,long-game,records}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
@@ -171,9 +171,20 @@ def long_game():
                 text(62, 84, t[3], 30, '#0a1024'), text(62, 480, t[2], 30, '#0a1024')])
 
 
+def records():
+    steps = next(r for r in read('data/records/records.json')['formats']['test']['records'] if r['key'] == 'score')['steps']
+    x, y = lambda t: 40 + 880 * (t - 1877) / 149, lambda v: 470 - 380 * v / 400
+    path, last = f'M{x(steps[0][0]):.0f} {y(steps[0][1]):.0f}', None
+    for t, v, _ in steps[1:]:
+        path += f'H{x(t):.0f}V{y(v):.0f}'
+    names = {334: 'Bradman 334', 365: 'Sobers 365', 400: 'Lara 400'}
+    return svg([f'<path d="{path}H920V470H{x(steps[0][0]):.0f}Z" fill="{SOFT}" opacity=".35"/>', f'<path d="{path}H920" fill="none" stroke="{PEACH}" stroke-width="5"/>']
+               + [text(x(t) - 12, y(v) - 14, names[v], 26, '#ffffff', 'end') for t, v, _ in steps if v in names])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('sides', sides), ('long-game', long_game)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('sides', sides), ('long-game', long_game), ('records', records)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
