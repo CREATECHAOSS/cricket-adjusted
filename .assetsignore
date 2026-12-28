@@ -1,0 +1,20 @@
+# Not published: what makes the site, not what a reader's browser opens
+.git
+.github/
+.gitignore
+.nojekyll
+.assetsignore
+.refresh/
+.wrangler/
+node_modules/
+__pycache__/
+/blender/
+/docs/
+/scripts/
+/src/
+*.py
+*.md
+*.csv
+*.zip
+*.txt
+wrangler.jsonc

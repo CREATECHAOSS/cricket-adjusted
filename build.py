@@ -69,7 +69,7 @@ def stamp(html, known):
         return f'{v:,}' if isinstance(v, int) else v
     return re.sub(r'\{\{(\w+)\.(\w+)\}\}', value, html)
 
-SITE = '/'     # where the site lives, for the share tags. Apps that show link cards want a whole address: once there is one, put it here, such as 'https://example.com/'
+SITE = 'https://cricket-adjusted.cricketadjusted.workers.dev/'     # where the site lives, for the share tags: apps that show link cards want a whole address
 nav_html, PAGE_FACTS = front.menu, front.FACTS          # the menu, and which date goes at the foot of a page: scripts/front.py
 
 def page(title, body, sources, which, repo):
