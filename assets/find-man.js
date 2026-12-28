@@ -26,6 +26,7 @@
     const show = () => {
       box.innerHTML = hits.length ? hits.map((r, n) => `<li role="option" id="${box.id}-${n}" data-i="${n}" aria-selected="${n === at}">${esc(r[0])}<small>${esc(small(r))}</small></li>`).join('') : `<li>${rows ? 'Nobody here by that name. Try his surname.' : asked === 'failed' ? 'The list didn’t load. Try again in a moment.' : 'Loading…'}</li>`;
       box.hidden = false; q.setAttribute('aria-expanded', 'true');
+      box.scrollIntoView({block: 'nearest'});                                            // the home page's box sits near the foot of the screen
       if (hits.length) q.setAttribute('aria-activedescendant', `${box.id}-${at}`); else q.removeAttribute('aria-activedescendant');
     };
     const look = () => { hits = rows ? search(rows, q.value) : []; at = 0; if (q.value.trim()) show(); else close(); };

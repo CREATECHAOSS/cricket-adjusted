@@ -43,7 +43,7 @@
     if (era.bowl) lines.push(`His ${count(era.bowl[5], 'Test wicket')} cost ${era.bowl[2].toFixed(2)} each: ${era.bowl[3].toFixed(1)} once you allow for when he played.`);
     add('ratings', 'How good he is', lines, rated.length ? labLink(f, rated[0]) : '../tests/', rated.length ? (rated[0][0] === 'TEST' ? 'Test cricket' : 'IPL, T20Is and ODIs') : 'Test cricket', {rated});
     const w = wins(f);
-    if (w) add('wins', 'Matches he won', [`${Math.abs(w.v) < .05 ? 'His sides won about as many matches as they would have' : `His sides won about ${dec(Math.abs(w.v))} ${w.v < 0 ? 'fewer' : 'more'} matches than they would have`} with a stand-in: ${list(w.by.map(([k, x]) => `${dec(x[4] + x[5])} in ${count(x[0], ONE[k])}`))}.`,
+    if (w) add('wins', 'Matches he won', [`${Math.abs(w.v) < .05 ? 'His sides won about as many matches as they would have' : `His sides won about ${dec(Math.abs(w.v))} ${w.v < 0 ? 'fewer' : 'more'} matches than they would have`} with a stand-in${w.by.length === 1 ? `, in ${count(w.by[0][1][0], ONE[w.by[0][0]])}` : `: ${list(w.by.map(([k, x]) => `${dec(x[4] + x[5])} in ${count(x[0], ONE[k])}`))}`}.`,
       `Nine times in ten the true figure is ${to(w.v - w.half, w.v + w.half)}.`], f.x && f.x[2] ? `../wins/#${f.x[2]}` : '../wins/', 'Match Winners', {line: f.wy, half: w.half});
     for (const k of ORDER) {
       const c = f.f && f.f[k];

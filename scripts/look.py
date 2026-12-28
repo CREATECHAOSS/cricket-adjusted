@@ -44,6 +44,7 @@ def home(page, shot):
     shot('top')
     page.locator('#find').fill('kohli')
     page.locator('#find-hits [data-i]').first.wait_for()
+    page.wait_for_timeout(300)
     shot('find')
     page.locator('#find').fill('')
     menus = page.locator('.nav-more')
