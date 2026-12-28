@@ -42,6 +42,7 @@ def facts():
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
@@ -808,6 +809,43 @@ def paper_page(body, repo):
 </html>
 """
 
+def echoes_page(body, repo):
+    """Echoes: assets/echoes.js reads the typed score and fetches that format's matches (scripts/echoes_build.py); the test's figures are in the page."""
+    for asset in ('assets/theme.css', 'assets/echoes-core.js', 'assets/echoes.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    t, w = (json.load(open(f'data/echoes/{k}.json', encoding='utf-8')) for k in ('result', 'weights'))
+    d = {f: json.load(open(f'data/echoes/{f}.json', encoding='utf-8')) for f in ('T20', 'ODI')}
+    n = {f: len(x['matches']) for f, x in d.items()}
+    assert not any(t[f]['forecast'] for f in t) and t['T20']['alike'] and t['ODI']['alike'] and not t['TEST']['alike'] and round(t['TEST']['close'], 2) == .5          # the words on the page say so
+    a, b = t['T20'], t['ODI']
+    words = {'EC_LAST': front.day(max(x['last'] for x in d.values())), 'EC_ALL': f"{sum(n.values()):,}", 'EC_T20': f"{n['T20']:,}", 'EC_ODI': f"{n['ODI']:,}", 'EC_TESTS': f"{t['TEST']['matches']} Tests since 2021 against all those before them, back to 2001",
+             'EC_MARKS': ''.join(f"<tr><th scope=\"row\">{name}</th><td>{t[f]['matches']:,}</td><td>{t[f]['near']:.3f}</td><td>{t[f]['plain']:.3f}</td></tr>" for f, name in (('T20', 'T20s'), ('ODI', 'ODIs'), ('TEST', 'Tests'))),
+             'EC_ALIKE': f"In an ODI’s first innings, the runs a side still added were {b['next']:.0f} away from those its look-alikes added, on average. Pick 50 by the plain score alone and it’s {b['next_rival']:.0f}. In T20s the gain is small: {a['next']:.1f} runs against {a['next_rival']:.1f}."}
+    for k, v in words.items():
+        assert '{{%s}}' % k in body, k
+        body = body.replace('{{%s}}' % k, v)
+    data = json.dumps(dict(files={f: f'../data/echoes/{f}.json?v=' + ver(f'data/echoes/{f}.json') for f in n}, wicket={f: w[f]['w'] for f in n}))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes: when has this happened before?</title>
+<meta name="description" content="Type any T20 or ODI score and see the 50 real matches that looked most like it, and how each one ended.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ECHOES = {data};</script>
+</head>
+<body>
+{nav_html('echoes')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['echoes'])}
+</main>
+</body>
+</html>
+"""
+
+
 def beat_page(body, repo):
     """Beat the Model: assets/beat.js deals the past matches of data/beat/ (scripts/beat_data.py, a finished set) and the coming ones of The Ledger."""
     for asset in ('assets/theme.css', 'assets/beat-core.js', 'assets/beat.js'):
@@ -1531,6 +1569,9 @@ if __name__ == '__main__':
     os.makedirs('paper', exist_ok=True)
     y = paper_page(open('src/paper_page.html', encoding='utf-8').read(), repo)
     open('paper/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('echoes', exist_ok=True)
+    y = echoes_page(open('src/echoes_page.html', encoding='utf-8').read(), repo)
+    open('echoes/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

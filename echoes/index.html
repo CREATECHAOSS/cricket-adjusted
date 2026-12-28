@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes: when has this happened before?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="This has happened before">
+<meta property="og:description" content="Type any score and see the 50 real matches that looked most like it.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/echoes/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/echoes.png?v=5543c79c">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="This has happened before: Type any score and see the 50 real matches that looked most like it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Type any T20 or ODI score and see the 50 real matches that looked most like it, and how each one ended.">
+<link rel="stylesheet" href="../assets/site.css?v=91483b2c">
+<script>window.ECHOES = {"files": {"T20": "../data/echoes/T20.json?v=343551cc", "ODI": "../data/echoes/ODI.json?v=1c1c5fb3"}, "wicket": {"T20": 0.7, "ODI": 1.0}};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <a class="nav nav-file" href="../ask/">Ask</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../collapse/">The Collapse <small>Does one wicket bring another?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../echoes/" aria-current="page">Echoes <small>When has this happened before?</small></a>
+      <a href="../turning/">The Turning Points <small>Which ball changed cricket most?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../beat/">Beat the Model <small>Can you beat our forecasts?</small></a>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../selection/">The Selection Room <small>Who would you pick?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- Echoes: the matches that looked most like a typed score. Drawn by assets/echoes.js, reading and measuring in assets/echoes-core.js, matches from data/echoes/ (scripts/echoes_build.py).
+     The rule and the test are in scripts/echoes_test.py: no forecast passed, so none is made here. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ec{display:flex;flex-direction:column;gap:36px}
+.ec [hidden]{display:none!important}
+.ec-form{display:grid;gap:12px}
+.ec-form label{font-weight:600}
+.ec-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ec .ec-line input{min-height:60px;padding:0 18px;border:1.5px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);color:var(--color-fg);font:500 clamp(18px,2.6vw,24px)/1.2 var(--font-anthropic-serif);width:100%;box-sizing:border-box}
+.ec .ec-line input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ec .ec-line input[aria-invalid="true"]{border-color:var(--color-bad)}
+.ec-line button{min-height:60px;padding:0 24px;border:0;border-radius:12px;background:var(--accent);color:var(--color-bg);font:600 16px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.ec-line button:disabled{opacity:.6}
+.ec button:focus-visible,.ec a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ec-try{display:flex;flex-wrap:wrap;gap:8px}
+.ec-try button,.ec-more{min-height:44px;padding:6px 14px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:500 14px/1.25 var(--font-anthropic-sans);cursor:pointer;text-align:left}
+.ec-try button:hover,.ec-more:hover{border-color:var(--accent)}
+.ec-err{margin:0;color:var(--color-bad);font-weight:600}
+.ec-out,.ec-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ec-out{gap:30px}
+.ec-sec p{max-width:68ch;line-height:1.6;margin:0}
+.ec-tell{display:grid;gap:10px}
+.ec-tell p{margin:0;max-width:64ch;line-height:1.6}
+.ec-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ec-big b{font:600 clamp(46px,8vw,76px)/1 var(--font-anthropic-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ec-big span{font-size:18px}
+.ec-heard{color:var(--color-fg-muted)}
+.ec-not{padding-left:14px;border-left:3px solid var(--accent)}
+.ec-fig{margin:0;display:grid;gap:8px}
+.ec-key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;align-items:center}
+.ec-key b{font-weight:600;margin-right:6px}
+.ec-key i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--accent);vertical-align:middle;margin-right:7px}
+.ec-key .is-lost i{border-top:2px dashed var(--color-fg-muted)}
+.ec-key .is-you i{width:11px;height:11px;border:0;border-radius:50%;background:var(--color-fg)}
+#ec-chart svg{display:block;width:100%;height:auto;max-width:760px;touch-action:pan-y}
+#ec-chart text{fill:var(--color-fg-muted);font:13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+#ec-chart path{fill:none;stroke-width:1.5;stroke-linejoin:round}
+#ec-chart .is-won{stroke:var(--accent);opacity:.6}
+#ec-chart .is-lost{stroke:var(--color-fg-muted);stroke-dasharray:4 3;opacity:.45}
+#ec-chart #ec-hot{stroke-width:3.5;opacity:1}
+.ec-grid{stroke:var(--color-border-line)}
+.ec-dot{fill:var(--color-fg);stroke:var(--color-bg);stroke-width:2}
+.ec-read{min-height:3em;margin:0;line-height:1.5}
+.ec-scroll{overflow-x:auto}
+.ec table{width:100%;border-collapse:collapse;font-size:15px}
+.ec th,.ec td{padding:11px 14px 11px 0;border-bottom:1px solid var(--color-border-line);text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
+.ec thead th{font-size:13.5px;font-weight:600;color:var(--color-fg-muted)}
+.ec tbody th{font-weight:600}
+.ec small{display:block;font-size:13px;font-weight:400;color:var(--color-fg-muted)}
+.ec tr.is-on>*{background:var(--accent-soft)}
+.ec td.is-won{font-weight:600}
+.ec-more{justify-self:start;align-self:start}
+.ec-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.6;max-width:70ch}
+@media (max-width:560px){.ec-line{grid-template-columns:minmax(0,1fr)}.ec th,.ec td{padding-right:9px;font-size:14px}}
+</style>
+
+<div class="tc ec" data-theme="editorial" id="ec">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Echoes · Men’s T20s and ODIs to 21 December 2026</p>
+    <h1 class="tc-title">This has happened before</h1>
+    <p class="tc-lede">Type any score. We find the <b>50 real matches that looked most like it</b>, among 8,484, and show how each one ended.</p>
+  </header>
+
+  <form class="ec-form" id="ec-form">
+    <label for="ec-in">The score, the overs, and the target if they’re chasing</label>
+    <div class="ec-line"><input id="ec-in" type="text" maxlength="120" autocomplete="off" spellcheck="false" value="India 87/4 after 12, chasing 180" aria-describedby="ec-err"><button type="submit" id="ec-go">Find its echoes</button></div>
+    <p class="ec-err" id="ec-err" role="alert" hidden></p>
+    <div class="ec-try" id="ec-try" aria-label="Scores to try"><button type="button">India 24/4 after 10, chasing 240 in an ODI</button><button type="button">IPL, 62/0 after 6</button><button type="button">Pakistan 110/5, need 60 from 30 balls</button><button type="button">England 180/3 after 35 overs, ODI</button></div>
+  </form>
+
+  <div class="ec-out" id="ec-out" hidden>
+    <div class="ec-tell" aria-live="polite">
+      <p class="ec-heard" id="ec-heard"></p>
+      <p class="ec-big" id="ec-big"></p>
+      <p id="ec-say"></p>
+      <p class="ec-not"><b>This isn’t a forecast.</b> We tested whether these 50 say how a new match will end. A plain sum on runs, wickets and overs left did better.</p>
+      <p id="ec-loose" hidden><b>Few matches have looked like this one,</b> so some of these are only roughly like it.</p>
+    </div>
+    <figure class="ec-fig" id="ec-fig">
+      <figcaption class="ec-key"><b id="ec-axis"></b><span class="is-won"><i></i>Won</span><span class="is-lost"><i></i>Lost</span><span class="is-you"><i></i>Your score</span></figcaption>
+      <div id="ec-chart"></div>
+      <p class="ec-read" id="ec-read"></p>
+    </figure>
+    <section class="ec-sec">
+      <h2 class="tc-h2">The closest matches</h2>
+      <div class="ec-scroll"><table><thead><tr id="ec-head"></tr></thead><tbody id="ec-rows"></tbody></table></div>
+      <button type="button" class="ec-more" id="ec-more"></button>
+    </section>
+  </div>
+
+  <section class="ec-sec">
+    <h2 class="tc-h2">Does history repeat itself?</h2>
+    <p><b>Not well enough to forecast with.</b> For every match since 2021 we found the 50 most like it from earlier years, and took the share that won as the forecast. The rule was written down before we looked.</p>
+    <div class="ec-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Average miss (0 is perfect)</th><th scope="col">Matches</th><th scope="col">The 50</th><th scope="col">Plain sum</th></tr></thead><tbody><tr><th scope="row">T20s</th><td>3,351</td><td>0.170</td><td>0.167</td></tr><tr><th scope="row">ODIs</th><td>328</td><td>0.171</td><td>0.167</td></tr><tr><th scope="row">Tests</th><td>241</td><td>0.423</td><td>0.401</td></tr></tbody></table></div>
+    <p>The 50 lost in every format. Fifty matches are few, so luck stays in the share. The path to a score didn’t help either: how a side got to 87/4 says next to nothing once you know it is 87/4.</p>
+    <p><b>But they are alike.</b> In an ODI’s first innings, the runs a side still added were 48 away from those its look-alikes added, on average. Pick 50 by the plain score alone and it’s 53. In T20s the gain is small: 22.6 runs against 23.2.</p>
+  </section>
+
+  <section class="ec-sec">
+    <h2 class="tc-h2">How a match is picked</h2>
+    <ul class="ec-facts">
+      <li><b>The same over</b> of the same innings, then the closest on wickets and on runs. In a chase it’s the runs still needed.</li>
+      <li><b>Runs count by the scoring of the time.</b> 150 in 2008 was worth more than 150 now, so each score is set against the three years before it in that competition. “Worth” gives it in today’s runs.</li>
+      <li><b>It doesn’t know who is playing,</b> who is still to bat, the pitch or the ground. The side you type is only a label.</li>
+      <li><b>In the file:</b> 6,745 T20s (internationals and 11 leagues) and 1,739 ODIs between full members. Matches cut short by rain, ties and no results are left out. So are Afghanistan’s matches, which our ball-by-ball source holds back: Glenn Maxwell’s 201 from 91/7 isn’t here.</li>
+      <li><b>Why there are no Tests.</b> We tried 241 Tests since 2021 against all those before them, back to 2001. In only half of all positions were even ten earlier Tests close on both runs and wickets, so what we’d show you wouldn’t look alike. <a href="../long-game/">The Long Game</a> has the odds for any Test position.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/echoes-core.js?v=a898de92"></script>
+<script src="../assets/echoes.js?v=3633649d"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../greatest-matches/"><b>Which match had the most drama?</b> <small>The Greatest Matches</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

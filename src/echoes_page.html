@@ -1,0 +1,112 @@
+<!-- Echoes: the matches that looked most like a typed score. Drawn by assets/echoes.js, reading and measuring in assets/echoes-core.js, matches from data/echoes/ (scripts/echoes_build.py).
+     The rule and the test are in scripts/echoes_test.py: no forecast passed, so none is made here. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.ec{display:flex;flex-direction:column;gap:36px}
+.ec [hidden]{display:none!important}
+.ec-form{display:grid;gap:12px}
+.ec-form label{font-weight:600}
+.ec-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ec .ec-line input{min-height:60px;padding:0 18px;border:1.5px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);color:var(--color-fg);font:500 clamp(18px,2.6vw,24px)/1.2 var(--font-anthropic-serif);width:100%;box-sizing:border-box}
+.ec .ec-line input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.ec .ec-line input[aria-invalid="true"]{border-color:var(--color-bad)}
+.ec-line button{min-height:60px;padding:0 24px;border:0;border-radius:12px;background:var(--accent);color:var(--color-bg);font:600 16px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.ec-line button:disabled{opacity:.6}
+.ec button:focus-visible,.ec a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ec-try{display:flex;flex-wrap:wrap;gap:8px}
+.ec-try button,.ec-more{min-height:44px;padding:6px 14px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:500 14px/1.25 var(--font-anthropic-sans);cursor:pointer;text-align:left}
+.ec-try button:hover,.ec-more:hover{border-color:var(--accent)}
+.ec-err{margin:0;color:var(--color-bad);font-weight:600}
+.ec-out,.ec-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ec-out{gap:30px}
+.ec-sec p{max-width:68ch;line-height:1.6;margin:0}
+.ec-tell{display:grid;gap:10px}
+.ec-tell p{margin:0;max-width:64ch;line-height:1.6}
+.ec-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ec-big b{font:600 clamp(46px,8vw,76px)/1 var(--font-anthropic-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ec-big span{font-size:18px}
+.ec-heard{color:var(--color-fg-muted)}
+.ec-not{padding-left:14px;border-left:3px solid var(--accent)}
+.ec-fig{margin:0;display:grid;gap:8px}
+.ec-key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;align-items:center}
+.ec-key b{font-weight:600;margin-right:6px}
+.ec-key i{display:inline-block;width:22px;height:0;border-top:2.5px solid var(--accent);vertical-align:middle;margin-right:7px}
+.ec-key .is-lost i{border-top:2px dashed var(--color-fg-muted)}
+.ec-key .is-you i{width:11px;height:11px;border:0;border-radius:50%;background:var(--color-fg)}
+#ec-chart svg{display:block;width:100%;height:auto;max-width:760px;touch-action:pan-y}
+#ec-chart text{fill:var(--color-fg-muted);font:13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+#ec-chart path{fill:none;stroke-width:1.5;stroke-linejoin:round}
+#ec-chart .is-won{stroke:var(--accent);opacity:.6}
+#ec-chart .is-lost{stroke:var(--color-fg-muted);stroke-dasharray:4 3;opacity:.45}
+#ec-chart #ec-hot{stroke-width:3.5;opacity:1}
+.ec-grid{stroke:var(--color-border-line)}
+.ec-dot{fill:var(--color-fg);stroke:var(--color-bg);stroke-width:2}
+.ec-read{min-height:3em;margin:0;line-height:1.5}
+.ec-scroll{overflow-x:auto}
+.ec table{width:100%;border-collapse:collapse;font-size:15px}
+.ec th,.ec td{padding:11px 14px 11px 0;border-bottom:1px solid var(--color-border-line);text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
+.ec thead th{font-size:13.5px;font-weight:600;color:var(--color-fg-muted)}
+.ec tbody th{font-weight:600}
+.ec small{display:block;font-size:13px;font-weight:400;color:var(--color-fg-muted)}
+.ec tr.is-on>*{background:var(--accent-soft)}
+.ec td.is-won{font-weight:600}
+.ec-more{justify-self:start;align-self:start}
+.ec-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.6;max-width:70ch}
+@media (max-width:560px){.ec-line{grid-template-columns:minmax(0,1fr)}.ec th,.ec td{padding-right:9px;font-size:14px}}
+</style>
+
+<div class="tc ec" data-theme="editorial" id="ec">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Echoes · Men’s T20s and ODIs to {{EC_LAST}}</p>
+    <h1 class="tc-title">This has happened before</h1>
+    <p class="tc-lede">Type any score. We find the <b>50 real matches that looked most like it</b>, among {{EC_ALL}}, and show how each one ended.</p>
+  </header>
+
+  <form class="ec-form" id="ec-form">
+    <label for="ec-in">The score, the overs, and the target if they’re chasing</label>
+    <div class="ec-line"><input id="ec-in" type="text" maxlength="120" autocomplete="off" spellcheck="false" value="India 87/4 after 12, chasing 180" aria-describedby="ec-err"><button type="submit" id="ec-go">Find its echoes</button></div>
+    <p class="ec-err" id="ec-err" role="alert" hidden></p>
+    <div class="ec-try" id="ec-try" aria-label="Scores to try"><button type="button">India 24/4 after 10, chasing 240 in an ODI</button><button type="button">IPL, 62/0 after 6</button><button type="button">Pakistan 110/5, need 60 from 30 balls</button><button type="button">England 180/3 after 35 overs, ODI</button></div>
+  </form>
+
+  <div class="ec-out" id="ec-out" hidden>
+    <div class="ec-tell" aria-live="polite">
+      <p class="ec-heard" id="ec-heard"></p>
+      <p class="ec-big" id="ec-big"></p>
+      <p id="ec-say"></p>
+      <p class="ec-not"><b>This isn’t a forecast.</b> We tested whether these 50 say how a new match will end. A plain sum on runs, wickets and overs left did better.</p>
+      <p id="ec-loose" hidden><b>Few matches have looked like this one,</b> so some of these are only roughly like it.</p>
+    </div>
+    <figure class="ec-fig" id="ec-fig">
+      <figcaption class="ec-key"><b id="ec-axis"></b><span class="is-won"><i></i>Won</span><span class="is-lost"><i></i>Lost</span><span class="is-you"><i></i>Your score</span></figcaption>
+      <div id="ec-chart"></div>
+      <p class="ec-read" id="ec-read"></p>
+    </figure>
+    <section class="ec-sec">
+      <h2 class="tc-h2">The closest matches</h2>
+      <div class="ec-scroll"><table><thead><tr id="ec-head"></tr></thead><tbody id="ec-rows"></tbody></table></div>
+      <button type="button" class="ec-more" id="ec-more"></button>
+    </section>
+  </div>
+
+  <section class="ec-sec">
+    <h2 class="tc-h2">Does history repeat itself?</h2>
+    <p><b>Not well enough to forecast with.</b> For every match since 2021 we found the 50 most like it from earlier years, and took the share that won as the forecast. The rule was written down before we looked.</p>
+    <div class="ec-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Average miss (0 is perfect)</th><th scope="col">Matches</th><th scope="col">The 50</th><th scope="col">Plain sum</th></tr></thead><tbody>{{EC_MARKS}}</tbody></table></div>
+    <p>The 50 lost in every format. Fifty matches are few, so luck stays in the share. The path to a score didn’t help either: how a side got to 87/4 says next to nothing once you know it is 87/4.</p>
+    <p><b>But they are alike.</b> {{EC_ALIKE}}</p>
+  </section>
+
+  <section class="ec-sec">
+    <h2 class="tc-h2">How a match is picked</h2>
+    <ul class="ec-facts">
+      <li><b>The same over</b> of the same innings, then the closest on wickets and on runs. In a chase it’s the runs still needed.</li>
+      <li><b>Runs count by the scoring of the time.</b> 150 in 2008 was worth more than 150 now, so each score is set against the three years before it in that competition. “Worth” gives it in today’s runs.</li>
+      <li><b>It doesn’t know who is playing,</b> who is still to bat, the pitch or the ground. The side you type is only a label.</li>
+      <li><b>In the file:</b> {{EC_T20}} T20s (internationals and 11 leagues) and {{EC_ODI}} ODIs between full members. Matches cut short by rain, ties and no results are left out. So are Afghanistan’s matches, which our ball-by-ball source holds back: Glenn Maxwell’s 201 from 91/7 isn’t here.</li>
+      <li><b>Why there are no Tests.</b> We tried {{EC_TESTS}}. In only half of all positions were even ten earlier Tests close on both runs and wickets, so what we’d show you wouldn’t look alike. <a href="../long-game/">The Long Game</a> has the odds for any Test position.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/echoes-core.js"></script>
+<script src="../assets/echoes.js"></script>

@@ -27,6 +27,7 @@ CARDS = {
     'wtc': ('wtc/', 'Who will play for the Test Championship?', 'Every side’s chance of the 2027 final. Set the results and see it change.', '• 4 • W 1 •'),
     'paper': ('paper/', 'The week in cricket, by the numbers', 'The match of the week, the upsets, and our forecasts marked right or wrong.', '1 • 4 W 6 •'),
     'ledger': ('ledger/', 'Are our forecasts any good?', 'Every one frozen before the matches, and marked as they’re played.', '1 • 4 W 6 1'),
+    'echoes': ('echoes/', 'This has happened before', 'Type any score and see the 50 real matches that looked most like it.', '1 • W 4 • 6'),
     'greatest-matches': ('greatest-matches/', 'Which ball decided it?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
     'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),
     'rivalry': ('rivalry/', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era.', '4 • W 1 4 •'),

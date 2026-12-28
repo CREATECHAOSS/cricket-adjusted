@@ -25,10 +25,10 @@
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="./">Cricket, adjusted</a>
   <a class="nav nav-file" href="./player/">Player File</a>
+  <a class="nav nav-file" href="./ask/">Ask</a>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
-      <a href="./ask/">Ask Cricket <small>Got a question about cricket?</small></a>
       <a href="./wins/">Match Winners <small>Who won the most matches for his side?</small></a>
       <a href="./tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
       <a href="./white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
@@ -36,6 +36,7 @@
       <a href="./one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
       <a href="./getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
       <a href="./selectors/">The Selectors <small>Did they pick the right men?</small></a>
+      <a href="./galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
     </div>
   </details>
   <details class="nav-more" name="menu">
@@ -68,11 +69,11 @@
     <summary>History</summary>
     <div>
       <a href="./greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="./echoes/">Echoes <small>When has this happened before?</small></a>
       <a href="./turning/">The Turning Points <small>Which ball changed cricket most?</small></a>
       <a href="./sides/">Greatest Sides <small>Which side was the greatest?</small></a>
       <a href="./lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="./museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
-      <a href="./galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
       <a href="./globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
       <a href="./skyline/">Skyline <small>What did that IPL match look like?</small></a>
     </div>
@@ -106,7 +107,7 @@
     <label class="home-h" for="find">Look anyone up</label>
     <input id="find" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-hits" aria-autocomplete="list" placeholder="Type a player’s name" autocomplete="off" spellcheck="false">
     <ul id="find-hits" role="listbox" aria-label="Players" hidden></ul>
-    <p class="home-small">Everything here about any of 3,886 men, on one page. Or <a href="ask/">ask a question</a> in plain English.</p>
+    <p class="home-small">Everything here about any of 3,883 men, on one page. Or <a href="ask/">ask a question</a> in plain English.</p>
   </form>
   <section class="week" aria-labelledby="h-week">
   <h2 class="home-h" id="h-week">This week</h2>
@@ -198,6 +199,10 @@
       <img src="data/home/selectors.svg?v=0135dd03" width="960" height="540" alt="Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out" loading="lazy">
       <span class="card-text"><small>The Selectors</small> <b>Did they pick the right men?</b> <span>Every side since 1990 beside the men left out, and what the numbers expected of each.</span></span>
     </a>
+    <a class="card card-row" href="galaxy/">
+      <img src="assets/pics/galaxy.webp?v=61045a41" width="960" height="540" alt="" loading="lazy">
+      <span class="card-text"><small>The Galaxy</small> <b>Where does he stand among them all?</b> <span>Every Test player is a star, placed by batting, bowling and time.</span></span>
+    </a>
   </div>
   </section>
 
@@ -287,6 +292,10 @@
       <img src="data/home/greatest-matches.svg?v=e3ec1ec9" width="960" height="540" alt="The chances through the 2019 World Cup final, swinging to the last ball and ending level" loading="lazy">
       <span class="card-text"><small>The Greatest Matches</small> <b>Which match had the most drama?</b> <span>Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.</span></span>
     </a>
+    <a class="card card-row" href="echoes/">
+      <img src="data/home/echoes.svg?v=a5ab1bde" width="960" height="540" alt="Fifty chases from the same score, over by over: the few that were won stand out among the many that weren’t" loading="lazy">
+      <span class="card-text"><small>Echoes</small> <b>When has this happened before?</b> <span>Type any T20 or ODI score, and see the 50 real matches that looked most like it and how they ended.</span></span>
+    </a>
     <a class="card card-row" href="turning/">
       <img src="data/home/turning.svg?v=9bea8074" width="960" height="540" alt="England’s chance of the 2019 World Cup, ball by ball through the last over of the final" loading="lazy">
       <span class="card-text"><small>The Turning Points</small> <b>Which ball changed cricket most?</b> <span>The balls that moved a title most. Give any of them another ending and see who wins instead.</span></span>
@@ -302,10 +311,6 @@
     <a class="card card-row" href="museum/">
       <img src="assets/pics/museum.webp?v=1edff5eb" width="960" height="540" alt="" loading="lazy">
       <span class="card-text"><small>The Long Room</small> <b>What do 150 years of Tests look like?</b> <span>Walk through a 3D museum with a room for each era.</span></span>
-    </a>
-    <a class="card card-row" href="galaxy/">
-      <img src="assets/pics/galaxy.webp?v=61045a41" width="960" height="540" alt="" loading="lazy">
-      <span class="card-text"><small>The Galaxy</small> <b>Where does he stand among them all?</b> <span>Every Test player is a star, placed by batting, bowling and time.</span></span>
     </a>
     <a class="card card-row" href="globe/">
       <img src="assets/pics/globe.webp?v=aa78130f" width="960" height="540" alt="" loading="lazy">

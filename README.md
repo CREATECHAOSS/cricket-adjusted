@@ -10,6 +10,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
+- **Echoes** (`echoes/`): type any T20 or ODI score and see the 50 real matches that looked most like it, and how each ended. It makes no forecast: the look-alikes failed that test (below).
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
@@ -91,6 +92,7 @@ python scripts/verify_refresh.py
   | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
   | Beat the Model | coming matches every Monday | they are marked from The Ledger's files, in the reader's browser. The past matches are a finished set, so nobody's old picks change |
   | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
+  | Echoes | with new matches, after The Greatest Matches | the matches it looks through and its picture. The test isn't run again |
   | The Monday Paper | every Monday, last of all, when a week or so of new matches has ended | one new issue. Old ones are never written again. If it can't be made, or one figure isn't found at its source, the last issue stays and every other page is still published |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
@@ -196,6 +198,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
+| `echoes_test.py`, `echoes_build.py` (+ `test_echoes.py`) | `data/echoes/`: every full T20 and ODI over by over, rebuilt weekly; `weights.json` and `result.json` (the rule's weights and its test) by hand; `data/home/echoes.svg` (below) |
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
@@ -595,6 +598,30 @@ Do you know cricket better than our forecasts? `/beat/` deals a real match, asks
 ```bash
 python scripts/heavy.py --need 1.5 scripts/beat_data.py   # needs .refresh/sides, from sides_data.py. Not to be run again: old picks point at rows
 python scripts/test_beat.py
+```
+
+### Echoes: has this happened before?
+
+`echoes/` takes a typed score ("India 87/4 after 15, chasing 180") and shows the 50 matches that looked most like it: the same over of the same innings, then the closest on wickets and on runs (in a chase, runs still needed). Runs are set against the scoring of that competition in the three years up to then. The page looks through 6,745 T20s and 1,739 ODIs and loads one format at a time (about 250 KB or 115 KB sent).
+
+**The rule, committed before any result** (it is the note at the top of `scripts/echoes_test.py`). The share of the 50 that went on to win had to forecast matches from 2021 on at least as well as a plain logistic model on runs, wickets and time left, format by format, using earlier years only. And the 50 had to be alike in what came next, and truly close to the score asked about. The weights were settled on 2016 to 2020.
+
+| Format | Matches | Squared miss, the 50 | Squared miss, plain model | Forecast | Runs still added: miss of the 50 | Miss of 50 picked by score alone | Tenth nearest is close | Alike |
+|---|---|---|---|---|---|---|---|---|
+| T20 | 3,351 | 0.1702 | **0.1669** | **Failed**: 0.0033 worse (0.0029 to 0.0037) | **22.6** | 23.3 | 99.5% | Passed |
+| ODI | 328 | 0.1705 | **0.1675** | **Failed**: 0.0030 worse (0.0009 to 0.0051) | **47.8** | 53.4 | 96.3% | Passed |
+| Test | 241 | 0.4230 | **0.4012** | **Failed**: 0.0219 worse (0.0136 to 0.0299) | **84.6** | 116.4 | 50.0%, needed 90% | **Failed** |
+
+- **No forecast is made in any format.** The page counts how the 50 ended and says in the same place that this isn't a forecast.
+- **Tests aren't on the page.** In half of all positions not even ten earlier Tests were close on both the lead and the wickets.
+- **The path to a score adds nothing.** In 2016 to 2020 the best weight on the score half-way there was nought, for T20s and for ODIs. So the page doesn't ask for it.
+- **The likeness in T20s is real but slight**: 22.6 runs against 23.3.
+- **What it can't see**: who is playing, the pitch, the ground. Afghanistan's matches aren't in the ball-by-ball files it reads, so Maxwell's 201 isn't there. Ties, no results and matches cut short are left out.
+
+```sh
+python scripts/heavy.py --need 2 scripts/echoes_build.py        # data/echoes/T20.json, ODI.json and the picture
+python scripts/heavy.py --need 2 scripts/echoes_test.py states  # then: tune, test
+python scripts/test_echoes.py                                   # holds the page's sums to the test's
 ```
 
 ### The Monday Paper
@@ -1682,7 +1709,7 @@ The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, M
 - **Impact** (runs): batting `runs − outs·A`, bowling `wickets·A − conceded`. **Pitch-Normalized Impact (PNI)** = Impact × 31 / max(A, 16): on a neutral 31-par pitch each out costs 31, each wicket earns 31, and a run is worth 31 / A. The floor holds freak low-scoring Tests to ×1.94. Unlike the Tests page's ball-by-ball single-Test impact (clamped 16–55) there is no ceiling: above 55 a wicket would earn more than 31 (50 for Kumble at Sydney 2004) and road Tests crowded the top of the bowling list.
 - **On the page.** Rankings ends with a fourth group, **All-Time Tests** (`assets/tests-alltime.js`), badged `Box-score · 1877–2026` with a "?" explainer, while True Talent and the full tables are badged `Ball-by-ball · 2001–2026`. A Batting, Bowling or All-Round (total PNI) leaderboard sorts by career PNI, PNI per Test, Match Factor (Avg) or raw average (every column also sorts from its header; click again to reverse), with its own era, team, minimum (Tests or innings) and search filters; a player with ball-by-ball data (2001 on; `hist_tests.py` exports their Cricsheet name as `cs`) can be selected for Player Lab from their row; below it, the Top 25 single-Test performances (combined, batting or bowling). Both default to **Classic Top-8 Test nations** (Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies: 2,359 Tests), so mismatches such as Mulder's 367* v Zimbabwe (2025) don't crowd the default lists; unticking it shows every Test. `hist_tests_careers.json` (1.2 MB: careers for both scopes as column tables, and each scope's Top 25 single Tests) is fetched once the group is near and paints the default view on its own; `hist_tests_box.json` (6 MB, one row per player per Test) is fetched only when an era or team filter needs it. The page's match filters don't apply to it. Its "?" explainer shares the page's one popover and opens below, above or beside the button, never over it.
 - **What a scorecard can't see.** PNI measures dominance over the Test's own par, not the match situation: Laxman's 281 at Kolkata (2001) ranks #120 and Lara's 153* at Barbados (1999) #1,607 among Top-8 player-Tests, because the follow-on and the fourth-innings chase are invisible in a box score. Laker's 19/90 (1956) is #1.
-- **Known gaps.** 41 players (most of them early) have no name in the Kaggle set and show as "Unnamed (ESPNcricinfo player N)". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
+- **Known gaps.** The Kaggle set has no name for 41 Test players (most of them early) and 15 one-day players, 55 men in all. Each was found by his figures: `scripts/unnamed.py` reads the public scorecard of every match we hold for him, and a name counts only if that man alone, on his side, has exactly those runs, wickets and not-outs in all of them (for four who never batted, the bowling line). His career line on Wikipedia then has to agree. All 55 were found; `data/players/named.json` keeps each name with the pages it came from, and nobody still shows as "Unnamed". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
 
 ```sh
 python scripts/hist_tests.py               # reads data/baselines and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report

@@ -54,6 +54,12 @@ def matches(src, supplemental=True):
             yield Path(path).stem, json.load(source)
 
 
+def named():
+    """{scorecard id: name} for the men Kaggle's list of players leaves out (scripts/unnamed.py found them by their figures)."""
+    f = Path(__file__).resolve().parent.parent / 'data' / 'players' / 'named.json'
+    return {f'k:{i}': m['name'] for i, m in json.loads(f.read_text(encoding='utf-8')).items()}
+
+
 def link_by_name(link, K, C, knames, cnames, pairs, days, gap=8):
     """The men link_ids() can't join because no innings of theirs is on both files, or none was theirs alone: Afghans, whose matches Cricsheet
     withholds, and men with a Test or two before the scorecards end. A Cricsheet man nobody has claimed is taken for the scorecard man with his
