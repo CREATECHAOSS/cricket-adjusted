@@ -1,0 +1,65 @@
+{
+ "TEST catches": {
+  "bowl": 0.2,
+  "bat": 0.4,
+  "venue": 0.1,
+  "keeper": 0.05,
+  "side": 0.2
+ },
+ "TEST stumpings": {
+  "bowl": 0.2,
+  "bat": 0.4,
+  "venue": 0.1,
+  "keeper": 0.15,
+  "side": 0.15
+ },
+ "TEST byes": {
+  "bowl": 0.1,
+  "bat": 0.1,
+  "venue": 0.1,
+  "keeper": 0.1,
+  "side": 0.02
+ },
+ "ODI catches": {
+  "bowl": 0.1,
+  "bat": 0.2,
+  "venue": 0.1,
+  "keeper": 0.02,
+  "side": 0.05
+ },
+ "ODI stumpings": {
+  "bowl": 0.1,
+  "bat": 0.4,
+  "venue": 0.2,
+  "keeper": 0.2,
+  "side": 0.3
+ },
+ "ODI byes": {
+  "bowl": 0.2,
+  "bat": 0.1,
+  "venue": 0.1,
+  "keeper": 0.15,
+  "side": 0.15
+ },
+ "T20 catches": {
+  "bowl": 0.1,
+  "bat": 0.1,
+  "venue": 0.1,
+  "keeper": 0.02,
+  "side": 0.02
+ },
+ "T20 stumpings": {
+  "bowl": 0.2,
+  "bat": 0.4,
+  "venue": 0.1,
+  "keeper": 0.15,
+  "side": 0.1
+ },
+ "T20 byes": {
+  "bowl": 0.1,
+  "bat": 0.2,
+  "venue": 0.1,
+  "keeper": 0.15,
+  "side": 0.05
+ }
+}

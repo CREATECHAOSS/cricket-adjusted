@@ -99,15 +99,16 @@
 .ask-try{min-height:38px;padding:7px 14px;border:1px solid var(--color-border-line);border-radius:19px;background:transparent;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
 .ask-try:hover{border-color:var(--accent)}
 .ask-h3{margin:18px 0 0;font:600 15px/1.3 var(--font-anthropic-sans)}
+#ask-read{scroll-margin-top:90px}
 #ask-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.ask-pick{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;box-sizing:border-box;padding:0 6px 0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);font-size:14.5px}
-.ask-pick.is-set{border-color:var(--accent)}
+.ask .ask-pick{display:inline-flex;flex-direction:row;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-weight:400;gap:8px;min-height:42px;max-width:100%;box-sizing:border-box;padding:0 6px 0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);font-size:14.5px}
+.ask .ask-pick.is-set{border-color:var(--accent)}
 .ask-pick>span{flex:none;font-size:12.5px;color:var(--color-fg-muted)}
-.ask-pick select{min-width:0;max-width:240px;height:38px;border:0;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.ask .ask-pick select{width:auto;min-width:0;min-height:0;margin:0;padding:0 4px;max-width:240px;height:38px;border:0;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
 .ask-pick b{font-weight:600}
 .ask-pick b small{margin-left:6px;font-weight:400;color:var(--color-fg-muted)}
 .ask-man button{width:34px;height:38px;border:0;background:none;color:var(--color-fg-muted);font-size:20px;line-height:1;cursor:pointer}
-.ask-add{border-style:dashed}
+.ask .ask-add{border-style:dashed}
 #ask-said{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
 #ask-said:empty{display:none}
 .ask-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
@@ -132,7 +133,7 @@
 .ask-t thead th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted);vertical-align:bottom}
 .ask-t small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--color-fg-muted)}
 .ask-t .v{font-weight:600;color:var(--accent)}
-.ask-t .w{white-space:normal;min-width:150px}
+.ask-t td.w,.ask-t th.n:nth-child(4):last-child{white-space:normal;min-width:150px;text-align:left}
 .ask-t abbr{margin-left:3px;color:var(--accent);text-decoration:none}
 .ask-more{margin-top:14px}
 .ask-foot,.ask-since{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
@@ -140,7 +141,13 @@
 .ask-cant .ask-try{border-color:var(--accent);font-size:16px}
 @media (max-width:640px){
   .ask-form{grid-template-columns:minmax(0,1fr)}
-  .ask-pick select{max-width:200px}
+  .ask-eg{flex-wrap:nowrap;margin-inline:-20px;padding:2px 20px;overflow-x:auto;scrollbar-width:none}
+  .ask-eg .ask-try{flex:none;white-space:nowrap}
+  #ask-picks{gap:6px}
+  .ask .ask-pick{padding-left:9px;gap:3px}
+  .ask .ask-pick select{max-width:210px;font-size:14px}
+  .ask-t tbody th,.ask-t thead th:nth-child(2):not(.n){min-width:92px}
+  .ask-t td.w,.ask-t th.n:nth-child(4):last-child{min-width:104px}
   .ask-t{font-size:13.5px}
   .ask-t :is(th,td){padding-left:10px}
 }
@@ -194,10 +201,10 @@
   </section>
 </div>
 <script src="../assets/find-man.js?v=7dc2e326"></script>
-<script src="../assets/ask-core.js?v=fce12165"></script>
-<script src="../assets/ask-read.js?v=adfbb7b3"></script>
-<script src="../assets/ask-say.js?v=25fe9a98"></script>
-<script src="../assets/ask.js?v=4fc95d85"></script>
+<script src="../assets/ask-core.js?v=b2a17469"></script>
+<script src="../assets/ask-read.js?v=751da467"></script>
+<script src="../assets/ask-say.js?v=444f44a0"></script>
+<script src="../assets/ask.js?v=8995701f"></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
 <footer class="site-foot">

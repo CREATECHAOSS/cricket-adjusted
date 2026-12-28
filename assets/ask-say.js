@@ -120,7 +120,7 @@
     const one = ['best', 'totals', 'stands'].includes(g.shape);
     if (sorted) {
       lead = `<p class="ask-big"><b>${says(top)} <span>${label(top)}</span></p>`;
-      const more = close ? (() => { const run = rows.slice(1).findIndex((r) => !r.close); return `<p class="ask-close">${close === 1 ? 'One man' : `${close} others`} can’t be told apart from the top: the gap could be luck.${run === 0 ? '' : ' They’re marked ≈.'}</p>`; })() : level && !one ? `<p class="ask-close">Level with ${level} ${level === 1 ? 'other' : 'others'}.</p>` : '';
+      const more = close ? (() => { const run = rows.slice(1).findIndex((r) => !r.close); return `<p class="ask-close">${close === 1 ? 'One man' : `${close} others`} can’t be told apart from the top: the gap could be luck.${run === 0 ? '' : close === 1 ? ' Marked ≈.' : ' They’re marked ≈.'}</p>`; })() : level && !one ? `<p class="ask-close">Level with ${level} ${level === 1 ? 'other' : 'others'}.</p>` : '';
       lead += (w.job === 'team' ? more.replace('One man', 'One side') : more);
     } else lead = '';
     const mark = (r) => (r.close ? '<abbr title="Too close to the top to tell apart">≈</abbr>' : '');
