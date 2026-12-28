@@ -16,7 +16,7 @@ import ledger as L  # noqa: E402
 import ledger_model as M  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-FIRST = {   # the eight of 28 December 2026. Held here as well, so a file and its lock can't both be changed quietly
+FIRST = {   # the nine of 28 December 2026. Held here as well, so a file and its lock can't both be changed quietly
     'world-cup-2027': '8d05f4fa02e7feb182e8d8faab0758c2f7690397c7e71f069e2b895b274fefe9',
     'scout-2026': '5331206662145f2b2f8f2c38fd9215079f1757ac542c8e08340e0cf9f6ed4ee0',
     'careers-2026': 'c1b0246069b698ccce671e43ede4b6f43813f6523898e942dfef066c13d803a0',
@@ -25,6 +25,7 @@ FIRST = {   # the eight of 28 December 2026. Held here as well, so a file and it
     'perfect-innings': 'd1e9c5b9300a02a8f23801e97f72437dfb62f716bc928e8eb936f5b63f40d714',
     '2027Q1-matches': 'f07ece88e23eb19472f3270892f2dad9deeb59d954f897b34f7ba6f991c1ceb1',
     '2027Q1-men': '4e6fe4963f9664b0e497e9c2eb6f3e7b3e4333546baa1ffce798ae72e811569e',
+    't20-pace-2026': 'f0c90e6b77f95991771031aec33547616cc86e5de0c09ea4a7bd3d0125e8ad82',
 }
 
 

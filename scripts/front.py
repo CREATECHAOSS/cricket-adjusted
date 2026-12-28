@@ -36,6 +36,8 @@ PAGES = {
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
+    'arms-race': ('Next', 'The Arms Race', 'How fast is T20 changing?', 'Every season of twelve competitions, what made them faster, who came early, and the next three years.',
+                  'data/home/arms-race.svg', 'Sixes in the middle overs climbing season by season in every T20 competition, the IPL’s highest', 'arms'),
     'captains-call': ('Matches', 'The Captain’s Call', 'Declare now, or bat on?', 'Every third-innings declaration since 2001 and what it was worth. Make the call yourself first.',
                       'data/home/captains-call.svg', 'Dots for every declaration by overs left and lead, climbing together; a few were costly', 'captains'),
     'greatest-matches': ('History', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
@@ -95,7 +97,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
-    'ledger': ('world-cup', 'stat-machine'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
+    'arms-race': ('ledger', 'getting-in'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
@@ -114,6 +116,26 @@ def finish(page, ver):
         i = text.rindex('</body>')
         text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
+
+
+def arms_words(c, r):
+    """What The Arms Race says in words, from its own files (check.json, race.json)."""
+    w, f, i = c['why'], c['forecast'], c['impact']
+    p, h, n = w['parts'], c['where'], lambda x, k=1: f'{abs(x):.{k}f}'
+    assert w['passed'] and p['same risk']['passed'] and not p['risk']['passed'] and not i['passed'] and not f['rr']['passed'] and not f['par']['passed']          # the words below say so
+    good, (y, many, a, b, top, mean) = [k for k, v in f.items() if v['passed']], r['big'][-1]
+    word = lambda k: sum(t['word'] == k for t in r['ideas'])
+    three = r['big'][-3:]
+    return dict(
+        lead=f"A T20 innings from 2024 to 2026 brought {20 * p['all']['size']:.0f} more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.",
+        why=f"The rise was {20 * p['all']['size']:.0f} runs an innings ({20 * p['all']['low']:.0f} to {20 * p['all']['high']:.0f}). The same men at the same grounds account for about {20 * p['same risk']['size']:.0f}; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.",
+        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs. He used to score {sum(h['before'][:10]):.1f} off them, and now scores {sum(h['after'][:10]):.1f}.",
+        sixes=f"Sixes brought {h['kind']['Sixes']:.0f} more runs an innings and fours {h['kind']['Fours']:.0f} more. Runs between the wickets fell by {n(h['kind']['Run'], 0)}.",
+        impact=f"IPL scoring jumped {n(i['jump'])} runs an over more than other leagues’ from 2023, when a twelfth man was allowed. Leagues have jumped by as much as {n(i['high'] - i['jump'])} with no change of rule, so we can’t pin it on the rule.",
+        ideas=f"We followed {len(r['ideas'])} habits. {word('spread')} spread, {word('went away')} {'is' if word('went away') == 1 else 'are'} fading and {word('no clear change')} show no clear change. {'None died out.' if not word('died out') else str(word('died out')) + ' died out.'}",
+        big=f"We can’t put a date on it. Our forecast of first-innings totals was closer than both simple guesses, but not surely enough to pass. Since {three[0][0]} there has been {'one' if sum(t[4] for t in three) == 1 else sum(t[4] for t in three)} total of 300 in {sum(t[1] for t in three):,} full first innings between full members and in the leagues. The average is {mean:.0f}. If totals stay as spread out as they are now, it would have to reach about {r['need']['300']} for 300 to come once in 20 innings, and {r['need']['250']} for 250.",
+        trust=f"We forecast {len(f)} measures and {len(good)} passed: sixes in each part of the innings, and runs in the middle overs. Overall scoring, totals and wickets didn’t, so we show their past and stop there.",
+        price=f"{w['price']:.0f}", men=len(r['ahead']['all']))
 
 
 def captain_words(d, c):

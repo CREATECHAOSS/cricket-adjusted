@@ -8,6 +8,7 @@ wins        the nine men who won their sides the most matches in Tests, ODIs and
 grounds     what an ordinary T20 side makes batting first at nine well-known grounds, with the range on each
 world-cup   each side's chance of winning in 2027, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
+arms-race       sixes in the middle overs, season by season (made by arms_page.py)
 captains-call   every third-innings declaration by overs left and lead (made by captain_page.py)
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
@@ -184,6 +185,19 @@ def long_game():
     band = lambda p, q, fill: f'<path d="M{"L".join(p)}L{"L".join(reversed(q))}Z" fill="{fill}"/>'
     return svg([band([f'{x(0):.0f} {y(0):.0f}', f'{x(len(a) - 1):.0f} {y(0):.0f}'], top, SOFT), band(top, low, LINE), band(low, [f'{x(0):.0f} {y(1):.0f}', f'{x(len(a) - 1):.0f} {y(1):.0f}'], PEACH),
                 text(62, 84, t[3], 30, '#0a1024'), text(62, 480, t[2], 30, '#0a1024')])
+
+
+def arms_race():
+    """Sixes in the middle overs, every competition's seasons, climbing."""
+    d = read('data/arms-race/seasons.json')
+    rows = [r for r in d['rows'] if r[0] == 'six_mid' and r[2] >= 2008]
+    last, top = max(r[2] for r in rows), max(r[3] for r in rows)
+    x, y = lambda v: 50 + 860 * (v - 2008) / (last - 2008), lambda v: 490 - 430 * v / top
+    out = []
+    for c in dict.fromkeys(r[1] for r in rows):
+        p = sorted((r[2], r[3]) for r in rows if r[1] == c)
+        out.append(f'<polyline points="{" ".join(f"{x(a):.0f},{y(b):.0f}" for a, b in p)}" fill="none" stroke="{PEACH if c == "IPL" else SOFT}" stroke-width="{9 if c == "IPL" else 4}" stroke-linejoin="round" opacity="{1 if c == "IPL" else .6}"/>')
+    return svg(sorted(out, key=lambda t: PEACH in t))
 
 
 def captains_call():

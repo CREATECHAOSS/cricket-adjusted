@@ -239,7 +239,16 @@ def mark_careers(F, today, data=None):
     return dict(ranges=rows, unknown=gone) if ends else {}
 
 
-MARKERS = dict(matches=mark_matches, men=mark_men, cup=mark_world_cup, scout=mark_scout, careers=mark_careers)
+def mark_pace(F, today, data=None):
+    """T20 season by season: data/arms-race/seasons.json holds every finished season."""
+    path = ROOT / 'data/arms-race/seasons.json'
+    was = {(m, c, y): v for m, c, y, v, _ in read(path)['rows']} if path.exists() else {}
+    rows = [dict(what=f'{F["measures"][m]}, {F["competitions"][c]}', of=m, when=f'{y}-12-31', low=lo, middle=mid, high=hi, guess=g, real=was[m, c, y])
+            for m, c, y, lo, mid, hi, g in F['rows'] if (m, c, y) in was and (today - datetime.date(y, 12, 31)).days >= WAIT]
+    return dict(ranges=rows) if rows else {}
+
+
+MARKERS = dict(pace=mark_pace, matches=mark_matches, men=mark_men, cup=mark_world_cup, scout=mark_scout, careers=mark_careers)
 
 
 def total(done):
