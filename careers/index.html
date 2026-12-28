@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Forecasts: how many runs has he got left?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How many has he got left?">
+<meta property="og:description" content="Every active player’s career, played forward 4,000 times.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/careers/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/careers.png?v=4ce76f45">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How many has he got left: Every active player’s career, played forward 4,000 times.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every active Test, ODI and T20I player's career played forward 4,000 times: likely final runs, the range, and which run records may fall.">
+<link rel="stylesheet" href="../assets/site.css?v=99b7fc01">
+<script>window.CAREERS_DATA = {"test": "../data/careers/test.json?v=71149972", "odi": "../data/careers/odi.json?v=5b9b9baa", "t20i": "../data/careers/t20i.json?v=b4911485", "records": "../data/careers/records.json?v=22bc63e8", "past": "../data/careers/past.json?v=51e3953e"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../wins/">Match Winners</a>
+      <a href="../sides/">Greatest Sides</a>
+      <a href="../long-game/">The Long Game</a>
+      <a href="../one-cricket/">One Cricket</a>
+      <a href="../careers/" aria-current="page">Career Forecasts</a>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+      <a href="../stat-machine/">The Stat Machine</a>
+      <a href="../myths/">Myth Lab</a>
+      <a href="../rain/">The Rain Rule</a>
+      <a href="../selectors/">The Selectors</a>
+      <a href="../getting-in/">Getting In</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- Career Forecasts: how many more runs every active man is likely to make. Drawn by assets/careers.js from data/careers/*.json
+     (scripts/careers_page.py). The test numbers come from data/careers/tests (scripts/careers_test.py, scripts/careers_records.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.cf{display:flex;flex-direction:column;gap:22px}
+.cf [hidden]{display:none!important}
+#cf-body,#cf-extra{display:flex;flex-direction:column;gap:22px}
+.cf-top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end}
+.cf .tc-seg{align-self:flex-start;max-width:100%}
+.cf-top .tc-seg{align-self:flex-end}
+.cf-find{position:relative;flex:1 1 280px;max-width:420px}
+.cf-find label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.cf .cf-find input{width:100%;height:44px;padding:0 12px;font-size:16px}
+#cf-found button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin-top:4px;padding:6px 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#cf-found button:hover,#cf-found button:focus-visible{border-color:var(--accent)}
+.cf small{color:var(--color-fg-muted)}
+#cf-man{scroll-margin-top:76px}
+#cf-name{margin:0;font:600 clamp(26px,3.6vw,38px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em;outline:none}
+#cf-headline{margin:0;font-size:17px;line-height:1.5;max-width:var(--measure)}
+#cf-quiet:empty{display:none}
+#cf-chart{min-height:270px}
+#cf-chart svg{display:block;max-width:100%;touch-action:pan-y}
+.cf-grid{stroke:var(--cds-chart-grid)}
+.cf-tick{font-size:12px;fill:var(--color-fg-muted)}
+.cf-end{font-size:15px;font-weight:700;fill:var(--accent)}
+.cf-wide{fill:var(--accent);opacity:.16}.cf-half{fill:var(--accent);opacity:.24}
+.cf-mid{fill:none;stroke:var(--accent);stroke-width:2.5}
+.cf-past{fill:none;stroke:var(--color-fg);stroke-width:2.5;stroke-linejoin:round}
+.cf-now{fill:var(--color-fg);stroke:var(--color-panel);stroke-width:2}
+.cf-record{stroke:var(--cds-chart-reference);stroke-dasharray:5 4}
+.cf-hair{stroke:var(--color-fg-muted)}
+.cf-key{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;font-size:13px;color:var(--color-fg-muted)}
+.cf-key span{display:inline-flex;align-items:center;gap:7px}
+.cf-key i{display:inline-block;width:26px;height:3px;background:var(--color-fg)}
+.cf-key .k-mid{background:var(--accent)}.cf-key .k-half,.cf-key .k-wide{height:12px;border-radius:3px;background:var(--accent);opacity:.4}.cf-key .k-wide{opacity:.16}
+.cf-key .cf-r,.cf-key .cf-m{background:var(--series-2)}.cf-key .cf-d{background:var(--accent)}.cf-key .cf-d.is-on{background:var(--color-panel)}
+.cf summary{cursor:pointer;min-height:32px;font-size:14px}
+#cf-table{overflow-x:auto}
+#cf-table table{border-collapse:collapse;font-size:14px}
+#cf-table th,#cf-table td{padding:5px 22px 5px 0;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400}
+#cf-table thead th{font-size:12.5px;color:var(--color-fg-muted)}
+.cf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 32px}
+.cf-two>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cf ul,.cf ol{list-style:none;margin:0;padding:0}
+.cf-odds{max-width:560px;font-size:14.5px}
+.cf-odds li{display:grid;grid-template-columns:104px minmax(0,1fr) 72px;gap:14px;align-items:center;min-height:36px;border-bottom:1px solid var(--color-border-line)}
+.cf-odds li>b{white-space:nowrap}
+.cf li>b{text-align:right;font-weight:650}
+.cf-bar{height:10px;border-radius:5px;background:var(--color-bg);overflow:hidden}
+.cf-bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+#cf-list,.cf-recs,.cf-then{font-size:14.5px}
+#cf-list li{display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 150px;gap:0 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--color-border-line)}
+#cf-list li>span:not(.cf-man):not(:first-child){text-align:right;color:var(--color-fg-muted)}
+.cf .cf-head,.cf .cf-head span{font-size:12.5px!important;color:var(--color-fg-muted)}
+.cf-man small{display:block;font-size:12.5px;font-weight:400;line-height:1.35}
+.cf-man b{font-weight:600}
+.cf-who{min-height:26px;padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:3px;cursor:pointer}
+.cf-who:hover{color:var(--accent)}
+.cf-who:focus-visible,#cf-more:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#cf-more{align-self:flex-start}
+.cf-recs li{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:0 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+.cf-then li{display:grid;grid-template-columns:190px minmax(0,1fr) 64px 64px;gap:0 14px;align-items:center;min-height:44px;border-bottom:1px solid var(--color-border-line)}
+.cf-then li>span:nth-last-child(2){text-align:right;color:var(--color-fg-muted)}
+.cf-then .cf-head{min-height:28px}.cf-then .cf-head span:last-child{text-align:right}
+.cf-track{position:relative;height:26px}
+.cf-track i{position:absolute;display:block}
+.cf-r{top:8px;height:10px;border-radius:5px;background:var(--series-2);opacity:.24}
+.cf-m{top:4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--series-2)}
+.cf-d{top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--color-panel)}
+.cf-d.is-on{background:var(--color-panel);border:3px solid var(--accent);box-sizing:border-box}
+.cf-marks2 i{position:static!important;margin:0!important;flex:none}
+.cf-marks2 .cf-r{width:30px;height:10px}.cf-marks2 .cf-m{width:3px;height:16px}.cf-marks2 .cf-d{width:14px;height:14px}
+.cf-scores table{width:100%;border-collapse:collapse;font-size:14px}
+.cf-scores th,.cf-scores td{padding:9px 10px 9px 0;border-bottom:1px solid var(--color-border-line);text-align:right}
+.cf-scores th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted);vertical-align:bottom}
+.cf-scores tr>:first-child{text-align:left}.cf-scores tr>:last-child{text-align:left;padding-left:12px}
+@media (max-width:860px){.cf-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .cf .tc-card{padding:16px 14px}
+  .cf-find{flex-basis:100%}
+  #cf-list li{grid-template-columns:minmax(0,1fr) 62px 62px;gap:0 10px}
+  #cf-list li>:last-child{grid-column:2/-1;font-size:12.5px;margin-top:-16px}
+  #cf-list li:not(.cf-head)>span:nth-child(2),#cf-list li:not(.cf-head)>b{align-self:start}
+  #cf-list li{align-items:start}
+  #cf-list .cf-head>:last-child{margin-top:0}
+  .cf-odds li{grid-template-columns:92px minmax(0,1fr) 70px;gap:10px}
+  .cf-recs li{grid-template-columns:minmax(0,1fr) 52px 40px}
+  .cf-then li{grid-template-columns:minmax(0,1fr) 58px 58px;gap:0 8px;padding:6px 0}
+  .cf-then .cf-track{grid-row:2;grid-column:1/-1}
+  .cf-then .cf-head .cf-track{display:none}
+  .cf-scores tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 8px;padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+  .cf-scores th,.cf-scores td{padding:2px 0;border:0;text-align:left}
+  .cf-scores tr>:first-child,.cf-scores tr>:last-child{grid-column:1/-1;padding-left:0}
+  .cf-scores tbody tr>:first-child,.cf-scores tbody tr>:last-child{font-weight:600}
+}
+</style>
+
+<div class="tc cf" data-theme="editorial" id="cf">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Career Forecasts · Matches to 21 December 2026</p>
+    <h1 class="tc-title">How many has he got left?</h1>
+    <p class="tc-lede">Every man who has played a Test, ODI or T20I in the last two years, played forward to the end of his career 4,000 times. <b>Joe Root passes Tendulkar’s 15,921 Test runs in 58% of them.</b> These are forecasts with ranges, not promises. Runs only: the wicket forecasts failed their test.</p>
+  </header>
+  <p class="tc-vh" id="cf-live" role="status" aria-live="polite"></p>
+  <p class="tc-note" id="cf-wait">Loading 283 Test players…</p>
+  <div id="cf-body" hidden>
+    <section class="tc-card" id="cf-man" aria-labelledby="cf-name">
+      <div class="cf-top">
+        <div class="cf-find"><label for="cf-q">Find a player</label><input class="tc-search" type="search" id="cf-q" placeholder="Jaiswal, Brook, Gill…" autocomplete="off"></div>
+        <div class="tc-seg" id="cf-format" role="group" aria-label="Format"><button type="button" data-f="test" aria-pressed="true">Tests</button><button type="button" data-f="odi" aria-pressed="false">ODIs</button><button type="button" data-f="t20i" aria-pressed="false">T20Is</button></div>
+      </div>
+      <div id="cf-found"></div>
+      <div><h2 id="cf-name" tabindex="-1"></h2><p class="tc-note" id="cf-about"></p></div>
+      <p id="cf-headline"></p>
+      <p class="tc-note" id="cf-quiet"></p>
+      <div id="cf-chart"></div>
+      <p class="cf-key"><span><i></i>career runs so far</span><span><i class="k-mid"></i>middle forecast</span><span><i class="k-half"></i>half the time</span><span><i class="k-wide"></i>four times in five</span></p>
+      <p class="tc-note" id="cf-read"></p>
+      <h3 class="tc-h3">Odds of getting there</h3>
+      <div id="cf-marks"></div>
+      <details><summary>Year by year</summary><div id="cf-table" tabindex="0" role="region" aria-label="Forecast year by year"></div></details>
+    </section>
+    <section class="tc-card">
+      <h2 class="tc-h3">Everybody who has played in the last two years</h2>
+      <div class="tc-controls"><label>Side <select class="dash-select" id="cf-side"></select></label><label>Order by <select class="dash-select" id="cf-by"><option value="finish">Likely finish</option><option value="more">Runs still to come</option></select></label></div>
+      <ol id="cf-list"></ol>
+      <button class="tc-btn" type="button" id="cf-more"></button>
+      <p class="tc-note">The likely finish is the middle of his 4,000 futures. Newcomers have the widest ranges, and the top end of theirs has been too generous in the past.</p>
+    </section>
+  </div>
+  <div id="cf-extra" hidden>
+    <section class="tc-card">
+      <h2 class="tc-h3">Which run records will fall?</h2>
+      <p class="tc-p"><b>The two that matter most.</b> For Tendulkar’s 15,921 Test runs, Root is the only man near enough for honest odds: 58%. He has 14,445 and needs 1,477 more. For Tendulkar’s 18,426 in ODIs, Virat Kohli has 3%. Be wary of both. From the end of 2010 the model gave somebody a 77% chance of overtaking Tendulkar in Tests, and nobody has.</p>
+      <div class="cf-two"><div><h3 class="tc-h3">Most likely to go</h3><ul class="cf-recs" id="cf-likely"></ul></div><div><h3 class="tc-h3">Safest</h3><ul class="cf-recs" id="cf-safe"></ul></div></div>
+      <p class="tc-note">Each side’s record for career runs, in Tests and ODIs, and the chance that anybody now playing ends up with it. Where the holder is still playing, somebody has to finish above him. Men are named only if they have a quarter of the record already, so the names don’t add up to the total. Standing at the end of 2010, 2014 and 2018, the model expected 30 of 66 such records to go by now. 34 went. Men who haven’t made their debut aren’t counted.</p>
+    </section>
+    <section class="tc-card">
+      <h2 class="tc-h3">What it would have said at 25</h2>
+      <p class="tc-p">The same model, knowing only the matches played by the end of the year a man was 25.</p>
+      <div class="tc-seg" id="cf-when" role="group" aria-label="Format"><button type="button" data-f="test" aria-pressed="true">Tests</button><button type="button" data-f="odi" aria-pressed="false">ODIs</button></div>
+      <p class="cf-key cf-marks2"><span><i class="cf-m"></i>forecast at 25</span><span><i class="cf-r"></i>four in five</span><span><i class="cf-d"></i>what he made</span><span><i class="cf-d is-on"></i>played in the last two years</span></p>
+      <h3 class="tc-h3">The biggest run-makers</h3>
+      <ul class="cf-then" id="cf-great"></ul>
+      <h3 class="tc-h3">The big careers that didn’t come</h3>
+      <ul class="cf-then" id="cf-missed"></ul>
+      <p class="tc-p" id="cf-then"></p>
+      <p class="tc-note">Each forecast learned only from earlier matches, but the model’s settings were chosen on years before 2010, so this is an illustration. The test is below. Men who died or had to stop for their health are left out of the second list.</p>
+    </section>
+  </div>
+  <section class="tc-card">
+    <h2 class="tc-h3">Can you trust it?</h2>
+    <p class="tc-p">For runs, yes, within its ranges. We stood at the end of 2010, 2014 and 2018, showed the model nothing later, and compared what it said with what every man had added by today. It was up against simple guesses: his recent runs a year times the usual years left at his age, and his recent runs a year times what men of that age went on to add.</p>
+    <div class="cf-scores" tabindex="0" role="region" aria-label="Test results"><table>
+      <thead><tr><th scope="col">Typical miss, lower is better</th><th scope="col">Usual years left</th><th scope="col">Men of that age</th><th scope="col">This model</th><th scope="col">Range held</th><th scope="col"></th></tr></thead>
+      <tbody><tr><td>Runs, Tests</td><td>633</td><td>621</td><td>566</td><td>87%</td><td>Passed</td></tr>
+<tr><td>Runs, ODIs</td><td>518</td><td>551</td><td>485</td><td>87%</td><td>Passed</td></tr>
+<tr><td>Runs, T20Is</td><td>282</td><td>–</td><td>259</td><td>76%</td><td>Passed</td></tr>
+<tr><td>Wickets, Tests</td><td>18.9</td><td>18.8</td><td>18.2</td><td>85%</td><td>Failed</td></tr>
+<tr><td>Wickets, ODIs</td><td>13.9</td><td>14.0</td><td>13.1</td><td>91%</td><td>Failed</td></tr>
+<tr><td>Wickets, T20Is</td><td>9.6</td><td>–</td><td>9.8</td><td>80%</td><td>Failed</td></tr></tbody>
+    </table></div>
+    <p class="tc-p"><b>What passed.</b> Runs, in all three formats, on a rule written down before the look. The ranges should hold 80% of the time; the table shows how often they did for the men who score most.</p>
+    <p class="tc-p"><b>Where it leans.</b> It expected 23% more Test runs and 28% more ODI runs in all than were made, and 27% fewer in T20Is. It can’t foresee a pandemic, or how many matches boards will arrange. For T20Is the odds on big totals came out too low, so T20Is have ranges here but no odds.</p>
+    <p class="tc-p"><b>What failed.</b> Wickets, in all three. In Tests the model wasn’t clearly better than the simple guesses. In ODIs it was, but its ranges were too wide for the rule. In T20Is its typical miss was larger than a simple guess’s. So there are no bowlers’ forecasts and no wicket records here.</p>
+    <p class="tc-p"><b>Hundreds.</b> Left out too. Over the three looks the model expected 1,765 Test hundreds, and 1,269 were made. Nothing in the years before 2010 showed that fault, so we could only have mended it on the years we were testing on.</p>
+    <p class="tc-p"><b>What it can’t know.</b> Nobody has told it who has retired, who is injured or who has fallen out with the selectors. It sees only that he has stopped playing. So if a man has announced he’s finished in a format, believe him. Every forecast starts at the end of 2026, from matches to 21 December 2026, and each man’s page gives the date of his last one. Birth dates are missing for 102 of the 283 Test players, mostly newcomers. For them the model draws an age from what is usual at a debut. T20Is are those between full members and at World Cups, so totals there run a little under the official ones.</p>
+  </section>
+</div>
+<script src="../assets/careers-core.js?v=b7f5656c"></script>
+<script src="../assets/careers.js?v=ca52b918"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

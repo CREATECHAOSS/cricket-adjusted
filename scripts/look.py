@@ -78,12 +78,23 @@ def play_out(page):
     page.wait_for_timeout(2500)             # the race draws itself
 
 
+def reload(page):
+    """A reload now and then stalls half-way on GitHub's machines. It gets one more go; a page that really hangs fails both."""
+    try:
+        page.reload(timeout=20_000)
+    except Exception as e:
+        if 'Timeout' not in str(e):
+            raise
+        print('    a reload stalled; trying once more', flush=True)
+        page.reload()
+
+
 def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
     shot('pick')
     page.goto(page.url.split('#')[0] + '#auction')
-    page.reload()
+    reload(page)
     press(page, 'Open the auction', 1)
     shot('auction')
     page.wait_for_timeout(2500)
@@ -95,7 +106,7 @@ def draft(page, shot):
     shot('season', full_page=True)
     press(page, 'Play it ball by ball', 1)
     shot('toss')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 2)
     play_out(page)
     shot('season-end', full_page=True)
@@ -106,7 +117,7 @@ def draft(page, shot):
       f.won = 0;
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     page.locator('.cup3d canvas').wait_for()
     page.locator('.cup3d').scroll_into_view_if_needed()
@@ -119,15 +130,15 @@ def draft(page, shot):
       Object.assign(c.owner, {trust: 0, terms: 2, sacked: true});
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     page.locator('.df-jobs').scroll_into_view_if_needed()
     shot('sacked')
     page.evaluate("localStorage.setItem('draft-season', window.name)")
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     for year in (2, 3):
-        press(page, 'Next season', 1)
+        press(page, 'Take charge of' if page.locator('.df-jobs').count() else 'Next season', 1)      # the seasons are played at random, and a bad one gets him sacked
         for _ in range(5):                  # two trips each to the first two, one to the third
             press(page, 'Scout ')
         if year == 2:
@@ -142,7 +153,7 @@ def draft(page, shot):
         play_out(page)
     shot('third-season', full_page=True)
     page.goto(page.url.split('#')[0] + '#ipl')
-    page.reload()
+    reload(page)
     page.get_by_text('Royal Challengers Bengaluru').first.click()
     shot('ipl-clubs', full_page=True)
     press(page, 'Start the season', 1)
@@ -409,6 +420,19 @@ def wins(page, shot):
     shot('t20is', full_page=True)
 
 
+def sides(page, shot):
+    page.locator('#gs-best button').first.wait_for()
+    shot('odis', full_page=True)
+    page.get_by_role('button', name='Reigns').click()
+    page.get_by_role('button', name='Most surprising').click()
+    page.locator('#gs-chart svg').hover()
+    page.wait_for_timeout(400)
+    shot('hover')
+    press(page, 'T20 leagues')
+    page.wait_for_timeout(400)
+    shot('leagues', full_page=True)
+
+
 def rain(page, shot):
     page.locator('.rr-rules').wait_for()
     shot('top')
@@ -419,6 +443,45 @@ def rain(page, shot):
     page.get_by_role('button', name='India’s tie in Napier, 2022').click()
     page.wait_for_timeout(300)
     shot('all', full_page=True)
+
+
+def getting_in(page, shot):
+    page.locator('#gi-man').wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#gi-q').fill('narine')
+    page.wait_for_timeout(200)
+    shot('search')
+    page.keyboard.press('Enter')
+    page.locator('#gi-over').fill('6')
+    press(page, '6 and 7')
+    page.wait_for_timeout(300)
+    shot('narine', full_page=True)
+
+
+def long_game(page, shot):
+    page.locator('.lg-stars li').first.wait_for()
+    page.locator('.lg-seg button').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    for name in ('Escapes', 'Biggest spells', 'Players', 'Wildest rides'):
+        press(page, name)
+        page.locator('#lists').scroll_into_view_if_needed()
+        shot(name.lower().replace(' ', '-'))
+    press(page, 'Escapes')
+    page.locator('.lg-list button').first.click()
+    page.wait_for_timeout(1200)
+    shot('escape')
+    page.locator('#lg-q').fill('india australia 2020')
+    page.wait_for_timeout(300)
+    shot('found')
+    page.locator('#lg-found button').first.click()
+    page.wait_for_timeout(1200)
+    shot('picked')
+    page.get_by_role('button', name='Bat out the last day').click()
+    page.locator('#try').scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    shot('try')
 
 
 def one_cricket(page, shot):
@@ -461,6 +524,20 @@ def myths(page, shot):
         press(page, 'Close')
 
 
+def careers(page, shot):
+    page.locator('#cf-extra').wait_for()
+    page.wait_for_timeout(1000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#cf-format button').nth(1).click()
+    page.wait_for_timeout(800)
+    page.locator('#cf-q').fill('gill')
+    page.keyboard.press('Enter')
+    page.locator('#cf-when button').nth(1).click()
+    page.wait_for_timeout(500)
+    shot('gill', full_page=True)
+
+
 def stat_machine(page, shot):
     page.locator('.sm-row').first.wait_for()
     page.locator('#sm-map canvas').wait_for()
@@ -485,7 +562,7 @@ def stat_machine(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

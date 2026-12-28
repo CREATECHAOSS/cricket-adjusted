@@ -14,7 +14,7 @@ A failed run puts the data files and pages back as they were.
 
 EXTRAS are the player pages built from every ball: rebuilt after the groups, with settings that were chosen and tested long ago and are never
 chosen again here. Each stands alone. If one can't be rebuilt, or its own tests fail on the new numbers, its old files go back, its page keeps
-its old date, and everything else is still published. Pages that report a finished experiment (Myth Lab, The Rain Rule, The Stat Machine) are
+its old date, and everything else is still published. Pages that report a finished experiment (Myth Lab, The Rain Rule, The Stat Machine, The Long Game, Career Forecasts) are
 not rebuilt at all: their verdicts belong to the matches they were tested on, and each shows the day its data ends.
 """
 import argparse
@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'myths/index.html', 'wins/index.html', 'one-cricket/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -62,6 +62,9 @@ BALLS = ['scripts/every_ball.py']
 EXTRAS = {   # steps in order; tests to pass; files they write; scratch they leave; anything they are made from besides the groups
     'wins': dict(steps=['scripts/wins_data.py', 'scripts/wins.py'], tests='scripts/test_wins.py', scratch='.refresh/wins',
                  writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip']),
+    'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
+                  writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
+                  needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
     'one-cricket': dict(steps=['scripts/one_cricket.py cache', 'scripts/one_cricket_tables.py all', 'scripts/one_cricket_page.py'],
                         tests='scripts/test_one_cricket.py', scratch='.refresh/raw/one_cricket',
                         writes=['data/one-cricket/bowlers.json', 'data/home/one-cricket.svg'], files=['scripts/one_cricket_backtest.py']),
@@ -69,6 +72,10 @@ EXTRAS = {   # steps in order; tests to pass; files they write; scratch they lea
                       tests='scripts/test_selectors.py', scratch='.refresh/selectors',
                       writes=['data/selectors/*-*.json', 'data/selectors/page.json', 'data/selectors/players.json', 'data/home/selectors.svg'],
                       files=['scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
+    'getting-in': dict(steps=['scripts/settle_data.py T20 .refresh/settle', 'scripts/settle_build.py .refresh/settle', 'scripts/settle_build.py picture'],
+                       tests='scripts/test_settle.py', scratch='.refresh/settle',
+                       writes=['data/settle/settle.json', 'data/settle/fixture.json', 'data/home/settle.svg'],
+                       files=['scripts/settle_model.py', 'scripts/settle_test.py']),
 }
 
 
@@ -478,7 +485,8 @@ def main(argv=None):
     todo = [g for g in GROUPS if a.force or hashes[g] != old.get('groups', {}).get(g)]
     was = old.get('extras', {})
     extra_hashes = {x: extra_hash(x, hashes) for x in EXTRAS}
-    due = [x for x in EXTRAS if a.force or extra_hashes[x] != was.get(x)]
+    due = {x for x in EXTRAS if a.force or extra_hashes[x] != was.get(x)}
+    due = [x for x in EXTRAS if x in due or any(EXTRAS[y].get('needs') == x for y in due)]
     known = set(old.get('unlisted_bowlers', []))
     print('Rebuild: ' + (', '.join(todo + due) or 'nothing, everything is up to date'))
     if a.dry_run or not todo + due:
