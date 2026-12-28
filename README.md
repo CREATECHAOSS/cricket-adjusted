@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
@@ -21,7 +22,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners and Myth Lab, which are rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners, Greatest Sides and Myth Lab, which are rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -87,6 +88,7 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). By hand, not in the weekly refresh |
+| `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). By hand, not in the weekly refresh |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
@@ -396,6 +398,38 @@ python scripts/heavy.py scripts/wins_data.py       # one row per man and match, 
 python scripts/heavy.py scripts/wins.py            # data/wins/players.json and years.json, under a minute
 python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --second and --gather for the rest
 python -m unittest discover -s scripts -p "test_wins.py"
+```
+
+### Greatest Sides
+
+`scripts/sides.py` gives every men's side a strength that moves after each match, in Tests, ODIs, T20Is and eleven T20 leagues. **ODIs and leagues passed the test and are on the page. Tests and T20Is failed and are not.**
+
+- **The rating** is a Kalman filter. What it tracks: each side's strength, one home edge for the game and one more for each country, and how much the records of the men picked count. After a match all of them move by the gap between the result with its margin and what was expected. Margins are a share of a win, priced as in Match Winners. Tests also need the odds of a draw, which follow how often matches were drawn lately, in the game and in that country.
+- **Who is in it.** Every national side in ODIs (29) and T20Is (110), full member or not, with the Afghanistan matches Cricsheet withholds. Franchises that were sold and renamed start afresh, except the IPL's plain renamings.
+- **What it can't say.** Strength is against a side's own time only, as in the Era Ladder below. The page never sets sides of different years against each other.
+- **Ranges.** Tuning on results fixes the ratio of the filter's noises, not their size, so the raw ranges were too wide (by about 13% in ODIs, and nearly twice in the leagues). They are scaled to the size of the real misses. Ratings and odds don't change.
+
+**The test** (`scripts/sides_check.py`; every figure is in `data/sides/check.json`). Settings were chosen on the years before 2021 (2023 for T20Is). The rule was committed, then the later matches were looked at once. A group passes if (1) its log loss is below a plain Elo's and below home advantage alone, on both sets of years, and also on closer matches only: between full members in T20Is, and without the Syed Mushtaq Ali Trophy in the leagues; (2) over all the years the 90% range of its lead over Elo is above 0; (3) its odds are honest, needing a stretch of between .8 and 1.25. Elo's step, home edge and start for newcomers were tuned on the same years.
+
+| Log loss × 1,000, newest matches | Matches | Home only | Elo | Rating | Lead over Elo (90% range) | |
+|---|---|---|---|---|---|---|
+| ODIs, 2021–26 | 713 | 678.0 | 592.2 | **587.3** | 4.9 (−3.5 to 13.4) | **passed** |
+| T20 leagues, 2021–26 | 2,964 | 691.4 | 677.6 | **671.8** | 5.8 (2.4 to 9.3) | **passed, narrowly** |
+| – without Syed Mushtaq Ali | 2,562 | 691.3 | 685.3 | 684.8 | 0.6 (−3.0 to 4.3) | level with Elo |
+| Tests, 2021–26 | 243 | 976.3 | 889.3 | 892.6 | −3.3 (−19.5 to 12.8) | **failed** (1) |
+| T20Is, 2023–26 | 1,991 | 689.2 | 564.2 | 499.3 | 65.0 (56.8 to 72.9) | **failed** (3) |
+
+- **The league gain comes mostly from the Syed Mushtaq Ali Trophy**, whose 38 state sides are very unequal. In the other ten leagues the rating is level with Elo and a little better than home advantage. League sides change too much, and are too close, for past results to say much.
+- **ODIs**: the lead on the newest matches alone could be luck. Over all 4,674 matches from 1980 on it is 8.6 (5.5 to 11.6).
+- **Tests** led by 15.5 (10.5 to 20.6) on 1901 to 2020 and then lost the last look. With 243 matches that could be bad luck, but the rule had no second look, so there is none.
+- **T20Is** beat Elo by far, but favourites won more often than the odds said: the best stretch was 1.5. The tuning years held half as many matches with an associate in them (792 against 1,653), and those are the most unequal. Next try: a new rule for odds in unequal matches, judged only on matches from 2027 on.
+
+```sh
+python scripts/heavy.py scripts/wins_data.py           # Tests come from here
+python scripts/heavy.py scripts/sides_data.py odi      # and t20: every national side, in .refresh/sides
+python scripts/heavy.py scripts/sides_check.py         # the years for tuning; --final wrote data/sides/check.json
+python scripts/heavy.py scripts/sides.py               # data/sides/odi.json and leagues.json, under a minute
+python -m unittest discover -s scripts -p "test_sides.py"
 ```
 
 ### Era Ladder: why there is no all-time standard

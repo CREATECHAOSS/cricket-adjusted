@@ -1,10 +1,11 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,sides}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
 tests       every Test batter with 50 innings or more, by average adjusted for his time: one dot each, stacked
 white-ball  every IPL batter with 300 balls or more: balls faced across, Runs Added up
 wins        the nine men who won their sides the most matches in Tests, ODIs and T20Is together, with the range on each
+sides       how far three ODI sides stood above or below their rivals, 1975 to now
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
 """
 from collections import defaultdict
@@ -98,9 +99,24 @@ def wins():
     return svg(parts)
 
 
+def sides():
+    d = read('data/sides/odi.json')
+    n = max(q for l in d['line'].values() for q, _, _ in l)
+    x, y = lambda q: 60 + 670 * q / n, lambda v: 270 - 640 * v
+    parts = [f'<path d="M60 {y(0):.0f}H900" stroke="{LINE}" stroke-width="2"/>']
+    for t, col, wide in (('India', SOFT, 4), ('Australia', WHITE, 4), ('West Indies', PEACH, 7)):
+        line, pen, last = d['line'][t], '', -9
+        for q, v, _ in line:
+            pen += f'{"L" if q == last + 1 else "M"}{x(q):.0f} {y(v):.0f}'
+            last = q
+        parts += [f'<path d="{pen}" fill="none" stroke="{col}" stroke-width="{wide}" stroke-linejoin="round"/>', text(x(last) + 16, y(line[-1][1]) + 9, t, 28, col)]
+    parts += [text(x(q), 512, d['from_'] + q // 4, 24, SOFT, 'middle', 400) for q in range(20, n, 60)]
+    return svg(parts)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('sides', sides)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
