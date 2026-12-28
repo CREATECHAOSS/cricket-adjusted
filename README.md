@@ -141,6 +141,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below). `tournaments.py` names the tournament and knock-out round of each match; nothing a model reads |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
 | `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
+| `umpires_data.py`, `umpires.py` (+ `test_umpires.py`) | `data/umpires/`: the check and what came after it. The Umpires experiment, tried and not published (below) |
 | `auction_data.py`, `auction_model.py`, `auction_test.py`, `auction_why.py` (+ `test_auction.py`) | Nothing: The Auction Brain experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
@@ -887,6 +888,38 @@ python scripts/heavy.py --need 3 scripts/settle_fake.py WORK T20
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK check       # runs still to come
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK
 python scripts/settle_build.py picture
+```
+
+### The Umpires: home umpires, not proven
+
+Did home umpires favour home sides, did neutral umpires and reviews end it, and how much of home advantage was it? `scripts/umpires.py` set visitors' lbws beside home batters', in 5,048 Tests and ODIs since 1970 with a home side, by how many of the two umpires were standing in their own country. **It failed two of its three tests, so there is no page. No umpire is called biased here, and none is named.**
+
+**What history changed.** Read from who stood in each match, not from the rule books: two home umpires in Tests until 1992, apart from a few series in Pakistan (1986, 1989, 1990); one until early 2002; none until 2020; home umpires again when travel stopped, until 2022. That matches [ESPNcricinfo's history](https://www.espncricinfo.com/page2/content/story/1500988.html) and [the ICC's 2022 return to neutral umpires](https://www.espncricinfo.com/ci/content/story/1310322.html). Reviews came ground by ground from 2008.
+
+**The tests.** The rule is at the top of `scripts/umpires.py`, committed (`4ebfc93`) after practising on Australia, New Zealand, West Indies, Sri Lanka and Zimbabwe, and before the one look at England, India, Pakistan, South Africa, Bangladesh and Ireland. The number is what two home umpires, against none, added to a visitor's odds of lbw rather than bowled or caught in the field, beyond the same for home batters and beyond a steady fade over time. Brackets are 95% ranges.
+
+| | Practice countries | **Countries kept back** | Needed | |
+|---|---|---|---|---|
+| Visitors' odds of lbw with two home umpires | +23% (+2 to +48) | **+12% (−4 to +30)** | range above 0 | Failed |
+| Umpires foretell unseen matches better than a steady fade does (log-likelihood) | +2.8 | **+1.1 (give or take 2.9)** | above 0 | Passed, just |
+| The control: caught in the field against bowled, which umpires seldom decide | +14% (−4 to +34) | **+7% (−7 to +25)** | under half the lbw number | Failed |
+
+**What that means.** Not that home umpires were fair. If the true number were the 16% below, this test would have passed its first part only about half the time. It means the scorecards can't separate them from everything else that changed.
+
+- **All countries together:** +16% (+3 to +30), much like the 16% that [Sacheti, Gregory-Smith and Paton](https://eprints.whiterose.ac.uk/id/eprint/86816/3/WRRO_86816.pdf) found in Tests. But the control moves by +10% (−1 to +22). In Tests alone it moves as much as lbw does: +16% against +15%. Something about how visitors got out was changing whoever stood.
+- **When home umpires came back,** from 2020: +9% (−9 to +31) against the neutral years around them. Can't tell.
+- **Reviews, 2008 to 2017:** visitors' odds moved by +2% (−20 to +29). Can't tell.
+- **Home advantage didn't go away.** Home sides won 62% of decided Tests with two home umpires (1970 to 1993) and 65% with two neutral ones (2002 to 2019). The sides and the number of draws changed too, so this isn't proof, but it leaves little for umpires to explain.
+- **How much could it be?** Visitors were out lbw 2.4 times a Test under two home umpires, home batters 2.0. The all-country number, taken at face value, makes 0.3 of those a Test the umpires' (0 to 0.6), out of twenty wickets.
+
+**One thing held: umpires differ.** How often men are lbw in an umpire's odd matches goes with his even ones by .25, for 91 umpires with 20 matches or more since 1992. Shuffling who stood where within the same three years beat that 6 times in 1,000; within the same country too, a check added afterwards, once. The differences are small, about 6% in the matches he stands in, and say how readily he gives lbws, not whom he gives them to. The scorecards don't say which umpire gave which decision.
+
+**Not in the files:** appeals turned down, and before 2001 who bowled each ball to whom. Catches behind and run outs weren't used in the test, because umpires decide many of them.
+
+```sh
+python scripts/heavy.py scripts/umpires_data.py        # needs .refresh/wins from wins_data.py
+python scripts/heavy.py scripts/umpires.py check       # data/umpires/check.json: the one look
+python scripts/heavy.py scripts/umpires.py after       # data/umpires/after.json: worked out once the rule had failed
 ```
 
 ### The Bowling Plan: who bowls matters, when hardly does
