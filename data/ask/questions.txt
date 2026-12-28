@@ -1,0 +1,184 @@
+best T20 death bowlers since 2020 | what=econ fmt=T20 overs=16-20 from=2020
+Kohli against left-arm spin in ODI chases | man=Virat_Kohli fmt=ODI kind=left-arm_spin inn=2
+lowest total defended in a World Cup | what=defended fmt=ODI event=World_Cup order=low
+who averages most in fourth innings, at least 20 innings | what=avg fmt=TEST inn=4 min=20i
+most Test runs | what=runs fmt=TEST
+most ODI wickets | what=wkts fmt=ODI
+highest Test average, minimum 50 innings | what=avg fmt=TEST min=50i
+most sixes in T20Is | what=sixes fmt=T20I
+Bumrah's economy at the death in T20Is | what=econ man=Jasprit_Bumrah fmt=T20I overs=16-20
+Root's average in Australia | what=avg man=Joe_Root in=Australia
+Joe Root v Pat Cummins in Tests | man=Joe_Root vs=Pat_Cummins fmt=TEST
+how many times has Cummins dismissed Root | what=wkts man=Pat_Cummins vs=Joe_Root
+highest successful chase in ODIs | what=chase fmt=ODI
+highest T20I total | what=total fmt=T20I
+lowest Test total since 2010 | what=total fmt=TEST order=low from=2010
+India's lowest Test score | what=total fmt=TEST order=low team=India
+most wickets in the IPL | what=wkts fmt=IPL
+most runs in IPL 2016 | what=runs fmt=IPL from=2016 to=2016
+best strike rate in the IPL powerplay, at least 500 balls | what=sr fmt=IPL overs=1-6 min=500b
+Dhoni in the last five overs of the IPL | man=MS_Dhoni fmt=IPL overs=16-20
+Rashid Khan's economy in T20s | what=econ man=Rashid_Khan fmt=T20
+most Test hundreds in the 2010s | what=hundreds fmt=TEST from=2010 to=2019
+most centuries in World Cups | what=hundreds fmt=ODI event=World_Cup
+most ducks in Tests | what=ducks fmt=TEST
+best bowling figures in ODIs | what=bbi fmt=ODI
+best figures in a T20 World Cup | what=bbi fmt=T20I event=T20_World_Cup
+most five-wicket hauls in Tests | what=fivefors fmt=TEST
+Warne's average against South Africa | what=bavg man=Shane_Warne against=South_Africa
+Murali's bowling average at home in Tests | what=bavg man=Muthiah_Muralidaran fmt=TEST at=home
+Steve Smith in England | man=Steven_Smith in=England
+Steven Smith's Test average at Lord's | what=avg man=Steven_Smith fmt=TEST ground=Lord's
+most runs at Eden Gardens in the IPL | what=runs fmt=IPL ground=Eden_Gardens
+fastest ODI hundred | what=fast100 fmt=ODI
+fastest fifty in T20Is | what=fast50 fmt=T20I
+highest individual score in Tests | what=hs fmt=TEST
+Sehwag's highest score in Tests | what=hs man=Virender_Sehwag fmt=TEST
+who has the best economy in ODIs since 2015, min 100 overs | what=econ fmt=ODI from=2015 min=600b
+best bowling average against India in Tests | what=bavg fmt=TEST against=India
+most runs for England in Tests | what=runs fmt=TEST team=England
+Australian batters with the best average in India | what=avg team=Australia in=India
+best spinners in the IPL | what=econ fmt=IPL kind=spin
+best left-arm quicks in ODIs since 2010 | what=bavg fmt=ODI kind=left-arm_pace from=2010
+most wickets by a leg-spinner in T20Is | what=wkts fmt=T20I kind=leg-spin
+Babar Azam's strike rate against spin in T20Is | what=sr man=Babar_Azam fmt=T20I kind=spin
+Rohit Sharma against left-arm pace | man=Rohit_Sharma kind=left-arm_pace
+Warner vs off spin in Tests | man=David_Warner fmt=TEST kind=off-spin
+openers with the most ODI runs since 2010 | what=runs fmt=ODI from=2010 pos=1-2
+best average at number 4 in Tests, minimum 40 innings | what=avg fmt=TEST pos=4-4 min=40i
+who scores fastest at No. 6 in T20Is | what=sr fmt=T20I pos=6-6
+de Villiers batting at five in ODIs | man=AB_de_Villiers fmt=ODI pos=5-5
+India's win percentage in ODIs since 2011 | what=winpct team=India fmt=ODI from=2011
+which team has won the most T20Is | what=wins fmt=T20I
+Australia's record against England in Tests | what=winpct team=Australia against=England fmt=TEST
+Pakistan's win rate chasing in ODIs | what=winpct team=Pakistan fmt=ODI inn=2
+Mumbai Indians win percentage at the Wankhede | what=winpct team=Mumbai_Indians fmt=IPL ground=Wankhede_Stadium
+CSK v MI record | what=winpct team=Chennai_Super_Kings against=Mumbai_Indians fmt=IPL
+highest total by Royal Challengers Bangalore | what=total team=Royal_Challengers_Bengaluru fmt=IPL
+highest partnership in Tests | what=stand fmt=TEST
+biggest stand in ODIs for the first wicket | what=stand fmt=ODI pos=1-1
+biggest opening partnership in T20Is | what=stand fmt=T20I pos=1-1
+Kohli's average by year in Tests | what=avg man=Virat_Kohli fmt=TEST by=year
+Kohli in ODIs by opponent | man=Virat_Kohli fmt=ODI by=against
+Bumrah in Tests by country | man=Jasprit_Bumrah fmt=TEST by=in
+Buttler by phase in T20Is | man=Jos_Buttler fmt=T20I by=phase
+Williamson's average each year | what=avg man=Kane_Williamson by=year
+Kohli v Root in Tests | man=Virat_Kohli+Joe_Root fmt=TEST
+compare Bumrah and Starc in ODIs | man=Jasprit_Bumrah+Mitchell_Starc fmt=ODI
+who is better in ODI chases, Kohli or Tendulkar | man=Virat_Kohli+Sachin_Tendulkar fmt=ODI inn=2
+Stokes or Jadeja with the bat in Tests | what=avg man=Ben_Stokes+Ravindra_Jadeja fmt=TEST
+most Test wickets between 2000 and 2009 | what=wkts fmt=TEST from=2000 to=2009
+most runs in Tests before 1950 | what=runs fmt=TEST to=1949
+Bradman's Test average | what=avg man=Donald_Bradman fmt=TEST
+Bradman against England | man=Donald_Bradman against=England
+best Test bowling average since 1970, at least 200 wickets | what=bavg fmt=TEST from=1970 min=200w
+who took the most wickets in Test cricket in 2023 | what=wkts fmt=TEST from=2023 to=2023
+most ODI runs this year | what=runs fmt=ODI from=2026 to=2026
+most T20I runs in the last five years | what=runs fmt=T20I from=2022 to=2026
+top run scorers in the 2023 World Cup | what=runs fmt=ODI event=World_Cup from=2023 to=2023
+leading wicket-taker at the 2024 T20 World Cup | what=wkts fmt=T20I event=T20_World_Cup from=2024 to=2024
+most runs in World Cup finals | what=runs fmt=ODI event=World_Cup stage=final
+Kohli in T20 World Cup knockouts | man=Virat_Kohli fmt=T20I event=T20_World_Cup stage=knockout
+most wickets in Champions Trophy | what=wkts fmt=ODI event=Champions_Trophy
+highest score in the Asia Cup | what=hs event=Asia_Cup
+best economy in the powerplay in T20Is, at least 50 overs | what=econ fmt=T20I overs=1-6 min=300b
+strike rate in the middle overs of ODIs, min 1000 balls | what=sr fmt=ODI overs=11-40 min=1000b
+who bowls the most dot balls in T20Is | what=bdot fmt=T20I
+highest dot ball percentage in the IPL | what=bdot fmt=IPL
+batters with the highest boundary percentage in T20Is | what=bpct fmt=T20I
+most maidens in ODIs | what=maidens fmt=ODI
+most fours in ODIs | what=fours fmt=ODI
+most fifties in ODIs | what=fifties fmt=ODI
+who hit the most sixes in BBL | what=sixes fmt=BBL
+most wickets in the PSL | what=wkts fmt=PSL
+top scorers in the Hundred | no=comp
+best batting average in the CPL since 2018 | what=avg fmt=CPL from=2018
+Gayle in the BPL | man=Chris_Gayle fmt=BPL
+SA20 leading run scorers | what=runs fmt=SAT
+T20 Blast most wickets | what=wkts fmt=NTB
+most runs in the Big Bash in the powerplay | what=runs fmt=BBL overs=1-6
+worst economy at the death in the IPL, minimum 300 balls | what=econ fmt=IPL overs=16-20 min=300b order=low
+lowest batting average in Tests, at least 100 innings | what=avg fmt=TEST min=100i order=low
+slowest scorers in ODIs, min 3000 runs | what=sr fmt=ODI min=3000r order=low
+most lbw dismissals by a bowler in Tests | what=wkts fmt=TEST how=lbw
+who has bowled the most batters in ODIs | what=wkts fmt=ODI how=bowled
+most times run out in ODIs | what=outs fmt=ODI how=run_out
+most stumped wickets in T20Is | what=wkts fmt=T20I how=stumped
+Anderson in England in Tests | man=James_Anderson fmt=TEST in=England
+Broad away from home | man=Stuart_Broad at=away
+Ashwin at home in Tests | man=Ravichandran_Ashwin fmt=TEST at=home
+best away batting average in Tests since 2015, at least 30 innings | what=avg fmt=TEST from=2015 at=away min=30i
+Pujara's average in wins | what=avg man=Cheteshwar_Pujara result=won
+most runs in lost ODIs | what=runs fmt=ODI result=lost
+most hundreds in ODI chases | what=hundreds fmt=ODI inn=2
+best average in successful ODI chases, at least 30 innings | what=avg fmt=ODI inn=2 result=won min=30i
+most runs in the first innings of Tests | what=runs fmt=TEST inn=1
+wickets in the fourth innings of a Test | what=wkts fmt=TEST inn=4
+Lyon in the fourth innings | man=Nathan_Lyon fmt=TEST inn=4
+Boult with the new ball in ODIs | man=Trent_Boult fmt=ODI overs=1-10
+Jasprit Bumrah vs Australia in Australia | man=Jasprit_Bumrah against=Australia in=Australia
+Kohli against Anderson | man=Virat_Kohli vs=James_Anderson
+Rohit v Rabada in IPL | man=Rohit_Sharma vs=Kagiso_Rabada fmt=IPL
+Narine's economy in the powerplay | what=econ man=Sunil_Narine overs=1-6
+who has Bumrah dismissed the most in Tests | what=wkts man=Jasprit_Bumrah fmt=TEST by=vs
+which bowler has got Kohli out most often | what=outs man=Virat_Kohli by=vs
+Tendulkar's ODI hundreds | what=hundreds man=Sachin_Tendulkar fmt=ODI
+how many Test wickets did McGrath take | what=wkts man=Glenn_McGrath fmt=TEST
+how many sixes has Rohit Sharma hit in ODIs | what=sixes man=Rohit_Sharma fmt=ODI
+Lara's strike rate in Tests | what=sr man=Brian_Lara fmt=TEST
+Hadlee's Test bowling average | what=bavg man=Richard_Hadlee fmt=TEST
+Imran Khan with the ball in Tests | what=bavg man=Imran_Khan fmt=TEST
+Marshall's strike rate in Test cricket | what=bsr man=Malcolm_Marshall fmt=TEST
+best bowling strike rate in Tests, 150 wickets or more | what=bsr fmt=TEST min=150w
+Sobers | man=Garry_Sobers
+Shakib in World Cups | man=Shakib_Al_Hasan fmt=ODI event=World_Cup
+most Test caps | what=matches fmt=TEST
+who has played the most IPL matches | what=matches fmt=IPL
+most catches in Tests | no=fielding
+most stumpings by a keeper in ODIs | no=fielding
+best captain in Tests | no=captain
+Dhoni's win percentage as captain | no=captain
+who will win the 2027 World Cup | no=future
+will Root pass Tendulkar | no=future
+most runs in women's ODIs | no=women
+Mithali Raj ODI average | no=man
+best left-handed batters in Tests | no=hand
+Kohli against right-handers | no=hand
+fastest ball ever bowled | no=speed
+most runs in first-class cricket | no=comp
+most expensive IPL player | no=money
+who won the toss most often | no=toss
+best batters in day-night Tests | no=daynight
+Starc with the pink ball | no=daynight
+youngest player to score a Test hundred | no=age
+batting average on green pitches | no=pitch
+Kolhi average in ODIs | what=avg man=Virat_Kohli fmt=ODI
+bumra test wickets | what=wkts man=Jasprit_Bumrah fmt=TEST
+kohli odi average | what=avg man=Virat_Kohli fmt=ODI
+test average root since 2021 | what=avg man=Joe_Root fmt=TEST from=2021
+sr of suryakumar yadav vs pace in t20is | what=sr man=Suryakumar_Yadav fmt=T20I kind=pace
+wickets starc odi world cup | what=wkts man=Mitchell_Starc fmt=ODI event=World_Cup
+ab de villiers death overs strike rate | what=sr man=AB_de_Villiers overs=death
+Show me the leading run-getters in Tests in Asia since 2000 | what=runs fmt=TEST in=Asia from=2000
+Which Indian bowlers have the lowest average in South Africa? | what=bavg team=India in=South_Africa
+Who has made the most runs against Australia in Australia in Tests? | what=runs fmt=TEST against=Australia in=Australia
+What is the lowest score England have been bowled out for in ODIs? | what=total fmt=ODI team=England order=low
+What's the biggest total ever chased in the IPL? | what=chase fmt=IPL
+Which opener has the best T20I strike rate since 2022, with 500 balls? | what=sr fmt=T20I pos=1-2 from=2022 min=500b
+Who's got the most ODI wickets for Pakistan? | what=wkts fmt=ODI team=Pakistan
+Who concedes the fewest runs per over in T20 World Cups? | what=econ fmt=T20I event=T20_World_Cup
+What does Travis Head average against India? | what=avg man=Travis_Head against=India
+Is Rabada better than Hazlewood in Tests? | man=Kagiso_Rabada+Josh_Hazlewood fmt=TEST
+How does Siraj do in the first ten overs of ODIs? | man=Mohammed_Siraj fmt=ODI overs=1-10
+runs per wicket in overs 1 to 6 of the IPL for Trent Boult | what=bavg man=Trent_Boult fmt=IPL overs=1-6
+most runs in T20Is without counting 2020 | no=words
+Tests at the MCG: most wickets | what=wkts fmt=TEST ground=Melbourne_Cricket_Ground
+highest total at Headingley in ODIs | what=total fmt=ODI ground=Headingley
+best economy at Chepauk in the IPL, 60 overs | what=econ fmt=IPL ground=MA_Chidambaram_Stadium min=360b
+New Zealand's highest ODI total | what=total fmt=ODI team=New_Zealand
+Afghanistan's win percentage in T20Is | what=winpct team=Afghanistan fmt=T20I
+most T20 wickets for Mumbai Indians | what=wkts team=Mumbai_Indians fmt=IPL
+Sangakkara at number 3 in Tests by year | man=Kumar_Sangakkara fmt=TEST pos=3-3 by=year
+Jofra Archer in the IPL since 2020 at the death | man=Jofra_Archer fmt=IPL from=2020 overs=16-20
+batting average of number elevens in Tests | what=avg fmt=TEST pos=11-11
+Gambhir in finals | man=Gautam_Gambhir stage=final

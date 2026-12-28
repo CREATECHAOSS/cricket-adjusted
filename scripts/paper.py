@@ -200,7 +200,7 @@ def lead(X):
         tale, tail = f'One side’s chance had been as high as {pc(1 - low)}.' if low < .4 else '', ''
     usual = PLURAL[r[0]][:-1]
     off = [m for m in X['matches'] if m['kind'] != 'none' and m['id'] not in at]
-    left = f'{sorts(off)} {"isn’t" if len(off) == 1 else "aren’t"} in The Greatest Matches yet, so {"it wasn’t" if len(off) == 1 else "they weren’t"} in the running.' if off else ''
+    left = f'{sorts(off)} {"isn’t" if len(off) == 1 else "aren’t"} in The Greatest Matches, so {"it wasn’t" if len(off) == 1 else "they weren’t"} in the running.' if off else ''
     much = f'The chances moved {swing:.1f} times as much as in the usual {usual}.' if swing >= 1.05 else f'The chances moved about as much as in the usual {usual}.' if swing >= .95 else f'It was a quiet one: the chances moved {swing:.1f} times as much as in the usual {usual}.'
     ball = ''
     if big and m['kind'] == 'win':
