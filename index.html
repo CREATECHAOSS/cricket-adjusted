@@ -18,30 +18,37 @@
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Cricketers compared fairly across eras, pitches and match situations, and games to play with them: draft a side, replay a last ball, or guess the daily mystery player.">
-<link rel="stylesheet" href="assets/site.css?v=ffc0cdce">
+<link rel="stylesheet" href="assets/site.css?v=b75847d0">
 <link rel="stylesheet" href="assets/theme.css?v=6f87008f">
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="./">Cricket, adjusted</a>
+  <a class="nav nav-file" href="./player/">Player File</a>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
       <a href="./wins/">Match Winners <small>Who won the most matches for his side?</small></a>
-      <a href="./careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
       <a href="./tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
       <a href="./white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
       <a href="./twins/">Cricket Twins <small>Who does he play like?</small></a>
-      <a href="./scout/">The Scout <small>Which newcomers will last?</small></a>
       <a href="./one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
       <a href="./getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="./selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="./careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="./scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="./world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="./records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>Matches</summary>
     <div>
-      <a href="./selectors/">The Selectors <small>Did they pick the right men?</small></a>
-      <a href="./world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
       <a href="./long-game/">The Long Game <small>When did that Test turn?</small></a>
       <a href="./rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
       <a href="./grounds/">The Ground Report <small>How does this ground really play?</small></a>
@@ -55,7 +62,6 @@
     <div>
       <a href="./greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
       <a href="./sides/">Greatest Sides <small>Which side was the greatest?</small></a>
-      <a href="./records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
       <a href="./lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="./museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
       <a href="./galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
@@ -85,6 +91,12 @@
   </div>
 </section>
 <main class="site-wrap home" data-theme="editorial">
+  <form class="home-find find-man" action="player/" role="search">
+    <label class="home-h" for="find">Look anyone up</label>
+    <input id="find" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-hits" aria-autocomplete="list" placeholder="Type a player’s name" autocomplete="off" spellcheck="false">
+    <ul id="find-hits" role="listbox" aria-label="Players" hidden></ul>
+    <p class="home-small">Everything here about any of 3,886 men, on one page.</p>
+  </form>
   <h2 class="home-h">What the numbers say</h2>
   <div class="cards results">
     <a class="card result" href="careers/">
@@ -133,15 +145,11 @@
 
   <section class="group" id="players" aria-labelledby="h-players">
   <h2 class="home-h" id="h-players">Players</h2>
-  <p class="home-about">How good he was, how good he is, and what comes next.</p>
+  <p class="home-about">How good he was, how he plays, and whether he was picked.</p>
   <div class="cards group-cards">
     <a class="card card-row" href="wins/">
       <img src="data/home/wins.svg?v=e7e03405" width="960" height="540" alt="The nine players who won their sides the most matches, with a range on each" loading="lazy">
       <span class="card-text"><small>Match Winners</small> <b>Who won the most matches for his side?</b> <span>How many more his side won because it had him and not a stand-in. Tests, ODIs and T20Is.</span></span>
-    </a>
-    <a class="card card-row" href="careers/">
-      <img src="data/home/careers.svg?v=0ab94cc8" width="960" height="540" alt="Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record" loading="lazy">
-      <span class="card-text"><small>Career Forecasts</small> <b>Will Root pass Tendulkar?</b> <span>Every active player’s career played forward 4,000 times, and which run records may fall.</span></span>
     </a>
     <a class="card card-row" href="tests/">
       <img src="data/home/tests.svg?v=8d3a8b54" width="960" height="540" alt="Dots for every Test batter by adjusted average, with Bradman far ahead" loading="lazy">
@@ -155,10 +163,6 @@
       <img src="data/home/twins.svg?v=56b7d177" width="960" height="540" alt="Two lines of dots that nearly match: how Rahul Dravid and his nearest twin played" loading="lazy">
       <span class="card-text"><small>Cricket Twins</small> <b>Who does he play like?</b> <span>Every man’s way of playing against his own time, and his nearest twins in any era.</span></span>
     </a>
-    <a class="card card-row" href="scout/">
-      <img src="data/home/scout.svg?v=a7626a8e" width="960" height="540" alt="The young newcomers of January 2015 by their forecast chance of lasting: filled dots for the men who did" loading="lazy">
-      <span class="card-text"><small>The Scout</small> <b>Which newcomers will last?</b> <span>Every new Test and ODI player’s chance of a long career, and what the same forecast said years ago.</span></span>
-    </a>
     <a class="card card-row" href="one-cricket/">
       <img src="data/home/one-cricket.svg?v=ea5b56e7" width="960" height="540" alt="Dots for every Test bowler: the forecast from his other cricket against what he really cost" loading="lazy">
       <span class="card-text"><small>One Cricket</small> <b>How would he bowl in a format he’s never played?</b> <span>One model of every ball, from Tests to 11 T20 leagues, says how he’d be scored off in all of them.</span></span>
@@ -167,6 +171,33 @@
       <img src="data/home/settle.svg?v=f7ab2b03" width="960" height="540" alt="The danger of getting out climbs over a T20 batter’s first ten balls and stays up" loading="lazy">
       <span class="card-text"><small>Getting In</small> <b>Which T20 batters are hard to shift?</b> <span>How likely each is to be out next ball, and who your best bowler should aim at.</span></span>
     </a>
+    <a class="card card-row" href="selectors/">
+      <img src="data/home/selectors.svg?v=0135dd03" width="960" height="540" alt="Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out" loading="lazy">
+      <span class="card-text"><small>The Selectors</small> <b>Did they pick the right men?</b> <span>Every side since 1990 beside the men left out, and what the numbers expected of each.</span></span>
+    </a>
+  </div>
+  </section>
+
+  <section class="group" id="next" aria-labelledby="h-next">
+  <h2 class="home-h" id="h-next">What’s next</h2>
+  <p class="home-about">Forecasts, each with its range, and how past ones turned out.</p>
+  <div class="cards group-cards">
+    <a class="card card-row" href="careers/">
+      <img src="data/home/careers.svg?v=0ab94cc8" width="960" height="540" alt="Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record" loading="lazy">
+      <span class="card-text"><small>Career Forecasts</small> <b>Will Root pass Tendulkar?</b> <span>Every active player’s career played forward 4,000 times, and which run records may fall.</span></span>
+    </a>
+    <a class="card card-row" href="scout/">
+      <img src="data/home/scout.svg?v=a7626a8e" width="960" height="540" alt="The young newcomers of January 2015 by their forecast chance of lasting: filled dots for the men who did" loading="lazy">
+      <span class="card-text"><small>The Scout</small> <b>Which newcomers will last?</b> <span>Every new Test and ODI player’s chance of a long career, and what the same forecast said years ago.</span></span>
+    </a>
+    <a class="card card-row" href="world-cup/">
+      <img src="data/home/world-cup.svg?v=1f83ef3d" width="960" height="540" alt="Each side’s chance of winning the 2027 World Cup, with a wide range on each" loading="lazy">
+      <span class="card-text"><small>World Cup 2027</small> <b>Who will win the 2027 World Cup?</b> <span>Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.</span></span>
+    </a>
+    <a class="card card-row" href="records/">
+      <img src="data/home/records.svg?v=491bf986" width="960" height="540" alt="The highest Test score since 1877, a staircase from 165 up to 400" loading="lazy">
+      <span class="card-text"><small>The Record Book</small> <b>Which records are freaks, and which fall next?</b> <span>Cricket’s history replayed 2,000 times, and the chance each great record falls.</span></span>
+    </a>
   </div>
   </section>
 
@@ -174,14 +205,6 @@
   <h2 class="home-h" id="h-matches">Matches and tactics</h2>
   <p class="home-about">Why sides win, and what they should do about it.</p>
   <div class="cards group-cards">
-    <a class="card card-row" href="selectors/">
-      <img src="data/home/selectors.svg?v=0135dd03" width="960" height="540" alt="Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out" loading="lazy">
-      <span class="card-text"><small>The Selectors</small> <b>Did they pick the right men?</b> <span>Every side since 1990 beside the men left out, and what the numbers expected of each.</span></span>
-    </a>
-    <a class="card card-row" href="world-cup/">
-      <img src="data/home/world-cup.svg?v=1f83ef3d" width="960" height="540" alt="Each side’s chance of winning the 2027 World Cup, with a wide range on each" loading="lazy">
-      <span class="card-text"><small>World Cup 2027</small> <b>Who will win the 2027 World Cup?</b> <span>Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.</span></span>
-    </a>
     <a class="card card-row" href="long-game/">
       <img src="data/home/long-game.svg?v=018f1939" width="960" height="540" alt="The odds through Headingley 2019: Australia nearly certain to win, until the last hour" loading="lazy">
       <span class="card-text"><small>The Long Game</small> <b>When did that Test turn?</b> <span>The odds after every over of a Test, the greatest escapes, and odds for any position.</span></span>
@@ -220,10 +243,6 @@
     <a class="card card-row" href="sides/">
       <img src="data/home/sides.svg?v=4c029010" width="960" height="540" alt="Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India" loading="lazy">
       <span class="card-text"><small>Greatest Sides</small> <b>Which side was the greatest?</b> <span>Every ODI and T20 league side, rated against its own time. Set any two against each other.</span></span>
-    </a>
-    <a class="card card-row" href="records/">
-      <img src="data/home/records.svg?v=491bf986" width="960" height="540" alt="The highest Test score since 1877, a staircase from 165 up to 400" loading="lazy">
-      <span class="card-text"><small>The Record Book</small> <b>Which records are freaks, and which fall next?</b> <span>Cricket’s history replayed 2,000 times, and the chance each great record falls.</span></span>
     </a>
     <a class="card card-row" href="lost-years/">
       <img src="data/home/lost-years.svg?v=4b2ffaa2" width="960" height="540" alt="Bradman’s Test runs as they were, and a fan of where they might have gone without the war" loading="lazy">
@@ -308,5 +327,7 @@
 <script>window.STADIUM = {"module": "assets/stadium.mjs?v=2c67852d", "trophy": "assets/trophy.mjs?v=b9230cc9", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/onthisday/{month}.json?v=6dc88725";</script>
 <script src="assets/stadium-panel.js?v=54472272"></script>
 <script src="assets/home.js?v=2614dc12"></script>
+<script src="assets/find-man.js?v=7dc2e326"></script>
+<script>FindMan.finder(document.getElementById('find'), document.getElementById('find-hits'), () => fetch('data/player/index.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))), (r) => { location.href = `player/#${r[1]}`; });</script>
 </body>
 </html>

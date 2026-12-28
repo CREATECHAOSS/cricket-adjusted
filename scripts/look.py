@@ -42,6 +42,11 @@ def press(page, name, wait=0):
 
 def home(page, shot):
     shot('top')
+    page.locator('#find').fill('kohli')
+    page.locator('#find-hits [data-i]').first.wait_for()
+    page.wait_for_timeout(300)
+    shot('find')
+    page.locator('#find').fill('')
     menus = page.locator('.nav-more')
     for i in range(menus.count()):
         menus.nth(i).locator('summary').click()         # opening one shuts the last
@@ -456,6 +461,29 @@ def world_cup(page, shot):
     shot('past', full_page=True)
 
 
+def player(page, shot):
+    page.locator('.pf-fact').first.wait_for()
+    page.wait_for_timeout(400)
+    shot('kohli', full_page=True)
+    page.locator('#pf-q').fill('bradman')
+    page.locator('#pf-hits [data-i]').first.wait_for()
+    shot('find')
+    page.locator('#pf-q').press('Enter')
+    page.get_by_role('heading', name='Donald Bradman').wait_for()
+    shot('bradman', full_page=True)
+    page.locator('#pf-q2').fill('joe root')
+    page.locator('#pf-hits2 [data-i]').first.wait_for()
+    page.locator('#pf-q2').press('Enter')
+    page.locator('.pf-two').first.wait_for()
+    shot('two', full_page=True)
+    page.goto(page.url.split('#')[0] + '#virat-kohli+joe-root')
+    page.get_by_role('heading', name='Virat Kohli and Joe Root').wait_for()
+    shot('kohli-root', full_page=True)
+    page.goto(page.url.split('#')[0] + '#jg-bethell')
+    page.get_by_role('heading', name='JG Bethell').wait_for()
+    shot('bethell', full_page=True)
+
+
 def scout(page, shot):
     page.locator('#sc-today [data-m]').first.wait_for()
     page.wait_for_timeout(400)
@@ -699,7 +727,7 @@ def lost_years(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

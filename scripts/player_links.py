@@ -37,7 +37,8 @@ def lab(file):
     return out
 
 
-def build():
+def people():
+    """Everyone the pages know, joined where that is certain: ({ID: man}, find). scripts/player_file.py starts from the same men."""
     wins, picks = read('wins/players'), read('selectors/players')
     shared = set(read('players/shared_names')) | {n for n, k in Counter(p[0] for p in picks).items() if k > 1}
     men, slugs = {}, set()                              # ID: what we know of him
@@ -79,6 +80,7 @@ def build():
             if not m or bat + bowl < 60:
                 continue
             role = 'bat' if bat >= bowl else 'bowl'
+            m.setdefault('formats', {})[fmt] = name
             if key == 'tests':
                 m['tests'] = role
             elif bat + bowl > m.get('balls', 0):        # one link to the white-ball Player Lab, for the format he's faced and bowled most in
@@ -105,10 +107,24 @@ def build():
     for k in [*s['men'], *(r[0] for r in s['unknown'])]:
         if k in men:
             men[k]['scout'] = k
+    taken = set()                                                              # his address in The Player File: the one on Match Winners if he's there
+    for k in sorted(men, key=lambda k: ('wins' not in men[k], k)):
+        m = men[k]
+        slug = m.get('wins') or slug_of(m.get('full') or m['short']) or 'player'
+        for more in ('', *sorted(m['sides'])[:1], k.split(':')[1]):
+            if slug + (more and '-' + slug_of(more)) not in taken:
+                m['file'] = slug + (more and '-' + slug_of(more))
+                break
+        taken.add(m['file'])
+    return men, find
+
+
+def build():
+    men, _ = people()
     pages = lambda m: sum(k in m for k in ('scout', 'twin', 'lost', 'wins', 'picks', 'tests', 'lab', 'bowls', 'bats', 'careers'))
-    # [full name, short name, address in Match Winners, The Selectors, Tests role, white-ball role and format, One Cricket, Getting In, format and name in Career Forecasts, group and ID in Cricket Twins, The Lost Years, The Scout]
+    # [full name, short name, address in Match Winners, The Selectors, Tests role, white-ball role and format, One Cricket, Getting In, format and name in Career Forecasts, group and ID in Cricket Twins, The Lost Years, The Scout, The Player File]
     rows = [[m.get('full', 0), m.get('short', 0), m.get('wins', 0), m.get('picks', 0), m.get('tests', 0), m.get('lab', 0), m.get('bowls', 0), m.get('bats', 0),
-             m.get('careers', 0), m.get('twin', 0), m.get('lost', 0), m.get('scout', 0)] for m in men.values() if pages(m) > 1]
+             m.get('careers', 0), m.get('twin', 0), m.get('lost', 0), m.get('scout', 0), m['file']] for m in men.values() if pages(m) > 1]
     return sorted(rows, key=lambda r: (r[0] or r[1], str(r[1]), str(r[3])))
 
 
