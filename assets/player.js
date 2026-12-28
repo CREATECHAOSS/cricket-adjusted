@@ -20,7 +20,7 @@
       `<text x="${L}" y="${H - 6}">${points[0][0]}</text><text x="${X(x1)}" y="${H - 6}" text-anchor="middle">${x1}</text><path d="${path}" class="pf-line"/><line x1="${X(x1)}" x2="${X(x1)}" y1="${Y(end - half)}" y2="${Y(end + half)}" class="pf-span"/><circle cx="${X(x1)}" cy="${Y(end)}" r="4.5" class="pf-dot"/><text x="${X(x1) + 9}" y="${Y(end) + 5}" class="is-big">${C.dec(end)}</text></svg>`;
   }
   function fan(c, name, what) {                                            // runs so far, and where they may end
-    const W = small() ? 330 : 460, H = 180, L = 46, R = 54, T = 12, B = 26, x0 = c.y - 1, x1 = c.cut + c.fan.length, end = c.fan[c.fan.length - 1], top = Math.max(end[2], c.now) * 1.05;
+    const W = small() ? 330 : 460, H = 180, L = 54, R = 64, T = 12, B = 26, x0 = c.y - 1, x1 = c.cut + c.fan.length, end = c.fan[c.fan.length - 1], top = Math.max(end[2], c.now) * 1.05;
     const X = (y) => L + (W - L - R) * (y - x0) / (x1 - x0), Y = (v) => H - B - (H - T - B) * v / top, at = (y, v) => `${X(y).toFixed(1)} ${Y(v).toFixed(1)}`;
     const past = [[x0, 0], ...c.h.map((v, i) => [c.y + i, v])], ahead = [[c.cut, c.now, c.now, c.now], ...c.fan.map((q, i) => [c.cut + 1 + i, ...q])], step = [100, 200, 500, 1000, 2000, 5000].find((s) => top / s <= 4) || 10000, marks = [];
     for (let k = 0; k <= top; k += step) marks.push(k);
@@ -42,7 +42,7 @@
   function man(f) {
     const told = C.facts(f), rec = C.record(f), av = (v) => (v == null ? '–' : v.toFixed(2)), n = (v) => (v ? C.num(v) : '–');
     $('top').innerHTML = `<h2 class="pf-name" id="pf-name" tabindex="-1">${esc(f.n)}</h2><p class="pf-about">${esc(C.line(f))}</p>` +
-      (rec.length ? `<table class="pf-rec"><thead><tr><th scope="col"><span class="tc-vh">Format</span></th><th scope="col">Matches</th><th scope="col">Runs</th><th scope="col">Average</th><th scope="col">Wickets</th><th scope="col">Average</th></tr></thead><tbody>${rec.map((r) => `<tr><th scope="row">${r[0]}</th><td>${C.num(r[1])}</td><td>${n(r[2])}</td><td>${av(r[3])}</td><td>${n(r[4])}</td><td>${r[4] ? av(r[5]) : '–'}</td></tr>`).join('')}</tbody></table>` : '');
+      (rec.length ? `<table class="pf-rec"><thead><tr><th scope="col"><span class="tc-vh">Format</span></th><th scope="col">Matches</th><th scope="col">Runs</th><th scope="col">Average</th><th scope="col">Wickets</th><th scope="col">Average</th></tr></thead><tbody>${rec.map((r) => `<tr><th scope="row">${r[0]}</th><td>${C.num(r[1])}</td><td>${n(r[2])}</td><td>${av(r[3])}</td><td>${n(r[4])}</td><td>${r[4] ? av(r[5]) : '–'}</td></tr>`).join('')}</tbody></table>${rec.some((r) => r[0] === 'ODIs') ? '<p class="pf-small">ODI matches are those he batted or bowled in.</p>' : ''}` : '');
     const extra = C.more(f);
     $('facts').innerHTML = told.map((x) => `<section class="tc-card pf-fact" data-key="${x.key}"><h3 class="tc-h2">${esc(x.title)}</h3>${x.key === 'ratings' ? picture(x, f) : ''}${x.lines.map((l) => `<p>${esc(l)}</p>`).join('')}${x.key === 'ratings' ? '' : picture(x, f)}<p class="pf-go"><a href="${esc(x.href)}">${esc(x.link)}</a></p></section>`).join('') +
       (told.length ? '' : '<section class="tc-card pf-fact"><p>We have little on him beyond this page’s links.</p></section>') + (extra.length ? `<section class="tc-card pf-fact"><h3 class="tc-h2">One more</h3>${extra.map((l) => `<p class="pf-go"><a href="${esc(l.href)}">${esc(l.text)}</a></p>`).join('')}</section>` : '');
@@ -54,7 +54,7 @@
     const d = C.compare(f, g), cell = (r, k, side) => `<td${r.who === k ? ' class="is-ahead"' : ''}>${r[side]}${r['r' + side] ? `<small>${r['r' + side]}</small>` : ''}</td>`;
     $('top').innerHTML = `<h2 class="pf-name" id="pf-name" tabindex="-1">${esc(f.n)} and ${esc(g.n)}</h2><p class="pf-about">${esc(C.line(f))}; ${esc(C.line(g))}</p>`;
     $('pair').innerHTML = `${d.notes.map((n) => `<p class="pf-warn">${esc(n)}</p>`).join('')}${d.parts.map((p) => `<h3 class="tc-h2">${p.fmt}</h3><table class="pf-two"><thead><tr><th scope="col"><span class="tc-vh">Figure</span></th><th scope="col">${esc(f.n)}</th><th scope="col">${esc(g.n)}</th></tr></thead><tbody>${p.rows.map((r) => `<tr><th scope="row">${esc(r.what)}${r.who === 0 ? '<small>Too close to call</small>' : r.who === null ? '<small>No range, so no call</small>' : ''}</th>${cell(r, 1, 'a')}${cell(r, 2, 'b')}</tr>`).join('')}</tbody></table>`).join('')}
-      <p class="tc-note">The coloured figure is clearly ahead: the gap is bigger than the doubt about both. Ranges hold nine times in ten. In Tests a lower bowling figure is better. Nothing is added up across formats, because a Test and a T20I don’t ask the same things of a man.</p>
+      <p class="tc-note">The coloured figure is clearly ahead: the gap is bigger than the doubt about both. Ranges hold nine times in ten. In Tests a lower bowling figure is better. Nothing is added up across formats, because a Test and a T20I don’t ask the same things of a man. ODI matches are those he batted or bowled in.</p>
       <p class="pf-chips"><a class="pf-chip" href="#${f.slug}">All about ${esc(f.n)}</a><a class="pf-chip" href="#${g.slug}">All about ${esc(g.n)}</a></p>`;
     $('pair').hidden = false; $('facts').hidden = true; $('drop').hidden = false;
     document.title = `${f.n} and ${g.n}: The Player File`;
