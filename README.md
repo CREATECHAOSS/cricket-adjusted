@@ -120,7 +120,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 
 ## Checks on a pull request
 
-`.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
+`.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request. Run by hand from the Actions tab, it runs `scripts/look.py` instead, which opens each page (or only those named) on a computer and a phone, uses it a little and keeps pictures for three days (the run's **Artifacts**). While the repo is private, checks stop at 250 a month, so that GitHub's free minutes last for the Monday refresh. In Cloudflare Pages, keep preview deployments off (Settings, Builds, Branch control): each push to any branch would use one of the 500 free builds a month. 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
 
 ## How it's built
 
