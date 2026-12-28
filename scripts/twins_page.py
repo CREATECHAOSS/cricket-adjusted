@@ -24,7 +24,7 @@ SAY = {  # trait: (name, the low end, the high end)
     'notout': ('Not out', 'less often', 'more often'), 'bowled': ('Out bowled', 'less often', 'more often'), 'lbw': ('Out lbw', 'less often', 'more often'),
     'caught': ('Out caught', 'less often', 'more often'), 'bowls': ('His own bowling', 'less', 'more'),
     'strike': ('Wickets', 'fewer', 'more'), 'economy': ('Runs given away', 'fewer', 'more'), 'maidens': ('Maidens', 'fewer', 'more'),
-    'load': ('Share of the overs', 'smaller', 'bigger'), 'opens': ('Takes the new ball', 'less often', 'more often'), 'bursts': ('Four at once', 'less often', 'more often'),
+    'load': ('Share of the overs', 'smaller', 'bigger'), 'opens': ('New ball', 'less often', 'more often'), 'bursts': ('Four at once', 'less often', 'more often'),
     'bats': ('His own batting', 'weaker', 'stronger'),
     'ball rate': ('Runs a ball', 'fewer', 'more'), 'ball dots': ('Dot balls', 'fewer', 'more'), 'ball fours': ('Boundary balls', 'fewer', 'more'),
     'ball twos': ('Twos and threes', 'fewer', 'more'), 'ball early': ('Speed in his first 20 balls', 'slower', 'faster'), 'ball later': ('Speed after 40 balls', 'slower', 'faster'),
