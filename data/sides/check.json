@@ -1,0 +1,360 @@
+{
+ "TEST": {
+  "tuning": {
+   "matches": 2333,
+   "first": 1901,
+   "last": 2020,
+   "home": 1060.7,
+   "elo": 986.0,
+   "rating": 970.5,
+   "over_elo": [
+    15.5,
+    10.5,
+    20.6
+   ],
+   "over_home": [
+    90.2,
+    77.8,
+    102.3
+   ],
+   "right": 0.507
+  },
+  "last": {
+   "matches": 243,
+   "first": 2021,
+   "last": 2026,
+   "home": 976.3,
+   "elo": 889.3,
+   "rating": 892.6,
+   "over_elo": [
+    -3.3,
+    -19.5,
+    12.8
+   ],
+   "over_home": [
+    83.7,
+    39.8,
+    129.4
+   ],
+   "right": 0.601
+  },
+  "together": {
+   "matches": 2576,
+   "first": 1901,
+   "last": 2026,
+   "home": 1052.8,
+   "elo": 976.9,
+   "rating": 963.2,
+   "over_elo": [
+    13.7,
+    8.9,
+    18.3
+   ],
+   "over_home": [
+    89.6,
+    78.2,
+    101.1
+   ],
+   "right": 0.516
+  },
+  "stretch": 0.98,
+  "passed": false
+ },
+ "ODI": {
+  "tuning": {
+   "matches": 3961,
+   "first": 1980,
+   "last": 2020,
+   "home": 684.1,
+   "elo": 585.2,
+   "rating": 575.9,
+   "over_elo": [
+    9.3,
+    6.0,
+    12.6
+   ],
+   "over_home": [
+    108.2,
+    98.8,
+    118.0
+   ],
+   "right": 0.69
+  },
+  "last": {
+   "matches": 713,
+   "first": 2021,
+   "last": 2026,
+   "home": 678.0,
+   "elo": 592.2,
+   "rating": 587.3,
+   "over_elo": [
+    4.9,
+    -3.5,
+    13.4
+   ],
+   "over_home": [
+    90.7,
+    65.7,
+    114.4
+   ],
+   "right": 0.684
+  },
+  "together": {
+   "matches": 4674,
+   "first": 1980,
+   "last": 2026,
+   "home": 683.1,
+   "elo": 586.3,
+   "rating": 577.6,
+   "over_elo": [
+    8.6,
+    5.5,
+    11.6
+   ],
+   "over_home": [
+    105.5,
+    96.8,
+    114.7
+   ],
+   "right": 0.689
+  },
+  "stretch": 1.0,
+  "passed": true
+ },
+ "T20I": {
+  "tuning": {
+   "matches": 1519,
+   "first": 2009,
+   "last": 2022,
+   "home": 694.0,
+   "elo": 639.9,
+   "rating": 608.4,
+   "over_elo": [
+    31.5,
+    21.4,
+    41.5
+   ],
+   "over_home": [
+    85.7,
+    70.1,
+    101.0
+   ],
+   "right": 0.653
+  },
+  "last": {
+   "matches": 1991,
+   "first": 2023,
+   "last": 2026,
+   "home": 689.2,
+   "elo": 564.2,
+   "rating": 499.3,
+   "over_elo": [
+    65.0,
+    56.8,
+    72.9
+   ],
+   "over_home": [
+    190.0,
+    175.9,
+    203.9
+   ],
+   "right": 0.744
+  },
+  "together": {
+   "matches": 3510,
+   "first": 2009,
+   "last": 2026,
+   "home": 691.3,
+   "elo": 597.0,
+   "rating": 546.5,
+   "over_elo": [
+    50.5,
+    44.5,
+    56.9
+   ],
+   "over_home": [
+    144.8,
+    134.1,
+    155.6
+   ],
+   "right": 0.705
+  },
+  "tuning_close": {
+   "matches": 727,
+   "first": 2009,
+   "last": 2022,
+   "home": 694.8,
+   "elo": 654.7,
+   "rating": 639.7,
+   "over_elo": [
+    15.0,
+    4.3,
+    25.5
+   ],
+   "over_home": [
+    55.1,
+    37.7,
+    71.5
+   ],
+   "right": 0.616
+  },
+  "last_close": {
+   "matches": 338,
+   "first": 2023,
+   "last": 2026,
+   "home": 690.9,
+   "elo": 652.3,
+   "rating": 628.2,
+   "over_elo": [
+    24.0,
+    8.0,
+    40.6
+   ],
+   "over_home": [
+    62.6,
+    35.3,
+    90.5
+   ],
+   "right": 0.639
+  },
+  "together_close": {
+   "matches": 1065,
+   "first": 2009,
+   "last": 2026,
+   "home": 693.6,
+   "elo": 653.9,
+   "rating": 636.1,
+   "over_elo": [
+    17.9,
+    9.1,
+    26.9
+   ],
+   "over_home": [
+    57.5,
+    43.7,
+    72.0
+   ],
+   "right": 0.623
+  },
+  "stretch": 1.5,
+  "passed": false
+ },
+ "LEAGUES": {
+  "tuning": {
+   "matches": 2845,
+   "first": 2011,
+   "last": 2020,
+   "home": 693.7,
+   "elo": 684.4,
+   "rating": 675.9,
+   "over_elo": [
+    8.5,
+    6.0,
+    11.0
+   ],
+   "over_home": [
+    17.8,
+    14.0,
+    21.8
+   ],
+   "right": 0.579
+  },
+  "last": {
+   "matches": 2964,
+   "first": 2021,
+   "last": 2026,
+   "home": 691.4,
+   "elo": 677.6,
+   "rating": 671.8,
+   "over_elo": [
+    5.8,
+    2.4,
+    9.3
+   ],
+   "over_home": [
+    19.6,
+    14.1,
+    25.1
+   ],
+   "right": 0.576
+  },
+  "together": {
+   "matches": 5809,
+   "first": 2011,
+   "last": 2026,
+   "home": 692.5,
+   "elo": 680.9,
+   "rating": 673.8,
+   "over_elo": [
+    7.1,
+    4.9,
+    9.2
+   ],
+   "over_home": [
+    18.7,
+    15.3,
+    22.1
+   ],
+   "right": 0.577
+  },
+  "tuning_close": {
+   "matches": 2428,
+   "first": 2011,
+   "last": 2020,
+   "home": 693.2,
+   "elo": 688.9,
+   "rating": 686.8,
+   "over_elo": [
+    2.1,
+    -0.3,
+    4.5
+   ],
+   "over_home": [
+    6.3,
+    2.8,
+    10.0
+   ],
+   "right": 0.562
+  },
+  "last_close": {
+   "matches": 2562,
+   "first": 2021,
+   "last": 2026,
+   "home": 691.3,
+   "elo": 685.3,
+   "rating": 684.8,
+   "over_elo": [
+    0.6,
+    -3.0,
+    4.3
+   ],
+   "over_home": [
+    6.5,
+    1.1,
+    11.9
+   ],
+   "right": 0.557
+  },
+  "together_close": {
+   "matches": 4990,
+   "first": 2011,
+   "last": 2026,
+   "home": 692.2,
+   "elo": 687.1,
+   "rating": 685.8,
+   "over_elo": [
+    1.3,
+    -1.0,
+    3.6
+   ],
+   "over_home": [
+    6.4,
+    3.2,
+    9.7
+   ],
+   "right": 0.559
+  },
+  "stretch": 1.07,
+  "passed": true
+ }
+}

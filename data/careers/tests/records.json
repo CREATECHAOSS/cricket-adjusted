@@ -1,0 +1,1218 @@
+{
+ "test": {
+  "records": {
+   "n": 33,
+   "said": 14.1,
+   "fell": 12,
+   "brier": 0.1108,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 4,
+     "said": 0.017,
+     "happened": 0.0
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 8,
+     "said": 0.115,
+     "happened": 0.0
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 7,
+     "said": 0.33,
+     "happened": 0.286
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 3,
+     "said": 0.522,
+     "happened": 0.333
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 5,
+     "said": 0.696,
+     "happened": 0.6
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 6,
+     "said": 0.956,
+     "happened": 1.0
+    }
+   ],
+   "rows": [
+    [
+     2010,
+     "all",
+     "Sachin Tendulkar",
+     14532,
+     0.77,
+     0
+    ],
+    [
+     2010,
+     "Australia",
+     "Ricky Ponting",
+     12363,
+     0.423,
+     0
+    ],
+    [
+     2010,
+     "Bangladesh",
+     "Habibul Bashar",
+     3026,
+     0.993,
+     1
+    ],
+    [
+     2010,
+     "England",
+     "Graham Gooch",
+     8900,
+     0.925,
+     1
+    ],
+    [
+     2010,
+     "India",
+     "Sachin Tendulkar",
+     14532,
+     0.192,
+     0
+    ],
+    [
+     2010,
+     "New Zealand",
+     "Stephen Fleming",
+     7172,
+     0.581,
+     1
+    ],
+    [
+     2010,
+     "Pakistan",
+     "Javed Miandad",
+     8832,
+     0.618,
+     1
+    ],
+    [
+     2010,
+     "South Africa",
+     "Jacques Kallis",
+     11677,
+     0.377,
+     0
+    ],
+    [
+     2010,
+     "Sri Lanka",
+     "Mahela Jayawardene",
+     9527,
+     0.35,
+     1
+    ],
+    [
+     2010,
+     "West Indies",
+     "Brian Lara",
+     11953,
+     0.37,
+     0
+    ],
+    [
+     2010,
+     "Zimbabwe",
+     "Andy Flower",
+     4794,
+     0.0,
+     0
+    ],
+    [
+     2014,
+     "all",
+     "Sachin Tendulkar",
+     15921,
+     0.564,
+     0
+    ],
+    [
+     2014,
+     "Australia",
+     "Ricky Ponting",
+     13378,
+     0.303,
+     0
+    ],
+    [
+     2014,
+     "Bangladesh",
+     "Habibul Bashar",
+     3026,
+     1.0,
+     1
+    ],
+    [
+     2014,
+     "England",
+     "Graham Gooch",
+     8900,
+     0.991,
+     1
+    ],
+    [
+     2014,
+     "India",
+     "Sachin Tendulkar",
+     15921,
+     0.095,
+     0
+    ],
+    [
+     2014,
+     "New Zealand",
+     "Stephen Fleming",
+     7172,
+     0.878,
+     1
+    ],
+    [
+     2014,
+     "Pakistan",
+     "Javed Miandad",
+     8832,
+     0.787,
+     1
+    ],
+    [
+     2014,
+     "South Africa",
+     "Jacques Kallis",
+     13289,
+     0.147,
+     0
+    ],
+    [
+     2014,
+     "Sri Lanka",
+     "Kumar Sangakkara",
+     11995,
+     0.18,
+     0
+    ],
+    [
+     2014,
+     "West Indies",
+     "Brian Lara",
+     11953,
+     0.649,
+     0
+    ],
+    [
+     2014,
+     "Zimbabwe",
+     "Andy Flower",
+     4794,
+     0.07,
+     0
+    ],
+    [
+     2018,
+     "all",
+     "Sachin Tendulkar",
+     15921,
+     0.377,
+     0
+    ],
+    [
+     2018,
+     "Australia",
+     "Ricky Ponting",
+     13378,
+     0.247,
+     0
+    ],
+    [
+     2018,
+     "Bangladesh",
+     "Tamim Iqbal",
+     4049,
+     0.653,
+     1
+    ],
+    [
+     2018,
+     "England",
+     "Alastair Cook",
+     12472,
+     0.283,
+     1
+    ],
+    [
+     2018,
+     "India",
+     "Sachin Tendulkar",
+     15921,
+     0.071,
+     0
+    ],
+    [
+     2018,
+     "New Zealand",
+     "Stephen Fleming",
+     7172,
+     0.95,
+     1
+    ],
+    [
+     2018,
+     "Pakistan",
+     "Younis Khan",
+     10099,
+     0.068,
+     0
+    ],
+    [
+     2018,
+     "South Africa",
+     "Jacques Kallis",
+     13289,
+     0.041,
+     0
+    ],
+    [
+     2018,
+     "Sri Lanka",
+     "Kumar Sangakkara",
+     12400,
+     0.092,
+     0
+    ],
+    [
+     2018,
+     "West Indies",
+     "Brian Lara",
+     11953,
+     0.021,
+     0
+    ],
+    [
+     2018,
+     "Zimbabwe",
+     "Andy Flower",
+     4794,
+     0.006,
+     0
+    ]
+   ]
+  },
+  "big": {
+   "marks": [
+    8000,
+    9000,
+    10000,
+    11000,
+    12000,
+    13000
+   ],
+   "n": 582,
+   "said": 81.3,
+   "passed": 62,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 345,
+     "said": 0.009,
+     "happened": 0.003
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 102,
+     "said": 0.111,
+     "happened": 0.049
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 63,
+     "said": 0.296,
+     "happened": 0.143
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 31,
+     "said": 0.508,
+     "happened": 0.516
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 23,
+     "said": 0.706,
+     "happened": 0.652
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 18,
+     "said": 0.904,
+     "happened": 0.889
+    }
+   ]
+  },
+  "far": {
+   "n": 3934,
+   "said": 48.5,
+   "passed": 16
+  }
+ },
+ "odi": {
+  "records": {
+   "n": 39,
+   "said": 18.9,
+   "fell": 22,
+   "brier": 0.1366,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 2,
+     "said": 0.011,
+     "happened": 0.0
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 9,
+     "said": 0.117,
+     "happened": 0.222
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 7,
+     "said": 0.311,
+     "happened": 0.143
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 4,
+     "said": 0.5,
+     "happened": 0.75
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 8,
+     "said": 0.687,
+     "happened": 0.875
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 9,
+     "said": 0.91,
+     "happened": 1.0
+    }
+   ],
+   "rows": [
+    [
+     2010,
+     "all",
+     "Sachin Tendulkar",
+     17598,
+     0.733,
+     0
+    ],
+    [
+     2010,
+     "Afghanistan",
+     "Mohammad Shahzad",
+     643,
+     0.624,
+     1
+    ],
+    [
+     2010,
+     "Australia",
+     "Ricky Ponting",
+     13082,
+     0.139,
+     0
+    ],
+    [
+     2010,
+     "Bangladesh",
+     "Mohammad Ashraful",
+     3360,
+     0.994,
+     1
+    ],
+    [
+     2010,
+     "England",
+     "Paul Collingwood",
+     4978,
+     0.849,
+     1
+    ],
+    [
+     2010,
+     "India",
+     "Sachin Tendulkar",
+     17598,
+     0.374,
+     0
+    ],
+    [
+     2010,
+     "Ireland",
+     "William Porterfield",
+     1371,
+     0.902,
+     1
+    ],
+    [
+     2010,
+     "New Zealand",
+     "Stephen Fleming",
+     8037,
+     0.457,
+     1
+    ],
+    [
+     2010,
+     "Pakistan",
+     "Inzamam-ul-Haq",
+     11739,
+     0.589,
+     0
+    ],
+    [
+     2010,
+     "South Africa",
+     "Jacques Kallis",
+     11002,
+     0.306,
+     0
+    ],
+    [
+     2010,
+     "Sri Lanka",
+     "Sanath Jayasuriya",
+     13428,
+     0.335,
+     1
+    ],
+    [
+     2010,
+     "West Indies",
+     "Brian Lara",
+     10405,
+     0.628,
+     1
+    ],
+    [
+     2010,
+     "Zimbabwe",
+     "Andy Flower",
+     6786,
+     0.783,
+     1
+    ],
+    [
+     2014,
+     "all",
+     "Sachin Tendulkar",
+     18426,
+     0.27,
+     0
+    ],
+    [
+     2014,
+     "Afghanistan",
+     "Mohammad Nabi",
+     1058,
+     0.931,
+     1
+    ],
+    [
+     2014,
+     "Australia",
+     "Ricky Ponting",
+     13704,
+     0.068,
+     0
+    ],
+    [
+     2014,
+     "Bangladesh",
+     "Shakib Al Hasan",
+     3977,
+     0.642,
+     1
+    ],
+    [
+     2014,
+     "England",
+     "Paul Collingwood",
+     5092,
+     0.987,
+     1
+    ],
+    [
+     2014,
+     "India",
+     "Sachin Tendulkar",
+     18426,
+     0.134,
+     0
+    ],
+    [
+     2014,
+     "Ireland",
+     "William Porterfield",
+     2122,
+     0.832,
+     1
+    ],
+    [
+     2014,
+     "New Zealand",
+     "Stephen Fleming",
+     8037,
+     0.492,
+     1
+    ],
+    [
+     2014,
+     "Pakistan",
+     "Inzamam-ul-Haq",
+     11739,
+     0.263,
+     0
+    ],
+    [
+     2014,
+     "South Africa",
+     "Jacques Kallis",
+     11579,
+     0.389,
+     0
+    ],
+    [
+     2014,
+     "Sri Lanka",
+     "Sanath Jayasuriya",
+     13430,
+     0.95,
+     1
+    ],
+    [
+     2014,
+     "West Indies",
+     "Brian Lara",
+     10405,
+     0.102,
+     1
+    ],
+    [
+     2014,
+     "Zimbabwe",
+     "Andy Flower",
+     6786,
+     0.461,
+     1
+    ],
+    [
+     2018,
+     "all",
+     "Sachin Tendulkar",
+     18426,
+     0.135,
+     0
+    ],
+    [
+     2018,
+     "Afghanistan",
+     "Mohammad Shahzad",
+     2508,
+     0.803,
+     1
+    ],
+    [
+     2018,
+     "Australia",
+     "Ricky Ponting",
+     13704,
+     0.007,
+     0
+    ],
+    [
+     2018,
+     "Bangladesh",
+     "Tamim Iqbal",
+     6450,
+     0.24,
+     0
+    ],
+    [
+     2018,
+     "England",
+     "Eoin Morgan",
+     6557,
+     0.721,
+     1
+    ],
+    [
+     2018,
+     "India",
+     "Sachin Tendulkar",
+     18426,
+     0.119,
+     0
+    ],
+    [
+     2018,
+     "Ireland",
+     "William Porterfield",
+     3722,
+     0.663,
+     1
+    ],
+    [
+     2018,
+     "New Zealand",
+     "Stephen Fleming",
+     8037,
+     0.945,
+     1
+    ],
+    [
+     2018,
+     "Pakistan",
+     "Inzamam-ul-Haq",
+     11739,
+     0.092,
+     0
+    ],
+    [
+     2018,
+     "South Africa",
+     "Jacques Kallis",
+     11579,
+     0.169,
+     0
+    ],
+    [
+     2018,
+     "Sri Lanka",
+     "Kumar Sangakkara",
+     14234,
+     0.015,
+     0
+    ],
+    [
+     2018,
+     "West Indies",
+     "Brian Lara",
+     10405,
+     0.102,
+     1
+    ],
+    [
+     2018,
+     "Zimbabwe",
+     "Andy Flower",
+     6786,
+     0.7,
+     1
+    ]
+   ]
+  },
+  "big": {
+   "marks": [
+    8000,
+    9000,
+    10000,
+    11000,
+    12000,
+    13000
+   ],
+   "n": 764,
+   "said": 74.9,
+   "passed": 59,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 500,
+     "said": 0.01,
+     "happened": 0.01
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 143,
+     "said": 0.109,
+     "happened": 0.07
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 62,
+     "said": 0.285,
+     "happened": 0.177
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 33,
+     "said": 0.483,
+     "happened": 0.333
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 14,
+     "said": 0.702,
+     "happened": 0.714
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 12,
+     "said": 0.91,
+     "happened": 1.0
+    }
+   ]
+  },
+  "far": {
+   "n": 5544,
+   "said": 60.7,
+   "passed": 13
+  }
+ },
+ "t20i": {
+  "records": {
+   "n": 25,
+   "said": 17.4,
+   "fell": 16,
+   "brier": 0.2256,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 1,
+     "said": 0.0,
+     "happened": 0.0
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 2,
+     "said": 0.289,
+     "happened": 0.5
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 2,
+     "said": 0.533,
+     "happened": 1.0
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 12,
+     "said": 0.695,
+     "happened": 0.583
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 8,
+     "said": 0.929,
+     "happened": 0.75
+    }
+   ],
+   "rows": [
+    [
+     2014,
+     "all",
+     "Brendon McCullum",
+     2105,
+     0.946,
+     1
+    ],
+    [
+     2014,
+     "Australia",
+     "David Warner",
+     1444,
+     0.664,
+     0
+    ],
+    [
+     2014,
+     "Bangladesh",
+     "Shakib Al Hasan",
+     659,
+     0.602,
+     0
+    ],
+    [
+     2014,
+     "England",
+     "Kevin Pietersen",
+     1176,
+     1.0,
+     1
+    ],
+    [
+     2014,
+     "India",
+     "Yuvraj Singh",
+     927,
+     0.955,
+     1
+    ],
+    [
+     2014,
+     "Ireland",
+     "William Porterfield",
+     254,
+     0.736,
+     1
+    ],
+    [
+     2014,
+     "New Zealand",
+     "Brendon McCullum",
+     2105,
+     0.52,
+     1
+    ],
+    [
+     2014,
+     "Pakistan",
+     "Mohammad Hafeez",
+     1237,
+     0.96,
+     0
+    ],
+    [
+     2014,
+     "South Africa",
+     "Jean-Paul Duminy",
+     1374,
+     0.617,
+     1
+    ],
+    [
+     2014,
+     "Sri Lanka",
+     "Mahela Jayawardene",
+     1458,
+     0.912,
+     1
+    ],
+    [
+     2014,
+     "West Indies",
+     "Chris Gayle",
+     1239,
+     0.783,
+     0
+    ],
+    [
+     2014,
+     "Zimbabwe",
+     "Hamilton Masakadza",
+     629,
+     0.703,
+     1
+    ],
+    [
+     2018,
+     "all",
+     "Martin Guptill",
+     2271,
+     0.898,
+     1
+    ],
+    [
+     2018,
+     "Afghanistan",
+     "Mohammad Shahzad",
+     222,
+     0.0,
+     0
+    ],
+    [
+     2018,
+     "Australia",
+     "David Warner",
+     1792,
+     0.892,
+     0
+    ],
+    [
+     2018,
+     "Bangladesh",
+     "Shakib Al Hasan",
+     1337,
+     0.629,
+     0
+    ],
+    [
+     2018,
+     "England",
+     "Eoin Morgan",
+     1707,
+     0.786,
+     1
+    ],
+    [
+     2018,
+     "India",
+     "Rohit Sharma",
+     2197,
+     0.65,
+     0
+    ],
+    [
+     2018,
+     "Ireland",
+     "William Porterfield",
+     302,
+     0.651,
+     1
+    ],
+    [
+     2018,
+     "New Zealand",
+     "Martin Guptill",
+     2271,
+     0.305,
+     0
+    ],
+    [
+     2018,
+     "Pakistan",
+     "Shoaib Malik",
+     1853,
+     0.873,
+     1
+    ],
+    [
+     2018,
+     "South Africa",
+     "Jean-Paul Duminy",
+     1833,
+     0.546,
+     1
+    ],
+    [
+     2018,
+     "Sri Lanka",
+     "Tillakaratne Dilshan",
+     1803,
+     0.776,
+     1
+    ],
+    [
+     2018,
+     "West Indies",
+     "Chris Gayle",
+     1589,
+     0.74,
+     1
+    ],
+    [
+     2018,
+     "Zimbabwe",
+     "Hamilton Masakadza",
+     1169,
+     0.274,
+     1
+    ]
+   ]
+  },
+  "big": {
+   "marks": [
+    2000,
+    2500,
+    3000,
+    3500,
+    4000
+   ],
+   "n": 354,
+   "said": 44.9,
+   "passed": 63,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 180,
+     "said": 0.012,
+     "happened": 0.017
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 97,
+     "said": 0.109,
+     "happened": 0.165
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 40,
+     "said": 0.291,
+     "happened": 0.425
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 27,
+     "said": 0.49,
+     "happened": 0.63
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 7,
+     "said": 0.688,
+     "happened": 1.0
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 3,
+     "said": 0.829,
+     "happened": 1.0
+    }
+   ]
+  },
+  "far": {
+   "n": 2467,
+   "said": 27.7,
+   "passed": 35
+  }
+ },
+ "all": {
+  "records": {
+   "n": 97,
+   "said": 50.4,
+   "fell": 50,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 7,
+     "said": 0.013,
+     "happened": 0.0
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 17,
+     "said": 0.116,
+     "happened": 0.118
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 16,
+     "said": 0.317,
+     "happened": 0.25
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 9,
+     "said": 0.515,
+     "happened": 0.667
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 25,
+     "said": 0.692,
+     "happened": 0.68
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 23,
+     "said": 0.929,
+     "happened": 0.913
+    }
+   ]
+  },
+  "big": {
+   "n": 1700,
+   "said": 201.1,
+   "passed": 184,
+   "bands": [
+    {
+     "low": 0,
+     "high": 0.05,
+     "n": 1025,
+     "said": 0.01,
+     "happened": 0.009
+    },
+    {
+     "low": 0.05,
+     "high": 0.2,
+     "n": 342,
+     "said": 0.11,
+     "happened": 0.091
+    },
+    {
+     "low": 0.2,
+     "high": 0.4,
+     "n": 165,
+     "said": 0.291,
+     "happened": 0.224
+    },
+    {
+     "low": 0.4,
+     "high": 0.6,
+     "n": 91,
+     "said": 0.494,
+     "happened": 0.484
+    },
+    {
+     "low": 0.6,
+     "high": 0.8,
+     "n": 44,
+     "said": 0.701,
+     "happened": 0.727
+    },
+    {
+     "low": 0.8,
+     "high": 1,
+     "n": 33,
+     "said": 0.899,
+     "happened": 0.939
+    }
+   ]
+  }
+ }
+}
