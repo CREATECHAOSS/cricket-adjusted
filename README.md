@@ -55,7 +55,7 @@ so they filter by team, era and minimums only.
 pip install -r requirements-refresh.txt
 python -m playwright install chromium   # once, for the browser check
 python scripts/refresh_all.py --dry-run # what is new? changes nothing in the repo
-python scripts/refresh_all.py           # about 25 minutes, 4 GB of memory
+python scripts/refresh_all.py           # about 40 minutes (50 every fourth week), 4 GB of memory
 python scripts/verify_refresh.py
 ```
 

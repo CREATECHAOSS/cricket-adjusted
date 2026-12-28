@@ -347,6 +347,7 @@ class Runner:
             files = [p for w in x['writes'] for p in sorted(ROOT.glob(w))]
             old = {p: p.read_bytes() for p in files}
             shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # nothing left over from another day's matches
+            (ROOT / x['scratch']).mkdir(parents=True)
             try:
                 for step in x['steps']:
                     self(*step.split()) if isinstance(step, str) else self.together(step)
