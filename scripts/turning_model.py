@@ -27,6 +27,9 @@ THE RULE, written on 29 December 2026 before any title odds were scored.
   and 2022 in T20Is, for single matches). One-day and T20 World Cups are too few for that and are judged on all their years.
   What fails is left out of every list on the page.
 Not fresh in one way: I know who won all of these, though no choice was made by looking at it.
+Practice, 29 December, tournaments to 2016: .7 did best for the T20 World Cups (6 of them, 1.965 against 2.094 for equal chances). For the leagues (19) wider was
+better still, to 1.4, but one side in three being that far off its rating all season isn't believable, so they take .7 as well. At that they were behind equal chances
+in practice (1.995 to 1.959), so they may well fail. A trust in ratings that comes out below 0 is set to 0.
 Said in advance: the league odds beat coin tosses by little match by match, so the coin-toss tournament may well come close.
 """
 import json
@@ -41,7 +44,7 @@ from turning_data import OUT, carry03, points, table  # noqa: E402
 
 DATA = HERE.parent / 'data' / 'turning'
 N, SPLIT = 8000, 2017
-NUDGE = {'ODI': .34, 'T20I': None, 'LEAGUES': None}
+NUDGE = {'ODI': .34, 'T20I': .7, 'LEAGUES': .7}
 PAR = {'ODI': (260., 50., 28.), 'T20I': (150., 20., 15.), 'LEAGUES': (160., 20., 15.)}          # runs and overs an innings, and runs to a unit of log odds
 STAGES = ['Groups, first half', 'Groups, second half', 'Knock-outs']
 KINDS = ['One-day cups', 'T20 World Cups', 'T20 leagues', 'T20 Blast']
@@ -65,7 +68,7 @@ def strengths(cups):
         days = sorted({f['date'] for c in mine for f in c['fixtures']})
         H, date, site, cut, states, _ = snapshots(name, days)
         X, _ = replay(name)
-        code, land = {t: i for i, t in enumerate(H.teams)}, dict(zip(H.m.venue, H.lands[0:0] or [H.lands[j] for j in H.land]))
+        code, land = {t: i for i, t in enumerate(H.teams)}, dict(zip(H.m.venue, [H.lands[j] for j in H.land]))
         S, L, C = len(H.teams), len(H.lands), {c: j for j, c in enumerate(H.comps)}
         scale, enough = {}, sorted(X.q.unique())
         enough = next(q for q in enough if (X.q < q).sum() >= 150)
@@ -73,10 +76,10 @@ def strengths(cups):
             who = [code[f"{c['comp']}|{SAME.get(t, t)}"] for t in c['teams']]
             c['s'], known = [], [f['venue'] for f in c['fixtures']]
             for f in c['fixtures']:
-                st = states[cut[days.index(f['date'])]]
+                st = states.get(cut[days.index(f['date'])]) or dict(m=np.zeros(S + L + len(C) + 1), u=np.zeros(S), g=[[]] * S)         # the IPL's first match: nobody known
                 q = max(quarter(f['date']), enough)
                 if q not in scale:
-                    scale[q] = float(np.ravel(scales(name, X, q)[0])[0])
+                    scale[q] = max(float(np.ravel(scales(name, X, q)[0])[0]), 0.)               # with little to learn from it can come out below 0, which would back the weaker side
                 m = st['m']
                 base = np.array([m[t] + m[-1] * st['u'][t] for t in who])
                 edge, at = m[S + L + C[c['comp']]], []
@@ -328,14 +331,15 @@ def main(what):
     strengths(cups)
     if what == 'practice':
         for fam in ('T20I', 'LEAGUES'):
-            for sp in (0., .2, .34, .5, .7):
-                mine = [c for c in cups.values() if family(c) == fam]
-                v = []
-                for c in mine:
+            mine = [c for c in cups.values() if family(c) == fam]
+            C = [rewind(c, 0., 500, True) for c in mine]
+            for sp in (.34, .5, .7, 1., 1.4):
+                rows = []
+                for c, (Ca, Cb, _) in zip(mine, C):
                     A, B, F = rewind(c, sp, 1500)
-                    T = F[:, None] * A + (1 - F)[:, None] * B
-                    v.append(-np.log(np.clip(T[:, c['teams'].index(c['champion'])], 1 / 3000, 1)).mean())
-                print(fam, sp, len(v), round(np.mean(v), 4), flush=True)
+                    rows.append((F[:, None] * A + (1 - F)[:, None] * B, (Ca + Cb) / 2, c['teams'].index(c['champion'])))
+                v = judge(rows)
+                print(fam, sp, {k: v[k] for k in ('cups', 'loss', 'equal', 'coin', 'stretch')}, flush=True)
         return
     keep, rows = {}, {}
     for k, c in cups.items():
