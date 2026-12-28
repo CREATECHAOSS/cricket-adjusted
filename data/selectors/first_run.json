@@ -1,0 +1,300 @@
+{
+ "projections": {
+  "TEST bat": {
+   "matches": 10486,
+   "men": 684,
+   "simple": 227.45,
+   "better": 42.631,
+   "low": 32.706,
+   "high": 53.625,
+   "gain": 18.7,
+   "over_plain": 60.79,
+   "slope": 0.98,
+   "r_simple": 0.289,
+   "r_model": 0.315,
+   "passed": true
+  },
+  "TEST bowl": {
+   "matches": 4832,
+   "men": 394,
+   "simple": 129.52,
+   "better": 26.304,
+   "low": -3.718,
+   "high": 56.127,
+   "gain": 20.3,
+   "over_plain": 79.19,
+   "slope": 0.87,
+   "r_simple": 0.161,
+   "r_model": 0.176,
+   "passed": false
+  },
+  "ODI bat": {
+   "matches": 26968,
+   "men": 1356,
+   "simple": 12.8,
+   "better": 2.565,
+   "low": 1.891,
+   "high": 3.222,
+   "gain": 20.0,
+   "over_plain": 4.58,
+   "slope": 0.97,
+   "r_simple": 0.192,
+   "r_model": 0.21,
+   "passed": true
+  },
+  "ODI bowl": {
+   "matches": 16322,
+   "men": 901,
+   "simple": 7.43,
+   "better": 0.581,
+   "low": -0.895,
+   "high": 1.853,
+   "gain": 7.8,
+   "over_plain": 2.94,
+   "slope": 0.9,
+   "r_simple": 0.116,
+   "r_model": 0.12,
+   "passed": false
+  },
+  "T20I bat": {
+   "matches": 13185,
+   "men": 722,
+   "simple": 1.67,
+   "better": 0.647,
+   "low": 0.378,
+   "high": 0.912,
+   "gain": 38.8,
+   "over_plain": 1.18,
+   "slope": 1.15,
+   "r_simple": 0.125,
+   "r_model": 0.147,
+   "passed": true
+  },
+  "T20I bowl": {
+   "matches": 8903,
+   "men": 488,
+   "simple": 0.71,
+   "better": 0.415,
+   "low": -0.07,
+   "high": 0.981,
+   "gain": 58.4,
+   "over_plain": 1.09,
+   "slope": 0.8,
+   "r_simple": 0.072,
+   "r_model": 0.09,
+   "passed": false
+  }
+ },
+ "drops": {
+  "TEST": {
+   "drops": 869,
+   "returned": 424,
+   "preferred": 466,
+   "preferred_returned": 224,
+   "slope": 0.29,
+   "slope_range": [
+    -0.041,
+    0.619
+   ],
+   "start": 1.54,
+   "gain": 6.65,
+   "gain_range": [
+    0.982,
+    12.167
+   ],
+   "claimed": 11.45,
+   "spread": 71.6
+  },
+  "ODI": {
+   "drops": 1240,
+   "returned": 637,
+   "preferred": 626,
+   "preferred_returned": 332,
+   "slope": 0.3,
+   "slope_range": [
+    0.049,
+    0.536
+   ],
+   "start": -0.67,
+   "gain": 0.15,
+   "gain_range": [
+    -1.199,
+    1.389
+   ],
+   "claimed": 2.93,
+   "spread": 24.1
+  },
+  "T20I": {
+   "drops": 1104,
+   "returned": 566,
+   "preferred": 601,
+   "preferred_returned": 310,
+   "slope": 0.62,
+   "slope_range": [
+    0.245,
+    0.937
+   ],
+   "start": 0.14,
+   "gain": 1.1,
+   "gain_range": [
+    0.398,
+    1.879
+   ],
+   "claimed": 1.33,
+   "spread": 12.2
+  }
+ },
+ "together": {
+  "gain": 0.054,
+  "range": [
+   0.017,
+   0.089
+  ],
+  "a": true,
+  "b": true
+ },
+ "league": {
+  "never capped": {
+   "pairs": 209,
+   "men": 87,
+   "margin": 1.19,
+   "gain": 0.97,
+   "range": [
+    -1.297,
+    2.954
+   ]
+  },
+  "left out": {
+   "pairs": 1715,
+   "men": 341,
+   "margin": 1.54,
+   "gain": 1.17,
+   "range": [
+    0.56,
+    1.802
+   ]
+  },
+  "passed": false
+ },
+ "countries": {
+  "lost": {
+   "r": 0.89,
+   "chance": 0.0
+  },
+  "order": {
+   "r": 0.77,
+   "chance": 0.0
+  },
+  "beat": {
+   "r": 0.2,
+   "chance": 0.152
+  }
+ },
+ "published": {
+  "drops": {
+   "TEST": {
+    "drops": 869,
+    "returned": 424,
+    "preferred": 470,
+    "preferred_returned": 233,
+    "slope": 0.25,
+    "slope_range": [
+     -0.112,
+     0.61
+    ],
+    "start": 1.0,
+    "gain": 3.9,
+    "gain_range": [
+     -2.089,
+     9.039
+    ],
+    "claimed": 10.33,
+    "spread": 71.6
+   },
+   "ODI": {
+    "drops": 1240,
+    "returned": 637,
+    "preferred": 631,
+    "preferred_returned": 327,
+    "slope": 0.42,
+    "slope_range": [
+     0.187,
+     0.651
+    ],
+    "start": -0.95,
+    "gain": 0.37,
+    "gain_range": [
+     -0.98,
+     1.687
+    ],
+    "claimed": 3.16,
+    "spread": 24.1
+   },
+   "T20I": {
+    "drops": 1104,
+    "returned": 566,
+    "preferred": 606,
+    "preferred_returned": 314,
+    "slope": 0.63,
+    "slope_range": [
+     0.197,
+     1.051
+    ],
+    "start": 0.03,
+    "gain": 0.8,
+    "gain_range": [
+     0.039,
+     1.604
+    ],
+    "claimed": 1.12,
+    "spread": 12.2
+   }
+  },
+  "together": {
+   "gain": 0.04,
+   "range": [
+    0.001,
+    0.077
+   ],
+   "a": true,
+   "b": true
+  },
+  "league": {
+   "never capped": {
+    "pairs": 135,
+    "men": 70,
+    "margin": 0.66,
+    "gain": -1.19,
+    "range": [
+     -2.75,
+     0.382
+    ]
+   },
+   "left out": {
+    "pairs": 1787,
+    "men": 334,
+    "margin": 1.34,
+    "gain": 0.86,
+    "range": [
+     0.284,
+     1.504
+    ]
+   },
+   "passed": false
+  },
+  "countries": {
+   "lost": {
+    "r": 0.83,
+    "chance": 0.0
+   },
+   "order": {
+    "r": 0.82,
+    "chance": 0.0
+   },
+   "beat": {
+    "r": 0.32,
+    "chance": 0.046
+   }
+  }
+ }
+}

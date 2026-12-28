@@ -1,0 +1,210 @@
+"""The Long Game's page data, from the frozen model (scripts/long_game.py, long_model.py). Run by hand:
+
+    python scripts/heavy.py scripts/long_page.py balls [0 2]     # odds before every ball of every Test -> .refresh/long/balls_<year>.parquet
+    python scripts/heavy.py scripts/long_page.py write           # data/long-game/index.json, table.json and one file a year
+
+A Test from 2009 on is read by a model that knew only earlier years. Too few came before 2009 to do that for the older ones, so those
+are read by a model built on 2009-2016. Swings are in points of a match: a win is 100, a draw 50, a defeat 0.
+"""
+import base64
+import json
+import sys
+
+import numpy as np
+import pandas as pd
+
+import long_game as L
+import long_model as Q
+from every_ball import BOWLERS, root
+
+DEST = L.HERE.parent / 'data' / 'long-game'
+OLD = 2009                                            # the first year read from earlier Tests alone
+STRETCH = 30                                          # overs in a "spell of play": about a session
+
+
+def deliveries():
+    d = pd.read_parquet(root() / 'every_ball/TEST.parquet', columns='mid date inn over ball bat legal striker striker_id bowler bowler_id runs extras byes kind out'.split())
+    return d.sort_values(['date', 'mid', 'inn', 'over', 'ball'], kind='stable').reset_index(drop=True)
+
+
+def fitted(o, m, y):
+    """The model that reads year y, and its correction."""
+    when = m.date.str[:4].astype(int)
+    if y >= OLD:
+        t = {int(k): v for f in ('dev', 'final') for k, v in json.load(open(L.OUT / f'{f}_settled.json')).items()}
+        return Q.Overs(o, m[when < y], y), np.array(t[y])
+    raw = pd.concat([L.raw_year(o, m, k) for k in range(OLD, 2017)], ignore_index=True)
+    return Q.Overs(o, m[(when >= OLD) & (when < 2017)], 2017), Q.learn(raw, 2017)
+
+
+def value(M, t, s, now):
+    """Odds for any states: s needs inn, side, lead, wkts, t, left, set, gw, ew, gr, er, mid."""
+    T = M.clock.left(s.mid.map(now.country).to_numpy(), s.t.to_numpy())
+    more = M.shift(s)
+    odds = np.stack([Q.ask(V, s, T, more) for V in M.values], 1)
+    for a in range(3):
+        for b in range(3):
+            s[f'w{a}{b}'], s[f'd{a}{b}'] = odds[:, a, b].T
+    s['rest'], s['unit'], s['edge'] = T.mean(1), M.edge, s.mid.map(now.edge).to_numpy()
+    s['ground_rpw'], s['ground_speed'] = M.ground(now, s.mid)
+    return Q.odds(t, Q.ready(s))
+
+
+def balls(o, m, d, who, y):
+    """Odds before every ball of a year. At the start of an over they are the ones that were judged."""
+    now = m[m.date.str[:4].astype(int) == y].set_index('mid')
+    M, t = fitted(o, m, y)
+    M.values = [Q.backwards(M, x) for x in Q.SCALE]
+    s = o[o.mid.isin(now.index)].reset_index(drop=True)
+    T = M.clock.left(s.mid.map(now.country).to_numpy(), s.t.to_numpy())
+    for k, v in M.so_far(s, T.mean(1)).items():
+        s[k] = v
+    s['ew1'], s['er1'] = M.expected(s, T.mean(1))
+    b = d[d.mid.isin(now.index)].reset_index(drop=True)
+    g = b.groupby(['mid', 'inn', 'over'])
+    b['n'] = g.cumcount()
+    tot, out = b.runs + b.extras, b.kind.ne('').astype(int)
+    key = [b.mid, b.inn, b.over]
+    b['r0'], b['k0'] = tot.groupby(key).cumsum() - tot, out.groupby(key).cumsum() - out
+    done = np.minimum(b.n / g.n.transform('size'), .999)
+    b = b.merge(s[['mid', 'inn', 'over', 'side', 'lead', 'wkts', 't', 'gw', 'ew', 'gr', 'er', 'ew1', 'er1', 'last', 'over_match', 'end']], on=['mid', 'inn', 'over'], how='left')
+    b = b.merge(who, on=['mid', 'inn', 'over', 'n'], how='left')
+    b['lead'], b['wkts'], b['t'] = b['lead'] + b.r0, b.wkts + b.k0, b.t + done
+    b['gw'], b['gr'], b['ew'], b['er'] = b.gw + b.k0, b.gr + b.r0, b.ew + done * b.ew1, b.er + done * b.er1
+    b[['a', 'd', 'b']] = value(M, t, b, now)
+    return b[['mid', 'date', 'inn', 'over', 'n', 'side', 'striker_id', 'bowler_id', 'striker', 'bowler', 'runs', 'extras', 'byes', 'kind', 'out', 'last', 'over_match', 'end', 'wkts', 'lead', 'a', 'd', 'b']]
+
+
+def moves(b):
+    """What each ball did to the batting side's chances, in points, and whose it was."""
+    v = 100 * (b.a + b.d / 2)                          # the side that batted first
+    nxt = v.groupby(b.mid).shift(-1)
+    final = nxt.isna()
+    nxt = nxt.where(~final, b.end.map({0: 100., 1: 50., 2: 0.}))
+    up = (nxt - v) * np.where(b.side == 0, 1, -1)
+    end = b.groupby(['mid', 'inn']).n.cumcount(ascending=False) == 0
+    called = end & (b.wkts + b.kind.ne('') < 10) & ~((b.inn == 3) & (b.end != 1))      # declared, or stumps on a draw: the captains' doing, or the clock's
+    up = up.where(~called, 0)
+    return up, (b.byes == 0) & ~(b.kind.eq('run out') & (b.out != b.striker)), b.byes.eq(0) & (b.kind.eq('') | b.kind.isin(BOWLERS))
+
+
+def pack(*cols):
+    return base64.b64encode(np.stack([np.clip(np.rint(np.asarray(c, float)), 0, 255).astype('u1') for c in cols], 1).tobytes()).decode()
+
+
+def table(o, m):
+    """Odds for any position between two equal sides on an ordinary pitch, read by the newest model: innings, lead, wickets down, overs left on paper."""
+    y = int(m.date.max()[:4]) + 1
+    raw = pd.concat([L.raw_year(o, m, k) for k in range(2005, y)], ignore_index=True)
+    M, t = Q.Overs(o, m, y), Q.learn(raw, y)
+    M.values = [Q.backwards(M, x) for x in Q.SCALE]
+    axes = dict(lead=list(range(-600, 601, 25)), wkts=list(range(10)), left=[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450])
+    q = pd.MultiIndex.from_product([range(4), axes['lead'], axes['wkts'], axes['left']], names=['inn', 'lead', 'wkts', 'over_left']).to_frame(index=False)
+    q['t'] = np.minimum(450. - q.over_left, 449)
+    q['side'], q['mid'] = 0, 'x'
+    q['left'], q['set'] = q.wkts.map(M.usual['left']), q.wkts.map(M.usual['set'])
+    q['gw'] = q['ew'] = .165 * q.t
+    q['gr'] = q['er'] = 3.3 * q.t
+    M.seen = M.seen.iloc[:1].assign(rpw=0., speed=0.)
+    M.clock.left = known(M.clock)
+    P = value(M, t, q, pd.DataFrame(dict(country=['-'], venue=['-'], edge=[0.]), index=['x']))
+    return dict(axes, odds=pack(250 * P[:, 0], 250 * P[:, 1]))
+
+
+def known(clock):
+    """In the table the overs left are what is on paper, less what weather and light usually take from now on."""
+    usual = clock.left
+    return lambda country, t: np.minimum(usual(country, t), (450 - t)[:, None])
+
+
+def honest():
+    """On the Tests kept back: how often things given each chance happened, with a range from drawing matches again. [[said, happened, low, high, Tests], ...]"""
+    s = pd.read_parquet(L.OUT / 'final.parquet')
+    w, code = 1 / s.groupby('mid').t.transform('size').to_numpy(), pd.factorize(s.mid)[0]
+    draws = np.random.default_rng(1).multinomial(code.max() + 1, np.full(code.max() + 1, 1 / (code.max() + 1)), 1000)
+    out = {}
+    fine = (0, .05, .2, .4, .6, .8, .95, 1.01)
+    for name, cols, cuts in (('win', (('a', 0), ('b', 2)), fine), ('draw', (('d', 1),), (*fine[:5], 1.01))):               # few Tests were ever nearly sure to be drawn
+        p, y = np.concatenate([s[c] for c, _ in cols]), np.concatenate([(s.end == j) * 1. for _, j in cols])
+        ww, cc, rows = np.tile(w, len(cols)), np.tile(code, len(cols)), []
+        for lo, hi in zip(cuts, cuts[1:]):
+            i = (p >= lo) & (p < hi)
+            n, k = (np.bincount(cc[i], ww[i] * v, code.max() + 1) for v in (1., y[i]))
+            r = 100 * (draws @ k) / np.maximum(draws @ n, 1e-9)
+            rows.append([round(100 * float(np.average(p[i], weights=ww[i])), 1), round(100 * float(k.sum() / n.sum()), 1), *[round(float(x), 1) for x in np.percentile(r, [2.5, 97.5])], int((n > 0).sum())])
+        out[name] = rows
+    return out
+
+
+def write(o, m):
+    """Everything the page loads."""
+    m = m.set_index('mid')
+    said = {(d, frozenset((a, b))): r for d, a, b, r in L.results()[['date', 't1', 't2', 'result']].itertuples(index=False)}
+    rows, swings, spells, back, drawn, wild, years = [], [], [], [], [], [], {}
+    for y in sorted(m.date.str[:4].astype(int).unique()):
+        b = pd.read_parquet(L.OUT / f'balls_{y}.parquet')
+        b['up'], b['bats'], b['bowls'] = moves(b)
+        own = pd.concat([b[b.bats].assign(who=b.striker, u=b.up, bat=1), b[b.bowls].assign(who=b.bowler, u=-b.up, bat=0)])
+        own['side'] = np.where(own.bat == 1, own.side, 1 - own.side)
+        own = own.groupby(['mid', 'who', 'side', 'bat']).u.sum().unstack('bat', fill_value=0.).reset_index()
+        own['u'] = own[0] + own[1]
+        v = b[b.n == 0].copy()
+        g = b.groupby(['mid', 'inn', 'over'], sort=False)                       # in the order they were bowled, as in v
+        v['r'], v['k'] = (g.runs.sum() + g.extras.sum()).to_numpy(), g.kind.agg(lambda x: (x != '').sum()).to_numpy()
+        out = years[int(y)] = {}
+        for x, q in v.groupby('mid', sort=False):
+            f = m.loc[x]
+            result = said[f.date, frozenset((f['first'], f.other))].replace('Match drawn', 'Drawn')
+            inns = []
+            for _, h in q.groupby('inn'):
+                e = h.iloc[-1]
+                inns.append([int(e.side), len(h), int(h.r.sum()), int(e.wkts + e.k), int(e['last'] and not e.over_match and e.wkts + e.k < 10)])
+            best = own[own.mid == x].sort_values('u', ascending=False)
+            stars = [
+                [w, int(i), int(round(u)), int(round(bt)), int(round(bl))] for w, i, u, bt, bl in zip(best.who[:3], best.side[:3], best.u[:3], best[1][:3], best[0][:3])]
+            out[x] = dict(inns=inns, odds=pack(250 * q.a, 250 * q.d, q.r, q.k), stars=stars)
+            rows.append([x, f.date, f['first'], f.other, f.venue.split(',')[0], result, int(f.end)])
+            a, d, n = q.a.to_numpy(), q.d.to_numpy(), len(q)
+            swings += [[x, *r] for r in stars]
+            worth = np.r_[a + d / 2, (1, .5, 0)[int(f.end)]]
+            wild.append([x, int(round(100 * np.abs(np.diff(worth)).sum()))])
+            if f.end != 1:
+                win = a if f.end == 0 else 1 - a - d
+                back.append([x, int(win.argmin()), round(float(win.min()), 4)])
+            else:
+                lose = np.stack([1 - a - d, a])
+                i, j = np.unravel_index(lose.argmax(), lose.shape)
+                drawn.append([x, int(j), round(float(lose.max()), 4), int(i)])
+            k = min(STRETCH, n)
+            jump = worth[k:] - worth[:-k]
+            j = int(np.abs(jump).argmax())
+            spells.append([x, j, int(round(100 * abs(jump[j]))), int(jump[j] < 0)])
+    f = pd.read_parquet(L.OUT / 'final.parquet').groupby('mid')
+    end, low = f.end.first(), {c: f[c].min() <= .05 for c in 'ab'}
+    fell = int(low['a'].sum() + low['b'].sum()), int(((end == 0) & low['a']).sum() + ((end == 2) & low['b']).sum())
+    top = lambda l, key, n=12: sorted(l, key=key)[:n]
+    index = dict(last=str(o.date.max()), old=OLD, stretch=STRETCH, tests=rows, fell=fell, honest=honest(), back=top(back, lambda r: r[2]), drawn=top(drawn, lambda r: -r[2]), spells=top(spells, lambda r: -r[2]),
+                 swings=top(swings, lambda r: -r[3], 20), wild=top(wild, lambda r: -r[1]))
+    dump = lambda f, d: (DEST / f).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    dump('index.json', index)
+    for y, d in years.items():
+        dump(f'{y}.json', d)
+    dump('table.json', table(o, m.reset_index()))
+    verdict = {k: dict(json.load(open(L.OUT / f'{f}.json')), years=[min(y), max(y)]) for k, f, y in (('final', 'final', L.FINAL), ('build', 'dev', L.BUILD))}
+    (DEST / 'check.json').write_text(json.dumps(verdict, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+
+if __name__ == '__main__':
+    o, m = L.read()
+    years = sorted(m.date.str[:4].astype(int).unique())
+    if sys.argv[1] == 'balls':
+        i, n = map(int, sys.argv[2:] or (0, 1))
+        f = L.OUT / 'who.parquet'
+        who = pd.read_parquet(f) if f.exists() else L.people(o, m.copy(), True)
+        f.exists() or who.to_parquet(f)
+        d = deliveries()
+        for y in years[i::n]:
+            balls(o, m, d, who, y).to_parquet(L.OUT / f'balls_{y}.parquet')
+            print(y, flush=True)
+    elif sys.argv[1] == 'write':
+        write(o, m)
