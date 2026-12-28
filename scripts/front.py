@@ -68,6 +68,8 @@ PAGES = {
     'galaxy': ('History', 'The Galaxy', 'Where does he stand among them all?', 'Every Test player is a star, placed by batting, bowling and time.', 'assets/pics/galaxy.webp', '', 'tests'),
     'globe': ('History', 'Test Grounds', 'Where are Test runs hard to get?', 'Every men’s Test ground since 1877, on a globe.', 'assets/pics/globe.webp', '', 'tests'),
     'skyline': ('History', 'Skyline', 'What did that IPL match look like?', 'Any full match since 2008 as a city at night, one building for every ball.', 'assets/pics/skyline.webp', '', 'IPL'),
+    'beat': ('Games', 'Beat the Model', 'Can you beat our forecasts?', 'Call real matches, past and coming, and find out how good your hunches are.',
+             'data/home/beat.svg', 'A slider set at 70%, between a side’s name and a question mark', 'beat'),
     'last-over': ('Games', 'The Last Over', 'Six balls left. Can you finish it?', 'Bat or bowl the end of a real IPL chase.', 'assets/pics/last-over.webp', '', 'IPL'),
     'draft': ('Games', 'The Draft', 'Can you build a better side?', 'Pick from the world’s T20 players, then play the match, a season or a whole career.', 'assets/pics/draft.webp', '', 'leagues'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
@@ -103,6 +105,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
+    'beat': ('ledger', 'greatest-matches'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),

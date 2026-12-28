@@ -1,0 +1,98 @@
+{
+ "tests": {
+  "matches": 237,
+  "first": "2021-01-03",
+  "last": "2026-12-17",
+  "lead": [
+   0.1914,
+   0.1233,
+   0.2546
+  ],
+  "score": 73.3,
+  "favourite": [
+   0.596,
+   0.582
+  ],
+  "offered": true
+ },
+ "t20is": {
+  "matches": 338,
+  "first": "2023-01-03",
+  "last": "2026-12-02",
+  "lead": [
+   0.0557,
+   0.0215,
+   0.0878
+  ],
+  "score": 77.8,
+  "favourite": [
+   0.648,
+   0.639
+  ],
+  "offered": true
+ },
+ "leagues": {
+  "matches": 600,
+  "first": "2021-01-11",
+  "last": "2026-12-16",
+  "lead": [
+   0.007,
+   -0.0036,
+   0.0176
+  ],
+  "score": 75.4,
+  "favourite": [
+   0.562,
+   0.548
+  ],
+  "offered": false
+ },
+ "mid-tests": {
+  "matches": 300,
+  "first": "2009-01-03",
+  "last": "2023-06-01",
+  "lead": [
+   0.3598,
+   0.2948,
+   0.4212
+  ],
+  "score": 77.9,
+  "favourite": [
+   0.677,
+   0.7
+  ],
+  "offered": true
+ },
+ "mid-odis": {
+  "matches": 300,
+  "first": "2009-01-10",
+  "last": "2026-11-18",
+  "lead": [
+   0.1606,
+   0.1166,
+   0.2047
+  ],
+  "score": 82.1,
+  "favourite": [
+   0.729,
+   0.72
+  ],
+  "offered": true
+ },
+ "mid-t20s": {
+  "matches": 400,
+  "first": "2009-04-18",
+  "last": "2026-12-20",
+  "lead": [
+   0.1283,
+   0.0899,
+   0.1652
+  ],
+  "score": 80.9,
+  "favourite": [
+   0.703,
+   0.68
+  ],
+  "offered": true
+ }
+}
