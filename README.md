@@ -657,7 +657,7 @@ python scripts/test_paper.py
 
 ### The Greatest, Your Way
 
-A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's (tested man by man). The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
+A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's, tested man by man. (The first build was made by hand from a copy of the balls that lacks seven of the site's 4,071 ODIs, mostly Afghanistan's, so 52 men are one to seven matches short, and no more than half a win out, until the next weekly refresh.) The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
 
 **The sliders.** `greatest_data.py` sorts each match by home or away, weaker or stronger opponent (Greatest Sides' Elo that morning, against the average side then playing), and ordinary or big (World Cups, Champions Trophies, T20 World Cups, Test Championship finals, and the last Test of a series of three or more still to be won). The dates of the cups are a list in that file: **add each new one by hand**. A slider sets how much such a match counts. "Eras with few sides" marks each year down by how many sides cricket had then, against today.
 

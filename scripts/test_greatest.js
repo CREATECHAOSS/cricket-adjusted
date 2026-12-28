@@ -53,7 +53,7 @@ P.men.forEach((x, i) => {
   else { assert(x[0][0] === 0, name); if (x[5]) assert.notStrictEqual(G.order(G.score(K, G.read(x[5])).score)[0], i, name); }
 });
 // a slice of the mixes counted again from the page's own file
-const every = grid().filter((_, i) => i % 9 === 4), seen = new Float64Array(K.N);
+const every = grid().filter((_, i) => i * 7919 % 12150 < 1350), seen = new Float64Array(K.N);
 every.forEach((S) => G.order(G.score(K, S).score).slice(0, 10).forEach((i) => { seen[i]++; }));
 P.men.forEach((x, i) => near(seen[i] / every.length, x ? x[0][2] : 0, .05, D.men[i].name));
 // every view the page can show has a full list

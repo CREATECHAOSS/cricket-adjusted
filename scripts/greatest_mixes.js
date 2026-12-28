@@ -83,6 +83,10 @@ function believe(M, extra, near) {
       found[i] = top(G.score(M, round).score, 1)[0] === i ? G.write(round) : G.write(found[i].S);
       if (top(G.score(M, G.read(found[i])).score, 1)[0] !== i) found[i] = null;
     }
+    if (!found[i]) for (const [, T] of try_[i]) {                                     // first only once a near miss is put on the page's steps
+      const r = G.read(G.write(T));
+      if (top(G.score(M, r).score, 1)[0] === i) { found[i] = G.write(back(i, r)); if (top(G.score(M, G.read(found[i])).score, 1)[0] !== i) found[i] = G.write(r); break; }
+    }
   }
   return {found, closest: try_.map((t) => (t.length ? t[0] : [0, null])), drawn, climbed};
 }
