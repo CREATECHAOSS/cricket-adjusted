@@ -60,6 +60,7 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
         'scripts/ball_matches.py', 'scripts/last_over.py', 'scripts/wb_wpa.py']),
 }
 BALLS = ['scripts/every_ball.py']
+LONGEST = 1500                     # seconds a step may take
 # Steps in order (a list is run side by side); tests to pass; files they write; scratch they leave; anything they are made from besides the groups.
 # page: its tests read the built page, so that is made first. needs: another page whose scratch it reads. every: days that must pass before it's rebuilt again, for a page that is big or slow and hardly moves.
 EXTRAS = {
@@ -331,6 +332,11 @@ def digest(lines, files):
 
 # ---- rebuild ---------------------------------------------------------------------------------------------------------
 
+def look():
+    """Every data file with its size and time, to see what a step has written."""
+    return {p: (s.st_size, s.st_mtime_ns) for p in (ROOT / 'data').rglob('*') if p.is_file() for s in [p.stat()]}
+
+
 def last_line(error):
     return str(error).strip().splitlines()[-1][:300]
 
@@ -354,8 +360,11 @@ class Runner:
         name = name or Path(script).stem
         t, log = time.perf_counter(), self.logs / f'{name}.log'
         with open(log, 'w', encoding='utf-8') as out:
-            code = subprocess.run([sys.executable, str(ROOT / script), *map(str, args)], cwd=ROOT, env=self.env, stdout=out,
-                                  stderr=subprocess.STDOUT).returncode
+            try:
+                code = subprocess.run([sys.executable, str(ROOT / script), *map(str, args)], cwd=ROOT, env=self.env, stdout=out,
+                                      stderr=subprocess.STDOUT, timeout=LONGEST).returncode
+            except subprocess.TimeoutExpired:                             # a step that hangs mustn't use up the month's minutes
+                code = f'stopped after {LONGEST // 60} minutes'
         took = time.perf_counter() - t
         self.times.append((name, took))
         print(f'  {name:18} {took:6.0f}s' + ('' if code == 0 else f'   FAILED (exit {code})'), flush=True)
@@ -375,16 +384,19 @@ class Runner:
         for name in todo:
             x = EXTRAS[name]
             files = [p for w in x['writes'] for p in sorted(ROOT.glob(w))]
-            old = {p: p.read_bytes() for p in files}
+            old, before = {p: p.read_bytes() for p in files}, look()
             shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # nothing left over from another day's matches
             (ROOT / x['scratch']).mkdir(parents=True)
             try:
                 for step in x['steps']:
                     self(*step.split()) if isinstance(step, str) else self.together(step)
+                stray = {p for p, v in look().items() if before.get(p) != v} - {p for w in x['writes'] for p in ROOT.glob(w)}
                 if x.get('page'):
                     self('build.py', *self.repo)
                 self(x['tests'])
                 good.append(name)
+                if stray:                                                  # it would not go back if this page failed
+                    bad.append(f'{name} was rebuilt, but also wrote what EXTRAS doesn’t list: {", ".join(sorted(p.name for p in stray))}')
             except RuntimeError as e:
                 for p in {q for w in x['writes'] for q in ROOT.glob(w)} - set(old):
                     p.unlink()

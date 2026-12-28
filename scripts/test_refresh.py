@@ -139,6 +139,19 @@ class Extras(unittest.TestCase):
                          {'good.json': 'new', 'good-more.json': 'new', 'breaks.json': 'old', 'fails.json': 'old'})
         self.assertEqual([p.name for p in (self.root / '.refresh').iterdir() if p.name != 'logs'], ['good'])
 
+    def test_a_step_that_hangs_is_stopped_and_an_unlisted_file_is_named(self):
+        (self.root / 'breaks.py').write_text('import time; time.sleep(60)')
+        ra.EXTRAS['good']['writes'] = ['data/good.json']
+        with mock.patch.object(ra, 'LONGEST', 3):
+            good, bad = self.run_all()
+        self.assertEqual(good, ['good'])
+        self.assertIn('breaks.py failed (exit stopped after 0 minutes)', self.logs(bad, 'breaks'))
+        self.assertIn('good-more.json', self.logs(bad, 'good '))
+
+    @staticmethod
+    def logs(bad, name):
+        return next(b for b in bad if b.startswith(name))
+
     def test_without_the_balls_nothing_is_touched(self):
         (self.root / 'balls.py').write_text("raise SystemExit('a bad archive')")
         good, bad = self.run_all()

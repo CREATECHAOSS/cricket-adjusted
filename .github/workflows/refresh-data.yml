@@ -58,7 +58,9 @@ jobs:
 
       - name: Install Chromium
         if: steps.changed.outputs.data == 'true'
-        run: playwright install --with-deps --only-shell chromium
+        run: |      # what it needs from Ubuntu is on GitHub's machines already; --with-deps fetches it again, which has taken up to five minutes
+          playwright install --only-shell chromium
+          python -c "from playwright.sync_api import sync_playwright as s; p = s().start(); p.chromium.launch().close(); p.stop()" || playwright install-deps chromium
 
       - name: Verify
         if: steps.changed.outputs.data == 'true'
