@@ -1,6 +1,7 @@
 """The Selectors: one row for every man in every match, in every kind of cricket on file, with what his batting and bowling were worth.
 
-    python scripts/heavy.py scripts/selectors_data.py        # writes .refresh/selectors/ (git-ignored), about two minutes
+    python scripts/heavy.py scripts/selectors_data.py        # writes .refresh/selectors/ (git-ignored), about a minute
+    python scripts/selectors_data.py --freeze                # once: data/baselines/selectors_people.zip, from the full Kaggle scorecards
 
   apps.parquet    who was in the eleven: Tests since 1877, ODIs since 1971, T20Is between full members since 2005, 11 T20 leagues
   perf.parquet    what he did there. bat and bowl are runs better than an average man in the same match conditions:
@@ -25,8 +26,30 @@ from cricsheet_io import FULL_MEMBERS  # noqa: E402
 from every_ball import FILES, GROUPS, load, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / '.refresh/selectors'
+OUT, FROZEN = ROOT / '.refresh/selectors', ROOT / 'data/baselines/selectors_people.zip'
 WICKET = 7                                                   # what a wicket costs in T20, in runs
+
+
+def freeze():
+    """Once, from the full Kaggle scorecards, which aren't in the repo: every player's name, birth date and style, and every stumping."""
+    with zipfile.ZipFile(root() / 'historical/archive (2).zip') as z:
+        P = pd.read_csv(z.open('players_info.csv'), usecols=['player_id', 'player_name', 'dob', 'batting_style', 'bowling_style'])
+    rows = []
+    for z, card, games, day in (('archive (2).zip', 'test_Batting_Card.csv', 'test_Matches_Data.csv', 'Match Start Date'), ('archive (3).zip', 'odi_Batting_Card.csv', 'odi_Matches_Data.csv', 'Match Date')):
+        with zipfile.ZipFile(root() / 'historical' / z) as f:
+            b, m = pd.read_csv(f.open(card), usecols=['Match ID', 'wicketType', 'fielders']), pd.read_csv(f.open(games), usecols=['Match ID', day])
+        b = b[b.wicketType.astype(str).str.startswith('stump') & b.fielders.notna()].merge(m, on='Match ID')
+        for who, date in zip(b.fielders.astype(str), b[day]):
+            rows += [('k:' + n, date) for n in re.findall(r'\d+', who)[:1]]
+    with zipfile.ZipFile(FROZEN, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for name, d in (('players', P), ('stumpings', pd.DataFrame(rows, columns=['pid', 'date']).drop_duplicates())):
+            z.writestr(zipfile.ZipInfo(f'{name}.csv', (2026, 12, 28, 0, 0, 0)), d.to_csv(index=False, lineterminator='\n'), zipfile.ZIP_DEFLATED)
+    print(len(P), 'players', FROZEN.stat().st_size // 1024, 'KB')
+
+
+def frozen(name):
+    with zipfile.ZipFile(FROZEN) as z:
+        return pd.read_csv(z.open(f'{name}.csv'))
 
 
 def links():
@@ -49,8 +72,7 @@ def afghans(link, apps, names):
     """Cricsheet withholds Afghanistan's matches, so its men's league records have to be tied to their scorecards by name: only where one league
     name fits one Afghan, the busiest of each if there are more."""
     caps = apps[(apps.team == 'Afghanistan') & apps.pid.str.startswith('k:')].pid.value_counts()
-    with zipfile.ZipFile(root() / 'historical/archive (2).zip') as z:
-        P = pd.read_csv(z.open('players_info.csv'), usecols=['player_id', 'player_name'])
+    P = frozen('players')
     full = dict(zip('k:' + P.player_id.astype(int).astype(str), P.player_name.astype(str).str.lower()))
     club = apps[apps.pid.str.startswith('c:') & (apps.fmt == 'LEAGUE')].pid.value_counts()
     by = {}
@@ -150,12 +172,7 @@ def elevens(link):
 def stumpings(link):
     """Every stumping on file: who and when. It is how a wicketkeeper is known, from the day of his first one."""
     rows = []
-    for z, card, games, day in (('archive (2).zip', 'test_Batting_Card.csv', 'test_Matches_Data.csv', 'Match Start Date'), ('archive (3).zip', 'odi_Batting_Card.csv', 'odi_Matches_Data.csv', 'Match Date')):
-        with zipfile.ZipFile(root() / 'historical' / z) as f:
-            b, m = pd.read_csv(f.open(card), usecols=['Match ID', 'wicketType', 'fielders']), pd.read_csv(f.open(games), usecols=['Match ID', day])
-        b = b[b.wicketType.astype(str).str.startswith('stump') & b.fielders.notna()].merge(m, on='Match ID')
-        for who, date in zip(b.fielders.astype(str), b[day]):
-            rows += [('k:' + n, date) for n in re.findall(r'\d+', who)[:1]]
+    rows += frozen('stumpings').itertuples(index=False, name=None)
     for comp in ['TEST', 'ODI', *GROUPS['T20']]:
         with zipfile.ZipFile(root() / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip')) as z:
             for n in z.namelist():
@@ -186,8 +203,7 @@ def main():
     perf['pid'], apps['pid'] = perf.pid.map(whole), apps.pid.map(whole)
     names = {**{tie(k): v for k, v in {**n3, **n4}.items()}, **{whole(k): v for k, v in n2.items()}, **{whole(k): v for k, v in n1.items()}}
     ids = sorted(set(perf.pid) | set(apps.pid))
-    with zipfile.ZipFile(root() / 'historical/archive (2).zip') as z:
-        P = pd.read_csv(z.open('players_info.csv'))
+    P = frozen('players')
     P.index = 'k:' + P.player_id.astype(int).astype(str)
     people = pd.DataFrame(dict(pid=ids))
     people['name'] = people.pid.map(names)
@@ -215,4 +231,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    freeze() if sys.argv[1:] == ['--freeze'] else main()
