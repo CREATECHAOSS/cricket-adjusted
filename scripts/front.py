@@ -23,6 +23,8 @@ PAGES = {
                 'data/home/careers.svg', 'Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record', 'careers'),
     'tests': ('Players', 'Test cricket', 'Who was the best in Tests, era for era?', 'Averages adjusted for the time a man played in, for everybody since 1877. Look anyone up.',
               'data/home/tests.svg', 'Dots for every Test batter by adjusted average, with Bradman far ahead', 'tests'),
+    'greatest': ('Players', 'The Greatest, Your Way', 'Who is the greatest, by what you value?', 'Move the sliders and the list reorders. Then see who comes first in 12,150 other mixes, and what you’d have to believe.',
+                 'data/home/greatest.svg', 'The eight men who are in the ten best under the most mixes of values, and how often each comes first', 'greatest_way'),
     'white-ball': ('Players', 'IPL, T20Is and ODIs', 'Who is worth the most in white-ball cricket?', 'What every ball was worth in runs, added up for each batter and bowler. Look anyone up.',
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
     'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
@@ -93,7 +95,7 @@ DOORS = [
     ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'),)),
     ('Players', 'Ask Cricket', 'Got a question about cricket?', (('ask', 'Ask Cricket'),)),
     ('Players', 'Player ratings', 'Who is the best, era for era?', (('tests', 'Tests'), ('white-ball', 'IPL, T20Is and ODIs'), ('leagues', 'T20 leagues'))),
-    ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'),)),
+    ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'), ('greatest', 'Your way'))),
     ('Players', 'How he plays', 'Who does he play like, and what would he do elsewhere?', (('twins', 'Cricket Twins'), ('one-cricket', 'In other formats'), ('getting-in', 'Getting in'))),
     ('Players', 'The Rivalry Engine', 'Could Bradman have handled Warne?', (('rivalry', 'The Rivalry Engine'),)),
     ('Players', 'Picking the side', 'Did they pick the right men? Would you?', (('selectors', 'The Selectors'), ('selection', 'Pick a side'))),
@@ -118,6 +120,7 @@ DOORS = [
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
+    'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
     'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent',
     'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders', 'twins': 'twins, similar players, plays like, style',
     'one-cricket': 'one cricket, translate, other formats', 'getting-in': 'getting in, set batters, new batters, start of an innings', 'rivalry': 'rivalry, bunnies, bunny, head to head, match-ups, batter against bowler',
@@ -186,7 +189,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
-    'turning': ('greatest-matches', 'last-over'),
+    'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),

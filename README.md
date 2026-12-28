@@ -15,6 +15,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -191,6 +192,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
@@ -653,6 +655,42 @@ The surprise is the one story no page works out. How unlikely it was only choose
 python scripts/heavy.py scripts/paper.py weekly        # one new issue, if there is one
 python scripts/heavy.py scripts/paper_check.py all     # every issue: true on the day they were made, before the pages moved on
 python scripts/test_paper.py
+```
+
+### The Greatest, Your Way
+
+A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's, tested man by man. (The first build was made by hand from a copy of the balls that lacks seven of the site's 4,071 ODIs, mostly Afghanistan's, so 52 men are one to seven matches short, and no more than half a win out, until the next weekly refresh.) The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
+
+**The sliders.** `greatest_data.py` sorts each match by home or away, weaker or stronger opponent (Greatest Sides' Elo that morning, against the average side then playing), and ordinary or big (World Cups, Champions Trophies, T20 World Cups, Test Championship finals, and the last Test of a series of three or more still to be won). The dates of the cups are a list in that file: **add each new one by hand**. A slider sets how much such a match counts. "Eras with few sides" marks each year down by how many sides cricket had then, against today.
+
+**One scale.** There are four figures: Tests and white ball, each for a whole career and for his best five years. Each is divided by the average of the ten best at it under the same settings, so 100 is level with them. A man whose years were mostly before 1975 is judged on Tests, unless the box is unticked.
+
+**What repeats** (odd matches against even ones, men with 40 or more; `check.json`):
+
+| | Tests | ODIs | T20Is |
+|---|---|---|---|
+| All his matches, r | .54 | .70 | .57 |
+| Away, r | .39 | .70 | .50 |
+| Strong opponents, r | .44 | .62 | .46 |
+| Big matches, r | .26 | .22 | .20 |
+| Better away than at home, r (± by luck) | .08 (.14) | .10 (.08) | .17 (.17) |
+| Better against strong sides, r | −.12 (.11) | .13 (.08) | .08 (.16) |
+| Better in big matches, r | .15 (.14) | −.12 (.09) | −.03 (.15) |
+| Best five years above his usual, wins a match: in the half that chose them / in the other | .022 / .002 | .016 / .003 | .017 / .003 |
+
+So those sliders say what a man did there, never that he rose to it. Best years are pulled hard towards his usual: 220 matches of it are added in Tests and 143 in white-ball cricket. That is set by how far real rises repeat across the two halves (r .11 in Tests, .26 in ODIs, .12 in T20Is; each beyond luck).
+
+**Doubt.** A score's range comes from how much a man's own matches vary, each weighed as the sliders weigh it, widened by 1.1 to agree with Match Winners' refitted ranges. It takes his best years as known, so it's a little narrow when they count most. Two men are level unless the odds are 9 in 10 that the one ahead really is.
+
+**Every mix.** 12,150: whole career and Tests each at 0, 25, 50, 75 and 100%; batting and bowling both in full, or one for half; home, weaker opponents and ordinary matches each in full, for half or for a fifth; eras marked down not at all, half or in full; the box ticked or not. The shares depend on that list, which is itself a choice. "What you'd have to believe" looks over the whole of every slider: 40,000 mixes by lot, then a climb for each man who came close, then back towards the middle while he stays first. "No mix we found" isn't proof that none exists.
+
+**Other scales.** Every mix was run again with men scored by how far they differ, by raw wins (a win is a win in any format), and by points for places. The table is on the page: the first man changes in up to a quarter of the mixes, the ten best by about one name.
+
+**No slider for** nerve (six trials, none passed: The Greatest Matches), fielding, keeping and captaincy (not measured), T20 leagues (failed in Match Winners), or whether one era's cricket was better than another's (The Time Machine and The Era Ladder couldn't tell).
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/greatest_data.py       # after wins_data.py and wins.py; runs greatest_mixes.js too, about two minutes
+python scripts/test_greatest.py
 ```
 
 ### The Turning Points

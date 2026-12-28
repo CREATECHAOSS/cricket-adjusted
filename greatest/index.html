@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Greatest, Your Way: who is the greatest cricketer?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who is the greatest, by what you value?">
+<meta property="og:description" content="Move the sliders, and see who comes first in 12,150 other mixes.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/greatest/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/greatest.png?v=096e1306">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who is the greatest, by what you value: Move the sliders, and see who comes first in 12,150 other mixes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Peak or long career, Tests or white ball, batting or bowling? Say what you value and see who comes first, then how often each man does in 12,150 other mixes.">
+<link rel="stylesheet" href="../assets/site.css?v=0a91bde6">
+<script>window.GREATEST = {"men": "../data/greatest/men.json?v=05fb145d", "page": "../data/greatest/page.json?v=5e0344dc", "year": 2026};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <a href="../wins/" data-in>Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which ball decided it?</small></a>
+      <a href="../captains-call/">The captain’s call <small>Declare or bat on? What if it rains?</small></a>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="Match Winners"><a href="../wins/">Match Winners</a><a href="../greatest/" aria-current="page">Your way</a></nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- The Greatest, Your Way: Match Winners' figures, weighed as the reader likes. Drawn by assets/greatest.js from data/greatest/ (scripts/greatest_data.py, greatest_mixes.js). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.gy{display:flex;flex-direction:column;gap:44px}
+.gy [hidden]{display:none!important}
+.gy-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gy-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.gy button{font:inherit;color:inherit;cursor:pointer}
+.gy-chips{display:flex;flex-wrap:wrap;gap:8px}
+.gy-chips button,.gy-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.gy-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.gy-more{align-self:flex-start;padding:8px 18px}
+.gy-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start}
+.gy-set{display:grid;gap:6px;padding:18px 20px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel)}
+.gy-set div{display:grid;gap:1px;padding:7px 0;border-bottom:1px solid var(--color-border-line)}
+.gy-set label{font-weight:600;font-size:15px}
+.gy-set input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
+.gy-ends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--color-fg-muted)}
+.gy-set output{font-size:13.5px;line-height:1.4;color:var(--accent)}
+.gy-set .gy-tick{display:flex;gap:10px;align-items:center;min-height:44px;border:0;font-weight:400;font-size:14px;line-height:1.4}
+.gy-tick input{flex:none;width:20px;height:20px;accent-color:var(--accent)}
+.gy-panel .gy-more{justify-self:start}
+.gy-set .gy-top{display:none}
+.gy-first{margin:0;font:600 22px/1.3 var(--font-anthropic-serif)}
+.gy-list{display:grid;margin:0;padding:0;list-style:none}
+.gy-list li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+.gy-list span{color:var(--color-fg-muted);font-variant-numeric:tabular-nums;font-size:14px}
+.gy-list b{font-weight:600;font-size:15.5px}
+.gy-list b small{margin-left:6px;font-weight:400;font-size:12.5px;color:var(--color-fg-muted)}
+.gy-list em{font-style:normal;font-variant-numeric:tabular-nums;font-size:15px}
+.gy-list i{position:relative;grid-column:2/-1;height:8px;border-radius:4px;background:var(--cds-chart-grid)}
+.gy-list i>b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--cds-chart-muted)}
+.gy-list .is-level i>b{background:var(--accent)}
+.gy-list i>u{position:absolute;top:3px;height:2px;background:var(--color-fg)}
+.gy-scroll{overflow-x:auto}
+.gy-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.gy-scroll th,.gy-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.gy-scroll thead th{font-weight:600;font-size:13.5px}
+.gy-scroll tbody th{font-weight:600}
+.gy-scroll .is-n{text-align:right}
+.gy .gy-who select{width:100%;max-width:420px;height:46px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.gy-who{display:grid;gap:5px;font-size:13.5px;color:var(--color-fg-muted)}
+.gy-panel{display:grid;gap:12px;padding:20px 22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel)}
+.gy-panel h3{margin:0;font:600 22px/1.3 var(--font-anthropic-serif)}
+.gy-panel p{margin:0;max-width:68ch;line-height:1.55}
+.gy-panel ul,.gy-facts{display:grid;gap:8px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+.gy-share{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (max-width:820px){
+  .gy-two{grid-template-columns:minmax(0,1fr);gap:18px}
+  .gy-set{padding:12px 14px}
+  .gy-panel{padding:16px 14px}
+  .gy-now{order:-1}
+  .gy-set .gy-top{display:block;position:sticky;top:0;z-index:2;margin:-12px -14px 0;padding:10px 14px;border-bottom:1px solid var(--color-border-line);border-radius:14px 14px 0 0;background:var(--color-panel);font-size:14px;line-height:1.4}
+  .gy-scroll th,.gy-scroll td{padding-right:9px}
+}
+</style>
+
+<div class="tc gy" data-theme="editorial" id="gy">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Greatest, Your Way</p>
+    <h1 class="tc-title">Who is the greatest cricketer?</h1>
+    <p class="tc-lede">It depends what you value. So move the sliders and see who comes first. We also tried 12,150 mixes of values, to find who is great however you look at it and who needs one view.</p>
+  </header>
+
+  <section class="gy-sec" id="gy-yours">
+    <h2 class="tc-h2">Say what you value</h2>
+    <div class="gy-chips" id="gy-chips" role="group" aria-label="Ready-made views"></div>
+    <div class="gy-two">
+      <div class="gy-set" id="gy-set"></div>
+      <div class="gy-sec gy-now">
+        <p class="gy-first" id="gy-first" aria-live="polite"></p>
+        <ol class="gy-list" id="gy-list"></ol>
+        <p class="tc-note">100 means level with the ten best at everything you asked for. The thin line is a 90% range. Men in colour can’t be told apart from the first.</p>
+        <div class="gy-share"><button type="button" class="gy-more" id="gy-longer">Show 30</button><button type="button" class="gy-more" id="gy-link">Copy a link to this view</button><span class="tc-note" id="gy-copied" role="status"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gy-sec">
+    <h2 class="tc-h2">Great however you look at it</h2>
+    <p>We tried 12,150 reasonable mixes. Muthiah Muralidaran comes first most often, in 30% of them. Shaun Pollock is in the top ten most often, in 81%. 24 men come first in at least one, and nobody in half. Every mix here counts both batting and bowling, one of them perhaps for half, which helps the men who did both.</p>
+    <div class="gy-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col" class="is-n">First</th><th scope="col" class="is-n">Top five</th><th scope="col" class="is-n">Top ten</th><th scope="col" class="is-n">First, or level with him</th></tr></thead><tbody id="gy-many"></tbody></table></div>
+    <button type="button" class="gy-more" id="gy-all">Show more</button>
+    <p class="tc-note">Share of the 12,150 mixes. This isn’t the chance that he is the greatest: another person would try other mixes and get other shares.</p>
+  </section>
+
+  <section class="gy-sec">
+    <h2 class="tc-h2">What you’d have to believe</h2>
+    <p>For each man we looked for the mix nearest the middle that puts him first, over the whole of every slider. 48 of the 2,102 men have one. For the rest we found none in 44,051 tries, though a rare one could have slipped past.</p>
+    <div class="gy-chips" id="gy-names" role="group" aria-label="Players"></div>
+    <label class="gy-who">Or anyone who comes near the top of some mix<select id="gy-man"></select></label>
+    <div class="gy-panel" id="gy-need" aria-live="polite"></div>
+  </section>
+
+  <section class="gy-sec">
+    <h2 class="tc-h2">What the sliders weigh</h2>
+    <p>This is a choice, not a forecast, so there is nothing for it to get right or wrong. What it weighs is another matter, and we checked that.</p>
+    <ul class="gy-facts"><li>Every slider weighs one figure, from <a href="../wins/">Match Winners</a>: how many more matches his side won because it had him and not a stand-in. It is set against his own time, and counts men’s Tests, ODIs and T20Is between the full members.</li><li><b>Best years</b> are the five in a row that lift him most. They are mostly luck. In Tests, men’s best five years stood 0.022 wins a match above their usual in half of the matches, and only 0.002 in the other half. Some rises are real, so we count them, but pulled well back towards his usual.</li><li><b>Away</b> and <b>strong opponents</b> count what he did there. They don’t say he rose to it: being better there than elsewhere hardly shows up again in his other matches.</li><li><b>Big matches</b> are World Cups, Champions Trophies, T20 World Cups, Test Championship finals and the last Test of a series that could still be won: 331 of 2,643 Tests, 489 of 4,064 ODIs and 218 of 1,113 T20Is. They are few, so the ranges are wide.</li><li><b>Eras with few sides</b> marks a year down by how few sides were playing, against today. Whether old cricket was weaker is your call; our figures can’t tell.</li></ul>
+    <h3 class="tc-h3">Sliders you won’t find</h3>
+    <ul class="gy-facts"><li><b>Nerve.</b> We tried six ways to find men who are better when it matters most, and none passed. So “big matches” means results in them, never nerve.</li><li><b>Fielding, keeping and captaincy.</b> The records don’t say enough about them to put them in wins. That is hard on Gilchrist, Sobers and Brearley.</li><li><b>The IPL and other T20 leagues.</b> Match Winners’ figures failed their test there.</li><li><b>How good the cricket was.</b> We couldn’t show that men of one era would beat men of another, so there is no slider that pretends to.</li></ul>
+    <h3 class="tc-h3">Does the scale matter?</h3>
+    <p>A win in a Test, a win in a T20I and a good five years aren’t the same thing, so something has to put them on one scale. Ours sets the ten best men at each to 100. We ran every mix again on three other scales.</p>
+    <div class="gy-scroll"><table><thead><tr><th scope="col">Another scale</th><th scope="col" class="is-n">Same man first</th><th scope="col" class="is-n">Same men in the top ten</th></tr></thead><tbody><tr><th scope="row">By how far men differ</th><td class="is-n">96%</td><td class="is-n">9.7 of 10</td></tr><tr><th scope="row">A win is a win, in any format</th><td class="is-n">80%</td><td class="is-n">8.9 of 10</td></tr><tr><th scope="row">Points for places, 1st to 100th</th><td class="is-n">75%</td><td class="is-n">8.8 of 10</td></tr></tbody></table></div>
+    <p class="tc-note"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-greatest-your-way">How it is worked out</a>.</p>
+  </section>
+</div>
+<script src="../assets/greatest-core.js?v=c1585be7" defer></script>
+<script src="../assets/greatest.js?v=940a2ac3" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
+</footer>
+</main>
+</body>
+</html>
