@@ -25,6 +25,7 @@ FIRST = {   # the nine of 28 December 2026. Held here as well, so a file and its
     'perfect-innings': 'd1e9c5b9300a02a8f23801e97f72437dfb62f716bc928e8eb936f5b63f40d714',
     '2027Q1-matches': 'f07ece88e23eb19472f3270892f2dad9deeb59d954f897b34f7ba6f991c1ceb1',
     '2027Q1-men': '4e6fe4963f9664b0e497e9c2eb6f3e7b3e4333546baa1ffce798ae72e811569e',
+    'wtc-2027': '717ccf584a5602b84ae0b2228f9f2c3612f607a55fc35c67c267a732468ffb20',
     't20-pace-2026': 'f0c90e6b77f95991771031aec33547616cc86e5de0c09ea4a7bd3d0125e8ad82',
 }
 

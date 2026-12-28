@@ -13,6 +13,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
@@ -80,6 +81,7 @@ python scripts/verify_refresh.py
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
   | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
+  | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
@@ -146,6 +148,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
@@ -510,11 +513,54 @@ Tests and T20 internationals stay "on trial", because Greatest Sides' ratings fa
 
 Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 for a quarter of his last year, wickets by 3.8 against 4.6. The 80% ranges held 81% and 83% of the time. Most misses are above the range, since nobody can make fewer than 0.
 
-**Nothing changes.** `lock()` refuses to write a file twice. `test_ledger.py` checks each file against its fingerprint, the fingerprints against the last commit, and the first eight against copies of its own. If a refresh misses the week before a quarter, its matches are frozen late, for later days only, and its men are skipped. Marks are worked out again each week, because Cricsheet corrects scorecards, but the refresh stops if marks go missing.
+**Nothing changes.** `lock()` refuses to write a file twice. `test_ledger.py` checks each file against its fingerprint, the fingerprints against the last commit, and the first nine against copies of its own. If a refresh misses the week before a quarter, its matches are frozen late, for later days only, and its men are skipped. Marks are worked out again each week, because Cricsheet corrects scorecards, but the refresh stops if marks go missing.
 
 ```bash
 python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
 python scripts/test_ledger.py
+```
+
+### The Road to the Final
+
+Who reaches the World Test Championship final at The Oval in June 2027, and which Tests decide it? From Tests up to 21 December 2026, with 17 of 71 still to come:
+
+| | Points won | Likely finish (8 times in 10) | Reach the final | Win it |
+|---|---|---|---|---|
+| South Africa | 70.0% | 60 to 79% | 92% | 39% |
+| New Zealand | 63.3% | 52 to 71% | 64% | 26% |
+| Australia | 62.2% | 49 to 67% | 36% | 17% |
+| India | 48.7% | 41 to 59% | 9% | 4% |
+
+England have about 1 chance in 1,000 and the other four none to speak of. The two Tests left between Australia and New Zealand matter most. New Zealand's chance is 48% if Australia win one and 90% if New Zealand do. About 14% of finals are drawn, and then nobody is counted as winning. This forecast is frozen in The Ledger as `wtc-2027`. The page itself moves every Monday.
+
+**The table.** Results come from our own scorecards. Cricsheet doesn't say which Tests count, what is still to come or who was docked points, so `wtc_data.py` read those on 28 December 2026 from Wikipedia's pages, which cite the ICC and ESPNcricinfo. With them our table gives every figure of the published ones, for this championship and the three before it. England have been docked 14 points, Pakistan 24, Sri Lanka 15 and West Indies 2. Pakistan v New Zealand in March had no dates or grounds yet.
+
+**The odds** are The Ledger's for a single Test: past results, home, and how often Tests are drawn in that country. They passed their own test on 237 Tests of 2021 to 2026. The rest of the championship is played out 200,000 times. Inside each run a side that wins gets stronger, which did a little better than fixed strengths in practice. `assets/wtc-core.js` does the sums for the page, the forecast and the test alike.
+
+**The test.** The rule was committed (0497dda) before the finished championships were looked at. Each was stopped when a quarter, half, three quarters and nine tenths of its Tests had been played, using only what was known then. The figures are the mean squared miss over 9 sides and 4 stops, and lower is better:
+
+| | Ours | Nine equal sides | The table as it stood |
+|---|---|---|---|
+| 2019–21 | .069 | .085 | .095 |
+| 2021–23 | .039 | .085 | .127 |
+| 2023–25 | .053 | .099 | .127 |
+| **All three** | **.054** | **.089** | **.116** |
+
+It passed: ahead of both, in all three. But three championships are only three pairs of finalists.
+
+- On ten as-if championships from 1999 to 2019, used for practice, the lead was much smaller: .094, against .099 for equal sides and .121 for the table.
+- The table's rival figure is flattered. The chance it gives the top two was picked knowing the answers.
+- The rewound seasons know which Tests were played in the end, which nobody did in the pandemic. The Elo's settings were chosen on Tests up to 2020, so 2019–21 isn't quite unseen.
+- The chance of winning the final rests on the odds for a single Test and can't be tested further.
+
+**What it can't know:** injuries, who is picked, and points still to be docked for slow over rates.
+
+**By hand.** When a side is docked points, or a Test is moved or called off, change `data/wtc/cycles.json` (or save the four pages again and run `wtc_data.py`). A Test with no scorecard 12 days after it began is named on the page.
+
+```bash
+python scripts/wtc.py weekly           # needs .refresh/sides, from sides_data.py
+python scripts/wtc_model.py practice   # the as-if championships; `final` was the one look
+python scripts/test_wtc.py
 ```
 
 ### World Cup 2027

@@ -192,6 +192,31 @@ def mark_world_cup(F, today, data=None):
     return dict(yes_no=world_cup(events, F))
 
 
+def championship(F, final):
+    """final: {date, teams, winner} of the World Test Championship's final, or None if it isn't on file yet."""
+    rows = []
+    for k, yes in (('reach the Test Championship final', set(final['teams'])), ('win the Test Championship', {final['winner']})) if final else ():
+        for side, v in F['sides'].items():
+            p, q = v[0::2] if k.startswith('reach') else v[1::2]
+            rows.append(row(f'{side} to {k}', final['date'], p if side in yes else 1 - p, q if side in yes else 1 - q, result='Yes' if side in yes else 'No', chances=[[p, int(side in yes)]]))
+    return rows
+
+
+def mark_championship(F, today, data=None):
+    if str(today) < F['first']:
+        return {}
+    from every_ball import root
+    final = None
+    with ZipFile(root() / 'tests_json.zip') as z:
+        for f in z.namelist():
+            if f.endswith('.json'):
+                i = json.loads(z.read(f))['info']
+                e = i.get('event') or {}
+                if F['first'] <= i['dates'][0] <= F['last'] and e.get('name') == 'ICC World Test Championship' and e.get('stage') == 'Final' and i.get('gender') == 'male':
+                    final = dict(date=i['dates'][0], teams=i['teams'], winner=i.get('outcome', {}).get('winner'))
+    return dict(yes_no=championship(F, final))
+
+
 def mark_scout(F, today, data=None):
     """Internationals for a full member since the list was made; T20Is between full members only."""
     n = Counter()
@@ -248,7 +273,7 @@ def mark_pace(F, today, data=None):
     return dict(ranges=rows) if rows else {}
 
 
-MARKERS = dict(pace=mark_pace, matches=mark_matches, men=mark_men, cup=mark_world_cup, scout=mark_scout, careers=mark_careers)
+MARKERS = dict(pace=mark_pace, matches=mark_matches, men=mark_men, cup=mark_world_cup, wtc=mark_championship, scout=mark_scout, careers=mark_careers)
 
 
 def total(done):
