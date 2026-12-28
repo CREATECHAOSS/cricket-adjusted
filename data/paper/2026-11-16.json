@@ -1,0 +1,206 @@
+{
+ "id": "2026-11-16",
+ "made": "2026-12-28",
+ "from": "2026-11-10",
+ "to": "2026-11-16",
+ "title": "10 to 16 November 2026",
+ "notes": [
+  "1 Test, 4 ODIs and 38 T20 league matches ended in these 7 days."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "Match of the week",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=SMA-1546693",
+   "head": "Hyderabad (India) win by 1 wicket",
+   "text": [
+    "Hyderabad (India) beat Chhattisgarh by 1 wicket in the Syed Mushtaq Ali Trophy at Eden Gardens, 16 November.",
+    "The chances moved 1.7 times as much as in the usual T20.",
+    "Their chance was never below 36%.",
+    "The ball that swung it most: Sourabh Majumdar to Tanay Thyagarajan. It went for 6 runs, and Hyderabad (India)’s chance went from 50% to 98%.",
+    "2 T20 league matches aren’t in The Greatest Matches, so they weren’t in the running."
+   ],
+   "match": "SMA-1546693"
+  },
+  {
+   "key": "upset",
+   "label": "Biggest upset",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Jammu & Kashmir beat Tamil Nadu",
+   "text": [
+    "Jammu & Kashmir won by 6 runs in the Syed Mushtaq Ali Trophy at Holkar Cricket Stadium, 16 November.",
+    "Our odds, worked out afterwards from earlier matches only, gave Jammu & Kashmir 28%."
+   ],
+   "after": true,
+   "match": "SMA-1546683"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 29, wrong 8",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 29 of 37 matches.",
+    "We had no odds for the other 6."
+   ],
+   "after": true,
+   "rows": [
+    [
+     1,
+     "Mizoram v Baroda",
+     "Baroda won",
+     "84% Baroda"
+    ],
+    [
+     1,
+     "Mizoram v Jharkhand",
+     "Jharkhand won",
+     "83% Jharkhand"
+    ],
+    [
+     1,
+     "Sikkim v Services",
+     "Services won",
+     "79% Services"
+    ],
+    [
+     0,
+     "Jammu & Kashmir v Tamil Nadu",
+     "Jammu & Kashmir won",
+     "72% Tamil Nadu"
+    ],
+    [
+     0,
+     "Puducherry v Maharashtra",
+     "Puducherry won",
+     "68% Maharashtra"
+    ],
+    [
+     0,
+     "Railways v Bihar",
+     "Bihar won",
+     "58% Railways"
+    ]
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#k:94319",
+   "head": "Xavier Bartlett",
+   "text": [
+    "Xavier Bartlett of Australia took 4 wickets in 2 internationals.",
+    "The Scout gives him a 71% chance of 30 or more internationals in five years, with a range of 67 to 77%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "k:94319"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/",
+   "head": "Manisankar Murasingh, 6 for 33",
+   "text": [
+    "He took them for Tripura against Puducherry in the Syed Mushtaq Ali Trophy at Punjab Cricket Association IS Bindra Stadium, 16 November.",
+    "In 37 earlier T20 spells on file he had never taken more than 2, and he took 0.7 on average."
+   ],
+   "man": "52cb36a0",
+   "match": "SMA-1546688",
+   "what": "bowl"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#TEST-bat/5f26f677",
+   "head": "Ben Duckett",
+   "text": [
+    "He runs a two or a three off 6.3 of every 100 balls in Tests. The usual is 4.6.",
+    "Only two men on its list have a higher figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "TEST-bat",
+    "Running twos",
+    "5f26f677",
+    "most",
+    2
+   ]
+  }
+ ],
+ "matches": [
+  "ODI-1528703",
+  "ODI-1539440",
+  "TEST-1550711",
+  "SMA-1546659",
+  "SMA-1546660",
+  "SMA-1546661",
+  "SMA-1546662",
+  "SMA-1546663",
+  "SMA-1546664",
+  "SMA-1546665",
+  "SMA-1546666",
+  "SMA-1546667",
+  "SMA-1546668",
+  "SMA-1546669",
+  "SMA-1546670",
+  "SMA-1546671",
+  "SMA-1546672",
+  "SMA-1546673",
+  "SMA-1546674",
+  "SMA-1546675",
+  "SMA-1546676",
+  "SMA-1546677",
+  "ODI-1528704",
+  "ODI-1539441",
+  "SMA-1546678",
+  "SMA-1546679",
+  "SMA-1546680",
+  "SMA-1546681",
+  "SMA-1546682",
+  "SMA-1546683",
+  "SMA-1546684",
+  "SMA-1546685",
+  "SMA-1546686",
+  "SMA-1546687",
+  "SMA-1546688",
+  "SMA-1546689",
+  "SMA-1546690",
+  "SMA-1546691",
+  "SMA-1546692",
+  "SMA-1546693",
+  "SMA-1546694",
+  "SMA-1546695",
+  "SMA-1546696"
+ ],
+ "after": true,
+ "wtc": [
+  0.5905,
+  0.0015,
+  0.0008,
+  0.0914,
+  0.3851,
+  0.0,
+  0.9308,
+  0.0,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}

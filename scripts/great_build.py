@@ -1,6 +1,8 @@
 """The Greatest Matches' files for the page, from the chances after every ball. After great_model.py states and around, and great_tests.py:
 
     python scripts/heavy.py --need 2 scripts/great_build.py       # data/greatest-matches/*.json and data/home/greatest-matches.svg
+    python scripts/heavy.py --need 2 scripts/great_build.py new   # what the refresh runs: only matches that aren't on the page yet. The rest keep
+                                                                  # the chances they were published with, which would all move a hair every week
 
 index.json   one row a match: who, when, which tournament, how much it swung, how lost the winner was, how alive the loser was at the end
 <set>.json   a year of a format or a season of a league, loaded when one of its matches is opened: the chances after every ball
@@ -9,6 +11,7 @@ river of 2,000 balls would mostly add up the model's own flicker.
 """
 import base64
 import json
+import sys
 import zipfile
 
 import numpy as np
@@ -162,13 +165,21 @@ def picture(rec):
     (HERE.parent / 'data/home/greatest-matches.svg').write_text(svg, encoding='utf-8', newline='\n')
 
 
-def main():
+def published():
+    """What the page has now: its index, {match: row} and {set: {match: chances}}."""
+    old = json.loads((DEST / 'index.json').read_text(encoding='utf-8'))
+    return old, {r[1]: r for r in old['rows']}, {f.stem: json.loads(f.read_text(encoding='utf-8')) for f in DEST.glob('*-*.json')}
+
+
+def main(only_new=False):
     DEST.mkdir(exist_ok=True)
+    was, kept, had = published() if only_new else ({}, {}, {})
+    seen = set()
     for f in DEST.glob('*.json'):
         f.stem in ('nerve', 'test') or f.unlink()
     C, sets, rows, tops = cards(), {}, [], dict(bat=[], bowl=[])
     label = labeller([('T20I' if k[0] == 'T20I' else k[0], v['date'], *v['teams'], v['event'], v['stage']) for k, v in C.items() if k[0] in ('TEST', 'ODI', 'T20I')])
-    names = dict(team=[], ground=[], event=[], round=['', 'final', 'semi-final', 'quarter-final'])
+    names = was.get('names') or dict(team=[], ground=[], event=[], round=['', 'final', 'semi-final', 'quarter-final'])
     where = {k: {n: i for i, n in enumerate(v)} for k, v in names.items()}
 
     def code(k, n):
@@ -178,6 +189,9 @@ def main():
         return where[k][n]
 
     def add(g, comp, mid, date, a, b, won, text, venue, c, swing, low, last, big, rec):
+        if f'{comp}-{mid}' in kept:
+            seen.add(f'{comp}-{mid}')
+            return
         if comp in LEAGUE:
             event, stage = f"{LEAGUE[comp]} {c['season'].replace('/', '–')}", ROUND.get((c.get('stage') or '').lower(), '')
         else:
@@ -190,12 +204,19 @@ def main():
     for g in ('ODI', 'T20'):
         white(g, C, add, tops)
         print(g, len(rows), flush=True)
-    usual = {g: float(np.mean([r[10] for r in rows if r[0] == g])) for g in GROUPS}
+    usual = was.get('usual') or {g: float(np.mean([r[10] for r in rows if r[0] == g])) for g in GROUPS}
+    print(len(rows), 'new matches,', len(seen), 'kept,', len(kept) - len(seen), 'gone from the files', flush=True)
     for r in rows:
         r[10] = round(100 * r[10] / usual[r[0]])
         for i, side in ((0, names['team'][r[3]]), (1, names['team'][r[4]])):                # results are told without the name: it's a side of the row
             r[6] = r[6].replace(f'{side} won', f'{i} won', 1) if r[6].startswith(side + ' won') else r[6]
+    rows += [r for k, r in kept.items() if k in seen]
+    for k, v in had.items():
+        stay = {m: x for m, x in v.items() if f'{k.rsplit("-", 1)[0]}-{m}' in seen}
+        if stay:
+            sets[k] = {**stay, **sets.get(k, {})}
     rows.sort(key=lambda r: (-r[10], r[1]))
+    tops = {k: [x for x in v if x[2] not in kept] + [x for x in was.get('balls', {}).get(k, []) if x[2] in seen] for k, v in tops.items()}
     top = {k: [[round(x[0], 1), *x[1:]] for g in GROUPS for x in sorted((x for x in v if x[1] == g), key=lambda x: -x[0])[:25]] for k, v in tops.items()}
     dump = lambda f, d: (DEST / f'{f}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     if (OUT / 'test_second.json').exists():                                  # after the tests. Any other run leaves what they found as published
@@ -210,4 +231,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1:] == ['new'])

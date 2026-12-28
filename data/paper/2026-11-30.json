@@ -1,0 +1,247 @@
+{
+ "id": "2026-11-30",
+ "made": "2026-12-28",
+ "from": "2026-11-24",
+ "to": "2026-11-30",
+ "title": "24 to 30 November 2026",
+ "notes": [
+  "1 Test, 3 T20 internationals and 46 T20 league matches ended in these 7 days."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "Match of the week",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=SMA-1546766",
+   "head": "Chhattisgarh beat Goa by 4 wickets",
+   "text": [
+    "They met in the Syed Mushtaq Ali Trophy at Jadavpur University Campus 2nd Ground, 24 November.",
+    "The chances moved 1.9 times as much as in the usual T20.",
+    "Their chance was 23% at its lowest.",
+    "The ball that swung it most: Felix Alemao to Vijay Yadav. It went for 6 runs, and Chhattisgarh’s chance went from 52% to 97%.",
+    "1 T20 international and 1 T20 league match aren’t in The Greatest Matches, so they weren’t in the running."
+   ],
+   "match": "SMA-1546766"
+  },
+  {
+   "key": "upset",
+   "label": "Biggest upset",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Andhra beat Mumbai",
+   "text": [
+    "Andhra won by 4 wickets in the Syed Mushtaq Ali Trophy at Vidarbha Cricket Association Ground, 30 November.",
+    "Our odds, worked out afterwards from earlier matches only, gave Andhra 31%."
+   ],
+   "after": true,
+   "match": "SMA-1546789"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 29, wrong 17",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 29 of 46 matches.",
+    "We had no odds for the other 3."
+   ],
+   "after": true,
+   "rows": [
+    [
+     1,
+     "Mizoram v Uttar Pradesh",
+     "Uttar Pradesh won",
+     "87% Uttar Pradesh"
+    ],
+    [
+     1,
+     "Bangladesh v South Africa",
+     "South Africa won",
+     "86% South Africa"
+    ],
+    [
+     1,
+     "Chandigarh v Mizoram",
+     "Chandigarh won",
+     "82% Chandigarh"
+    ],
+    [
+     0,
+     "Mumbai v Andhra",
+     "Andhra won",
+     "69% Mumbai"
+    ],
+    [
+     0,
+     "Services v Meghalaya",
+     "Meghalaya won",
+     "66% Services"
+    ],
+    [
+     0,
+     "Madhya Pradesh v Puducherry",
+     "Puducherry won",
+     "66% Madhya Pradesh"
+    ]
+   ]
+  },
+  {
+   "key": "final",
+   "label": "Road to the final",
+   "page": "wtc",
+   "href": "wtc/",
+   "head": "South Africa up to 97%",
+   "text": [
+    "South Africa beat Bangladesh by an innings and 219 runs.",
+    "These are the chances of reaching the World Test Championship final in June 2027. They were worked out afterwards."
+   ],
+   "after": true,
+   "moves": [
+    [
+     "South Africa",
+     "96%",
+     "97%"
+    ]
+   ]
+  },
+  {
+   "key": "records",
+   "label": "A record falls",
+   "page": "records",
+   "href": "records/",
+   "head": "Adil Rashid takes a record",
+   "text": [
+    "The most T20I matches is now 150. The old one was Rohit Sharma’s, 149."
+   ],
+   "record": [
+    "t20i",
+    "caps",
+    "Adil Rashid"
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#c:cd56a813",
+   "head": "Jaker Ali",
+   "text": [
+    "Jaker Ali of Bangladesh made 3 runs in 1 international.",
+    "The Scout gives him an 82% chance of 30 or more internationals in five years, with a range of 79 to 85%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "c:cd56a813"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/#wiaan-mulder",
+   "head": "Wiaan Mulder, 7 for 31",
+   "text": [
+    "He took them for South Africa against Bangladesh in a Test at SuperSport Park, 23 to 25 November.",
+    "In 48 earlier Test spells on file he had never taken more than 4, and he took 1.0 on average."
+   ],
+   "man": "c96f6ac5",
+   "match": "TEST-1525663",
+   "what": "bowl"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#T20-bat/50c6bc2b",
+   "head": "Liam Livingstone",
+   "text": [
+    "49 of every 100 boundaries he hits in T20s are sixes. The usual is 31.",
+    "Only three men on its list have a higher figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "T20-bat",
+    "Six or four?",
+    "50c6bc2b",
+    "most",
+    3
+   ]
+  }
+ ],
+ "matches": [
+  "ILT-1557447",
+  "SMA-1546754",
+  "SMA-1546755",
+  "SMA-1546756",
+  "SMA-1546757",
+  "SMA-1546758",
+  "SMA-1546759",
+  "SMA-1546760",
+  "SMA-1546761",
+  "SMA-1546762",
+  "SMA-1546763",
+  "SMA-1546764",
+  "SMA-1546765",
+  "SMA-1546766",
+  "SMA-1546767",
+  "SMA-1546768",
+  "SMA-1546769",
+  "SMA-1546770",
+  "T20I-1528707",
+  "ILT-1557448",
+  "TEST-1525663",
+  "ILT-1557449",
+  "SMA-1546771",
+  "SMA-1546772",
+  "SMA-1546773",
+  "SMA-1546774",
+  "SMA-1546775",
+  "SMA-1546776",
+  "SMA-1546777",
+  "SMA-1546778",
+  "SMA-1546779",
+  "SMA-1546780",
+  "SMA-1546781",
+  "SMA-1546782",
+  "SMA-1546783",
+  "SMA-1546784",
+  "SMA-1546785",
+  "SMA-1546786",
+  "ILT-1557450",
+  "T20I-1528708",
+  "ILT-1557451",
+  "ILT-1557452",
+  "ILT-1557453",
+  "ILT-1557454",
+  "T20I-1528709",
+  "ILT-1557455",
+  "SMA-1546787",
+  "SMA-1546788",
+  "SMA-1546789",
+  "SMA-1546790"
+ ],
+ "after": true,
+ "wtc": [
+  0.6292,
+  0.0,
+  0.0005,
+  0.078,
+  0.3181,
+  0.0,
+  0.9743,
+  0.0,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}

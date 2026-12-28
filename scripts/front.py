@@ -16,6 +16,8 @@ PAGES = {
             'data/home/ask.svg', 'A question typed in a box, the choices it was read as, and a short list with a range on each man', 'ask'),
     'wins': ('Players', 'Match Winners', 'Who won the most matches for his side?', 'How many more his side won because it had him and not a stand-in. Tests, ODIs and T20Is.',
              'data/home/wins.svg', 'The nine players who won their sides the most matches, with a range on each', 'wins'),
+    'paper': ('Next', 'The Monday Paper', 'What happened in cricket this week?', 'The match of the week, the upsets, our forecasts marked and a newcomer to watch. A new issue every week.',
+              'data/home/paper.svg', 'A newspaper’s front page, with a line of a match’s chances across it', 'paper'),
     'careers': ('Next', 'Career Forecasts', 'Will Root pass Tendulkar?', 'Every active player’s career played forward 4,000 times, and which run records may fall.',
                 'data/home/careers.svg', 'Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record', 'careers'),
     'tests': ('Players', 'Test cricket', 'Who was the best in Tests, era for era?', 'Averages adjusted for the time a man played in, for everybody since 1877. Look anyone up.',
@@ -108,6 +110,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'beat': ('ledger', 'greatest-matches'),
+    'paper': ('ledger', 'greatest-matches'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
@@ -247,6 +250,14 @@ def results():
     out.append(dict(page='stat-machine', q='How many cricket stats mean something?', big=f'{k["confirmed"]} of {k["tried"]:,}', what='made-up stats were left once each had to repeat itself and tell us more than the ones before it',
                     range=f'It’s a count, so it has no range. Of {k["coins"]["n"]:,} fakes made by tossing coins, {k["coins"]["t3"] or "none"} got as far.', line='Most of the others didn’t repeat, and many that did were strike rate or average again.'))
     return out
+
+
+def home_week():
+    """This week, from the newest issue of The Monday Paper: its lead and the next three headlines."""
+    d = read('paper/' + read('paper/index')['issues'][0]['id'])
+    rows = ''.join(f'<li><small>{esc(s["label"])}</small> {esc(s["head"])}{" <small>odds worked out afterwards</small>" if s.get("after") else ""}</li>' for s in d['stories'][:4])
+    return (f'  <section class="week" aria-labelledby="h-week">\n  <h2 class="home-h" id="h-week">This week</h2>\n  <a class="card week-card" href="paper/">\n    <p class="week-top"><b>The Monday Paper</b> {esc(d["title"])}</p>\n'
+            f'    <ul>{rows}</ul>\n    <span class="result-go">Read the paper</span>\n  </a>\n  </section>')
 
 
 def home_results():
