@@ -1875,6 +1875,51 @@ python scripts/heavy.py --need 1.2 scripts/sel_page.py weekly
 
 The squads are `data/draft/ipl_2027_squads.csv`, and the men named in the last Syed Mushtaq Ali Trophy.
 
+## Why is the IPL so hard to call?
+
+The Selection Room's odds passed over 11 leagues, but in the IPL alone they were a little worse than 50-50 in 2021-2026 (.7007 on 419 matches; a coin toss is .6931). `scripts/even_model.py` measures how far apart a league's sides are, and `scripts/even_suspects.py` tries the explanations. There is no page: the ranking of leagues failed its rule.
+
+**How level is each league?** Every side of every season gets a strength of its own, and the league's spread is what's left after chance. The best log-loss is what somebody who knew every strength exactly would score.
+
+| League (alphabetical, not ranked) | The better side wins | Best log-loss possible | Finals won by the season's best side |
+|---|---|---|---|
+| Bangladesh Premier League | 60% (53 to 65) | 0.656 (0.618 to 0.685) | 31% of 12 |
+| Big Bash | 57% (50 to 62) | 0.674 (0.647 to 0.690) | 26% of 15 |
+| Caribbean Premier League | 61% (54 to 66) | 0.650 (0.611 to 0.683) | 36% of 14 |
+| ILT20 | 57% (50 to 66) | 0.676 (0.610 to 0.693) | 34% of 5 |
+| IPL | 56% (50 to 59) | 0.681 (0.664 to 0.691) | 23% of 19 |
+| Lanka Premier League | 59% (50 to 69) | 0.665 (0.586 to 0.691) | 37% of 6 |
+| Major League Cricket | 67% (56 to 76) | 0.599 (0.489 to 0.680) | 39% of 4 |
+| Pakistan Super League | 60% (53 to 66) | 0.659 (0.616 to 0.691) | 34% of 10 |
+| SA20 | 59% (50 to 69) | 0.662 (0.582 to 0.687) | 44% of 4 |
+| Syed Mushtaq Ali Trophy | 76% (74 to 78) | 0.486 (0.453 to 0.520) | 28% of 9 |
+| T20 Blast | 60% (56 to 62) | 0.662 (0.643 to 0.677) | 20% of 13 |
+
+The last column is a model's estimate too: nobody knows for sure who the best side was. In the IPL it's 23%, against 12% if the title were drawn by lot. About 101 matches a side would be needed before an IPL table was half skill and half luck. A club plays 14 to 17.
+
+**Can the leagues be ranked? No.** The rule (`scripts/even_test.py`, commit b162ffd) was set before the seasons were split. The order from odd years and from even years agrees at 0.45, which shuffling reaches 8.6% of the time (under 5% was needed), and at 0.27 without the Syed Mushtaq Ali Trophy. That trophy is plainly the least level. The other ten can't be told apart. The IPL is the likeliest to be the most level, but the chance is only 26% (90% was needed).
+
+**Is it just luck?** Not if our odds were right: then a score this bad comes up in 0.6% of tries. If they follow the clubs' true strengths only loosely (a correlation of .3), it's 14%, and the usual score is already worse than a coin toss. So the likeliest story is level clubs, odds too bold for them, and some bad luck.
+
+**The suspects**, tried on IPL seasons to 2020 and on other leagues only. Many were looked at freely, so none of this is a finding.
+
+- **Our odds, up to 2020:** no warning. The best multiplier for the IPL was 1.03 (-0.22 to 2.31), where 1 is right. In the four newest leagues it was low: ILT20 0.45, Major League Cricket 0.40, Lanka Premier League -0.01 and SA20 -0.13.
+- **Neutral grounds:** IPL sides at home won 55% (51 to 59), so there was little to lose. Too little to explain it.
+- **The toss, and dew:** the side that won it won 52% (48 to 55) of IPL matches. Nothing there. Dew itself isn't on file.
+- **Changed squads:** about a fifth of a side's margin carries over to its next season, whether it changed few men (0.19 (0.09 to 0.28)) or many (0.20 (0.09 to 0.31)).
+- **Overseas men:** in the IPL to 2020 their figures counted for 0.70 (-0.59 to 2.00) of what we said, home players' for 1.27 (0.09 to 2.46). The ranges overlap almost wholly.
+- **Figures from other leagues:** men used to the IPL 1.16 (0.19 to 2.13), the rest 0.15 (-1.61 to 1.90). The same: nothing can be told.
+- **The impact player:** it can only be tried in the Syed Mushtaq Ali Trophy, whose spread was 0.68 (0.56 to 0.80) before and 0.61 (0.42 to 0.83) since. No clear change.
+
+**The IPL of 2027, called ahead.** `scripts/even_ipl.py` has the rule (commit 14910ac). The Selection Room's log-odds are multiplied by 0.435, learnt from the other leagues and the IPL of 2015-2026, and frozen in The Ledger as `ipl-2027` for any two clubs at any ground. No chance between two clubs at their main grounds is outside 47% to 55%. Success was defined as beating both 50-50 and the bolder odds over the season. **That turned out to be a poor test:** it's passed about 12% of the time whether the odds are worthless or exactly right. The rule stands as written, but passing it will prove nothing, and at this rate it would take hundreds of seasons to show that IPL odds this close to even beat a coin toss.
+
+```sh
+python scripts/heavy.py --need 1.2 scripts/even_data.py            # needs .refresh/sides
+python scripts/heavy.py scripts/even_test.py                       # looked at once
+python scripts/heavy.py --need 1.5 scripts/even_suspects.py        # needs .refresh/selection
+python scripts/test_even.py
+```
+
 ## The Arms Race
 
 `/arms-race/` asks how fast T20 is changing, what is behind it and where it goes. `scripts/arms_test.py` holds the rule. The method was designed on seasons to 2018 and committed before a later one was read for it.

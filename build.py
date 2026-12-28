@@ -368,7 +368,7 @@ def selection_page(body, repo):
     """The Selection Room: assets/selection.js fetches the squads (scripts/sel_page.py). The words quote data/selection/."""
     for asset in ('assets/theme.css', 'assets/selection-core.js', 'assets/selection.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    words, warn = front.selection_words(*(json.load(open(f'data/selection/{f}.json', encoding='utf-8')) for f in ('check', 'rating', 'men')))
+    words, warn = front.selection_words(*(json.load(open(f'data/{f}.json', encoding='utf-8')) for f in ('selection/check', 'selection/rating', 'selection/men', 'even/suspects', 'even/ipl')))
     for k, v in words.items():
         body = body.replace('{{SR_%s}}' % k.upper(), str(v))
     body = body.replace('{{SR_REPO}}', repo)
