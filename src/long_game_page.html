@@ -153,7 +153,7 @@
 
   <section class="lg-sec" id="trust">
     <h2>Can you trust it?</h2>
-    <p>We wrote down what it had to do before building it, then ran it once on the {{LG_FINAL}} Tests from 2017 to 2026. Each year was read by a model that had seen only earlier years. It passed every rule, draws included.</p>
+    <p>We wrote down what it had to do before building it, then ran it once on the {{LG_FINAL}} Tests from 2017 to 2026. Each year was read by a model that had seen only earlier years. It passed every rule, draws included. The end of a chase was changed afterwards, as told below.</p>
     <div class="lg-two">
       <div class="lg-honest"><h3>When it gives a chance, does it happen that often?</h3><p class="lg-note">On the line is right. The bars are 95% ranges.</p><div id="lg-honest"></div></div>
       <div><h3>Against simpler ways of guessing</h3><p class="lg-note">How far off the odds were. Lower is better.</p>
@@ -169,6 +169,7 @@
         <li><b>Older Tests.</b> Too few came before {{LG_OLD}} to learn from, so those are read by a model built on 2009 to 2016.</li>
         <li><b>The draw was the hard part.</b> Before the first ball nobody here has managed to say which Tests will be drawn. From inside the match it can be done, and better than from the score and the day alone.</li>
         <li><b>Left out:</b> the forfeited Oval Test of 2006, and Tests without ball-by-ball records.</li>
+        <li><b>The end of a chase was changed on {{LG_CHANGED}}.</b> The first version was too kind to sides with few runs to get and few wickets left: in 2009 to 2016, those it gave about 70% with 50 or fewer to get won half the time. Now the last 100 runs are a race between runs and wickets. We wrote the rule for the switch first, then set new against old on the same {{LG_FINAL}} Tests. The new odds were closer to what happened in those chases (an error of {{LG_CHASE_NEW}}, down from {{LG_CHASE_OLD}}), no worse overall, and still passed every rule. Those Tests had been looked at before, so only matches still to come can be a fresh check.</li>
         <li><b>It has been wrong before.</b> On the Tests used to build it, {{LG_BUILT}}, it failed one of its own rules. Sides batting first won {{LG_WAS}}% of the later positions and it had said {{LG_SAID}}%. A shift like that could come again.</li>
         <li><b>One rule was changed</b> before any model was built. The first version of the calibration rule was one that even a perfect model would often fail.</li>
       </ul>

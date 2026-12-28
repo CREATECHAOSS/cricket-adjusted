@@ -149,7 +149,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
-| `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
+| `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
@@ -1096,7 +1096,7 @@ Which match swung the most, which ball decided it, and who stands up when it mat
 | Tests 2017–26, runs wanted | 100 | 148 | 0.049 (0.012 to 0.097) | −0.8 (−7.8 to 6.3) | 0.82 (0.51 to 1.53) |
 | Tests 2017–26, runs wanted | 50 | 126 | 0.052 (0.007 to 0.114) | −0.5 (−7.1 to 5.2) | 0.89 (0.65 to 2.01) |
 
-*Late* is a chase's last 5 overs in a T20 and 10 in an ODI. *Tight* is the last 2 or 5 overs with the chance between 20% and 80%. For Tests the rival is The Long Game itself.
+*Late* is a chase's last 5 overs in a T20 and 10 in an ODI. *Tight* is the last 2 or 5 overs with the chance between 20% and 80%. For Tests the rival is The Long Game as first published; it has since taken on the same end of a chase.
 
 - **Weak spot: tight ODI finishes.** Chasers won 6 points more often than said on the page's matches, 9 on the fresh ones and 13 since 2020. Each range holds nought, but all lean the same way.
 - **The test was changed twice before its first look**, and says so: every ball counts the same (counting every match the same would fail a perfect model, because a won chase ends early; `test_great.py` shows it), and the 5-point limit doesn't cover the tight zone.
@@ -1308,10 +1308,11 @@ python scripts/heavy.py --need 1 scripts/records.py page
 
 | Log-loss, every Test counting once (lower is better) | Whole match | First 180 overs | Later | Draw or not | Lead over it (95% range) |
 |---|---|---|---|---|---|
-| **The Long Game** | 0.657 | 0.764 | 0.496 | 0.316 |  |
-| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.071 (0.037 to 0.104) |
-| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.244 (0.203 to 0.283) |
-| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.272 (0.226 to 0.315) |
+| **The Long Game, as published now** | 0.655 | 0.764 | 0.490 | 0.316 |  |
+| The Long Game as first tested | 0.657 | 0.764 | 0.496 | 0.316 |  |
+| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.073 (0.039 to 0.104) |
+| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.245 (0.205 to 0.285) |
+| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.274 (0.228 to 0.316) |
 
 On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival had its bands, smoothing and memory picked on 2009–2016.
 
@@ -1320,9 +1321,19 @@ On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival ha
 | Side batting first wins, first two days | 48.1% | 47.8% | -5.8 to +5.1 | 0.89 (0.66 to 1.19) |
 | Draw, first two days | 15.0% | 12.9% | -6.2 to +1.8 | 1.06 (0.64 to 1.64) |
 | Side batting second wins, first two days | 36.9% | 39.3% | -2.3 to +8.2 | 0.91 (0.72 to 1.18) |
-| Side batting first wins, later | 52.6% | 52.0% | -6.4 to +4.5 | 0.97 (0.76 to 1.36) |
+| Side batting first wins, later | 52.7% | 52.0% | -6.4 to +4.5 | 0.98 (0.76 to 1.36) |
 | Draw, later | 17.8% | 19.2% | -3.9 to +6.7 | 1.06 (0.76 to 1.49) |
-| Side batting second wins, later | 29.6% | 28.9% | -5.0 to +4.2 | 1.09 (0.85 to 1.47) |
+| Side batting second wins, later | 29.5% | 28.9% | -5.0 to +4.2 | 1.10 (0.85 to 1.48) |
+
+**The end of a chase was changed on 28 December 2026.** The first version was too kind to sides with few to get and few wickets left. The Greatest Matches had built something better: with 50 or fewer wanted the odds are a race between runs and wickets, over 100 they are as before, and between they are a mix (`great_tests.finish`). The rule for switching was committed (`f6e60e6`) before the new odds were scored as the old ones had been: `long_chase.py`. All three parts passed.
+
+| 2017–2026, log-loss | Tests | First version | Now | Better by (95% range) |
+|---|---|---|---|---|
+| Whole match, every Test counting once | 390 | 0.657 | 0.655 | 0.001 (0.000 to 0.003) |
+| 100 or fewer wanted, every over counting once | 147 | 0.381 | 0.327 | 0.054 (0.011 to 0.112) |
+| 50 or fewer wanted | 126 | 0.257 | 0.204 | 0.053 (0.003 to 0.124) |
+
+**This was not a fresh look.** The same Tests had been opened for the first version and again, ball by ball, for The Greatest Matches, where the race had already come out ahead. On the practice years, 2009–2016, it was ahead by only 0.004 (−0.016 to 0.022). Only Tests from 2027 on can be new. The tables above and below are for the odds as they are now.
 
 - **What a pass doesn't show.** With 50 draws the ranges on them are wide: a miss of 6 or 7 points could hide.
 - **On the building years it failed the calibration rule.** Sides batting first won 45.6% of late positions in 2009–2016 against 39.4% forecast. They had won 48% of decided Tests from December 2001 to 2008, then won 59% in 2009–2016, and nothing before said that was coming. The same could happen again.
@@ -1330,7 +1341,7 @@ On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival ha
 - **One rule was changed, before any model was built.** The calibration rule first asked for twelve 95% ranges at once, which even a perfect model would often fail. It became 99% ranges with a miss of no more than 5 points. The change is logged in `long_game.py`.
 - **Dropped:** the elevens' batting and bowling averages (nothing beyond the ratings) and a longer memory.
 - **This isn't the Test engine's question.** That engine failed to say before a match which Tests would be drawn, and this doesn't change it.
-- **Tests before 2009** are read by a model built on 2009–2016, as too few came earlier. They are for looking at, and no part of the test.
+- **Tests before 2009** are read by a model built on 2009–2016, as too few came earlier. The end of their chases is learned from 2001–2008 itself, so those Tests help set their own odds. They are for looking at, and no part of the test.
 - **Credit** goes ball by ball to batter and bowler, with a win worth 100 points and a draw 50. Byes and run outs at the other end go to nobody, and neither do declarations.
 
 It is rebuilt every Monday, without learning or judging again: `frozen.json` holds what the model had learnt for each year and what the test found. A finished year comes out the same each time, and Tests from 2027 on are read with the lessons of 2005–2026.
@@ -1339,6 +1350,7 @@ It is rebuilt every Monday, without learning or judging again: `frozen.json` hol
 python scripts/heavy.py --need 1.5 scripts/long_game.py states         # needs raw/every_ball
 python scripts/heavy.py --need 1.5 scripts/long_page.py people
 python scripts/heavy.py --need 2 scripts/long_page.py balls
+python scripts/heavy.py --need 1.5 scripts/long_chase.py practice      # and final
 python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 

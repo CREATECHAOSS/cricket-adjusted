@@ -4,7 +4,7 @@
     python scripts/heavy.py scripts/long_page.py balls [0 2]     # odds before every ball of every Test -> .refresh/long/balls_<year>.parquet
     python scripts/heavy.py scripts/long_page.py write           # data/long-game/index.json, table.json and one file a year
 
-and once, by hand, after the test (long_game.py dev and final):
+and once, by hand, after the tests (long_game.py dev and final, long_chase.py practice and final):
 
     python scripts/heavy.py scripts/long_page.py freeze          # frozen.json: the correction each year was read with, and what the test found; check.json
 
@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 import long_game as L
+from great_tests import finish, read as every_ball  # noqa: E402
 import long_model as Q
 from every_ball import BOWLERS, root
 
@@ -54,13 +55,16 @@ def freeze(o, m):
     raw = pd.concat([L.raw_year(o, m, k) for k in range(2005, y)], ignore_index=True)
     t[str(y)] = Q.learn(raw, y).tolist()
     old = Q.learn(raw[raw.date.str[:4].astype(int).between(OLD, 2016)], 2017).tolist()
-    f = pd.read_parquet(L.OUT / 'final.parquet').groupby('mid')
+    f = pd.read_parquet(L.OUT / 'chase_final.parquet').groupby('mid')          # the odds as published: with the end of a chase as a race
     end, low = f.end.first(), {c: f[c].min() <= .05 for c in 'ab'}
     fell = int(low['a'].sum() + low['b'].sum()), int(((end == 0) & low['a']).sum() + ((end == 2) & low['b']).sum())
     out = dict(note='Written once by long_page.py freeze. settled: the correction each year is read with; before: for the years before 2009.', learnt_to=str(o.date.max()),
                settled=t, before=old, fell=fell, honest=honest())
     (DEST / 'frozen.json').write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
-    verdict = {k: dict(json.load(open(L.OUT / f'{f}.json')), years=[min(y), max(y)]) for k, f, y in (('final', 'final', L.FINAL), ('build', 'dev', L.BUILD))}
+    new = {k: json.load(open(L.OUT / f'chase_{f}.json')) for k, f in (('final', 'final'), ('build', 'practice'))}
+    assert new['final']['passed']                                                # or the page keeps the old odds
+    verdict = {k: dict(new[k].pop('judge'), years=[min(y), max(y)]) for k, y in (('final', L.FINAL), ('build', L.BUILD))}
+    verdict['chase'] = new                                                       # the old odds against the new
     (DEST / 'check.json').write_text(json.dumps(verdict, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
@@ -124,7 +128,8 @@ def table(o, m):
     y = int(m.date.max()[:4]) + 1
     M, t = fitted(o, m, y)
     M.values = [Q.backwards(M, x) for x in Q.SCALE]
-    axes = dict(lead=list(range(-600, 601, 25)), wkts=list(range(10)), left=[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450])
+    near = [-(n - 1) for n in (100, 85, 70, 60, 50, 40, 32, 20, 15, 11, 8, 6, 5, 4, 3, 2)]      # runs wanted at the end of a chase: every one counts
+    axes = dict(lead=sorted({*range(-600, 601, 25), *near}), wkts=list(range(10)), left=[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450])
     q = pd.MultiIndex.from_product([range(4), axes['lead'], axes['wkts'], axes['left']], names=['inn', 'lead', 'wkts', 'over_left']).to_frame(index=False)
     q['t'] = np.minimum(450. - q.over_left, 449)
     q['side'], q['mid'] = 0, 'x'
@@ -134,6 +139,8 @@ def table(o, m):
     M.seen = M.seen.iloc[:1].assign(rpw=0., speed=0.)
     M.clock.left = known(M.clock)
     P = value(M, t, q, pd.DataFrame(dict(country=['-'], venue=['-'], edge=[0.]), index=['x']))
+    q['year'] = y
+    P = finish(q.assign(a=P[:, 0], d=P[:, 1], b=P[:, 2]), balls=every_ball())[['a', 'd', 'b']].to_numpy()
     return dict(axes, odds=pack(250 * P[:, 0], 250 * P[:, 1]))
 
 
@@ -145,7 +152,7 @@ def known(clock):
 
 def honest():
     """On the Tests kept back: how often things given each chance happened, with a range from drawing matches again. [[said, happened, low, high, Tests], ...]"""
-    s = pd.read_parquet(L.OUT / 'final.parquet')
+    s = pd.read_parquet(L.OUT / 'chase_final.parquet')
     w, code = 1 / s.groupby('mid').t.transform('size').to_numpy(), pd.factorize(s.mid)[0]
     draws = np.random.default_rng(1).multinomial(code.max() + 1, np.full(code.max() + 1, 1 / (code.max() + 1)), 1000)
     out = {}
@@ -167,8 +174,8 @@ def write(o, m):
     m = m.set_index('mid')
     said = {(d, frozenset((a, b))): r for d, a, b, r in L.results()[['date', 't1', 't2', 'result']].itertuples(index=False)}
     rows, swings, spells, back, drawn, wild, years = [], [], [], [], [], [], {}
-    for y in sorted(m.date.str[:4].astype(int).unique()):
-        b = pd.read_parquet(L.OUT / f'balls_{y}.parquet')
+    for y, b in finish(every_ball()).groupby('year'):                          # the end of a chase as a race: scripts/long_chase.py
+        b = b.reset_index(drop=True)
         b['up'], b['bats'], b['bowls'] = moves(b)
         own = pd.concat([b[b.bats].assign(who=b.striker, u=b.up, bat=1), b[b.bowls].assign(who=b.bowler, u=-b.up, bat=0)])
         own['side'] = np.where(own.bat == 1, own.side, 1 - own.side)

@@ -86,7 +86,7 @@ EXTRAS = {
                  files=['scripts/rain_rule.py', 'scripts/rain_dl.py', 'scripts/rain_test.py']),
     'long-game': dict(steps=['scripts/long_game.py states', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
                       tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json'],
-                      files=['scripts/long_model.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
+                      files=['scripts/long_model.py', 'scripts/great_tests.py', 'scripts/great_model.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
     'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 around', 'scripts/great_model.py ODI around'], 'scripts/great_tests.py', 'scripts/great_build.py'],
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game', every=28,          # every chance in it moves a little each time: 12 MB
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],
