@@ -30,7 +30,7 @@
     return T.sort((x, y) => y.pct - x.pct || y.series - x.series || y.away - x.away || C.r[y.i] - C.r[x.i]);
   }
 
-  /** Plays what is left n times. final, title, shared: chances by side. each: for every Test to come, how often it went each way and who then
+  /** Plays what is left n times. final, title, shared: chances by side. range: where the middle 80% of plays left its percentage. each: for every Test to come, how often it went each way and who then
       reached the final. set: {place in tests: result} to hold some results fixed. */
   function play(C, n, seed, set) {
     const O = C.odds, N = C.sides.length, rnd = random(seed || 1), left = [], fixed = C.tests.map((t) => t.res);
@@ -43,7 +43,7 @@
     now.forEach((t) => { P0[t.i] = t.points; C1[t.i] = t.contested; });
     left.forEach((t) => { C1[t.h] += t.w; C1[t.a] += t.w; });
     const fin = new Float64Array(N), title = new Float64Array(N), part = new Float64Array(N), sum = new Float64Array(N), got = new Int8Array(left.length);
-    const each = left.map(() => ({ n: [0, 0, 0], go: [0, 1, 2].map(() => new Float64Array(N)) })), eF = size(O, C.final), pairs = {};
+    const ends = Array.from({ length: N }, () => new Float32Array(n)), each = left.map(() => ({ n: [0, 0, 0], go: [0, 1, 2].map(() => new Float64Array(N)) })), eF = size(O, C.final), pairs = {};
     let ties = 0;
     for (let s = 0; s < n; s++) {
       P.set(P0); r.set(C.r);
@@ -57,7 +57,7 @@
       }
       let a = -1, b = -1, va = -1, vb = -1, vc = -1;
       for (let i = 0; i < N; i++) {
-        const v = C1[i] ? P[i] / C1[i] : 0; sum[i] += v;
+        const v = C1[i] ? P[i] / C1[i] : 0; sum[i] += v; ends[i][s] = v;
         if (v > va) { vc = vb; b = a; vb = va; a = i; va = v; } else if (v > vb) { vc = vb; b = i; vb = v; } else if (v > vc) vc = v;
       }
       if (vb - vc < 1e-9) {                                                            // level for second place: series won, then away points
@@ -72,7 +72,7 @@
       title[a] += p[0]; title[b] += p[2]; part[a] += p[1]; part[b] += p[1];
     }
     const by = (v) => Array.from(v, (x) => x / n);
-    return { final: by(fin), title: by(title), shared: by(part), pct: by(sum).map((x) => 100 * x), ties: ties / n, pairs: Object.entries(pairs).map(([k, v]) => [...k.split('|').map(Number), v / n]).sort((x, y) => y[2] - x[2]),
+    return { final: by(fin), title: by(title), shared: by(part), pct: by(sum).map((x) => 100 * x), range: ends.map((v) => { v.sort(); return [.1, .9].map((q) => 100 * v[Math.floor(q * (n - 1))]); }), ties: ties / n, pairs: Object.entries(pairs).map(([k, v]) => [...k.split('|').map(Number), v / n]).sort((x, y) => y[2] - x[2]),
       each: left.map((t, j) => ({ k: t.k, p: each[j].n.map((x) => x / n), go: each[j].go.map((v, g) => Array.from(v, (x) => (each[j].n[g] ? x / each[j].n[g] : null))) })) };
   }
 
