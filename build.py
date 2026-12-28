@@ -597,6 +597,27 @@ def collapse_page(body, repo):
            'FASTER': f"Wickets fell {t['TEST']['faster']:.0f}% faster in Tests and {t['ODI']['faster']:.0f}% faster in ODIs of 2022 to 2026 than the model expected from earlier years. The white-ball counts of collapses above allow for that. We added this step after seeing the results: without it, ODIs had {t['ODI']['real']} against {t['ODI']['as fitted'][0]:.0f}, more than luck gives."}
     body = re.sub(r'\{\{CO_(\w+)\}\}', lambda x: str(say[x[1]]), body)
     files = dict(page=f'../data/collapse/page.json?v={ver("data/collapse/page.json")}', innings=f'../data/collapse/innings.json?v={ver("data/collapse/innings.json")}', after={g: c[g]['near'][:3] for g in ('TEST', 'ODI', 'T20')})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Collapse: does one wicket bring another?</title>
+<meta name="description" content="Are batting collapses panic, or just what luck looks like? The chance of a wicket on every ball, famous collapses beside a hundred luck-only copies, and the unlikeliest Test collapses since 1877.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.COLLAPSE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('collapse')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['collapse'])}
+</main>
+</body>
+</html>
+"""
+
+
 def wtc_page(body, repo):
     """The Road to the Final: assets/wtc.js draws data/wtc/live.json, and assets/wtc-core.js plays the rest out in the browser."""
     for asset in ('assets/theme.css', 'assets/wtc-core.js', 'assets/wtc.js'):
@@ -628,16 +649,6 @@ def wtc_page(body, repo):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Collapse: does one wicket bring another?</title>
-<meta name="description" content="Are batting collapses panic, or just what luck looks like? The chance of a wicket on every ball, famous collapses beside a hundred luck-only copies, and the unlikeliest Test collapses since 1877.">
-<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.COLLAPSE = {json.dumps(files)};</script>
-</head>
-<body>
-{nav_html('collapse')}
-<main class="site-wrap">
-{body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['collapse'])}
 <title>The Road to the Final: who will play for the 2027 Test Championship?</title>
 <meta name="description" content="Every side’s chance of reaching the 2027 World Test Championship final, how much each Test left matters, and a what-if: set the results and see the table and the chances change.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
@@ -1252,6 +1263,9 @@ if __name__ == '__main__':
     open('selectors/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
+    os.makedirs('wtc', exist_ok=True)
+    y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
+    open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
     os.makedirs('galaxy', exist_ok=True)
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
@@ -1282,9 +1296,7 @@ if __name__ == '__main__':
     open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
-    open('collapse/index.html',     os.makedirs('wtc', exist_ok=True)
-    y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
-    open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('ledger', exist_ok=True)
     y = ledger_page(open('src/ledger_page.html', encoding='utf-8').read(), repo)
     open('ledger/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
