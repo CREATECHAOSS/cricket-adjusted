@@ -70,6 +70,27 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
            " document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>")
 
 
+NEXT = {   # the two pages that answer what a reader is likely to ask next
+    'wins': ('careers', 'selectors'), 'careers': ('wins', 'tests'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
+    'getting-in': ('one-cricket', 'last-over'), 'selectors': ('wins', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
+    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('long-game', 'tests'),
+    'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'tests'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
+MEN = 'wins careers tests white-ball one-cricket getting-in selectors'.split()          # pages about one player: assets/more-on-him.js links them
+
+
+def finish(page, ver):
+    """The last thing on a page: the next question, and on a page about one player the script that links to him elsewhere."""
+    path = f'{page}/index.html'
+    text = open(path, encoding='utf-8').read()
+    links = ''.join(f'<a href="../{k}/"><b>{esc(PAGES[k][2])}</b> <small>{esc(PAGES[k][1])}</small></a>' for k in NEXT[page])
+    assert text.count('<footer class="site-foot"') == 1 and 'class="next-q"' not in text, path
+    text = text.replace('<footer class="site-foot"', f'<nav class="next-q" aria-label="The next question"><span>Next question</span>{links}</nav>\n<footer class="site-foot"')
+    if page in MEN:
+        i = text.rindex('</body>')
+        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
+    open(path, 'w', encoding='utf-8', newline='\n').write(text)
+
+
 # ---------- what the numbers say ----------
 def day(iso, full=True):
     d = datetime.date.fromisoformat(iso)

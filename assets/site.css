@@ -253,3 +253,12 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
   .card-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px; }
   .card-row img { width: 96px; height: 100%; min-height: 72px; margin: 0; border-radius: 8px; aspect-ratio: auto; }
 }
+/* The next question, above every page's foot; and "More on him" under a player's name */
+.next-q { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; margin-top: 48px; }
+.next-q > span { flex: 0 0 100%; font: 700 var(--cds-font-size-heading)/1.3 var(--font-anthropic-sans); }
+.next-q a { flex: 1 1 260px; padding: 12px 16px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); color: var(--color-fg); text-decoration: none; }
+.next-q a:hover { border-color: var(--series-1); }
+.next-q b { display: block; font-weight: 600; } .next-q small { color: var(--color-fg-muted); font-size: 13px; }
+.next-q + .site-foot { margin-top: 28px; }
+.more-him { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; margin: 8px 0 12px; font-size: 14px; line-height: 1.4; }
+.more-him b { font-weight: 600; } .more-him a { padding: 5px 0; }

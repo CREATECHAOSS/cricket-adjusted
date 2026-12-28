@@ -855,6 +855,8 @@ if __name__ == '__main__':
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     open('index.html', 'w', encoding='utf-8', newline='\n').write(stamp(home_page(open('src/home_page.html', encoding='utf-8').read()), known))
+    for name in front.PAGES:
+        front.finish(name, ver)
     for name in CARDS:
         add_share_tags(name, repo)
     owner, project = repo.split('/')
