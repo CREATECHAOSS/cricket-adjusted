@@ -16,6 +16,9 @@ import refresh_all as ra
 from verify_refresh import PAGES, compare, in_time, strict
 
 
+WEEKLY = ['', 'tests/', 'white-ball/', 'leagues/', 'draft/', 'replay/', 'timeless/', 'mystery/', 'last-over/', 'skyline/', 'galaxy/', 'globe/', 'museum/', 'nerds/']      # made from the groups
+
+
 def match(date='2026-12-20', teams=('India', 'Australia'), **info):
     return dict(info=dict(dict(gender='male', match_type='T20', dates=[date], teams=list(teams), city='Mumbai'), **info), innings=[])
 
@@ -100,6 +103,65 @@ class Refresh(unittest.TestCase):
         self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
 
 
+class Extras(unittest.TestCase):
+    """The player pages rebuilt after the groups: one that goes wrong keeps its old files and stops nothing else."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        root = self.root = Path(self.tmp.name)
+        (root / 'data').mkdir()
+        (root / '.refresh').mkdir()
+        write = "from pathlib import Path; import sys; Path('.refresh/{0}').mkdir(exist_ok=True); Path('data/{0}.json').write_text('new'); Path('data/{0}-more.json').write_text('new')"
+        for name in ('good', 'breaks', 'fails'):
+            (root / 'data' / f'{name}.json').write_text('old')
+            (root / f'{name}.py').write_text(write.format(name) + ("; sys.exit('no such column')" if name == 'breaks' else ''))
+            (root / f'test_{name}.py').write_text("raise SystemExit('a number is wrong')" if name == 'fails' else '')
+        (root / 'balls.py').write_text("import os; assert os.environ['CRICKET_RAW'] == 'zips'")
+        extras = {n: dict(steps=[f'{n}.py'], tests=f'test_{n}.py', scratch=f'.refresh/{n}', writes=[f'data/{n}.json', f'data/{n}-*.json'], files=[]) for n in ('breaks', 'fails', 'good')}
+        for what, value in (('ROOT', root), ('EXTRAS', extras), ('BALLS', ['balls.py'])):
+            patch = mock.patch.object(ra, what, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_all(self):
+        with mock.patch('builtins.print'):
+            return ra.Runner(self.root / '.refresh').extras(list(ra.EXTRAS), 'zips')
+
+    def test_a_page_that_fails_goes_back_and_the_rest_go_on(self):
+        good, bad = self.run_all()
+        self.assertEqual(good, ['good'])
+        self.assertEqual([b.split()[0] for b in bad], ['breaks', 'fails'])
+        self.assertIn('no such column', bad[0])
+        self.assertIn('a number is wrong', bad[1])
+        self.assertEqual({p.name: p.read_text() for p in (self.root / 'data').iterdir()},
+                         {'good.json': 'new', 'good-more.json': 'new', 'breaks.json': 'old', 'fails.json': 'old'})
+        self.assertEqual([p.name for p in (self.root / '.refresh').iterdir() if p.name != 'logs'], ['good'])
+
+    def test_without_the_balls_nothing_is_touched(self):
+        (self.root / 'balls.py').write_text("raise SystemExit('a bad archive')")
+        good, bad = self.run_all()
+        self.assertEqual((good, len(bad)), ([], 1))
+        self.assertEqual({p.read_text() for p in (self.root / 'data').iterdir()}, {'old'})
+
+
+class Listed(unittest.TestCase):
+    def test_what_the_extras_name_is_there(self):
+        for name, x in ra.EXTRAS.items():
+            for f in [s.split()[0] for s in x['steps']] + [x['tests']] + x['files']:
+                self.assertTrue((ra.ROOT / f).exists(), f'{name}: {f}')
+            for w in x['writes']:
+                self.assertTrue(list(ra.ROOT.glob(w)), f'{name}: {w}')
+                self.assertNotIn('check', w, 'a published test result is never written again')
+
+    def test_only_what_the_refresh_rebuilds_borrows_its_date(self):
+        """A page with data of its own must show that data's last day, or it would claim every Monday to be newer than it is."""
+        fresh = set(json.loads((ra.ROOT / 'data/refresh.json').read_text(encoding='utf-8'))['facts'])
+        for page, key in PAGES.items():
+            if page not in WEEKLY:
+                self.assertNotIn(key, fresh, f'{page} needs a date of its own: facts() in build.py')
+
+
 class Home(unittest.TestCase):
     def test_every_card_is_closed_and_there_once(self):
         """Two branches adding a card in the same place can merge into one card with two pictures."""
@@ -108,7 +170,7 @@ class Home(unittest.TestCase):
         for tag in ('a', 'div', 'h2', 'p'):
             self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
         self.assertTrue(all(len(re.findall('<h2[ >]', c)) <= 1 for c in cards))
-        where = [c.split('href="')[1].split('"')[0] for c in cards]
+        where = [c.split('href="')[1].split('"')[0] for c in cards if '<img' in c]        # the results at the top lead to some of the same pages
         self.assertEqual(len(where), len(set(where)))
 
 

@@ -18,42 +18,58 @@
 <meta property="og:image:alt" content="How many matches did he win: Every Test, ODI and T20I player, counted in the matches he won for his side.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
-<link rel="stylesheet" href="../assets/site.css?v=99b7fc01">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
 <script>window.WINS_DATA = {"players": "../data/wins/players.json?v=3e001c57", "years": "../data/wins/years.json?v=e1860704", "check": "../data/wins/check.json?v=dedb8c92"};</script>
 </head>
 <body>
-<nav class="site-nav">
+<nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <a class="nav" href="../tests/">Tests</a>
-  <a class="nav" href="../white-ball/">White-Ball</a>
-  <a class="nav" href="../leagues/">T20 Leagues</a>
-  <details class="nav-more" data-on>
-    <summary>Play &amp; explore</summary>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
     <div>
-      <a href="../wins/" aria-current="page">Match Winners</a>
-      <a href="../sides/">Greatest Sides</a>
-      <a href="../long-game/">The Long Game</a>
-      <a href="../one-cricket/">One Cricket</a>
-      <a href="../careers/">Career Forecasts</a>
-      <a href="../mystery/">Mystery Cricketer</a>
-      <a href="../last-over/">The Last Over</a>
-      <a href="../draft/">The Draft</a>
-      <a href="../replay/">Change One Ball</a>
-      <a href="../timeless/">The Timeless Test</a>
-      <a href="../skyline/">Skyline</a>
-      <a href="../galaxy/">The Galaxy</a>
-      <a href="../globe/">Test Grounds</a>
-      <a href="../museum/">The Long Room</a>
-      <a href="../stat-machine/">The Stat Machine</a>
-      <a href="../myths/">Myth Lab</a>
-      <a href="../rain/">The Rain Rule</a>
-      <a href="../selectors/">The Selectors</a>
-      <a href="../getting-in/">Getting In</a>
+      <a href="../wins/" aria-current="page">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
     </div>
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <main class="site-wrap">
 <!-- Match Winners: how many matches each player won for his side. assets/wins.js runs the page and assets/wins-core.js does the sums,
      from data/wins (scripts/wins_data.py, scripts/wins.py, scripts/wins_check.py). -->
@@ -251,17 +267,19 @@
     <p class="tc-p"><b>What’s missing.</b> Dropped catches aren’t in the records. Catches and stumpings are, but adding them didn’t improve the guesses about later matches, so nobody gets credit for fielding, or for captaincy. Keepers and great slip fielders are probably worth more than it says here.</p>
     <p class="tc-p"><b>Part-time bowlers can lose wins.</b> A batter who bowls a few overs is set against specialist stand-ins who bowl for a living. Sachin Tendulkar’s ODI bowling comes out below zero for that reason, though it often filled a gap his side had.</p>
     <p class="tc-p"><b>ODIs</b> use scorecards for every year, so 1975 and 2025 are treated alike. Worked out ball by ball since 2003, ODI careers come out almost the same.</p>
-    <p class="tc-p"><b>Who is here.</b> Men with at least 10 matches in a format, in matches between the twelve full members that had a result, a draw or a tie. The records are complete to 7 December 2026, not updated every week like the rest of the site.</p>
+    <p class="tc-p"><b>Who is here.</b> Men with at least 10 matches in a format, in matches between the twelve full members that had a result, a draw or a tie. The records are complete to 7 December 2026.</p>
   </details>
 </div>
 <script src="../assets/wins-core.js?v=c418504d"></script>
-<script src="../assets/wins.js?v=56c51061"></script>
+<script src="../assets/wins.js?v=a8f9e4eb"></script>
 
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
   Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
   <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 7 December 2026.
 </footer>
 </main>
+<script src="../assets/more-on-him.js?v=41b17f75" data-page="wins" data-links="../data/players/links.json?v=9c70248a"></script>
 </body>
 </html>

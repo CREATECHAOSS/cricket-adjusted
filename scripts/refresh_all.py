@@ -11,6 +11,11 @@ Downloads, scratch files and logs go to .refresh/ (git-ignored). Peak memory is 
 data/refresh.json is the record of the last refresh. `facts` (counts and last day of play) fills the {{...}} tokens in src/ when
 build.py runs. `groups` holds a hash of each group's matches, scripts and baselines: a group whose hash hasn't moved is skipped.
 A failed run puts the data files and pages back as they were.
+
+EXTRAS are the player pages built from every ball: rebuilt after the groups, with settings that were chosen and tested long ago and are never
+chosen again here. Each stands alone. If one can't be rebuilt, or its own tests fail on the new numbers, its old files go back, its page keeps
+its old date, and everything else is still published. Pages that report a finished experiment (Myth Lab, The Rain Rule, The Stat Machine, The Long Game, Career Forecasts) are
+not rebuilt at all: their verdicts belong to the matches they were tested on, and each shows the day its data ends.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -39,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'grounds/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -52,6 +57,25 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
     'leagues': dict(archives=['IPL', *LEAGUES], files=SHARED + [
         'scripts/wb_ridge_model.py', 'scripts/t20_global_ridge.py', 'scripts/t20_forecast_freeze.py', 'scripts/draft_profiles.py', 'scripts/draft_ages.py',
         'scripts/ball_matches.py', 'scripts/last_over.py', 'scripts/wb_wpa.py']),
+}
+BALLS = ['scripts/every_ball.py']
+EXTRAS = {   # steps in order; tests to pass; files they write; scratch they leave; anything they are made from besides the groups
+    'wins': dict(steps=['scripts/wins_data.py', 'scripts/wins.py'], tests='scripts/test_wins.py', scratch='.refresh/wins',
+                 writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip']),
+    'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
+                  writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
+                  needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
+    'one-cricket': dict(steps=['scripts/one_cricket.py cache', 'scripts/one_cricket_tables.py all', 'scripts/one_cricket_page.py'],
+                        tests='scripts/test_one_cricket.py', scratch='.refresh/raw/one_cricket',
+                        writes=['data/one-cricket/bowlers.json', 'data/home/one-cricket.svg'], files=['scripts/one_cricket_backtest.py']),
+    'selectors': dict(steps=['scripts/selectors_data.py', 'scripts/selectors_picks.py build', 'scripts/selectors_page.py'],
+                      tests='scripts/test_selectors.py', scratch='.refresh/selectors',
+                      writes=['data/selectors/*-*.json', 'data/selectors/page.json', 'data/selectors/players.json', 'data/home/selectors.svg'],
+                      files=['scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
+    'getting-in': dict(steps=['scripts/settle_data.py T20 .refresh/settle', 'scripts/settle_build.py .refresh/settle', 'scripts/settle_build.py picture'],
+                       tests='scripts/test_settle.py', scratch='.refresh/settle',
+                       writes=['data/settle/settle.json', 'data/settle/fixture.json', 'data/home/settle.svg'],
+                       files=['scripts/settle_model.py', 'scripts/settle_test.py']),
 }
 
 
@@ -229,16 +253,29 @@ def take_stock(raw):
 
 
 def group_hash(group, stock):
+    return digest([f'{name}={stock[name]["hash"]}' for name in GROUPS[group]['archives']], GROUPS[group]['files'])
+
+
+def extra_hash(name, groups):
+    x = EXTRAS[name]
+    return digest([f'{g}={groups[g]}' for g in sorted(groups)], BALLS + [s.split()[0] for s in x['steps']] + [x['tests']] + x['files'])
+
+
+def digest(lines, files):
     h = hashlib.sha256()
-    for name in GROUPS[group]['archives']:
-        h.update(f'{name}={stock[name]["hash"]}\n'.encode())
-    for file in GROUPS[group]['files']:
+    for line in lines:
+        h.update(f'{line}\n'.encode())
+    for file in files:
         body = (ROOT / file).read_bytes()
         h.update(file.encode() + (body if file.endswith('.zip') else body.replace(b'\r\n', b'\n')))   # same hash on Windows and Linux
     return h.hexdigest()[:16]
 
 
 # ---- rebuild ---------------------------------------------------------------------------------------------------------
+
+def last_line(error):
+    return str(error).strip().splitlines()[-1][:300]
+
 
 class Runner:
     def __init__(self, work):
@@ -262,12 +299,40 @@ class Runner:
             tail = '\n'.join(log.read_text(encoding='utf-8', errors='replace').splitlines()[-30:])
             raise RuntimeError(f'{script} failed (exit {code}). End of {log}:\n{tail}')
 
+    def extras(self, todo, raw):
+        """Rebuild the pages made from every ball, each on its own. Returns the ones that worked and a line for each that didn't."""
+        good, bad = [], []
+        self.env['CRICKET_RAW'] = str(raw)
+        if todo:
+            try:
+                self(*BALLS)
+            except RuntimeError as e:
+                return [], [f'{", ".join(todo)} not rebuilt, so still on the old matches: {last_line(e)}']
+        for name in todo:
+            x = EXTRAS[name]
+            files = [p for w in x['writes'] for p in sorted(ROOT.glob(w))]
+            old = {p: p.read_bytes() for p in files}
+            shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # nothing left over from another day's matches
+            try:
+                for step in x['steps']:
+                    self(*step.split())
+                self(x['tests'])
+                good.append(name)
+            except RuntimeError as e:
+                for p in {q for w in x['writes'] for q in ROOT.glob(w)} - set(old):
+                    p.unlink()
+                for p, body in old.items():
+                    p.write_bytes(body)
+                shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)     # some tests look here, and would set new tables against the old files
+                bad.append(f'{name} not rebuilt, so still on the old matches: {last_line(e)}')
+        return good, bad
+
     def notes(self):
         return [line.strip() for name, _ in self.times for line in
                 (self.logs / f'{name}.log').read_text(encoding='utf-8', errors='replace').splitlines() if line.startswith('note:')]
 
 
-def rebuild(todo, raw, scratch, run, jobs):
+def rebuild(todo, raw, scratch, run, jobs, extras=()):
     base, tests, wb = ROOT / 'data' / 'baselines', ROOT / 'data' / 'tests', ROOT / 'data' / 'white-ball'
     balls, inns = scratch / 'balls.parquet', scratch / 'inns.parquet'
 
@@ -315,8 +380,10 @@ def rebuild(todo, raw, scratch, run, jobs):
     with ThreadPoolExecutor(jobs) as pool:
         for done in [pool.submit(c) for c in chains]:
             done.result()
+    made = run.extras(extras, raw)                                                     # after the groups: they read hist_tests' and hist_odi's files
     run('scripts/draft_ages.py')                                                       # birth years and first seasons, from all three
     run('scripts/number_pictures.py')                                                  # reads all three groups, for the home page
+    return made
 
 
 def make_facts(stock, now):
@@ -416,21 +483,25 @@ def main(argv=None):
 
     hashes = {g: group_hash(g, stock) for g in GROUPS}
     todo = [g for g in GROUPS if a.force or hashes[g] != old.get('groups', {}).get(g)]
+    was = old.get('extras', {})
+    extra_hashes = {x: extra_hash(x, hashes) for x in EXTRAS}
+    due = {x for x in EXTRAS if a.force or extra_hashes[x] != was.get(x)}
+    due = [x for x in EXTRAS if x in due or any(EXTRAS[y].get('needs') == x for y in due)]
     known = set(old.get('unlisted_bowlers', []))
-    print('Rebuild: ' + (', '.join(todo) or 'nothing, every group is up to date'))
-    if a.dry_run or not todo:
+    print('Rebuild: ' + (', '.join(todo + due) or 'nothing, everything is up to date'))
+    if a.dry_run or not todo + due:
         added, body = summary(stock, before, unlisted, known, dropped, [])
         publish_summary(work, f'Dry run: {added} new matches' if a.dry_run else 'No new matches', body)
         return
 
     backup = work / 'backup'
-    keep = [p for p in (ROOT / 'data').rglob('*.json')] + [ROOT / p for p in PAGES]
+    keep = [p for ext in ('*.json', '*.svg') for p in (ROOT / 'data').rglob(ext)] + [ROOT / p for p in PAGES]
     for p in keep:
         (backup / p.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, backup / p.relative_to(ROOT))
     run = Runner(work)
     try:
-        rebuild(todo, raw, scratch, run, a.jobs)
+        good, failed = rebuild(todo, raw, scratch, run, a.jobs, due)
         now = published(read_disk)
         wrong = [f'{k}: {now[k][0]:,} exported, {s["n"]:,} in the archive' for k, s in stock.items() if now[k][0] != s['n']]
         if wrong:
@@ -438,6 +509,7 @@ def main(argv=None):
         manifest = dict(
             note='Written by scripts/refresh_all.py. facts: what the pages print. groups: hash of matches + scripts + baselines.',
             facts=make_facts(stock, now), groups=hashes,
+            extras={x: extra_hashes[x] if x in good or x not in due else was.get(x, '') for x in EXTRAS},      # one that failed is tried again next time
             archives={k: dict(matches=s['n'], last=s['last'], content=s['hash']) for k, s in stock.items()},
             unlisted_bowlers=sorted(unlisted))
         MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
@@ -449,7 +521,7 @@ def main(argv=None):
             MANIFEST.unlink(missing_ok=True)
         print('Failed: data files and pages put back as they were.', file=sys.stderr)
         raise
-    added, body = summary(stock, before, unlisted, known, dropped, run.notes())
+    added, body = summary(stock, before, unlisted, known, dropped, run.notes() + failed)
     through = manifest['facts']['all']['last']
     publish_summary(work, f'Data refresh: {added} new matches, through {through}' if added else f'Data refresh: rebuilt, through {through}', body)
     print(f'Total {(time.perf_counter() - t0) / 60:.1f} min. Next: python scripts/verify_refresh.py')

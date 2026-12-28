@@ -3,6 +3,7 @@ import datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
+import front, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -19,17 +20,21 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
-    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
-    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
-    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
+    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
+    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
-    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
-    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
-    out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])               # nor is this
+    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
+    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
+    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
+    out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
+    out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
+    out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
+    out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -43,44 +48,7 @@ def stamp(html, known):
         return f'{v:,}' if isinstance(v, int) else v
     return re.sub(r'\{\{(\w+)\.(\w+)\}\}', value, html)
 
-NAV = """<nav class="site-nav">
-  <a class="brand" href="{root}">Cricket, adjusted</a>
-  <a class="nav" href="{root}tests/"{t}>Tests</a>
-  <a class="nav" href="{root}white-ball/"{w}>White-Ball</a>
-  <a class="nav" href="{root}leagues/"{l}>T20 Leagues</a>
-  <details class="nav-more"{on}>
-    <summary>Play &amp; explore</summary>
-    <div>
-      <a href="{root}wins/"{v}>Match Winners</a>
-      <a href="{root}sides/"{e}>Greatest Sides</a>
-      <a href="{root}long-game/"{j}>The Long Game</a>
-      <a href="{root}one-cricket/"{c}>One Cricket</a>
-      <a href="{root}careers/"{f}>Career Forecasts</a>
-      <a href="{root}mystery/"{y}>Mystery Cricketer</a>
-      <a href="{root}last-over/"{o}>The Last Over</a>
-      <a href="{root}draft/"{d}>The Draft</a>
-      <a href="{root}replay/"{r}>Change One Ball</a>
-      <a href="{root}timeless/"{m}>The Timeless Test</a>
-      <a href="{root}skyline/"{s}>Skyline</a>
-      <a href="{root}galaxy/"{x}>The Galaxy</a>
-      <a href="{root}globe/"{g}>Test Grounds</a>
-      <a href="{root}museum/"{h}>The Long Room</a>
-      <a href="{root}stat-machine/"{z}>The Stat Machine</a>
-      <a href="{root}myths/"{b}>Myth Lab</a>
-      <a href="{root}rain/"{a}>The Rain Rule</a>
-      <a href="{root}selectors/"{q}>The Selectors</a>
-      <a href="{root}getting-in/"{i}>Getting In</a>
-    </div>
-  </details>
-  <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
-</nav>
-<script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
-
-def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabfzqij'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabfzqij') else '', **cur)
-
-PAGE_FACTS = {'j': 'long_game', 'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'i': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
+nav_html, PAGE_FACTS = front.menu, front.FACTS          # the menu, and which date goes at the foot of a page: scripts/front.py
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -123,8 +91,18 @@ def page(title, body, sources, which, repo):
 </html>
 """
 
+def home_page(text):
+    """The front page: src/home_page.html with the menu, the results read from the data files, and the four groups of pages (scripts/front.py)."""
+    games = text[text.index('<!-- games -->\n') + 15:text.index('<!-- /games -->\n')]
+    text = text.replace(f'<!-- games -->\n{games}<!-- /games -->\n', '')
+    for token, made in (('{{MENU}}', nav_html('', './')), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
+        assert text.count(token) == 1, f'src/home_page.html should have {token} once'
+        text = text.replace(token, made)
+    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
+
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
+    body = body.replace('{{TRIED}}', front.tried(repo))
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     return f"""<!doctype html>
 <html lang="en">
@@ -137,7 +115,7 @@ def nerds_page(body, repo):
 <link rel="stylesheet" href="../assets/nerds.css?v={ver("assets/nerds.css")}">
 </head>
 <body>
-{nav_html('n')}
+{nav_html('nerds')}
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page='all')}
@@ -172,10 +150,10 @@ def draft_page(body, repo):
 <script>window.DRAFT_DATA = "../{data}?v={ver(data)}"; window.DRAFT_IPL = "../data/draft/ipl.json?v={ver('data/draft/ipl.json')}"; window.DRAFT_PEER = "../assets/peerjs.min.js?v={ver("assets/peerjs.min.js")}"; {stadium_script()} {poster_script()}</script>
 </head>
 <body>
-{nav_html('d')}
+{nav_html('draft')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['d'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['draft'])}
 </main>
 </body>
 </html>
@@ -222,10 +200,10 @@ def replay_page(body, repo):
 <script>window.REPLAY_DATA = {json.dumps(dict(matches=url('matches'), seasons={y: url(y) for y in years}))}; {stadium_script()}</script>
 </head>
 <body>
-{nav_html('r')}
+{nav_html('replay')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['r'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['replay'])}
 </main>
 </body>
 </html>
@@ -269,10 +247,10 @@ def timeless_page(body, repo):
 <script>window.TIMELESS_DATA = {json.dumps(data)}; {stadium_script()} {poster_script()}</script>
 </head>
 <body>
-{nav_html('m')}
+{nav_html('timeless')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['m'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['timeless'])}
 </main>
 </body>
 </html>
@@ -294,10 +272,10 @@ def mystery_page(body, repo):
 <script>window.MYSTERY_DATA = {json.dumps(data)};</script>
 </head>
 <body>
-{nav_html('y')}
+{nav_html('mystery')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['y'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['mystery'])}
 </main>
 </body>
 </html>
@@ -328,10 +306,10 @@ def long_game_page(body, repo):
 <script>window.LONG_GAME = {json.dumps(files, separators=(',', ':'))};</script>
 </head>
 <body>
-{nav_html('j')}
+{nav_html('long-game')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['j'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['long-game'])}
 </main>
 </body>
 </html>
@@ -352,10 +330,10 @@ def rain_page(body, repo):
 <script>window.RAIN_DATA = {json.dumps('../data/rain/rain.json?v=' + ver('data/rain/rain.json'))};</script>
 </head>
 <body>
-{nav_html('a')}
+{nav_html('rain')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['rain'])}
 </main>
 </body>
 </html>
@@ -388,10 +366,10 @@ def selectors_page(body, repo):
 <script>window.SELECTORS_DATA = {json.dumps(data)};</script>
 </head>
 <body>
-{nav_html('q')}
+{nav_html('selectors')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['q'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['selectors'])}
 </main>
 </body>
 </html>
@@ -414,10 +392,10 @@ def last_over_page(body, repo):
 <script>window.LAST_OVER_DATA = {json.dumps(data)}; {stadium_script()}</script>
 </head>
 <body>
-{nav_html('o')}
+{nav_html('last-over')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['o'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['last-over'])}
 </main>
 </body>
 </html>
@@ -439,11 +417,11 @@ def galaxy_page(body, repo):
 <script>window.GALAXY_DATA = {json.dumps(dict(players=url('data/galaxy/players.json'), three=url('assets/vendor/three.min.js')))};</script>
 </head>
 <body>
-{nav_html('x')}
+{nav_html('galaxy')}
 <main class="gx-main">
 {body}
 <div class="site-wrap">
-{FOOT.format(repo=repo, page=PAGE_FACTS['x'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['galaxy'])}
 </div>
 </main>
 </body>
@@ -451,7 +429,7 @@ def galaxy_page(body, repo):
 """
 
 def settle_page(body, repo):
-    """Getting In: assets/settle.js fetches every batter's level and the tables that play out an innings (scripts/settle_build.py, run by hand)."""
+    """Getting In: assets/settle.js fetches every batter's level and the tables that play out an innings (scripts/settle_build.py)."""
     for asset in ('assets/theme.css', 'assets/settle-engine.js', 'assets/settle.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     return f"""<!doctype html>
@@ -465,10 +443,10 @@ def settle_page(body, repo):
 <script>window.SETTLE_DATA = {json.dumps('../data/settle/settle.json?v=' + ver('data/settle/settle.json'))};</script>
 </head>
 <body>
-{nav_html('i')}
+{nav_html('getting-in')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['i'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['getting-in'])}
 </main>
 </body>
 </html>
@@ -490,10 +468,35 @@ def wins_page(body, repo):
 <script>window.WINS_DATA = {json.dumps(files)};</script>
 </head>
 <body>
-{nav_html('v')}
+{nav_html('wins')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['v'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['wins'])}
+</main>
+</body>
+</html>
+"""
+
+def grounds_page(body, repo):
+    """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/grounds/{k}.json?v={ver(f"data/grounds/{k}.json")}' for k in ('grounds', 'men', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ground Report: how every cricket ground really plays</title>
+<meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GROUNDS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('grounds')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['grounds'])}
 </main>
 </body>
 </html>
@@ -515,10 +518,10 @@ def sides_page(body, repo):
 <script>window.SIDES_DATA = {json.dumps(files)};</script>
 </head>
 <body>
-{nav_html('e')}
+{nav_html('sides')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['e'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['sides'])}
 </main>
 </body>
 </html>
@@ -540,10 +543,10 @@ def globe_page(body, repo):
 <script>window.GLOBE_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
 </head>
 <body>
-{nav_html('g')}
+{nav_html('globe')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['g'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['globe'])}
 </main>
 </body>
 </html>
@@ -598,10 +601,10 @@ def myths_page(body, repo):
 <script>window.MYTHS_DATA = {json.dumps('../data/myths/results.json?v=' + ver('data/myths/results.json'))};</script>
 </head>
 <body>
-{nav_html('b')}
+{nav_html('myths')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['b'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['myths'])}
 </main>
 </body>
 </html>
@@ -632,10 +635,10 @@ def museum_page(body, repo):
 <script>window.MUSEUM_DATA = {json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})};</script>
 </head>
 <body>
-{nav_html('h')}
+{nav_html('museum')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['h'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['museum'])}
 </main>
 </body>
 </html>
@@ -666,10 +669,10 @@ def one_cricket_page(body, repo):
 <script>window.ONE_CRICKET_DATA = "../{data}?v={ver(data)}";</script>
 </head>
 <body>
-{nav_html('c')}
+{nav_html('one-cricket')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['c'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['one-cricket'])}
 </main>
 </body>
 </html>
@@ -710,10 +713,10 @@ def careers_page(body, repo):
 <script>window.CAREERS_DATA = {addresses};</script>
 </head>
 <body>
-{nav_html('f')}
+{nav_html('careers')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['f'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['careers'])}
 </main>
 </body>
 </html>
@@ -745,10 +748,10 @@ def stat_machine_page(body, repo):
 <script>window.STAT_MACHINE_DATA = {json.dumps(data)};</script>
 </head>
 <body>
-{nav_html('z')}
+{nav_html('stat-machine')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['z'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['stat-machine'])}
 </main>
 </body>
 </html>
@@ -773,10 +776,10 @@ def skyline_page(body, repo):
 <script>window.SKYLINE_DATA = {json.dumps(data)};</script>
 </head>
 <body>
-{nav_html('s')}
+{nav_html('skyline')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['s'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['skyline'])}
 </main>
 </body>
 </html>
@@ -786,6 +789,7 @@ if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
     known = facts()
+    player_links.write()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',
@@ -798,7 +802,7 @@ if __name__ == '__main__':
     # group is near, the match-by-match file only when an era or team filter needs it.
     for k, f in (('hist_careers', 'hist_tests_careers'), ('hist_box', 'hist_tests_box')):
         T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 't', repo), known))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.
@@ -812,14 +816,14 @@ if __name__ == '__main__':
                  hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'),
                  # IPL Auction Value (scripts/ipl_value.py --json): fetched only in IPL mode, by assets/wb-auction.js.
                  ipl_value=lazy('wb_ipl_value'))
-    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('White-ball cricket, adjusted', w, W_SRC, 'w', repo), known))
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('White-ball cricket, adjusted', w, W_SRC, 'white-ball', repo), known))
     # T20 Leagues (scripts/t20_global_ridge.py --export): the ladder and global ratings load with the page, each
     # league's file only when its pill is clicked.
     L = ('BBL', 'PSL', 'CPL', 'SA20', 'ILT20', 'MLC', 'BLAST', 'BPL', 'LPL', 'SMAT')
     lg_url = lambda f: f'../data/leagues/{f}.json?v=' + ver(f'data/leagues/{f}.json')
     L_SRC = {'global': lg_url('t20_global'), **{f'lg_{c}': {'url': lg_url(f'lg_{c}'), 'lazy': True} for c in L}}
     os.makedirs('leagues', exist_ok=True)
-    lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'l', repo)
+    lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'leagues', repo)
     open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(lg, known))
     os.makedirs('draft', exist_ok=True)
     d = draft_page(open('src/draft_page.html', encoding='utf-8').read(), repo)
@@ -858,6 +862,9 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('grounds', exist_ok=True)
+    u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
+    open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))
@@ -881,15 +888,9 @@ if __name__ == '__main__':
     open('stat-machine/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
-    home = open('index.html', encoding='utf-8').read()
-    home, n_stamps = re.subn(r'(<span id="data-through">).*?(</span>)', rf'\g<1>Data through {known["all"]["through"]}.\g<2>', home)
-    assert n_stamps == 1, 'index.html lost its data-through stamp'
-    home, n_nav = re.subn(r'<nav class="site-nav">.*?</nav>\n(?:<script>document\.addEventListener.*?</script>\n)?', lambda m: nav_html('', './') + '\n', home, flags=re.S)
-    assert n_nav == 1, 'index.html lost its menu'
-    home, n_urls = re.subn(r'<script>window\.STADIUM = .*?</script>', lambda m: f"<script>{stadium_script('')} {on_this_day_script()}</script>", home)
-    assert n_urls == 1, 'index.html lost its stadium addresses'
-    home = re.sub(r'(data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js))(?:\?v=\w+)?', lambda m: f'{m[1]}?v={ver(m[1])}', home)
-    open('index.html', 'w', encoding='utf-8', newline='\n').write(home)
+    open('index.html', 'w', encoding='utf-8', newline='\n').write(stamp(home_page(open('src/home_page.html', encoding='utf-8').read()), known))
+    for name in front.PAGES:
+        front.finish(name, ver)
     for name in CARDS:
         add_share_tags(name, repo)
     owner, project = repo.split('/')
