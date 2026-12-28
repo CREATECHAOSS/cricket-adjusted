@@ -18,8 +18,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
+- **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below), except Match Winners, Greatest Sides and Myth Lab, which are rebuilt by hand; each page says how far it runs.
@@ -92,11 +94,13 @@ Three things still need a person:
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
+| `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
+| `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, run by hand: The Selectors (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -605,6 +609,26 @@ python scripts/rain_build.py WORK wickets 0        # then 1 and 2
 python scripts/rain_build.py WORK
 ```
 
+### The Selectors
+
+`selectors/` sets every men's international side since 1990 beside the men who could have played. `scripts/selectors_model.py` projects what each was likely to do next from earlier matches only: his record in every format and in T20 leagues over several memories, age, workload and time away. The rule (`scripts/selectors_judge.py`) was chosen on matches up to 2014 and committed before 2015–2026 was opened.
+
+- **Batting projections pass.** Against career average plus last-ten average, squared error falls in all three formats, ranges above nought. The gain is 19% of what the simple rule itself explains in Tests, 20% in ODIs and 39% in T20Is. One match is still mostly luck: the correlation is 0.31, 0.21 and 0.15.
+- **Bowling projections don't.** Ahead in all three formats, but the ranges touch nought, so the page projects bowlers by the simple rule.
+- **Selectors can't be called wrong.** Where the numbers rated a man left out for five Tests, or ten ODIs or T20Is, above somebody picked in his role, he came back and beat that man by 3.7 runs a match in Tests (−2.3 to 8.9), 0.3 in ODIs (−1.1 to 1.6) and 0.8 in T20Is (0.0 to 1.6). All together that is 0.038 of a match's spread (−0.002 to 0.074). It had to be above nought. Bigger gaps did mean bigger differences in ODIs and T20Is.
+- **The first run passed** (0.054, 0.017 to 0.089; `data/selectors/first_run.json`). It used the bowling model that then failed its own test. With the simple rule for bowling it still passed, just (0.001 to 0.077). Then Afghans and associate players were found among the uncapped men of other countries, and mending that took it under. No rule or setting was changed.
+- **Matches are counted, not men.** A man who fails on his return is dropped again quickly, so averaging men makes every recall look a mistake: it turned a fair result into "13 runs worse" on the early years.
+- **Who never got the chance: no answer.** Only T20 leagues are on file, and 62 uncapped men did no better there the next season than those picked. Men with caps who were left out did do better in leagues, by 0.8 runs a match (0.2 to 1.5).
+- **Countries differ in how far picks follow the numbers**, and it repeats between odd and even years (rank correlation 0.79). That isn't the same as picking best: resting players counts against a side.
+- **1,586 of 3,214 long absences since 2015 never ended.** They are counted and never scored.
+
+```
+python scripts/heavy.py --need 2 scripts/selectors_data.py     # needs raw/; writes .refresh/selectors/
+python scripts/heavy.py --need 2 scripts/selectors_picks.py build
+python scripts/heavy.py --need 2 scripts/selectors_judge.py    # data/selectors/check.json
+python scripts/selectors_page.py                               # the page's files and the home picture
+```
+
 ### Frozen T20 forecasts
 
 `data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
@@ -712,6 +736,29 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## The Stat Machine
+
+A program writes statistics by the thousand and keeps those that measure something about a player that average, strike rate and the ones already kept don't. A candidate is who (batter or bowler) × what is counted × when (one situation or two) × how (the rate, the rate against the rest of his own balls, a slope, streaks, the spread between his matches). 49,949 were tried on 4.5 million balls.
+
+- **Against what's usual.** Each ball's outcome less an additive table (league and year, over and wickets down, balls faced, place in the order, kind of bowling, ball of the over, state of the chase, ground), less the opponent's record in other matches against other men, less how the rest of the match went. A player's own balls are never in his own baseline.
+- **Repeats.** His matches are halved at random six times. The mean product of the two halves is τ², the real spread between players; the split gap gives σ², the luck per ball; τ² ÷ (τ² + σ²/n) is how far to believe n balls, so half skill comes at n = σ²/τ². Players are the units of the t. One calendar year has to repeat in the next as well.
+- **News.** What a candidate shares with average, strike rate and the facts of a career is taken off by a regression on cross-half products, so luck in the known stats can't pass for news. Fitting with a man left in flatters it and leaving him out does the reverse; the two are averaged, and coin-toss stats give the zero.
+- **Two sets of men.** Half the players (a hash of the id) are for discovery. On them a ladder is climbed for each format and role: take the strongest stat left, count it as known, test the rest again. The 51 rungs were committed (`data/stat-machine/ladders.json`, commit `ec65ad9`) before the other half were scored on them. 50 repeat there and 35 also add something (Benjamini–Hochberg at 5%).
+- **Luck's own score.** Of 7,344 comparisons made of coin tosses none passed both sets of men. Swapping each man's second half with another man's passed discovery 1.5 times in ODI batting, 3.5 in T20 batting and never elsewhere.
+
+**What it found.** Batters differ in how they score by situation (685 of 20,976 comparisons repeat), bowlers hardly at all (42 of 19,008), and none of the 11,835 about getting out, or getting wickets, held up. Records can't show small differences there: the page gives, for each saying, the balls needed even at the largest difference allowed. A batter scoring off one particular bowler does repeat years later (t 9.6, 4.1 and 9.1 in Tests, ODIs and T20s; 6–12% of his rate), which overturns a rougher look that saw nothing; getting out to him doesn't. Partners and the bowler at the other end are worth at most a few per cent. Planted effects were recovered.
+
+**What failed.** The first design asked whether a stat was new given about 25 known ones. With that many noisy splits known, boundaries less fours less sixes, which is nothing, came out at four times its own size, so its 23 picks (`first-attempt.json`, held-out men opened once) say only whether they repeat. The ladder replaced it, with a check at every rung that such sums come to nothing. After the ladders were opened that check was also asked of the held-out men, with an upper limit on what may be left; it can only take a stat away.
+
+```powershell
+python scripts/heavy.py scripts/stat_machine.py run T20 bat --out WORK      # then nonsense, ladder; for each of TEST, ODI, T20 and bat, bowl
+python scripts/stat_machine.py freeze --out WORK
+python scripts/heavy.py scripts/stat_machine.py held T20 bat --out WORK     # then verdicts (once), publish
+python scripts/heavy.py scripts/stat_machine_pairs.py T20 --out WORK
+python scripts/stat_machine_page.py --out WORK
+python -m unittest discover -s scripts -p "test_stat_machine.py"
 ```
 
 ## Myth Lab

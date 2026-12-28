@@ -19,6 +19,8 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
+    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
     w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
@@ -61,8 +63,10 @@ NAV = """<nav class="site-nav">
       <a href="{root}galaxy/"{x}>The Galaxy</a>
       <a href="{root}globe/"{g}>Test Grounds</a>
       <a href="{root}museum/"{h}>The Long Room</a>
+      <a href="{root}stat-machine/"{z}>The Stat Machine</a>
       <a href="{root}myths/"{b}>Myth Lab</a>
       <a href="{root}rain/"{a}>The Rain Rule</a>
+      <a href="{root}selectors/"{q}>The Selectors</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -70,10 +74,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabf'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabf') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabfzq'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabfzq') else '', **cur)
 
-PAGE_FACTS = {'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
+PAGE_FACTS = {'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -315,6 +319,42 @@ def rain_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['a'])}
+</main>
+</body>
+</html>
+"""
+
+def selectors_page(body, repo):
+    """The Selectors: assets/selectors.js fetches the numbers (scripts/selectors_page.py); the figures in the text come from the same files."""
+    for asset in ('assets/theme.css', 'assets/selectors-core.js', 'assets/selectors.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    at = 'data/selectors/'
+    p = json.load(open(at + 'page.json', encoding='utf-8'))
+    t, c = p['total'], p['check']
+    bat = {f: c['projections'][f + ' bat'] for f in ('TEST', 'ODI', 'T20I')}
+    out, share = c['league']['left out'], {f: round(100 * b['r_model'] ** 2) for f, b in bat.items()}
+    words = dict(sides=f"{t['matches']:,}", drops=f"{t['drops']:,}", men=f"{t['men']:,}", gone=f"{t['drops'] - t['back']:,}", bats=f"{sum(b['matches'] for b in bat.values()):,}", batgain=f"{bat['TEST']['gain']:.0f}%", batgain_odi=f"{bat['ODI']['gain']:.0f}%",
+                 batgain_t20=f"{bat['T20I']['gain']:.0f}%", share=f"about {share['TEST']}% in Tests, {share['ODI']}% in ODIs and {share['T20I']}% in T20Is", league=out['gain'], league_lo=f"{out['range'][0]:.1f}", league_hi=f"{out['range'][1]:.1f}",
+                 never=c['league']['never capped']['men'], repo=repo)
+    for k, v in words.items():
+        body = body.replace('{{SL_%s}}' % k.upper(), str(v))
+    far = lambda f: f'../{at}{f}.json?v=' + ver(f'{at}{f}.json')
+    data = dict(page=far('page'), players=far('players'), files={f[:-5]: far(f[:-5]) for f in sorted(os.listdir(at)) if f.startswith(('TEST-', 'ODI-', 'T20I-'))})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Selectors: would the numbers pick a better side?</title>
+<meta name="description" content="Every men’s international side since 1990 beside the men left out, with what each was likely to do next from earlier matches alone. Look up any player or match.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SELECTORS_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('q')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['q'])}
 </main>
 </body>
 </html>
@@ -618,6 +658,41 @@ def careers_page(body, repo):
 </html>
 """
 
+def stat_machine_page(body, repo):
+    """The Stat Machine: assets/stat-machine.js fetches the numbers (scripts/stat_machine_page.py); the counts in the text come from the same file."""
+    for asset in ('assets/theme.css', 'assets/stat-machine-core.js', 'assets/stat-machine.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    at = 'data/stat-machine/'
+    p = json.load(open(at + 'page.json', encoding='utf-8'))
+    t, met = p['total'], p['pairs']['balls']
+    out = sum(x[r]['n'] for x in p['law'] if x['name'].startswith(('Getting out', 'How he')) for r in ('bat', 'bowl'))
+    words = dict(tried=f"{t['tried']:,}", balls=f"{t['balls'] / 1e6:.1f}", repeat=f"{t['repeat']:,}", beyond=f"{t['repeat'] - t['same']:,}", kept=t['confirmed'], compare=f"{t['pairs']:,}",
+                 wkt=f'{out:,}', coins=f"{t['coins']['n']:,}", matches=f"{t['matches']:,}", rungs=t['rungs'], held=t['held'], repo=repo,
+                 pair_balls=f"{met['TEST']} balls in Tests, {met['ODI']} in ODIs and {met['T20']} in T20s")
+    for k, v in words.items():
+        body = body.replace('{{SM_%s}}' % k.upper(), str(v))
+    far = lambda f: f'../{at}{f}.json?v=' + ver(f'{at}{f}.json')
+    data = dict(page=far('page'), map=far('map'), men={g: far(f'men-{g}') for g in p['groups']})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Stat Machine: which cricket stats are real?</title>
+<meta name="description" content="A program made up {words['tried']} cricket statistics and tried every one on {words['balls']} million balls. See which are about the player, which are luck, and where anyone stands on the {words['kept']} that survived.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.STAT_MACHINE_DATA = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('z')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['z'])}
+</main>
+</body>
+</html>
+"""
+
 def skyline_page(body, repo):
     """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
     for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
@@ -700,6 +775,9 @@ if __name__ == '__main__':
     os.makedirs('rain', exist_ok=True)
     a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
     open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
+    os.makedirs('selectors', exist_ok=True)
+    q = selectors_page(open('src/selectors_page.html', encoding='utf-8').read(), repo)
+    open('selectors/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
@@ -731,6 +809,9 @@ if __name__ == '__main__':
     os.makedirs('one-cricket', exist_ok=True)
     c = one_cricket_page(open('src/one_cricket_page.html', encoding='utf-8').read(), repo)
     open('one-cricket/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))
+    os.makedirs('stat-machine', exist_ok=True)
+    a = stat_machine_page(open('src/stat_machine_page.html', encoding='utf-8').read(), repo)
+    open('stat-machine/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
     os.makedirs('nerds', exist_ok=True)
     open('nerds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(nerds_page(quote_check(n), repo), known))
     home = open('index.html', encoding='utf-8').read()
