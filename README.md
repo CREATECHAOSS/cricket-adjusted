@@ -600,6 +600,8 @@ python scripts/heavy.py scripts/scout_ages.py           # data/scout/ages.csv; n
 python scripts/heavy.py scripts/scout_page.py           # data/scout/scout.json; --freeze keeps a dated copy
 ```
 
+**Redone the same day, with every match.** The first list was made while the archives lacked some of 2026: 23 men were one to three internationals short (most of them T20Is) and three newcomers, AM Tribe, J Clayton and CJ Rocchiccioli, were missing. 76 of the 176 men's chances moved, the most for T van Vuuren (20% to 38% if he's 25; his age isn't on file), D Ferreira (23% to 38%), E Bosch (35% to 45%, likewise) and R Mondol (46% to 55%). `scout.json` holds the new list. `frozen_2026-12-21.json` is as it was, and The Ledger marks that one. The model, the test and its verdicts didn't change.
+
 ### Cricket Twins
 
 Who does each man play like, in any era, and does his twin's story tell you what happens next? The first question has an answer. The second doesn't.
