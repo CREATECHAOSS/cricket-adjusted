@@ -39,7 +39,8 @@ def facts():
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
-    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
+    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
+    out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
@@ -116,7 +117,7 @@ def home_page(text):
     """The front page: src/home_page.html with the menu, the results read from the data files, and the four groups of pages (scripts/front.py)."""
     games = text[text.index('<!-- games -->\n') + 15:text.index('<!-- /games -->\n')]
     text = text.replace(f'<!-- games -->\n{games}<!-- /games -->\n', '')
-    for token, made in (('{{MENU}}', nav_html('', './')), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
+    for token, made in (('{{MENU}}', nav_html('', './')), ('{{WEEK}}', front.home_week()), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
         assert text.count(token) == 1, f'src/home_page.html should have {token} once'
         text = text.replace(token, made)
     return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|find-man\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
@@ -725,6 +726,33 @@ def wtc_page(body, repo):
 </html>
 """
 
+
+def paper_page(body, repo):
+    """The Monday Paper: assets/paper.js sets the newest issue, which is in the page, and fetches a back issue when it's asked for (scripts/paper.py)."""
+    for asset in ('assets/theme.css', 'assets/paper.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    x = json.load(open('data/paper/index.json', encoding='utf-8'))['issues']
+    new = json.load(open(f"data/paper/{x[0]['id']}.json", encoding='utf-8'))
+    data = json.dumps(dict(issues=x, newest=new, folder='../data/paper/'), ensure_ascii=False).replace('</', '<\\/')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Monday Paper: the week in cricket, by the numbers</title>
+<meta name="description" content="A front page made by rules every week: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.PAPER = {data};</script>
+</head>
+<body>
+{nav_html('paper')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['paper'])}
+</main>
+</body>
+</html>
+"""
 
 def beat_page(body, repo):
     """Beat the Model: assets/beat.js deals the past matches of data/beat/ (scripts/beat_data.py, a finished set) and the coming ones of The Ledger."""
@@ -1395,6 +1423,9 @@ if __name__ == '__main__':
     os.makedirs('wtc', exist_ok=True)
     y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
     open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('paper', exist_ok=True)
+    y = paper_page(open('src/paper_page.html', encoding='utf-8').read(), repo)
+    open('paper/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
