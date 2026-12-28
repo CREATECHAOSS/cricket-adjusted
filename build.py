@@ -1,5 +1,5 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
-import datetime, glob, html, json, os, re, sys, hashlib
+import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
@@ -35,6 +35,7 @@ def facts():
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
+    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # rebuilt by hand: scripts/great_build.py
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
@@ -540,6 +541,55 @@ def lost_years_page(body, repo):
 </html>
 """
 
+def greatest_matches_page(body, repo):
+    """The Greatest Matches: assets/greatest-matches.js fetches the list, and a year of a format when one of its matches is opened (scripts/great_build.py)."""
+    for asset in ('assets/theme.css', 'assets/greatest-matches.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, t, n = (json.load(open(f'data/greatest-matches/{k}.json', encoding='utf-8')) for k in ('index', 'test', 'nerve'))
+    count = collections.Counter(r[0] for r in d['rows'])
+    second, first = t['second'], t['first']
+    assert all(second[g]['passed'] for g in ('ODI', 'T20')) and first['TEST']['passed'] and not any(first[g]['passed'] or n[k]['passed'] for g in ('ODI', 'T20') for k in n)          # the words below say so
+    pc = lambda v: f'{100 * v:.0f}%'
+    bands = ((.2, .3), (.4, .5), (.6, .7), (.8, .9))
+    bins = lambda g, z, lo, hi: next(b for b in second[g]['page']['zones'][z]['bins'] if lo <= b[0] < hi)
+    rows = [('T20', 'all', 'T20s, every ball'), ('T20', 'late', 'T20s, last 5 overs'), ('T20', 'tight', 'T20s, last 2 overs, still tight'),
+            ('ODI', 'all', 'ODIs, every ball'), ('ODI', 'late', 'ODIs, last 10 overs'), ('ODI', 'tight', 'ODIs, last 5 overs, still tight')]
+    cell = lambda g, z, lo, hi: '<td>–</td>' if z == 'tight' and hi > .8 else '<td>{} <small>({} to {})</small></td>'.format(*map(pc, bins(g, z, lo, hi)[1:4]))
+    tight, odi, test = first['T20']['zones']['tight'], second['ODI']['page']['zones']['tight'], first['TEST']['zones']['100']
+    size = [x['missed'] * x['stake'] * x['each'] for x in n.values()]
+    say = {'COUNT': f"{len(d['rows']):,}", 'REPO': repo,
+           'NERVE': 'Nobody can be shown to.',
+           'NERVE_LONG': f"We took the tenth of balls with the most riding on them, and compared each man with himself on other balls in the same part of an innings. Then we asked if his edge in his odd matches came back in his even ones. In six trials, batting and bowling in each format, <b>it never did</b>. That doesn’t prove nerve is a myth, but typical gaps of {min(size):.0f} to {max(size):.0f} points of win chance a match should have shown up. Myth Lab had already looked at <a href=\"../myths/\">knock-outs, chases and finishers</a>.",
+           'HEAD': ''.join(f'<th scope="col">We said about {round(100 * (lo + hi) / 2)}%</th>' for lo, hi in bands),
+           'ROWS': ''.join(f'<tr><th scope="row">{name} <small>· {second[g]["page"]["zones"][z]["matches"]:,} matches</small></th>{"".join(cell(g, z, *b) for b in bands)}</tr>' for g, z, name in rows),
+           'FAILED': f"Reading each year from earlier years only, it beat simply looking up what past sides did in T20s, but in tight finishes from {first['T20']['years'][0]} on the chasers won {tight['miss'][0]:.0f} points more often than it said. Finishing keeps getting better, and it was always behind. In ODIs it was too sure of itself.",
+           'FRESH': f"{sum(second[g]['fresh']['zones']['all']['matches'] for g in ('ODI', 'T20')):,}",
+           'ODI': f"With the match still open in the last five overs, chasers won {odi['miss'][0]:.0f} points more often than we said. {odi['matches']} matches can’t rule out luck ({odi['miss'][1]:.0f} to {odi['miss'][2]:.0f}), but lean their way.".replace('(-', '(−'),
+           'TEST': f"On {test['matches']} chases from {first['TEST']['years'][0]} on that got within 100, that was closer to what happened, and it passed at the first look.",
+           'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
+    body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
+    v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
+    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../data/greatest-matches/{k}.json?v={ver(f"data/greatest-matches/{k}.json")}' for k in ('index', 'nerve')})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Greatest Matches: which swung the most, and which ball decided it?</title>
+<meta name="description" content="Both sides’ chances after every ball of {len(d['rows']):,} Tests, ODIs and T20s: the biggest swings, the greatest escapes, the balls that decided them, and who stands up when it matters.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GREAT = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('greatest-matches')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['greatest-matches'])}
+</main>
+</body>
+</html>
+"""
+
 def grounds_page(body, repo):
     """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
@@ -1013,6 +1063,9 @@ if __name__ == '__main__':
     os.makedirs('world-cup', exist_ok=True)
     y = world_cup_page(open('src/world_cup_page.html', encoding='utf-8').read(), repo)
     open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('greatest-matches', exist_ok=True)
+    y = greatest_matches_page(open('src/greatest_matches_page.html', encoding='utf-8').read(), repo)
+    open('greatest-matches/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('lost-years', exist_ok=True)
     y = lost_years_page(open('src/lost_years_page.html', encoding='utf-8').read(), repo)
     open('lost-years/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

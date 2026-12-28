@@ -8,6 +8,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
+- **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of 9,349 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
@@ -123,6 +124,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
+| `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
@@ -1038,6 +1040,80 @@ python scripts/heavy.py --need 2 scripts/lost_build.py             # the page's 
 ```
 
 The gaps are history, so the weekly refresh doesn't refill them. The record lists are redone by every build.
+
+### The Greatest Matches: honest chances at the second try, and no sign of nerve
+
+Which match swung the most, which ball decided it, and who stands up when it matters? Page: `greatest-matches/`, with both sides' chances after every ball of 9,349 matches (904 Tests, 1,708 ODIs, 6,737 T20s).
+
+**The chances.** Nothing new where something had passed. Tests are The Long Game. T20s and ODIs are The Rain Rule's formula, with runs counted against what the ground and competition usually bring and both sides' earlier results. What is new is the end of a match, where such models usually fail: the last overs of a chase are worked back ball by ball from the last one, and the last 100 runs of a Test chase are a race between runs and wickets. The Long Game had given Test sides with 50 or fewer to get about 70% when they won half.
+
+**The first rule failed.** `great_test.py` was committed (`788d165`) before the final years were scored. Each year was read from earlier years only. Tests passed. T20s beat a lookup of what past sides did, but chasers in tight finishes won 6 points more often than said, because finishing keeps improving. ODIs were too sure of themselves.
+
+**The second rule.** The page explains matches already played, so a match may be read by a model of *other* matches from the years around it, never one that saw it. That is a second look at the final years, so it could not rest on them: the rule, committed before anything but practice years was scored, also had to hold on 2,746 T20Is and ODIs with a side below full membership, which nothing here had scored. It passed.
+
+| | Zone | Matches | Ahead of the lookup, log-loss (95%) | Chasers won more than said, points (99%) | Slope (99%; 1 is right) |
+|---|---|---|---|---|---|
+| **First design, T20 2022–26: failed** | all | 2,757 | 0.025 (0.019 to 0.031) | 0.4 (−1.4 to 2.3) | 0.98 (0.91 to 1.05) |
+| **First design, T20 2022–26: failed** | late | 2,463 | 0.012 (0.008 to 0.015) | 2.4 (0.9 to 3.8) | 0.98 (0.89 to 1.08) |
+| **First design, T20 2022–26: failed** | tight | 617 | 0.031 (0.019 to 0.043) | 5.9 (0.3 to 11.6) | 0.98 (0.77 to 1.21) |
+| **First design, ODI 2020–26: failed** | all | 345 | 0.030 (−0.001 to 0.058) | 0.4 (−4.7 to 6.3) | 0.75 (0.62 to 0.93) |
+| **First design, ODI 2020–26: failed** | late | 227 | 0.021 (−0.003 to 0.044) | 3.0 (−1.2 to 7.6) | 1.10 (0.78 to 1.74) |
+| **First design, ODI 2020–26: failed** | tight | 54 | 0.023 (−0.031 to 0.079) | 12.1 (−4.5 to 27.6) | 1.23 (0.38 to 2.54) |
+| Second, T20, fresh matches | all | 2,271 | 0.044 (0.037 to 0.051) | −0.7 (−2.6 to 1.1) | 1.01 (0.92 to 1.09) |
+| Second, T20, fresh matches | late | 1,712 | 0.011 (0.007 to 0.016) | 0.8 (−0.8 to 2.2) | 0.94 (0.84 to 1.04) |
+| Second, T20, fresh matches | tight | 320 | 0.015 (−0.001 to 0.031) | 1.6 (−5.7 to 8.1) | 0.94 (0.64 to 1.26) |
+| Second, T20, all on the page | all | 6,737 | 0.018 (0.014 to 0.021) | −0.6 (−1.7 to 0.6) | 0.98 (0.92 to 1.03) |
+| Second, T20, all on the page | late | 6,092 | 0.010 (0.008 to 0.012) | 0.4 (−0.5 to 1.3) | 0.95 (0.90 to 1.02) |
+| Second, T20, all on the page | tight | 1,599 | 0.020 (0.013 to 0.027) | 0.9 (−2.4 to 4.3) | 0.93 (0.81 to 1.06) |
+| Second, T20 2022–26 | all | 2,757 | 0.023 (0.017 to 0.028) | −0.2 (−2.1 to 1.7) | 1.00 (0.93 to 1.08) |
+| Second, T20 2022–26 | late | 2,463 | 0.012 (0.008 to 0.015) | 1.3 (−0.2 to 2.7) | 1.00 (0.90 to 1.10) |
+| Second, T20 2022–26 | tight | 620 | 0.030 (0.017 to 0.043) | 2.7 (−2.8 to 8.3) | 0.94 (0.74 to 1.19) |
+| Second, ODI, fresh matches | all | 475 | 0.048 (0.032 to 0.064) | −0.1 (−4.5 to 4.5) | 1.03 (0.83 to 1.26) |
+| Second, ODI, fresh matches | late | 299 | 0.026 (0.003 to 0.048) | 1.9 (−2.7 to 7.1) | 0.88 (0.69 to 1.23) |
+| Second, ODI, fresh matches | tight | 84 | 0.011 (−0.045 to 0.069) | 9.4 (−5.1 to 23.9) | 1.02 (0.40 to 1.64) |
+| Second, ODI, all on the page | all | 1,708 | 0.042 (0.031 to 0.052) | −0.1 (−2.5 to 2.2) | 0.98 (0.88 to 1.09) |
+| Second, ODI, all on the page | late | 1,206 | 0.012 (0.003 to 0.021) | 1.7 (−0.4 to 3.8) | 1.02 (0.89 to 1.19) |
+| Second, ODI, all on the page | tight | 300 | 0.001 (−0.029 to 0.029) | 5.9 (−1.8 to 13.3) | 1.00 (0.72 to 1.37) |
+| Second, ODI 2020–26 | all | 345 | 0.021 (−0.009 to 0.049) | 0.1 (−5.2 to 6.2) | 0.82 (0.65 to 1.03) |
+| Second, ODI 2020–26 | late | 227 | 0.011 (−0.016 to 0.036) | 2.9 (−1.4 to 7.6) | 1.08 (0.78 to 1.69) |
+| Second, ODI 2020–26 | tight | 58 | −0.002 (−0.072 to 0.066) | 12.8 (−4.6 to 28.8) | 1.25 (0.55 to 2.36) |
+| Tests 2017–26, runs wanted | 100 | 148 | 0.049 (0.012 to 0.097) | −0.8 (−7.8 to 6.3) | 0.82 (0.51 to 1.53) |
+| Tests 2017–26, runs wanted | 50 | 126 | 0.052 (0.007 to 0.114) | −0.5 (−7.1 to 5.2) | 0.89 (0.65 to 2.01) |
+
+*Late* is a chase's last 5 overs in a T20 and 10 in an ODI. *Tight* is the last 2 or 5 overs with the chance between 20% and 80%. For Tests the rival is The Long Game itself.
+
+- **Weak spot: tight ODI finishes.** Chasers won 6 points more often than said on the page's matches, 9 on the fresh ones and 13 since 2020. Each range holds nought, but all lean the same way.
+- **The test was changed twice before its first look**, and says so: every ball counts the same (counting every match the same would fail a perfect model, because a won chase ends early; `test_great.py` shows it), and the 5-point limit doesn't cover the tight zone.
+- **Matches left out:** those cut by rain, abandoned or unfinished, and Afghanistan's. In 12 matches an umpire allowed an extra ball at the end of an innings, and it isn't read.
+
+**Who stands up when it matters?** `great_nerve.py` takes the tenth of balls that could move the chances most. It sets what each man did there against his own other balls in the same part of an innings, after allowing for the spot, the opponent and the year. Then it asks if his edge in his odd matches returns in his even ones. Myth Lab had already found that a small part of T20 finishing is real, which is why the part of the innings is held level.
+
+| Trial | Men | Halves agree (correlation) | p | A typical gap it would have found four times in five, per match |
+|---|---|---|---|---|
+| T20 batting | 499 | −0.02 | 0.64 | 2 points |
+| T20 bowling | 545 | −0.02 | 0.65 | 2 points |
+| ODI batting | 257 | −0.00 | 0.53 | 3 points |
+| ODI bowling | 273 | −0.06 | 0.81 | 4 points |
+| Tests batting | 319 | −0.05 | 0.83 | 3 points |
+| Tests bowling | 223 | −0.08 | 0.93 | 5 points |
+
+**None passes, so nobody is named.** It doesn't prove there is no such thing: smaller gaps could hide, and a few men could differ without it showing. One slip was put right after the look: a Test batter's own run-outs had been left out. No verdict changed.
+
+**Swing** is every move of the chances added up, over the average match of its format (Tests over by over). It measures movement, not occasion. Older Tests with a scorecard only are listed by their finish and not ranked.
+
+```sh
+# needs raw/every_ball and The Long Game's .refresh/long
+python scripts/heavy.py --need 1.5 scripts/great_model.py states
+python scripts/heavy.py --need 3 scripts/great_model.py fresh
+python scripts/heavy.py --need 1.5 scripts/great_model.py T20 before     # the design that failed; and ODI
+python scripts/heavy.py --need 1.5 scripts/great_model.py T20 around     # and ODI, each also with _fresh; about 5 minutes
+python scripts/heavy.py --need 1.5 scripts/great_tests.py
+python scripts/heavy.py --need 1.5 scripts/great_test.py final           # and second
+python scripts/heavy.py --need 3 scripts/great_nerve.py balls T20        # and ODI, TEST; then judge
+python scripts/heavy.py --need 2 scripts/great_build.py
+```
+
+It is rebuilt by hand, so the page shows its own last day of play.
 
 ### Frozen T20 forecasts
 
