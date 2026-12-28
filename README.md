@@ -30,6 +30,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
 - **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
 - **The Long Game** (`long-game/`): the odds of a win, a draw and a defeat after every over of 904 Tests, the greatest turnarounds and escapes, the players who moved a match most, and odds for any position.
+- **The Captain's Call** (`captains-call/`): every third-innings declaration since 2001 with what closing sooner or later was worth, and a game of making the call on real matches.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
@@ -71,6 +72,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
   | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
+  | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
   | The Greatest Matches | every 28 days | its 12 MB change a little everywhere each time, which would swell the repository. The test and the search for nerve stay |
   | The Lost Years | the lists of today's records on every build, the rest by hand | the gaps are history |
   | Cricket Twins | by hand | needs archives that can't be published |
@@ -159,6 +161,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
+| `captain_model.py`, `captain_judge.py`, `captain_test.py`, `captain_page.py` (+ `test_captains.py`, `test_captains.js`) | `data/captains-call/`: every third-innings declaration and its cost, the captains' names, and the test's result. `captain_page.py new` runs weekly; the rest once, by hand |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
@@ -638,6 +641,8 @@ python scripts/heavy.py scripts/scout.py final          # already opened, once
 python scripts/heavy.py scripts/scout_ages.py           # data/scout/ages.csv; needs raw/
 python scripts/heavy.py scripts/scout_page.py           # data/scout/scout.json; --freeze keeps a dated copy
 ```
+
+**Redone the same day, with every match.** The first list was made while the archives lacked some of 2026: 23 men were one to three internationals short (most of them T20Is) and three newcomers, AM Tribe, J Clayton and CJ Rocchiccioli, were missing. 76 of the 176 men's chances moved, the most for T van Vuuren (20% to 38% if he's 25; his age isn't on file), D Ferreira (23% to 38%), E Bosch (35% to 45%, likewise) and R Mondol (46% to 55%). `scout.json` holds the new list. `frozen_2026-12-21.json` is as it was, and The Ledger marks that one. The model, the test and its verdicts didn't change.
 
 ### Cricket Twins
 
@@ -1484,6 +1489,32 @@ python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 
 The test itself, run once: `long_game.py raw 2005 2026 0 1`, `dev`, `final`, then `long_page.py freeze`.
+
+## The Captain's Call
+
+`/captains-call/` asks The Long Game's model about the road not taken: what if he had declared sooner, or later? `scripts/captain_test.py` holds the rule, committed before any decision of 2017-2026 was read. Points: a win 100, a draw 50, a defeat 0.
+
+- **The odds hold where captains did declare.** On 95 third-innings declarations of 2017-2026, read from earlier years only, they said 79% wins, 19% draws, 3% defeats; it was 73%, 25%, 2%. That passes, with a miss of -2.77 points (-7.37 to 1.47), so a miss of several points can't be ruled out.
+- **Captains aren't shown to be too cautious.** Waiting too long cost 0.28 points a declaration and closing too soon 0.42: net -0.14 (-0.53 to 0.16). With 15 overs less left it would be 0.47, with 15 more -0.67.
+- **No captain is shown to be better at it.** Odd against even declarations of 14 captains: r = 0.04, where chance reaches 0.54 one time in twenty.
+- **The follow-on: can't tell.** Batting again was worth 1.91 points more, but the range takes in none (-1.91, -5.31 to 0.65).
+- **The toss: nothing.** Going with what had worked in that country gained 0.1 points (-5.63 to 5.97).
+- **First-innings declarations: withdrawn.** They passed the rule and came out "too soon" by 1.6 points. But the model says "close" in 0.4% of 1,647 first-innings positions, so the verdict was settled in advance.
+
+**Traps**
+
+- *Time left.* Cricsheet has no record of overs lost. Captains knew, so the plain clock expected far too few draws. The time left is learnt from earlier declarations: how long those Tests went on, a won one having had at least that many overs.
+- *Big chases.* The Long Game gave sides that declared a 5% chance of defeat in 2009-2016, and none of 113 lost. A correction is learnt from earlier years' fourth innings.
+- *Not every innings that ends nine down was all out or declared.* A man may be unable to bat. The first run took nine such innings for declarations; they were removed and the same rule run again, with the same verdicts. Both runs are in `check.json`.
+
+Each cost is worked out six ways (all earlier Tests, each half, 15 overs less and more, quicker scoring) and the page shows the lowest and highest. Nothing is priced unless ten other Tests saw a declaration within 75 runs and 40 overs of it. Captains' names come from the scorecards on file, to March 2024.
+
+```sh
+python scripts/heavy.py --need 1.6 scripts/captain_model.py 2001 2026        # needs .refresh/long (long_game.py states)
+python scripts/heavy.py scripts/captain_model.py all 2001 2026               # for the test only
+python scripts/heavy.py --need 1.5 scripts/captain_test.py final             # looked at once
+python scripts/heavy.py --need 1.5 scripts/captain_page.py freeze            # then: write all
+```
 
 ## Myth Lab
 

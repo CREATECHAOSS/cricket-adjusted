@@ -52,6 +52,7 @@
     <summary>Matches</summary>
     <div>
       <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
       <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
       <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
       <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
@@ -425,7 +426,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 51 files</td><td class="num"><b>404</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 52 files</td><td class="num"><b>411</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -518,6 +519,7 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selectors">The Selectors</a></th><td>Did the selectors get it wrong?</td><td>We can’t say so. The men the numbers wanted did a little better, but not by enough to rule out luck. Bowlers’ projections didn’t clearly beat a simple rule either.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-ledger">The Ledger</a></th><td>Can ODI results be forecast a quarter ahead?</td><td>Not clearly better than from past results alone, on 711 ODIs. So The Ledger has odds for Tests and T20s, and for ODIs only the World Cup.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#getting-in">Getting In</a></th><td>When does a batter get settled in ODIs and Tests? Do some men settle faster?</td><td>Not clearly shown, so the page is about T20s. We couldn’t show in any format that men settle in ways of their own.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-captains-call">The Captain’s Call</a></th><td>Are captains too cautious? Are some better at declaring than others?</td><td>We can’t say either. They give up less than a point a declaration on average, about as much by closing too soon as too late. Whether to enforce the follow-on couldn’t be told. For first innings our model never says declare, so we threw that part out.</td></tr>
     </tbody>
   </table></div>
 </section>

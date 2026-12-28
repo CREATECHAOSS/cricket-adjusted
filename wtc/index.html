@@ -52,6 +52,7 @@
     <summary>Matches</summary>
     <div>
       <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
       <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
       <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
       <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
@@ -101,7 +102,8 @@
 .wt td small,.wt th small{display:block;font-size:13px;font-weight:400;color:var(--color-fg-muted)}
 .wt .is-n{text-align:right}
 .wt tr.is-cut>*{border-bottom:2px solid var(--accent)}
-.wt-bar{display:grid;grid-template-columns:64px minmax(80px,1fr);gap:10px;align-items:center;font-weight:600}
+.wt .wt-gap{padding-left:30px}
+.wt-bar{display:grid;grid-template-columns:78px minmax(80px,1fr);gap:10px;align-items:center;font-weight:600}
 .wt-bar i{display:block;height:10px;border-radius:3px;background:var(--accent);min-width:1px}
 .wt-what{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px 44px;align-items:start}
 .wt-panel{position:sticky;top:20px;display:grid;gap:12px;padding:20px 22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);z-index:2}
@@ -140,6 +142,7 @@
 @media (max-width:640px){
   .wt th,.wt td{padding-right:10px}
   .wt-hide{display:none}
+  .wt .wt-gap{padding-left:4px}
   .wt-bar{grid-template-columns:minmax(0,1fr);gap:5px}
   .wt-test{grid-template-columns:minmax(0,1fr)}
   .wt-pick{grid-template-columns:1fr 76px 1fr}
@@ -160,7 +163,7 @@
   <section class="wt-sec" id="wt-race" hidden>
     <h2 class="tc-h2">The table, and where it may end</h2>
     <p>Sides are ranked by the share of possible points they’ve won: 12 for a win, 4 for a draw. The likely finish holds 8 times in 10.</p>
-    <div class="wt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n wt-hide">Won, drawn, lost</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Likely finish</th><th scope="col">Reach the final</th><th scope="col" class="is-n">Win it</th></tr></thead><tbody id="wt-rows"></tbody></table></div>
+    <div class="wt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n wt-hide">Won, drawn, lost</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Likely finish</th><th scope="col" class="wt-gap">Reach the final</th><th scope="col" class="is-n">Win it</th></tr></thead><tbody id="wt-rows"></tbody></table></div>
     <p class="tc-note" id="wt-pairs"></p>
   </section>
 
@@ -192,7 +195,7 @@
   <section class="wt-sec" id="wt-good">
     <h2 class="tc-h2">Is it any good?</h2>
     <p>We stopped each of the last three championships when a quarter, half, three quarters and nine tenths of its Tests had been played, and used only what was known then. The rule was written before we looked. Our chances of reaching the final were closer to what happened than two simple guesses, in all three.</p>
-    <div class="wt-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Championship</th><th scope="col" class="is-n">Ours</th><th scope="col" class="is-n">All sides equal</th><th scope="col" class="is-n">The table as it stood</th></tr></thead><tbody><tr><th scope="row">2019-21</th><td class="is-n">0.069</td><td class="is-n">0.085</td><td class="is-n">0.095</td></tr><tr><th scope="row">2021-23</th><td class="is-n">0.039</td><td class="is-n">0.085</td><td class="is-n">0.127</td></tr><tr><th scope="row">2023-25</th><td class="is-n">0.053</td><td class="is-n">0.099</td><td class="is-n">0.127</td></tr><tr><th scope="row">All three</th><td class="is-n">0.054</td><td class="is-n">0.089</td><td class="is-n">0.116</td></tr></tbody></table></div>
+    <div class="wt-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Championship</th><th scope="col" class="is-n">Ours</th><th scope="col" class="is-n">All sides equal</th><th scope="col" class="is-n">The table as it stood</th></tr></thead><tbody><tr><th scope="row">2019–21</th><td class="is-n">0.069</td><td class="is-n">0.085</td><td class="is-n">0.095</td></tr><tr><th scope="row">2021–23</th><td class="is-n">0.039</td><td class="is-n">0.085</td><td class="is-n">0.127</td></tr><tr><th scope="row">2023–25</th><td class="is-n">0.053</td><td class="is-n">0.099</td><td class="is-n">0.127</td></tr><tr><th scope="row">All three</th><td class="is-n">0.054</td><td class="is-n">0.089</td><td class="is-n">0.116</td></tr></tbody></table></div>
     <p class="tc-note">The mean squared miss: 0 is perfect, and lower is better.</p>
     <p><b>Three championships are few.</b> The better evidence is the odds for single Tests, which come from <a href="../ledger/">The Ledger</a> and were tested on 237 Tests. The chance of winning the final can’t be tested beyond that.</p>
   </section>
@@ -211,7 +214,7 @@
   </section>
 </div>
 <script src="../assets/wtc-core.js?v=dde76c1c"></script>
-<script src="../assets/wtc.js?v=d762a5af"></script>
+<script src="../assets/wtc.js?v=1a8ef273"></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ledger/"><b>Are our forecasts any good?</b> <small>The Ledger</small></a><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a></nav>
 <footer class="site-foot">

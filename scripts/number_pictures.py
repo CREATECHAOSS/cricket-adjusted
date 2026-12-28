@@ -8,6 +8,7 @@ wins        the nine men who won their sides the most matches in Tests, ODIs and
 grounds     what an ordinary T20 side makes batting first at nine well-known grounds, with the range on each
 world-cup   each side's chance of winning in 2027, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
+captains-call   every third-innings declaration by overs left and lead (made by captain_page.py)
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
 """
@@ -183,6 +184,15 @@ def long_game():
     band = lambda p, q, fill: f'<path d="M{"L".join(p)}L{"L".join(reversed(q))}Z" fill="{fill}"/>'
     return svg([band([f'{x(0):.0f} {y(0):.0f}', f'{x(len(a) - 1):.0f} {y(0):.0f}'], top, SOFT), band(top, low, LINE), band(low, [f'{x(0):.0f} {y(1):.0f}', f'{x(len(a) - 1):.0f} {y(1):.0f}'], PEACH),
                 text(62, 84, t[3], 30, '#0a1024'), text(62, 480, t[2], 30, '#0a1024')])
+
+
+def captains_call():
+    d = read('data/captains-call/calls.json')
+    i, j, e, l, low, n = (d['keys'].index(k) for k in ('left', 'lead', 'early', 'late', 'low', 'like'))
+    x, y = lambda v: 60 + 850 * v / 240, lambda v: 490 - 430 * v / 720
+    rows = sorted((r for r in d['rows'] if r[n] >= d['least']), key=lambda r: r[e] + r[l])
+    costly = lambda r: r[e] + r[l] >= 2 and r[low] > 0
+    return svg([f'<circle cx="{x(r[i]):.0f}" cy="{y(r[j]):.0f}" r="{11 if costly(r) else 8}" fill="{PEACH if costly(r) else SOFT}" opacity="{1 if costly(r) else .75}"/>' for r in rows])
 
 
 def records():
