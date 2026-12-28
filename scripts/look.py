@@ -391,6 +391,21 @@ def wins(page, shot):
     shot('t20is', full_page=True)
 
 
+def grounds(page, shot):
+    page.locator('#gr-rows button').first.wait_for()
+    page.wait_for_timeout(400)
+    shot('t20', full_page=True)
+    page.locator('#gr-other').select_option('dubai')
+    page.get_by_role('button', name='Scoring speed').click()
+    page.locator('#ground').scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    shot('against')
+    press(page, 'Tests')
+    page.get_by_role('button', name='Bat first and win').click()
+    page.wait_for_timeout(300)
+    shot('tests', full_page=True)
+
+
 def rain(page, shot):
     page.locator('.rr-rules').wait_for()
     shot('top')
@@ -444,7 +459,7 @@ def myths(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

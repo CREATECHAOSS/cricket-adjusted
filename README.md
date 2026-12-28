@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
@@ -20,7 +21,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners and Myth Lab, which are rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners, The Ground Report and Myth Lab, which are rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -86,6 +87,7 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). By hand, not in the weekly refresh |
+| `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). By hand, not in the weekly refresh |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
@@ -395,6 +397,57 @@ python scripts/heavy.py scripts/wins_data.py       # one row per man and match, 
 python scripts/heavy.py scripts/wins.py            # data/wins/players.json and years.json, under a minute
 python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --second and --gather for the rest
 python -m unittest discover -s scripts -p "test_wins.py"
+```
+
+### The Ground Report
+
+How a ground plays once the players are taken out of it. `scripts/grounds.py` uses every ball on file: 905 Tests (December 2001 on), 2,084 ODIs (2002 on), and 7,280 T20Is and league matches (2005 on), at 218 grounds.
+
+- **Taking the players out.** Matches are gone through in date order. Before each one, the records of its batters and bowlers so far say what they would make of each other on an ordinary ground of that time, for each innings, stretch of the innings and kind of bowling. What happened, against that, is left to the ground, the day and luck.
+- **Finding the ground.** A Gaussian process splits what's left into the country, the ground, the ground's drift from year to year and one-off luck. A ground with few matches stays near its country's figure, and Tests, ODIs and T20s inform each other. Each match is forecast from earlier ones only.
+- **Ranges** hold 90% of the answers. In the forecasts 89% to 91% of matches from 2022 on fell inside theirs for scoring speed, and 90% to 91% for boundaries.
+
+**The check** (`python scripts/grounds.py check`; every figure is in `data/grounds/check.json`). Settings came from matches before 2022, and the rule was committed before later ones were looked at, once. A leaning is published in a format only if its forecasts beat four rivals, both on matches from 2022 on and on all from 2010 on: no ground at all, the country's average, the ground's average held back by the amount that suited it best, and the ground's plain average. The gain on no ground at all must also be clear of zero (95%) over the longer stretch. In the table, the share of match-to-match scatter explained from 2022 on:
+
+| | Tests | ODIs | T20s |
+|---|---|---|---|
+| Runs a ball | **6.6%** | **12.1%** | **9.0%** |
+| Boundaries a ball | **14.1%** | **21.7%** | **13.6%** |
+| Runs a wicket | −0.1%, failed | **2.5%** | **1.0%** |
+| Wickets a ball | −1.2%, failed | 1.2%, failed | 0.2%, failed |
+| Spin's wickets against pace's | **1.3%** | −1.0%, failed | 0.0%, failed |
+| Spin's runs a ball against pace's | 0.3%, failed | 0.3%, failed | **0.6%** |
+| New ball's runs against the old's | 4.2%, failed | 1.3%, failed | **1.3%** |
+| Runs a wicket late in the match against early | 1.3%, failed | – | – |
+| Second innings' runs a wicket against the first's | 0.0%, failed | 0.2%, failed | 0.1%, failed |
+| Batting first and winning | 0.0%, failed | 0.5%, failed | 0.1%, failed |
+| Winning at home | −2.1%, failed | −0.2%, failed | −0.1%, failed |
+
+Real totals were judged by the same rule. Average miss from 2022 on (runs in a full first innings; runs a wicket in Tests):
+
+| | This model | Ground's average, held back | Country's average | Players only | Ground's plain average | |
+|---|---|---|---|---|---|---|
+| T20s | **23.9** | 24.1 | 24.2 | 24.9 | 28.2 | passed |
+| ODIs | 50.01 | 50.30 | **49.99** | 50.43 | 60.52 | failed, by 0.03 of a run |
+| Tests | 7.24 | **6.98** | 7.05 | 7.08 | 8.07 | failed |
+
+So only T20s get a par total on the page.
+
+- **No bat-first grounds.** The T20 grounds best for batting first in the older half of their matches (+15 wins in 100) were at +2 in the newer half. Sides' form is allowed for with a rating.
+- **No fortresses.** Home sides do win more, but once their strength is taken out no ground is worth clearly more than another: the strongest T20 fortresses fell from +14 to −5 wins in 100. That is home advantage *between grounds*; Greatest Sides finds it differs between countries.
+- **Failed isn't false.** Tests at one ground are few. Wear in particular leans the right way in Tests (halves agree by .31, with a range of −.12 to .61) and could pass with more matches.
+- **Many tries.** Forty-eight leanings were tested. The two smallest passes, spin's and the new ball's runs in T20s, explain little and are shown with their ranges.
+- **Career averages move little.** Only 20 of 193 ODI batters and 8 of 416 in T20s move by a run or more on ordinary grounds. Test averages aren't corrected, because runs a wicket failed there.
+- **Not in the files:** the time of day. Day and night, dew and the pink ball can't be separated.
+
+```sh
+python scripts/heavy.py --need 2 scripts/grounds_data.py       # every ball by ground, in .refresh/grounds (under a minute)
+python scripts/heavy.py --need 2 scripts/grounds.py read       # the players' records and what each match was expected to bring
+python scripts/heavy.py --need 2 scripts/grounds.py settings   # about 15 minutes; only if the model changes
+python scripts/heavy.py --need 2 scripts/grounds.py check      # data/grounds/check.json
+python scripts/wins_data.py tests odis                         # full names, if .refresh/wins is empty
+python scripts/heavy.py --need 2 scripts/grounds_build.py      # data/grounds/grounds.json and men.json
+python -m unittest discover -s scripts -p "test_grounds.py"
 ```
 
 ### Era Ladder: why there is no all-time standard
