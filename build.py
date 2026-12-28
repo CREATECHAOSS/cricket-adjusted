@@ -37,6 +37,7 @@ def facts():
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
+    out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
@@ -726,6 +727,40 @@ def wtc_page(body, repo):
 """
 
 
+def beat_page(body, repo):
+    """Beat the Model: assets/beat.js deals the past matches of data/beat/ (scripts/beat_data.py, a finished set) and the coming ones of The Ledger."""
+    for asset in ('assets/theme.css', 'assets/beat-core.js', 'assets/beat.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    c, w = (json.load(open(f, encoding='utf-8')) for f in ('data/beat/check.json', 'data/wtc/live.json'))
+    assert [k for k, v in c.items() if not v['offered']] == ['leagues']                       # the words on the page say so
+    say = {'REPO': repo, 'LEAGUES': c['leagues']['matches'], **{k.upper().replace('-', '_'): f"{v['score']:.0f}" for k, v in c.items() if v['offered']}}
+    body = re.sub(r'\{\{BM_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    kinds, side = [k for k, v in c.items() if v['offered']], w['C']['sides']
+    files = dict(files={f: f'../data/beat/{f}.json?v={ver(f"data/beat/{f}.json")}' for k in kinds for f in (k, f'{k}-answers')}, counts={k: c[k]['matches'] for k in kinds},
+                 ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', marked='../data/ledger/marked/', full=BEAT_FULL,
+                 fixtures=[[m['date'], side[t['h']], side[t['a']], m['venue']] for m, t in zip(w['more'], w['C']['tests']) if not m['played'] and not m['month']])
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat the Model: do you know cricket better than our odds?</title>
+<meta name="description" content="Say how likely each result is in real cricket matches, past and coming, then see what happened, how sure you should have been, and whether you beat our forecasts.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.BEAT = {json.dumps(files, ensure_ascii=False)};</script>
+</head>
+<body>
+{nav_html('beat')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['beat'])}
+</main>
+</body>
+</html>
+"""
+
+BEAT_FULL = ['Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan', 'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe']
+
 def ledger_page(body, repo):
     """The Ledger: assets/ledger.js fetches the marks, and the frozen files of the quarter in play (scripts/ledger.py)."""
     for asset in ('assets/theme.css', 'assets/ledger.js'):
@@ -1330,9 +1365,6 @@ if __name__ == '__main__':
     open('selectors/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('last-over', exist_ok=True)
     o = last_over_page(open('src/last_over_page.html', encoding='utf-8').read(), repo)
-    os.makedirs('wtc', exist_ok=True)
-    y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
-    open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     open('last-over/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(o, known))
     os.makedirs('galaxy', exist_ok=True)
     x = galaxy_page(open('src/galaxy_page.html', encoding='utf-8').read(), repo)
@@ -1361,6 +1393,12 @@ if __name__ == '__main__':
     os.makedirs('world-cup', exist_ok=True)
     y = world_cup_page(open('src/world_cup_page.html', encoding='utf-8').read(), repo)
     open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('wtc', exist_ok=True)
+    y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
+    open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('beat', exist_ok=True)
+    y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
+    open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

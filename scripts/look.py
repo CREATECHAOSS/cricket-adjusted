@@ -808,6 +808,30 @@ def ledger(page, shot):
     shot('later', full_page=True)
 
 
+def beat(page, shot):
+    page.locator('#bm-q').wait_for()
+    page.locator('#bm-mine, #bm-make').nth(1).wait_for(state='attached')
+    shot('top')
+    page.locator('#bm-kind').select_option('mid-tests')
+    page.wait_for_timeout(400)
+    page.locator('#bm-dial input').nth(1).fill('70')
+    page.locator('#bm-q').scroll_into_view_if_needed()
+    shot('part-way')
+    page.locator('#bm-lock').click()
+    page.locator('#bm-result').wait_for()
+    shot('result')
+    for i in range(34):                                    # enough for a verdict
+        page.locator('#bm-another').click()
+        page.locator('#bm-lock').wait_for()
+        page.locator('#bm-dial input').nth(1).fill(str((37 * i + 20) % 101))
+        page.locator('#bm-lock').click()
+        page.locator('#bm-result').wait_for()
+    page.locator('#bm-fix-list button').first.click()
+    page.locator('#bm-save').click()
+    page.locator('#bm-mine-list li').wait_for()
+    shot('all', full_page=True)
+
+
 def lost_years(page, shot):
     page.locator('#ly-test tr').first.wait_for()
     page.wait_for_timeout(500)
@@ -851,7 +875,7 @@ def ask(page, shot):
 
 
 PAGES = {'home': ('', home), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'wtc': ('wtc/', wtc), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

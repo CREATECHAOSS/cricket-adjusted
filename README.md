@@ -21,6 +21,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Record Book** (`records/`): cricket's history replayed 2,000 times to see which records were freaks, and the chance each falls by 2030, 2035 and 2040
 - **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
+- **Beat the Model** (`beat/`): say how likely each result is in a real match, before it starts or part-way through, then see what happened and what our odds said. Or call matches that haven't been played. It shows how well your confidence fits, and whether a lead over the model could be luck.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **The Last Over** (`last-over/`): a game. Take over a real IPL chase that came down to its last over and bat it yourself in the 3D stadium: pick a gap, time the shot, and compare with what really happened. Or bowl it: pick the ball and the field, and let go at the right moment against a batter who learns. One over a day is the same for everybody.
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
@@ -84,6 +85,7 @@ python scripts/verify_refresh.py
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
   | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
+  | Beat the Model | coming matches every Monday | they are marked from The Ledger's files, in the reader's browser. The past matches are a finished set, so nobody's old picks change |
   | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
@@ -154,6 +156,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
+| `beat_data.py` (+ `test_beat.py`, `test_beat.js`) | `data/beat/`: the past matches a reader calls, the answers in files of their own, and `check.json`, how our odds did on them: Beat the Model (below). By hand, once |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
@@ -523,6 +526,38 @@ Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 fo
 ```bash
 python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
 python scripts/test_ledger.py
+```
+
+### Beat the Model
+
+Do you know cricket better than our forecasts? `/beat/` deals a real match, asks for a chance for each result, then shows what happened and what our odds said. `assets/beat-core.js` holds the sums and `assets/beat.js` the page.
+
+**The score** is the Brier score turned round, out of 100: `100 × (1 − ½ Σ (chance − what happened)²)`. Certain and right is 100, certain and wrong is 0, an even split between two sides always gets 75 and between three results 67. No strategy beats saying what you think, which `test_beat.js` checks over a grid.
+
+**Which matches.** The rules are at the top of `scripts/beat_data.py` and were committed before the odds were scored on these matches as a set. Only odds that passed a published test count, and only odds made without the match itself. Matches and moments are drawn by lot, because famous upsets would make our odds look bad.
+
+| | Matches | Our odds | Ahead of equal chances, log-loss (90% range) | Our average score | |
+|---|---|---|---|---|---|
+| Tests before the start, 2021–26 | 237 | The Ledger's, fixed at the quarter's start | 0.191 (0.123 to 0.255) | 73.3 | offered |
+| T20 internationals before the start, 2023–26, full members | 338 | the same | 0.056 (0.022 to 0.088) | 77.8 | offered |
+| **T20 leagues before the start, 2021–26** | 600 | the same | 0.007 (−0.004 to 0.018) | 75.4 | **left out: not clearly better than a coin toss** |
+| ODIs before the start | – | – | – | – | **left out: failed in The Ledger** |
+| Tests part-way, from 2009 | 300 | The Long Game, from earlier years | 0.360 (0.295 to 0.421) | 77.9 | offered |
+| ODIs part-way, from 2009 | 300 | The Greatest Matches, from other matches | 0.161 (0.117 to 0.205) | 82.1 | offered |
+| T20s part-way, from 2009 | 400 | the same | 0.128 (0.090 to 0.165) | 80.9 | offered |
+
+- **Redrawn twice for a mistake.** The first two draws compared match numbers that two of our files write differently, so a match could be in two kinds and one answer could give away another. The rules didn't change, the matches before the start stayed the same, and the part-way ones were drawn again. All three draws passed.
+- **What the reader sees** is sides, ground and form up to the first day of the quarter, or the score at the start of an over. Form stops there because our odds did. The date comes afterwards. A reader who remembers the match says so, and it isn't counted.
+- **Answers are in files of their own**, asked for once a pick is locked in. A determined reader can still open them.
+- **The last five overs of an ODI chase aren't used.** In tight ones chasers have won more often than those odds say (The Greatest Matches).
+
+**Better, or lucky?** After 30 matches the page gives the average lead with a 95% range that holds however often you look (a normal-mixture confidence sequence), since people look after every match. In 400 made-up games against an equal rival, checked after every third match to the 400th, 3% were called wrongly. The same method says whether you are too sure of yourself. The ranges on each band of confidence are plain 90% ones.
+
+**Coming matches.** Cricsheet has no fixture list, so the page offers the championship Tests from The Road to the Final, or any two sides on a day the reader names. A pick locks when its date first begins anywhere on earth (UTC+14). It is marked by The Ledger's own row for a match between the two sides that day or the next, with the odds The Ledger froze. If none is on file two weeks later, it doesn't count. A full member against a smaller nation can't be picked, because those T20 odds are too timid. Picks stay in the browser (`localStorage`); nothing is sent anywhere.
+
+```bash
+python scripts/heavy.py --need 1.5 scripts/beat_data.py   # needs .refresh/sides, from sides_data.py. Not to be run again: old picks point at rows
+python scripts/test_beat.py
 ```
 
 ### The Collapse
