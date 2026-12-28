@@ -135,6 +135,21 @@ class Men(unittest.TestCase):
                             same = other[0] == first[0] if first.isupper() or other.isupper() else other == first
                             self.assertFalse(same, (fmt, names(fmt)[pid], pid, names(fmt)[k], k))
 
+    def test_the_scout_has_each_man_once(self):
+        d, two = read('scout/scout.json'), {'Mohammad Wasim', 'Zakir Hasan', 'Shahadat Hossain'}                   # two men each
+        seen = defaultdict(set)
+        for pid, name, team in [(k, *m[:2]) for k, m in d['men'].items()] + [u[:3] for u in d['unknown']]:
+            seen[name, team].add(pid)
+        self.assertEqual([k for k, ids in seen.items() if len(ids) > 1 and k[0] not in two], [])
+
+    def test_corrected_forecasts_say_so(self):
+        for page, name in (('careers', 'Gulbadin Naib'), ('scout', 'Kamran Ghulam')):
+            text = (ROOT / 'src' / f'{page}_page.html').read_text(encoding='utf-8')
+            self.assertTrue('Corrected' in text and name in text, page)
+        first = read('scout/frozen_2026-12-21.json')
+        self.assertIn('Kamran Ghulam', [m[1] for m in first['men']])                                              # as first published
+        self.assertIn('Kamran Ghulam', [m[1] for m in first['corrections']['men']])
+
     def test_two_men_with_one_name_stay_two(self):
         d = read('tests/tests_matchlevel.json')
         ids = defaultdict(set)

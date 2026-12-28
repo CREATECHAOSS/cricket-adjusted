@@ -528,6 +528,8 @@ Which newcomers will become stars, and how early could anyone have known? `scrip
 
 **On the page.** Men with no birth date on file get a chance for each age from 18 to 34, never a guessed age. Some of today's ages come from the archive's uncapped names and the 2022 and 2023 IPL auction lists (`scout_ages.py`), for today's list only. The range is the middle 80% of 200 refits. Today's list is frozen in `data/scout/frozen_*.json`, to be marked in December 2031.
 
+**Corrected once, on 28 December 2026.** Kamran Ghulam, Nangeyalia Kharote and Naveed Zadran had been on file as two men each. Kamran Ghulam's first ODI was in January 2023, so he comes off today's list; the others moved from 15% to 18% and from 17% to 21%. The frozen file keeps the first figures and lists the corrections beside them. Joining the men changes nothing in the World Cup 2027 forecast: played out again, every figure came out the same.
+
 ```
 python scripts/heavy.py scripts/selectors_data.py       # .refresh/selectors, about a minute
 python scripts/heavy.py scripts/scout.py final          # already opened, once
@@ -781,6 +783,7 @@ python scripts/one_cricket_backtest.py bowl final save        # bat or bowl; add
 - **Odds** (`scripts/careers_records.py`, run after the look, nothing tuned). For each side's career run record in Tests and ODIs the model expected 30 of 66 to go to somebody else, and 34 did. Round numbers a man was at least a quarter of the way to were passed about as often as it said, with a lean to the high side on big Test totals. Odds on marks more than four times what a man had were far too bold (109 expected, 29 happened), so the page gives none. T20I odds were poor and are left out. Tendulkar's two world records are the warning: the model gave somebody 77%, 56% and 38% in Tests, and 73%, 27% and 14% in ODIs, and neither has fallen.
 - **At 25.** Of 838 men who were 25 at a year-end since 1960 and have finished, 85% ended their Test careers inside the range. The settings came from the same years, so that is an illustration, not a test.
 - **The years 2011–2026 are now used up.** The forecasts in `data/careers/` stand as they were made from the end of 2026 and can be scored later. A changed model needs that new evidence.
+- **Corrected once, on 28 December 2026.** Four men had been on file as two each (Gulbadin Naib, Wessly Madhevere, Barry McCarthy, Craig Young), and a stand-in for a missing name had a forecast of his own. Those rows alone were made again or taken out, and `meta.fixed` names them. Tests played now include those in which a man neither batted nor bowled. Every other forecast, and every record's odds, is as first published.
 
 The page is not part of the weekly refresh. To rebuild it:
 
@@ -1286,7 +1289,7 @@ python -m unittest discover -s scripts -p "test_stat_machine.py"
 
 Of the ones that can be judged, 19 wickets in a match came up in 2 replays in 100, Kohli's ODI hundreds in 2, and a Test score of 400 in 89. By 2035 it gives the Test runs record a 58% chance of falling and the ODI hundreds record 83%.
 
-- **Career Forecasts comes first for a man's career runs.** It follows each man more closely and was tested on him. Left to themselves the replays gave the ODI runs record a 26% chance by 2035, nearly all of it Kohli's, where Career Forecasts gives him 4%. So `agree()` in `records.py` caps each man here at his odds there. The replays' own figure is kept in the file as `own`, and the page prints it.
+- **Career Forecasts comes first for a man's career runs.** It follows each man more closely and was tested on him. Left to themselves the replays gave the ODI runs record a 26% chance by 2035, nearly all of it Kohli's, where Career Forecasts gives him 3%. So `agree()` in `records.py` caps each man here at his odds there. The replays' own figure is kept in the file as `own`, and the page prints it.
 - **"Most matches"** counts matches in which a man batted or bowled, because that's what the replays play. So it's Tendulkar's 198 Tests, not the 200 he was picked for, and the page says so.
 - **T20Is** are full members and World Cup matches only. Yearly wickets there run high in the replays, and the page says to suspect them.
 
