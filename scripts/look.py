@@ -792,6 +792,7 @@ def greatest(page, shot):
     shot('all', full_page=True)
     page.locator('#gy-chips button').nth(3).click()
     page.locator('#gy-side').scroll_into_view_if_needed()
+    page.locator('#gy-era').scroll_into_view_if_needed()
     shot('batting')
     page.locator('#gy-names button').nth(2).click()
     page.locator('#gy-need').scroll_into_view_if_needed()

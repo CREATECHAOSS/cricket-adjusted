@@ -19,7 +19,7 @@
   const QUICK = ['Sachin Tendulkar', 'Garry Sobers', 'Jacques Kallis', 'Shane Warne', 'Muthiah Muralidaran', 'Virat Kohli', 'Jasprit Bumrah', 'Donald Bradman'];
 
   // ---- the sliders are there before the figures are
-  $('gy-set').innerHTML = SLIDERS.map(([k, ask, a, b]) => `<div><label for="gy-${k}">${ask}</label><input type="range" id="gy-${k}" min="0" max="100" step="1"><span class="gy-ends" aria-hidden="true"><span>${a}</span><span>${b}</span></span><output for="gy-${k}" id="gy-${k}-say"></output></div>`).join('') + '<label class="gy-tick"><input type="checkbox" id="gy-fair"><span>Judge men from before one-day cricket on Tests alone</span></label>';
+  $('gy-set').innerHTML = '<p class="gy-top" id="gy-top" aria-hidden="true"></p>' + SLIDERS.map(([k, ask, a, b]) => `<div><label for="gy-${k}">${ask}</label><input type="range" id="gy-${k}" min="0" max="100" step="1"><span class="gy-ends" aria-hidden="true"><span>${a}</span><span>${b}</span></span><output for="gy-${k}" id="gy-${k}-say"></output></div>`).join('') + '<label class="gy-tick"><input type="checkbox" id="gy-fair"><span>Judge men from before one-day cricket on Tests alone</span></label>';
   $('gy-chips').innerHTML = VIEWS.map(([t], i) => `<button type="button" data-i="${i}">${t}</button>`).join('');
   let S = G.read(location.hash.slice(1)) || {...G.MIDDLE}, long = 10;
   const into = (k, turn) => { const [a, b] = G.RANGE[k], v = Math.round(100 * (S[k] - a) / (b - a)); return turn ? 100 - v : v; };
@@ -39,6 +39,7 @@
       if (!o.length) { $('gy-first').textContent = 'Nobody scores on these values.'; $('gy-list').innerHTML = ''; return; }
       const level = o.map((i, k) => !k || !G.apart(R.score[o[0]] - R.score[i], d[0], d[k])), most = Math.max(...o.map((i, k) => R.score[i] + 1.645 * d[k])), w = (v) => Math.max(0, Math.min(100, 100 * v / most)).toFixed(1), n = level.filter(Boolean).length - 1;
       $('gy-first').textContent = n ? `${name(o[0])} comes first, but ${n === 1 ? name(o[level.lastIndexOf(true)]) + ' can’t be told apart from him' : `${n}${n + 1 === o.length ? ' or more' : ''} others can’t be told apart from him`}.` : `${name(o[0])} comes first, clear of everyone.`;
+      $('gy-top').innerHTML = o.slice(0, 3).map((i, k) => `<b>${k + 1}</b> ${esc(name(i))}`).join(' &nbsp;');
       $('gy-list').innerHTML = o.map((i, k) => `<li class="${level[k] ? 'is-level' : ''}"><span>${k + 1}</span><b>${esc(name(i))}<small>${esc(D.men[i].teams[0])}, ${years(i)}</small></b><em>${Math.round(R.score[i])}</em><i aria-hidden="true"><b style="width:${w(R.score[i])}%"></b><u style="left:${w(R.score[i] - 1.645 * d[k])}%;width:${(w(R.score[i] + 1.645 * d[k]) - w(R.score[i] - 1.645 * d[k])).toFixed(1)}%"></u></i></li>`).join('');
     }
     let due = 0;
