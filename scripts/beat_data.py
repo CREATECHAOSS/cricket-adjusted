@@ -35,6 +35,11 @@ SINCE, SURE, SEED = '2009', .95, 28122026
 CLOSE = 45                                                                            # overs of an ODI chase
 
 
+def same(date, a, b):
+    """One match, however a file numbers it."""
+    return date[:10], frozenset((a, b))
+
+
 def letters(res):
     return ''.join({1.: 'W', .5: 'D', 0.: 'L'}[r] for r in res)
 
@@ -77,7 +82,7 @@ def before(kind, name, rng):
             land = H.lands[H.land[i]]
             home = (0 if land == side[a] else 1 if land == side[b] else -1) if name != 'LEAGUES' else -1
             rows.append((dict(comp=r.comp, a=side[a], b=side[b], at=m.venue.split(',')[0], land=land, home=home, fa=form(a), fb=form(b), ab=form(a, b)),
-                         [int(2 - 2 * res), [round(float(v), 3) for v in p], str(m.date)[:10], ''], (r.comp, str(m.mk).split('-')[-1])))
+                         [int(2 - 2 * res), [round(float(v), 3) for v in p], str(m.date)[:10], ''], same(str(m.date), m.t0, m.t1)))
     return rows
 
 
@@ -105,10 +110,15 @@ def points(rec, test):
     return dict(a=b[:, 0] / 250, d=0 * inn, runs=(b[:, 1] & 15).astype(int), out=(b[:, 1] >> 4 & 1).astype(int), over=(gone % 6 == 0) & (fresh == 1), inn=inn, gone=gone)
 
 
-def middle(kind, D, taken, rng):
+def countries():
+    import pandas as pd
+    return {same(str(d), a, b): c for f in ('TEST', 'ODI', 'T20') for d, a, b, c in pd.read_parquet(HERE.parent / f'.refresh/sides/{f}_match.parquet', columns=['date', 't0', 't1', 'country']).itertuples(index=False) if c}
+
+
+def middle(kind, D, taken, rng, lands):
     g, N = MID[kind], D['names']
     test = g == 'TEST'
-    pool = [r for r in D['rows'] if r[0] == g and r[2] >= SINCE and tuple(r[1].split('-', 1)) not in taken and not r[1].startswith('SMA') and (test or r[5] < 2)]
+    pool = [r for r in D['rows'] if r[0] == g and r[2] >= SINCE and same(r[2], N['team'][r[3]], N['team'][r[4]]) not in taken and not r[1].startswith('SMA') and (test or r[5] < 2)]
     pool.sort(key=lambda r: r[1])
     files, rows = {}, []
     for j in rng.permutation(len(pool)):
@@ -136,11 +146,11 @@ def middle(kind, D, taken, rng):
         inns = [[side[i], int(p['runs'][(p['inn'] == i) & (np.arange(len(top)) < k)].sum()), int(p['out'][(p['inn'] == i) & (np.arange(len(top)) < k)].sum())] for i in range(p['inn'][k] + 1)]
         for i in inns[:-1]:
             i[2] = min(i[2], 10)
-        q = dict(comp=comp, a=N['team'][a], b=N['team'][b], at=N['ground'][ground], inns=inns, overs=int(p['over'][:k].sum()) if test else int(p['gone'][k] // 6))
+        q = dict(comp=comp, a=N['team'][a], b=N['team'][b], at=N['ground'][ground], land=lands.get(same(date, N['team'][a], N['team'][b]), ''), inns=inns, overs=int(p['over'][:k].sum()) if test else int(p['gone'][k] // 6))
         s = {'0': q['a'], '1': q['b']}
         res = f'{s[text[0]]}{text[1:]}' if text[:2] in ('0 ', '1 ') else text
         pa, pd = float(p['a'][k]), float(p['d'][k])
-        rows.append((q, [[0, 2, 1][won], [round(v, 3) for v in (pa, pd, max(0, 1 - pa - pd))], date, res], (comp, key)))
+        rows.append((q, [[0, 2, 1][won], [round(v, 3) for v in (pa, pd, max(0, 1 - pa - pd))], date, res], same(date, q['a'], q['b'])))
     return rows
 
 
@@ -157,20 +167,21 @@ def score(rows, test, rng):
 def main():
     rng, taken, all_ = np.random.default_rng(SEED), set(), {}
     D = json.loads((GREAT / 'index.json').read_text(encoding='utf-8'))
-    text = {tuple(r[1].split('-', 1)): r for r in D['rows']}
+    text = {same(r[2], D['names']['team'][r[3]], D['names']['team'][r[4]]): r for r in D['rows']}
     for kind, name in (('tests', 'TEST'), ('t20is', 'T20I'), ('leagues', 'LEAGUES')):
         rows = before(kind, name, rng)
         rows = [rows[i] for i in rng.permutation(len(rows))[:MOST[kind]]]
         for q, a, key in rows:                                                       # the margin, where The Greatest Matches has it
             r = text.get(key)
-            if r and r[2] == a[2]:
+            if r:
                 s = {'0': D['names']['team'][r[3]], '1': D['names']['team'][r[4]]}
                 a[3] = f'{s[r[6][0]]}{r[6][1:]}' if r[6][:2] in ('0 ', '1 ') else r[6]
         taken |= {key for *_, key in rows}
         all_[kind] = rows
         print(kind, len(rows), sum(bool(r[1][3]) for r in rows), rows[0], flush=True)
+    lands = countries()
     for kind in MID:
-        all_[kind] = middle(kind, D, taken, rng)
+        all_[kind] = middle(kind, D, taken, rng, lands)
         print(kind, len(all_[kind]), all_[kind][0], flush=True)
     OUT.mkdir(exist_ok=True)
     check = {}
@@ -179,7 +190,7 @@ def main():
         c = check[kind] = score(rows, 'tests' in kind, rng)
         c['offered'] = c['lead'][1] > 0
         print(kind, c, flush=True)
-        if c['offered']:
+        if c['offered']:                                                             # the leagues before a match missed rule 5: 0.007 (-0.004 to 0.017)
             dump(kind, [q for q, *_ in rows])
             dump(f'{kind}-answers', [a for _, a, _ in rows])
     (OUT / 'check.json').write_text(json.dumps(check, indent=1) + '\n', encoding='utf-8', newline='\n')
