@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M46 313H81V270H194V197H353V153H371V151H400V124H518V123H731V114H784V109H790V90H920V470H46Z" fill="#8fa6d8" opacity=".35"/>
+<path d="M46 313H81V270H194V197H353V153H371V151H400V124H518V123H731V114H784V109H790V90H920" fill="none" stroke="#ffb27a" stroke-width="5"/>
+<text x="341" y="139" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Bradman 334</text>
+<text x="506" y="109" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Sobers 365</text>
+<text x="778" y="76" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Lara 400</text>
+</svg>

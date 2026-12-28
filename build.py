@@ -3,7 +3,7 @@ import datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, player_links
+import front, lost_build, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -31,8 +31,14 @@ def facts():
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
     g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
+    c = json.load(open('data/world-cup/cup.json', encoding='utf-8'))                                                       # a frozen forecast: scripts/worldcup_build.py
+    out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
+    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
+    out['twins'] = dict(last=min(g['through'] for g in t.values()))
+    out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
+    out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
@@ -281,6 +287,37 @@ def mystery_page(body, repo):
 </html>
 """
 
+def records_page(body, repo):
+    """The Record Book: assets/records.js fetches data/records/records.json (scripts/records.py, run by hand). The page quotes data/records/check.json."""
+    for asset in ('assets/theme.css', 'assets/records.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    c = json.load(open('data/records/check.json', encoding='utf-8'))
+    names = (('gen', 'The Record Book'), ('formula', 'Matches to come, over all matches'), ('tail', 'A curve through the best twenty men'), ('own', 'How often it fell in the last thirty years'))
+    rows = ''.join(f'<tr{" class=is-ours" if k == "gen" else ""}><th scope="row">{n}</th><td>{c["loss"][k]:.2f}</td><td>{c["far"][k]:.0f}</td></tr>' for k, n in names)
+    miss = sum(r['gen'][0] for r in c['rows'] if (r['fmt'], r['cut']) == ('test', 2016))
+    for k, v in dict(sims='2,000', n=c['n'], said=round(c['said']), fell=c['fell'], inside=f"{100 * c['inside']:.0f}%", rows=rows, miss=round(miss), repo=repo).items():
+        body = body.replace('{{RB_%s}}' % k.upper(), str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Record Book: freaks, certainties and what falls next</title>
+<meta name="description" content="Men’s cricket replayed 2,000 times to see which records were bound to happen and which were freaks, and the chance each one falls by 2030, 2035 and 2040.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RECORDS = '../data/records/records.json?v={ver("data/records/records.json")}';</script>
+</head>
+<body>
+{nav_html('records')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['records'])}
+</main>
+</body>
+</html>
+"""
+
+
 def long_game_page(body, repo):
     """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py, run by hand). The page quotes data/long-game/check.json."""
     for asset in ('assets/theme.css', 'assets/long-game-core.js', 'assets/long-game.js'):
@@ -477,6 +514,31 @@ def wins_page(body, repo):
 </html>
 """
 
+def lost_years_page(body, repo):
+    """The Lost Years: assets/lost-years.js fetches every gap filled in, and the real record lists (scripts/lost_build.py)."""
+    for asset in ('assets/theme.css', 'assets/lost-years.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/lost-years/{k}.json?v={ver(f"data/lost-years/{k}.json")}' for k in ('lost', 'top')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lost Years: what did war, bans and absence take from Test cricketers?</title>
+<meta name="description" content="The Test runs Bradman, Hutton, Pollock and hundreds more would probably have made in the years they missed, always with a range, and tested on years we hid.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.LOST_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('lost-years')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['lost-years'])}
+</main>
+</body>
+</html>
+"""
+
 def grounds_page(body, repo):
     """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
@@ -497,6 +559,57 @@ def grounds_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['grounds'])}
+</main>
+</body>
+</html>
+"""
+
+def world_cup_page(body, repo):
+    """World Cup 2027: assets/worldcup.js draws the frozen chances and plays tournaments in the browser."""
+    for asset in ('assets/theme.css', 'assets/worldcup-core.js', 'assets/worldcup.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/world-cup/{k}.json?v={ver(f"data/world-cup/{k}.json")}' for k in ('cup', 'past', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Cup 2027: who will win, and how sure can anybody be?</title>
+<meta name="description" content="Every side’s chance of winning the 2027 men’s ODI World Cup, with ranges. Play the tournament yourself, swap players in and out, and see how past World Cups looked the day before they began.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WORLD_CUP_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('world-cup')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['world-cup'])}
+</main>
+</body>
+</html>
+"""
+
+
+def twins_page(body, repo):
+    """Cricket Twins: assets/twins.js fetches one of four files of fingerprints at a time, and the record of the tests."""
+    for asset in ('assets/theme.css', 'assets/twins.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/twins/{k}.json?v={ver(f"data/twins/{k}.json")}' for k in ('test-bat', 'test-bowl', 'odi-bat', 'odi-bowl', 'page')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Twins: who does he play like?</title>
+<meta name="description" content="Every Test and ODI cricketer's way of playing measured against his own time, and his nearest twins in any era.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.TWINS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('twins')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['twins'])}
 </main>
 </body>
 </html>
@@ -840,6 +953,9 @@ if __name__ == '__main__':
     os.makedirs('long-game', exist_ok=True)
     q = long_game_page(open('src/long_game_page.html', encoding='utf-8').read(), repo)
     open('long-game/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
+    os.makedirs('records', exist_ok=True)
+    b = records_page(open('src/records_page.html', encoding='utf-8').read(), repo)
+    open('records/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
     os.makedirs('rain', exist_ok=True)
     a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
     open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
@@ -862,9 +978,17 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('twins', exist_ok=True)
+    open('twins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(twins_page(open('src/twins_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('grounds', exist_ok=True)
     u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
     open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
+    os.makedirs('world-cup', exist_ok=True)
+    y = world_cup_page(open('src/world_cup_page.html', encoding='utf-8').read(), repo)
+    open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('lost-years', exist_ok=True)
+    y = lost_years_page(open('src/lost_years_page.html', encoding='utf-8').read(), repo)
+    open('lost-years/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))

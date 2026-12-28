@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Cup 2027: who will win, and how sure can anybody be?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who will win the 2027 World Cup?">
+<meta property="og:description" content="Every side’s chances, and how unsure they are.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/world-cup/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/world-cup.png?v=ef7a49a8">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who will win the 2027 World Cup: Every side’s chances, and how unsure they are.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every side’s chance of winning the 2027 men’s ODI World Cup, with ranges. Play the tournament yourself, swap players in and out, and see how past World Cups looked the day before they began.">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
+<script>window.WORLD_CUP_DATA = {"cup": "../data/world-cup/cup.json?v=2230810b", "past": "../data/world-cup/past.json?v=969d9e62", "check": "../data/world-cup/check.json?v=40172dcc"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Matches</summary>
+    <div>
+      <a href="../world-cup/" aria-current="page">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- World Cup 2027: each side's chances, a tournament at a press, men swapped in and out, and past World Cups the day before they began. assets/worldcup.js runs
+     the page and assets/worldcup-core.js plays the tournaments, from data/world-cup (scripts/worldcup_data.py, worldcup.py, worldcup_build.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.wc{gap:22px}
+.wc [hidden]{display:none!important}
+.wc .tc-wrap{max-height:none}
+.wc .tc-table td{height:auto;padding-block:9px}
+.wc .tc-table td small{display:block;color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.wc-title{width:36%}
+.wc-bar{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.wc-bar b{font-size:16px;font-weight:650;text-align:right}
+.wc-track{position:relative;height:18px}
+.wc-track i{position:absolute;top:5px;height:8px;border-radius:0 4px 4px 0;background:var(--accent);left:0;min-width:2px}
+.wc-track u{position:absolute;top:8px;height:2px;background:var(--color-fg);opacity:.55}
+.wc-track u::before,.wc-track u::after{content:"";position:absolute;top:-4px;height:10px;width:2px;background:inherit}
+.wc-track u::after{right:0}
+.wc-go{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.wc-go .is-main,.wc-swap button{height:42px;padding:0 20px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.wc-go button:focus-visible,.wc-swap button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wc-swap button.is-quiet{background:none;color:var(--color-fg);border:1px solid var(--color-border-line)}
+.wc-swap button:disabled{opacity:.55;cursor:default}
+.wc-won{margin:0;font-family:var(--font-anthropic-serif);font-size:27px;font-weight:600;line-height:1.2}
+.wc-won small{display:block;margin-top:6px;font:400 14px/1.5 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.wc-tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 22px;align-items:center}
+.wc-tree h4,.wc-tabs h4{margin:0 0 7px;font-size:12.5px;font-weight:600;color:var(--color-fg-muted)}
+.wc-tie{padding:10px 13px;border:1px solid var(--color-border-line);border-radius:10px;font-size:14px;line-height:1.55}
+.wc-tie+.wc-tie{margin-top:10px}
+.wc-tie b,.wc-tie span{display:block}.wc-tie span{color:var(--color-fg-muted)}
+.wc-tie small{color:var(--color-fg-muted);font-size:12px}
+.wc-tie.is-final{border-color:var(--accent)}
+.wc-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px 28px;align-items:start}
+.wc-tabs table{width:100%;border-collapse:collapse;font-size:13.5px}
+.wc-tabs :is(td,th){padding:5px 4px;border-bottom:1px solid var(--color-border-line);text-align:left;font-weight:400}
+.wc-tabs th{font-size:11.5px;color:var(--color-fg-muted)}
+.wc-tabs :is(td,th):not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.wc-tabs tr.is-through td{font-weight:600}
+.wc-tabs tr.is-last td{border-bottom:2px solid var(--accent)}
+.wc-swap{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end}
+.wc-swap label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--color-fg-muted);min-width:0}
+.wc-swap select{max-width:100%}
+.wc-moves{margin:0;padding:0;list-style:none;font-size:14.5px;line-height:1.7}
+.wc-past{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px 36px;align-items:start}
+.wc-odds{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.wc-odds div{display:grid;grid-template-columns:118px minmax(0,1fr) 46px;gap:10px;align-items:center}
+.wc-odds i{display:block;height:14px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--color-fg-muted) 45%,var(--color-panel));min-width:2px}
+.wc-odds .is-won{font-weight:650}.wc-odds .is-won i{background:var(--accent)}
+.wc-odds span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.wc .tc-table tbody tr[data-y]{cursor:pointer}
+.wc .tc-table td button{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--color-border-line);text-underline-offset:3px}
+.wc .tc-table td button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wc .tc-table tr.is-on td{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.wc details p a,.wc .tc-p a{color:var(--accent)}
+@media (max-width:900px){.wc-past{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .wc .tc-table :is(th,td).wc-xs{display:none}
+  .wc .tc-table :is(th,td){padding-inline:6px;white-space:normal}
+  .wc .tc-table td.tc-num{white-space:nowrap}
+  .wc .tc-table th{line-height:1.25}
+  .wc-title{width:44%}
+  .wc-bar{grid-template-columns:44px minmax(0,1fr);gap:8px}
+  .wc-swap label{flex:1 1 100%}.wc-swap select{width:100%}
+  .wc-won{font-size:23px}
+}
+</style>
+
+<div class="tc wc" data-theme="editorial" id="wc">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">World Cup 2027 · Forecast made 28 December 2026</p>
+    <h1 class="tc-title">Who will win the World Cup?</h1>
+    <p class="tc-lede">Nobody knows, and this page shows how much nobody knows. It rates every side and its likely players on men’s one-day internationals up to 7 December 2026, then plays the 2027 tournament 100,000 times. <b id="wc-lead"></b></p>
+  </header>
+  <p class="tc-vh" id="wc-live" role="status" aria-live="polite"></p>
+
+  <section class="tc-card" id="chances">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Each side’s chances</h2>
+      <p class="tc-note">The bar is the chance of winning it. The line across it is how far that chance could move once October shows how good each side really is: eight times in ten it would end up inside.</p>
+    </div></div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Each side’s chances, table"><table class="tc-table"><thead><tr><th scope="col">Side</th><th scope="col" class="tc-num wc-xs">Last seven</th><th scope="col" class="tc-num">Semi-final</th><th scope="col" class="tc-num wc-xs">Final</th><th scope="col" class="wc-title">Winners</th></tr></thead><tbody id="wc-rows"><tr><td>Loading…</td></tr></tbody></table></div>
+    <p class="tc-note" id="wc-rest"></p>
+  </section>
+
+  <section class="tc-card" id="play">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Play a World Cup</h2>
+      <p class="tc-note">One tournament from first ball to last, with the luck left in. Press again and it goes differently.</p>
+    </div></div>
+    <div class="wc-go"><button type="button" class="is-main" id="wc-play">Play the World Cup</button><label>Which one <select class="dash-select" id="wc-which"><option value="now">2027</option></select></label></div>
+    <div id="wc-one"></div>
+  </section>
+
+  <section class="tc-card" id="swap">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Change a side</h2>
+      <p class="tc-note">Leave a man out, bring another in, and play it 10,000 times each way. The names are the men who have played most ODIs for the side lately, so check them against the news: this page doesn’t know who is hurt or has retired.</p>
+    </div></div>
+    <form class="wc-swap" id="wc-swap">
+      <label>Side <select class="dash-select" name="side"></select></label>
+      <label>Out <select class="dash-select" name="out"></select></label>
+      <label>In <select class="dash-select" name="in"></select></label>
+      <button type="submit" id="wc-do">Make the change</button>
+      <button type="button" class="is-quiet" id="wc-undo" hidden>Undo all</button>
+    </form>
+    <div id="wc-moved"></div>
+  </section>
+
+  <section class="tc-card" id="past">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">The day before the last eleven World Cups</h2>
+      <p class="tc-note" id="wc-past-note"></p>
+    </div></div>
+    <div class="wc-past">
+      <div class="tc-wrap" tabindex="0" role="region" aria-label="Past World Cups, table"><table class="tc-table"><thead><tr><th scope="col">Year</th><th scope="col">Favourites</th><th scope="col">Winners</th><th scope="col" class="tc-num">Their chance</th><th scope="col" class="tc-num wc-xs">Nine months before</th></tr></thead><tbody id="wc-years"></tbody></table></div>
+      <div><h3 class="tc-h3" id="wc-year-title"></h3><div class="wc-odds" id="wc-year"></div><p class="tc-note" id="wc-year-note"></p></div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Does it hold up?</h2>
+      <p class="tc-note">Everything was chosen on matches up to 2006. The rule for passing was written down before any later forecast was scored, and then there was one look.</p>
+    </div></div>
+    <p class="tc-p" id="wc-proof"></p>
+    <div class="tc-wrap"><table class="tc-table"><thead><tr><th scope="col">When it said the favourites would win</th><th scope="col" class="tc-num">Matches</th><th scope="col" class="tc-num">It said</th><th scope="col" class="tc-num">They won</th></tr></thead><tbody id="wc-honest"></tbody></table></div>
+    <p class="tc-p">That is a test of matches. <b>It can’t prove the title chances</b>: there have only been a handful of World Cups, and one winner each time says very little.</p>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>The sides.</b> Each side has a rating that moves with every result, by how much it won or lost and how good the other side was. Each man has one too, from his runs and wickets against the rest of the match, pulled towards his side’s level because one good month proves little. Those two, a plain results rating (Elo) and home advantage make the chance of winning. How far to trust each was learned from forecasts made just as long before the match.</p>
+    <p class="tc-p"><b>Ten months is a long time.</b> Sides turn out better or worse than anyone expected, and it lasts the whole tournament. So before each of the 100,000 runs every side gets a nudge up or down, as big as such surprises were in 2007–2026.</p>
+    <p class="tc-p"><b>The format</b> is the ICC’s, announced on 1 October 2026. Twelve sides play in two groups of six. The first three in each and the better of the two fourths go into a Super 7, where everyone plays everyone and nothing is carried over. The first four play semi-finals. Level points are split here by wins and then by margins.</p>
+    <p class="tc-p"><b>Who’s in it.</b> Ten sides are settled: South Africa and Zimbabwe as hosts and the eight best-ranked others on 30 September 2026. The last two places are not. Ten more sides play a Qualifier in February and March 2027: its winner goes into Group A, and second to fourth meet in Windhoek for the place in Group B. That is played out here too. Its draw and venue weren’t announced when this was made, so each run draws two groups of five at random and gives nobody home advantage. The Qualifier’s shape is assumed to be that of 2023.</p>
+    <p class="tc-p"><b>At home.</b> South Africa throughout, Zimbabwe in the group stage, and Namibia if they play in Windhoek. We tried rating sides by how they do in each part of the world, and it didn’t help, so it isn’t here. Rain ruins about one group match in 30.</p>
+    <p class="tc-p"><b>Swapping men.</b> A man’s record is believed as far as such records have held up over the next 6 to 12 months, which isn’t very far: about 40 matches of doubt go with each one. That is why one change moves the chances so little.</p>
+    <p class="tc-p"><b>What it can’t see:</b> injuries, retirements, new players, captains, and anything after 7 December 2026. Jersey have played only a few ODIs, so their rating is mostly a guess from other newcomers.</p>
+    <p class="tc-p"><b>This forecast is frozen.</b> It was made on 28 December 2026 and won’t be changed, so it can be marked when the World Cup is over. <a href="../data/forecasts/world_cup_2027.json">The frozen copy</a> has every number.</p>
+    <p class="tc-p"><b>Where the facts come from:</b> the ICC’s <a href="https://www.icc-cricket.com/tournaments/icc-cricket-world-cup-2027/news/fixture-schedule-announced-for-icc-men-s-cricket-world-cup-2027">fixture list</a> and <a href="https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2027-schedule-revealed-and-ballot-system-opens">format</a>, and ESPNcricinfo on the Qualifier’s <a href="https://www.espncricinfo.com/story/world-cup-2027-qualifier-set-to-be-played-from-february-22-to-march-23-1548740">dates</a>, <a href="https://www.espncricinfo.com/story/odi-world-cup-qualifier-winner-gains-direct-entry-to-2027-main-round-1546041">prize</a> and <a href="https://www.cricinfo.com/story/icc-world-cup-qualifier-playoff-nepal-uae-namibia-jersey-progress-to-2027-world-cup-qualifier-1567912">last four sides</a>.</p>
+  </details>
+</div>
+<script src="../assets/worldcup-core.js?v=176efebe"></script>
+<script src="../assets/worldcup.js?v=f43279b1"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../sides/"><b>Which side was the greatest?</b> <small>Greatest Sides</small></a><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 7 December 2026.
+</footer>
+</main>
+</body>
+</html>
