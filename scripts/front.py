@@ -36,6 +36,8 @@ PAGES = {
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
+    'captains-call': ('Matches', 'The Captain’s Call', 'Declare now, or bat on?', 'Every third-innings declaration since 2001 and what it was worth. Make the call yourself first.',
+                      'data/home/captains-call.svg', 'Dots for every declaration by overs left and lead, climbing together; a few were costly', 'captains'),
     'greatest-matches': ('History', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
                          'data/home/greatest-matches.svg', 'The chances through the 2019 World Cup final, swinging to the last ball and ending level', 'greatest_matches'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
@@ -95,7 +97,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'ledger': ('world-cup', 'stat-machine'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
-    'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('greatest-matches', 'sides'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
+    'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
     'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
@@ -112,6 +114,26 @@ def finish(page, ver):
         i = text.rindex('</body>')
         text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
+
+
+def captain_words(d, c):
+    """What The Captain's Call says in words, from its own files (calls.json, check.json)."""
+    n = lambda x: f'{abs(x):.1f}'.replace('.0', '') if abs(x) >= 10 else f'{abs(x):.1f}'
+    third, caution, y = c['right']['third'], c['caution']['third'], c['years']
+    late, early, (net, lo, hi) = caution['late'][0], caution['early'][0], caution['net']
+    f, k, t = c['follow'], c['captains'], c['toss']
+    signed = lambda x: ('−' if x < 0 else '') + n(x)
+    return dict(
+        n=len(d['rows']), ahead=d['ahead'], phantom=c['first_run']['phantoms'],
+        caution=f"On the {third['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
+                f"The difference is too small to call: {signed(net)}, with a range of {signed(lo)} to {signed(hi)}. A small mistake about the time left would tip it either way.",
+        differ=f"We compared the odd and even declarations of the {k['captains']} captains with at least six each. How much a man gave up in one half said next to nothing about the other. So there’s no table of captains here.",
+        follow=f"The leading side could have asked for it {f['n']} times from {y[0]} to {y[1]} with a lead of 200 or more, and did {f['asked']} times. Batting again looked worth {n(f['gap'][0])} points more. But that gap could be anything from "
+               f"{n(f['gap'][1])} points in favour of batting again to {n(f['gap'][2])} in favour of the follow-on.",
+        toss=f"In {t['n']} Tests since 2009, captains who chose what had worked on that country’s grounds did no better than those who went against it: a gap of {n(t['gain'][0])} points, give or take about {round((t['gain'][2] - t['gain'][1]) / 2)}.",
+        right=f"The rule was written before we looked. On declarations from {y[0]} to {y[1]}, each read from earlier years only, the odds gave the declaring side {third['said'][0]:.0f}% wins, {third['said'][1]:.0f}% draws and {third['said'][2]:.0f}% defeats. "
+              f"What happened was {third['was'][0]:.0f}%, {third['was'][1]:.0f}% and {third['was'][2]:.0f}%. That passes, but {third['n']} Tests can’t rule out a miss of several points.",
+        second=f"The verdicts didn’t change." if c['first_run']['same'] else 'Some verdicts changed; both runs are in check.json.')
 
 
 # ---------- what the numbers say ----------

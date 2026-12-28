@@ -1,6 +1,7 @@
 """What a captain's choice was worth: The Long Game's odds asked of the road not taken.
 
-    python scripts/heavy.py scripts/captain_model.py 2009 2016 [0 2]     # -> .refresh/captain/<year>.parquet (every other year with 0 2)
+    python scripts/heavy.py --need 1.6 scripts/captain_model.py 2009 2016 [0 2]     # third innings -> .refresh/captain/<year>.parquet (every other year with 0 2)
+    python scripts/heavy.py scripts/captain_model.py all 2009 2016 [0 2]            # the first two innings and follow-ons too, for the test
 
 For every declaration, at that moment and at every fourth over of the 40 before it: the odds of closing the innings there, and of
 batting on for 1, 2, 3, 5 ... 40 overs more and closing then (or being bowled out on the way). When a follow-on could be asked for, the
@@ -18,7 +19,10 @@ from, everything is done three times: on all earlier Tests, and on each half of 
 bend one assumption each: 15 overs less left than thought (`_short`), 15 more (`_long`), and 15% more runs an over while batting on (`_fast`).
 A win is 100 points, a draw 50, a defeat 0.
 """
+import functools
+import json
 import sys
+import zipfile
 import zlib
 
 import numpy as np
@@ -29,6 +33,7 @@ from scipy.stats import norm
 import long_game as L
 import long_model as Q
 import long_page as P
+from every_ball import root
 
 OUT = L.HERE.parent / '.refresh' / 'captain'
 WAIT = np.array([1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40])      # "bat on for this many overs, then close"
@@ -38,10 +43,30 @@ FLOOR = {0: 250, 1: -100, 2: 100}                          # the least lead wort
 MARGIN = 200                                              # runs behind that allow a follow-on (150 if a day is lost, which the files don't say)
 
 
+@functools.cache
+def declared():
+    """{(match, innings)} marked as declared. An innings can also end early because nobody else is fit to bat: India's 36 in Adelaide."""
+    out = set()
+    with zipfile.ZipFile(root() / 'tests_json.zip') as z:
+        for n in z.namelist():
+            if n.endswith('.json'):
+                x = z.read(n)
+                if b'"declared"' in x:
+                    out |= {(n[:-5], i) for i, q in enumerate(q for q in json.loads(x)['innings'] if not q.get('super_over')) if q.get('declared')}
+    return out
+
+
+def closed(o):
+    """The rows of o whose innings was declared, as true or false."""
+    d = declared()
+    return np.fromiter(((m, i) in d for m, i in zip(o.mid, o.inn)), bool, len(o))
+
+
 class Seen:
     """The overs left as a third-innings declaration shows them: a bell curve cut off at none, its middle from the lead and the plain clock."""
     def __init__(self, o, m, clock):
-        c = o[(o.inn == 2) & o['last'] & ~o.over_match & (o.wkts + o.k < 10) & o.mid.isin(m.mid)]
+        c = o[(o.inn == 2) & o['last'] & ~o.over_match & o.mid.isin(m.mid)]
+        c = c[closed(c)]
         t, T, drawn = c.t.to_numpy() + 1, (c.n - c.t - 1).to_numpy() * 1., (c.end == 1).to_numpy()
         X = self.row((c['lead'] + c.r).to_numpy(), clock.left(c.mid.map(m.set_index('mid').country).to_numpy(), t).mean(1))
         def f(b):
@@ -63,10 +88,35 @@ def tempo(M, o, mids, n=10):
     """Runs and wickets an over in the last overs before third-innings declarations, against the usual."""
     c = o[(o.inn == 2) & o.mid.isin(mids)]
     size = c.groupby('mid').over.transform('max') - c.over
-    done = c.mid.isin(c[c['last'] & ~c.over_match & (c.wkts + c.k < 10)].mid)
-    c = c[done & (size < n)]
+    c = c[(size < n) & (c.over_match.groupby(c.mid).transform('max') == 0)]
+    c = c[closed(c)]
     X = Q.features(2, c['lead'], c.wkts, np.full(len(c), 120.))
     return float(np.log(c.r.sum() / np.exp(X @ M.rn[2]).sum())), float(np.log(c.k.sum() / np.exp(X @ M.wk[2]).sum()))
+
+
+def chases(M, pitch):
+    """Q.backwards for the fourth innings alone, which needs none of the others: value[overs left, side's edge, wickets, lead, (win, draw)]."""
+    n, S, G, p = len(Q.G), Q.TABLE.shape[1], Q.G, 3
+    V = np.zeros((Q.LAST, 3, 10, n, 2), 'f4')
+    V[0, ..., 1] = 1
+    V[:, :, :, G > 0] = (1, 0)
+    at, w = np.minimum(np.arange(n)[:, None] + np.arange(S)[None], n - 1), np.arange(10)[:, None]
+    U = np.zeros((n, 2), 'f4')
+    U[G == 0], U[G > 0] = (.5, 0), (1, 0)
+    for T in range(1, Q.LAST):
+        if T <= 40 or T % 5 == 1:
+            X = Q.features(p, G[None], w, T)
+            lam, mu, kern = X @ M.wk[p], X @ M.rn[p], []
+            for e in range(3):
+                x = pitch + Q.SCALE[e]
+                lk, mm = np.exp(lam - .67 * x), np.clip(np.exp(mu + .33 * x), .3, 9)
+                kern.append((np.exp(-lk)[..., None], (lk * np.exp(-lk))[..., None], Q.TABLE[np.rint((mm - .3) / 8.7 * 99).astype(int)]))
+        for e, (p0, p1, K) in enumerate(kern):
+            near = np.concatenate([V[T - 1, e], np.repeat(U[None], 2, 0)])[:, at]
+            E = [np.einsum('wls,wlso->wlo', K, near[k:k + 10]) for k in range(3)]
+            V[T, e] = p0 * E[0] + p1 * E[1] + (1 - p0 - p1) * E[2]
+        V[T][:, :, G > 0] = (1, 0)
+    return V
 
 
 def ahead(M, p, lead, w, T, shift, hit):
@@ -142,13 +192,13 @@ def half(mids, which):
 
 
 def closing(s):
-    """A row for the moment each innings ended with time left and wickets standing or not: the position after its last over. `called`: it was declared."""
+    """A row for the moment each innings ended: the position after its last over. `called`: it was declared."""
     e = s[(s.inn < 3) & s['last'] & ~s.over_match].copy()
     e['down'] = e.wkts + e.k
     for a, c in (('gw', 'k'), ('gr', 'r'), ('ew', 'ew1'), ('er', 'er1')):
         e[a] = e[a] + e[c]
     e['t'], e['lead'], e['over'] = e.t + 1, e['lead'] + e.r, e.over + 1
-    e['called'], e['wkts'] = e.down < 10, np.minimum(e.down, 9)
+    e['called'], e['wkts'] = closed(e), np.minimum(e.down, 9)
     return e
 
 
@@ -162,7 +212,8 @@ def lean(M, t, s, now):
     return np.stack([-.67 * x, .33 * x], 1)
 
 
-def year(o, m, y):
+def year(o, m, y, whole_match=False):
+    """whole_match: first and second innings and follow-ons too, which takes four times the time and memory. Only the test needs them."""
     when = m.date.str[:4].astype(int)
     now = m[when == y].set_index('mid')
     full = whole(o)
@@ -179,9 +230,9 @@ def year(o, m, y):
             s[k] = v
         s['ew1'], s['er1'] = M.expected(s, clock(s).mean(1))
         e = closing(s)
-        V = [Q.backwards(M, x) for x in Q.SCALE]
+        V = [Q.backwards(M, x) for x in Q.SCALE] if whole_match else [[chases(M, x)] * 4 for x in Q.SCALE]      # only the fourth innings is asked
         # the innings that were declared, from REACH overs before: every STEP-th over and the moment itself
-        c = e[e.called]
+        c = e[e.called & (whole_match | (e.inn == 2))]
         b = s.merge(c[['mid', 'inn', 'over']].rename(columns=dict(over='last_over')), on=['mid', 'inn'])
         b = b[(b.last_over - b.over <= REACH) & ((b.last_over - b.over) % STEP == 0) & (b['lead'] >= b.inn.map(FLOOR))]
         b = pd.concat([b.assign(end_row=False), c.assign(end_row=True, last_over=c.over)], ignore_index=True).sort_values(['date', 'mid', 'inn', 'over'], kind='stable').reset_index(drop=True)
@@ -216,7 +267,7 @@ def year(o, m, y):
             fourth = f[['mid', 'date', 'lead', 'called', 'end', 'side']].copy() if fourth is None else fourth
             fourth['w' + tag], fourth['d' + tag], fourth['rest' + tag] = 1 - W - D, D, T4.mean(1)
         f = e[(e.inn == 1) & (e['lead'] <= -MARGIN)]
-        if len(f):
+        if whole_match and len(f):
             ends = f[['mid', 'date', 'lead', 't', 'end', 'side', 'called']].copy() if ends is None else ends
             W, D, rest = ask(M, t, next_in(f, full, again=True), now, V)     # they bat again: the trailing side's odds
             ends['ew_ask' + tag], ends['ed_ask' + tag] = 1 - W - D, D
@@ -245,14 +296,15 @@ def hazard(out, M, b, rest):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    a, b, i, n = (*map(int, sys.argv[1:]), 0, 1)[:4]
+    args, every = [x for x in sys.argv[1:] if x != 'all'], 'all_' if 'all' in sys.argv else ''
+    a, b, i, n = (*map(int, args), 0, 1)[:4]
     o, m = L.read()
     for y in range(a, b + 1):
-        if y % n == i and not (OUT / f'{y}.parquet').exists():
-            k, g, f, e = year(o, m, y)
-            np.savez_compressed(OUT / f'{y}.npz', **g)
+        if y % n == i and not (OUT / f'{every}{y}.parquet').exists():
+            k, g, f, e = year(o, m, y, bool(every))
+            np.savez_compressed(OUT / f'{every}{y}.npz', **g)
             for x, name in ((f, 'fourth'), (e, 'follow')):
                 if x is not None:
-                    x.to_parquet(OUT / f'{name}_{y}.parquet')
-            k.to_parquet(OUT / f'{y}.parquet')
+                    x.to_parquet(OUT / f'{every}{name}_{y}.parquet')
+            k.to_parquet(OUT / f'{every}{y}.parquet')
             print(y, len(k), flush=True)

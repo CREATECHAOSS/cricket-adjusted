@@ -10,18 +10,19 @@ NEAR = dict(lead=75, rest=40, least=10)                    # "like positions": t
 AFTER = np.r_[0, WAIT]
 
 
-def years(a, b):
+def years(a, b, every=''):
+    """every='all_': the runs with the whole match in them."""
     k, g, f, e = [], [], [], []
     for y in range(a, b + 1):
-        if not (OUT / f'{y}.parquet').exists():
+        if not (OUT / f'{every}{y}.parquet').exists():
             continue
-        k.append(pd.read_parquet(OUT / f'{y}.parquet').assign(year=y))
-        with np.load(OUT / f'{y}.npz') as z:
+        k.append(pd.read_parquet(OUT / f'{every}{y}.parquet').assign(year=y))
+        with np.load(OUT / f'{every}{y}.npz') as z:
             g.append({n: z[n] for n in z.files})
         for x, n in ((f, 'fourth'), (e, 'follow')):
-            if (OUT / f'{n}_{y}.parquet').exists():
-                x.append(pd.read_parquet(OUT / f'{n}_{y}.parquet').assign(year=y))
-    return pd.concat(k, ignore_index=True), {n: np.concatenate([x[n] for x in g]) for n in g[0]}, pd.concat(f, ignore_index=True), pd.concat(e, ignore_index=True)
+            if (OUT / f'{every}{n}_{y}.parquet').exists():
+                x.append(pd.read_parquet(OUT / f'{every}{n}_{y}.parquet').assign(year=y))
+    return pd.concat(k, ignore_index=True), {n: np.concatenate([x[n] for x in g]) for n in g[0]}, *(pd.concat(x, ignore_index=True) if x else None for x in (f, e))
 
 
 def bend(b, w, d, lead):
@@ -49,10 +50,10 @@ def chase(f, year, tag='', skip=False, seed=None):
     return minimize(loss, np.zeros(3), method='BFGS').x
 
 
-def price(k, g, f, draw=.5, building=False, tags=TAGS, seed=None):
+def price(k, g, f, draw=.5, tags=TAGS, seed=None, bends=None):
     """Adds to each position, for the side batting, in points (win 100, draw 100 * `draw`): D closing now, O the best of batting on and closing later,
     H after how many overs that is, and the odds behind them. Also the whole curve. Tests before 2017 are put right by the building years without their own,
-    later ones by every year before."""
+    later ones by every year before. bends: what was learnt, kept by captain_page.py, so f isn't needed."""
     k = k.copy()
     curve = None
     for tag in tags:
@@ -60,7 +61,7 @@ def price(k, g, f, draw=.5, building=False, tags=TAGS, seed=None):
         for y in k.year.unique():
             i = np.flatnonzero((k.year == y) & (k.inn == 2))
             if len(i):
-                b = chase(f, y, tag, y < 2017, seed)
+                b = chase(f, y, tag, y < 2017, seed) if bends is None else np.array(bends[tag if tag in ('_a', '_b') else ''][str(min(y, int(max(bends['']))))])
                 G[i, ..., 0], G[i, ..., 1] = bend(b, G[i, ..., 0], G[i, ..., 1], k['lead'].to_numpy()[i, None, None] + LEADS)
         A, B = g['alive' + tag].astype(float), g['gone' + tag].astype(float)
         out = np.einsum('ihl,ihlo->iho', B, G[:, 1:]).cumsum(1)          # bowled out on the way

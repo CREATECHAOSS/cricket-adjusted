@@ -36,6 +36,13 @@ declaration in the same innings within 75 runs of the lead and 40 overs of the t
    Tests' worth. Do captains who went with the ground's lean do better than those who went against it, beyond their ratings? Said only if the range is clear of
    none on 2009-2026. (Myth Lab has already asked whether winning the toss or batting first helps: it couldn't tell.)
 What passes is published; what fails is written up as failed.
+
+WHAT HAPPENED, 28 December 2026.
+- The look was taken, and then a mistake was found: innings that ended because a man couldn't bat (India's 36 at Adelaide) were taken for declarations, nine of 265 in
+  the third innings. They were removed with Cricsheet's own mark and the same rule was run again. Both runs are in check.json (`first_run`).
+- First-innings declarations passed 1 and came out "too bold" in 2, and that is WITHDRAWN. The odds almost never say "close" in a first innings, so the
+  verdict was settled before any captain chose. The rule should have asked for that, and didn't.
+- The follow-on's range in `better` is only from drawing Tests again. With the odds' own error in it, as the rule asks for declarations, it takes in none (`gap`).
 """
 import json
 import sys
@@ -45,6 +52,7 @@ import numpy as np
 import pandas as pd
 
 import captain_judge as J
+import captain_model as C
 import long_game as L
 from every_ball import root
 
@@ -105,6 +113,27 @@ def follow(e):
         e['w_' + road], e['d_' + road] = fix(e, e, road)
         e['v_' + road] = 100 * (e['w_' + road] + e['d_' + road] / 2)
     return e
+
+
+def gap(e, n=300):
+    """Rule 2 for the follow-on, with the odds' own error in it: what asking was worth over batting again, a mean of 2017-2026. Each redraw takes the odds of one half
+    of the earlier Tests, learns the corrections from 2009-2016 drawn again, and draws the Tests judged again."""
+    from scipy.optimize import minimize
+    past, now, rng, out = e[(e.year >= 2009) & (e.year < 2017)], e[e.year >= 2017], np.random.default_rng(1), []
+    for s in range(n):
+        tag, v, q = ('_a', '_b')[s % 2], {}, now.iloc[rng.integers(0, len(now), len(now))]
+        for road in ('ask', 'bat'):
+            p = past[past.road == road]
+            p = p.iloc[rng.integers(0, len(p), len(p))]
+            at = np.where(p.drew == 1, 1, np.where(p.won == 100, 0, 2))
+            odds = lambda b, x: J.bend(np.r_[b, 0], x[f'ew_{road}{tag}'].to_numpy(), x[f'ed_{road}{tag}'].to_numpy(), 300)
+            def loss(b):
+                a, c = odds(b, p)
+                return -np.log(np.stack([a, c, 1 - a - c], 1).clip(1e-4)[np.arange(len(p)), at]).sum() + .5 * (b @ b) / .75 ** 2
+            w, d = odds(minimize(loss, np.zeros(2), method='BFGS').x, q)
+            v[road] = 100 * (w + d / 2)
+        out.append((v['ask'] - v['bat']).mean())
+    return r1([np.mean(out), *np.percentile(out, [2.5, 97.5])])
 
 
 def caution(k, g, f, years, inn, n=200):
@@ -198,7 +227,11 @@ def toss():
 
 def main(look):
     years = range(2009, 2017) if look == 'practice' else range(2017, 2027)
-    k, g, f, e = J.years(2001 if look == 'final' else 2009, max(years))
+    first = 2001 if look == 'final' else 2009
+    k, g, f, _ = J.years(first, max(years))
+    k0, g0, _, e = J.years(first, max(years), 'all_')
+    i = ((k0.inn == 0) & C.closed(k0)).to_numpy()
+    k, g = pd.concat([k, k0[i]], ignore_index=True), {n: np.concatenate([g[n], g0[n][i]]) for n in g}
     k = J.like(k)
     p, _ = J.price(k, g, f)
     c = J.calls(p)
@@ -218,10 +251,18 @@ def main(look):
     lost = np.where(x.road == 'ask', x.v_bat - x.v_ask, x.v_ask - x.v_bat)
     out['follow'] = dict(n=len(x), asked=int((x.road == 'ask').sum()), better=r1(L.span(x.v_ask - x.v_bat)), lost={r: r1(L.span(np.maximum(lost[x.road == r], 0))) for r in ('ask', 'bat')})
     if look == 'final':
+        out['follow']['gap'] = gap(e)
+        a = p[(p.inn == 0) & (p.like >= J.NEAR['least'])]
+        out['caution']['first']['withdrawn'] = dict(why='The odds hardly ever say close in a first innings, so the verdict was settled before any captain chose.', positions=len(a), close_better=round(float((a.D > a.O).mean()), 4))
         c['captain'] = named(c)
         out['captains'] = differ(c[(c.inn == 2) & (c.like >= J.NEAR['least'])])
         out['toss'] = toss()
         DEST.mkdir(parents=True, exist_ok=True)
+        old = J.OUT / 'first_run.json'
+        if old.exists():                                  # see WHAT HAPPENED: nine innings that weren't declarations were in it
+            old = json.loads(old.read_text())
+            verdicts = lambda x: [x['right'][k]['passed'] for k in ('third', 'first', 'ask', 'bat')] + [x['caution'][k]['says'] for k in ('third', 'first')] + [x[k]['passed'] for k in ('captains', 'toss')]
+            out['first_run'] = dict(phantoms=9, same=verdicts(old) == verdicts(out), third=old['right']['third'], caution=old['caution']['third'], captains=old['captains'])
         (DEST / 'check.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
     (J.OUT / f'{look}.json').write_text(json.dumps(out, indent=1))
     print(json.dumps(out))
