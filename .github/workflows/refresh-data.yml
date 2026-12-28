@@ -72,7 +72,7 @@ jobs:
           git add -- data ':(glob)*.html' ':(glob)*/index.html'      # every page build.py writes; one left out would stop the rebase below
           git commit --file .refresh/summary.md --cleanup=verbatim
           git pull --rebase origin "$GITHUB_REF_NAME"   # stops here, pushing nothing, if someone edited the same files meanwhile
-          git push origin "HEAD:$GITHUB_REF_NAME"       # Cloudflare Pages publishes every push to main by itself
+          git push origin "HEAD:$GITHUB_REF_NAME"       # Cloudflare publishes every push to main by itself
 
       - name: Keep the logs of a failed run
         if: failure()
