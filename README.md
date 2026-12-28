@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
@@ -117,6 +118,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
@@ -475,6 +477,43 @@ Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanis
 - **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
 
 `worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
+
+### The Scout
+
+Which newcomers will become stars, and how early could anyone have known? `scripts/scout.py` stands at each past 1 January, uses only what was on file by then, and forecasts the next five years.
+
+**The words, fixed first.** *Lasted*: 30 or more internationals for a full member in the five years (T20Is between full members only). *Star*: lasted, and among the world's 20 best batters or 20 best bowlers in a format over those years, by runs better than an average man in the same matches. *Good once picked*: among men who went on to play 15, in the best quarter a match.
+
+**The trap in the ages.** Birth dates on file come from an archive of Test and ODI players. Of men first seen uncapped in a T20 league, 61% of those capped later have one and 5% of the rest: just having an age would have told the model the answer. So ages are used only for men already capped in Tests or ODIs, where nearly all are known whether or not they lasted. League players are judged without one, which also means we can't say which of them are young.
+
+**The model.** Ridge logistic regression, each man counting once: age, matches so far and lately, his share of his side's matches, his side's fixtures, formats capped in, and his batting and bowling in runs against the usual for the same matches, pulled towards nothing by 15 matches. Scoring rate and economy, which The Stat Machine found to repeat, were tried on the building years and added nothing. Each year is forecast from careers whose five years were over. Built on 1995 to 2010 (leagues 2010 to 2014).
+
+**The held-out years**, 2013 to 2022 (leagues 2017 to 2022), opened once under a rule committed before (f52f402). The figures are AUC: how often it ranks a man who made it above one who didn't, 0.5 being a guess. To pass it had to rank clearly better than every simple way, miss by less than each of them, and be right on average to within a third.
+
+| Group and question | Made it | The Scout | Matches so far | Record so far | Youngest first | Formats | In the IPL | Said / happened | | First scoring |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Under 24: lasted | 136 of 250 | 0.76 | 0.70 | 0.62 | 0.53 | 0.66 | – | 50% / 50% | Passed | 0.79, passed |
+| 24 and over: lasted | 186 of 506 | 0.82 | 0.77 | 0.63 | 0.66 | 0.71 | – | 31% / 33% | Passed | 0.82, passed |
+| Under 24: became a star | 52 of 250 | 0.71 | 0.70 | 0.60 | 0.53 | 0.64 | – | 20% / 17% | **Failed** | 0.79, failed |
+| 24 and over: became a star | 68 of 506 | 0.81 | 0.75 | 0.69 | 0.63 | 0.68 | – | 12% / 11% | Passed | 0.82, passed |
+| Under 24: good once picked | 52 of 169 | 0.66 | 0.56 | 0.61 | 0.48 | 0.51 | – | 24% / 26% | **Failed** | 0.64, failed |
+| 24 and over: good once picked | 69 of 246 | 0.62 | 0.60 | 0.58 | 0.48 | 0.53 | – | 23% / 22% | **Failed** | 0.63, failed |
+| Uncapped, in leagues: picked (5 or more) | 144 of 1508 | 0.55 | 0.36 | 0.41 | – | – | 0.37 | 17% / 9% | **Failed** | 0.53, failed |
+| Uncapped, in leagues: lasted | 63 of 1508 | 0.58 | 0.49 | 0.46 | – | – | 0.45 | 8% / 3% | **Failed** | 0.58, failed |
+| Uncapped, in leagues: became a star | 16 of 1508 | 0.72 | 0.61 | 0.65 | – | – | 0.67 | 2% / 1% | **Failed** | 0.71, failed |
+
+**A correction after opening.** The rule says "for a full member", but the first scoring also counted associates' ODIs. The code was brought into line with the rule and scored again. No verdict changed; both are kept (`test_final.json`, `test_final_first.json`) and the last column is the first scoring.
+
+**What it says.** Who keeps being picked can be partly foreseen. Which of the young become stars can't, beyond counting how much they've played. Selection feeds on itself: this forecasts who will be chosen, and among the chosen it couldn't clearly tell who'd be best.
+
+**On the page.** Men with no birth date on file get a chance for each age from 18 to 34, never a guessed age. Some of today's ages come from the archive's uncapped names and the 2022 and 2023 IPL auction lists (`scout_ages.py`), for today's list only. The range is the middle 80% of 200 refits. Today's list is frozen in `data/scout/frozen_*.json`, to be marked in December 2031.
+
+```
+python scripts/heavy.py scripts/selectors_data.py       # .refresh/selectors, about a minute
+python scripts/heavy.py scripts/scout.py final          # already opened, once
+python scripts/heavy.py scripts/scout_ages.py           # data/scout/ages.csv; needs raw/
+python scripts/heavy.py scripts/scout_page.py           # data/scout/scout.json; --freeze keeps a dated copy
+```
 
 ### Cricket Twins
 

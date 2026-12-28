@@ -36,6 +36,7 @@ def facts():
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
+    out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
@@ -590,6 +591,30 @@ def world_cup_page(body, repo):
 """
 
 
+def scout_page(body, repo):
+    """The Scout: assets/scout.js runs it from one file, data/scout/scout.json."""
+    for asset in ('assets/theme.css', 'assets/scout.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Scout: which newcomers will last?</title>
+<meta name="description" content="The chance that each new Test and ODI player has a long career, with a range, and the same forecast in past years beside what happened.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SCOUT_DATA = '../data/scout/scout.json?v={ver("data/scout/scout.json")}';</script>
+</head>
+<body>
+{nav_html('scout')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['scout'])}
+</main>
+</body>
+</html>
+"""
+
 def twins_page(body, repo):
     """Cricket Twins: assets/twins.js fetches one of four files of fingerprints at a time, and the record of the tests."""
     for asset in ('assets/theme.css', 'assets/twins.js'):
@@ -978,6 +1003,8 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('scout', exist_ok=True)
+    open('scout/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(scout_page(open('src/scout_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('twins', exist_ok=True)
     open('twins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(twins_page(open('src/twins_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('grounds', exist_ok=True)

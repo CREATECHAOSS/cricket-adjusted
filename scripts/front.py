@@ -21,11 +21,13 @@ PAGES = {
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
     'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
               'data/home/twins.svg', 'Two lines of dots that nearly match: how Rahul Dravid and his nearest twin played', 'twins'),
+    'scout': ('Players', 'The Scout', 'Which newcomers will last?', 'Every new Test and ODI player’s chance of a long career, and what the same forecast said years ago.',
+              'data/home/scout.svg', 'The young newcomers of January 2015 by their forecast chance of lasting: filled dots for the men who did', 'scout'),
     'one-cricket': ('Players', 'One Cricket', 'How would he bowl in a format he’s never played?', 'One model of every ball, from Tests to 11 T20 leagues, says how he’d be scored off in all of them.',
                     'data/home/one-cricket.svg', 'Dots for every Test bowler: the forecast from his other cricket against what he really cost', 'one_cricket'),
     'getting-in': ('Players', 'Getting In', 'Which T20 batters are hard to shift?', 'How likely each is to be out next ball, and who your best bowler should aim at.',
                    'data/home/settle.svg', 'The danger of getting out climbs over a T20 batter’s first ten balls and stays up', 'all'),
-    'selectors': ('Players', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
+    'selectors': ('Matches', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
                   'data/home/selectors.svg', 'Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out', 'selectors'),
     'world-cup': ('Matches', 'World Cup 2027', 'Who will win the 2027 World Cup?', 'Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.',
                   'data/home/world-cup.svg', 'Each side’s chance of winning the 2027 World Cup, with a wide range on each', 'world_cup'),
@@ -84,12 +86,12 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
-    'records': ('careers', 'sides'),
-    'wins': ('careers', 'selectors'), 'careers': ('wins', 'tests'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
-    'getting-in': ('one-cricket', 'last-over'), 'selectors': ('wins', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
+    'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
+    'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
+    'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
     'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
-MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years'.split()          # pages about one player: assets/more-on-him.js links them
+MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
 def finish(page, ver):

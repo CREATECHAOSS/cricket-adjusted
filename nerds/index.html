@@ -32,14 +32,15 @@
       <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
       <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
       <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
       <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
       <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
-      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>Matches</summary>
     <div>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
       <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
       <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
       <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
@@ -415,7 +416,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 42 files</td><td class="num"><b>323</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 43 files</td><td class="num"><b>330</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -499,6 +500,7 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-rain-rule">The Rain Rule</a></th><td>What is a fair target in an ODI?</td><td>Our rule came out ahead of the Duckworth–Lewis table, but not clearly, so the calculator is for T20s only.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-ground-report">The Ground Report</a></th><td>Are some grounds fortresses, or places to bat first?</td><td>Not in a way that lasts into later matches. Second-innings batting and wear failed as well.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#cricket-twins">Cricket Twins</a></th><td>Does his twin’s story tell you what happens next?</td><td>No. Moving his career forecast by how his twins had fared didn’t clearly improve it, so the page shows who he’s like and no prophecy.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-scout">The Scout</a></th><td>Which young players will become stars?</td><td>It couldn’t rank them clearly better than counting their matches so far. Uncapped league players failed too, so the page is about which new internationals will last.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-lost-years-what-wars-bans-and-absence-took">The Lost Years</a></th><td>How many wickets did bowlers who came back lose to the gap?</td><td>We can’t say. Our figure was closer than their years either side, but not clearly. Runs passed, and so did wickets for men who never came back.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selectors">The Selectors</a></th><td>Did the selectors get it wrong?</td><td>We can’t say so. The men the numbers wanted did a little better, but not by enough to rule out luck. Bowlers’ projections didn’t clearly beat a simple rule either.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#getting-in">Getting In</a></th><td>When does a batter get settled in ODIs and Tests? Do some men settle faster?</td><td>Not clearly shown, so the page is about T20s. We couldn’t show in any format that men settle in ways of their own.</td></tr>

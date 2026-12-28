@@ -101,10 +101,14 @@ def build():
     for g in read('lost-years/lost')['gaps']:                                   # the same IDs as Match Winners; a man only it knows has nobody to link to
         if g['id'] in men and ('R' in g or 'W' in g):
             men[g['id']]['lost'] = g['id']
-    pages = lambda m: sum(k in m for k in ('twin', 'lost', 'wins', 'picks', 'tests', 'lab', 'bowls', 'bats', 'careers'))
-    # [full name, short name, address in Match Winners, The Selectors, Tests role, white-ball role and format, One Cricket, Getting In, format and name in Career Forecasts, group and ID in Cricket Twins, The Lost Years]
+    s = read('scout/scout')                                                     # the same IDs again
+    for k in [*s['men'], *(r[0] for r in s['unknown'])]:
+        if k in men:
+            men[k]['scout'] = k
+    pages = lambda m: sum(k in m for k in ('scout', 'twin', 'lost', 'wins', 'picks', 'tests', 'lab', 'bowls', 'bats', 'careers'))
+    # [full name, short name, address in Match Winners, The Selectors, Tests role, white-ball role and format, One Cricket, Getting In, format and name in Career Forecasts, group and ID in Cricket Twins, The Lost Years, The Scout]
     rows = [[m.get('full', 0), m.get('short', 0), m.get('wins', 0), m.get('picks', 0), m.get('tests', 0), m.get('lab', 0), m.get('bowls', 0), m.get('bats', 0),
-             m.get('careers', 0), m.get('twin', 0), m.get('lost', 0)] for m in men.values() if pages(m) > 1]
+             m.get('careers', 0), m.get('twin', 0), m.get('lost', 0), m.get('scout', 0)] for m in men.values() if pages(m) > 1]
     return sorted(rows, key=lambda r: (r[0] or r[1], str(r[1]), str(r[3])))
 
 

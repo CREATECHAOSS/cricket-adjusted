@@ -59,7 +59,7 @@ def main():
         for i, r in enumerate(known.itertuples()):
             m = men.setdefault(r.pid, [r.name, r.team, []])
             m[1] = r.team
-            row = [round(y, 2), round(r.age, 1), int(r.ints), *(int(round(100 * v)) for v in e[i])]
+            row = [round(y, 2), np.floor(10 * r.age) / 10, int(r.ints), *(int(round(100 * v)) for v in e[i])]
             row.append([int(round(100 * v)) for v in s[i]] if r.age >= YOUNG else 0)
             if y != now:
                 row += [int(n.get(r.pid, 0)), int(end.star.get(r.pid, 0)) if len(end) else -1]
