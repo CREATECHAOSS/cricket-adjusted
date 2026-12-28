@@ -15,7 +15,7 @@
   /** His career year by year against the average man, with his peak and his low marked if we can be sure of them. */
   function career(s, name) {
     const c = S.chart(s), W = small() ? 330 : 860, H = small() ? 230 : 250, L = 40, R = 12, T = 30, B = 26, day = (d) => { const [y, m, n] = d.split('-').map(Number); return y + (m - 1) / 12 + n / 365; };
-    const x0 = c.years[0][0], x1 = c.years[c.years.length - 1][0] + 1, v = [0, c.all, ...c.years.filter((y) => y[1] >= 3).map((y) => y[2]), ...c.marks.filter((m) => m.v != null).map((m) => m.v)], pad = (Math.max(...v) - Math.min(...v)) * .08 || 1;
+    const x0 = c.years[0][0], x1 = c.years[c.years.length - 1][0] + 1, v = [0, c.all, ...c.years.map((y) => y[2]), ...c.marks.filter((m) => m.v != null).map((m) => m.v)], pad = (Math.max(...v) - Math.min(...v)) * .08 || 1;
     const hi = Math.max(...v) + pad, lo = Math.min(...v) - pad, X = (y) => L + (W - L - R) * (y - x0) / (x1 - x0), Y = (k) => T + (H - T - B) * (hi - Math.max(lo, Math.min(hi, k))) / (hi - lo), step = [2, 5, 10, 20, 25, 50, 100].find((k) => (hi - lo) / k <= 5) || 200, lines = [];
     for (let k = Math.ceil(lo / step) * step; k <= hi; k += step) lines.push(k);
     const every = Math.ceil((x1 - x0) / (small() ? 5 : 11)), top = Math.max(...c.years.map((y) => y[1])), said = c.marks.map((m) => `${m.name.toLowerCase()} ${m.from.slice(0, 4)} to ${m.to.slice(0, 4)}`).join(', ');
