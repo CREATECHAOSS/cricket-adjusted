@@ -54,7 +54,9 @@ def frozen(name):
 
 
 # one man the scorecards can't join: Kamran Ghulam's only ODI before they end was one in which he neither batted nor bowled
-SAME = {'35f4cf7e': 'k:70577'}
+# Abdul Malik's Tests are the scorecards' and his one-day matches, from September 2024, the frozen Afghanistan file's (scripts/unnamed.py)
+# Andrew Puttick's one match is on both files (out for 0, so his innings wasn't his alone); Gareth Breese's and Pankaj Dharmani's caps came before Cricsheet starts and their league matches after
+SAME = {'35f4cf7e': 'k:70577', 'xd89ada6': 'k:95035', '637b6fbd': 'k:10404', 'fa92fc48': 'k:10464', 'eaa90ab4': 'k:4175'}
 
 
 def links():

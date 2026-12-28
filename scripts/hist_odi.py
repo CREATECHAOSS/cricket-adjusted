@@ -50,7 +50,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
+from cricsheet_io import link_by_name, matches as cricsheet_matches, named  # noqa: E402
 
 LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, balls, outs, wickets) for every men\'s ODI since 1971. '
@@ -101,7 +101,7 @@ def load_kaggle(path):
     bowl = pd.DataFrame(dict(mk=W.mk, pid=W.pid, team=W.team.replace(TEAM_ALIAS), balls=W.balls.astype(int),
                              conc=W.conceded.astype(int), wkts=W.wickets.astype(int)))
     bat, bowl = bat[bat.mk.isin(valid)], bowl[bowl.mk.isin(valid)]
-    names = {'k:' + str(int(r.player_id)): r.player_name for r in P.itertuples()}
+    names = {**named(), **{'k:' + str(int(r.player_id)): r.player_name for r in P.itertuples()}}      # and the few it leaves out, found by their figures
     report.update(kaggle_batting_rows_read=n0, kaggle_dup_batting_lines_dropped=dup_b, kaggle_dup_bowling_lines_dropped=dup_w)
     # reconciliation: batters' runs + extras = team total
     tot = pd.concat([M[['Match ID', 'Team1 Name', 'Team1 Runs Scored', 'Team1 Extras Rec']].set_axis(['id', 'team', 'tot', 'ext'], axis=1),
