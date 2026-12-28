@@ -160,6 +160,23 @@
    "last": "2027-07-31",
    "count": 18,
    "settled": 0
+  },
+  {
+   "id": "t20-pace-2026",
+   "kind": "pace",
+   "title": "The Arms Race: where T20 is going",
+   "says": "Runs an over in the middle overs, and sixes in the first six, middle and last five overs of an innings, in each of the big T20 competitions, for each season to 2029. Each range should hold 8 times in 10.",
+   "made": "2026-12-28",
+   "upto": "2026-12-21",
+   "rule": "Marked 14 days after each year ends, from every ball on file. A season counts for the year it ends in. A competition with fewer than ten matches that season isn’t marked.",
+   "guess": "The same as in 2026.",
+   "by": "refresh",
+   "page": "arms-race/",
+   "settles": "every January from 2028",
+   "first": "2027-01-01",
+   "last": "2029-12-31",
+   "count": 116,
+   "settled": 0
   }
  ],
  "settled": 0,

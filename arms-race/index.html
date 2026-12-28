@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arms Race: how fast is T20 changing?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How fast is T20 changing?">
+<meta property="og:description" content="What made it faster, who came early, and the next three years.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/arms-race/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/arms-race.png?v=c9979712">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How fast is T20 changing: What made it faster, who came early, and the next three years.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every season of twelve T20 competitions: what made scoring faster, the batters who were years ahead, and a dated forecast to 2029.">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<script>window.ARMS = {"seasons": "../data/arms-race/seasons.json?v=5b70b91d", "race": "../data/arms-race/race.json?v=dd8493b4", "check": "../data/arms-race/check.json?v=18a1d8a6", "frozen": "../data/ledger/frozen/t20-pace-2026.json?v=0c2b7bd3"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../arms-race/" aria-current="page">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Arms Race: how fast T20 is changing, why, who came early, and where the next three seasons go. Drawn by assets/arms.js, data from
+     scripts/arms_page.py. The rule is in scripts/arms_test.py and its result in data/arms-race/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ar{display:flex;flex-direction:column;gap:48px;--soft:var(--series-2)}
+.ar [hidden]{display:none!important}
+.ar .tc-kicker{margin:0;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.ar h1{margin:10px 0 12px;font:600 clamp(32px,4.6vw,46px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.ar h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em;scroll-margin-top:76px}
+.ar h3{margin:0;font-size:17px;font-weight:650;line-height:1.35}
+.ar p{max-width:var(--measure)}
+.ar-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.ar-sec p{margin:0;line-height:1.55}
+.ar :is(button,input,summary):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ar .ar-note{font-size:14px;color:var(--color-fg-muted);line-height:1.5}
+.ar-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.ar-tabs button{min-height:44px;padding:6px 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 14.5px/1.25 var(--font-anthropic-sans);cursor:pointer}
+.ar-tabs button:hover{border-color:var(--accent)}
+.ar-tabs button[aria-pressed=true]{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.ar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 24px}
+.ar-grid>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ar-grid h3{font-size:15px}
+.ar-grid p,.ar-idea p{font-size:13.5px;line-height:1.4}
+.ar svg{display:block;width:100%;overflow:visible}
+.ar svg text{font:12.5px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.ar-parts{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.ar-parts li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.3fr) 120px;gap:6px 24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--color-border-line)}
+.ar-parts b{display:block;font-weight:650}
+.ar-parts small{display:block;color:var(--color-fg-muted);font-size:13.5px;line-height:1.4}
+.ar-parts em{font:600 23px/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;text-align:right}
+.ar-parts em small{font:13px/1.3 var(--font-anthropic-sans)}
+.ar-bar{position:relative;height:22px}
+.ar-bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.ar-bar u{position:absolute;top:10px;height:2px;background:var(--color-fg)}
+.ar-bar s{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--color-fg-muted)}
+.ar-parts .is-unsure i{background:var(--color-border-line)}
+.ar-parts .is-unsure em{font-size:16px;font-family:var(--font-anthropic-sans);font-weight:500;color:var(--color-fg-muted)}
+.ar-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}
+.ar-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.ar :is(.ar-three,.ar-two)>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ar-three>div,.ar-two>.is-ruled{border-top:2px solid var(--color-fg);padding-top:14px}
+.ar table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ar :is(th,td){padding:9px 0 9px 12px;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400;vertical-align:top}
+.ar :is(th,td):first-child{padding-left:0;text-align:left}
+.ar thead th{font-size:13px;color:var(--color-fg-muted);vertical-align:bottom}
+.ar tbody th{font-weight:600}
+.ar tbody th small{display:block;color:var(--color-fg-muted);font-size:13px;font-weight:400}
+.ar-find{position:relative;max-width:440px}
+.ar-find label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.ar .ar-find input{width:100%;height:46px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:16px var(--font-anthropic-sans)}
+.ar-found{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.ar-found:empty{display:none}
+.ar-found button{display:block;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--color-fg);font:15px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.ar-found button:is(:hover,:focus-visible){background:var(--accent-soft)}
+.ar-man{border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);padding:20px 24px;display:flex;flex-direction:column;gap:8px}
+.ar-ideas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 24px}
+.ar-idea{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ar-idea h3{font-size:15.5px}
+.ar-idea b{font-size:13.5px}
+.ar details{border-top:1px solid var(--color-border-line);padding-top:12px}
+.ar summary{min-height:32px;font-weight:600;cursor:pointer}
+.ar details li{margin:6px 0;max-width:var(--measure);line-height:1.5}
+.ar-scroll{overflow-x:auto}
+@media (max-width:980px){.ar-grid,.ar-ideas{grid-template-columns:repeat(3,minmax(0,1fr))}.ar-three{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.ar{gap:38px}.ar-grid,.ar-ideas{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}.ar-two{grid-template-columns:minmax(0,1fr)}.ar-parts li{grid-template-columns:minmax(0,1fr) 104px}.ar-parts .ar-bar{grid-row:2;grid-column:1/-1}.ar table{font-size:14px}.ar :is(th,td){padding-left:8px}}
+</style>
+<div class="ar" data-theme="editorial">
+  <header>
+    <p class="tc-kicker">The Arms Race</p>
+    <h1>How fast is T20 changing?</h1>
+    <p class="tc-lead">A T20 innings from 2024 to 2026 brought 16 more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.</p>
+  </header>
+
+  <section class="ar-sec" id="next" aria-labelledby="ar-h-next">
+    <h2 id="ar-h-next">Where it’s going</h2>
+    <p>Every season of twelve competitions, and the next three where our forecast passed its test. The shaded part should hold what happens 8 times in 10.</p>
+    <p>Does it level off? It may. In 40 of our 44 forecasts for 2029, the figure for 2026 lies inside the range, so neither a further climb nor a halt can be ruled out.</p>
+    <div class="ar-tabs" id="ar-measure" role="group" aria-label="What to show"></div>
+    <p class="ar-note" id="ar-say"></p>
+    <div class="ar-grid" id="ar-grid"></div>
+    <details><summary>The forecast in numbers</summary><div class="ar-scroll" id="ar-numbers"></div></details>
+    <p class="ar-note">These were frozen on 28 December 2026. <a href="../ledger/">The Ledger</a> will mark them each January.</p>
+  </section>
+
+  <section class="ar-sec" id="why" aria-labelledby="ar-h-why">
+    <h2 id="ar-h-why">What made it faster</h2>
+    <p>The rise was 16 runs an innings (11 to 21). The same men at the same grounds account for about 16; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.</p>
+    <ol class="ar-parts" id="ar-parts"></ol>
+    <p class="ar-note">Runs an innings, 2024 to 2026 against 2015 to 2017, on average over the eight competitions played in both. The thin line is the range.</p>
+    <div class="ar-three">
+      <div><h3>It came early in the innings</h3><p>A batter’s first ten balls gave 11 of the extra runs. He used to score 11.2 off them, and now scores 12.5.</p></div>
+      <div><h3>It came in sixes</h3><p>Sixes brought 13 more runs an innings and fours 6 more. Runs between the wickets fell by 3.</p></div>
+      <div><h3>The impact sub: can’t tell</h3><p>IPL scoring jumped 0.4 runs an over more than other leagues’ from 2023, when a twelfth man was allowed. Leagues have jumped by as much as 0.8 with no change of rule, so we can’t pin it on the rule.</p></div>
+    </div>
+  </section>
+
+  <section class="ar-sec" id="ahead" aria-labelledby="ar-h-ahead">
+    <h2 id="ar-h-ahead">Ahead of their time</h2>
+    <p>These men batted years ago the way everyone bats now. Each was measured against others in the same competition, season and over.</p>
+    <div class="ar-tabs" id="ar-style" role="group" aria-label="What to compare"></div>
+    <div class="ar-two">
+      <div><h3>The game caught up</h3><p class="ar-note">Longest wait first.</p><div id="ar-caught"></div></div>
+      <div><h3>Still waiting</h3><p class="ar-note">The whole game has never reached their rate. Earliest first.</p><div id="ar-waiting"></div></div>
+    </div>
+    <div class="ar-find"><label for="ar-q">Look up any batter</label><input id="ar-q" type="search" placeholder="783 men, 250 balls or more" autocomplete="off"><ul class="ar-found" id="ar-found"></ul></div>
+    <div class="ar-man" id="ar-man" hidden aria-live="polite"></div>
+    <p class="ar-note">Rates are over three seasons, pulled in a little for luck. Sides aren’t listed: how far ahead a side was in one half of its matches said too little about the other half.</p>
+  </section>
+
+  <section class="ar-sec" id="ideas" aria-labelledby="ar-h-ideas">
+    <h2 id="ar-h-ideas">Which ideas spread?</h2>
+    <p>We followed 11 habits. 7 spread, 1 is fading and 3 show no clear change. None died out.</p>
+    <div class="ar-ideas" id="ar-ideas"></div>
+    <p class="ar-note">Each line compares every competition with itself, so a new league can’t move it. Spin counts only bowlers whose style is on file, fewer in the Blast and the Syed Mushtaq Ali Trophy.</p>
+  </section>
+
+  <section class="ar-sec" id="big" aria-labelledby="ar-h-big">
+    <h2 id="ar-h-big">When will 300 be ordinary?</h2>
+    <p>We can’t put a date on it. Our forecast of first-innings totals was closer than both simple guesses, but not surely enough to pass. Since 2024 there has been one total of 300 in 1,656 full first innings between full members and in the leagues. The average is 176. If totals stay as spread out as they are now, it would have to reach about 229 for 300 to come once in 20 innings, and 191 for 250.</p>
+    <div class="ar-scroll" id="ar-big"></div>
+  </section>
+
+  <section class="ar-sec" id="trust" aria-labelledby="ar-h-trust">
+    <h2 id="ar-h-trust">Can you trust it?</h2>
+    <p>We forecast 13 measures and 4 passed: sixes in each part of the innings, and runs in the middle overs. Overall scoring, totals and wickets didn’t, so we show their past and stop there.</p>
+    <div class="ar-scroll" id="ar-check"></div>
+    <p class="ar-note">How far out each forecast was on average, one to three seasons ahead, from the ends of 2018 to 2025. A measure had to beat both simple guesses in at least 9 of 10 redraws of the years, and its ranges had to hold 70% to 90% of the time.</p>
+    <details><summary>How it works, and what we can’t tell</summary>
+      <ul>
+        <li><b>The matches.</b> Every men’s T20 on file between full members and in eleven leagues. A season counts for the year it ends in.</li>
+        <li><b>The forecast.</b> All competitions share one world trend, which can speed up, slow down or fade. Each league keeps its own distance from it. It was designed on seasons up to 2018 and the rule was committed before we read any later one.</li>
+        <li><b>The breakdown.</b> Each ball’s runs are shared out between the batter, the bowler, the ground, the over, the wickets down and the season. “The same men” is what’s left when all the others are allowed for.</li>
+        <li><b>What it can’t split.</b> Better hitting, truer pitches, better bats and shorter boundaries all look the same here. Boundary sizes aren’t on file.</li>
+        <li><b>Risk.</b> Across an innings, men who are in get about 11 more runs for each extra wicket they risk. We used that price for the extra wickets.</li>
+        <li><b>First ten balls.</b> We also looked for men who were early in attacking from ball one. How a man did in his odd matches said too little about his even ones, so we name nobody.</li>
+        <li><b>250 and 300.</b> These are too rare to test, so we give no odds.</li>
+      </ul>
+      <p class="ar-note">The rule is in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_test.py">arms_test.py</a>, the models in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_model.py">arms_model.py</a> and <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_why.py">arms_why.py</a>, the results in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/arms-race/check.json">check.json</a>.</p>
+    </details>
+  </section>
+</div>
+<script src="../assets/arms.js?v=463a6b3d"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ledger/"><b>Are our forecasts any good?</b> <small>The Ledger</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

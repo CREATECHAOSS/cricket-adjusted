@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<polyline points="241,263 289,277 337,267 384,281 432,242 480,243 528,249 576,289 623,268 671,242 719,269 767,281 814,227 862,250 910,188" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="241,235 289,287 432,331 480,289 528,232 576,239 623,220 719,264 767,227 814,243 862,149 910,280" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="289,318 337,210 384,223 432,168 480,206 528,148 576,199 623,268 671,187 719,233 767,148 814,144 862,126 910,152" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="767,207 814,274 862,227 910,221" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="623,245 671,262 719,329 767,268 814,184 910,185" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="767,179 814,168 862,60 910,107" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="337,295 384,289 432,280 480,260 528,224 576,259 623,294 671,275 719,231 767,210 814,224 862,199 910,222" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="432,280 480,233 528,212 576,253 623,205 671,196 719,242 767,183 814,229 862,152 910,204" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="767,245 814,176 862,250 910,195" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="432,310 528,293 576,303 623,251 671,261 719,334 767,300 814,249" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="50,285 98,336 146,285 193,324 241,262 289,246 337,283 384,273 432,263 480,238 528,199 576,196 623,194 671,286 719,232 767,159 814,161 862,150 910,132" fill="none" stroke="#8fa6d8" stroke-width="4" stroke-linejoin="round" opacity="0.6"/>
+<polyline points="50,244 98,334 146,287 193,290 241,289 289,320 337,239 384,238 432,273 480,225 528,201 576,234 623,242 671,238 719,193 767,162 814,118 862,114 910,87" fill="none" stroke="#ffb27a" stroke-width="9" stroke-linejoin="round" opacity="1"/>
+</svg>
