@@ -31,14 +31,14 @@ class Menu(unittest.TestCase):
             self.assertEqual(set(re.findall(rf'href="{re.escape(up)}([\w-]+)/"', nav)), BUILT, k)
             self.assertEqual(re.findall(r'href="[./]*([\w-]*)/?" aria-current', nav), [k] if k else [], k)
             self.assertEqual(nav.count('<details class="nav-more" name="menu"'), 5)
-            self.assertEqual(nav.count(' data-on'), int(k in front.PAGES and k not in front.TOP), k)
-            self.assertLess(nav.index(f'{up}ask/'), nav.index('<details'))
+            self.assertEqual(nav.count(' data-on'), int(k in front.PAGES), k)
+            self.assertLess(nav.index(f'{up}player/'), nav.index('<details'))
             self.assertTrue(all(t.count(f'<{x}') == t.count(f'</{x}>') for x in ('nav', 'details', 'summary')), k)
             if k in front.PAGES:
                 self.assertEqual(t.count('class="next-q"'), 1, k)
 
     def test_no_menu_is_long(self):
-        self.assertLessEqual(max(sum(p[0] == g for k, p in front.PAGES.items() if k not in front.TOP) for g in front.GROUPS), 8)
+        self.assertLessEqual(max(sum(p[0] == g for p in front.PAGES.values()) for g in front.GROUPS), 8)
 
 
 class Results(unittest.TestCase):
@@ -60,7 +60,7 @@ class Results(unittest.TestCase):
         self.assertIn(r['big'], words(page('careers/index.html')))
 
     def test_most_wins_is_the_top_of_match_winners(self):
-        js = ("const C = require('./assets/wins-core.js'), g = C.load(require('./assets/unpack.js')(require('./data/wins/players.json'))), r = C.board(g, {list: 'careers', view: 'ALL', w: 1})[0];"
+        js = ("const C = require('./assets/wins-core.js'), g = C.load(require('./data/wins/players.json')), r = C.board(g, {list: 'careers', view: 'ALL', w: 1})[0];"
               "console.log(JSON.stringify([r.m.name, r.wins, r.half]))")
         name, wins, half = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
         r = self.r['wins']

@@ -74,7 +74,7 @@ PAGES = {
     'lost-years': ('History', 'The Lost Years', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs, bans and long absences took, filled in with a range.',
                    'data/home/lost-years.svg', 'Bradman’s Test runs as they were, and a fan of where they might have gone without the war', 'lost_years'),
     'museum': ('History', 'The Long Room', 'What do 150 years of Tests look like?', 'Walk through a 3D museum with a room for each era.', 'assets/pics/museum.webp', '', 'tests'),
-    'galaxy': ('Players', 'The Galaxy', 'Where does he stand among them all?', 'Every Test player is a star, placed by batting, bowling and time.', 'assets/pics/galaxy.webp', '', 'tests'),
+    'galaxy': ('History', 'The Galaxy', 'Where does he stand among them all?', 'Every Test player is a star, placed by batting, bowling and time.', 'assets/pics/galaxy.webp', '', 'tests'),
     'globe': ('History', 'Test Grounds', 'Where are Test runs hard to get?', 'Every men’s Test ground since 1877, on a globe.', 'assets/pics/globe.webp', '', 'tests'),
     'skyline': ('History', 'Skyline', 'What did that IPL match look like?', 'Any full match since 2008 as a city at night, one building for every ball.', 'assets/pics/skyline.webp', '', 'IPL'),
     'beat': ('Games', 'Beat the Model', 'Can you beat our forecasts?', 'Call real matches, past and coming, and find out how good your hunches are.',
@@ -87,20 +87,20 @@ PAGES = {
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
-TOP = {'player': 'Player File', 'ask': 'Ask'}          # the links the menu starts with, before the groups; Ask Cricket's card on the home page stays under Players
+FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
 read = lambda f: packed.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
 
 
 def menu(which, root='../'):
-    """The Player File, Ask Cricket, five short menus and For Nerds. `which` is the page's folder, or '' for the home page."""
+    """The Player File, five short menus and For Nerds. `which` is the page's folder, or '' for the home page."""
     assert which in FACTS or not which, which
-    here = PAGES[which][0] if which in PAGES and which not in TOP else None
+    here = PAGES[which][0] if which in PAGES else None
     out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>',
-           *(f'  <a class="nav nav-file" href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if which == k else ""}>{name}</a>' for k, name in TOP.items())]
+           f'  <a class="nav nav-file" href="{root}{FILE[0]}/"{" aria-current=" + chr(34) + "page" + chr(34) if which == FILE[0] else ""}>{FILE[1]}</a>']
     for g in GROUPS:
-        links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g and k not in TOP)
+        links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g)
         out.append(f'  <details class="nav-more" name="menu"{" data-on" if g == here else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
     out.append(f'  <a class="nav nav-nerds" href="{root}nerds/"{" aria-current=" + chr(34) + "page" + chr(34) if which == "nerds" else ""}>For Nerds</a>\n</nav>')
     return '\n'.join(out) + '\n' + MENU_JS

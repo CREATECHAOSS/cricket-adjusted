@@ -55,7 +55,7 @@ a { color: var(--series-1); }
 .home-find input { height: 52px; padding: 0 16px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel); color: var(--color-fg); font-family: inherit; }
 .home-find input:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 @media (max-width: 640px) { .nav-more { position: static; } .nav-more > div { width: auto; left: 12px; right: 12px; top: calc(100% - 4px); } }
-/* On a phone: the name, the Player File, Ask and For Nerds on one line, the five menus spread along the next. */
+/* On a phone: the name, the Player File and For Nerds on one line, the five menus spread along the next. */
 @media (max-width: 560px) {
   .site-nav { justify-content: space-between; gap: 2px 8px; padding-block: 10px 8px; }
   .site-nav::after { content: ""; order: 1; flex: 0 0 100%; }   /* the line break after For Nerds */
