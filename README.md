@@ -29,7 +29,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except on World Cup 2027, whose forecast is frozen, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
+Data refreshes every Monday (below), except on World Cup 2027, whose forecast is frozen, Cricket Twins, which is rebuilt by hand, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
 
 ## Local preview
 
@@ -63,6 +63,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | rebuilt |
   | Myth Lab, The Rain Rule, The Stat Machine | left alone: a verdict belongs to the matches it was tested on. The page shows the day they end |
   | The Long Game | left alone: it learns a model for every year. The page shows the day its Tests end |
+  | Cricket Twins | left alone for now: rebuilt by hand. The page shows the day its matches end |
   | Career Forecasts, World Cup 2027 | left alone on purpose, so that their forecasts can be scored later |
 
   To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players, and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
