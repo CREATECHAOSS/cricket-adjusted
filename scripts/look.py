@@ -42,11 +42,10 @@ def press(page, name, wait=0):
 
 def home(page, shot):
     shot('top')
-    page.locator('#find').fill('kohli')
-    page.locator('#find-hits [data-i]').first.wait_for()
-    page.wait_for_timeout(300)
+    page.locator('#site-q').fill('kohli v anderson')
+    page.get_by_text('Virat Kohli facing James Anderson').wait_for()
     shot('find')
-    page.locator('#find').fill('')
+    page.locator('#site-q').fill('')
     menus = page.locator('.nav-more')
     for i in range(menus.count()):
         menus.nth(i).locator('summary').click()         # opening one shuts the last
@@ -64,6 +63,19 @@ def home(page, shot):
     for i in range(4):
         page.wait_for_timeout(3000)
         shot(f'ball{i}')
+    page.locator('#site-q').fill('rain')                     # from page to page by the box alone
+    page.keyboard.press('Enter')
+    page.wait_for_url('**/rain/')
+    page.locator('#site-q').fill('draws')
+    page.locator('#site-hits li').first.wait_for()
+    shot('bar')
+    page.keyboard.press('Enter')
+    page.wait_for_url('**/long-game/')
+    page.locator('.sisters a', has_text='Echoes').click()
+    page.wait_for_url('**/echoes/')
+    page.locator('#site-q').fill('most ducks in tests?')
+    page.locator('#site-hits li').first.click()
+    page.wait_for_url('**/ask/#*')
 
 
 def poster(page, shot, what, name='Make a poster'):

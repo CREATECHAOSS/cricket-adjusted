@@ -118,13 +118,11 @@ def page(title, body, sources, which, repo):
 """
 
 def home_page(text):
-    """The front page: src/home_page.html with the menu, the results read from the data files, and the four groups of pages (scripts/front.py)."""
-    games = text[text.index('<!-- games -->\n') + 15:text.index('<!-- /games -->\n')]
-    text = text.replace(f'<!-- games -->\n{games}<!-- /games -->\n', '')
-    for token, made in (('{{MENU}}', nav_html('', './')), ('{{WEEK}}', front.home_week()), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
+    """The front page: src/home_page.html with the menu, the search box, the findings read from the data files, this week's paper and the list of doors (scripts/front.py)."""
+    for token, made in (('{{MENU}}', nav_html('', './')), ('{{SEARCH}}', front.search_box('./', big=True)), ('{{WEEK}}', front.home_week()), ('{{RESULTS}}', front.home_results()), ('{{DOORS}}', front.home_doors()), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
         assert text.count(token) == 1, f'src/home_page.html should have {token} once'
         text = text.replace(token, made)
-    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|find-man\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
+    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
@@ -1460,7 +1458,7 @@ def skyline_page(body, repo):
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
-    player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
+    player_links.write(); player_file.write(); front.search_index()          # who is who, and what every page says of him: they follow every refresh
     packed.write_parts()                               # and the pages that need only part of a file
     known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()

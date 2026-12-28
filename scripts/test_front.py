@@ -17,45 +17,90 @@ class Menu(unittest.TestCase):
         self.assertEqual(set(front.PAGES) | {'nerds', 'player'}, BUILT)
         self.assertEqual(set(front.NEXT), set(front.PAGES) | {'player'})
         for k, (group, name, question, line, picture, alt, facts) in front.PAGES.items():
-            self.assertIn(group, front.GROUPS)
+            self.assertEqual(group, front.DOOR[k][0])
             self.assertTrue(question.endswith('?') and len(question) < 52, question)
             self.assertTrue(not picture or (ROOT / picture).exists(), picture)
             self.assertNotIn(k, front.NEXT[k])
             self.assertTrue(set(front.NEXT[k]) <= set(front.PAGES))
 
+    def test_every_page_is_behind_one_door(self):
+        behind = [k for d in front.DOORS for k, _ in d[3]]
+        self.assertEqual(sorted(behind), sorted(set(front.PAGES) | {'player'}))
+        self.assertTrue(20 <= len(front.DOORS) <= 25, 'the menu is for a newcomer: put a new page behind a door that is there already')
+        for group, name, question, pages in front.DOORS:
+            self.assertIn(group, front.GROUPS)
+            self.assertLessEqual(len(pages), 4, name)
+
     def test_every_page_has_the_whole_menu_and_marks_itself(self):
+        doors = {d[3][0][0] for d in front.DOORS} | {'nerds'}
         for k in ['', *sorted(BUILT)]:
             t = page(f'{k}/index.html' if k else 'index.html')
             nav = re.search(r'<nav class="site-nav".*?</nav>', t, re.S)[0]
-            up = '../' if k else './'
-            self.assertEqual(set(re.findall(rf'href="{re.escape(up)}([\w-]+)/"', nav)), BUILT - set(front.UNDER), k)
-            self.assertEqual(re.findall(r'href="[./]*([\w-]*)/?" aria-current', nav), [k] if k and k not in front.UNDER else [], k)
+            up, here = '../' if k else './', front.DOOR.get(k)
+            links = re.findall(rf'<a [^>]*href="{re.escape(up)}([\w-]+)/"([^>]*)>', nav)
+            self.assertEqual((len(links), {x for x, _ in links}), (len(doors), doors), k)
+            self.assertEqual([x for x, how in links if 'aria-current' in how], [k] if k in doors else [], k)
+            self.assertEqual([x for x, how in links if 'data-in' in how], [here[3][0][0]] if here and k not in doors else [], k)
             self.assertEqual(nav.count('<details class="nav-more" name="menu"'), 5)
-            self.assertEqual(nav.count(' data-on'), int(k in front.PAGES), k)
-            self.assertLess(nav.index(f'{up}player/'), nav.index('<details'))
+            self.assertEqual(nav.count(' data-on'), int(here is not None), k)
             self.assertTrue(all(t.count(f'<{x}') == t.count(f'</{x}>') for x in ('nav', 'details', 'summary')), k)
+            row = re.search(r'<nav class="sisters".*?</nav>', t, re.S)
+            self.assertEqual(re.findall(r'href="\.\./([\w-]+)/"', row[0]) if row else [], [x for x, _ in here[3]] if here and len(here[3]) > 1 else [], k)
+            if row:
+                self.assertIn(f'href="../{k}/" aria-current="page"', row[0])
             if k in front.PAGES:
                 self.assertEqual(t.count('class="next-q"'), 1, k)
 
-    def test_pages_off_the_menu_are_linked_from_another(self):
-        for k, home in front.UNDER.items():
-            self.assertIn(f'href="../{k}/"', re.search(r'<main.*?class="next-q"', page(f'{home}/index.html'), re.S)[0])
+    def test_one_search_box_on_every_page_and_its_files_exist(self):
+        for k in ['', *sorted(BUILT)]:
+            t = page(f'{k}/index.html' if k else 'index.html')
+            self.assertEqual((t.count('id="site-q"'), t.count('id="site-hits"'), t.count('assets/site-search.js?v=')), (1, 1, 1), k)
+            form = re.search(r'<form class="[\w-]+ find-man"[^>]*data-root[^>]*>', t)[0]
+            self.assertEqual({(ROOT / k / f).resolve().exists() for f in re.findall(r'data-(?:finder|men|pages)="([^"?]+)', form)}, {True}, k)
 
-    def test_no_menu_is_long(self):
-        self.assertLessEqual(max(sum(p[0] == g and k not in front.UNDER for k, p in front.PAGES.items()) for g in front.GROUPS), 8)
+    def test_every_page_is_on_the_home_page(self):
+        doors = page('index.html').split('class="doors"')[1]
+        self.assertEqual(set(re.findall(r'href="([\w-]+)/"', doors.split('home-small')[0])), BUILT - {'nerds'})
+
+    def test_what_the_search_offers(self):
+        done = subprocess.run(['node', 'scripts/test_search.js'], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
 
 
-class Results(unittest.TestCase):
-    """The home page's numbers, worked out again here from the files behind each page, and against the page itself."""
+class Findings(unittest.TestCase):
+    """The home page's findings: each number worked out again here from its page's file, or found in the page's own words."""
     def setUp(self):
         self.home = words(page('index.html'))
         self.r = {r['page']: r for r in front.results()}
 
     def test_the_built_page_shows_them(self):
+        self.assertTrue(5 <= len(self.r) <= 6)
         for r in self.r.values():
-            for k in ('q', 'big', 'what', 'range', 'line'):
+            for k in ('say', 'big', 'what', 'sure'):
                 self.assertIn(r[k], self.home, 'run build.py')
-            self.assertTrue(re.search(r'\d', r['big'] + r['what']) and re.search(r'Nine times in ten|Four times in five|Luck alone|no range|chance went', r['range']), r)
+            self.assertTrue(re.search(r'\d', r['big']) and re.search(r'\d|our model', r['sure']), r)
+
+    def test_collapses(self):
+        c, t = data('collapse/page'), words(page('collapse/index.html'))
+        self.assertEqual(self.r['collapse']['big'], f"{c['real']:,}")
+        self.assertIn(f"{c['real']:,}", t)
+        self.assertLess(abs(c['real'] - c['luck']) / c['luck'], .03)
+
+    def test_misbah(self):
+        n = self.r['turning']['big'].split()[0]
+        self.assertIn(f'{n} points of title chance', words(page('turning/index.html')))
+        self.assertEqual(max(r[14] for r in data('turning/balls')['rows']), data('turning/balls')['rows'][0][14])
+
+    def test_toss_ups(self):
+        g = data('selection/men')['comps']['IPL']['gaps']
+        self.assertEqual(self.r['selection']['big'], f"{g['toss']} of {g['men']}")
+        self.assertIn(f"Of its {g['men']} men, {g['toss']} can’t be told apart", words(page('selection/index.html')))
+
+    def test_bunnies(self):
+        t = words(page('rivalry/index.html'))
+        before, after = re.findall(r'[\d.]+', self.r['rivalry']['big'])
+        self.assertIn(f'Before: {before} times', t)
+        self.assertIn(f'After: {after} times', t)
 
     def test_root(self):
         r, rec = self.r['careers'], next(x for x in data('careers/records')['records'] if x[:2] == ['test', 'World'])
@@ -63,35 +108,11 @@ class Results(unittest.TestCase):
         self.assertIn(f'{rec[3]:,}', r['what'])
         self.assertIn(r['big'], words(page('careers/index.html')))
 
-    def test_most_wins_is_the_top_of_match_winners(self):
-        js = ("const C = require('./assets/wins-core.js'), g = C.load(require('./assets/unpack.js')(require('./data/wins/players.json'))), r = C.board(g, {list: 'careers', view: 'ALL', w: 1})[0];"
-              "console.log(JSON.stringify([r.m.name, r.wins, r.half]))")
-        name, wins, half = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
-        r = self.r['wins']
-        self.assertEqual((r['big'], name in r['what'], f'{wins - half:.0f} to {wins + half:.0f}' in r['range']), (f'{wins:.0f} wins', True, True))
-
-    def test_the_greatest_side(self):
-        s, r = data('sides/odi'), self.r['sides']
-        self.assertEqual(r['big'], max(s['peak'], key=lambda t: s['peak'][t]['v']))
-        self.assertTrue(re.search(r'\d+% to \d+%', r['range']))
-
     def test_the_rain_match(self):
-        r = self.r['rain']
         m = [m for m in data('rain/rain')['matches'] if m['kind'] != 'stopped']
         worst = max(m, key=lambda m: abs(m['chance'] - m['before']))
-        self.assertIn(worst['second'], r['what'])
-        self.assertEqual(r['big'], f"{worst['target']}, not {worst['ours']}")
-
-    def test_the_lost_tests(self):
-        fell, rose = data('long-game/index')['fell']
-        self.assertIn(f'{rose} of {fell}', self.r['long-game']['what'])
-        self.assertEqual(self.r['long-game']['big'], f'1 in {fell / rose:.0f}')
-        lo, hi = front.wilson(28, 406)
-        self.assertTrue(.045 < lo < 28 / 406 < hi < .1)
-
-    def test_the_made_up_stats(self):
-        k = data('stat-machine/page')['total']
-        self.assertEqual(self.r['stat-machine']['big'], f"{k['confirmed']} of {k['tried']:,}")
+        self.assertIn(worst['second'], self.r['rain']['what'])
+        self.assertEqual(self.r['rain']['big'], f"{100 * worst['before']:.0f}% to {100 * worst['chance']:.0f}%")
 
 
 class Links(unittest.TestCase):
