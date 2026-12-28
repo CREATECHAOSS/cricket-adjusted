@@ -686,7 +686,7 @@ def stall_probe(page, shot):
         for _ in range(2):
             print(subprocess.run("top -H -b -d 3 -n 2 -w 200 | awk '/^top/{n++} n==2' | head -20; ps -eo pid,etimes,time,args | grep -o '.*--type=[a-z-]*' | cut -c1-40,41-400 | sed 's/ [^ ]*headless_shell.*--type/ --type/'; free -m | head -2; ss -tnp 2>/dev/null | grep -c headless", shell=True, capture_output=True, text=True).stdout, flush=True)
         try:
-            page.wait_for_load_state('load', timeout=90_000)
+            page.wait_for_load_state('load', timeout=240_000)
             say(what, f'came back after {time.perf_counter() - t:.1f}s')
         except Exception as e:
             say(what, f'still gone after {time.perf_counter() - t:.1f}s'); raise
@@ -706,24 +706,23 @@ def stall_probe(page, shot):
     champ = page.evaluate('''() => {
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner), f = c.season.finals[3];
       if (f.a) f.h = 0; else f.a = 0; f.won = 0; return JSON.stringify(v); }''')
-    n = 0
-    while time.perf_counter() - t0 < 1200:
-        for arm in ('cup+shots', 'cup', 'cup closed', 'no 3D'):
-            page.evaluate("(x) => localStorage.setItem('draft-season', x)", champ)
-            go('before ' + arm) if n == 0 else page.reload(timeout=100_000)
-            press(page, 'Carry on with your season', 1)
-            if arm == 'no 3D':
-                page.evaluate("document.querySelectorAll('.cup3d').forEach((x) => x.remove())")
-            else:
-                page.locator('.cup3d canvas').wait_for(); page.locator('.cup3d').scroll_into_view_if_needed()
-            for i in range(3):
-                page.wait_for_timeout(4000)
-                if arm != 'cup': shot(f'{arm.split()[0]}{i}')
-            fps = page.evaluate("() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => { n++; const d = performance.now() - t; if (d > 2000) ok((n / d * 1000).toFixed(1)); else requestAnimationFrame(f); }; requestAnimationFrame(f); })")
-            if arm == 'cup closed':
-                page.evaluate("document.querySelectorAll('.cup3d').forEach((x) => x.remove())"); page.wait_for_timeout(1500)
-            go(f'{arm} (fps {fps})')
-        n += 1
+    page.add_init_script("if (sessionStorage.getItem('old')) window.OLD_CUP = 1; const g = HTMLCanvasElement.prototype.getContext; window.SENT = 0; const R = WebGL2RenderingContext.prototype, c = R.clear; R.clear = function (...a) { window.SENT++; return c.apply(this, a); };")
+    while time.perf_counter() - t0 < 660:
+        for old in ('1', ''):
+            for arm in ('full page', 'watched'):
+                page.evaluate("([x, o]) => { localStorage.setItem('draft-season', x); sessionStorage.setItem('old', o); }", [champ, old])
+                page.reload(timeout=200_000)
+                press(page, 'Carry on with your season', 1)
+                page.locator('.cup3d canvas').wait_for()
+                page.wait_for_timeout(2500)
+                t = time.perf_counter()
+                if arm == 'full page':
+                    shot('season-end', full_page=True)
+                    page.goto(page.url.split('#')[0] + '#ipl')
+                else:
+                    page.locator('.cup3d').scroll_into_view_if_needed(); page.wait_for_timeout(8000)
+                go(f"{'old' if old else 'NEW'} cup, {arm} ({page.evaluate('SENT')} clears sent, {time.perf_counter() - t:.1f}s since)")
+                page.goto(page.url.split('#')[0])
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', stall_probe), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
