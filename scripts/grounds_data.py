@@ -4,6 +4,7 @@
 
 match.parquet   one row per men's match: competition, group (TEST, ODI, T20), date, ground, country, sides, toss, result
 ball.parquet    balls added up by match, innings, stretch of the innings, batter and bowler: runs, wickets, boundaries
+line.parquet    each man's own batting and bowling figures in each match; names.json has what the files call him
 
 A ground keeps one id under all its names. data/globe/grounds.csv has the Test grounds; MORE below has the others that need a hand. Anything
 else is its own name and town.
@@ -151,6 +152,30 @@ def balls(group):
     return d
 
 
+NOT_HIS = ['run out', 'retired hurt', 'retired out', 'retired not out', 'obstructing the field', 'timed out', 'handled the ball']      # not the bowler's wicket
+
+
+def lines():
+    """Each man's own figures in each match, for his average and his strike or economy rate, with the name the files give him."""
+    out, names = [], {}
+    for group, comps in GROUPS.items():
+        for comp in comps:
+            d = pd.read_parquet(root() / 'every_ball' / f'{comp}.parquet', columns='mid inn runs extras byes wide striker non bowler striker_id non_id bowler_id kind out'.split())
+            d = d[d.inn < (4 if group == 'TEST' else 2)]
+            names.update(zip(d.striker_id, d.striker))
+            names.update(zip(d.bowler_id, d.bowler))
+            fell = d[(d.kind != '') & ~d.kind.isin(['retired hurt', 'retired not out'])]
+            got = [d[~d.wide].assign(id=d.striker_id, n=1, r=d.runs, w=0, job=0), fell.assign(id=np.where(fell.out == fell.non, fell.non_id, fell.striker_id), n=0, r=0, w=1, job=0),
+                   d.assign(id=d.bowler_id, n=(~d.wide).astype(int), r=d.runs + d.extras - d.byes, w=((d.kind != '') & ~d.kind.isin(NOT_HIS)).astype(int), job=1)]
+            x = pd.concat([g[['mid', 'id', 'job', 'n', 'r', 'w']] for g in got]).groupby(['mid', 'id', 'job'], sort=False)[['n', 'r', 'w']].sum().reset_index()
+            out.append(x.assign(group=group))
+    x = pd.concat(out, ignore_index=True)
+    for k in ('mid', 'id', 'group'):
+        x[k] = x[k].astype('category')
+    x.to_parquet(OUT / 'line.parquet')
+    (OUT / 'names.json').write_text(json.dumps(names, ensure_ascii=False), encoding='utf-8')
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     m = matches()
@@ -161,6 +186,7 @@ def main():
     for k in ('comp', 'mid', 'striker_id', 'bowler_id', 'group'):
         d[k] = d[k].astype('category')
     d.to_parquet(OUT / 'ball.parquet')
+    lines()
     print(len(m), 'matches', m.ground.nunique(), 'grounds;', len(d), 'rows; no country:', sorted(set(m.name[m.country == ''])), '; bowling of unknown kind', round(float(d.n[d.spin < 0].sum() / d.n.sum()), 4))
 
 
