@@ -433,7 +433,8 @@ def long_game_page(body, repo):
     marks = lambda k: (c['loss'][k], *c['parts'][k], c['draw_loss'][k])
     rows = ''.join(f'<tr{" class=is-ours" if k == "model" else ""}><th scope="row">{n}</th>' + ''.join(f'<td>{x:.3f}</td>' for x in marks(k)) + '</tr>'
                    for k, n in (('model', 'The Long Game'), ('lookup', 'Same score, wickets and day in the past'), ('ratings', 'The sides’ past results alone'), ('frequency', 'Innings and day alone')))
-    words = dict(tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'],
+    clock = json.load(open('data/long-game/clock.json', encoding='utf-8'))['final']['long']
+    words = dict(clock='29 December 2026', clock_new=f"{clock['new']:.3f}", clock_old=f"{clock['old']:.3f}", tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'],
                  changed='28 December 2026', chase_old=f"{chase['old']:.2f}", chase_new=f"{chase['new']:.2f}")
     for k, v in words.items():
         body = body.replace('{{LG_%s}}' % k.upper(), str(v))
@@ -961,7 +962,7 @@ def ledger_page(body, repo):
         if e['kind'] == 'men':
             for rows in json.load(open(f"data/ledger/frozen/{e['id']}.json", encoding='utf-8'))['men'].values():
                 full.update({r[0]: known[r[1]] for r in rows if r[1] in known})
-    files = dict(repo=repo, ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', practice=ledger.practice(),
+    files = dict(repo=repo, ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', prints={k['id']: k['sha256'] for k in json.load(open('data/ledger/locks.json', encoding='utf-8'))}, practice=ledger.practice(),
                  practiced=sum(m[g]['matches'] for g in ledger.GROUPS), names=full)
     return f"""<!doctype html>
 <html lang="en">

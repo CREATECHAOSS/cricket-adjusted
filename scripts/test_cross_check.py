@@ -372,7 +372,68 @@ class Tests(unittest.TestCase):
             res = self.result(r['date'], r['side'], r['other'])
             self.assertEqual(r['won'], 100 if res.startswith(r['side']) else 0 if res.startswith(r['other']) else 50, (r['id'], res))
             self.assertEqual(rows[f"TEST-{r['id']}"][2], r['date'])
-        self.assertIn('So the two pages differ', (ROOT / 'src/captains_page.html').read_text(encoding='utf-8'))
+
+    def odds(self):
+        """{Test: its row in The Long Game's index}, and a reader of its odds over by over: (side batting first, draw), shares."""
+        import base64
+        years = {}
+        def at(t):
+            y = years.setdefault(t[1][:4], read(f'long-game/{t[1][:4]}.json'))
+            b = base64.b64decode(y[t[0]]['odds'])
+            return [(b[i] / 250, b[i + 1] / 250) for i in range(0, len(b), 4)], y[t[0]]['inns']
+        return {t[0]: t for t in read('long-game/index.json')['tests']}, at
+
+    def test_a_declaration_has_the_same_odds_on_both_pages(self):
+        d, (tests, at), n = read('captains-call/calls.json'), self.odds(), 0
+        for r in (dict(zip(d['keys'], r)) for r in d['rows']):
+            p, inns = at(tests[r['id']])
+            i = sum(x[1] for x in inns[:3])
+            if i < len(p):                                                               # a ball was bowled after it
+                a, draw = p[i]
+                win = a if tests[r['id']][2] == r['side'] else 1 - a - draw
+                for ours, theirs in zip(r['close'], (win, draw)):
+                    self.assertLess(abs(ours - 100 * theirs), .5, r['id'])               # one file keeps tenths of a point, the other 250ths
+                n += 1
+        self.assertGreater(n, 200)
+
+    def test_the_greatest_matches_and_beat_the_model_have_the_same_tests_odds(self):
+        import base64
+        tests, at = self.odds()
+        rows, years, mine = {r[1]: r for r in read('greatest-matches/index.json')['rows'] if r[0] == 'TEST'}, {}, {}
+        for i, t in tests.items():
+            x = years.setdefault(t[1][:4], read(f'greatest-matches/TEST-{t[1][:4]}.json'))[i]
+            b = base64.b64decode(x['o'])
+            over = [(b[k] / 250, b[k + 1] / 250) for k in range(0, len(b), 4) if b[k + 3] >> 4 & 1]
+            mine[t[1], frozenset(t[2:4])] = (t, at(t)[0])
+            self.assertEqual(over, mine[t[1], frozenset(t[2:4])][1], (i, t))
+        self.assertEqual(len(rows), len(tests))
+        for kind, least in (('tests', 200), ('mid-tests', 300)):
+            n = 0
+            for q, (_, p, day, _) in zip(read(f'beat/{kind}.json'), read(f'beat/{kind}-answers.json')):
+                if (day, frozenset((q['a'], q['b']))) in mine:
+                    t, o = mine[day, frozenset((q['a'], q['b']))]
+                    a, draw = o[q.get('overs') or 0]
+                    first = a if q['a'] == t[2] else 1 - a - draw
+                    self.assertLess(max(abs(first - p[0]), abs(draw - p[1])), .005, (kind, q, t))
+                    n += 1
+            self.assertGreaterEqual(n, least)
+
+    def test_a_test_starts_with_the_ledgers_odds(self):
+        import ledger_model as M
+        began, (tests, at), frozen = read('long-game/start.json'), self.odds(), {}
+        self.assertEqual(set(began), set(tests))
+        for i, p in began.items():
+            if p:
+                a, draw = at(tests[i])[0][0]
+                self.assertLess(max(abs(a - p[0]), abs(draw - p[1])), .003, i)
+                q = M.quarter(tests[i][1])
+                f = ROOT / f'data/ledger/frozen/{q}-matches.json'
+                if f.exists():                                                           # from 2027: the file itself
+                    F = frozen.setdefault(q, json.loads(f.read_text(encoding='utf-8'))['groups']['TEST'])
+                    x, y = (F['sides'][s]['r'] for s in tests[i][2:4])
+                    ways = [M.chance(F['scale'], x - y + h * F['elo_home'], (F['draw'], F['draw_land'].get(c, 0.))) for h, c in [(1, tests[i][2]), (-1, tests[i][3]), *((0, c) for c in F['draw_land'])]]
+                    self.assertLess(min(max(abs(u - v) for u, v in zip(w, p)) for w in ways), .001, i)
+        self.assertLess(sum(p is None for p in began.values()), 20)                      # sides The Ledger didn't know yet
 
 
 class Ledger(unittest.TestCase):
@@ -446,21 +507,6 @@ class NewPages(unittest.TestCase):
             for q, (out, _, day, text) in zip(read(f'beat/{kind}.json'), read(f'beat/{kind}-answers.json')):
                 was = real[day, frozenset((q['a'], q['b']))]
                 self.assertEqual(out, 1 if was in ('Match drawn', 'Match tied') else 0 if was.startswith(q['a']) else 2, (day, was, text))
-
-    def test_beat_the_model_and_the_long_game_open_about_as_far_apart_as_the_page_says(self):
-        import base64
-        tests, years, gap = {(t[1], frozenset(t[2:4])): t for t in read('long-game/index.json')['tests']}, {}, []
-        for q, (_, p, day, _) in zip(read('beat/tests.json'), read('beat/tests-answers.json')):
-            t = tests.get((day, frozenset((q['a'], q['b']))))
-            if t:
-                year = years.setdefault(day[:4], read(f'long-game/{day[:4]}.json'))
-                b = base64.b64decode(year[t[0]]['odds'][:4])
-                win, draw = b[0] / 250, b[1] / 250
-                a = win if q['a'] == t[2] else 1 - win - draw
-                gap.append(max(abs(a - p[0]), abs(draw - p[1]), abs(1 - a - draw - p[2])))
-        self.assertGreater(len(gap), 200)
-        said = int(re.search(r'opens with other chances, about (\d+) points', (ROOT / 'src/beat_page.html').read_text(encoding='utf-8')).group(1))
-        self.assertLess(abs(100 * sum(gap) / len(gap) - said), 1)
 
     def test_the_collapses_happened(self):
         cards = read('ask/cards-TEST.json')

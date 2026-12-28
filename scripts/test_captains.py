@@ -65,6 +65,8 @@ class Page(unittest.TestCase):
         c, t = read('check.json'), re.sub(r'\s+', ' ', (ROOT / 'captains-call/index.html').read_text(encoding='utf-8'))
         self.assertTrue(c['right']['third']['passed'])
         self.assertEqual(c['caution']['third']['says'], "can't tell")
+        self.assertTrue(c['now']['right']['passed'] and not c['now']['captains']['passed'])
+        self.assertIn('So we don’t call it', t)                                        # the odds as they are now lean to caution, the first ones didn't
         self.assertFalse(c['captains']['passed'] or c['toss']['passed'])
         self.assertTrue(c['follow']['gap'][1] < 0 < c['follow']['gap'][2])
         self.assertLess(c['caution']['first']['withdrawn']['close_better'], .01)

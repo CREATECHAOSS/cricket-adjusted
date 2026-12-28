@@ -61,6 +61,7 @@
   .lg-odds b{font-size:25px}
   .lg-scroll th,.lg-scroll td{padding-right:10px}
 }
+.lg-print{overflow-wrap:anywhere;font-size:12px}
 </style>
 
 <div class="tc lg" data-theme="editorial" id="lg">
@@ -129,8 +130,8 @@
   <section class="lg-sec">
     <h2 class="tc-h2">How we keep it honest</h2>
     <ul class="lg-facts">
-      <li><b>Written down first.</b> The words, the numbers and the rule for marking each forecast are published before it can come true. Its public record on GitHub shows the day.</li>
-      <li><b>Locked.</b> Each file has a fingerprint. If one letter changes, our checks fail and the site isn’t updated.</li>
+      <li><b>Written down first.</b> The words, the numbers and the rule for marking each forecast are published before it can come true. Each one above gives the day it was made, its file and the file’s fingerprint.</li>
+      <li><b>Locked.</b> Each file has a fingerprint. If one letter changes, so does the fingerprint, our checks fail and the site isn’t updated. Save a fingerprint today and you can check later that the file is the same. It can’t prove the day by itself.</li>
       <li><b>Marked by a program.</b> It reads the new scorecards every Monday. The Record Book and the two model tests are run by a person when their day comes, by the rule written here.</li>
       <li><b>Always against a simple guess.</b> Being right about India beating Nepal proves nothing. The question is whether we did better than something anyone could do.</li>
       <li><b>Why no fixtures?</b> Our source holds only finished matches. So each quarter we fix how strong every side is, which fixes the chance for any two that meet.</li>
@@ -138,7 +139,7 @@
       <li><b>On trial: Tests and T20 internationals.</b> {{LG_TRIAL}}</li>
       <li><b>Men’s runs and wickets.</b> {{LG_MEN}}</li>
     </ul>
-    <p class="tc-note">The rules in full: <a href="https://github.com/{{LG_REPO}}/blob/main/scripts/ledger_model.py">ledger_model.py</a>. The frozen files: <a href="https://github.com/{{LG_REPO}}/tree/main/data/ledger/frozen">data/ledger/frozen</a>.</p>
+    <p class="tc-note">Each forecast’s file, date and fingerprint are above, under “How it’s marked”.</p>
   </section>
 </div>
 <script src="../assets/ledger.js"></script>

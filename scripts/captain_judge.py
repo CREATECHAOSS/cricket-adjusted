@@ -50,10 +50,11 @@ def chase(f, year, tag='', skip=False, seed=None):
     return minimize(loss, np.zeros(3), method='BFGS').x
 
 
-def price(k, g, f, draw=.5, tags=TAGS, seed=None, bends=None):
+def price(k, g, f, draw=.5, tags=TAGS, seed=None, bends=None, meet=None):
     """Adds to each position, for the side batting, in points (win 100, draw 100 * `draw`): D closing now, O the best of batting on and closing later,
     H after how many overs that is, and the odds behind them. Also the whole curve. Tests before 2017 are put right by the building years without their own,
-    later ones by every year before. bends: what was learnt, kept by captain_page.py, so f isn't needed."""
+    later ones by every year before. bends: what was learnt, kept by captain_page.py, so f isn't needed.
+    meet: {Test: how far its odds are moved, as one_clock.pull counts}, so that closing when he did is worth what The Long Game says an over later."""
     k = k.copy()
     curve = None
     for tag in tags:
@@ -63,6 +64,10 @@ def price(k, g, f, draw=.5, tags=TAGS, seed=None, bends=None):
             if len(i):
                 b = chase(f, y, tag, y < 2017, seed) if bends is None else np.array(bends[tag if tag in ('_a', '_b') else ''][str(min(y, int(max(bends['']))))])
                 G[i, ..., 0], G[i, ..., 1] = bend(b, G[i, ..., 0], G[i, ..., 1], k['lead'].to_numpy()[i, None, None] + LEADS)
+        if meet:
+            import one_clock
+            P = one_clock.back(one_clock.pull(np.concatenate([G, 1 - G.sum(-1, keepdims=True)], -1)) + np.array([meet.get(x, (0, 0)) for x in k.mid])[:, None, None])
+            G = P[..., :2]
         A, B = g['alive' + tag].astype(float), g['gone' + tag].astype(float)
         out = np.einsum('ihl,ihlo->iho', B, G[:, 1:]).cumsum(1)          # bowled out on the way
         odds = np.concatenate([G[:, :1, 0], np.einsum('ihl,ihlo->iho', A, G[:, 1:]) + out], 1)

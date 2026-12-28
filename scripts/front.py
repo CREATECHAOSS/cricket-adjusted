@@ -263,17 +263,17 @@ def selection_words(c, r, m, e, y):
 def captain_words(d, c):
     """What The Captain's Call says in words, from its own files (calls.json, check.json)."""
     n = lambda x: f'{abs(x):.1f}'.replace('.0', '') if abs(x) >= 10 else f'{abs(x):.1f}'
-    third, caution, y = c['right']['third'], c['caution']['third'], c['years']
+    third, caution, was, y = c['now']['right'], c['now']['caution'], c['caution']['third'], c['years']      # now: the odds as they are since One Clock
     late, early, (net, lo, hi) = caution['late'][0], caution['early'][0], caution['net']
-    f, k, t = c['follow'], c['captains'], c['toss']
+    f, k, t = c['follow'], c['now']['captains'], c['toss']
     signed = lambda x: ('−' if x < 0 else '') + n(x)
     rows = [dict(zip(d['keys'], r)) for r in d['rows']]
     cost = [r['early'] + r['late'] for r in rows if r['like'] >= d['least']]
     return dict(
         close=f"On the odds, {100 * sum(x < 2 for x in cost) / len(cost):.0f}% gave up less than 2 points, where a win is worth 100.",
         n=len(d['rows']), ahead=d['ahead'], phantom=c['first_run']['phantoms'],
-        caution=f"On the {third['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
-                f"The difference is too small to call: {signed(net)}, with a range of {signed(lo)} to {signed(hi)}. A small mistake about the time left would tip it either way.",
+        caution=f"On the {caution['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
+                f"That’s {signed(net)} towards too cautious, with a range of {signed(lo)} to {signed(hi)}. But the odds we first tested gave {signed(was['net'][0])}, and a small mistake about the time left would tip it too. So we don’t call it.",
         differ=f"We compared the odd and even declarations of the {k['captains']} captains with at least six each. How much a man gave up in one half said next to nothing about the other. So there’s no table of captains here.",
         follow=f"The leading side could have asked for it {f['n']} times from {y[0]} to {y[1]} with a lead of 200 or more, and did {f['asked']} times. Batting again looked worth {n(f['gap'][0])} points more. But that gap could be anything from "
                f"{n(f['gap'][1])} points in favour of batting again to {n(f['gap'][2])} in favour of the follow-on.",

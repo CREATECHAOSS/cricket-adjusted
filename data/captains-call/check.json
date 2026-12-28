@@ -373,5 +373,90 @@
    "p": 0.425,
    "passed": false
   }
+ },
+ "now": {
+  "right": {
+   "n": 94,
+   "said": [
+    77.8,
+    20.6,
+    1.6
+   ],
+   "was": [
+    72.3,
+    25.5,
+    2.1
+   ],
+   "points": [
+    -3.04,
+    -7.75,
+    1.23
+   ],
+   "win": [
+    -5.51,
+    -13.88,
+    2.11
+   ],
+   "draw": [
+    4.93,
+    -2.89,
+    12.99
+   ],
+   "ahead": [
+    0.127,
+    0.01,
+    0.225
+   ],
+   "slope": [
+    1.007,
+    0.499,
+    2.135
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "passed": true
+  },
+  "caution": {
+   "n": 95,
+   "early": [
+    0.06,
+    0.01,
+    0.23
+   ],
+   "late": [
+    0.33,
+    0.18,
+    0.66
+   ],
+   "net": [
+    0.27,
+    0.05,
+    0.61
+   ],
+   "bent": {
+    "as it is": 0.39,
+    "15 overs less": 0.89,
+    "15 overs more": 0.03,
+    "15% more runs": 0.35,
+    "a draw worth a third": 0.91
+   },
+   "says": "too cautious",
+   "over_1": {
+    "late": 17,
+    "early": 2
+   }
+  },
+  "captains": {
+   "captains": 14,
+   "declarations": 153,
+   "r": 0.046,
+   "chance": 0.538,
+   "p": 0.519,
+   "passed": false
+  }
  }
 }

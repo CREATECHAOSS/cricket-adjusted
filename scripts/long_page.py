@@ -1,14 +1,16 @@
-"""The Long Game's page data, from the frozen model (scripts/long_game.py, long_model.py). Every Monday, after long_game.py states:
+"""The Long Game's page data, from the frozen model (scripts/long_game.py, long_model.py). Every Monday, after long_game.py states and one_clock.py start:
 
     python scripts/heavy.py scripts/long_page.py people          # who was in at every ball
     python scripts/heavy.py scripts/long_page.py balls [0 2]     # odds before every ball of every Test -> .refresh/long/balls_<year>.parquet
     python scripts/heavy.py scripts/long_page.py write           # data/long-game/index.json, table.json and one file a year
 
-and once, by hand, after the tests (long_game.py dev and final, long_chase.py practice and final):
+The odds are one_clock.py's since 29 December 2026: long_model.py's, starting from The Ledger's and knowing what a declaration says about the time left.
 
-    python scripts/heavy.py scripts/long_page.py freeze          # frozen.json: the correction each year was read with, and what the test found; check.json
+Once, by hand, after the first tests (long_game.py dev and final, long_chase.py practice and final):
 
-The weekly run only reads frozen.json and check.json. So a finished year always comes out the same, and a new year is read by a model of the years
+    python scripts/heavy.py scripts/long_page.py freeze          # frozen.json and check.json, as they were before One Clock; then one_clock.py freeze
+
+The weekly run only reads clock.json, frozen.json and check.json. So a finished year always comes out the same, and a new year is read by a model of the years
 before it with the last correction learnt.
 
 A Test from 2009 on is read by a model that knew only earlier years. Too few came before 2009 to do that for the older ones, so those
@@ -24,6 +26,7 @@ import pandas as pd
 import long_game as L
 from great_tests import finish, read as every_ball  # noqa: E402
 import long_model as Q
+import one_clock
 from every_ball import BOWLERS, root
 
 DEST = L.HERE.parent / 'data' / 'long-game'
@@ -59,7 +62,7 @@ def freeze(o, m):
     end, low = f.end.first(), {c: f[c].min() <= .05 for c in 'ab'}
     fell = int(low['a'].sum() + low['b'].sum()), int(((end == 0) & low['a']).sum() + ((end == 2) & low['b']).sum())
     out = dict(note='Written once by long_page.py freeze. settled: the correction each year is read with; before: for the years before 2009.', learnt_to=str(o.date.max()),
-               settled=t, before=old, fell=fell, honest=honest())
+               settled=t, before=old, fell=fell, honest=honest(pd.read_parquet(L.OUT / 'chase_final.parquet')))
     (DEST / 'frozen.json').write_text(json.dumps(out, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     new = {k: json.load(open(L.OUT / f'chase_{f}.json')) for k, f in (('final', 'final'), ('build', 'practice'))}
     assert new['final']['passed']                                                # or the page keeps the old odds
@@ -84,8 +87,7 @@ def value(M, t, s, now):
 def balls(o, m, d, who, y):
     """Odds before every ball of a year. At the start of an over they are the ones that were judged."""
     now = m[m.date.str[:4].astype(int) == y].set_index('mid')
-    M, t = fitted(o, m, y)
-    M.values = [Q.backwards(M, x) for x in Q.SCALE]
+    M, _ = fitted(o, m, y)
     s = o[o.mid.isin(now.index)].reset_index(drop=True)
     T = M.clock.left(s.mid.map(now.country).to_numpy(), s.t.to_numpy())
     for k, v in M.so_far(s, T.mean(1)).items():
@@ -102,7 +104,7 @@ def balls(o, m, d, who, y):
     b = b.merge(who, on=['mid', 'inn', 'over', 'n'], how='left')
     b['lead'], b['wkts'], b['t'] = b['lead'] + b.r0, b.wkts + b.k0, b.t + done
     b['gw'], b['gr'], b['ew'], b['er'] = b.gw + b.k0, b.gr + b.r0, b.ew + done * b.ew1, b.er + done * b.er1
-    b[['a', 'd', 'b']] = value(M, t, b, now)
+    b[['a', 'd', 'b']] = one_clock.value(o, m, M, b, now, y)
     return b[['mid', 'date', 'inn', 'over', 'n', 'side', 'striker_id', 'bowler_id', 'striker', 'bowler', 'runs', 'extras', 'byes', 'kind', 'out', 'last', 'over_match', 'end', 'wkts', 'lead', 'a', 'd', 'b']]
 
 
@@ -126,7 +128,8 @@ def pack(*cols):
 def table(o, m):
     """Odds for any position between two equal sides on an ordinary pitch, read by the newest model: innings, lead, wickets down, overs left on paper."""
     y = int(m.date.max()[:4]) + 1
-    M, t = fitted(o, m, y)
+    M, years = fitted(o, m, y)[0], one_clock.known()['years']
+    t = np.array(years[str(min(y, max(map(int, years))))]['odds'])
     M.values = [Q.backwards(M, x) for x in Q.SCALE]
     near = [-(n - 1) for n in (100, 85, 70, 60, 50, 40, 32, 20, 15, 11, 8, 6, 5, 4, 3, 2)]      # runs wanted at the end of a chase: every one counts
     axes = dict(lead=sorted({*range(-600, 601, 25), *near}), wkts=list(range(10)), left=[0, 5, 10, 15, 20, 30, 40, 50, 60, 75, 90, 105, 120, 150, 180, 210, 240, 270, 300, 330, 360, 390, 420, 450])
@@ -150,9 +153,8 @@ def known(clock):
     return lambda country, t: np.minimum(usual(country, t), (450 - t)[:, None])
 
 
-def honest():
+def honest(s):
     """On the Tests kept back: how often things given each chance happened, with a range from drawing matches again. [[said, happened, low, high, Tests], ...]"""
-    s = pd.read_parquet(L.OUT / 'chase_final.parquet')
     w, code = 1 / s.groupby('mid').t.transform('size').to_numpy(), pd.factorize(s.mid)[0]
     draws = np.random.default_rng(1).multinomial(code.max() + 1, np.full(code.max() + 1, 1 / (code.max() + 1)), 1000)
     out = {}
