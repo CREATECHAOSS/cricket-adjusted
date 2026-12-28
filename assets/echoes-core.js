@@ -89,7 +89,7 @@
       const inn = g.inns[q.inn];
       if (!whole && (q.over > inn.n || (inn.w[q.over] >= 10 && q.down < 10) || (q.inn && q.over === inn.n && inn.r[inn.n] > g.inns[0].r[g.inns[0].n]))) continue;
       const [runs, down] = at(inn, q.over), p = pace(g.comp, g.year, false), theirs = (q.inn ? g.inns[0].r[g.inns[0].n] - runs : runs) / p;
-      out.push({ g, d: ((theirs - mine) / unit) ** 2 + ((down - q.down) * wicket) ** 2, runs, down, side: inn.side, inn, today: (q.inn ? theirs * p + 1 : runs) / p * f });
+      out.push({ g, d: ((theirs - mine) / unit) ** 2 + ((down - q.down) * wicket) ** 2, runs, down, side: inn.side, inn, scale: f / p, today: (q.inn ? theirs * p + 1 : runs) / p * f });
     }
     return out.sort((a, b) => a.d - b.d).slice(0, o.k || NEAR);
   }

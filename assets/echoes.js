@@ -22,9 +22,9 @@
     const first = `The closest was ${list[0].g.sides[list[0].side]} against ${list[0].g.sides[1 - list[0].side]} on ${day(list[0].g.date)}.`;
     let mid = '';
     if (!q.inn && !whole) {
-      const end = list.map((b) => b.inn.r[b.inn.n]).sort((a, b) => a - b), k = Math.floor(n / 4);
-      mid = ` Half of them finished between ${end[k]} and ${end[n - 1 - k]}.`;
-    } else if (q.inn) mid = ` ${q.side || 'This side'} need${q.side ? '' : 's'} ${q.target - q.runs} from ${T - q.over} over${T - q.over === 1 ? '' : 's'}. The matches below needed between ${Math.min(...list.map(need))} and ${Math.max(...list.map(need))}.`;
+      const end = list.map((b) => Math.round(b.inn.r[b.inn.n] * b.scale)).sort((a, b) => a - b), k = Math.floor(n / 4);
+      mid = ` Half of them finished between ${end[k]} and ${end[n - 1 - k]}, in today’s runs.`;
+    } else if (q.inn) mid = ` ${q.side || 'This side'} need${q.side ? '' : 's'} ${q.target - q.runs} from ${T - q.over} over${T - q.over === 1 ? '' : 's'}. The matches below needed between ${Math.round(Math.min(...list.map((b) => b.today)))} and ${Math.round(Math.max(...list.map((b) => b.today)))}, in today’s runs.`;
     const last = list[n - 1], loose = Math.abs(last.down - q.down) > 1 || list.filter((b) => Math.abs(b.down - q.down) > 1).length > n / 4;
     $('ec-big').innerHTML = big;
     $('ec-say').textContent = first + mid;
@@ -37,7 +37,7 @@
     $('ec-fig').hidden = whole;
     if (whole) return;
     const W = Math.max(300, Math.min(760, box.clientWidth || 640)), H = W < 480 ? 300 : 340, L = 38, R = 14, top = 14, foot = 30;
-    const path = (b) => { const t = q.inn ? need(b) : 0, p = []; for (let o = q.over; o <= b.inn.n; o++) p.push([o, q.inn ? Math.max(0, b.inn.r[o] === undefined ? 0 : t - (b.inn.r[o] - b.runs)) : b.inn.r[o]]); return p; };
+    const path = (b) => { const t = q.inn ? need(b) : 0, p = []; for (let o = q.over; o <= b.inn.n; o++) p.push([o, b.scale * (q.inn ? Math.max(0, t - (b.inn.r[o] - b.runs)) : b.inn.r[o])]); return p; };
     const paths = list.map(path), v = paths.flat().map((p) => p[1]).concat(q.inn ? q.target - q.runs : q.runs);
     const step = [10, 20, 25, 50, 100].find((s) => (Math.max(...v) - (q.inn ? 0 : Math.min(...v))) / s <= 6) || 100;
     const lo = q.inn ? 0 : Math.floor(Math.min(...v) / step) * step, hi = Math.ceil(Math.max(...v) / step) * step;
@@ -51,7 +51,7 @@
     s += order.map((i) => `<path class="${C.ended(list[i]).won ? 'is-won' : 'is-lost'}" data-i="${i}" d="${line(paths[i])}"/>`).join('');
     s += `<path id="ec-hot" d=""/><circle class="ec-dot" cx="${x(q.over)}" cy="${y(q.inn ? q.target - q.runs : q.runs)}" r="6"/>`;
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${q.inn ? 'Runs still needed' : 'Runs'} from over ${q.over} to the end, one line for each of the ${list.length} matches. The table below has the same matches.">${s}</svg>`;
-    $('ec-axis').textContent = q.inn ? 'Runs still needed, over by over' : 'Runs, over by over';
+    $('ec-axis').textContent = q.inn ? 'Still needed, in today’s runs' : 'The score, in today’s runs';
     const svg = box.firstChild;
     chart.pick = (i) => {
       picked = i;

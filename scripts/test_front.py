@@ -28,8 +28,8 @@ class Menu(unittest.TestCase):
             t = page(f'{k}/index.html' if k else 'index.html')
             nav = re.search(r'<nav class="site-nav".*?</nav>', t, re.S)[0]
             up = '../' if k else './'
-            self.assertEqual(set(re.findall(rf'href="{re.escape(up)}([\w-]+)/"', nav)), BUILT, k)
-            self.assertEqual(re.findall(r'href="[./]*([\w-]*)/?" aria-current', nav), [k] if k else [], k)
+            self.assertEqual(set(re.findall(rf'href="{re.escape(up)}([\w-]+)/"', nav)), BUILT - set(front.UNDER), k)
+            self.assertEqual(re.findall(r'href="[./]*([\w-]*)/?" aria-current', nav), [k] if k and k not in front.UNDER else [], k)
             self.assertEqual(nav.count('<details class="nav-more" name="menu"'), 5)
             self.assertEqual(nav.count(' data-on'), int(k in front.PAGES), k)
             self.assertLess(nav.index(f'{up}player/'), nav.index('<details'))
@@ -37,8 +37,12 @@ class Menu(unittest.TestCase):
             if k in front.PAGES:
                 self.assertEqual(t.count('class="next-q"'), 1, k)
 
+    def test_pages_off_the_menu_are_linked_from_another(self):
+        for k, home in front.UNDER.items():
+            self.assertIn(f'href="../{k}/"', re.search(r'<main.*?class="next-q"', page(f'{home}/index.html'), re.S)[0])
+
     def test_no_menu_is_long(self):
-        self.assertLessEqual(max(sum(p[0] == g for p in front.PAGES.values()) for g in front.GROUPS), 8)
+        self.assertLessEqual(max(sum(p[0] == g and k not in front.UNDER for k, p in front.PAGES.items()) for g in front.GROUPS), 8)
 
 
 class Results(unittest.TestCase):

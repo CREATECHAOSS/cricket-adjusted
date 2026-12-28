@@ -575,14 +575,14 @@ python scripts/test_beat.py
 
 | Format | Matches | Squared miss, the 50 | Squared miss, plain model | Forecast | Runs still added: miss of the 50 | Miss of 50 picked by score alone | Tenth nearest is close | Alike |
 |---|---|---|---|---|---|---|---|---|
-| T20 | 3,351 | 0.1702 | **0.1669** | **Failed**: 0.0033 worse (0.0029 to 0.0037) | **22.6** | 23.3 | 99.5% | Passed |
+| T20 | 3,351 | 0.1702 | **0.1669** | **Failed**: 0.0033 worse (0.0029 to 0.0037) | **22.6** | 23.2 | 99.5% | Passed |
 | ODI | 328 | 0.1705 | **0.1675** | **Failed**: 0.0030 worse (0.0009 to 0.0051) | **47.8** | 53.4 | 96.3% | Passed |
 | Test | 241 | 0.4230 | **0.4012** | **Failed**: 0.0219 worse (0.0136 to 0.0299) | **84.6** | 116.4 | 50.0%, needed 90% | **Failed** |
 
 - **No forecast is made in any format.** The page counts how the 50 ended and says in the same place that this isn't a forecast.
 - **Tests aren't on the page.** In half of all positions not even ten earlier Tests were close on both the lead and the wickets.
 - **The path to a score adds nothing.** In 2016 to 2020 the best weight on the score half-way there was nought, for T20s and for ODIs. So the page doesn't ask for it.
-- **The likeness in T20s is real but slight**: 22.6 runs against 23.3.
+- **The likeness in T20s is real but slight**: 22.6 runs against 23.2.
 - **What it can't see**: who is playing, the pitch, the ground. Afghanistan's matches aren't in the ball-by-ball files it reads, so Maxwell's 201 isn't there. Ties, no results and matches cut short are left out.
 
 ```sh
