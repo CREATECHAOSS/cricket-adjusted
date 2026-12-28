@@ -123,7 +123,7 @@
 .sr-list svg{display:block;width:150px;height:22px}
 .sr-list button{min-height:44px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 14px var(--font-anthropic-sans);cursor:pointer}
 .sr-list button:hover{border-color:var(--accent)}
-.sr-head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.sr-head{position:sticky;top:0;z-index:4;padding:10px 0;background:var(--color-bg);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
 .sr-foot{display:flex;flex-wrap:wrap;gap:10px}
 .sr-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
 .sr-two>div{display:flex;flex-direction:column;gap:8px;min-width:0;border-top:2px solid var(--color-fg);padding-top:14px}
@@ -131,7 +131,7 @@
 .sr summary{min-height:32px;font-weight:600;cursor:pointer}
 .sr details li{margin:6px 0;max-width:var(--measure);line-height:1.5}
 @media (max-width:760px){.sr-two,.sr-pick{grid-template-columns:minmax(0,1fr)}.sr{gap:38px}}
-@media (max-width:640px){.sr-list li{grid-template-columns:minmax(0,1fr) 74px;gap:4px 12px}.sr-list svg{grid-column:1;grid-row:2}.sr-list button{grid-column:2;grid-row:1/span 2}.sr-list .is-out svg{display:none}}
+@media (max-width:640px){.sr-head{gap:6px 12px}.sr-head h3{font-size:15px}.sr-head .sr-btn{padding:0 12px;font-size:14px}.sr-list li{grid-template-columns:minmax(0,1fr) 74px;gap:4px 12px}.sr-list svg{grid-column:1;grid-row:2}.sr-list button{grid-column:2;grid-row:1/span 2}.sr-list .is-out svg{display:none}}
 </style>
 <div class="sr" data-theme="editorial">
   <header>
@@ -150,7 +150,7 @@
     </div>
     <div class="sr-odds"><b id="sr-chance">…</b><div><p id="sr-says"></p><p class="sr-note" id="sr-warn"></p></div></div>
     <div class="sr-head"><h3 id="sr-named"></h3><div class="sr-foot"><button class="sr-btn" type="button" id="sr-best">Best side</button><button class="sr-btn" type="button" id="sr-clear">Start empty</button></div></div>
-    <p class="sr-note">The dot is what he adds over the next man, in points of chance. The bar is our doubt. If the bar crosses the line, take either.</p>
+    <p class="sr-note">The dot is what he adds over the next man, in points of chance: right of the line is better. The bar is our doubt. If the bar crosses the line, take either.</p>
     <ul class="sr-list" id="sr-in"></ul>
     <h3 id="sr-h-out">Left out</h3>
     <ul class="sr-list" id="sr-out"></ul>
@@ -189,7 +189,7 @@
   <p class="tc-vh" id="sr-live" role="status"></p>
 </div>
 <script src="../assets/selection-core.js?v=2177dbb5"></script>
-<script src="../assets/selection.js?v=42f00a08"></script>
+<script src="../assets/selection.js?v=4be795a4"></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a><a href="../draft/"><b>Can you build a better side?</b> <small>The Draft</small></a></nav>
 <footer class="site-foot">

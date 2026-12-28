@@ -17,10 +17,9 @@
   let D, key = 'IPL', C, us, them, squad, xi, foes;
 
   const role = (q) => [q.balls >= 12 ? (q.place < 6.5 ? 'All-rounder' : 'Bowler') : q.keeper ? 'Keeper' : q.balls >= S.OPTION ? 'Batter who bowls' : 'Batter', q.overseas && 'overseas', q.seen < 300 && 'little on file'].filter(Boolean).join(', ');
-  const count = () => (C.names === 12 ? 'twelve' : 'eleven');
 
-  function bar(gap, doubt) {                                        // points, on one scale for every row: 4 points either side
-    const x = (v) => 75 + 72 * Math.max(-1, Math.min(1, v / 4)), g = draw('svg', {viewBox: '0 0 150 22', 'aria-hidden': 'true'}), out = Math.abs(gap) < doubt * 0.8416;
+  function bar(gap, doubt) {                                        // points, on one scale for every row: 2.5 points either side in the IPL, 6 in the trophy
+    const x = (v) => 75 + 72 * Math.max(-1, Math.min(1, v / (key === 'IPL' ? 2.5 : 6))), g = draw('svg', {viewBox: '0 0 150 22', 'aria-hidden': 'true'}), out = Math.abs(gap) < doubt * 0.8416;
     g.append(draw('line', {x1: 75, x2: 75, y1: 1, y2: 21, stroke: 'var(--color-fg-muted)', 'stroke-width': 1}),
       draw('line', {x1: x(gap - doubt * 0.8416), x2: x(gap + doubt * 0.8416), y1: 11, y2: 11, stroke: out ? '#B9B1A0' : 'var(--accent)', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: out ? 1 : 0.45}),
       draw('circle', {cx: x(gap), cy: 11, r: 5, fill: out ? '#8C8574' : 'var(--accent)'}));
@@ -38,7 +37,7 @@
     $('sr-says').textContent = !can || (full && !ok) ? need
       : `${us}: chance to beat ${them}. ${short < 0.05 ? 'No side we can find does better.' : `Our best side gives ${points(short)} more.`}`;
     if (!full && can) $('sr-says').textContent = `${us}: chance to beat ${them} if the best men left fill the gaps. ${need}`;
-    $('sr-named').textContent = `Your ${count()}: ${xi.length} of ${C.names} named`;
+    $('sr-named').textContent = `${xi.length} of ${C.names} named${can ? `: ${Math.round(100 * p)}%` : ''}`;
     const by = new Map(rows.map((r) => [r.q, r]));
     $('sr-in').replaceChildren(...xi.slice().sort((a, b) => a.place - b.place).map((q) => {
       const r = by.get(q), g = r && r.next && r.gap * scale, z = r && r.next && (r.toss ? `Toss-up with ${r.next.name}` : g > 0 ? `${points(g)} more than ${r.next.name}` : `${points(g)} less than ${r.next.name}`);
