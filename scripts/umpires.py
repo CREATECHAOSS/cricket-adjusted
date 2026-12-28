@@ -47,6 +47,7 @@ def load(fmt=None, hosts=None, since=SINCE, until=9999):
     w = pd.read_parquet(DIR / 'wicket.parquet').drop(columns='fmt').rename(columns={'away': 'a'}).merge(m, on='mid')
     day = pd.to_datetime(w.date)
     w['t'] = (day.dt.year + day.dt.dayofyear / 366 - 1998) / 10                                # decades from 1998
+    w['cell'] = pd.Categorical(w.host + (w.year // 10).astype(str) + w.fmt)                    # keeps its columns in every fold
     w['field'] = np.where(w.a, w.home, w.away)
     return m, w
 
@@ -55,7 +56,7 @@ def design(w, extra):
     """Fixed columns: the ground's country and decade, innings, tail, spin; then the away terms named in extra."""
     a = w.a.to_numpy(float)
     spin = w.spin.fillna(w.spin.mean()).to_numpy(float)
-    dec = pd.get_dummies(w.host + (w.year // 10).astype(str) + w.fmt).to_numpy(float)
+    dec = pd.get_dummies(w.cell).to_numpy(float)
     X = [dec, np.c_[w.inn >= 3, w.inn.isin([2, 4]), w.pos >= 8, w.pos >= 10, w.pos <= 3, spin].astype(float)]
     terms = {'away': a, 'odi': a * (w.fmt == 'ODI'), 'trend': a * w.t, 'home': a * w.n_home / 2, 'one': a * (w.n_home == 1), 'two': a * (w.n_home == 2),
              'drs': a * w.drs, 'drshome': a * w.drs * w.n_home / 2, 'u': w.n_home / 2, 'd': w.drs * 1.}
@@ -157,7 +158,7 @@ def predict(d, y, train, extra, names):
     return np.where(y[~train] == 1, np.log(q), np.log(1 - q))
 
 
-def umpires_repeat(shuffles=1000, seed=3):
+def umpires_repeat(shuffles=1000, seed=3, cell='', stand=False):
     """Each umpire's lbws above expected in his odd matches against his even ones."""
     top, bottom, meta = [], [], []
     for fmt in ('TEST', 'ODI'):
@@ -168,7 +169,7 @@ def umpires_repeat(shuffles=1000, seed=3):
         m = m.set_index('mid').loc[g.index]
         top.append(g.x.to_numpy())
         bottom.append(g.v.to_numpy())
-        meta.append(m.assign(cell=fmt + (m.year // 3).astype(str))[['u1', 'u2', 'cell', 'date']])
+        meta.append(m.assign(cell=fmt + (m.year // 3).astype(str) + (m[cell] if cell else ''))[['u1', 'u2', 'cell', 'date']])
     x, v, meta = np.concatenate(top), np.concatenate(bottom), pd.concat(meta)
     order = np.argsort(meta.date.to_numpy(), kind='stable')
     x, v, meta = x[order], v[order], meta.iloc[order]
@@ -192,7 +193,33 @@ def umpires_repeat(shuffles=1000, seed=3):
         for c in cells:
             z[:, c] = who[:, rng.permutation(c)]
         null.append(score(z)[0])
+    if stand:                                                                       # the spread between umpires left once luck is taken out, in lbw odds
+        long, i = who.T.ravel(), np.repeat(np.arange(len(x)), 2)
+        a, b, n_ = np.bincount(long, x[i]), np.bincount(long, v[i]), np.bincount(long)
+        k = n_ >= 20
+        e = a[k] / b[k]
+        e = e - np.average(e, weights=b[k])
+        print('spread', round(float(np.sqrt(max(np.average(e ** 2, weights=b[k]) - k.sum() / b[k].sum(), 0))), 3))
     return dict(r=round(float(real), 3), umpires=n, chance=[round(float(q), 3) for q in np.quantile(null, [.5, .95])], beats=round(float(np.mean(np.array(null) < real)), 3))
+
+
+def ceiling():
+    """How much of home advantage umpires could be, worked out after the rule failed: every country, Tests and ODIs since 1970."""
+    out = {}
+    for name, k in (('lbw', {}), ('nofade', dict(extra=('away', 'home'))), ('control', dict(how=('caught',), against=('bowled',)))):
+        rows = [number(f, None, **k) for f in ('TEST', 'ODI')]
+        out[name] = dict(both=together(rows), TEST=together(rows[:1]), ODI=together(rows[1:]))
+    m, w = load('TEST', until=1993)
+    two = m[m.n_home == 2]
+    v = w[w.mid.isin(two.mid)]
+    lbw = [float((v.how.eq('lbw') & (v.a == a)).sum() / len(two)) for a in (True, False)]
+    out['two_home_tests'] = dict(tests=len(two), lbw_away=round(lbw[0], 2), lbw_home=round(lbw[1], 2),
+                                 won=round(float((two.res == 1).mean()), 3), lost=round(float((two.res == 0).mean()), 3))
+    none = load('TEST', since=2002, until=2019)[0]
+    none = none[none.n_home == 0]
+    out['neutral_tests'] = dict(tests=len(none), won=round(float((none.res == 1).mean()), 3), lost=round(float((none.res == 0).mean()), 3))
+    out['extra_lbws'] = [round(lbw[0] * (1 - np.exp(-x)), 2) for x in out['lbw']['TEST']]         # a Test, of the visitors' twenty wickets
+    return out
 
 
 def check():
@@ -215,6 +242,10 @@ def check():
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['after']:
+        got = dict(ceiling(), repeat_by_country=umpires_repeat(cell='host', stand=True))
+        (DATA / 'after.json').write_text(json.dumps(got, indent=1) + '\n', encoding='utf-8', newline='\n')
+        print(json.dumps(got))
     if sys.argv[1:] == ['check']:
         DATA.mkdir(parents=True, exist_ok=True)
         got = check()
