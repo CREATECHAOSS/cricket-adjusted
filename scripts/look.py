@@ -10,7 +10,6 @@ import argparse
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-import re
 import sys
 import threading
 import time
@@ -34,8 +33,6 @@ UNSEEN = '''[...document.querySelectorAll('.tc-table th[aria-sort]')].filter((th
 # Search boxes too narrow to show what they are for.
 NARROW = '''[...document.querySelectorAll('input[type=search], input[type=text], input:not([type])')].filter((i) => { const w = i.getBoundingClientRect().width; return w > 1 && w < 110; })
   .map((i) => i.placeholder || i.getAttribute('aria-label') || i.name)'''
-
-NEXT = re.compile('^(Next season|Take charge of )')      # the Draft's seasons are luck: a manager who is sacked takes the first job on offer
 
 
 def press(page, name, wait=0):
@@ -81,12 +78,23 @@ def play_out(page):
     page.wait_for_timeout(2500)             # the race draws itself
 
 
+def reload(page):
+    """A reload now and then stalls half-way on GitHub's machines. It gets one more go; a page that really hangs fails both."""
+    try:
+        page.reload(timeout=20_000)
+    except Exception as e:
+        if 'Timeout' not in str(e):
+            raise
+        print('    a reload stalled; trying once more', flush=True)
+        page.reload()
+
+
 def draft(page, shot):
     shot('start', full_page=True)
     press(page, 'Start the draft', 1)
     shot('pick')
     page.goto(page.url.split('#')[0] + '#auction')
-    page.reload()
+    reload(page)
     press(page, 'Open the auction', 1)
     shot('auction')
     page.wait_for_timeout(2500)
@@ -98,7 +106,7 @@ def draft(page, shot):
     shot('season', full_page=True)
     press(page, 'Play it ball by ball', 1)
     shot('toss')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 2)
     play_out(page)
     shot('season-end', full_page=True)
@@ -109,7 +117,7 @@ def draft(page, shot):
       f.won = 0;
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     page.locator('.cup3d canvas').wait_for()
     page.locator('.cup3d').scroll_into_view_if_needed()
@@ -122,15 +130,15 @@ def draft(page, shot):
       Object.assign(c.owner, {trust: 0, terms: 2, sacked: true});
       localStorage.setItem('draft-season', JSON.stringify(v));
     }''')
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     page.locator('.df-jobs').scroll_into_view_if_needed()
     shot('sacked')
     page.evaluate("localStorage.setItem('draft-season', window.name)")
-    page.reload()
+    reload(page)
     press(page, 'Carry on with your season', 1)
     for year in (2, 3):
-        press(page, NEXT, 1)
+        press(page, 'Take charge of' if page.locator('.df-jobs').count() else 'Next season', 1)      # the seasons are played at random, and a bad one gets him sacked
         for _ in range(5):                  # two trips each to the first two, one to the third
             press(page, 'Scout ')
         if year == 2:
@@ -145,7 +153,7 @@ def draft(page, shot):
         play_out(page)
     shot('third-season', full_page=True)
     page.goto(page.url.split('#')[0] + '#ipl')
-    page.reload()
+    reload(page)
     page.get_by_text('Royal Challengers Bengaluru').first.click()
     shot('ipl-clubs', full_page=True)
     press(page, 'Start the season', 1)
