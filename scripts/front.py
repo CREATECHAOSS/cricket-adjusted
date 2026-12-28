@@ -123,7 +123,10 @@ def captain_words(d, c):
     late, early, (net, lo, hi) = caution['late'][0], caution['early'][0], caution['net']
     f, k, t = c['follow'], c['captains'], c['toss']
     signed = lambda x: ('−' if x < 0 else '') + n(x)
+    rows = [dict(zip(d['keys'], r)) for r in d['rows']]
+    cost = [r['early'] + r['late'] for r in rows if r['like'] >= d['least']]
     return dict(
+        close=f"On the odds, {100 * sum(x < 2 for x in cost) / len(cost):.0f}% gave up less than 2 points, where a win is worth 100.",
         n=len(d['rows']), ahead=d['ahead'], phantom=c['first_run']['phantoms'],
         caution=f"On the {third['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
                 f"The difference is too small to call: {signed(net)}, with a range of {signed(lo)} to {signed(hi)}. A small mistake about the time left would tip it either way.",

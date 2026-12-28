@@ -76,7 +76,7 @@
     const x = (v) => L + ((v + 40) / 80) * (w - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (h - T - B), line = (a) => a.map((q) => `${x(q.x).toFixed(1)},${y(q.v).toFixed(1)}`).join(' ');
     const svg = draw('svg', {viewBox: `0 0 ${w} ${h}`, height: h, role: 'img', 'aria-label': `Closing when he did was worth ${p.find((q) => q.x === 0).v.toFixed(0)} points; ${D.ahead} overs later, ${p.find((q) => q.x === D.ahead).v.toFixed(0)}.`});
     for (let v = lo; v <= hi; v += hi - lo > 40 ? 20 : 10) svg.append(draw('line', {x1: L, x2: w - R, y1: y(v), y2: y(v), style: 'stroke:var(--cds-chart-grid)'}), draw('text', {x: L - 8, y: y(v) + 4, 'text-anchor': 'end'}, v));
-    for (const v of [-40, -20, 20, 40]) svg.append(draw('text', {x: x(v), y: h - B + 20, 'text-anchor': v < -20 ? 'start' : v > 20 ? 'end' : 'middle'}, v < 0 ? `${-v} overs before` : w < 480 ? `${v} after` : `${v} overs after`));
+    for (const v of [-40, -20, 20, 40]) svg.append(draw('text', {x: x(v), y: h - B + 20, 'text-anchor': v < -20 ? 'start' : v > 20 ? 'end' : 'middle'}, w < 560 ? (v < 0 ? `−${-v}` : v === 40 ? '+40 overs' : `+${v}`) : v < 0 ? `${-v} overs before` : `${v} overs after`));
     svg.append(draw('text', {x: x(0), y: h - B + 20, 'text-anchor': 'middle'}, 'Declared'), draw('text', {x: 0, y: 12}, 'Points'));
     svg.append(draw('line', {x1: x(0), x2: x(0), y1: T, y2: h - B, style: 'stroke:var(--cds-chart-reference)', 'stroke-dasharray': '4 4'}));
     svg.append(draw('polyline', {points: line(p.filter((q) => q.x <= 0)), style: 'fill:none;stroke:var(--color-fg);stroke-width:2.5'}), draw('polyline', {points: line(p.filter((q) => q.x >= 0)), style: 'fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:7 4'}));
