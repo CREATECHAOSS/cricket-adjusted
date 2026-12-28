@@ -556,6 +556,8 @@ python scripts/collapse_cards.py table && python scripts/collapse_page.py cards
 python scripts/heavy.py --need 2 scripts/collapse_page.py balls TEST      # and ODI, T20
 python scripts/collapse_page.py join
 python scripts/test_collapse.py
+```
+
 ### The Road to the Final
 
 Who reaches the World Test Championship final at The Oval in June 2027, and which Tests decide it? From Tests up to 21 December 2026, with 17 of 71 still to come:
