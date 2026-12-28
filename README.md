@@ -87,6 +87,14 @@ The menu, the home page's cards, the question each page answers and the "next qu
 - **More on him.** Under a player's name on seven pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
 - **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
 
+## Pages must agree
+
+`scripts/test_cross_check.py` holds the pages to the scorecards and to each other. Pages that aren't rebuilt weekly are checked up to the day they say they end.
+
+- A man's Test and ODI totals on Career Forecasts and The Lost Years equal his scorecards. Where a page leaves matches out (Match Winners and Cricket Twins count only the twelve full members), it says so beside the number.
+- Nobody has a better chance of a career runs record in The Record Book than in Career Forecasts.
+- No man is on file twice, and no two are mixed. `link_by_name()` in `cricsheet_io.py` joins the few men exact scorecard lines can't: nine were split in two, such as Gulbadin Naib. `namesakes()` keeps two men apart in tables kept by name: Shahadat Hossain, who bowled for Bangladesh from 2005, and Shahadat Hossain, who bats for them now.
+
 ## Checks on a pull request
 
 `.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
@@ -1005,7 +1013,7 @@ The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, M
 - **Impact** (runs): batting `runs − outs·A`, bowling `wickets·A − conceded`. **Pitch-Normalized Impact (PNI)** = Impact × 31 / max(A, 16): on a neutral 31-par pitch each out costs 31, each wicket earns 31, and a run is worth 31 / A. The floor holds freak low-scoring Tests to ×1.94. Unlike the Tests page's ball-by-ball single-Test impact (clamped 16–55) there is no ceiling: above 55 a wicket would earn more than 31 (50 for Kumble at Sydney 2004) and road Tests crowded the top of the bowling list.
 - **On the page.** Rankings ends with a fourth group, **All-Time Tests** (`assets/tests-alltime.js`), badged `Box-score · 1877–2026` with a "?" explainer, while True Talent and the full tables are badged `Ball-by-ball · 2001–2026`. A Batting, Bowling or All-Round (total PNI) leaderboard sorts by career PNI, PNI per Test, Match Factor (Avg) or raw average (every column also sorts from its header; click again to reverse), with its own era, team, minimum (Tests or innings) and search filters; a player with ball-by-ball data (2001 on; `hist_tests.py` exports their Cricsheet name as `cs`) can be selected for Player Lab from their row; below it, the Top 25 single-Test performances (combined, batting or bowling). Both default to **Classic Top-8 Test nations** (Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies: 2,359 Tests), so mismatches such as Mulder's 367* v Zimbabwe (2025) don't crowd the default lists; unticking it shows every Test. `hist_tests_careers.json` (1.2 MB: careers for both scopes as column tables, and each scope's Top 25 single Tests) is fetched once the group is near and paints the default view on its own; `hist_tests_box.json` (6 MB, one row per player per Test) is fetched only when an era or team filter needs it. The page's match filters don't apply to it. Its "?" explainer shares the page's one popover and opens below, above or beside the button, never over it.
 - **What a scorecard can't see.** PNI measures dominance over the Test's own par, not the match situation: Laxman's 281 at Kolkata (2001) ranks #120 and Lara's 153* at Barbados (1999) #1,607 among Top-8 player-Tests, because the follow-on and the fourth-innings chase are invisible in a box score. Laker's 19/90 (1956) is #1.
-- **Known gaps.** 41 early players have no name in the Kaggle set and show as "Unnamed (ESPNcricinfo player N)". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
+- **Known gaps.** 41 players (most of them early) have no name in the Kaggle set and show as "Unnamed (ESPNcricinfo player N)". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
 
 ```sh
 python scripts/hist_tests.py               # reads data/baselines and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report
@@ -1120,9 +1128,10 @@ python -m unittest discover -s scripts -p "test_stat_machine.py"
 
 **Replays of all history** (2,000 a format). How freakish a record is gets shown only where the real tenth-best man looks like the replays' tenth best: 12 of 16 in Tests, 11 of 14 in ODIs, 11 of 13 in T20Is, 7 of 13 in IPL. **Bradman's average is one that failed.** The replays make high averages too easily, so they can't judge it.
 
-Of the ones that can be judged, 19 wickets in a match came up in 2 replays in 100, Kohli's ODI hundreds in 2, and a Test score of 400 in 89. By 2035 it gives the Test runs record a 61% chance of falling and the ODI hundreds record 83%.
+Of the ones that can be judged, 19 wickets in a match came up in 2 replays in 100, Kohli's ODI hundreds in 2, and a Test score of 400 in 89. By 2035 it gives the Test runs record a 58% chance of falling and the ODI hundreds record 83%.
 
-- **Career Forecasts comes first for a man's career runs.** The two agree on Root in Tests. They don't on Kohli in ODIs, where the replays are bolder, so the page shows Career Forecasts' odds and says so.
+- **Career Forecasts comes first for a man's career runs.** It follows each man more closely and was tested on him. Left to themselves the replays gave the ODI runs record a 26% chance by 2035, nearly all of it Kohli's, where Career Forecasts gives him 4%. So `agree()` in `records.py` caps each man here at his odds there. The replays' own figure is kept in the file as `own`, and the page prints it.
+- **"Most matches"** counts matches in which a man batted or bowled, because that's what the replays play. So it's Tendulkar's 198 Tests, not the 200 he was picked for, and the page says so.
 - **T20Is** are full members and World Cup matches only. Yearly wickets there run high in the replays, and the page says to suspect them.
 
 ```sh

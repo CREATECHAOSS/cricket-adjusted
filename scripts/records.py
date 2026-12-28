@@ -259,6 +259,33 @@ def now(fmt, sims=3000):
         print(fmt, k, [v[e]['p'] for e in v], v[2035]['range'], [(d.show[i], p) for i, p in v[2040]['men'][:3]], 'new', v[2040]['new'], flush=True)
 
 
+def agree(d=None):
+    """Career Forecasts follows each man more closely and was tested on him, so nobody gets a better chance of a career run record here than there.
+    What a man loses comes off the chance the record falls, and a range can't go past a record that is likelier than not to stand. The replays'
+    own figure stays in `own`. Safe to run again:  python scripts/records.py agree"""
+    given = d is None
+    d = json.loads((DEST / 'records.json').read_text(encoding='utf-8')) if given else d
+    read = lambda f: json.loads((DEST.parent / 'careers' / f'{f}.json').read_text(encoding='utf-8'))
+    box = json.loads((DEST.parent / 'tests' / 'hist_tests_careers.json').read_text(encoding='utf-8'))['rows']['all']
+    caps = next(x for x in d['formats']['test']['records'] if x['key'] == 'caps')
+    at = {k: box['cols'].index(k) for k in ('name', 'tests')}
+    caps['played'] = max(m[at['tests']] for m in box['data'] if m[at['name']] == caps['who'])                # with the Tests he neither batted nor bowled in
+    world = {r[0]: r for r in read('records')['records'] if r[1] == 'World'}
+    for fmt, r in world.items():
+        row = next(x for x in d['formats'][fmt]['records'] if x['key'] == 'runs')
+        row['theirs'] = {m[0]: m[1] for m in r[6]}
+        had = {m[0]: m[5][-1] for m in read(fmt)['men']}
+        most = lambda who: row['theirs'].get(who, .004 if 4 * had.get(who, 0) >= row['value'] else 1)            # they name every man with a quarter of the record and a chance of .005
+        for n in row['next']:
+            own = n.setdefault('own', dict(p=n['p'], range=n['range'], men=n['men']))
+            n['men'] = [[who, min(p, most(who))] for who, p in own['men']]
+            n['p'] = round(own['p'] - sum(p - q[1] for (_, p), q in zip(own['men'], n['men'])), 3)
+            n['range'] = [row['value'] if n['p'] < 1 - q else v for q, v in zip((.1, .5, .9), own['range'])]
+    if given:
+        (DEST / 'records.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    return d
+
+
 def page():
     """data/records/records.json, all the page needs. Career run odds man by man are Career Forecasts' own."""
     check = json.loads((DEST / 'check.json').read_text(encoding='utf-8'))
@@ -287,9 +314,10 @@ def page():
         out['formats'][fmt] = dict(first=d.y0, matches=len(d.year), records=rows, books=[[b[k] for k in ok] for b in h['books']], booked=ok)
     m = json.loads((DEST.parent / 'tests' / 'hist_tests_box.json').read_text(encoding='utf-8'))
     out['last'] = max(str(r[0])[:10] for r in m['matches'])
+    agree(out)
     (DEST / 'records.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     print({f: (len(v['records']), len(v['booked'])) for f, v in out['formats'].items()}, out['last'], theirs)
 
 
 if __name__ == '__main__':
-    dict(dev=dev, block=block, final=final, history=history, now=now, page=page)[sys.argv[1]](*sys.argv[2:])
+    dict(dev=dev, block=block, final=final, history=history, now=now, page=page, agree=agree)[sys.argv[1]](*sys.argv[2:])

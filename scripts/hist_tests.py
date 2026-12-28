@@ -56,7 +56,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import matches as cricsheet_matches  # noqa: E402
+from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
 
 LAYER = 'Box-score · 1877–{}'                # the year of the latest Test goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, outs, wickets, runs conceded) for every men\'s Test since 1877. '
@@ -474,6 +474,9 @@ def main():
     cm, cb_i, cw_i, ca, cnames = load_cricsheet(raw / 'tests_json.zip')
     pairs, bad = pair_matches(km, cm)
     link, agree = link_ids(pairs, kb_i, kw_i, cb_i, cw_i)
+    more = link_by_name(link, (kb_i, kw_i), (cb_i, cw_i), knames, cnames, pairs, dict(zip([*km.key, *cm.key], [*km.date, *cm.date])))
+    link.update(more)
+    rep['linked_by_name'] = sorted(cnames[c] for c in more)
     last_k = km.date.max()
     rep.update(kaggle_last_test=int(km.test_no.max()), kaggle_last_date=last_k, cricsheet_tests=int(len(cm)),
                paired_tests=len(pairs), pairs_rejected_by_teams_or_date=bad, linked_players=len(link),

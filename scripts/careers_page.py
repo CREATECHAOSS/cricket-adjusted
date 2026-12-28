@@ -32,6 +32,8 @@ def write(path, d):
 
 def now():
     odi, records = load('odi'), []
+    box = json.loads((ROOT / 'data' / 'tests' / 'hist_tests_careers.json').read_text(encoding='utf-8'))['rows']['all']
+    caps = {m[box['cols'].index('id')]: m[box['cols'].index('tests')] for m in box['data']}          # Tests he was picked for; the other formats only know when he batted or bowled
     for f in ('test', 'odi', 't20i'):
         c = odi if f == 'odi' else load(f)
         cut = c.y1
@@ -54,7 +56,7 @@ def now():
             marks = [marks[j] for j in sorted({round(j) for j in np.linspace(0, len(marks) - 1, 6)})] if len(marks) > 6 else marks
             rows.append([c.show[p], c.teams[m.team[p]], round(cut + 1 - c.born[p], 1) if np.isfinite(c.born[p]) else None, c.lastday[p], c.y0 + first,
                          history, path.tolist(), round(float((o['last'][i] == 0).mean()), 3), np.quantile(last, [.1, .5, .9]).round().astype(int).tolist(), marks,
-                         int(c.y['m'][p].sum())])
+                         caps[c.ids[p]] if f == 'test' else int(c.y['m'][p].sum())])
         rows.sort(key=lambda r: -r[6][-1][2])
         write(OUT / f'{f}.json', dict(meta=dict(format=f, cut=cut, through=c.last_date, men=len(rows), sims=SIMS, noage=sum(r[2] is None for r in rows)), men=rows))
         if f == 't20i':

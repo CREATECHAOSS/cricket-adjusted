@@ -32,7 +32,8 @@
     const all = ranked(), top = all.filter((t) => D.odds[t][5] >= .001), rest = all.filter((t) => !top.includes(t)), [a, b] = top;
     const max = Math.max(...top.map((t) => Math.max(D.odds[t][5], D.ranges[t][2][1])));
     const group = (t) => { const i = D.cup.groups.findIndex((g) => g.includes(t)); return i < 0 ? `Must qualify: ${pc(D.odds[t][1])}` : `Group ${'AB'[i]}`; };
-    $('lead').innerHTML = `${owns(a)} chance is ${pc(D.odds[a][5])}, and ${owns(b)} is ${pc(D.odds[b][5])}: even the favourites lose it about three times in four.`;
+    const ahead = (t) => { const s = D.cup.sides, best = all.reduce((x, y) => (s[y].s > s[x].s ? y : x)); return best !== t && s[t].home === true ? ` On form alone ${nm(best)} are the best side here. ${nm(t)} go in front because they play at home.` : ''; };
+    $('lead').innerHTML = `${owns(a)} chance is ${pc(D.odds[a][5])}, and ${owns(b)} is ${pc(D.odds[b][5])}: even the favourites lose it about three times in four.${ahead(a)}`;
     $('rows').innerHTML = top.map((t) => { const o = D.odds[t], [lo, hi] = D.ranges[t][2], x = (v) => (100 * v / max).toFixed(1);
       return `<tr><td><b>${nm(t)}</b><small>${group(t)}</small></td><td class="tc-num wc-xs">${pc(o[2])}</td><td class="tc-num">${pc(o[3])}</td><td class="tc-num wc-xs">${pc(o[4])}</td><td class="wc-title"><div class="wc-bar"><b>${pc(o[5])}</b><div class="wc-track" title="${pc(lo)} to ${pc(hi)}"><i style="width:${x(o[5])}%"></i><u style="left:${x(lo)}%;width:${x(hi - lo)}%"></u></div></div><small>${lo ? pc(lo) : '0%'} to ${pc(hi)}</small></td></tr>`; }).join('');
     $('rest').innerHTML = `The others win it less than once in a thousand. Their chance of reaching the two groups: ${rest.filter((t) => D.odds[t][1] < 1).sort((x, y) => D.odds[y][1] - D.odds[x][1]).map((t) => `${nm(t)} ${pc(D.odds[t][1])}`).join(', ')}.`;

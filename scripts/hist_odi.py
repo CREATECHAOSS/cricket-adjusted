@@ -50,7 +50,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import matches as cricsheet_matches  # noqa: E402
+from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
 
 LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, balls, outs, wickets) for every men\'s ODI since 1971. '
@@ -344,6 +344,9 @@ def main():
     last_k = km.date.max()
     pairs = pair_matches(km, cm)
     link, agree = link_ids(pairs, kb, kw, cb, cw)
+    more = link_by_name(link, (kb, kw), (cb, cw), knames, cnames, pairs, dict(zip([*km.key, *cm.key], [*km.date, *cm.date])))
+    link.update(more)
+    report['linked_by_name'] = sorted(cnames[c] for c in more)
     report.update(kaggle_last_date=last_k, cricsheet_odis=int(len(cm)), paired_matches=len(pairs),
                   linked_players=len(link), exact_line_agreement=agree)
 
@@ -356,11 +359,16 @@ def main():
     bat = pd.concat([kb, nb], ignore_index=True)
     bowl = pd.concat([kw, nw], ignore_index=True)
     names = {**cnames, **knames}
+    for c, k in link.items():                                              # the few men players_info leaves out
+        names.setdefault(k, cnames.get(c, c))
+    for p in set(bat.pid) | set(bowl.pid):
+        names.setdefault(p, f'Unnamed (ESPNcricinfo player {p[2:]})')
     report.update(cricsheet_matches_added=int(len(new)), first_added=new.date.min() if len(new) else None,
                   last_date=matches.date.max(), matches=int(len(matches)))
 
     year = dict(zip(matches.key, matches.date.str[:4].astype(int)))
     bat, bowl, Lb, Lw = metrics(bat, bowl, year)
+    bat, bowl = (d[~d.pid.str.contains('Unknown')].copy() for d in (bat, bowl))      # a supplemental file's stand-in for a name it lacks: his wicket counts, but he's nobody
     mdate = dict(zip(matches.key, matches.date))
     bat['date'], bowl['date'] = bat.mk.map(mdate), bowl.mk.map(mdate)
     src = dict(zip(matches.key, matches.src))

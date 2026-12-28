@@ -60,7 +60,7 @@
     document.querySelectorAll('#tw-fmt [data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === S.fmt));
     document.querySelectorAll('#tw-job [data-j]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.j === S.job));
     $('name').textContent = m[NAME];
-    $('line').textContent = `${Twins.line(m)}. ${m[N]} ${S.fmt === 'test' ? 'Tests' : 'ODIs'}, ${Twins.record(m, S.job)}.`;
+    $('line').textContent = `${Twins.line(m)}. ${m[N]} ${S.fmt === 'test' ? 'Tests' : 'ODIs'} between full members, ${Twins.record(m, S.job)}.`;
     const list = (k, title, note) => {
       const rows = (d.twins[k] || [])[S.man];
       if (!rows || !rows.length) return '';

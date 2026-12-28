@@ -60,7 +60,7 @@
   function drawMan() {
     const p = man, what = FORMATS[fmt].replace(/s$/, '');
     $('cf-name').textContent = p.name;
-    $('cf-about').textContent = `${p.side} · ${p.age === null ? 'age not on file' : `${Math.floor(p.age)} years old`} · ${num(p.now)} runs in ${num(p.matches)} ${p.matches === 1 ? what : FORMATS[fmt]} · last one: ${day(p.last)}`;
+    $('cf-about').textContent = `${p.side} · ${p.age === null ? 'age not on file' : `${Math.floor(p.age)} years old`} · ${num(p.now)} runs in ${fmt === 'test' ? '' : 'the '}${num(p.matches)} ${p.matches === 1 ? what : FORMATS[fmt]}${fmt === 'test' ? '' : ' he batted or bowled in'} · last one: ${day(p.last)}`;
     $('cf-headline').textContent = headline(p);
     $('cf-quiet').textContent = p.quiet ? `He hasn’t played ${/^O/.test(what) ? 'an' : 'a'} ${what} since ${day(p.last)}. The model counts that against him, but it isn’t told of injuries or retirements.` : '';
     chart();
