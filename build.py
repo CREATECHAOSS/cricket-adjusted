@@ -19,12 +19,13 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
-    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
-    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
-    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
+    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
+    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
-    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
-    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
+    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
+    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
+    out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -71,7 +72,7 @@ def nav_html(which, root='../'):
     cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabzq'}
     return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabzq') else '', **cur)
 
-PAGE_FACTS = {'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'rain', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)

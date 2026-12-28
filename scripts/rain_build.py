@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from every_ball import load
 from rain_dl import STD_B, STD_F, reconstruct
 from rain_rule import USUAL, chance, fit, states, to_come, unpack, z_score
 from rain_test import first_yearly, need_after, total_fit, total_from, yearly
@@ -104,6 +105,7 @@ def main(work):
         table=dict(F=[float(x) for x in STD_F], b=float(STD_B)), dls=[float(x) for x in dls],
         rebuilt=dict(targets=int(t20.sum()), stopped=int(stopped.sum()), median=round(float(np.median(miss[stopped])), 1), within2=int((miss[stopped] <= 2).sum())),
         wickets=[json.load(open(f'{work}/rain_wickets_{i}.json')) for i in range(len(SPELLS))], matches=json.load(open(work + '/real.json')), result=RESULT, checks=checks,
+        last=max(load('T20', ['date']).date),      # the last day the rule has seen: the page's own date
         often=[[int(((c['u'] == u) & (c['down'] == w)).sum()) for w in range(10)] for u in OVERS_SHOWN],
         seen=dict(chases=len(np.unique(c['match'])), hits=sum(x['g'] == 'T20' and x['method'] == 'D/L' and bool(x['target']) and x['date'] >= '2010' for x in json.load(open(work + '/rain_hits.json')))))
     picture(p)
