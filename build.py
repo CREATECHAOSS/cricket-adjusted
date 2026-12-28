@@ -657,7 +657,7 @@ def turning_words(p, c, ten, low, n):
             'Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.',
             'They are weakest in tight one-day finishes, and we say so beside those balls.',
             f"{p['matches']} of the {sum(x['s']['of'] for x in cups)} matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.",
-            'World Cups before 2003 have no ball-by-ball files, so 1983, 1996 and 1999 aren’t here.',
+            'Our ball-by-ball files of World Cups start in 2003, so 1983, 1996 and 1999 aren’t here.',
             'The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.'))}
 
 

@@ -34,6 +34,7 @@
     const now = titles(D, b, b.to), was = titles(D, b, b.p), swing = b.f.t.map((_, j) => Math.abs(b.f.A[j] - b.f.B[j]));
     return b.f.t.map((_, j) => j).filter((j) => Math.max(now[j][1], was[j][1], swing[j]) >= .01).sort((x, y) => swing[y] - swing[x] || now[y][1] - now[x][1]).slice(0, most).sort((x, y) => now[y][1] - now[x][1]);
   }
-  root.Turning = {ball, titles, moved, pct, place, many, got, code, NAMES, stood, stage, shown};
+  const of = (n) => `${n}’${/s$/.test(n) ? '' : 's'}`;
+  root.Turning = {of, ball, titles, moved, pct, place, many, got, code, NAMES, stood, stage, shown};
   if (typeof module !== 'undefined') module.exports = root.Turning;
 })(typeof window === 'undefined' ? globalThis : window);

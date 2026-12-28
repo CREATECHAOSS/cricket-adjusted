@@ -118,7 +118,7 @@
 .tp-ends button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .tp-say{font-size:17px;min-height:3.1em}
 .tp-bars{display:grid;gap:11px;margin:0;padding:0;list-style:none}
-.tp-bars li{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 118px;gap:12px;align-items:center;font-size:15px}
+.tp-bars li{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 140px;gap:12px;align-items:center;font-size:15px}
 .tp-bars i{position:relative;height:16px;border-radius:4px;background:var(--cds-chart-grid)}
 .tp-bars i>b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--accent);transition:width .35s}
 .tp-bars i>u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--color-fg)}
@@ -216,13 +216,13 @@
     <div class="tp-scroll"><table><thead><tr><th scope="col">Rewound to</th><th scope="col" class="is-n">Tournaments</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Equal chances</th><th scope="col">Verdict</th></tr></thead><tbody><tr><th scope="row">Groups, first half</th><td class="is-n">83</td><td class="is-n">1.88</td><td class="is-n">2.05</td><td>Passed</td></tr><tr><th scope="row">Groups, second half</th><td class="is-n">83</td><td class="is-n">1.57</td><td class="is-n">1.89</td><td>Passed</td></tr><tr><th scope="row">Knock-outs</th><td class="is-n">83</td><td class="is-n">1.04</td><td class="is-n">1.15</td><td>Passed</td></tr><tr><th scope="row">One-day cups</th><td class="is-n">12</td><td class="is-n">1.47</td><td class="is-n">2.01</td><td>Passed</td></tr><tr><th scope="row">T20 World Cups</th><td class="is-n">10</td><td class="is-n">1.86</td><td class="is-n">2.21</td><td>Passed</td></tr><tr><th scope="row">T20 leagues</th><td class="is-n">67</td><td class="is-n">1.54</td><td class="is-n">1.77</td><td>Failed, left out</td></tr><tr><th scope="row">T20 Blast</th><td class="is-n">8</td><td class="is-n">2.64</td><td class="is-n">2.71</td><td>Failed, left out</td></tr></tbody></table></div>
     <p class="tc-note">The miss is log loss on the side that won: lower is better, and 0 would be knowing the winner.</p>
     <ul class="tp-facts">
-      <li>Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.</li><li>They are weakest in tight one-day finishes, and we say so beside those balls.</li><li>634 of the 754 matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.</li><li>World Cups before 2003 have no ball-by-ball files, so 1983, 1996 and 1999 aren’t here.</li><li>The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.</li>
+      <li>Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.</li><li>They are weakest in tight one-day finishes, and we say so beside those balls.</li><li>634 of the 754 matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.</li><li>Our ball-by-ball files of World Cups start in 2003, so 1983, 1996 and 1999 aren’t here.</li><li>The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.</li>
       <li>The rule was fixed before any title odds were marked. <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-turning-points">Read the full test</a>.</li>
     </ul>
   </section>
 </div>
-<script src="../assets/turning-core.js?v=b373bd4d" defer></script>
-<script src="../assets/turning.js?v=b3401ae5" defer></script>
+<script src="../assets/turning-core.js?v=c8d19e86" defer></script>
+<script src="../assets/turning.js?v=64a818d8" defer></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../greatest-matches/"><b>Which match had the most drama?</b> <small>The Greatest Matches</small></a><a href="../last-over/"><b>Six balls left. Can you finish it?</b> <small>The Last Over</small></a></nav>
 <footer class="site-foot">

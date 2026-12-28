@@ -55,11 +55,11 @@
       document.querySelectorAll('#tp-ends button').forEach((x) => x.setAttribute('aria-pressed', String(x === but)));
       const now = T.titles(D, b, p), was = T.titles(D, b, b.to), before = T.titles(D, b, b.p), rows = T.shown(D, b, 7);
       const most = b.f.t.map((_, j) => j).sort((x, y) => Math.abs(now[y][1] - was[y][1]) - Math.abs(now[x][1] - was[x][1]))[0];
-      const mine = b.inn === 2 ? b.chaser : b.chaser, match = `${mine}’s chance of this match ${k === real ? `went from ${T.pct(b.p)} to ${T.pct(b.to)}` : `would have been ${T.pct(p)}, not ${T.pct(b.to)}`}`;
+      const mine = b.chaser, match = `${T.of(mine)} chance of this match ${k === real ? `went from ${T.pct(b.p)} to ${T.pct(b.to)}` : `would have been ${T.pct(p)}, not ${T.pct(b.to)}`}`;
       const j = b.f.t.map((_, x) => x).sort((x, y) => Math.abs(was[y][1] - before[y][1]) - Math.abs(was[x][1] - before[x][1]))[0];
       $('tp-say').textContent = k === real
-        ? `What happened. ${T.stood(b)}. ${match}, and ${was[j][0]}’s chance of the title went from ${T.pct(before[j][1])} to ${T.pct(was[j][1])}.`
-        : `${T.stood(b)}. ${match}. ${now[most][0]}’s chance of the title: ${T.pct(now[most][1])}, not ${T.pct(was[most][1])}.`;
+        ? `What happened. ${T.stood(b)}. ${match}, and ${T.of(was[j][0])} chance of the title went from ${T.pct(before[j][1])} to ${T.pct(was[j][1])}.`
+        : `${T.stood(b)}. ${match}. ${T.of(now[most][0])} chance of the title: ${T.pct(now[most][1])}, not ${T.pct(was[most][1])}.`;
       $('tp-bars').innerHTML = rows.map((x) => `<li><span>${esc(now[x][0])}</span><i><b style="width:${(100 * now[x][1]).toFixed(1)}%"></b><u style="left:${(100 * was[x][1]).toFixed(1)}%"></u></i><span><b>${T.pct(now[x][1])}</b> <small>${k === real ? '' : `was ${T.pct(was[x][1])}`}</small></span></li>`).join('');
     }
 
