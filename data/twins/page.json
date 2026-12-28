@@ -1,0 +1,346 @@
+{
+ "groups": {
+  "test-bat": {
+   "men": 646,
+   "through": "2026-11-27",
+   "card": {
+    "men": 314,
+    "of": 617,
+    "twin": [
+     0.369,
+     0.275,
+     0.471
+    ],
+    "plain": [
+     1.894,
+     1.528,
+     2.291
+    ],
+    "anyone": [
+     2.045,
+     1.85,
+     2.251
+    ],
+    "finds_himself": {
+     "first": 0.137,
+     "top10": 0.357,
+     "chance10": 0.016,
+     "middle": 22.0
+    },
+    "passed": true
+   },
+   "ball": {
+    "men": 137,
+    "of": 257,
+    "twin": [
+     0.476,
+     0.3,
+     0.664
+    ],
+    "plain": [
+     1.761,
+     1.308,
+     2.32
+    ],
+    "anyone": [
+     2.079,
+     1.819,
+     2.367
+    ],
+    "finds_himself": {
+     "first": 0.219,
+     "top10": 0.504,
+     "chance10": 0.039,
+     "middle": 10.0
+    },
+    "passed": true
+   }
+  },
+  "test-bowl": {
+   "men": 507,
+   "through": "2026-11-27",
+   "card": {
+    "men": 240,
+    "of": 469,
+    "twin": [
+     0.173,
+     0.116,
+     0.236
+    ],
+    "plain": [
+     0.848,
+     0.688,
+     1.034
+    ],
+    "anyone": [
+     1.795,
+     1.678,
+     1.913
+    ],
+    "finds_himself": {
+     "first": 0.192,
+     "top10": 0.525,
+     "chance10": 0.021,
+     "middle": 9.0
+    },
+    "passed": true
+   },
+   "ball": {
+    "men": 90,
+    "of": 186,
+    "twin": [
+     0.741,
+     0.304,
+     1.28
+    ],
+    "plain": [
+     0.82,
+     0.502,
+     1.164
+    ],
+    "anyone": [
+     2.039,
+     1.673,
+     2.428
+    ],
+    "finds_himself": {
+     "first": 0.322,
+     "top10": 0.7,
+     "chance10": 0.054,
+     "middle": 3.0
+    },
+    "passed": false
+   }
+  },
+  "odi-bat": {
+   "men": 411,
+   "through": "2026-12-07",
+   "card": {
+    "men": 199,
+    "of": 403,
+    "twin": [
+     0.379,
+     0.261,
+     0.511
+    ],
+    "plain": [
+     1.431,
+     1.119,
+     1.765
+    ],
+    "anyone": [
+     1.963,
+     1.753,
+     2.205
+    ],
+    "finds_himself": {
+     "first": 0.236,
+     "top10": 0.477,
+     "chance10": 0.025,
+     "middle": 12.0
+    },
+    "passed": true
+   },
+   "ball": {
+    "men": 128,
+    "of": 265,
+    "twin": [
+     0.433,
+     0.223,
+     0.655
+    ],
+    "plain": [
+     1.436,
+     0.99,
+     1.91
+    ],
+    "anyone": [
+     1.855,
+     1.59,
+     2.198
+    ],
+    "finds_himself": {
+     "first": 0.281,
+     "top10": 0.594,
+     "chance10": 0.038,
+     "middle": 6.5
+    },
+    "passed": true
+   }
+  },
+  "odi-bowl": {
+   "men": 342,
+   "through": "2026-12-07",
+   "card": {
+    "men": 172,
+    "of": 336,
+    "twin": [
+     0.098,
+     0.044,
+     0.154
+    ],
+    "plain": [
+     0.989,
+     0.806,
+     1.185
+    ],
+    "anyone": [
+     1.853,
+     1.713,
+     1.993
+    ],
+    "finds_himself": {
+     "first": 0.093,
+     "top10": 0.477,
+     "chance10": 0.03,
+     "middle": 11.5
+    },
+    "passed": true
+   },
+   "ball": {
+    "men": 96,
+    "of": 201,
+    "twin": [
+     0.679,
+     0.352,
+     1.036
+    ],
+    "plain": [
+     1.541,
+     1.037,
+     2.086
+    ],
+    "anyone": [
+     2.112,
+     1.766,
+     2.513
+    ],
+    "finds_himself": {
+     "first": 0.167,
+     "top10": 0.594,
+     "chance10": 0.05,
+     "middle": 7.0
+    },
+    "passed": true
+   }
+  }
+ },
+ "next": {
+  "test-bat": {
+   "passed": false,
+   "miss": {
+    "model": 725.58,
+    "usual": 870.66,
+    "share": 849.65,
+    "alike": 793.27,
+    "twins alone": 731.81,
+    "model moved by twins": 708.93,
+    "state alone": 802.74,
+    "model moved by state": 716.87
+   },
+   "lead": [
+    -2.372,
+    -13.637,
+    8.508
+   ],
+   "style": [
+    2.77,
+    -2.502,
+    8.3
+   ],
+   "forecasts": 266,
+   "cuts": [
+    2010,
+    2014,
+    2018
+   ]
+  },
+  "test-bowl": {
+   "passed": false,
+   "miss": {
+    "model": 36.08,
+    "usual": 38.26,
+    "share": 38.98,
+    "alike": 33.2,
+    "twins alone": 36.13,
+    "model moved by twins": 36.09,
+    "state alone": 35.9,
+    "model moved by state": 35.89
+   },
+   "lead": [
+    -0.2,
+    -0.511,
+    0.114
+   ],
+   "style": [
+    -0.124,
+    -0.375,
+    0.12
+   ],
+   "forecasts": 214,
+   "cuts": [
+    2010,
+    2014,
+    2018
+   ]
+  },
+  "odi-bat": {
+   "passed": false,
+   "miss": {
+    "model": 701.1,
+    "usual": 805.88,
+    "share": 829.33,
+    "alike": 770.19,
+    "twins alone": 792.7,
+    "model moved by twins": 706.79,
+    "state alone": 808.74,
+    "model moved by state": 708.82
+   },
+   "lead": [
+    -11.214,
+    -21.106,
+    -0.577
+   ],
+   "style": [
+    -0.617,
+    -3.833,
+    2.773
+   ],
+   "forecasts": 339,
+   "cuts": [
+    2010,
+    2014,
+    2018
+   ]
+  },
+  "odi-bowl": {
+   "passed": false,
+   "miss": {
+    "model": 19.74,
+    "usual": 22.5,
+    "share": 21.34,
+    "alike": 21.66,
+    "twins alone": 22.43,
+    "model moved by twins": 19.8,
+    "state alone": 22.41,
+    "model moved by state": 20.12
+   },
+   "lead": [
+    -0.006,
+    -0.239,
+    0.222
+   ],
+   "style": [
+    0.175,
+    0.013,
+    0.328
+   ],
+   "forecasts": 286,
+   "cuts": [
+    2010,
+    2014,
+    2018
+   ]
+  }
+ }
+}

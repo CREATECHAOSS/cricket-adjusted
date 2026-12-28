@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M330 36V504" stroke="#33446e" stroke-width="2"/>
+<text x="300" y="71" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="end">South Africa</text>
+<path d="M426 62H810" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="610.4" cy="62.0" r="11" fill="#ffb27a"/>
+<text x="840" y="71" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">27%</text>
+<text x="300" y="123" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">India</text>
+<path d="M411 114H750" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="564.8" cy="114.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="123" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">23%</text>
+<text x="300" y="175" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">England</text>
+<path d="M349 166H589" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="453.3" cy="166.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="175" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">12%</text>
+<text x="300" y="227" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">New Zealand</text>
+<path d="M352 218H575" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="444.4" cy="218.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="227" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">11%</text>
+<text x="300" y="279" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Australia</text>
+<path d="M351 270H563" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="442.3" cy="270.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="279" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">11%</text>
+<text x="300" y="331" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Pakistan</text>
+<path d="M342 322H496" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="411.8" cy="322.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="331" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">8%</text>
+<text x="300" y="383" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Sri Lanka</text>
+<path d="M331 374H396" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="361.3" cy="374.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="383" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">3%</text>
+<text x="300" y="435" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Bangladesh</text>
+<path d="M331 426H390" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="354.4" cy="426.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="435" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">2%</text>
+<text x="300" y="487" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">West Indies</text>
+<path d="M330 478H378" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="347.9" cy="478.0" r="11" fill="#8fa6d8"/>
+<text x="840" y="487" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">2%</text>
+</svg>
