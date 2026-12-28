@@ -85,10 +85,6 @@ def apart(s):
     return s * s / 4 * np.array([[1, -1], [-1, 1]]) + 1e-6 * np.eye(2)
 
 
-def table(who, ph, v, n):
-    return np.bincount(who * J + ph, v, n * J).reshape(n, J)
-
-
 class Side:
     """One of the two models (`tot` or `wkt`): fitted on `d`, then brought up to date year by year with `learn`."""
 

@@ -151,6 +151,13 @@ def draws(m, n=2000, seed=0):
     return k, np.stack([np.bincount(r.integers(0, top, top), minlength=top) for _ in range(n)]).astype('float32')
 
 
+def boot_ratio(num, den, m, seed=0):
+    """Ratio of sums with whole matches redrawn."""
+    k, W = draws(m, seed=seed)
+    a, b = np.bincount(k, num, W.shape[1]), np.bincount(k, den, W.shape[1])
+    return a.sum() / b.sum(), *np.percentile((W @ a) / (W @ b), [2.5, 97.5])
+
+
 def slope(y, X, D):
     """Least squares through the centred columns X, with whole matches redrawn: the first column's slope and its 95% range."""
     k, W = D
