@@ -1,0 +1,30 @@
+{
+ "sure": 0.8,
+ "formats": {
+  "TEST": {
+   "sheets": 1816,
+   "sure": 1645,
+   "known": 215,
+   "right": 0.9488,
+   "sure_known": 187,
+   "sure_right": 0.9786
+  },
+  "ODI": {
+   "sheets": 4174,
+   "sure": 3741,
+   "known": 363,
+   "right": 0.9697,
+   "sure_known": 324,
+   "sure_right": 0.9877
+  },
+  "T20": {
+   "sheets": 14566,
+   "sure": 11361,
+   "known": 1066,
+   "right": 0.925,
+   "sure_known": 842,
+   "sure_right": 0.9762
+  }
+ },
+ "dropped": 58
+}
