@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'ledger/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'captains-call/index.html', 'ledger/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -87,6 +87,9 @@ EXTRAS = {
     'long-game': dict(steps=['scripts/long_game.py states', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
                       tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json'],
                       files=['scripts/long_model.py', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
+    'captains-call': dict(steps=['scripts/captain_page.py new'], tests='scripts/test_captains.py', scratch='.refresh/captain', needs='long-game',      # only the years since the last Test it has: the rest keep
+                          writes=['data/captains-call/calls.json', 'data/home/captains-call.svg'],
+                          files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
     'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 around', 'scripts/great_model.py ODI around'], 'scripts/great_tests.py', 'scripts/great_build.py'],
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game', every=28,          # every chance in it moves a little each time: 12 MB
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],

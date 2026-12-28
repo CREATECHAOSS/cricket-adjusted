@@ -1,0 +1,377 @@
+{
+ "years": [
+  2017,
+  2026
+ ],
+ "right": {
+  "third": {
+   "n": 95,
+   "said": [
+    78.7,
+    18.8,
+    2.6
+   ],
+   "was": [
+    72.6,
+    25.3,
+    2.1
+   ],
+   "points": [
+    -2.77,
+    -7.37,
+    1.47
+   ],
+   "win": [
+    -6.02,
+    -13.88,
+    1.34
+   ],
+   "draw": [
+    6.5,
+    -0.84,
+    14.43
+   ],
+   "ahead": [
+    0.12,
+    0.012,
+    0.213
+   ],
+   "slope": [
+    1.087,
+    0.611,
+    2.235
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "passed": true,
+   "all": 97
+  },
+  "first": {
+   "n": 57,
+   "said": [
+    68.3,
+    26.2,
+    5.5
+   ],
+   "was": [
+    71.9,
+    22.8,
+    5.3
+   ],
+   "points": [
+    1.95,
+    -4.72,
+    8.51
+   ],
+   "win": [
+    3.63,
+    -7.71,
+    14.19
+   ],
+   "draw": [
+    -3.37,
+    -13.53,
+    8.06
+   ],
+   "ahead": [
+    0.132,
+    0.043,
+    0.22
+   ],
+   "slope": [
+    1.517,
+    0.099,
+    3.64
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "passed": true,
+   "all": 64
+  },
+  "ask": {
+   "n": 35,
+   "said": [
+    92.0,
+    7.6,
+    0.4
+   ],
+   "was": [
+    85.7,
+    11.4,
+    2.9
+   ],
+   "points": [
+    -4.37,
+    -11.61,
+    1.59
+   ],
+   "win": [
+    -6.26,
+    -17.2,
+    3.21
+   ],
+   "draw": [
+    3.79,
+    -4.49,
+    13.91
+   ],
+   "ahead": [
+    0.209,
+    0.127,
+    0.336
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true
+   },
+   "passed": true
+  },
+  "bat": {
+   "n": 38,
+   "said": [
+    93.6,
+    4.5,
+    1.9
+   ],
+   "was": [
+    94.7,
+    5.3,
+    0.0
+   ],
+   "points": [
+    1.55,
+    -2.49,
+    4.66
+   ],
+   "win": [
+    1.18,
+    -6.8,
+    7.15
+   ],
+   "draw": [
+    0.73,
+    -5.09,
+    8.69
+   ],
+   "ahead": [
+    0.009,
+    -0.04,
+    0.05
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true
+   },
+   "passed": true
+  }
+ },
+ "caution": {
+  "third": {
+   "n": 95,
+   "early": [
+    0.42,
+    0.19,
+    0.74
+   ],
+   "late": [
+    0.28,
+    0.06,
+    0.55
+   ],
+   "net": [
+    -0.14,
+    -0.53,
+    0.16
+   ],
+   "bent": {
+    "as it is": -0.12,
+    "15 overs less": 0.47,
+    "15 overs more": -0.67,
+    "15% more runs": -0.18,
+    "a draw worth a third": 0.41
+   },
+   "says": "can't tell",
+   "over_1": {
+    "late": 14,
+    "early": 14
+   }
+  },
+  "first": {
+   "n": 57,
+   "early": [
+    1.44,
+    1.04,
+    1.98
+   ],
+   "late": [
+    -0.16,
+    -0.4,
+    0.0
+   ],
+   "net": [
+    -1.6,
+    -2.14,
+    -1.21
+   ],
+   "bent": {
+    "as it is": -1.4,
+    "15 overs less": -1.18,
+    "15 overs more": -1.6,
+    "15% more runs": -1.72,
+    "a draw worth a third": -1.17
+   },
+   "says": "too bold",
+   "over_1": {
+    "late": 0,
+    "early": 24
+   },
+   "withdrawn": {
+    "why": "The odds hardly ever say close in a first innings, so the verdict was settled before any captain chose.",
+    "positions": 1647,
+    "close_better": 0.0036
+   }
+  }
+ },
+ "follow": {
+  "n": 73,
+  "asked": 35,
+  "better": [
+   -2.22,
+   -2.56,
+   -1.93
+  ],
+  "lost": {
+   "ask": [
+    1.74,
+    1.4,
+    2.11
+   ],
+   "bat": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "gap": [
+   -1.91,
+   -5.31,
+   0.65
+  ]
+ },
+ "captains": {
+  "captains": 14,
+  "declarations": 153,
+  "r": 0.035,
+  "chance": 0.54,
+  "p": 0.485,
+  "passed": false
+ },
+ "toss": {
+  "n": 730,
+  "went": 394,
+  "gain": [
+   0.1,
+   -5.63,
+   5.97
+  ],
+  "passed": false
+ },
+ "first_run": {
+  "phantoms": 9,
+  "same": true,
+  "third": {
+   "n": 97,
+   "said": [
+    77.5,
+    18.9,
+    3.6
+   ],
+   "was": [
+    72.2,
+    24.7,
+    3.1
+   ],
+   "points": [
+    -2.39,
+    -7.09,
+    2.34
+   ],
+   "win": [
+    -5.32,
+    -13.12,
+    2.52
+   ],
+   "draw": [
+    5.85,
+    -1.73,
+    13.62
+   ],
+   "ahead": [
+    0.112,
+    -0.022,
+    0.228
+   ],
+   "slope": [
+    0.886,
+    0.394,
+    1.844
+   ],
+   "rules": {
+    "a": true,
+    "b": true,
+    "c": true,
+    "d": true
+   },
+   "passed": true,
+   "all": 103
+  },
+  "caution": {
+   "n": 97,
+   "early": [
+    0.56,
+    0.3,
+    0.95
+   ],
+   "late": [
+    0.26,
+    0.09,
+    0.46
+   ],
+   "net": [
+    -0.29,
+    -0.73,
+    0.09
+   ],
+   "bent": {
+    "as it is": -0.26,
+    "15 overs less": 0.31,
+    "15 overs more": -0.81,
+    "15% more runs": -0.35,
+    "a draw worth a third": 0.29
+   },
+   "says": "can't tell",
+   "over_1": {
+    "late": 13,
+    "early": 16
+   }
+  },
+  "captains": {
+   "captains": 14,
+   "declarations": 154,
+   "r": 0.068,
+   "chance": 0.549,
+   "p": 0.425,
+   "passed": false
+  }
+ }
+}
