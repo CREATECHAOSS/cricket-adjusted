@@ -44,7 +44,7 @@
   let D, T, man, what = 'R', kind = 'war';
 
   function chart(g, k) {
-    const {real, fan, total} = lines(g, k), W = 720, H = 300, L = 48, R = 116, TOP = 14, B = 30;
+    const {real, fan, total} = lines(g, k), small = root.innerWidth < 600, W = small ? 360 : 720, H = small ? 250 : 300, L = 50, R = small ? 84 : 116, TOP = 14, B = 30;
     const x0 = real[0][0], x1 = Math.max(real[real.length - 1][0], g.to + 1), most = Math.max(total + lost(g, k)[2], 1) * 1.04;
     const X = (y) => L + (W - L - R) * (y - x0) / (x1 - x0), Y = (v) => TOP + (H - TOP - B) * (1 - v / most), path = (p) => p.map(([y, v], i) => `${i ? 'L' : 'M'}${X(y).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
     const step = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000].find((s) => most / s <= 5) || 10000, marks = [];
@@ -55,7 +55,7 @@
       [...new Set([x0, g.from, g.to + 1, x1])].filter((y, i, a) => !i || X(y) - X(a[i - 1]) > 34).map((y) => `<text class="is-soft" x="${X(y)}" y="${H - 8}" text-anchor="middle">${y}</text>`).join('') +
       `<path d="${path(fan[0])}${path([...fan[2]].reverse()).replace('M', 'L')}Z" fill="var(--accent)" opacity=".16"/>` +
       `<path d="${path(real)}" fill="none" stroke="var(--series-2)" stroke-width="2.4" stroke-linejoin="round"/><path d="${path(fan[1])}" fill="none" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"/>` +
-      `<text class="is-him" x="${W - R + 8}" y="${Y(mid) + 4 - gap / 2}">About ${num(mid)}</text><text x="${W - R + 8}" y="${Y(total) + 4 + gap / 2}">${num(total)} real</text></svg>`;
+      `<text class="is-him" x="${W - R + 8}" y="${Y(mid) + 4 - gap / 2}">${small ? '' : 'About '}${num(mid)}${small ? '?' : ''}</text><text x="${W - R + 8}" y="${Y(total) + 4 + gap / 2}">${num(total)} real</text></svg>`;
   }
 
   const NO = {
@@ -151,6 +151,8 @@
     record15(); most(); trust();
     ['ly-man', 'ly-record', 'ly-most', 'ly-trust'].forEach((id) => { $(id).hidden = false; });
     $('ly-wait').remove();
+    let wide = root.innerWidth >= 600;
+    root.addEventListener('resize', () => { if (wide !== (root.innerWidth >= 600)) { wide = !wide; draw(); } });
     root.addEventListener('hashchange', () => { const g = asked(); if (g && g.id !== man.id) jump(g); });
     $('ly-q').addEventListener('input', () => {
       const f = found($('ly-q').value);

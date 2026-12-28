@@ -1,4 +1,5 @@
 """Checks The Lost Years: the sums on made-up careers, and the published files: python -m unittest discover -s scripts -p test_lost.py"""
+import importlib.util
 import json
 import subprocess
 import unittest
@@ -12,6 +13,9 @@ import lost_model as lm
 import lost_test as lt
 
 DATA = Path(__file__).resolve().parent.parent / 'data' / 'lost-years'
+
+FOREST = importlib.util.find_spec('sklearn')
+forest = unittest.skipUnless(FOREST, 'needs scikit-learn')
 
 
 def world(men=160, Y=50, seed=0):
@@ -33,7 +37,8 @@ class Model(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.c = world()
-        cls.f = lm.Filler(cls.c, np.arange(80), trees=30)
+        cls.f = lm.Filler(cls.c, np.arange(80), trees=30) if FOREST else None
+        cls.curve = {k: lm.ageing(cls.c, np.arange(80), k) for k in ('runs', 'w')}
 
     def test_nothing_from_inside_the_gap_or_hidden_after_it_is_used(self):
         q = lm.windows(self.c, np.arange(80, 160)).iloc[::40]
@@ -41,14 +46,15 @@ class Model(unittest.TestCase):
             d = world()
             for r in (q[q.back] if case == 'back' else q).itertuples():
                 one = q.loc[[r.Index]]
-                a = lm.facts(self.c, one, case, self.f.curve)
+                a = lm.facts(self.c, one, case, self.curve)
                 for v in (d.m, d.runs, d.w):
                     v[r.p, r.a:r.b if case == 'back' else None] = 77
-                b = lm.facts(d, one, case, self.f.curve)
+                b = lm.facts(d, one, case, self.curve)
                 np.testing.assert_allclose(a, b)
                 for k in ('m', 'runs', 'w'):
                     getattr(d, k)[r.p] = getattr(self.c, k)[r.p]
 
+    @forest
     def test_draws_are_near_the_truth_and_ranges_hold(self):
         q = lm.windows(self.c, np.arange(80, 160)).iloc[::7]
         z = self.f.fill(q, 'blind', 'runs', 500)[:, :, 1]
@@ -56,6 +62,7 @@ class Model(unittest.TestCase):
         self.assertGreater(((q.R >= lo) & (q.R <= hi)).mean(), .65)
         self.assertLess(abs(z.mean() / q.R.mean() - 1), .25)
 
+    @forest
     def test_nobody_is_filled_in_from_his_own_career(self):
         q = lm.windows(self.c, np.arange(80)).iloc[:3]
         for (_, w), p in zip(self.f.like(q, 'blind', 'runs'), q.p):

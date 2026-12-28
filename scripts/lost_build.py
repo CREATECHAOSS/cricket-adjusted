@@ -57,7 +57,7 @@ BANNED = [
     ('John Dyson', 1985, 1988, 'Banned three years for joining the 1985–86 tour of South Africa', REBEL),
     ('Rodney Hogg', 1985, 1988, 'Banned three years for joining the 1985–86 tour of South Africa', REBEL),
     ('Chris Broad', 1990, 1993, 'Banned for joining the 1990 tour of South Africa', CI + 'story/the-apartheid-tour-that-turned-sour-616889'),
-    ('Hansie Cronje', 2001, 2009, 'Banned for life in 2000 after admitting taking money from bookmakers; he died in 2002', W + 'List_of_cricketers_banned_for_corruption'),
+    ('Hansie Cronje', 2001, 2009, 'Banned for life in 2000 after admitting match-fixing and dealings with bookmakers; he died in 2002', W + 'List_of_cricketers_banned_for_corruption'),
     ('Mohammad Azharuddin', 2001, 2009, 'Banned for life in 2000 for match-fixing; a court overturned it in 2012', W + 'List_of_cricketers_banned_for_corruption'),
     ('Saleem Malik', 2000, 2008, 'Banned for life in 2000 for match-fixing; overturned in 2008', W + 'List_of_cricketers_banned_for_corruption'),
     ('Salman Butt', 2011, 2016, 'Banned for spot-fixing: ten years, five of them suspended', 'https://www.aljazeera.com/amp/sports/2011/2/5/pakistan-trio-handed-long-bans'),

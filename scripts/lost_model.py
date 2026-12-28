@@ -19,7 +19,6 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
 
 from career_data import load
 
@@ -114,6 +113,7 @@ def facts(c, q, case, curve):
 
 class Filler:
     def __init__(self, c, men, leaf=12, trees=200, cases=CASES, seed=0):
+        from sklearn.ensemble import RandomForestRegressor                                  # not on GitHub's checker, which only reads the results
         self.c, self.curve = c, {k: ageing(c, men, k) for k in ('runs', 'w')}
         self.at = {}
         q = windows(c, men)
