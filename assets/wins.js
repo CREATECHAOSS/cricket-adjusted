@@ -178,9 +178,9 @@
     const box = $('man');
     if (!S.on) { box.innerHTML = '<p class="wn-wait">Pick a player in the table or the chart above.</p>'; return; }
     const m = S.on.m, c = C.career(m, S.view, S.w);
-    if (!c) { box.innerHTML = `<h3 class="wn-name">${esc(m.name)}</h3><p class="wn-says">He has fewer than 10 ${C.LABEL[S.view]}. Choose “All three” to see the rest of his career.</p>`; return; }
+    if (!c) { box.innerHTML = `<h3 class="wn-name" data-slug="${m.slug}">${esc(m.name)}</h3><p class="wn-says">He has fewer than 10 ${C.LABEL[S.view]}. Choose “All three” to see the rest of his career.</p>`; return; }
     const rows = C.board(g, {list: 'careers', view: S.view, w: S.w}), r = rows.find((x) => x.m === m), side = m.teams[0], sure = c.wins - c.half > 0 ? '' : c.wins + c.half < 0 ? '' : ' The range includes zero, so he may have been no better than a stand-in.';
-    box.innerHTML = `<h3 class="wn-name">${esc(m.name)}<small>${esc(m.teams.join(', '))}, ${years(c)}. ${th(r.place)} of ${num(rows.length)} ${S.view === 'ALL' ? 'players' : `in ${C.LABEL[S.view]}`}.</small></h3>` +
+    box.innerHTML = `<h3 class="wn-name" data-slug="${m.slug}">${esc(m.name)}<small>${esc(m.teams.join(', '))}, ${years(c)}. ${th(r.place)} of ${num(rows.length)} ${S.view === 'ALL' ? 'players' : `in ${C.LABEL[S.view]}`}.</small></h3>` +
       `<p class="wn-says">Against an ordinary stand-in he was worth <b>${range(c)} wins</b> in ${num(c.n)} matches: ${fix(c.bat)} with the bat and ${fix(c.bowl)} with the ball.${sure}</p>` +
       `<div class="wn-out">${C.FORMATS.filter((f) => (S.view === 'ALL' || f === S.view) && m.f[f]).map((f) => {
         const o = C.without(m, f), diff = Math.abs(o.own), bar = [['won', o.kept, 'won anyway'], ['his', o.gone, 'won because of him'], ['drew', o.drew, 'drawn or tied'], ['lost', o.lost, 'lost']];

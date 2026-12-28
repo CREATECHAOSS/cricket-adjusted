@@ -42,9 +42,15 @@ def press(page, name, wait=0):
 
 def home(page, shot):
     shot('top')
-    page.locator('.nav-more summary').click()
-    shot('menu')
+    menus = page.locator('.nav-more')
+    for i in range(menus.count()):
+        menus.nth(i).locator('summary').click()         # opening one shuts the last
+        assert page.locator('.nav-more[open]').count() == 1
+        box, size = menus.nth(i).locator('> div').bounding_box(), page.viewport_size
+        assert box['x'] >= 0 and box['x'] + box['width'] <= size['width'] and box['y'] + box['height'] <= size['height'], f'menu {i + 1} runs off the screen: {box}'
+        shot(f'menu{i + 1}')
     page.keyboard.press('Escape')
+    assert page.locator('.nav-more[open]').count() == 0
     page.evaluate(SCROLL)                   # pictures load as they come near the screen
     page.wait_for_timeout(1500)
     shot('all', full_page=True)
@@ -420,6 +426,21 @@ def wins(page, shot):
     shot('t20is', full_page=True)
 
 
+def grounds(page, shot):
+    page.locator('#gr-rows button').first.wait_for()
+    page.wait_for_timeout(400)
+    shot('t20', full_page=True)
+    page.locator('#gr-other').select_option('dubai')
+    page.get_by_role('button', name='Scoring speed').click()
+    page.locator('#ground').scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    shot('against')
+    press(page, 'Tests')
+    page.get_by_role('button', name='Bat first and win').click()
+    page.wait_for_timeout(300)
+    shot('tests', full_page=True)
+
+
 def sides(page, shot):
     page.locator('#gs-best button').first.wait_for()
     shot('odis', full_page=True)
@@ -536,6 +557,15 @@ def careers(page, shot):
     page.locator('#cf-when button').nth(1).click()
     page.wait_for_timeout(500)
     shot('gill', full_page=True)
+    page.locator('.more-him a', has_text='Matches he won').click()          # follow him to another page, and on to a third
+    page.locator('.wn-name', has_text='Shubman Gill').wait_for()
+    page.locator('.more-him').scroll_into_view_if_needed()
+    page.wait_for_timeout(800)
+    shot('gill-wins')
+    page.locator('.more-him a', has_text='His Tests').click()
+    page.locator('.viz-spotlight-name', has_text='Shubman Gill').wait_for()
+    page.locator('.more-him').scroll_into_view_if_needed()
+    shot('gill-tests')
 
 
 def stat_machine(page, shot):
@@ -562,7 +592,7 @@ def stat_machine(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

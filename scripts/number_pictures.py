@@ -1,10 +1,11 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,sides,long-game}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,sides,long-game}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
 tests       every Test batter with 50 innings or more, by average adjusted for his time: one dot each, stacked
 white-ball  every IPL batter with 300 balls or more: balls faced across, Runs Added up
 wins        the nine men who won their sides the most matches in Tests, ODIs and T20Is together, with the range on each
+grounds     what an ordinary T20 side makes batting first at nine well-known grounds, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
@@ -12,6 +13,7 @@ leagues     the league ladder: how far each T20 league's players are behind the 
 from collections import defaultdict
 from html import escape
 import json
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,6 +102,21 @@ def wins():
     return svg(parts)
 
 
+def grounds():
+    d = read('data/grounds/grounds.json')
+    par = lambda v: d['meta']['rates']['T20']['total'] * math.exp(d['meta']['pull'] * v / 1000)
+    seen = {g['id']: (g['name'], *g['f']['T20']['v']['runs']['now']) for g in d['grounds'] if 'T20' in g['f']}
+    rows = sorted((seen[i] for i in ('chinnaswamy', 'jaipur', 'oval', 'wankhede', 'mcg', 'newlands', 'lords', 'chepauk', 'dubai')), key=lambda r: -r[1])
+    lo, hi = min(par(v - h) for _, v, h in rows), max(par(v + h) for _, v, h in rows)
+    x = lambda v: 400 + 420 * (v - lo) / (hi - lo)
+    parts = [f'<path d="M{x(par(0)):.0f} 36V504" stroke="{LINE}" stroke-width="2"/>']
+    for i, (name, v, h) in enumerate(rows):
+        y, col = 62 + i * 52, PEACH if i in (0, len(rows) - 1) else SOFT
+        parts += [text(330, y + 9, name.replace(' Stadium', '').replace(' International', ''), 26, PEACH if col == PEACH else WHITE, 'end'), f'<path d="M{x(par(v - h)):.0f} {y}H{x(par(v + h)):.0f}" stroke="{col}" stroke-width="7" stroke-linecap="round" opacity=".45"/>',
+                  dot(x(par(v)), y, 11, col), text(850, y + 9, f'{par(v):.0f}', 26, col)]
+    return svg(parts)
+
+
 def sides():
     d = read('data/sides/odi.json')
     n = max(q for l in d['line'].values() for q, _, _ in l)
@@ -131,7 +148,7 @@ def long_game():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('sides', sides), ('long-game', long_game)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('sides', sides), ('long-game', long_game)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
