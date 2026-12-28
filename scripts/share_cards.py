@@ -32,6 +32,7 @@ CARDS = {
     'selectors': ('selectors/', 'Would the numbers pick a better side?', 'Every international side since 1990 beside the men left out.', '• 1 W • 2 1'),
     'stat-machine': ('stat-machine/', 'Which cricket stats are real?', '50,000 made up by a program, every one tested on 4.5 million balls.', '• • 1 • 4 •'),
     'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
+    'getting-in': ('getting-in/', 'In a T20, staying in doesn’t make you safer', 'How hard each batter is to shift, and what his wicket is worth.', '• 1 • 4 6 W'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
 }
 PAPER, INK, MUTED, LINE, ACCENT, WHITE = '#F7F4EC', '#2B2A27', '#6B6963', '#D9D3C4', '#B5432A', '#FFFFFF'
