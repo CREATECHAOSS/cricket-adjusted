@@ -37,6 +37,7 @@ def facts():
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
+    out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
@@ -596,6 +597,32 @@ def collapse_page(body, repo):
            'FASTER': f"Wickets fell {t['TEST']['faster']:.0f}% faster in Tests and {t['ODI']['faster']:.0f}% faster in ODIs of 2022 to 2026 than the model expected from earlier years. The white-ball counts of collapses above allow for that. We added this step after seeing the results: without it, ODIs had {t['ODI']['real']} against {t['ODI']['as fitted'][0]:.0f}, more than luck gives."}
     body = re.sub(r'\{\{CO_(\w+)\}\}', lambda x: str(say[x[1]]), body)
     files = dict(page=f'../data/collapse/page.json?v={ver("data/collapse/page.json")}', innings=f'../data/collapse/innings.json?v={ver("data/collapse/innings.json")}', after={g: c[g]['near'][:3] for g in ('TEST', 'ODI', 'T20')})
+def wtc_page(body, repo):
+    """The Road to the Final: assets/wtc.js draws data/wtc/live.json, and assets/wtc-core.js plays the rest out in the browser."""
+    for asset in ('assets/theme.css', 'assets/wtc-core.js', 'assets/wtc.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c, z, t = (json.load(open(f, encoding='utf-8')) for f in ('data/wtc/live.json', 'data/wtc/check.json', 'data/wtc/cycles.json', 'data/ledger/check.json'))
+    assert c['passed'] and all(v['ours'] < min(v['table'], v['equal']) for v in c['by'].values())                                # the words below say so
+    s, p = d['C']['sides'], d['say']['final']
+    pct = lambda v: 'under 1%' if v < .01 else 'over 99%' if v > .995 else f'{100 * v:.0f}%'
+    order = [i for i in sorted(range(len(s)), key=lambda i: -p[i]) if p[i] >= .02]
+    join = lambda v, w='and': v[0] if len(v) == 1 else f'{", ".join(v[:-1])} {w} {v[-1]}'
+    done = not d['tests']
+    state = f'{join([s[i] for i in order])} are through.' if done else f'{s[order[0]]} have a {pct(p[order[0]])} chance of getting there' + (f', {join([f"{s[i]} {pct(p[i])}" for i in order[1:]])}.' if order[1:] else '.')
+    docked = collections.Counter()
+    for x in z['cycles'][d['cycle']]['tests']:
+        docked.update({a: n for a, n in x['docked']})
+    loose = sorted({f'{x["home"]} v {x["away"]}' for x in z['cycles'][d['cycle']]['tests'] if x.get('month') and not x.get('off')})
+    late = [f'{s[d["C"]["tests"][k]["h"]]} v {s[d["C"]["tests"][k]["a"]]}' for k in d['late']]
+    more = sum(abs(a['points'] - z['cycles'][d['cycle']]['published'][a['side']]['points']) for a in d['table'])
+    say = {'LAST': front.day(d['last']), 'FINAL': f'{d["final"]["venue"]}, in {d["final"]["when"]}', 'PLAYS': f'{d["plays"]:,}', 'SAY': state, 'TESTS': f'{t["matches"]["TEST"]["matches"]}', 'READ': front.day(z['read']),
+           'TEST': f'We stopped each of the last three championships when a quarter, half, three quarters and nine tenths of its Tests had been played, and used only what was known then. The rule was written before we looked. '
+                   f'Our chances of reaching the final were closer to what happened than two simple guesses, in all three.',
+           'MARKS': ''.join(f'<tr><th scope="row">{n.replace("-", "–")}</th>' + ''.join(f'<td class="is-n">{v[k]:.3f}</td>' for k in ('ours', 'equal', 'table')) + '</tr>' for n, v in [*c['by'].items(), ('All three', c['all'])]),
+           'LATE': ('Still missing: ' + join(late) + '.') if late else 'Our table was checked against the published one, and matched it.' if not more else 'Our table matched the published one when we last checked, and has moved on since.',
+           'DOCKED': join([f'{k} {n}' for k, n in docked.most_common()]), 'LOOSE': (f'{join(loose)} had no dates or grounds yet, so we put {"it" if len(loose) == 1 else "them"} last.') if loose and not done else '',
+           'SHARED': pct(sum(d['say']['shared']) / 2)}
+    body = re.sub(r'\{\{WT_(\w+)\}\}', lambda x: say[x[1]], body)
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -611,6 +638,16 @@ def collapse_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['collapse'])}
+<title>The Road to the Final: who will play for the 2027 Test Championship?</title>
+<meta name="description" content="Every side’s chance of reaching the 2027 World Test Championship final, how much each Test left matters, and a what-if: set the results and see the table and the chances change.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WTC_DATA = '../data/wtc/live.json?v={ver("data/wtc/live.json")}';</script>
+</head>
+<body>
+{nav_html('wtc')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['wtc'])}
 </main>
 </body>
 </html>
@@ -1245,7 +1282,9 @@ if __name__ == '__main__':
     open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
-    open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    open('collapse/index.html',     os.makedirs('wtc', exist_ok=True)
+    y = wtc_page(open('src/wtc_page.html', encoding='utf-8').read(), repo)
+    open('wtc/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('ledger', exist_ok=True)
     y = ledger_page(open('src/ledger_page.html', encoding='utf-8').read(), repo)
     open('ledger/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

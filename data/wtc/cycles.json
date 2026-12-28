@@ -1,0 +1,2726 @@
+{
+ "read": "2026-12-28",
+ "source": "Wikipedia, \"2025–2027 World Test Championship\" and the pages of the three before it, which cite the ICC and ESPNcricinfo",
+ "cycles": {
+  "2019-21": {
+   "tests": [
+    {
+     "date": "2019-08-01",
+     "home": "England",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Edgbaston, Birmingham",
+     "docked": []
+    },
+    {
+     "date": "2019-08-14",
+     "home": "England",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2019-08-22",
+     "home": "England",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2019-09-04",
+     "home": "England",
+     "away": "Australia",
+     "n": 4,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2019-09-12",
+     "home": "England",
+     "away": "Australia",
+     "n": 5,
+     "venue": "The Kia Oval, London",
+     "docked": []
+    },
+    {
+     "date": "2019-08-14",
+     "home": "Sri Lanka",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2019-08-22",
+     "home": "Sri Lanka",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "P. Sara Oval, Colombo",
+     "docked": []
+    },
+    {
+     "date": "2019-08-22",
+     "home": "West Indies",
+     "away": "India",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2019-08-30",
+     "home": "West Indies",
+     "away": "India",
+     "n": 2,
+     "venue": "Sabina Park, Kingston",
+     "docked": []
+    },
+    {
+     "date": "2019-10-02",
+     "home": "India",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Dr. Y. S. Rajasekhara Reddy ACA–VDCA Cricket Stadium, Visakhapatnam",
+     "docked": []
+    },
+    {
+     "date": "2019-10-10",
+     "home": "India",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Maharashtra Cricket Association Stadium, Pune",
+     "docked": []
+    },
+    {
+     "date": "2019-10-19",
+     "home": "India",
+     "away": "South Africa",
+     "n": 3,
+     "venue": "JSCA International Stadium Complex, Ranchi",
+     "docked": []
+    },
+    {
+     "date": "2019-11-14",
+     "home": "India",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Holkar Stadium, Indore",
+     "docked": []
+    },
+    {
+     "date": "2019-11-22",
+     "home": "India",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Eden Gardens, Kolkata",
+     "docked": []
+    },
+    {
+     "date": "2019-11-21",
+     "home": "Australia",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2019-11-29",
+     "home": "Australia",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2019-12-11",
+     "home": "Pakistan",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2019-12-19",
+     "home": "Pakistan",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "National Stadium, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2019-12-12",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Perth Stadium, Perth",
+     "docked": []
+    },
+    {
+     "date": "2019-12-26",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2020-01-03",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 3,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2019-12-26",
+     "home": "South Africa",
+     "away": "England",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2020-01-03",
+     "home": "South Africa",
+     "away": "England",
+     "n": 2,
+     "venue": "PPC Newlands, Cape Town",
+     "docked": []
+    },
+    {
+     "date": "2020-01-16",
+     "home": "South Africa",
+     "away": "England",
+     "n": 3,
+     "venue": "St George's Park Cricket Ground, Port Elizabeth",
+     "docked": []
+    },
+    {
+     "date": "2020-01-24",
+     "home": "South Africa",
+     "away": "England",
+     "n": 4,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": [
+      [
+       "South Africa",
+       6
+      ]
+     ]
+    },
+    {
+     "date": "2020-02-07",
+     "home": "Pakistan",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2020-04-05",
+     "home": "Pakistan",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "National Stadium, Karachi",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2020-02-21",
+     "home": "New Zealand",
+     "away": "India",
+     "n": 1,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2020-02-29",
+     "home": "New Zealand",
+     "away": "India",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2020-06-11",
+     "home": "Bangladesh",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chattogram",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2020-06-19",
+     "home": "Bangladesh",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2020-07-08",
+     "home": "England",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Rose Bowl, Southampton",
+     "docked": []
+    },
+    {
+     "date": "2020-07-16",
+     "home": "England",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2020-07-24",
+     "home": "England",
+     "away": "West Indies",
+     "n": 3,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2020-08-05",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2020-08-13",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Rose Bowl, Southampton",
+     "docked": []
+    },
+    {
+     "date": "2020-08-21",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 3,
+     "venue": "Rose Bowl, Southampton",
+     "docked": []
+    },
+    {
+     "date": "2020-08-28",
+     "month": true,
+     "home": "Bangladesh",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2020-08-28",
+     "month": true,
+     "home": "Bangladesh",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2020-12-03",
+     "home": "New Zealand",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Seddon Park, Hamilton",
+     "docked": []
+    },
+    {
+     "date": "2020-12-11",
+     "home": "New Zealand",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2020-12-17",
+     "home": "Australia",
+     "away": "India",
+     "n": 1,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2020-12-26",
+     "home": "Australia",
+     "away": "India",
+     "n": 2,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": [
+      [
+       "Australia",
+       4
+      ]
+     ]
+    },
+    {
+     "date": "2021-01-07",
+     "home": "Australia",
+     "away": "India",
+     "n": 3,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2021-01-15",
+     "home": "Australia",
+     "away": "India",
+     "n": 4,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2020-12-26",
+     "home": "New Zealand",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Bay Oval, Mount Maunganui",
+     "docked": []
+    },
+    {
+     "date": "2021-01-03",
+     "home": "New Zealand",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2020-12-26",
+     "home": "South Africa",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2021-01-03",
+     "home": "South Africa",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": []
+    },
+    {
+     "date": "2021-01-14",
+     "home": "Sri Lanka",
+     "away": "England",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2021-01-22",
+     "home": "Sri Lanka",
+     "away": "England",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2021-01-26",
+     "home": "Pakistan",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "National Stadium, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2021-02-04",
+     "home": "Pakistan",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2021-02-03",
+     "home": "Bangladesh",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chattogram",
+     "docked": []
+    },
+    {
+     "date": "2021-02-11",
+     "home": "Bangladesh",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2021-02-05",
+     "home": "India",
+     "away": "England",
+     "n": 1,
+     "venue": "M. A. Chidambaram Stadium, Chennai",
+     "docked": []
+    },
+    {
+     "date": "2021-02-13",
+     "home": "India",
+     "away": "England",
+     "n": 2,
+     "venue": "M. A. Chidambaram Stadium, Chennai",
+     "docked": []
+    },
+    {
+     "date": "2021-02-24",
+     "home": "India",
+     "away": "England",
+     "n": 3,
+     "venue": "Narendra Modi Stadium, Ahmedabad",
+     "docked": []
+    },
+    {
+     "date": "2021-03-04",
+     "home": "India",
+     "away": "England",
+     "n": 4,
+     "venue": "Narendra Modi Stadium, Ahmedabad",
+     "docked": []
+    },
+    {
+     "date": "2021-03-28",
+     "month": true,
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 1,
+     "venue": "",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2021-03-28",
+     "month": true,
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 2,
+     "venue": "",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2021-03-28",
+     "month": true,
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 3,
+     "venue": "",
+     "docked": [],
+     "off": true
+    },
+    {
+     "date": "2021-03-21",
+     "home": "West Indies",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2021-03-29",
+     "home": "West Indies",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2021-04-21",
+     "home": "Sri Lanka",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Pallekele International Cricket Stadium, Kandy",
+     "docked": []
+    },
+    {
+     "date": "2021-04-29",
+     "home": "Sri Lanka",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Pallekele International Cricket Stadium, Kandy",
+     "docked": []
+    },
+    {
+     "date": "2021-06-10",
+     "home": "West Indies",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Daren Sammy Cricket Ground, Gros Islet",
+     "docked": []
+    },
+    {
+     "date": "2021-06-18",
+     "home": "West Indies",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Daren Sammy Cricket Ground, Gros Islet",
+     "docked": [
+      [
+       "West Indies",
+       6
+      ]
+     ]
+    }
+   ],
+   "published": {
+    "Australia": {
+     "won": 8,
+     "lost": 4,
+     "drawn": 2,
+     "docked": 4,
+     "contested": 480,
+     "points": 332,
+     "pct": 69.2
+    },
+    "Bangladesh": {
+     "won": 0,
+     "lost": 6,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 420,
+     "points": 20,
+     "pct": 4.8
+    },
+    "England": {
+     "won": 11,
+     "lost": 7,
+     "drawn": 3,
+     "docked": 0,
+     "contested": 720,
+     "points": 442,
+     "pct": 61.4
+    },
+    "India": {
+     "won": 12,
+     "lost": 4,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 720,
+     "points": 520,
+     "pct": 72.2
+    },
+    "New Zealand": {
+     "won": 7,
+     "lost": 4,
+     "drawn": 0,
+     "docked": 0,
+     "contested": 600,
+     "points": 420,
+     "pct": 70.0
+    },
+    "Pakistan": {
+     "won": 4,
+     "lost": 5,
+     "drawn": 3,
+     "docked": 0,
+     "contested": 660,
+     "points": 286,
+     "pct": 43.3
+    },
+    "South Africa": {
+     "won": 5,
+     "lost": 8,
+     "drawn": 0,
+     "docked": 6,
+     "contested": 600,
+     "points": 264,
+     "pct": 44.0
+    },
+    "Sri Lanka": {
+     "won": 2,
+     "lost": 6,
+     "drawn": 4,
+     "docked": 0,
+     "contested": 720,
+     "points": 200,
+     "pct": 27.8
+    },
+    "West Indies": {
+     "won": 3,
+     "lost": 8,
+     "drawn": 2,
+     "docked": 6,
+     "contested": 720,
+     "points": 194,
+     "pct": 26.9
+    }
+   }
+  },
+  "2021-23": {
+   "tests": [
+    {
+     "date": "2021-08-04",
+     "home": "England",
+     "away": "India",
+     "n": 1,
+     "venue": "Trent Bridge, Nottingham",
+     "docked": [
+      [
+       "England",
+       2
+      ],
+      [
+       "India",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2021-08-12",
+     "home": "England",
+     "away": "India",
+     "n": 2,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2021-08-25",
+     "home": "England",
+     "away": "India",
+     "n": 3,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2021-09-02",
+     "home": "England",
+     "away": "India",
+     "n": 4,
+     "venue": "The Oval, London",
+     "docked": []
+    },
+    {
+     "date": "2022-07-01",
+     "home": "England",
+     "away": "India",
+     "n": 5,
+     "venue": "Edgbaston, Birmingham",
+     "docked": [
+      [
+       "India",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2021-08-12",
+     "home": "West Indies",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Sabina Park, Kingston",
+     "docked": []
+    },
+    {
+     "date": "2021-08-20",
+     "home": "West Indies",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Sabina Park, Kingston",
+     "docked": []
+    },
+    {
+     "date": "2021-11-21",
+     "home": "Sri Lanka",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2021-11-29",
+     "home": "Sri Lanka",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2021-11-25",
+     "home": "India",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Green Park Stadium, Kanpur",
+     "docked": []
+    },
+    {
+     "date": "2021-12-03",
+     "home": "India",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Wankhede Stadium, Mumbai",
+     "docked": []
+    },
+    {
+     "date": "2021-11-26",
+     "home": "Bangladesh",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Zahur Ahmed Chowdhury Stadium, Chittagong",
+     "docked": []
+    },
+    {
+     "date": "2021-12-04",
+     "home": "Bangladesh",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2021-12-08",
+     "home": "Australia",
+     "away": "England",
+     "n": 1,
+     "venue": "The Gabba, Brisbane",
+     "docked": [
+      [
+       "England",
+       8
+      ]
+     ]
+    },
+    {
+     "date": "2021-12-16",
+     "home": "Australia",
+     "away": "England",
+     "n": 2,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2021-12-26",
+     "home": "Australia",
+     "away": "England",
+     "n": 3,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2022-01-05",
+     "home": "Australia",
+     "away": "England",
+     "n": 4,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2022-01-14",
+     "home": "Australia",
+     "away": "England",
+     "n": 5,
+     "venue": "Bellerive Oval, Hobart",
+     "docked": []
+    },
+    {
+     "date": "2021-12-26",
+     "home": "South Africa",
+     "away": "India",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": [
+      [
+       "India",
+       1
+      ]
+     ]
+    },
+    {
+     "date": "2022-01-03",
+     "home": "South Africa",
+     "away": "India",
+     "n": 2,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": []
+    },
+    {
+     "date": "2022-01-11",
+     "home": "South Africa",
+     "away": "India",
+     "n": 3,
+     "venue": "Newlands Cricket Ground, Cape Town",
+     "docked": []
+    },
+    {
+     "date": "2022-01-01",
+     "home": "New Zealand",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Bay Oval, Tauranga",
+     "docked": []
+    },
+    {
+     "date": "2022-01-09",
+     "home": "New Zealand",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2022-02-17",
+     "home": "New Zealand",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2022-02-25",
+     "home": "New Zealand",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2022-03-04",
+     "home": "India",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Punjab Cricket Association Stadium, Mohali",
+     "docked": []
+    },
+    {
+     "date": "2022-03-12",
+     "home": "India",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "M. Chinnaswamy Stadium, Bengaluru",
+     "docked": []
+    },
+    {
+     "date": "2022-03-04",
+     "home": "Pakistan",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2022-03-12",
+     "home": "Pakistan",
+     "away": "Australia",
+     "n": 2,
+     "venue": "National Stadium, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2022-03-21",
+     "home": "Pakistan",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Gaddafi Stadium, Lahore",
+     "docked": []
+    },
+    {
+     "date": "2022-03-08",
+     "home": "West Indies",
+     "away": "England",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": [
+      [
+       "West Indies",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2022-03-16",
+     "home": "West Indies",
+     "away": "England",
+     "n": 2,
+     "venue": "Kensington Oval, Bridgetown",
+     "docked": []
+    },
+    {
+     "date": "2022-03-24",
+     "home": "West Indies",
+     "away": "England",
+     "n": 3,
+     "venue": "National Cricket Stadium, St. George's",
+     "docked": []
+    },
+    {
+     "date": "2022-03-31",
+     "home": "South Africa",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Kingsmead Cricket Ground, Durban",
+     "docked": []
+    },
+    {
+     "date": "2022-04-08",
+     "home": "South Africa",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "St George's Park, Gqeberha",
+     "docked": []
+    },
+    {
+     "date": "2022-05-15",
+     "home": "Bangladesh",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chattogram",
+     "docked": []
+    },
+    {
+     "date": "2022-05-23",
+     "home": "Bangladesh",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2022-06-02",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2022-06-10",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Trent Bridge, Nottingham",
+     "docked": [
+      [
+       "England",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2022-06-23",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 3,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2022-06-16",
+     "home": "West Indies",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2022-06-24",
+     "home": "West Indies",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Daren Sammy Cricket Ground, Gros Islet",
+     "docked": []
+    },
+    {
+     "date": "2022-06-29",
+     "home": "Sri Lanka",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2022-07-08",
+     "home": "Sri Lanka",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2022-07-16",
+     "home": "Sri Lanka",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2022-07-24",
+     "home": "Sri Lanka",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2022-08-17",
+     "home": "England",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2022-08-25",
+     "home": "England",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2022-09-08",
+     "home": "England",
+     "away": "South Africa",
+     "n": 3,
+     "venue": "The Oval, London",
+     "docked": []
+    },
+    {
+     "date": "2022-11-30",
+     "home": "Australia",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Optus Stadium, Perth",
+     "docked": []
+    },
+    {
+     "date": "2022-12-08",
+     "home": "Australia",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2022-12-01",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2022-12-09",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 2,
+     "venue": "Multan Cricket Stadium, Multan",
+     "docked": []
+    },
+    {
+     "date": "2022-12-17",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 3,
+     "venue": "National Bank Cricket Arena, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2022-12-14",
+     "home": "Bangladesh",
+     "away": "India",
+     "n": 1,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chattogram",
+     "docked": []
+    },
+    {
+     "date": "2022-12-22",
+     "home": "Bangladesh",
+     "away": "India",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2022-12-17",
+     "home": "Australia",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2022-12-26",
+     "home": "Australia",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2023-01-04",
+     "home": "Australia",
+     "away": "South Africa",
+     "n": 3,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2022-12-26",
+     "home": "Pakistan",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "National Bank Cricket Arena, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2023-01-02",
+     "home": "Pakistan",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "National Bank Cricket Arena, Karachi",
+     "docked": []
+    },
+    {
+     "date": "2023-02-09",
+     "home": "India",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Vidarbha Cricket Association Stadium, Nagpur",
+     "docked": []
+    },
+    {
+     "date": "2023-02-17",
+     "home": "India",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Arun Jaitley Stadium, Delhi",
+     "docked": []
+    },
+    {
+     "date": "2023-03-01",
+     "home": "India",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Holkar Stadium, Indore",
+     "docked": []
+    },
+    {
+     "date": "2023-03-09",
+     "home": "India",
+     "away": "Australia",
+     "n": 4,
+     "venue": "Narendra Modi Stadium, Ahmedabad",
+     "docked": []
+    },
+    {
+     "date": "2023-02-28",
+     "home": "South Africa",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2023-03-08",
+     "home": "South Africa",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": []
+    },
+    {
+     "date": "2023-03-09",
+     "home": "New Zealand",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2023-03-17",
+     "home": "New Zealand",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    }
+   ],
+   "published": {
+    "Australia": {
+     "won": 11,
+     "lost": 3,
+     "drawn": 5,
+     "docked": 0,
+     "contested": 228,
+     "points": 152,
+     "pct": 66.67
+    },
+    "Bangladesh": {
+     "won": 1,
+     "lost": 10,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 144,
+     "points": 16,
+     "pct": 11.11
+    },
+    "England": {
+     "won": 10,
+     "lost": 8,
+     "drawn": 4,
+     "docked": 12,
+     "contested": 264,
+     "points": 124,
+     "pct": 46.97
+    },
+    "India": {
+     "won": 10,
+     "lost": 5,
+     "drawn": 3,
+     "docked": 5,
+     "contested": 216,
+     "points": 127,
+     "pct": 58.8
+    },
+    "New Zealand": {
+     "won": 4,
+     "lost": 6,
+     "drawn": 3,
+     "docked": 0,
+     "contested": 156,
+     "points": 60,
+     "pct": 38.46
+    },
+    "Pakistan": {
+     "won": 4,
+     "lost": 6,
+     "drawn": 4,
+     "docked": 0,
+     "contested": 168,
+     "points": 64,
+     "pct": 38.1
+    },
+    "South Africa": {
+     "won": 8,
+     "lost": 6,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 180,
+     "points": 100,
+     "pct": 55.56
+    },
+    "Sri Lanka": {
+     "won": 5,
+     "lost": 6,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 144,
+     "points": 64,
+     "pct": 44.44
+    },
+    "West Indies": {
+     "won": 4,
+     "lost": 7,
+     "drawn": 2,
+     "docked": 2,
+     "contested": 156,
+     "points": 54,
+     "pct": 34.62
+    }
+   }
+  },
+  "2023-25": {
+   "tests": [
+    {
+     "date": "2023-06-16",
+     "home": "England",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Edgbaston, Birmingham",
+     "docked": [
+      [
+       "England",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2023-06-28",
+     "home": "England",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Lord's, London",
+     "docked": [
+      [
+       "England",
+       9
+      ]
+     ]
+    },
+    {
+     "date": "2023-07-06",
+     "home": "England",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2023-07-19",
+     "home": "England",
+     "away": "Australia",
+     "n": 4,
+     "venue": "Old Trafford, Manchester",
+     "docked": [
+      [
+       "England",
+       3
+      ],
+      [
+       "Australia",
+       10
+      ]
+     ]
+    },
+    {
+     "date": "2023-07-27",
+     "home": "England",
+     "away": "Australia",
+     "n": 5,
+     "venue": "The Oval, London",
+     "docked": [
+      [
+       "England",
+       5
+      ]
+     ]
+    },
+    {
+     "date": "2023-07-12",
+     "home": "West Indies",
+     "away": "India",
+     "n": 1,
+     "venue": "Windsor Park, Roseau",
+     "docked": []
+    },
+    {
+     "date": "2023-07-20",
+     "home": "West Indies",
+     "away": "India",
+     "n": 2,
+     "venue": "Queen's Park Oval, Port of Spain",
+     "docked": []
+    },
+    {
+     "date": "2023-07-16",
+     "home": "Sri Lanka",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2023-07-24",
+     "home": "Sri Lanka",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Singhalese Sports Club Cricket Ground, Colombo",
+     "docked": []
+    },
+    {
+     "date": "2023-11-28",
+     "home": "Bangladesh",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Sylhet International Cricket Stadium, Sylhet",
+     "docked": []
+    },
+    {
+     "date": "2023-12-06",
+     "home": "Bangladesh",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Mirpur",
+     "docked": []
+    },
+    {
+     "date": "2023-12-14",
+     "home": "Australia",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Perth Stadium, Perth",
+     "docked": [
+      [
+       "Pakistan",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2023-12-26",
+     "home": "Australia",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2024-01-03",
+     "home": "Australia",
+     "away": "Pakistan",
+     "n": 3,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2023-12-26",
+     "home": "South Africa",
+     "away": "India",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": [
+      [
+       "India",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2024-01-03",
+     "home": "South Africa",
+     "away": "India",
+     "n": 2,
+     "venue": "Newlands Cricket Ground, Cape Town",
+     "docked": []
+    },
+    {
+     "date": "2024-01-17",
+     "home": "Australia",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2024-01-25",
+     "home": "Australia",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2024-01-25",
+     "home": "India",
+     "away": "England",
+     "n": 1,
+     "venue": "Rajiv Gandhi International Stadium, Hyderabad",
+     "docked": []
+    },
+    {
+     "date": "2024-02-02",
+     "home": "India",
+     "away": "England",
+     "n": 2,
+     "venue": "Dr. Y. S. Rajasekhara Reddy ACA-VDCA Cricket Stadium, Visakhapatnam",
+     "docked": []
+    },
+    {
+     "date": "2024-02-15",
+     "home": "India",
+     "away": "England",
+     "n": 3,
+     "venue": "Niranjan Shah Stadium, Rajkot",
+     "docked": []
+    },
+    {
+     "date": "2024-02-23",
+     "home": "India",
+     "away": "England",
+     "n": 4,
+     "venue": "JSCA International Stadium Complex, Ranchi",
+     "docked": []
+    },
+    {
+     "date": "2024-03-07",
+     "home": "India",
+     "away": "England",
+     "n": 5,
+     "venue": "Himachal Pradesh Cricket Association Stadium, Dharamsala",
+     "docked": []
+    },
+    {
+     "date": "2024-02-04",
+     "home": "New Zealand",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Bay Oval, Mount Maunganui",
+     "docked": []
+    },
+    {
+     "date": "2024-02-13",
+     "home": "New Zealand",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Seddon Park, Hamilton",
+     "docked": []
+    },
+    {
+     "date": "2024-02-29",
+     "home": "New Zealand",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2024-03-08",
+     "home": "New Zealand",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2024-03-22",
+     "home": "Bangladesh",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Sylhet International Cricket Stadium, Sylhet",
+     "docked": []
+    },
+    {
+     "date": "2024-03-30",
+     "home": "Bangladesh",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chattogram",
+     "docked": []
+    },
+    {
+     "date": "2024-07-10",
+     "home": "England",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2024-07-18",
+     "home": "England",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Trent Bridge, Nottingham",
+     "docked": []
+    },
+    {
+     "date": "2024-07-26",
+     "home": "England",
+     "away": "West Indies",
+     "n": 3,
+     "venue": "Edgbaston, Birmingham",
+     "docked": []
+    },
+    {
+     "date": "2024-08-07",
+     "home": "West Indies",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Queen's Park Oval, Port of Spain",
+     "docked": []
+    },
+    {
+     "date": "2024-08-15",
+     "home": "West Indies",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Providence Stadium, Providence",
+     "docked": []
+    },
+    {
+     "date": "2024-08-21",
+     "home": "Pakistan",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": [
+      [
+       "Pakistan",
+       6
+      ],
+      [
+       "Bangladesh",
+       3
+      ]
+     ]
+    },
+    {
+     "date": "2024-08-30",
+     "home": "Pakistan",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2024-08-21",
+     "home": "England",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2024-08-29",
+     "home": "England",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2024-09-06",
+     "home": "England",
+     "away": "Sri Lanka",
+     "n": 3,
+     "venue": "The Oval, London",
+     "docked": []
+    },
+    {
+     "date": "2024-09-18",
+     "home": "Sri Lanka",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2024-09-26",
+     "home": "Sri Lanka",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2024-09-19",
+     "home": "India",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "M. A. Chidambaram Stadium, Chennai",
+     "docked": []
+    },
+    {
+     "date": "2024-09-27",
+     "home": "India",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Green Park Stadium, Kanpur",
+     "docked": []
+    },
+    {
+     "date": "2024-10-07",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 1,
+     "venue": "Multan Cricket Stadium, Multan",
+     "docked": []
+    },
+    {
+     "date": "2024-10-15",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 2,
+     "venue": "Multan Cricket Stadium, Multan",
+     "docked": []
+    },
+    {
+     "date": "2024-10-24",
+     "home": "Pakistan",
+     "away": "England",
+     "n": 3,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2024-10-16",
+     "home": "India",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "M. Chinnaswamy Stadium, Bengaluru",
+     "docked": []
+    },
+    {
+     "date": "2024-10-24",
+     "home": "India",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Maharashtra Cricket Association Stadium, Pune",
+     "docked": []
+    },
+    {
+     "date": "2024-11-01",
+     "home": "India",
+     "away": "New Zealand",
+     "n": 3,
+     "venue": "Wankhede Stadium, Mumbai",
+     "docked": []
+    },
+    {
+     "date": "2024-10-21",
+     "home": "Bangladesh",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2024-10-29",
+     "home": "Bangladesh",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Zohur Ahmed Chowdhury Stadium, Chittagong",
+     "docked": []
+    },
+    {
+     "date": "2024-11-22",
+     "home": "Australia",
+     "away": "India",
+     "n": 1,
+     "venue": "Perth Stadium, Perth",
+     "docked": []
+    },
+    {
+     "date": "2024-12-06",
+     "home": "Australia",
+     "away": "India",
+     "n": 2,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2024-12-14",
+     "home": "Australia",
+     "away": "India",
+     "n": 3,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2024-12-26",
+     "home": "Australia",
+     "away": "India",
+     "n": 4,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2025-01-03",
+     "home": "Australia",
+     "away": "India",
+     "n": 5,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2024-11-22",
+     "home": "West Indies",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2024-11-30",
+     "home": "West Indies",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Sabina Park, Kingston",
+     "docked": []
+    },
+    {
+     "date": "2024-11-27",
+     "home": "South Africa",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Kingsmead, Durban",
+     "docked": []
+    },
+    {
+     "date": "2024-12-05",
+     "home": "South Africa",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "St George's Park Cricket Ground, Gqeberha",
+     "docked": []
+    },
+    {
+     "date": "2024-11-28",
+     "home": "New Zealand",
+     "away": "England",
+     "n": 1,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": [
+      [
+       "New Zealand",
+       3
+      ],
+      [
+       "England",
+       3
+      ]
+     ]
+    },
+    {
+     "date": "2024-12-06",
+     "home": "New Zealand",
+     "away": "England",
+     "n": 2,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2024-12-14",
+     "home": "New Zealand",
+     "away": "England",
+     "n": 3,
+     "venue": "Seddon Park, Hamilton",
+     "docked": []
+    },
+    {
+     "date": "2024-12-26",
+     "home": "South Africa",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2025-01-03",
+     "home": "South Africa",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Newlands Cricket Ground, Cape Town",
+     "docked": [
+      [
+       "Pakistan",
+       5
+      ]
+     ]
+    },
+    {
+     "date": "2025-01-17",
+     "home": "Pakistan",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Multan Cricket Stadium, Multan",
+     "docked": []
+    },
+    {
+     "date": "2025-01-25",
+     "home": "Pakistan",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Multan Cricket Stadium, Multan",
+     "docked": []
+    },
+    {
+     "date": "2025-01-29",
+     "home": "Sri Lanka",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2025-02-06",
+     "home": "Sri Lanka",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    }
+   ],
+   "published": {
+    "Australia": {
+     "won": 13,
+     "lost": 4,
+     "drawn": 2,
+     "docked": 10,
+     "contested": 228,
+     "points": 154,
+     "pct": 67.54
+    },
+    "Bangladesh": {
+     "won": 4,
+     "lost": 8,
+     "drawn": 0,
+     "docked": 3,
+     "contested": 144,
+     "points": 45,
+     "pct": 31.25
+    },
+    "England": {
+     "won": 11,
+     "lost": 10,
+     "drawn": 1,
+     "docked": 22,
+     "contested": 264,
+     "points": 114,
+     "pct": 43.18
+    },
+    "India": {
+     "won": 9,
+     "lost": 8,
+     "drawn": 2,
+     "docked": 2,
+     "contested": 228,
+     "points": 114,
+     "pct": 50.0
+    },
+    "New Zealand": {
+     "won": 7,
+     "lost": 7,
+     "drawn": 0,
+     "docked": 3,
+     "contested": 168,
+     "points": 81,
+     "pct": 48.21
+    },
+    "Pakistan": {
+     "won": 5,
+     "lost": 9,
+     "drawn": 0,
+     "docked": 13,
+     "contested": 168,
+     "points": 47,
+     "pct": 27.98
+    },
+    "South Africa": {
+     "won": 8,
+     "lost": 3,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 144,
+     "points": 100,
+     "pct": 69.44
+    },
+    "Sri Lanka": {
+     "won": 5,
+     "lost": 8,
+     "drawn": 0,
+     "docked": 0,
+     "contested": 156,
+     "points": 60,
+     "pct": 38.46
+    },
+    "West Indies": {
+     "won": 3,
+     "lost": 8,
+     "drawn": 2,
+     "docked": 0,
+     "contested": 156,
+     "points": 44,
+     "pct": 28.21
+    }
+   }
+  },
+  "2025-27": {
+   "tests": [
+    {
+     "date": "2025-06-17",
+     "home": "Sri Lanka",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2025-06-25",
+     "home": "Sri Lanka",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Sinhalese Sports Club Cricket Ground, Colombo",
+     "docked": []
+    },
+    {
+     "date": "2025-06-20",
+     "home": "England",
+     "away": "India",
+     "n": 1,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2025-07-02",
+     "home": "England",
+     "away": "India",
+     "n": 2,
+     "venue": "Edgbaston, Birmingham",
+     "docked": []
+    },
+    {
+     "date": "2025-07-10",
+     "home": "England",
+     "away": "India",
+     "n": 3,
+     "venue": "Lord's, London",
+     "docked": [
+      [
+       "England",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2025-07-23",
+     "home": "England",
+     "away": "India",
+     "n": 4,
+     "venue": "Old Trafford, Manchester",
+     "docked": []
+    },
+    {
+     "date": "2025-07-31",
+     "home": "England",
+     "away": "India",
+     "n": 5,
+     "venue": "The Oval, London",
+     "docked": []
+    },
+    {
+     "date": "2025-06-25",
+     "home": "West Indies",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Kensington Oval, Bridgetown",
+     "docked": []
+    },
+    {
+     "date": "2025-07-03",
+     "home": "West Indies",
+     "away": "Australia",
+     "n": 2,
+     "venue": "Grenada National Cricket Stadium, St. George's",
+     "docked": []
+    },
+    {
+     "date": "2025-07-12",
+     "home": "West Indies",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Sabina Park, Kingston",
+     "docked": []
+    },
+    {
+     "date": "2025-10-02",
+     "home": "India",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Narendra Modi Stadium, Ahmedabad",
+     "docked": []
+    },
+    {
+     "date": "2025-10-10",
+     "home": "India",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Arun Jaitley Cricket Stadium, New Delhi",
+     "docked": []
+    },
+    {
+     "date": "2025-10-12",
+     "home": "Pakistan",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Gaddafi Stadium, Lahore",
+     "docked": []
+    },
+    {
+     "date": "2025-10-20",
+     "home": "Pakistan",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2025-11-14",
+     "home": "India",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Eden Gardens, Kolkata",
+     "docked": []
+    },
+    {
+     "date": "2025-11-22",
+     "home": "India",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Assam Cricket Association Stadium, Guwahati",
+     "docked": []
+    },
+    {
+     "date": "2025-11-21",
+     "home": "Australia",
+     "away": "England",
+     "n": 1,
+     "venue": "Perth Stadium, Perth",
+     "docked": []
+    },
+    {
+     "date": "2025-12-04",
+     "home": "Australia",
+     "away": "England",
+     "n": 2,
+     "venue": "The Gabba, Brisbane",
+     "docked": []
+    },
+    {
+     "date": "2025-12-17",
+     "home": "Australia",
+     "away": "England",
+     "n": 3,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2025-12-26",
+     "home": "Australia",
+     "away": "England",
+     "n": 4,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2026-01-04",
+     "home": "Australia",
+     "away": "England",
+     "n": 5,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2025-12-02",
+     "home": "New Zealand",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2025-12-10",
+     "home": "New Zealand",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2025-12-18",
+     "home": "New Zealand",
+     "away": "West Indies",
+     "n": 3,
+     "venue": "Bay Oval, Mount Maunganui",
+     "docked": []
+    },
+    {
+     "date": "2026-05-08",
+     "home": "Bangladesh",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": [
+      [
+       "Pakistan",
+       8
+      ]
+     ]
+    },
+    {
+     "date": "2026-05-16",
+     "home": "Bangladesh",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Sylhet International Cricket Stadium, Sylhet",
+     "docked": []
+    },
+    {
+     "date": "2026-06-04",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2026-06-17",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "The Oval, London",
+     "docked": [
+      [
+       "England",
+       12
+      ]
+     ]
+    },
+    {
+     "date": "2026-06-25",
+     "home": "England",
+     "away": "New Zealand",
+     "n": 3,
+     "venue": "Trent Bridge, Nottingham",
+     "docked": []
+    },
+    {
+     "date": "2026-06-25",
+     "home": "West Indies",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": []
+    },
+    {
+     "date": "2026-07-03",
+     "home": "West Indies",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Sir Vivian Richards Stadium, North Sound",
+     "docked": [
+      [
+       "West Indies",
+       2
+      ]
+     ]
+    },
+    {
+     "date": "2026-07-25",
+     "home": "West Indies",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Brian Lara Cricket Academy, San Fernando",
+     "docked": []
+    },
+    {
+     "date": "2026-08-02",
+     "home": "West Indies",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Queen's Park Oval, Port of Spain",
+     "docked": []
+    },
+    {
+     "date": "2026-08-13",
+     "home": "Australia",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Marrara Oval, Darwin",
+     "docked": []
+    },
+    {
+     "date": "2026-08-22",
+     "home": "Australia",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Great Barrier Reef Arena, Mackay",
+     "docked": []
+    },
+    {
+     "date": "2026-08-15",
+     "home": "Sri Lanka",
+     "away": "India",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2026-08-23",
+     "home": "Sri Lanka",
+     "away": "India",
+     "n": 2,
+     "venue": "Sinhalese Sports Club Cricket Ground, Colombo",
+     "docked": []
+    },
+    {
+     "date": "2026-08-19",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 1,
+     "venue": "Headingley, Leeds",
+     "docked": []
+    },
+    {
+     "date": "2026-08-27",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 2,
+     "venue": "Lord's, London",
+     "docked": []
+    },
+    {
+     "date": "2026-09-09",
+     "home": "England",
+     "away": "Pakistan",
+     "n": 3,
+     "venue": "Edgbaston, Birmingham",
+     "docked": [
+      [
+       "Pakistan",
+       11
+      ]
+     ]
+    },
+    {
+     "date": "2026-10-09",
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Kingsmead, Durban",
+     "docked": []
+    },
+    {
+     "date": "2026-10-18",
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 2,
+     "venue": "St George's Park, Gqeberha",
+     "docked": []
+    },
+    {
+     "date": "2026-10-27",
+     "home": "South Africa",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Newlands, Cape Town",
+     "docked": []
+    },
+    {
+     "date": "2026-10-28",
+     "home": "Bangladesh",
+     "away": "West Indies",
+     "n": 1,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2026-11-05",
+     "home": "Bangladesh",
+     "away": "West Indies",
+     "n": 2,
+     "venue": "Sylhet International Cricket Stadium, Sylhet",
+     "docked": []
+    },
+    {
+     "date": "2026-11-09",
+     "home": "Pakistan",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": [
+      [
+       "Pakistan",
+       5
+      ],
+      [
+       "Sri Lanka",
+       15
+      ]
+     ]
+    },
+    {
+     "date": "2026-11-17",
+     "home": "Pakistan",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Rawalpindi Cricket Stadium, Rawalpindi",
+     "docked": []
+    },
+    {
+     "date": "2026-11-15",
+     "home": "South Africa",
+     "away": "Bangladesh",
+     "n": 1,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": []
+    },
+    {
+     "date": "2026-11-23",
+     "home": "South Africa",
+     "away": "Bangladesh",
+     "n": 2,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2026-11-19",
+     "home": "New Zealand",
+     "away": "India",
+     "n": 1,
+     "venue": "Basin Reserve, Wellington",
+     "docked": []
+    },
+    {
+     "date": "2026-11-27",
+     "home": "New Zealand",
+     "away": "India",
+     "n": 2,
+     "venue": "Hagley Oval, Christchurch",
+     "docked": []
+    },
+    {
+     "date": "2026-12-09",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "Perth Stadium, Perth",
+     "docked": []
+    },
+    {
+     "date": "2026-12-17",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "Adelaide Oval, Adelaide",
+     "docked": []
+    },
+    {
+     "date": "2026-12-26",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 3,
+     "venue": "Melbourne Cricket Ground, Melbourne",
+     "docked": []
+    },
+    {
+     "date": "2027-01-04",
+     "home": "Australia",
+     "away": "New Zealand",
+     "n": 4,
+     "venue": "Sydney Cricket Ground, Sydney",
+     "docked": []
+    },
+    {
+     "date": "2026-12-17",
+     "home": "South Africa",
+     "away": "England",
+     "n": 1,
+     "venue": "Wanderers Stadium, Johannesburg",
+     "docked": []
+    },
+    {
+     "date": "2026-12-26",
+     "home": "South Africa",
+     "away": "England",
+     "n": 2,
+     "venue": "Centurion Park, Centurion",
+     "docked": []
+    },
+    {
+     "date": "2027-01-03",
+     "home": "South Africa",
+     "away": "England",
+     "n": 3,
+     "venue": "Newlands, Cape Town",
+     "docked": []
+    },
+    {
+     "date": "2027-01-21",
+     "home": "India",
+     "away": "Australia",
+     "n": 1,
+     "venue": "Vidarbha Cricket Association Stadium, Nagpur",
+     "docked": []
+    },
+    {
+     "date": "2027-01-29",
+     "home": "India",
+     "away": "Australia",
+     "n": 2,
+     "venue": "M. A. Chidambaram Stadium, Chennai",
+     "docked": []
+    },
+    {
+     "date": "2027-02-11",
+     "home": "India",
+     "away": "Australia",
+     "n": 3,
+     "venue": "Assam Cricket Association Stadium, Guwahati",
+     "docked": []
+    },
+    {
+     "date": "2027-02-19",
+     "home": "India",
+     "away": "Australia",
+     "n": 4,
+     "venue": "JSCA International Stadium Complex, Ranchi",
+     "docked": []
+    },
+    {
+     "date": "2027-02-27",
+     "home": "India",
+     "away": "Australia",
+     "n": 5,
+     "venue": "Narendra Modi Stadium, Ahmedabad",
+     "docked": []
+    },
+    {
+     "date": "2027-02-04",
+     "home": "New Zealand",
+     "away": "Sri Lanka",
+     "n": 1,
+     "venue": "Bay Oval, Mount Maunganui",
+     "docked": []
+    },
+    {
+     "date": "2027-02-12",
+     "home": "New Zealand",
+     "away": "Sri Lanka",
+     "n": 2,
+     "venue": "Seddon Park, Hamilton",
+     "docked": []
+    },
+    {
+     "date": "2027-02-14",
+     "home": "Bangladesh",
+     "away": "England",
+     "n": 1,
+     "venue": "Sher-e-Bangla National Cricket Stadium, Dhaka",
+     "docked": []
+    },
+    {
+     "date": "2027-02-22",
+     "home": "Bangladesh",
+     "away": "England",
+     "n": 2,
+     "venue": "Sylhet International Cricket Stadium, Sylhet",
+     "docked": []
+    },
+    {
+     "date": "2027-03-03",
+     "home": "Sri Lanka",
+     "away": "South Africa",
+     "n": 1,
+     "venue": "Galle International Stadium, Galle",
+     "docked": []
+    },
+    {
+     "date": "2027-03-11",
+     "home": "Sri Lanka",
+     "away": "South Africa",
+     "n": 2,
+     "venue": "Pallekele International Cricket Stadium, Pallekele",
+     "docked": []
+    },
+    {
+     "date": "2027-03-28",
+     "month": true,
+     "home": "Pakistan",
+     "away": "New Zealand",
+     "n": 1,
+     "venue": "",
+     "docked": []
+    },
+    {
+     "date": "2027-03-28",
+     "month": true,
+     "home": "Pakistan",
+     "away": "New Zealand",
+     "n": 2,
+     "venue": "",
+     "docked": []
+    }
+   ],
+   "published": {
+    "Australia": {
+     "won": 9,
+     "lost": 5,
+     "drawn": 1,
+     "docked": 0,
+     "contested": 180,
+     "points": 112,
+     "pct": 62.22
+    },
+    "Bangladesh": {
+     "won": 3,
+     "lost": 5,
+     "drawn": 2,
+     "docked": 0,
+     "contested": 120,
+     "points": 44,
+     "pct": 36.67
+    },
+    "England": {
+     "won": 8,
+     "lost": 8,
+     "drawn": 1,
+     "docked": 14,
+     "contested": 204,
+     "points": 86,
+     "pct": 42.16
+    },
+    "India": {
+     "won": 5,
+     "lost": 4,
+     "drawn": 4,
+     "docked": 0,
+     "contested": 156,
+     "points": 76,
+     "pct": 48.72
+    },
+    "New Zealand": {
+     "won": 5,
+     "lost": 1,
+     "drawn": 4,
+     "docked": 0,
+     "contested": 120,
+     "points": 76,
+     "pct": 63.33
+    },
+    "Pakistan": {
+     "won": 3,
+     "lost": 7,
+     "drawn": 1,
+     "docked": 24,
+     "contested": 132,
+     "points": 16,
+     "pct": 12.12
+    },
+    "South Africa": {
+     "won": 7,
+     "lost": 3,
+     "drawn": 0,
+     "docked": 0,
+     "contested": 120,
+     "points": 84,
+     "pct": 70.0
+    },
+    "Sri Lanka": {
+     "won": 1,
+     "lost": 3,
+     "drawn": 4,
+     "docked": 15,
+     "contested": 96,
+     "points": 13,
+     "pct": 13.54
+    },
+    "West Indies": {
+     "won": 3,
+     "lost": 8,
+     "drawn": 3,
+     "docked": 2,
+     "contested": 168,
+     "points": 46,
+     "pct": 27.38
+    }
+   },
+   "published_on": "2026-12-21"
+  }
+ }
+}
