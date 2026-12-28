@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Player File: look anyone up</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Look anyone up">
+<meta property="og:description" content="Everything we know about any cricketer since 1877, in one place.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/player/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/player.png?v=79e23ea5">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Look anyone up: Everything we know about any cricketer since 1877, in one place.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Everything this site knows about any cricketer in one place: how good he was, the matches he won, who he plays like and what comes next. Or set two men side by side.">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<script>window.PLAYER_DATA = {v: 'b3c597a8'};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/" aria-current="page">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Player File: everything the other pages say about one man, and two men side by side. assets/player.js runs it from one small file in
+     data/player/ at a time (scripts/player_file.py); the words are in assets/player-core.js. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.pf{gap:20px}
+.pf [hidden]{display:none!important}
+.pf small{color:var(--color-fg-muted);font-weight:400}
+.pf :is(button,a,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pf-bar2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px}
+.pf-find label{display:block;margin-bottom:5px;font-size:13.5px;font-weight:600}
+.pf-name{margin:0;font:600 clamp(28px,4.4vw,42px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.pf-name:focus{outline:none}
+.pf-about{margin:5px 0 0;color:var(--color-fg-muted);font-size:15px}
+.pf-rec,.pf-two{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.pf-rec{max-width:640px;margin-top:14px}
+.pf-rec :is(th,td),.pf-two :is(th,td){padding:8px 10px 8px 0;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:top}
+.pf-rec th:first-child,.pf-two th:first-child{text-align:left}
+.pf-rec thead th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted)}
+.pf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pf-acts button,.pf-chip{display:inline-flex;align-items:center;min-height:40px;padding:0 15px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:500 14px/1.2 var(--font-anthropic-sans);text-decoration:none;cursor:pointer}
+.pf-acts button:hover,.pf-chip:hover{border-color:var(--accent)}
+.pf-facts{columns:2 380px;column-gap:20px}
+.pf-fact{break-inside:avoid;margin:0 0 20px;width:100%;box-sizing:border-box;display:block}
+.pf-fact p{margin:9px 0 0;font-size:15px;line-height:1.5}
+.pf-go a{font-weight:600;font-size:14px;color:var(--accent);text-underline-offset:3px}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pf-pic{margin-top:12px}
+.pf-pic svg{display:block;width:100%;height:auto}
+.pf-pic text{font:12.5px var(--font-anthropic-sans);fill:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.pf-pic text.is-big{font-size:14px;font-weight:600;fill:var(--color-fg)}
+.pf-grid{stroke:var(--color-border-line)}
+.pf-line{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+.pf-line.is-ahead{stroke-dasharray:4 4}
+.pf-fan{fill:var(--accent);opacity:.17}
+.pf-span{stroke:var(--accent);stroke-width:4;stroke-linecap:round;opacity:.35}
+.pf-dot{fill:var(--accent)}
+.pf-rates,.pf-matches{list-style:none;margin:10px 0 0;padding:0}
+.pf-rates li{display:grid;gap:5px;padding:9px 0;border-bottom:1px solid var(--color-border-line);font-size:14.5px}
+.pf-rates small{font-size:13px}
+.pf-bar{position:relative;display:block;height:14px;border-radius:4px;background:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.pf-bar u{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--color-fg-muted)}
+.pf-bar i{position:absolute;top:5px;height:4px;border-radius:2px;background:var(--accent);opacity:.4}
+.pf-bar b{position:absolute;top:1px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent)}
+.pf-matches li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:9px 0;border-bottom:1px solid var(--color-border-line);font-size:14.5px}
+.pf-matches a{font-weight:600;color:var(--color-fg);text-underline-offset:3px}
+.pf-matches small{grid-column:1;font-size:13px;line-height:1.4}
+.pf-matches em{grid-column:2;grid-row:1/3;font:600 18px/1.15 var(--font-anthropic-serif);text-align:right}
+.pf-matches em small{display:block;font:400 12px/1.3 var(--font-anthropic-sans)}
+.pf-pair .tc-h2{margin-top:20px}
+.pf-two{table-layout:fixed}
+.pf-two th:first-child{width:40%;font-weight:500}
+.pf-two small{display:block;margin-top:2px;font-size:12.5px}
+.pf-two .is-ahead{color:var(--accent);font-weight:700}
+.pf-warn{margin:0 0 8px;padding:10px 13px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:14.5px;line-height:1.5}
+@media (max-width:640px){
+  .pf-bar2{grid-template-columns:minmax(0,1fr)}
+  .pf-rec{font-size:13.5px}
+  .pf-rec :is(th,td){padding-right:5px}
+  .pf-rec thead th{font-size:11.5px}
+  .pf-two{font-size:13.5px}
+}
+</style>
+
+<div class="tc pf" data-theme="editorial" id="pf">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Player File · Matches to 21 December 2026</p>
+    <h1 class="tc-title">Look anyone up</h1>
+    <p class="tc-lede">Everything this site knows about a man, in one place: 3,886 of them, from the first Test in 1877 to now. Or set two side by side.</p>
+  </header>
+  <p class="tc-vh" id="pf-live" role="status" aria-live="polite"></p>
+
+  <div class="pf-bar2">
+    <div class="pf-find find-man"><label for="pf-q">Find a player</label><input class="tc-search" id="pf-q" type="text" role="combobox" aria-expanded="false" aria-controls="pf-hits" aria-autocomplete="list" placeholder="Type a name" autocomplete="off" spellcheck="false"><ul id="pf-hits" role="listbox" aria-label="Players" hidden></ul></div>
+    <div class="pf-find find-man"><label for="pf-q2">Compare him with</label><input class="tc-search" id="pf-q2" type="text" role="combobox" aria-expanded="false" aria-controls="pf-hits2" aria-autocomplete="list" placeholder="Type another name" autocomplete="off" spellcheck="false"><ul id="pf-hits2" role="listbox" aria-label="Players to compare" hidden></ul></div>
+  </div>
+
+  <section class="tc-card" id="pf-man">
+    <div id="pf-top"><h2 class="pf-name">Loading…</h2></div>
+    <div class="pf-acts"><button type="button" id="pf-copy">Copy link</button><button type="button" id="pf-drop" hidden>Back to one man</button></div>
+  </section>
+  <div class="pf-facts" id="pf-facts"></div>
+  <section class="tc-card pf-pair" id="pf-pair" hidden></section>
+
+  <section class="tc-card">
+    <h2 class="tc-h2">How it works</h2>
+    <ul class="tc-notes">
+      <li>Nothing is worked out here. Each figure is copied from the page it links to, so follow the link for how it was made and tested.</li>
+      <li>The pages end on different days. Some are redone every week, and some are forecasts frozen on the day they were made.</li>
+      <li>Two men can share a name. Where we can’t be sure which one a figure belongs to, it’s left out, so a gap here doesn’t mean he did nothing.</li>
+      <li>Some men are listed by initials, because that’s all our files have. Try the surname.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/find-man.js?v=a42fd57e"></script>
+<script src="../assets/player-core.js?v=56962d6d"></script>
+<script src="../assets/player.js?v=9c3b8f69"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

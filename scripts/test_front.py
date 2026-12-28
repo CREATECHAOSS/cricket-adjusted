@@ -14,8 +14,8 @@ BUILT = {p.parent.name for p in ROOT.glob('*/index.html')}
 
 class Menu(unittest.TestCase):
     def test_every_page_is_listed_once_and_exists(self):
-        self.assertEqual(set(front.PAGES) | {'nerds'}, BUILT)
-        self.assertEqual(set(front.NEXT), set(front.PAGES))
+        self.assertEqual(set(front.PAGES) | {'nerds', 'player'}, BUILT)
+        self.assertEqual(set(front.NEXT), set(front.PAGES) | {'player'})
         for k, (group, name, question, line, picture, alt, facts) in front.PAGES.items():
             self.assertIn(group, front.GROUPS)
             self.assertTrue(question.endswith('?') and len(question) < 52, question)
@@ -30,8 +30,9 @@ class Menu(unittest.TestCase):
             up = '../' if k else './'
             self.assertEqual(set(re.findall(rf'href="{re.escape(up)}([\w-]+)/"', nav)), BUILT, k)
             self.assertEqual(re.findall(r'href="[./]*([\w-]*)/?" aria-current', nav), [k] if k else [], k)
-            self.assertEqual(nav.count('<details class="nav-more" name="menu"'), 4)
+            self.assertEqual(nav.count('<details class="nav-more" name="menu"'), 5)
             self.assertEqual(nav.count(' data-on'), int(k in front.PAGES), k)
+            self.assertLess(nav.index(f'{up}player/'), nav.index('<details'))
             self.assertTrue(all(t.count(f'<{x}') == t.count(f'</{x}>') for x in ('nav', 'details', 'summary')), k)
             if k in front.PAGES:
                 self.assertEqual(t.count('class="next-q"'), 1, k)

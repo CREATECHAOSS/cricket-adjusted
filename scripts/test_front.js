@@ -9,7 +9,9 @@ const known = {tests: names('tests/tests_matchlevel', 'players'), IPL: names('wh
   'one-cricket': names('one-cricket/bowlers', 'players'), 'getting-in': names('settle/settle', 'players'), 'lost-years': new Set(read('lost-years/lost').gaps.map((g) => g.id))};
 const twins = Object.fromEntries(['test-bat', 'test-bowl', 'odi-bat', 'odi-bowl'].map((g) => [g, names(`twins/${g}`, 'men')]));
 const scout = read('scout/scout'), scouted = new Set([...Object.keys(scout.men), ...scout.unknown.map((r) => r[0])]);
+const files = new Set(read('player/index').map((m) => m[1]));
 const there = {
+  player: (u) => files.has(u.hash.slice(1)),
   scout: (u) => scouted.has(u.hash.slice(1)),
   twins: (u) => { const [g, id] = u.hash.slice(1).split('/'); return twins[g].has(id); },
   wins: (u) => slugs.has(u.hash.slice(1)), selectors: (u) => { const [f, id] = u.hash.slice(1).split('/'); return picks.has(id) && picks.get(id)[2].some((w) => w[0].startsWith(f + '-')); },

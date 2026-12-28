@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-GROUPS = {'Players': ('Players', 'How good he was, how good he is, and what comes next.'),
+GROUPS = {'Players': ('Players', 'How good he was, how he plays, and whether he was picked.'),
+          'Next': ('What’s next', 'Forecasts, each with its range, and how past ones turned out.'),
           'Matches': ('Matches and tactics', 'Why sides win, and what they should do about it.'),
           'History': ('History', 'Every Test since 1877, and the sides that ruled their time.'),
           'Games': ('Games to play', 'Real players and real records, with you in charge.')}
@@ -13,7 +14,7 @@ GROUPS = {'Players': ('Players', 'How good he was, how good he is, and what come
 PAGES = {
     'wins': ('Players', 'Match Winners', 'Who won the most matches for his side?', 'How many more his side won because it had him and not a stand-in. Tests, ODIs and T20Is.',
              'data/home/wins.svg', 'The nine players who won their sides the most matches, with a range on each', 'wins'),
-    'careers': ('Players', 'Career Forecasts', 'Will Root pass Tendulkar?', 'Every active player’s career played forward 4,000 times, and which run records may fall.',
+    'careers': ('Next', 'Career Forecasts', 'Will Root pass Tendulkar?', 'Every active player’s career played forward 4,000 times, and which run records may fall.',
                 'data/home/careers.svg', 'Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record', 'careers'),
     'tests': ('Players', 'Test cricket', 'Who was the best in Tests, era for era?', 'Averages adjusted for the time a man played in, for everybody since 1877. Look anyone up.',
               'data/home/tests.svg', 'Dots for every Test batter by adjusted average, with Bradman far ahead', 'tests'),
@@ -21,17 +22,17 @@ PAGES = {
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
     'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
               'data/home/twins.svg', 'Two lines of dots that nearly match: how Rahul Dravid and his nearest twin played', 'twins'),
-    'scout': ('Players', 'The Scout', 'Which newcomers will last?', 'Every new Test and ODI player’s chance of a long career, and what the same forecast said years ago.',
+    'scout': ('Next', 'The Scout', 'Which newcomers will last?', 'Every new Test and ODI player’s chance of a long career, and what the same forecast said years ago.',
               'data/home/scout.svg', 'The young newcomers of January 2015 by their forecast chance of lasting: filled dots for the men who did', 'scout'),
     'one-cricket': ('Players', 'One Cricket', 'How would he bowl in a format he’s never played?', 'One model of every ball, from Tests to 11 T20 leagues, says how he’d be scored off in all of them.',
                     'data/home/one-cricket.svg', 'Dots for every Test bowler: the forecast from his other cricket against what he really cost', 'one_cricket'),
     'getting-in': ('Players', 'Getting In', 'Which T20 batters are hard to shift?', 'How likely each is to be out next ball, and who your best bowler should aim at.',
                    'data/home/settle.svg', 'The danger of getting out climbs over a T20 batter’s first ten balls and stays up', 'all'),
-    'selectors': ('Matches', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
+    'selectors': ('Players', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
                   'data/home/selectors.svg', 'Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out', 'selectors'),
-    'world-cup': ('Matches', 'World Cup 2027', 'Who will win the 2027 World Cup?', 'Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.',
+    'world-cup': ('Next', 'World Cup 2027', 'Who will win the 2027 World Cup?', 'Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.',
                   'data/home/world-cup.svg', 'Each side’s chance of winning the 2027 World Cup, with a wide range on each', 'world_cup'),
-    'ledger': ('Matches', 'The Ledger', 'Are our forecasts any good?', 'Every forecast we’ve frozen, marked as the cricket happens, with the biggest misses first.',
+    'ledger': ('Next', 'The Ledger', 'Are our forecasts any good?', 'Every forecast we’ve frozen, marked as the cricket happens, with the biggest misses first.',
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
@@ -49,7 +50,7 @@ PAGES = {
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
-    'records': ('History', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
+    'records': ('Next', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
                 'data/home/records.svg', 'The highest Test score since 1877, a staircase from 165 up to 400', 'records'),
     'lost-years': ('History', 'The Lost Years', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs, bans and long absences took, filled in with a range.',
                    'data/home/lost-years.svg', 'Bradman’s Test runs as they were, and a fan of where they might have gone without the war', 'lost_years'),
@@ -63,16 +64,18 @@ PAGES = {
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
-FACTS = {'nerds': 'all', **{k: p[6] for k, p in PAGES.items()}}
+FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
+FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
 read = lambda f: json.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
 
 
 def menu(which, root='../'):
-    """Four short menus and For Nerds. `which` is the page's folder, or '' for the home page."""
+    """The Player File, five short menus and For Nerds. `which` is the page's folder, or '' for the home page."""
     assert which in FACTS or not which, which
     here = PAGES[which][0] if which in PAGES else None
-    out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>']
+    out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>',
+           f'  <a class="nav nav-file" href="{root}{FILE[0]}/"{" aria-current=" + chr(34) + "page" + chr(34) if which == FILE[0] else ""}>{FILE[1]}</a>']
     for g in GROUPS:
         links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g)
         out.append(f'  <details class="nav-more" name="menu"{" data-on" if g == here else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
@@ -94,7 +97,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('greatest-matches', 'sides'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
@@ -180,7 +183,7 @@ def tried(repo):
 
 
 def home_groups(games):
-    """The four groups of cards. `games` is the block for the daily games and the famous last balls, which goes inside Games."""
+    """The groups of cards. `games` is the block for the daily games and the famous last balls, which goes inside Games."""
     out = []
     for g, (title, about) in GROUPS.items():
         cards = [(f'{k}/', *p[1:6]) for k, p in PAGES.items() if p[0] == g and p[4]]
