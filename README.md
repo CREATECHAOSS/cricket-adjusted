@@ -130,6 +130,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below). `tournaments.py` names the tournament and knock-out round of each match; nothing a model reads |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
 | `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
+| `auction_data.py`, `auction_model.py`, `auction_test.py`, `auction_why.py` (+ `test_auction.py`) | Nothing: The Auction Brain experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -815,6 +816,41 @@ python scripts/heavy.py --need 1.5 scripts/attack_elevens.py WORK        # the m
 python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK practice power
 python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK final
 python scripts/heavy.py --need 2.5 scripts/attack_why.py WORK
+```
+
+### The Auction Brain: ahead of the clubs, but not provably
+
+What is an IPL player worth before the auction? `scripts/auction_model.py` forecasts each signing's next season from what was on file that day. **It was ahead of last season's figures and of the clubs' own prices, but not by enough to rule out luck, so it failed its test. There is no page, and no buy is called good or bad and no club clever.** (Auction Value, on the white-ball page, is something else: it looks back at what a season's money bought.)
+
+**What is forecast.** A man's *worth*: Runs Added with bat and ball that IPL, plus 0.05 for every ball he bats or bowls, which is about what a stand-in gives away. A signing who never gets a game is worth nothing and stays in: 28 in 100 of them didn't play.
+
+**The model.** At each auction date (or the deadline for keeping players), `auction_data.py` rates every man on all his earlier T20 balls in 12 competitions, allowing for who he faced and how strong the league was. The forecast is half "balls he is likely to get, times what he adds a ball" and half one cautious regression on form, past IPLs, age and experience. It learns from earlier seasons only. It is never shown the price or who was kept, because those are the clubs' own opinion. A birth date is used only for men already capped, since having one on file gives away that a man will play for his country.
+
+**The test.** The rule is in `auction_test.py`, committed (`d468831`) after practising on 2011–18 and before the one look at 2019–26: a smaller squared miss than both rivals on new contracts, with both 95% ranges above nothing. The rivals, last season's worth and the price as a share of the purse, are each turned into a forecast from the same earlier seasons.
+
+| | Practice, 2011–18 | **Judged, 2019–26** |
+|---|---|---|
+| New contracts | 817 | 881 |
+| Miss smaller than from last season's worth | 5.5% (1.9 to 9.0) | **2.9% (−0.8 to 6.8)** |
+| Miss smaller than from the price | 2.2% (−3.3 to 7.9) | **3.1% (−1.5 to 8.1)** |
+| Share of the differences between men explained: model, price, last season | 7.6%, 5.5%, 2.3% | 5.5%, 2.5%, 2.6% |
+| *Beside the rule:* weight on the model, and on the price, when both are used | 0.73 (0.38 to 1.04), 0.58 (0.22 to 0.93) | 0.75 (0.33 to 1.13), 0.28 (−0.12 to 0.70) |
+
+**What it does say.**
+
+- **Nobody can see much.** The best forecast explains about a twentieth of the differences between signings. One season is short: worth is spread by about 35 runs either way, most of it luck, injury and who gets picked.
+- **The model knows something the price doesn't.** With both in hand the model still counts, in practice and in the judged seasons. That was reported beside the rule, not part of it. Before the look, made-up auctions showed that if the truth were an even mix of model and price, the model would almost never beat the price outright, so a miss here doesn't mean it knows nothing.
+- **Clubs do pay the right men more, on average.** The dearest fifth of signings (11% of the purse each) were worth 18 runs; the other four fifths averaged between −1 and 3. But the middle man of that dearest fifth was worth only 3. Of the 95 who cost a tenth of the purse or more, 38% did worse than a stand-in.
+
+**What isn't a pass.** Count everyone under contract, including deals still running, and the model beats both rivals clearly: the price by 4.6% (0.7 to 8.8), last season by 4.1% (1.0 to 7.2). But a running deal's price was set a year or more earlier, so the model had news the clubs didn't have when they paid. That is why the rule was written for new contracts.
+
+**What can't be known.** Fitness, a net session, a dressing room, what a rival bid, or whether a man was bought as cover. 79 signings couldn't be matched to anyone on file, so nothing was known of them. A club also pays for things worth doesn't count: fielding, captaincy, shirt sales. So a high price for a low forecast is not a mistake shown.
+
+```sh
+python scripts/heavy.py --need 3 scripts/auction_data.py WORK
+python scripts/heavy.py --need 1 scripts/auction_test.py WORK practice power
+python scripts/heavy.py --need 1 scripts/auction_test.py WORK final
+python scripts/heavy.py --need 1 scripts/auction_why.py WORK
 ```
 
 ### Frozen T20 forecasts
