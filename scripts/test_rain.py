@@ -47,8 +47,8 @@ class Rain(unittest.TestCase):
 
     def test_page_quotes_the_file(self):
         page = (ROOT / 'src/rain_page.html').read_text(encoding='utf8')
-        for n in (D['result']['chases'], D['seen']['chases']):
-            self.assertIn(f'{n:,}', page)
+        self.assertIn(f"{D['result']['chases']:,}", page)
+        self.assertIn('{{rain.chases}} full T20s', page)                 # filled from the file by build.py
         self.assertIn(f"{D['result']['odi']['chases']} chases", page)
         self.assertIn(D['result']['level']['targets'][1], page)
         self.assertFalse(re.search(r'\bbet(s|ting)?\b', page))

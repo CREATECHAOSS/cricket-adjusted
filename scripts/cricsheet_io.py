@@ -52,3 +52,52 @@ def matches(src, supplemental=True):
     for path in sorted(glob.glob(src + '/*.json')):
         with open(path, encoding='utf-8') as source:
             yield Path(path).stem, json.load(source)
+
+
+def link_by_name(link, K, C, knames, cnames, pairs, days, gap=8):
+    """The men link_ids() can't join because no innings of theirs is on both files, or none was theirs alone: Afghans, whose matches Cricsheet
+    withholds, and men with a Test or two before the scorecards end. A Cricsheet man nobody has claimed is taken for the scorecard man with his
+    surname and country if a full first name is the same or an initial fits, if neither has another candidate, if they never met in one match,
+    and if no more than `gap` years lie between them. K and C are lists of tables with mk, pid and team, and `days` is
+    {mk: 'YYYY-MM-DD'}. Returns the new links only."""
+
+    def men(tables, names, skip, back=None):
+        out = {}
+        for d in tables:
+            for mk, pid, team in zip(d.mk, d.pid, d.team):
+                if pid in skip or not names.get(pid) or ' ' not in names[pid]:
+                    continue
+                x = out.setdefault(pid, (set(), set(), set()))
+                x[0].add((back or {}).get(mk, mk))
+                x[1].add(team)
+                x[2].add(int(days[mk][:4]))
+        return out
+
+    def same(c, k):
+        (cg, cs), (kg, ks) = (n.replace('-', ' ').rsplit(' ', 1) for n in (c, k))
+        if cs.lower() != ks.lower():
+            return False
+        return cg[0] == kg[0] if cg.isupper() or kg.isupper() else cg.lower() == kg.lower()
+
+    c, k = men(C, cnames, set(link), pairs), men(K, knames, set(link.values()))
+    far = lambda a, b: min(a[2]) > max(b[2]) + gap
+    fits = {i: [j for j, y in k.items() if x[1] & y[1] and not x[0] & y[0] and not far(x, y) and same(cnames[i], knames[j])] for i, x in c.items()}
+    claims = {}
+    for i, js in fits.items():
+        for j in js:
+            claims.setdefault(j, []).append(i)
+    return {i: js[0] for i, js in fits.items() if len(js) == 1 and len(claims[js[0]]) == 1}
+
+
+def namesakes(played):
+    """Two men with one name must not become one man in tables kept by name. `played` is a list of (match, year, {name: id}); the man with more
+    matches keeps the name and the other gets the year of his first match after it: {(match, name): 'Shahadat Hossain (2023)'}."""
+    seen = {}
+    for mid, year, people in played:
+        for name, pid in people.items():
+            seen.setdefault(name, {}).setdefault(pid, []).append((year, mid))
+    out = {}
+    for name, ids in seen.items():
+        for pid in sorted(ids, key=lambda p: (-len(ids[p]), min(ids[p]), p))[1:]:
+            out.update({(mid, name): f'{name} ({min(ids[pid])[0]})' for _, mid in ids[pid]})
+    return out

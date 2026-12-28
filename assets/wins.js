@@ -109,7 +109,7 @@
     $('filters').elements.by.disabled = S.list !== 'careers';
     const one = C.ONE[S.view], many = S.view === 'ALL' ? 'matches' : C.LABEL[S.view], heavy = S.view === 'ALL' && S.w > 1 ? ` A Test win counts as ${S.w}.` : '';
     $('title').textContent = {careers: rate ? `Most wins per 100 ${many}` : 'Most matches won', years: 'Best single years', peaks: 'Best five years in a row', defeats: 'Most won for a losing side'}[S.list];
-    $('note').textContent = ({careers: `Matches his side won because it had him and not a stand-in. ${rate ? `At least ${least} ${many}.` : ''}`, years: 'One calendar year at a time. The very best years are part skill and part luck.',
+    $('note').textContent = ({careers: `Matches his side won because it had him and not a stand-in. Only matches between the twelve full members count, so totals run below his full record. ${rate ? `At least ${least} ${many}.` : ''}`, years: 'One calendar year at a time. The very best years are part skill and part luck.',
       peaks: 'Each player’s best run of five calendar years.', defeats: 'What he added in the matches his side lost anyway. It wasn’t enough to save them, but it brought them closer.'}[S.list] + heavy + (S.era && S.list !== 'years' ? ' Players are listed under the middle of their years.' : '')).trim();
     const val = (r) => (lost ? r.lost : rate ? r.rate : r.wins), half = (r) => (lost ? 0 : rate ? r.rateHalf : r.half);
     const lo = Math.min(0, ...show.map((r) => val(r) - half(r))), hi = Math.max(.1, ...show.map((r) => val(r) + half(r))), pc = (v) => `${(100 * (v - lo) / (hi - lo)).toFixed(2)}%`;

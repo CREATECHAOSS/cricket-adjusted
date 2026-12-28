@@ -5,10 +5,10 @@ extracted folder.
 """
 import sys
 import pandas as pd
-from cricsheet_io import matches as read_matches
+from cricsheet_io import matches as read_matches, namesakes
 
 src, out = sys.argv[1], sys.argv[2]
-rows, matches = [], []
+rows, matches, played = [], [], []
 for mid, d in read_matches(src):
     info = d['info']
     if info.get('gender') != 'male':
@@ -16,6 +16,7 @@ for mid, d in read_matches(src):
     people = info.get('registry', {}).get('people', {})
     date = info['dates'][0]
     teams = info['teams']
+    played.append((mid, date[:4], {n: people[n] for t in info.get('players', {}).values() for n in t if n in people}))
     venue = info.get('venue', '')
     city = info.get('city', '')
     outcome = info.get('outcome', {})
@@ -54,6 +55,12 @@ cols = ['mid', 'date', 'inn', 'bat_team', 'bowl_team', 'over', 'ball_in_inn', 'b
         'r_bat', 'r_extras', 'r_total', 'legal', 'wide', 'noball', 'byes_lb',
         'out1', 'kind1', 'out2', 'kind2', 'order', 'bowler_id']
 df = pd.DataFrame(rows, columns=cols)
+other = namesakes(played)
+for mid in {m for m, _ in other}:
+    new, at = {n: v for (m, n), v in other.items() if m == mid}, df.mid == mid
+    for c in ('batter', 'non_striker', 'bowler', 'out1', 'out2'):
+        df.loc[at, c] = df.loc[at, c].replace(new)
+    df.loc[at, 'order'] = df.loc[at, 'order'].map(lambda o: '|'.join(new.get(n, n) for n in o.split('|')))
 df.to_parquet(out + '/balls.parquet')
 pd.DataFrame(matches).to_csv(out + '/matches.csv', index=False)
-print(len(df), len(matches))
+print(len(df), len(matches), sorted(set(other.values())))

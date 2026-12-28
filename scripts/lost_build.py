@@ -133,10 +133,11 @@ def main():
     q = gaps(c)
     f = Filler(c, np.flatnonzero(c.ok))
     rows = fill(c, f, q)
-    out = []
+    box, out = json.loads((ROOT / 'data/tests/hist_tests_careers.json').read_text(encoding='utf-8'))['rows']['all'], []
+    caps = {m[box['cols'].index('id')]: m[box['cols'].index('tests')] for m in box['data']}          # Tests he was picked for, whether or not he batted or bowled
     for i, r in q.iterrows():
         x = dict(id=c.ids[r.p], n=c.names[r.p], t=c.teams[r.t], to=int(r.b + c.y0 - 1), age=int(c.age[r.p, r.a] - .5), case=r.case, kind=r.kind, why=r.why, src=r.src, N=round(float(r.N)), guessed=int(r.guessed),
-                 before=r.before, tot=[int(c.m[r.p].sum()), int(c.runs[r.p].sum()), int(c.w[r.p].sum())])
+                 before=r.before, tot=[caps[c.ids[r.p]], int(c.runs[r.p].sum()), int(c.w[r.p].sum())])
         x['from'] = int(r.a + c.y0)
         if i in rows:
             x.update(rows[i], y=[[int(y + c.y0), int(c.m[r.p, y]), int(c.runs[r.p, y]), int(c.w[r.p, y])] for y in np.flatnonzero(c.m[r.p] > 0)])

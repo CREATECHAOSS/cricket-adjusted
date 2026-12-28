@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const FORMATS = {test: 'Tests', odi: 'ODIs', t20i: 'T20Is', ipl: 'IPL'};
-  const LABEL = {runs: 'Most runs', hundreds: 'Most hundreds', caps: 'Most matches', wickets: 'Most wickets', fifers: 'Most five-wicket hauls', ducks: 'Most ducks', doubles: 'Most double hundreds',
+  const LABEL = {runs: 'Most runs', hundreds: 'Most hundreds', caps: 'Most matches batted or bowled in', wickets: 'Most wickets', fifers: 'Most five-wicket hauls', ducks: 'Most ducks', doubles: 'Most double hundreds',
     average: 'Highest average, 20 innings or more', nohundred: 'Most runs without a hundred', yruns: 'Most runs in a year', yhundreds: 'Most hundreds in a year', ywickets: 'Most wickets in a year',
     score: 'Highest score', mruns: 'Most runs in a match', spell: 'Best bowling in an innings', mwickets: 'Most wickets in a match'};
   const label = (k, fmt) => fmt === 'ipl' ? LABEL[k].replace('in a year', 'in a season') : LABEL[k];
@@ -77,8 +77,9 @@
     if (r.freak != null) say.push(make('p', null, make('b', null, `${word(r.freak)}. `), `The best man got this far or further in ${often(r.freak)} replays. Four replays in five ended between ${num(r.key, r.range[0])} and ${num(r.key, r.range[2])}, with ${num(r.key, r.range[1])} in the middle.`,
       r.freak > .97 ? ' When nearly every replay beats the real thing, suspect the replays: they may make this too easy.' : ''));
     else say.push(make('p', null, make('b', null, 'Can’t be judged. '), `The tenth-best man here has ${num(r.key, r.off[0])}, but in the replays he usually has ${num(r.key, r.off[1])}. That’s too far from real cricket to call this record a freak or not.`));
-    if (n) say.push(make('p', null, make('b', null, `${pct(n[1].p)} to fall by ${D.end[1]}. `), `Four times in five the record will stand between ${num(r.key, n[1].range[0])} and ${num(r.key, n[1].range[2])} by then. The holder can break his own record.`,
+    if (n) say.push(make('p', null, make('b', null, `${pct(n[1].p)} to fall by ${D.end[1]}. `), n[1].range[0] === n[1].range[2] ? 'More likely than not it stands exactly where it is now.' : `Four times in five the record will stand between ${num(r.key, n[1].range[0])} and ${num(r.key, n[1].range[2])} by then. The holder can break his own record.`,
       r.off && r.off[1] > r.off[0] ? ' The replays make this one a little too easy, so read the chance as on the high side.' : ''));
+    if (r.key === 'caps') say.push(make('p.rb-note', null, `Only matches in which he batted or bowled count here, because that’s what the replays play.${r.played ? ` ${r.who} was picked for ${num(r.key, r.played)}.` : ''}`));
     $('rb-say').replaceChildren(...say);
     chart(r);
     const box = $('rb-men');
@@ -86,7 +87,7 @@
     const m = men(r, 2), rows = m.named.map(([who, p]) => [who, p]);
     if (m.fresh >= .01) rows.push(['Somebody yet to make his debut', m.fresh]);
     box.replaceChildren(make('h3', null, r.theirs ? 'Who may pass it' : `Who would hold it in ${D.end[2]}`), rows.length ? make('ul', null, rows.map(([who, p]) => make('li', null, make('span', null, who), make('b', null, pct(p))))) : make('p', null, 'No one man stands out.'),
-      r.theirs ? make('p.rb-note', null, 'These are from ', make('a', {href: '../careers/'}, 'Career Forecasts'), `, which follows each man more closely and to the end of his career. This page’s replays make ${n[2].men.length ? `${n[2].men[0][0]} ${pct(n[2].men[0][1])}` : 'nobody likely'} by ${D.end[2]}. Where the two differ, trust that one for a man.`)
+      r.theirs ? make('p.rb-note', null, 'These are from ', make('a', {href: '../careers/'}, 'Career Forecasts'), `, which follows each man more closely and to the end of his career. Nobody gets a better chance here than there.${n[1].own.p - n[1].p > .05 ? ` Left to themselves, this page’s replays said ${pct(n[1].own.p)} by ${D.end[1]}, which was too bold about ${n[1].own.men[0][0]}.` : ''}`)
         : make('p.rb-note', null, 'The rest is spread over many others. The replays don’t know who is injured or has said he’ll retire.'));
   }
 

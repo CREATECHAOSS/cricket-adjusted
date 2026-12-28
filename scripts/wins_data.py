@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import FULL_MEMBERS, matches as read_matches  # noqa: E402
+from cricsheet_io import FULL_MEMBERS, link_by_name, matches as read_matches  # noqa: E402
 from every_ball import BOWLERS, FILES, GROUPS, load, root  # noqa: E402
 import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
@@ -119,6 +119,7 @@ def scorecards(fmt, raw):
     pairs = mod.pair_matches(km, cm)
     pairs = pairs[0] if isinstance(pairs, tuple) else pairs
     link, _ = mod.link_ids(pairs, kb, kw, cb, cw)
+    link.update(link_by_name(link, (kb, kw), (cb, cw), knames, cnames, pairs, dict(zip([*km.key, *cm.key], [*km.date, *cm.date]))))
     last = km.date.max()
     new = cm[(cm.date > last) & ~cm.key.isin(pairs)]
     full = lambda m: m[m.t1.isin(FULL_MEMBERS) & m.t2.isin(FULL_MEMBERS)]

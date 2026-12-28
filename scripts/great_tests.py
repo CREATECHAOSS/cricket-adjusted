@@ -39,15 +39,15 @@ def race(c, most=FAR):
     return P
 
 
-def finish(d, mix=1.):
-    """The chances with the race put in. Each year's race is counted on earlier years (2001-2008 share 2009's)."""
-    d = d.copy()
+def finish(d, mix=1., balls=None):
+    """d: positions to put right. balls: every ball, to count from, if d isn't that itself (scripts/long_chase.py). The chances with the race put in. Each year's race is counted on earlier years (2001-2008 share 2009's)."""
+    d, balls = d.copy(), d if balls is None else balls
     need = (1 - d['lead']).to_numpy()
     k = ((d.inn == 3) & (need <= FAR) & (need > 0) & (d.wkts < 10)).to_numpy()
-    past = d.inn.isin([2, 3])
+    past = balls.inn.isin([2, 3])
     for y in sorted(d.year.unique()):
         j = k & (d.year == y).to_numpy()
-        P = race(d[past & (d.year < max(y, 2009))])
+        P = race(balls[past & (balls.year < max(y, 2009))])
         x = d[j]
         w = mix * np.clip((FAR - need[j]) / (FAR - NEAR), 0, 1)
         first = (x.side == 0).to_numpy()

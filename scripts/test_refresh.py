@@ -2,6 +2,7 @@
 from email.message import Message
 import importlib.util
 import io
+import datetime
 import json
 from pathlib import Path
 import re
@@ -144,11 +145,32 @@ class Extras(unittest.TestCase):
         self.assertEqual((good, len(bad)), ([], 1))
         self.assertEqual({p.read_text() for p in (self.root / 'data').iterdir()}, {'old'})
 
+    def test_steps_side_by_side_and_the_page_first(self):
+        (self.root / 'part.py').write_text("import sys, time; from pathlib import Path; me, other = sys.argv[1:]; Path('.refresh/' + me).touch(); t = time.time()\n"
+                                           "while not Path('.refresh/' + other).exists():\n    assert time.time() < t + 20; time.sleep(.05)")
+        (self.root / 'build.py').write_text("from pathlib import Path; Path('data/page.html').write_text('built')")
+        (self.root / 'test_good.py').write_text("from pathlib import Path; assert Path('data/page.html').read_text() == 'built'")
+        ra.EXTRAS['good'].update(steps=[['part.py a b', 'part.py b a'], 'good.py'], page=True)
+        self.assertEqual(self.run_all()[0], ['good'])
+
+
+class Due(unittest.TestCase):
+    def test_monthly_pages_wait_and_bring_what_they_need(self):
+        extras = {'a': dict(), 'b': dict(needs='a', every=28), 'c': dict()}
+        day = datetime.date(2027, 2, 1)
+        with mock.patch.object(ra, 'EXTRAS', extras):
+            due = lambda now, on, **k: ra.due_extras(now, dict(a='1', b='1', c='1'), on, day, **k)
+            self.assertEqual(due(dict(a='1', b='2', c='1'), {'b': '2027-01-11'}), [])                    # changed, but built three weeks ago
+            self.assertEqual(due(dict(a='1', b='2', c='1'), {'b': '2027-01-04'}), ['a', 'b'])
+            self.assertEqual(due(dict(a='1', b='1', c='1'), {'b': '2026-01-04'}), [])                    # nothing new
+            self.assertEqual(due(dict(a='1', b='2', c='2'), {}), ['a', 'b', 'c'])                        # never built, or it failed last time
+            self.assertEqual(due(dict(a='1', b='1', c='1'), {'b': '2027-01-31'}, force=True), ['a', 'b', 'c'])
+
 
 class Listed(unittest.TestCase):
     def test_what_the_extras_name_is_there(self):
         for name, x in ra.EXTRAS.items():
-            for f in [s.split()[0] for s in x['steps']] + [x['tests']] + x['files']:
+            for f in ra.scripts_of(x) + [x['tests']] + x['files']:
                 self.assertTrue((ra.ROOT / f).exists(), f'{name}: {f}')
             for w in x['writes']:
                 self.assertTrue(list(ra.ROOT.glob(w)), f'{name}: {w}')
