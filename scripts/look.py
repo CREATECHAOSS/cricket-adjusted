@@ -538,6 +538,22 @@ def rain(page, shot):
     shot('all', full_page=True)
 
 
+def arms_race(page, shot):
+    page.locator('#ar-grid svg').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#ar-measure button').nth(5).click()
+    page.wait_for_timeout(200)
+    shot('totals')
+    page.locator('#ar-style button').nth(1).click()
+    page.locator('#ar-q').fill('gayle')
+    page.wait_for_timeout(200)
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(200)
+    page.locator('#ar-man').scroll_into_view_if_needed()
+    shot('man')
+
+
 def captains_call(page, shot):
     page.locator('#cc-choose button').first.wait_for()
     page.locator('#cc-cost button').first.wait_for()
@@ -819,7 +835,7 @@ def ask(page, shot):
 
 
 PAGES = {'home': ('', home), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'wtc': ('wtc/', wtc), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'wtc': ('wtc/', wtc), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

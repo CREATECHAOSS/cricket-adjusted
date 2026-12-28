@@ -44,6 +44,7 @@ CARDS = {
     'stat-machine': ('stat-machine/', 'Which cricket stats are real?', '50,000 made up by a program, every one tested on 4.5 million balls.', '• • 1 • 4 •'),
     'records': ('records/', 'Bound to happen, or a freak?', 'Cricket’s history replayed 2,000 times, and the records likely to fall next.', '4 • 6 W 1 4'),
     'long-game': ('long-game/', 'How every Test was won, lost or saved', 'The odds after every over, the great turnarounds and the men who made them.', '• • W 1 4 •'),
+    'arms-race': ('arms-race/', 'How fast is T20 changing?', 'What made it faster, who came early, and the next three years.', '1 4 • 6 6 6'),
     'captains-call': ('captains-call/', 'Declare now, or bat on?', 'Every third-innings declaration since 2001, and what it was worth.', '1 • 4 6 • W'),
     'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
     'getting-in': ('getting-in/', 'In a T20, staying in doesn’t make you safer', 'How hard each batter is to shift, and what his wicket is worth.', '• 1 • 4 6 W'),

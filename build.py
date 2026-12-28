@@ -44,6 +44,7 @@ def facts():
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['captains'] = dict(last=json.load(open('data/captains-call/calls.json', encoding='utf-8'))['last'])
+    out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
@@ -323,6 +324,36 @@ def records_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['records'])}
+</main>
+</body>
+</html>
+"""
+
+
+def arms_page(body, repo):
+    """The Arms Race: assets/arms.js fetches the seasons, the frozen forecast and the test (scripts/arms_page.py)."""
+    for asset in ('assets/theme.css', 'assets/arms.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    c, r = (json.load(open(f'data/arms-race/{f}.json', encoding='utf-8')) for f in ('check', 'race'))
+    for k, v in front.arms_words(c, r, json.load(open('data/ledger/frozen/t20-pace-2026.json', encoding='utf-8'))).items():
+        body = body.replace('{{AR_%s}}' % k.upper(), str(v))
+    body = body.replace('{{AR_REPO}}', repo)
+    files = dict(seasons='data/arms-race/seasons.json', race='data/arms-race/race.json', check='data/arms-race/check.json', frozen='data/ledger/frozen/t20-pace-2026.json')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Arms Race: how fast is T20 changing?</title>
+<meta name="description" content="Every season of twelve T20 competitions: what made scoring faster, the batters who were years ahead, and a dated forecast to 2029.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ARMS = {json.dumps({k: f'../{v}?v={ver(v)}' for k, v in files.items()})};</script>
+</head>
+<body>
+{nav_html('arms-race')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['arms-race'])}
 </main>
 </body>
 </html>
@@ -1252,6 +1283,9 @@ if __name__ == '__main__':
     os.makedirs('records', exist_ok=True)
     b = records_page(open('src/records_page.html', encoding='utf-8').read(), repo)
     open('records/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
+    os.makedirs('arms-race', exist_ok=True)
+    q = arms_page(open('src/arms_page.html', encoding='utf-8').read(), repo)
+    open('arms-race/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('captains-call', exist_ok=True)
     q = captains_page(open('src/captains_page.html', encoding='utf-8').read(), repo)
     open('captains-call/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))

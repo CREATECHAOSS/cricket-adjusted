@@ -52,15 +52,16 @@
     const rows = E.filter((e) => e.settled);
     $('lg-table').hidden = !rows.length;
     if (!rows.length) return;
+    const pace = {six_pp: ['sixes', 2], six_mid: ['sixes', 2], six_death: ['sixes', 2], rr_mid: ['runs an over', 2]};
     const of = {runs: 'runs', wkts: 'wickets', test: 'Test runs', odi: 'ODI runs', t20i: 'T20I runs'};
     const line = (e) => [e.chance && `<td>What happened had a typical chance of ${pct(e.chance[0])}</td><td>${pct(e.chance[1])}</td>`,
-      ...Object.entries(e.miss || {}).map(([k, v]) => `<td>Out by ${v[0].toFixed(k === 'wkts' ? 1 : 0)} ${of[k]} a man</td><td>${v[1].toFixed(k === 'wkts' ? 1 : 0)}</td>`)].filter(Boolean)
+      ...Object.entries(e.miss || {}).map(([k, v]) => pace[k] ? `<td>Out by ${v[0].toFixed(2)} ${pace[k][0]}</td><td>${v[1].toFixed(2)}</td>` : `<td>Out by ${v[0].toFixed(k === 'wkts' ? 1 : 0)} ${of[k]} a man</td><td>${v[1].toFixed(k === 'wkts' ? 1 : 0)}</td>`)].filter(Boolean)
       .map((t, i) => `<tr><th scope="row">${i ? '' : `${esc(e.title)}${e.quarter ? ` <small>${span(e.quarter)}</small>` : ''}`}</th><td class="is-n">${i ? '' : num(e.settled)}</td>${t}</tr>`).join('');
     $('lg-table').innerHTML = `<table><thead><tr><th scope="col">Forecast</th><th scope="col" class="is-n">Marked</th><th scope="col">Ours</th><th scope="col">Simple guess</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table><p class="tc-note" style="margin-top:10px">A higher chance for what happened is better, and so is being out by less.</p>`;
   }
 
   function misses(D) {
-    const kinds = [['yes', 'Results', D.misses], ['range', 'Runs and wickets', D.ranges]].filter((k) => k[2].length), title = Object.fromEntries(D.entries.map((e) => [e.id, e.title]));
+    const kinds = [['yes', 'Results', D.misses], ['range', 'Ranges', D.ranges]].filter((k) => k[2].length), title = Object.fromEntries(D.entries.map((e) => [e.id, e.title]));
     $('lg-miss').hidden = !kinds.length;
     if (!kinds.length) return;
     let kind = kinds[0][0], shown = 8;
@@ -68,7 +69,7 @@
       const rows = kinds.find((k) => k[0] === kind)[2];
       $('lg-miss-list').innerHTML = rows.slice(0, shown).map((r) => (kind === 'yes'
         ? `<li><span>${esc(r.what)}: <b>${esc(r.result)}</b></span><small>${esc(title[r.id])}, ${day(r.when)}. The simple guess gave it ${pct(r.guess)}.</small><em>${pct(r.said)}<small>we gave it</small></em></li>`
-        : `<li><span>${esc(r.what)}: we said ${num(r.low)} to ${num(r.high)}</span><small>${esc(title[r.id])}, to ${day(r.when)}</small><em>${num(r.real)}<small>${r.of === 'wkts' ? 'wickets' : 'runs'}</small></em></li>`)).join('');
+        : `<li><span>${esc(r.what)}: we said ${num(r.low)} to ${num(r.high)}</span><small>${esc(title[r.id])}, to ${day(r.when)}</small><em>${num(r.real)}<small>${r.of === 'wkts' ? 'wickets' : r.of.startsWith('six') ? 'sixes' : r.of.startsWith('rr') ? 'an over' : 'runs'}</small></em></li>`)).join('');
       $('lg-miss-more').hidden = rows.length <= shown;
     };
     press($('lg-miss-kind'), kinds, kind, (k) => { kind = k; shown = 8; draw(); });

@@ -32,6 +32,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
 - **The Long Game** (`long-game/`): the odds of a win, a draw and a defeat after every over of 904 Tests, the greatest turnarounds and escapes, the players who moved a match most, and odds for any position.
 - **The Captain's Call** (`captains-call/`): every third-innings declaration since 2001 with what closing sooner or later was worth, and a game of making the call on real matches.
+- **The Arms Race** (`arms-race/`): how fast T20 is changing in twelve competitions, what made it faster, the batters who were years ahead, and a dated forecast to 2029.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
@@ -75,6 +76,7 @@ python scripts/verify_refresh.py
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
   | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
+  | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
   | The Greatest Matches | every 28 days | its 12 MB change a little everywhere each time, which would swell the repository. The test and the search for nerve stay |
   | The Lost Years | the lists of today's records on every build, the rest by hand | the gaps are history |
   | Cricket Twins | by hand | needs archives that can't be published |
@@ -166,6 +168,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
 | `captain_model.py`, `captain_judge.py`, `captain_test.py`, `captain_page.py` (+ `test_captains.py`, `test_captains.js`) | `data/captains-call/`: every third-innings declaration and its cost, the captains' names, and the test's result. `captain_page.py new` runs weekly; the rest once, by hand |
+| `arms_data.py`, `arms_model.py`, `arms_why.py`, `arms_test.py`, `arms_page.py` (+ `test_arms.py`, `test_arms.js`) | `data/arms-race/`: every T20 season's measures, the breakdown, the batters ahead of their time, and the test's result. `arms_page.py new` runs weekly; `freeze` wrote `data/ledger/frozen/t20-pace-2026.json` once |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
@@ -495,6 +498,7 @@ When this site makes a forecast, is it right? `/ledger/` holds every dated forec
 | World Cup 2027 (`00ecb9d`) | November 2027 | equal chances |
 | The T20 model on trial (`4a83dc7`) | January 2028, by hand | the model in use |
 | Career Forecasts (`0cf8176`, corrected `a330db5`) | each January from 2028 | his last three years go on |
+| The Arms Race: T20 seasons to 2029 | each January from 2028 | the same as in 2026 |
 | Perfect Innings, its last test (`04ed73b`) | about the end of 2029, by hand | sides that ignore the plan |
 | The Record Book (`e3d7fca`, corrected `a330db5`) | the ends of 2030, 2035 and 2040, by hand | the same chance for every record in a format |
 | The Scout (`d14e893`) | December 2031, or when a man gets there | 43% for everybody |
@@ -1598,6 +1602,57 @@ python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 
 The test itself, run once: `long_game.py raw 2005 2026 0 1`, `dev`, `final`, then `long_page.py freeze`.
+
+## The Arms Race
+
+`/arms-race/` asks how fast T20 is changing, what is behind it and where it goes. `scripts/arms_test.py` holds the rule. The method was designed on seasons to 2018 and committed before a later one was read for it.
+
+**The forecast.** All competitions share a world trend that can turn or fade, and each keeps its own distance from it. From the ends of 2018 to 2025, one to three seasons ahead, average error in %:
+
+| Measure | Ours | Same as last year | Straight line | 80% ranges held | Passed |
+|---|---|---|---|---|---|
+| Runs an over | 4.55 | 4.74 | 4.89 | 75% | no |
+| Runs an over, 1–6 | 6.18 | 6.21 | 6.66 | 80% | no |
+| Runs an over, 7–15 | 4.66 | 5.1 | 5.27 | 78% | **yes** |
+| Runs an over, 16–20 | 4.43 | 5.3 | 4.97 | 63% | no |
+| Sixes | 12.75 | 13.52 | 13.7 | 75% | no |
+| Sixes, 1–6 | 18.1 | 18.83 | 20.13 | 76% | **yes** |
+| Sixes, 7–15 | 14.65 | 15.97 | 16.59 | 75% | **yes** |
+| Sixes, 16–20 | 11.13 | 12.85 | 13.16 | 76% | **yes** |
+| Wickets | 3.99 | 4.2 | 5.17 | 65% | no |
+| Wickets, 1–6 | 6.78 | 8.57 | 8.46 | 69% | no |
+| Wickets, 7–15 | 6.06 | 6.95 | 7.74 | 64% | no |
+| Wickets, 16–20 | 6.41 | 8.02 | 8.2 | 57% | no |
+| First-innings total | 4.87 | 5.45 | 5.28 | 72% | no |
+
+It was closer than both guesses on every measure, but to pass it had to be so in 9 of 10 redraws of the years, with ranges that held 70% to 90% of the time. Overall scoring and totals missed, so the page gives **no date for 300 and no forecast of par**. It says how high the average would have to be: 229 for 300 once in 20 innings, where 2026 had 176. The forecast stops at 2029: three seasons is as far as it was tested.
+
+**What made it faster**, in runs an innings, 2024–26 against 2015–17, over the eight competitions played in both:
+
+| Part | Runs | Told apart from nothing? |
+|---|---|---|
+| All of it | +15.8 (+10.6 to +21.0) | yes |
+| The same men, same grounds, for no more wickets | +16.4 (+12.0 to +20.8) | yes |
+| Better batters coming in | +2.2 (+0.9 to +3.5) | yes |
+| Wides and no-balls | +0.7 (+0.1 to +1.3) | yes |
+| Wickets in hand | -1.8 (-2.8 to -0.8) | yes |
+| More risk | -0.7 (-2.9 to +1.6) | too small to tell |
+| Bowlers coming and going | -0.5 (-1.3 to +0.4) | too small to tell |
+| Different grounds | -0.6 (-2.6 to +1.4) | too small to tell |
+
+Random halves of the matches agree on the parts (r = 0.98). Better hitting, truer pitches, better bats and shorter boundaries can't be split: they all look like the same men scoring faster, and boundary sizes aren't on file.
+
+**What failed**
+
+- *The impact sub.* The IPL jumped 0.4 runs an over against the rest from 2023 (-0.3 to 1.2). Leagues have jumped nearly as much with no change of rule.
+- *Batters early in attacking from ball one*, and *sides ahead of their time*: odd and even matches agree too little (r = 0.48; sides 0.34 to 0.46, where 0.5 was needed). Sixes (0.59) and scoring in the first six overs (0.58) passed for batters.
+- *Big totals.* The share of 200s and 220s was closer than last year's, but the rule needed first-innings totals to pass too.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/arms_test.py forecast    # looked at once, and so was: why
+python scripts/heavy.py --need 1.5 scripts/arms_page.py freeze      # once; then: where
+python scripts/heavy.py --need 1.8 scripts/arms_page.py new         # weekly
+```
 
 ## The Captain's Call
 
