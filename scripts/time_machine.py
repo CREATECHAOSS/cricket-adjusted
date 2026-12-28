@@ -25,6 +25,7 @@ Reported whatever happens: whether B can tell one assumed best age from another.
 
     python scripts/heavy.py --need 1 scripts/time_machine.py worlds       # A
     python scripts/heavy.py --need 1 scripts/time_machine.py real         # B and C. Looked at ONCE
+    python scripts/heavy.py --need 1 scripts/time_machine.py bridges      # B again with the mistake in CHANGES put right
 """
 import json
 import sys
@@ -34,6 +35,9 @@ import numpy as np
 
 from career_data import load
 
+CHANGES = ['28 December 2026, after the look: the bridges had a mistake. A man with a short start was pulled towards the average man of all time and not of '
+           'his own generation, which is unfair to the chain and made the answer depend on the assumed best age. Both answers are kept: `real` as first looked at, '
+           '`bridges` put right. A and C had failed already, so the verdict is the same either way.']
 ROOT = Path(__file__).resolve().parent.parent
 DEST = ROOT / 'data' / 'time-machine'
 AGES = np.array([17, 21, 24, 27, 30, 33, 36, 40, 50.])
@@ -78,7 +82,7 @@ def part(D, X, w, share):
     return (X - (share[:, None] * m)[D['man']]) * np.sqrt(w)[:, None]
 
 
-def fit(D, w=None, K=None):
+def fit(D, w=None, K=None, whole=False):
     """The ageing curve and the standard, up to the tilt no data can fix (the smallest answer is returned)."""
     w = D['w'] if w is None else w
     K = knots(D['year'].min(), D['year'].max()) if K is None else K
@@ -101,7 +105,7 @@ def fit(D, w=None, K=None):
         m = np.bincount(D['man'], w * e, men) / (n + 1e-12)
         noise = float((w * (e - m[D['man']]) ** 2).sum() / max((w > 1e-6).sum() - (n > 1e-6).sum(), 1))
         talent = float(max((n * m ** 2).sum() - noise * (n > 1e-6).sum(), 1e-3 * n.sum()) / n.sum())
-    return b[:len(AGES)], b[len(AGES):len(AGES) + len(K)], K
+    return b[:len(AGES)], b[len(AGES):len(AGES) + len(K)], (K if not whole else (K, b[len(AGES) + len(K):]))
 
 
 def tilt(curve, best):
@@ -190,7 +194,7 @@ def worlds(n=200, flat=100, seed=3):
     print(out)
 
 
-def bridge(D, gap, best):
+def bridge(D, gap, best, own=False):
     """Early years to late ones, for one assumed best age: (man, weight, squared miss of the chain, of standing still)."""
     first = np.full(D['man'].max() + 1, np.inf)
     np.minimum.at(first, D['man'], D['year'])
@@ -199,7 +203,7 @@ def bridge(D, gap, best):
     half = rng.integers(0, 2, len(first))
     for h in (0, 1):
         hide = late & (half[D['man']] == h)
-        c, s, _ = fit(D, np.where(hide, 1e-9, D['w']), K)
+        c, s, (_, level) = fit(D, np.where(hide, 1e-9, D['w']), K, True)
         k = tilt(c, best)
         shape = np.interp(D['age'], AGES, c) - k * D['age'] - (np.interp(D['year'], K, s) - k * D['year'])
         early = (~late) & (half[D['man']] == h)
@@ -208,6 +212,8 @@ def bridge(D, gap, best):
         for v, tag in ((shape, 0), (np.zeros(len(shape)), 1)):
             t = mean(D['y'] - v)
             all_ = np.average(t[n > 0], weights=n[n > 0])
+            if own and tag == 0:                                                 # his generation's level, tilted along with everything else
+                all_ = np.interp(first, K, level) - k * np.bincount(D['man'], D['year'] - D['age']) / np.bincount(D['man'])
             got.append((hide, tag, (all_ + (t - all_) * n / (n + 20))[D['man']] + v))              # a short start is pulled to the middle
     p = np.zeros((2, len(late)))
     for hide, tag, v in got:
@@ -223,6 +229,18 @@ def lead(man, w, p, y):
     pick = np.random.default_rng(5).integers(0, len(a), (4000, len(a)))
     v = a[pick].sum(1) / b[pick].sum(1)
     return int(on.sum()), [round(float(x), 2) for x in (a.sum() / b.sum(), *np.percentile(v, (2.5, 97.5)))], [round(float(np.sqrt(np.average((q - y) ** 2, weights=w))), 3) for q in p]
+
+
+def bridges():
+    out = {}
+    for side in ('bat', 'bowl'):
+        D, out[side] = rows(side), {}
+        for gap in (10, 15):
+            n, l, miss = lead(*bridge(D, gap, 29, True))
+            other = [bridge(D, gap, b, True)[2][0] for b in BEST]
+            out[side][gap] = dict(men=n, lead=l, miss=miss, best_age_matters=round(float(np.abs(other[0] - other[1]).max()), 6))
+    print(out)
+    save('bridges', out)
 
 
 def real():
@@ -255,4 +273,4 @@ def save(k, v):
 
 
 if __name__ == '__main__':
-    dict(worlds=worlds, real=real)[sys.argv[1]]()
+    dict(worlds=worlds, real=real, bridges=bridges)[sys.argv[1]]()
