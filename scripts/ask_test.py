@@ -19,6 +19,9 @@ THE RULE
 A fair warning, to be kept in the README: the same hand wrote the questions and the parser, so real readers will word things in ways these don't.
 """
 import hashlib
+import json
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,6 +37,29 @@ def questions():
     return out
 
 
+SAME = {'MA_Chidambaram_Stadium': 'Chepauk'}                 # one ground, which our files call by its short name
+
+
+def check(which):
+    Q = [(q, w) for q, w, seen in questions() if seen == (which == 'seen')]
+    r = subprocess.run(['node', str(ROOT / 'scripts/ask_run.js')], input='\n'.join(q for q, _ in Q), capture_output=True, text=True, encoding='utf-8', check=True)
+    out = []
+    for (q, want), line in zip(Q, r.stdout.strip().split('\n')):
+        g = json.loads(line)
+        out.append(dict(q=q, want={k: SAME.get(v, v) for k, v in want.items()}, **g))
+    return out
+
+
 if __name__ == '__main__':
-    Q = questions()
-    print(len(Q), 'questions;', sum(s for *_, s in Q), 'seen;', sum(not s for *_, s in Q), 'unseen;', len({q for q, *_ in Q}), 'different')
+    which = sys.argv[1]
+    done = check(which)
+    miss = [d for d in done if d['got'] != d['want']]
+    for d in miss:
+        print('MISS', d['q'], '\n     want', d['want'], '\n     got ', d['got'], d['left'] or '', d.get('why') or '')
+    hidden = [d['q'] for d in done if not d['shown']]
+    print('hidden misreadings:', hidden)
+    print(f'{which}: {len(done) - len(miss)} of {len(done)} read rightly ({100 * (1 - len(miss) / len(done)):.0f}%)')
+    if which == 'unseen':
+        path = ROOT / 'data/ask/test.json'
+        assert not path.exists(), 'the unseen half is opened once'
+        path.write_text(json.dumps(dict(questions=len(done), right=len(done) - len(miss), hidden=len(hidden), missed=[{k: d[k] for k in ('q', 'want', 'got')} for d in miss]), ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
