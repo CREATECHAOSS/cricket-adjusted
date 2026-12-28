@@ -230,7 +230,7 @@ def results():
 def home_week():
     """This week, from the newest issue of The Monday Paper: its lead and the next three headlines."""
     d = read('paper/' + read('paper/index')['issues'][0]['id'])
-    rows = ''.join(f'<li><small>{esc(s["label"])}</small> {esc(s["head"])}</li>' for s in d['stories'][:4])
+    rows = ''.join(f'<li><small>{esc(s["label"])}</small> {esc(s["head"])}{" <small>odds worked out afterwards</small>" if s.get("after") else ""}</li>' for s in d['stories'][:4])
     return (f'  <section class="week" aria-labelledby="h-week">\n  <h2 class="home-h" id="h-week">This week</h2>\n  <a class="card week-card" href="paper/">\n    <p class="week-top"><b>The Monday Paper</b> {esc(d["title"])}</p>\n'
             f'    <ul>{rows}</ul>\n    <span class="result-go">Read the paper</span>\n  </a>\n  </section>')
 

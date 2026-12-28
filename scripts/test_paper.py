@@ -157,6 +157,7 @@ class Page(unittest.TestCase):
     def test_home_has_the_newest(self):
         page = (ROOT / 'index.html').read_text(encoding='utf-8')
         self.assertIn(ISSUES[0]['title'], page)
+        self.assertEqual(page.count('odds worked out afterwards'), sum(bool(s.get('after')) for s in ISSUES[0]['stories'][:4]))
         self.assertIn(P.stamp(ISSUES[0]), (ROOT / 'paper/index.html').read_text(encoding='utf-8'))
 
 
