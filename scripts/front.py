@@ -153,9 +153,9 @@ def search_box(root, big=False):
     """The one search box: in the bar at the top of a page, or large on the home page. assets/site-search.js; nothing is loaded until it is used."""
     i = 'site-q'
     files = ' '.join(f'data-{k}="{root}{f}?v={_ver(f)}"' for k, f in (('finder', 'assets/find-man.js'), ('men', 'data/player/index.json'), ('pages', 'data/page/search.json')))
-    label = '<label class="home-h" for="site-q">Look anything up</label>' if big else '<label for="site-q">Search the site</label>'
+    label = '<label for="site-q">Look anything up</label>' if big else '<label for="site-q">Search the site</label>'
     return (f'<form class="{"home-find" if big else "site-find"} find-man" action="{root}ask/" role="search" data-root="{root}" {files}>{label}'
-            f'<input id="{i}" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="{"A player, two players, a topic or a question" if big else "Search"}" autocomplete="off" spellcheck="false">'
+            f'<input id="{i}" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="{"A player, a topic or a question" if big else "Search"}" autocomplete="off" spellcheck="false">'
             f'<ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>')
 
 
@@ -335,7 +335,7 @@ def home_week():
 
 
 def home_results():
-    return '\n'.join(f'    <a class="card result" href="{r["page"]}/">\n      <img src="{PAGES[r["page"]][4]}" width="960" height="540" alt="" loading="lazy">\n      <h3>{esc(r["say"])}</h3>\n      <p class="result-big"><b>{esc(r["big"])}</b> {esc(r["what"])}</p>\n      <p class="result-range">{esc(r["sure"])}</p>\n'
+    return '\n'.join(f'    <a class="card result" href="{r["page"]}/">\n      <h3>{esc(r["say"])}</h3>\n      <p class="result-big"><b>{esc(r["big"])}</b> {esc(r["what"])}</p>\n      <p class="result-range">{esc(r["sure"])}</p>\n'
                      f'      <span class="result-go">{esc(PAGES[r["page"]][1])}</span>\n    </a>' for r in results())
 
 

@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Cricket, adjusted: Players compared fairly across eras, pitches and match situations.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Cricketers compared fairly across eras, pitches and match situations, and games to play with them: draft a side, replay a last ball, or guess the daily mystery player.">
-<link rel="stylesheet" href="assets/site.css?v=9f59fe2d">
+<link rel="stylesheet" href="assets/site.css?v=0a91bde6">
 <link rel="stylesheet" href="assets/theme.css?v=6f87008f">
 </head>
 <body>
@@ -82,50 +82,44 @@
   <div class="hero-text">
     <h1>Cricket, adjusted</h1>
     <p>Who was really the best, who’s next, and what should they have done? Straight answers from every ball on record, and games to play with them.</p>
+    <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=32dd305d" data-pages="./data/page/search.json?v=fb394a15"><label for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
     <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
   </div>
 </section>
 <main class="site-wrap home" data-theme="editorial">
-  <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=32dd305d" data-pages="./data/page/search.json?v=fb394a15"><label class="home-h" for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, two players, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <h2 class="home-h">What we found</h2>
   <div class="cards results">
     <a class="card result" href="collapse/">
-      <img src="data/home/collapse.svg?v=78c94946" width="960" height="540" alt="" loading="lazy">
       <h3>One wicket doesn’t bring two.</h3>
       <p class="result-big"><b>1,848</b> collapses in Tests from 1877 to 2024. Luck alone would make about 1,830.</p>
       <p class="result-range">Luck gives anything from 1,756 to 1,902. A very small effect can’t be ruled out.</p>
       <span class="result-go">The Collapse</span>
     </a>
     <a class="card result" href="turning/">
-      <img src="data/home/turning.svg?v=9bea8074" width="960" height="540" alt="" loading="lazy">
       <h3>Misbah’s scoop moved a World Cup more than any other ball.</h3>
       <p class="result-big"><b>53 points</b> of title chance went with one shot, in the last over of the 2007 T20 final.</p>
       <p class="result-range">Of the World Cup and Champions Trophy matches since 2003 we could read ball by ball. It’s our model’s reckoning, so read it as “about”.</p>
       <span class="result-go">The Turning Points</span>
     </a>
     <a class="card result" href="selection/">
-      <img src="data/home/selection.svg?v=6754dc60" width="960" height="540" alt="" loading="lazy">
       <h3>Most places in an IPL side are a toss-up.</h3>
       <p class="result-big"><b>84 of 120</b> men in our best sides can’t be told apart from the next man in the squad.</p>
       <p class="result-range">The middle gap is worth 0.3 points of the chance of winning, and the biggest 2.0.</p>
       <span class="result-go">The Selection Room</span>
     </a>
     <a class="card result" href="rivalry/">
-      <img src="data/home/rivalry.svg?v=7982779a" width="960" height="540" alt="" loading="lazy">
       <h3>We found no sign that bunnies are real.</h3>
       <p class="result-big"><b>2.6 times to 1.0</b> as often as expected: Test bowlers against their favourite victims, before and in the year after.</p>
       <p class="result-range">For the year after, 19 times in 20 it’s 0.84 to 1.17 times.</p>
       <span class="result-go">The Rivalry Engine</span>
     </a>
     <a class="card result" href="careers/">
-      <img src="data/home/careers.svg?v=0ab94cc8" width="960" height="540" alt="" loading="lazy">
       <h3>Joe Root might just pass Sachin Tendulkar.</h3>
       <p class="result-big"><b>58%</b> is his chance of going past 15,921 Test runs. He has 14,445.</p>
       <p class="result-range">Four times in five he finishes on 14,900 to 18,400.</p>
       <span class="result-go">Career Forecasts</span>
     </a>
     <a class="card result" href="rain/">
-      <img src="data/home/rain.svg?v=0253f520" width="960" height="540" alt="" loading="lazy">
       <h3>A rain target can shift a match while nobody is playing.</h3>
       <p class="result-big"><b>65% to 80%</b> was how far Sunrisers Hyderabad’s chance rose against Delhi Daredevils on 10 May 2014, when the target was reset.</p>
       <p class="result-range">They were set 43. By our model, about 50 would have been fair.</p>
