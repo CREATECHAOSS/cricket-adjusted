@@ -108,6 +108,7 @@ Three things still need a person:
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, run by hand: The Selectors (below) |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/settle.json` and `data/home/settle.svg`, run by hand: Getting In (below) |
+| `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -714,6 +715,51 @@ python scripts/heavy.py --need 3 scripts/settle_fake.py WORK T20
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK check       # runs still to come
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK
 python scripts/settle_build.py picture
+```
+
+### The Bowling Plan: who bowls matters, when hardly does
+
+What is the best way to spend 20 overs in a T20: who takes the powerplay, who is held back for the death, when to use the best bowler? `scripts/attack_plan.py` prices every man in every over from earlier years only, then finds the best order. **It failed all three of its tests, so there is no page, and no captain, side or bowler is called well used or wasted.** What it did show is how little there is to win.
+
+**The model.** `attack_model.py` splits the runs and wickets of 1.69 million balls (7,280 men's T20s, internationals and 11 leagues) between the state of the game, the batter, the ground, the day and the bowler. The state is the over, wickets down, the batter's place and balls faced, the rate a chase needs, the competition and the year. So a man isn't blamed for bowling to good batters at the death. Each bowler gets one number for overs 1–6, one for 7–15 and one for 16–20, for runs and for wickets, pulled towards the average by as much as the past says. A wicket is worth the runs it saves later: 13 in the first over, 7 in the eleventh, half a run in the last.
+
+**The tests.** The rule is in `attack_test.py`, committed (`b180dcf`) after practising on 2015–21 and before the one look at 2022–26. To be published, the plan had to pass all three. Brackets are 95% ranges.
+
+| | Practice, 2015–21 | **Judged, 2022–26** | Passes if the plan is exactly right | Passes if it is useless |
+|---|---|---|---|---|
+| Overs given to the man the plan wanted cost less than his usual (1 perfect, 0 useless) | 0.59 (0.16 to 1.07) | **0.37 (−0.13 to 0.90)** | 100 in 100 | 5 in 100 |
+| The third of sides furthest from the plan gave away more than the closest third, runs | −1.1 (−2.8 to 0.8) | **1.5 (−0.5 to 3.6)** | 39 in 100 | 2 in 100 |
+| First-innings totals called better for knowing when each man usually bowls, runs squared | −0.32 (−0.75 to 0.11) | **−0.08 (−0.53 to 0.36)** | 3 in 100 | 0 in 100 |
+| *Beside the rule:* how much of WHO bowls carries over (1 perfect) | 0.86 (0.75 to 0.97) | 1.06 (0.95 to 1.18) | – | – |
+
+The last two columns were worked out before the look, on made-up seasons. So failing the second or third test doesn't show the plan is wrong. It shows that timing is worth too little to be seen in a side's results. The first test could see it, and didn't clearly.
+
+**What it is worth.** All in runs an innings, 2022–26, as the plan itself sees it (`attack_why.py`):
+
+- **The order: 0.9.** The same men with the same overs each, in the best order. Captains already beat a random order by 0.4. Overs in 2022–26 paid only 0.37 of what the plan promised, which leaves about a third of a run.
+- **The shares: about 1 more.** Giving more overs to the better men. The best shares and order together make 1.95.
+- **The men: far more.** The best tenth of attacks save 10 runs against average bowlers; the worst tenth cost 2.
+
+It agrees with the earlier finding that a captain's choice of who bowls the next over costs a median of 0.08 runs: over a whole innings small gains add up to about a run, not to a match.
+
+**Why so little: hardly any specialists.** Good bowlers are good in every phase. Runs skill in the powerplay and at the death goes together by 0.91 to 0.97 (1 is the same skill), and what a man has shown in one phase beyond his general level carries over by 0.31 (−0.01 to 0.61). That isn't a blind spot. In made-up seasons where phases differed by only 4 in 100 the same sums gave 0.45 to 0.66, and the planted differences carried over plainly.
+
+**The questions, as far as they can be answered.** These are the model's leanings, not advice that passed a test.
+
+- *When to use the best bowler?* It hardly matters. A man 7% tighter and 10% likelier to take a wicket saves 0.7 to 0.9 runs in any over, a little more in the powerplay, where a wicket is worth most.
+- *When to go for wickets?* Early. Wickets are a third of what a good man saves in the powerplay and almost none of it in the last over.
+- *How much spin?* Spin has cost less than pace in every phase, by 0.4 runs an over in the middle and under 0.2 at either end. But captains choose spinners and moments that suit them, so this doesn't say more spin would keep costing less.
+
+**What can't be known.** How a man would do in a phase where he is never used. What the captain saw: a sore shoulder, the wind, a short boundary, a left-hander at the crease (batting hands aren't in the data). And a side's own choices are a poor test, because a weak bowler gets his full four overs mostly on days he is bowling well. That is why the first test judges each over from where it began, and the third uses only the men named at the toss.
+
+**One look back.** Put practice and judged seasons together and the first test reads 0.49 (0.16 to 0.82), so timing probably isn't worth nothing. That was worked out after the look and includes the seasons the model was tuned on, so it isn't a pass.
+
+```sh
+python scripts/heavy.py --need 2 scripts/attack_data.py WORK
+python scripts/heavy.py --need 1.5 scripts/attack_elevens.py WORK        # the men named for each match
+python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK practice power
+python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK final
+python scripts/heavy.py --need 2.5 scripts/attack_why.py WORK
 ```
 
 ### Frozen T20 forecasts
