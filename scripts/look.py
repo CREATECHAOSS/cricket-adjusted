@@ -2,7 +2,7 @@
 
     python scripts/look.py --out .refresh/look [--device phone] [--only home,globe]
 
-Runs on GitHub for every pull request (.github/workflows/check-pages.yml), which keeps the pictures for two weeks. There 3D is drawn
+Runs on GitHub when asked (.github/workflows/check-pages.yml, by hand), which keeps the pictures for three days. There 3D is drawn
 without a graphics card, so the pictures are right but the speed says nothing about a real device. Fails on a script error, a file
 that doesn't load, a page wider than its screen, or a step that can't be done.
 """
