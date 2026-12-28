@@ -1,0 +1,107 @@
+<!-- The Collapse: does one wicket bring another? Drawn by assets/collapse.js from data/collapse/ (scripts/collapse.py, collapse_cards.py, collapse_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.co{display:flex;flex-direction:column;gap:42px}
+.co [hidden]{display:none!important}
+.co-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.co-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.co h3{margin:0;font:600 18px/1.3 var(--font-anthropic-serif)}
+.co-after{display:grid;border-top:1px solid var(--color-border-line)}
+.co-after>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px 34px;align-items:center;padding:16px 0;border-bottom:1px solid var(--color-border-line)}
+.co-after p{margin:0;line-height:1.5}
+.co-after p b{display:block;font:600 21px/1.25 var(--font-anthropic-serif)}
+.co svg{display:block;width:100%;height:auto}
+.co svg text{fill:var(--color-fg-muted);font:400 13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.co svg text.is-strong{fill:var(--color-fg);font-weight:600}
+.co-pick{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.co .co-pick select{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.co-panel{display:grid;gap:14px;padding:22px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.co-panel p{margin:0;line-height:1.55;max-width:70ch}
+.co-panel input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent)}
+.co-now{font-variant-numeric:tabular-nums;min-height:3.1em}
+.co-two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 40px;align-items:start}
+.co-two p{margin:0 0 12px;line-height:1.6}
+.co-scroll{overflow-x:auto}
+.co-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.co-scroll th,.co-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.co-scroll thead th,.co-scroll tbody th{font-weight:600}
+.co-scroll .is-n{text-align:right}
+.co-scroll small{display:block;font-weight:400;color:var(--color-fg-muted);font-size:13px}
+.co details>summary{min-height:44px;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}
+.co details>summary::-webkit-details-marker{display:none}
+.co details>summary::before{content:"";flex:none;border-left:9px solid var(--accent);border-block:5.5px solid transparent}
+.co details[open]>summary::before{transform:rotate(90deg)}
+.co-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:720px){
+  .co-after>div,.co-two{grid-template-columns:minmax(0,1fr)}
+  .co-panel{padding:18px 14px}
+  .co-scroll th,.co-scroll td{padding-right:9px}
+}
+</style>
+
+<div class="tc co" data-theme="editorial" id="co">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Collapse</p>
+    <h1 class="tc-title">Does one wicket bring another?</h1>
+    <p class="tc-lede">No. We worked out the chance of a wicket on every ball from who was batting, who was bowling and the state of the game. Another wicket just before didn’t raise it. <b>Tests from 1877 to March 2024 have {{CO_REAL}} collapses. Luck alone would give about {{CO_LUCK}}.</b></p>
+  </header>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">Just after a wicket</h2>
+    <p>Wickets in the next few balls, against the number expected from the players and the game. These are from {{CO_YEARS}}, matches the model had never seen.</p>
+    <div class="co-after" id="co-after"></div>
+    <p class="tc-note">The bar is the 95% range. A new batter is easier to get out in his first few balls, and that is already in the number expected.</p>
+  </section>
+
+  <section class="co-sec" id="co-watch">
+    <h2 class="tc-h2">Watch a collapse, ball by ball</h2>
+    <p>The red line is what happened. Each grey line is the same innings played again by luck alone: same batters, same bowlers, no panic.</p>
+    <label class="co-pick">Collapse<select id="co-which"></select></label>
+    <div class="co-panel">
+      <p id="co-say" aria-live="polite"></p>
+      <div id="co-chart"></div>
+      <input type="range" id="co-ball" min="1" value="1" aria-label="Ball of the innings">
+      <p class="co-now" id="co-now"></p>
+    </div>
+    <p class="tc-note">These are some of the unlikeliest collapses in our ball-by-ball files, which start in 2001 for Tests, 2002 for ODIs and 2005 for T20s. So nearly every grey line does better. {{CO_RARE}}</p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">How many should there be?</h2>
+    <div class="co-two">
+      <div id="co-hist"></div>
+      <div>
+        <p>Say a collapse is five wickets for 30 runs or fewer. In {{CO_LATER_INNINGS}} Test innings from 2006 to March 2024 there were <b>{{CO_LATER_REAL}}</b>.</p>
+        <p>We replayed those innings 2,000 times with no panic in them. The average was <b>{{CO_LATER_LUCK}}</b>, and 95 in 100 replays had between {{CO_LATER_LOW}} and {{CO_LATER_HIGH}}.</p>
+        <p>{{CO_BALLS}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">Do some sides collapse more than others?</h2>
+    <p>Weak batting collapses more, as you’d expect. The question is whether a side collapses more than its batters should. A side’s record over ten years didn’t help forecast its later collapses.</p>
+    <label class="co-pick" style="max-width:280px">Side<select id="co-side"></select></label>
+    <div id="co-sides"></div>
+    <p class="tc-note" id="co-side-note" aria-live="polite"></p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">The unlikeliest Test collapses</h2>
+    <p>The odds are for those batters, that day, from luck alone. There are {{CO_INNINGS}} innings here, so even with no such thing as panic you’d expect about one as rare as 1 in {{CO_INNINGS}}.</p>
+    <div class="co-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col">The collapse</th><th scope="col" class="is-n">Odds</th></tr></thead><tbody id="co-worst"></tbody></table></div>
+    <p class="tc-note">Tests from 1877 to March 2024. Later ones are in the ball-by-ball list above.</p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">How sure is this?</h2>
+    <ul class="co-facts">
+      <li>We put made-up panic into made-up innings to see if this test would find it. It did, though it read it about a third too low. So a real rise of 15% or more is ruled out, but a small one of a few per cent isn’t.</li>
+      <li>{{CO_FASTER}}</li>
+      <li>In T20s a wicket makes the next one less likely for a few balls. Batters probably take fewer risks while they rebuild, but these files can’t show why.</li>
+      <li>A hard spell of bowling can look like panic. That would push the numbers up, and they didn’t go up.</li>
+      <li>The rules for all of this were fixed before we looked at {{CO_YEARS}}. <a href="https://github.com/{{CO_REPO}}#the-collapse">Read the full test</a>.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/collapse.js" defer></script>
