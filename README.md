@@ -18,6 +18,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
+- **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
 Data refreshes every Monday (below), except Match Winners and Myth Lab, which are rebuilt by hand; each page says how far it runs.
@@ -94,6 +95,7 @@ Three things still need a person:
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
+| `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/settle.json` and `data/home/settle.svg`, run by hand: Getting In (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -535,6 +537,35 @@ python scripts/rain_test.py WORK practice          # or final; add 1, 2, 3 or 4 
 python scripts/rain_real.py WORK WORK/real.json
 python scripts/rain_build.py WORK wickets 0        # then 1 and 2
 python scripts/rain_build.py WORK
+```
+
+### Getting In
+
+How likely is a batter to be out on each ball, and does that fall once he is "set"? `scripts/settle_model.py` follows every ball faced in men's T20s, ODIs and Tests as a survival model:
+
+    log(chance of being out on this ball) = state of the game + a settling curve everybody shares + his own level (+ his own settling)
+
+The state is the over, wickets down, batting place, innings, the rate a chase needs, the competition, and the bowler's, the ground's and the match's earlier record. Levels are pulled towards the average by as much as the spread between batters says. The rule for publishing was committed in `settle_test.py` before anything from 2022 on was scored, and 2022–26 was looked at once. The figures are gains (95% ranges, whole matches redrawn): log likelihood per 100 innings ball by ball, and × 1,000 in the ranked probability score of his score, called as he walks in.
+
+| 2022–26 | Innings | Over a constant chance for each man: balls / score | Over one curve for all: balls / score | |
+|---|---|---|---|---|
+| T20 | 47,587 | 0.37 (0.29 to 0.44) / 1.45 (1.24 to 1.64) | 0.69 (0.61 to 0.78) / 2.33 (1.79 to 2.88) | **passed** |
+| ODI | 6,245 | **0.09 (−0.04 to 0.22)** / 0.96 (0.46 to 1.45) | 0.58 (0.36 to 0.80) / 2.02 (0.18 to 3.67) | not passed |
+| Test | 7,334 | **0.18 (−0.01 to 0.36)** / **0.12 (−0.45 to 0.66)** | 0.58 (0.37 to 0.80) / **0.48 (−1.08 to 2.15)** | not passed |
+
+- **T20 batters don't get safer.** With the state held still, a top-order batter's danger is 1.6 times the first ball's after 10 balls and 1.8 times after 40. He scores faster too: 15% under his usual speed in his first five balls, 2 to 6% over it later. Runs still to come, called for 24,662 later first innings, were right on average (19.4 and 19.4) and about 5% high for men past 30 balls. In chases they ran 6 to 21% high, so the page (`getting-in/`) shows first innings only.
+- **Do batters settle in their own ways? Not shown.** Differences learnt before 2022 carried over by 0.86 (−0.12 to 1.85) in Tests, 0.67 (−1.13 to 2.51) in ODIs and 0.56 (−0.26 to 1.36) in T20s, where 1 is in full and 0 not at all. So the page has no "worst starters" and nobody has a curve of his own.
+- **A near miss of our own.** The first practice run said batters settle exactly alike. Made-up batters who really differed were called alike too: weighing old seasons down had made the estimate too timid. It was mended before the rule was written.
+- **Lucky survivors** (`settle_fake.py`). Men who last are more often in form or on easy pitches, which fakes getting set. If so, the same man's innings close together, and team-mates' innings, would rise and fall together more than expected. The variance of such a hidden factor comes out at 0.00 in T20s, 0.00 (up to 0.01) in ODIs and 0.00 (up to 0.03) in Tests; a planted factor of 0.15 was found in both Tests and ODIs, one of 0.05 only in Tests (T20s weren't tried). A factor that belongs to one innings alone leaves no such trace and can't be ruled out. It would make T20 danger rise more steeply, not less.
+- **Good bowlers aren't deadlier to new batters.** The extra effect of a bowler's record in a man's first six balls was 0.15 (0.01 to 0.30) before 2022 and 0.02 (−0.16 to 0.18) after. Nor does it depend on who is batting. A record in the best 5% lifts the danger by about 5%.
+
+```sh
+python scripts/heavy.py scripts/settle_data.py T20 WORK                  # also ODI and TEST
+python scripts/heavy.py --need 3 scripts/settle_test.py WORK practice T20 scores     # or final
+python scripts/heavy.py --need 3 scripts/settle_fake.py WORK T20
+python scripts/heavy.py --need 3 scripts/settle_build.py WORK check       # runs still to come
+python scripts/heavy.py --need 3 scripts/settle_build.py WORK
+python scripts/settle_build.py picture
 ```
 
 ### Frozen T20 forecasts
