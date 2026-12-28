@@ -8,6 +8,7 @@
                   Tests and ODIs from the scorecards (`pni` in data/tests/hist_tests_box.json and data/white-ball/hist_odi_box.json, par from
                   the other men in the match); T20 from every ball, against the usual for the over, wickets down, league and year.
   people.parquet  name, country, birth date where known, stumpings, bowling
+  events.parquet  the tournament and stage each international's file names, for the labels (tournaments.py)
 Players are the site's `k:` ids (ESPNcricinfo scorecards) where a Cricsheet id could be tied to one, and `c:` ids where not.
 """
 import json
@@ -133,7 +134,7 @@ def t20():
 
 def elevens(link):
     """Everybody named in a side, whether or not he batted or bowled."""
-    rows, names, other = [], {}, {}
+    rows, names, other, events = [], {}, {}, []
     for m, kz, fmt in ((hist_tests, 'kaggle_tests.zip', 'TEST'), (hist_odi, 'kaggle_odis.zip', 'ODI')):
         with zipfile.ZipFile(ROOT / 'data/baselines' / kz) as z:
             M = pd.read_csv(z.open(next(n for n in z.namelist() if 'Matches' in n)))
@@ -156,6 +157,9 @@ def elevens(link):
                     continue
                 i = json.loads(z.read(n))['info']
                 t, date = i['teams'], i['dates'][0]
+                if i.get('gender') == 'male' and fmt != 'LEAGUE' and len(t) == 2:
+                    e = i.get('event') or {}
+                    events.append((fmt, date, *t, e.get('name'), e.get('stage')))
                 if i.get('gender') == 'male' and fmt != 'LEAGUE':       # men of the associate countries
                     who = i.get('registry', {}).get('people', {})
                     other.update({link.get(who.get(p, p), 'c:' + who.get(p, p)): a for a in t if a not in FULL_MEMBERS for p in i.get('players', {}).get(a, [])})
@@ -166,6 +170,7 @@ def elevens(link):
                     for p in i.get('players', {}).get(a, []):
                         names[who.get(p, p)] = p
                         rows.append((fmt, comp, date, a, b, link.get(who.get(p, p), 'c:' + who.get(p, p))))
+    pd.DataFrame(events, columns=['fmt', 'date', 'a', 'b', 'event', 'stage']).to_parquet(OUT / 'events.parquet')
     return pd.DataFrame(rows, columns=['fmt', 'comp', 'date', 'team', 'opp', 'pid']).drop_duplicates(), names, other
 
 

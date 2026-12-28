@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import unittest
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +13,7 @@ import pandas as pd
 import selectors_judge as judge
 import selectors_model as model
 import selectors_picks as picks
+import tournaments
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / 'data/selectors'
@@ -93,7 +95,7 @@ class Page(unittest.TestCase):
         sides, thin, seen = 0, 0, set()
         for f in DATA.glob('*-*.json'):
             d = json.loads(f.read_text(encoding='utf-8'))
-            for date, opp, n in d['matches']:
+            for date, opp, n, *_ in d['matches']:
                 self.assertEqual(len(n) % 4, 0)
                 picked = [n[k] for k in range(0, len(n), 4) if n[k + 1] < 5]
                 self.assertEqual(len(picked), len(set(picked)))
@@ -120,6 +122,46 @@ class Page(unittest.TestCase):
     def test_the_page_script(self):
         r = subprocess.run(['node', str(ROOT / 'scripts/test_selectors.js')], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
+
+class Tournaments(unittest.TestCase):
+    """The names on the matches. They come from the match files, or from tournaments.py's dates, which are held against the scorecards here."""
+
+    def test_only_the_tournament_itself_takes_its_name(self):
+        for fmt, event, stage, want in (('ODI', "ICC Men's Cricket World Cup", None, 'World Cup'), ('ODI', 'ICC Cricket World Cup Qualifier', 'Final', None), ('ODI', "ICC Men's Cricket World Cup Super League", None, None),
+                                        ('T20I', 'World T20', None, 'T20 World Cup'), ('T20I', "Men's T20 Asia Cup", None, 'Asia Cup'), ('T20I', "Men's T20 Asia Cup Qualifier", None, None),
+                                        ('TEST', 'ICC World Test Championship', 'Final', 'World Test Championship'), ('TEST', 'ICC World Test Championship', None, None), ('ODI', None, None, None)):
+            self.assertEqual(tournaments.tournament(fmt, event, stage), want, event)
+
+    def test_old_dates_agree_with_the_scorecards(self):
+        with zipfile.ZipFile(ROOT / 'data/baselines/kaggle_odis.zip') as z:
+            m = pd.read_csv(z.open('odi_Matches_Data.csv')).rename(columns={'Match Date': 'date', 'Team1 Name': 'a', 'Team2 Name': 'b', 'Match Result Text': 'result'}).dropna(subset=['date'])
+        played = {'Asia Cup 1990–91': 4, 'World Cup 1992': 39, 'Asia Cup 1995': 7, 'World Cup 1996': 36, 'Asia Cup 1997': 7, 'Champions Trophy 1998': 8, 'World Cup 1999': 42, 'Asia Cup 2000': 7, 'Champions Trophy 2000': 10, 'Champions Trophy 2002': 16}
+        label = tournaments.labeller([])
+        m['cup'], m['round'] = zip(*[label('ODI', *x) for x in zip(m.date, m.a, m.b)])
+        self.assertEqual(m.cup.value_counts().to_dict(), played)                      # 1996 counts Kenya v Zimbabwe twice: rained off, played again
+        for name, g in m[m.cup.notna()].groupby('cup'):
+            self.assertEqual(g[g['round'] == 'final'].date.max(), g.date.max(), name)
+            for this, after, n in (('quarter-final', 'semi-final', 4), ('semi-final', 'final', 2)):
+                x, y = g[g['round'] == this], g[g['round'] == after]
+                if len(x):
+                    self.assertEqual(len(x), n, name)
+                    on = set(y.a) | set(y.b)
+                    self.assertEqual(sum(len({a, b} & on) for a, b in zip(x.a, x.b)), n, name)      # one of each pair went on
+                    for r in x.itertuples():
+                        won = [t for t in (r.a, r.b) if str(r.result).startswith(t + ' won')]
+                        self.assertTrue(not won or won[0] in on, f'{name}: {r.result}')
+
+    def test_every_tournament_ends_in_one_final(self):
+        finals = {}
+        for f in DATA.glob('*-*.json'):
+            d = json.loads(f.read_text(encoding='utf-8'))
+            for r in d['matches']:
+                if r[3:] and r[-1] == 'final':
+                    finals.setdefault((d['format'], d['cups'][r[3]]), set()).add((r[0], frozenset((d['team'], r[1]))))
+        self.assertEqual({k: len(v) for k, v in finals.items() if len(v) != 1}, {('ODI', 'Champions Trophy 2002'): 2})
+        self.assertGreaterEqual(len(finals), 40)
 
 
 if __name__ == '__main__':

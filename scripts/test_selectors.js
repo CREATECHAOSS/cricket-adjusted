@@ -25,4 +25,13 @@ const india = read('T20I-India.json'), k = C.summary(C.career(india, page.start.
 assert.strictEqual(k.picked, row[1], 'the list and the file agree on his caps');
 assert.strictEqual(C.find(players, 'kohli')[0][0], 'V Kohli');
 assert(C.find(players, 'sangakk')[0][0] === 'KC Sangakkara' && C.find(players, '  ').length === 0);
+// Tournaments: names, choices and links
+const cups = {team: 'New Zealand', cups: ['World Cup 2019'], matches: [['2019-01-03', 'Y', []], ['2019-07-09', 'India', [], 0, 'semi-final'], ['2020-01-01', 'Z', []]]};
+assert.deepStrictEqual(C.choices(cups, {year: '2019'}), [[0, 'v Y, 3 Jan'], [1, 'v India, 9 Jul (World Cup semi-final)']]);
+assert.deepStrictEqual(C.choices(cups, {cup: 'World Cup 2019'}), [[1, 'v India, 9 Jul, semi-final']]);
+assert.deepStrictEqual([C.titled(C.match(cups, 1)), C.titled(C.match(cups, 0)), C.matchLink('ODI', cups, 1), C.findMatch(cups, '2020-01-01')], ['World Cup semi-final 2019', '', 'ODI/New-Zealand/2019-07-09', 2]);
+const eng = read('ODI-England.json'), wc = C.choices(eng, {cup: 'World Cup 2019'});
+assert.strictEqual(wc.length, 11);
+assert.deepStrictEqual(wc.slice(-2).map((x) => x[1]), ['v Australia, 11 Jul, semi-final', 'v New Zealand, 14 Jul, final']);
+for (const [f, [t, d]] of Object.entries(page.open)) { const x = read(`${f}-${C.slug(t)}.json`); assert.strictEqual(C.match(x, C.findMatch(x, d)).round, 'final', f); }
 console.log('ok');
