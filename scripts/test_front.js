@@ -1,6 +1,6 @@
 // "More on him": every link in data/players/links.json must open the right man on the page it leads to. Run by test_front.py.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8'));
+const read = (f) => require('../assets/unpack.js')(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8')));
 const {links} = require('../assets/more-on-him.js'), W = require('../assets/wins-core.js');
 const rows = read('players/links'), slugs = W.load(read('wins/players')).slugs, picks = new Map(read('selectors/players').map((p) => [p[1], p]));
 const names = (f, k) => new Set(read(f)[k].map((p) => (typeof p === 'string' ? p : p[0])));

@@ -16,6 +16,7 @@ from functools import lru_cache
 from types import SimpleNamespace
 
 import numpy as np
+import packed
 
 from career_data import ROOT, load
 
@@ -39,7 +40,7 @@ def _ints(s):
 def data(fmt):
     """Flat arrays. Innings: who, match, runs, out. Spells: who, match, wickets. Matches: year, sides."""
     path = dict(test='tests/hist_tests_box.json', odi='white-ball/hist_odi_box.json', t20i='white-ball/wb_ml_T20I.json', ipl='white-ball/wb_ml_IPL.json')[fmt]
-    d = json.loads((ROOT / 'data' / path).read_text(encoding='utf-8'))
+    d = packed.load(ROOT / 'data' / path)
     mc = d['match_cols']
     b, w = ({k: i for i, k in enumerate(d[f'{x}_cols'])} for x in ('bat', 'bowl'))
     year = np.array([int(r[mc.index('year')]) for r in d['matches']])

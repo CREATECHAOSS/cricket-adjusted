@@ -2,6 +2,7 @@
 page is one row here, and the results at the top of the home page are read from the data files each time the site is built."""
 import datetime, html, json, math, re
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,7 +86,7 @@ PAGES = {
 FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
-read = lambda f: json.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
+read = lambda f: packed.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
 
 
 def menu(which, root='../'):
@@ -122,6 +123,9 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
+links_file = lambda page: f'data/page/links-{page}.json' if page in packed.LINKS else 'data/players/links.json'
+
+
 def finish(page, ver):
     """The last thing on a page: the next question, and on a page about one player the script that links to him elsewhere."""
     path = f'{page}/index.html'
@@ -131,7 +135,7 @@ def finish(page, ver):
     text = text.replace('<footer class="site-foot"', f'<nav class="next-q" aria-label="The next question"><span>Next question</span>{links}</nav>\n<footer class="site-foot"')
     if page in MEN:
         i = text.rindex('</body>')
-        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
+        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../{links_file(page)}?v={ver(links_file(page))}"></script>\n{text[i:]}'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
 
@@ -150,7 +154,7 @@ def arms_words(c, r, frozen):
         lead=f"A T20 innings from 2024 to 2026 brought {20 * p['all']['size']:.0f} more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.",
         level=f"Does it level off? It may. In {level} of our {len(end)} forecasts for 2029, the figure for 2026 lies inside the range, so neither a further climb nor a halt can be ruled out.",
         why=f"The rise was {20 * p['all']['size']:.0f} runs an innings ({20 * p['all']['low']:.0f} to {20 * p['all']['high']:.0f}). The same men at the same grounds account for about {20 * p['same risk']['size']:.0f}; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.",
-        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs. He used to score {sum(h['before'][:10]):.1f} off them, and now scores {sum(h['after'][:10]):.1f}.",
+        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs, counting every batter in the innings. One man used to score {sum(h['before'][:10]):.1f} off his first ten, and now scores {sum(h['after'][:10]):.1f}.",
         sixes=f"Sixes brought {h['kind']['Sixes']:.0f} more runs an innings and fours {h['kind']['Fours']:.0f} more. Runs between the wickets fell by {n(h['kind']['Run'], 0)}.",
         impact=f"IPL scoring jumped {n(i['jump'])} runs an over more than other leagues’ from 2023, when a twelfth man was allowed. Leagues have jumped by as much as {n(i['high'] - i['jump'])} with no change of rule, so we can’t pin it on the rule.",
         ideas=f"We followed {len(r['ideas'])} habits. {word('spread')} spread, {word('went away')} {'is' if word('went away') == 1 else 'are'} fading and {word('no clear change')} show no clear change. {'None died out.' if not word('died out') else str(word('died out')) + ' died out.'}",
@@ -169,9 +173,9 @@ def selection_words(c, r, m):
     return dict(
         lead=f"Most names hardly matter: of the {g['men']} places in our best IPL sides, {g['toss']} are toss-ups with the next man.",
         toss=f"We found the best side for each of the ten IPL clubs. Of its {g['men']} men, {g['toss']} can’t be told apart from the man who’d replace them. The middle gap is worth {pts(g['middle'])} of chance and the biggest {n(g['most'])}. In the Syed Mushtaq Ali Trophy, where squads are thinner, {h['toss']} of {h['men']} are toss-ups and the biggest gap is {n(h['most'])}.",
-        changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, our number moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
-        odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than two rivals: a rating from past results alone, and <a href=\"../ledger/\">The Ledger</a>’s, which don’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
-        moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When our number rose, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it only just clears nothing.",
+        changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, its chance moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
+        odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than those of a rating from past results alone. On the {a['with_ledger']:,} where <a href=\"../ledger/\">The Ledger</a> had odds, they were closer than those too: The Ledger doesn’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
+        moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When the new men raised our chance, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it’s only just clear of 0, which would mean no effect.",
         ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50, and we couldn’t show that a change of men helped. The auction keeps the clubs close, and that’s too few matches to settle it. Treat an IPL chance here as a guide to how little there is in it.",
         t20i=f"In {t['matches']} T20Is between full members the odds beat past results, but not clearly The Ledger’s, and the changes test missed. So there are no countries to pick here.",
         upto=f"{day.day} {day:%B %Y}"), dict(

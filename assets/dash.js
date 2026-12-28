@@ -25,7 +25,7 @@
     asked.add(id);
     fetch(urlOf(id))
       .then((r) => { if (!r.ok) throw new Error(r.status + ' ' + urlOf(id)); return r.json(); })
-      .then((j) => { store[id] = {status: 'ok', data: Array.isArray(j) ? j : (j.rows || j), meta: j.meta}; })
+      .then(window.unpack || ((j) => j)).then((j) => { store[id] = {status: 'ok', data: Array.isArray(j) ? j : (j.rows || j), meta: j.meta}; })
       .catch((e) => { failed.add(id); console.error(e); store[id] = {status: 'error', data: [], message: String(e)}; })
       .then(() => { showNotice(); runAll(); });
   }

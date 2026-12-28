@@ -39,6 +39,7 @@ from scipy.linalg import cholesky
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wb_ridge_model as wb  # noqa: E402
+import packed  # noqa: E402
 from bowler_styles import load_styles  # noqa: E402
 
 LEAGUES = {   # label -> archive under --raw-dir; the first is the anchor
@@ -1249,7 +1250,7 @@ def player_matches(B, sel):
 def check_ipl(B, lg_ball):
     """The IPL rebuilt with this code must match the published wb_ml_IPL.json, player-match by player-match (paired by
     name and date). The only accepted gaps are 5-run penalties, which wb_model.py charges to the bowler and this doesn't."""
-    J = json.loads((wb.ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json').read_text(encoding='utf-8'))
+    J = packed.load(wb.ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json')
     for role, ours in zip(('bat', 'bowl'), player_matches(B, lg_ball == 0)):
         col = J[role + '_cols'].index('v')
         want = {(J['players'][r[0]], J['matches'][r[1]][1]): r[col] for r in J[role]}

@@ -22,6 +22,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
+import packed
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = next((p / 'raw' for p in (ROOT, ROOT.parent.parent.parent) if (p / 'raw' / 'historical').exists()), ROOT / 'raw')
@@ -30,7 +31,7 @@ KEYS = ('m', 'runs', 'outs', 'h', 'w', 'f')
 
 
 def read(path):
-    return json.loads((ROOT / 'data' / path).read_text(encoding='utf-8'))
+    return packed.loads((ROOT / 'data' / path).read_text(encoding='utf-8'))
 
 
 def decimal(d):

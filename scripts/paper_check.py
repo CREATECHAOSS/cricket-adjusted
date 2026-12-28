@@ -18,8 +18,9 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import packed  # noqa: E402
 ROOT = HERE.parent
-read = lambda f: json.loads((ROOT / f).read_text(encoding='utf-8'))
+read = lambda f: packed.loads((ROOT / f).read_text(encoding='utf-8'))
 NUMBER = re.compile(r'\d[\d,]*(?:\.\d+)?')
 FIXED = ['T20 international', 'T20Is', 'T20I', 'T20s', 'T20', 'SA20', '30 or more internationals', 'June 2027', '1 January', '28 December 2026', 'hold 8 in 10', 'overs 7 to 15', 'every 100', 'in 100', 'times in 100']
 

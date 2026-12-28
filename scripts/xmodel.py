@@ -20,6 +20,7 @@ import pandas as pd, numpy as np, json, sys
 from pathlib import Path
 from bowler_styles import STYLES, load_styles
 import venues
+import packed
 w = sys.argv[1]
 b = pd.read_parquet(w + '/balls.parquet')
 inns = pd.read_parquet(w + '/inns.parquet')
@@ -300,5 +301,5 @@ out = dict(meta=[dict(label='xmodel.py', value=code, type='code', lang='python')
            players=players, teams=teams,
            match_cols=['date', 'year', 't1', 't2', 'place', 'country', 'event', 'kind', 'side1', 'side2'], matches=match_rows,
            bat_cols=bat_cols, bat=bat_pm, bowl_cols=bowl_cols, bowl=bowl_pm)
-json.dump(out, open(w + '/tests_matchlevel.json', 'w'), separators=(',', ':'), allow_nan=False)
+packed.save(w + '/tests_matchlevel.json', out)
 print('matchlevel', len(bat_pm), len(bowl_pm), len(players))

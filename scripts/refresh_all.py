@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from bowler_styles import load_styles  # noqa: E402
 from cricsheet_io import eligible, matches  # noqa: E402
+import packed  # noqa: E402
 from venues import CITY_COUNTRY  # noqa: E402
 
 URL = 'https://cricsheet.org/downloads/'
@@ -138,7 +139,7 @@ def published(read):
 
 def read_disk(path):
     p = ROOT / path
-    return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+    return packed.load(p) if p.exists() else None
 
 
 # ---- download ---------------------------------------------------------------------------------------------------------

@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import matches  # noqa: E402
+import packed  # noqa: E402
 from bowler_styles import load_styles, load_subtypes  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +89,7 @@ def role_of(pos):
 def main():
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'raw' / 'tests_json.zip'
     ml_path, ridge_path = ROOT / 'data/tests/tests_matchlevel.json', ROOT / 'data/tests/tests_ridge.json'
-    ml = json.load(open(ml_path, encoding='utf-8'))
+    ml = packed.load(ml_path)
     mc = {c: i for i, c in enumerate(ml['match_cols'])}
     pidx = {p: i for i, p in enumerate(ml['players'])}
     key_of = {(m[mc['date']], ml['teams'][m[mc['t1']]], ml['teams'][m[mc['t2']]]): i for i, m in enumerate(ml['matches'])}

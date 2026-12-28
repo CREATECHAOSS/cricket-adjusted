@@ -9,9 +9,10 @@ Anyone who can't be placed for certain gets no link. A wrong link is worse than 
 import json, re, unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parents[1]
-read = lambda f: json.loads((ROOT / 'data' / f'{f}.json').read_text(encoding='utf-8'))
+read = lambda f: packed.loads((ROOT / 'data' / f'{f}.json').read_text(encoding='utf-8'))
 NATIONS = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan', 'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
 FORMATS = ('TEST', 'ODI', 'T20I')
 
