@@ -76,7 +76,8 @@ nav.sisters a:any-link[aria-current] { color: var(--color-fg); font-weight: 600;
   .site-nav::after { content: ""; order: 1; flex: 0 0 100%; }   /* the line break after For Nerds */
   .site-nav a.nav, .nav-more { order: 2; font-size: clamp(12.5px, 3.55vw, 15px); }
   .site-nav a.nav.nav-nerds, .site-find { order: 1; }
-  .site-find { position: static; flex: 1 1 120px; margin: 0 4px 0 6px; }
+  .site-find { position: static; flex: 1 1 96px; margin: 0; }
+  .site-nav .brand:has(+ .site-find) { margin-right: 0; font-size: 17px; }          /* or For Nerds drops to a line of its own */
   .site-find ul { left: 12px; right: 12px; top: 52px; width: auto; }
   .site-nav:has(.site-find input:focus) :is(.brand, .nav-nerds) { display: none; }          /* room to type */
   .site-find input { font-size: 16px; }          /* smaller, and an iPhone zooms in */

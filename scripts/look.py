@@ -63,6 +63,7 @@ def home(page, shot):
     for i in range(4):
         page.wait_for_timeout(3000)
         shot(f'ball{i}')
+    page.reload()                                            # the box makes way for a ball in 3D
     page.locator('#site-q').fill('rain')                     # from page to page by the box alone
     page.keyboard.press('Enter')
     page.wait_for_url('**/rain/')
@@ -1009,6 +1010,8 @@ def main():
                                 errors.append(f'{what}: a table hides the column it is sorted by: {", ".join(cut)}')
                             if device == 'phone' and (thin := page.evaluate(NARROW)):
                                 errors.append(f'{what}: a search box too narrow to read: {", ".join(thin)}')
+                            if device == 'phone' and page.evaluate("(() => { const a = document.querySelector('.site-nav .brand'), b = document.querySelector('.nav-nerds'); return !!a && !!b && b.offsetHeight > 0 && b.offsetTop > a.offsetTop + a.offsetHeight; })()"):
+                                errors.append(f'{what}: For Nerds has dropped to a line of its own')
                             if clipped := page.evaluate(CLIPPED):
                                 errors.append(f'{what}: a table is wider than its card: {", ".join(clipped)}')
                             if (over := page.evaluate(WIDE)) > 1:
