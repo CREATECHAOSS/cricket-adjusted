@@ -35,6 +35,7 @@ def facts():
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
+    out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -49,6 +50,9 @@ def facts():
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
+    a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
+    end = max(s[1] for s in a['span']['balls'].values())
+    out['ask'] = dict(last=f'{end[:4]}-{end[4:6]}-{end[6:]}', balls=f"{a['balls'] / 1e6:.1f}", asked=sum(1 for _ in open('data/ask/questions.txt', encoding='utf-8')), right=t['right'], unseen=t['questions'])
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
@@ -608,6 +612,44 @@ def lost_years_page(body, repo):
 </html>
 """
 
+def collapse_page(body, repo):
+    """The Collapse: assets/collapse.js draws data/collapse/ (scripts/collapse_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/collapse.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/collapse/{k}.json', encoding='utf-8')) for k in ('page', 'check'))
+    assert [c[g]['verdict'] for g in ('TEST', 'ODI', 'T20')] == ['no such thing', 'no such thing', 'the opposite'] and max(c['sides'][k]['gain'][1] for k in c['sides']) < 0          # the words below say so
+    t, late = d['tally'], d['later']
+    few = lambda g, name: f"{t[g]['real']:,} times in {t[g]['innings']:,} {name}, where luck gives {t[g]['level'][0]:,.0f} (range {t[g]['level'][1]} to {t[g]['level'][2]})"
+    assert t['ODI']['level'][1] <= t['ODI']['real'] <= t['ODI']['level'][2] and t['T20']['real'] < t['T20']['level'][1] and t['ODI']['rare'] > 2 * t['ODI']['files'] / 1000          # and these
+    rare = lambda g: f"{t[g]['rare']} of {t[g]['files']:,}"
+    say = {'REPO': repo, 'REAL': f"{d['real']:,}", 'LUCK': f"{round(d['luck'], -1):,.0f}", 'INNINGS': f"{d['innings']:,}", 'YEARS': '2022 to 2026',
+           'LATER_INNINGS': f"{late['innings']:,}", 'LATER_REAL': late['real'], 'LATER_LUCK': f"{late['luck']:.0f}", 'LATER_LOW': late['range'][0], 'LATER_HIGH': late['range'][1],
+           'BALLS': f"From 2022 to 2026, ODI sides lost five wickets in six overs {few('ODI', 'innings')}. T20 sides lost four in two overs {few('T20', 'innings')}: fewer than luck.",
+           'RARE': f"In Tests, {rare('TEST')} innings were rarer than 1 in 1,000, about what luck gives. In ODIs it was {rare('ODI')}, more than the {t['ODI']['files'] / 1000:.0f} or so luck gives. That may be a few very hard days for batting that our model can’t see.",
+           'FASTER': f"Wickets fell {t['TEST']['faster']:.0f}% faster in Tests and {t['ODI']['faster']:.0f}% faster in ODIs of 2022 to 2026 than the model expected from earlier years. The white-ball counts of collapses above allow for that. We added this step after seeing the results: without it, ODIs had {t['ODI']['real']} against {t['ODI']['as fitted'][0]:.0f}, more than luck gives."}
+    body = re.sub(r'\{\{CO_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    files = dict(page=f'../data/collapse/page.json?v={ver("data/collapse/page.json")}', innings=f'../data/collapse/innings.json?v={ver("data/collapse/innings.json")}', after={g: c[g]['near'][:3] for g in ('TEST', 'ODI', 'T20')})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Collapse: does one wicket bring another?</title>
+<meta name="description" content="Are batting collapses panic, or just what luck looks like? The chance of a wicket on every ball, famous collapses beside a hundred luck-only copies, and the unlikeliest Test collapses since 1877.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.COLLAPSE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('collapse')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['collapse'])}
+</main>
+</body>
+</html>
+"""
+
+
 def wtc_page(body, repo):
     """The Road to the Final: assets/wtc.js draws data/wtc/live.json, and assets/wtc-core.js plays the rest out in the browser."""
     for asset in ('assets/theme.css', 'assets/wtc-core.js', 'assets/wtc.js'):
@@ -854,6 +896,32 @@ def player_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['player'])}
+</main>
+</body>
+</html>
+"""
+
+
+def ask_page(body, repo):
+    """Ask Cricket: assets/ask.js reads the question and fetches only the files in data/ask/ it needs."""
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/ask-core.js', 'assets/ask-read.js', 'assets/ask-say.js', 'assets/ask.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/ask/*.json'))).encode()).hexdigest()[:8]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Cricket: type a question, get a count</title>
+<meta name="description" content="Ask a cricket question in plain English. It's counted in your browser from every ball on record, with the sample, the range and how the question was read.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ASK_DATA = {{v: '{of}'}};</script>
+</head>
+<body>
+{nav_html('ask')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['ask'])}
 </main>
 </body>
 </html>
@@ -1280,6 +1348,8 @@ if __name__ == '__main__':
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('player', exist_ok=True)
     open('player/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(player_page(open('src/player_page.html', encoding='utf-8').read(), repo), known))
+    os.makedirs('ask', exist_ok=True)
+    open('ask/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(ask_page(open('src/ask_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('scout', exist_ok=True)
     open('scout/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(scout_page(open('src/scout_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('twins', exist_ok=True)
@@ -1296,6 +1366,9 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('collapse', exist_ok=True)
+    y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
+    open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('ledger', exist_ok=True)
     y = ledger_page(open('src/ledger_page.html', encoding='utf-8').read(), repo)
     open('ledger/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

@@ -1,0 +1,46 @@
+{
+ "questions": 91,
+ "right": 88,
+ "hidden": 0,
+ "missed": [
+  {
+   "q": "how many times has Cummins dismissed Root",
+   "want": {
+    "what": "wkts",
+    "man": "Pat_Cummins",
+    "vs": "Joe_Root"
+   },
+   "got": {
+    "vs": "Joe_Root",
+    "man": "Pat_Cummins"
+   }
+  },
+  {
+   "q": "which bowler has got Kohli out most often",
+   "want": {
+    "what": "outs",
+    "man": "Virat_Kohli",
+    "by": "vs"
+   },
+   "got": {
+    "what": "wkts",
+    "by": "vs",
+    "man": "Virat_Kohli"
+   }
+  },
+  {
+   "q": "Who's got the most ODI wickets for Pakistan?",
+   "want": {
+    "what": "wkts",
+    "fmt": "ODI",
+    "team": "Pakistan"
+   },
+   "got": {
+    "fmt": "ODI",
+    "what": "wkts",
+    "by": "vs",
+    "team": "Pakistan"
+   }
+  }
+ ]
+}

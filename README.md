@@ -13,6 +13,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
@@ -72,6 +73,7 @@ python scripts/verify_refresh.py
   |---|---|---|
   | Tests, White Ball, Leagues and the pages drawn from them (The Draft, Replay, Timeless, Mystery, Last Over, Skyline, Galaxy, Globe, The Long Room, For Nerds) | every Monday | the groups themselves |
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
+  | Ask Cricket | every Monday | a minute, and a question about this month should have this month's matches |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
   | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
@@ -150,6 +152,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `beat_data.py` (+ `test_beat.py`, `test_beat.js`) | `data/beat/`: the past matches a reader calls, the answers in files of their own, and `check.json`, how our odds did on them: Beat the Model (below). By hand, once |
@@ -555,6 +558,45 @@ python scripts/heavy.py --need 1.5 scripts/beat_data.py   # needs .refresh/sides
 python scripts/test_beat.py
 ```
 
+### The Collapse
+
+Does one wicket bring another, or is that just what luck looks like? The rules were committed on 28 December 2026 before the years used to judge them were opened. They're at the top of `scripts/collapse.py`.
+
+**How.** The chance of a wicket on every ball comes from who is batting and how settled he is (Getting In), who is bowling, the over, wickets down, the ground, and how the innings and this bowler have gone so far. Then a self-exciting term, as used for earthquakes and aftershocks, asks whether another recent wicket adds anything. The wicket that brought the striker in isn't counted, because a new man is easier to get out anyway. Fitted before 2022, judged on 2022 to 2026.
+
+| | Wickets just after a wicket, against expected | Gain in the forecast, per 100 innings | Verdict |
+|---|---|---|---|
+| Tests, next 30 balls | −0.6% (−5.8 to +4.9) | 0.10 (−0.17 to 0.39) | No such thing |
+| ODIs, next 18 balls | −0.5% (−6.4 to +5.6) | −0.06 (−0.17 to 0.03) | No such thing |
+| T20s, next 6 balls | −5.7% (−8.2 to −3.0) | 0.12 (0.00 to 0.24), by *lowering* the chance | The opposite |
+
+"No such thing" was set in advance as the top of the range being below +10%. Panic planted in made-up innings is read about a third too low, so what's ruled out is a true rise of about 15% or more. A few per cent isn't ruled out. A hard spell that the model can't see pushes the figure up by about 5 points, so it can't hide panic.
+
+**Some detail against the grain.** In Tests of 2022 to 2026 a set man was out 8.7% more often than expected just after his partner went (0.6 to 16.9), and a new man 7.9% less often (−15.9 to +0.6). In the practice years it was the other way round, so we don't make anything of it.
+
+**Counts.** Tests from 1877 to March 2024 have 1,848 collapses (five wickets for 30 runs or fewer) in 8,875 innings. Luck gives 1,829 (1,756 to 1,902) with the model fitted on all of them. For 2006 to 2024, fitted only on earlier years, it is 531 against 530 (491 to 569). Ball by ball in 2022 to 2026:
+
+| | Real | Luck, as fitted | Luck, at these years' own rate of wickets |
+|---|---|---|---|
+| Tests, 5 in 60 balls | 160 | 141 (122 to 162) | 156 (136 to 175) |
+| ODIs, 5 in 36 balls | 76 | 61 (48 to 73) | 71 (56 to 84) |
+| T20s, 4 in 12 balls | 647 | 643 (609 to 678) | 695 (660 to 732) |
+
+The last column was added after the look. Wickets fell 4.6% faster than the model expected in Tests, 5.8% in ODIs and 2.2% in T20s, all through the innings and not just after a wicket. As fitted, ODIs do have more collapses than luck.
+
+**The steepest of all.** An innings is judged by the steepest of seven readings (four wickets to ten), against the steepest of the same seven in each copy. In Tests, 4 of 3,373 innings are rarer than 1 in 1,000, and in T20s 7 of 14,471: no more than luck. In ODIs it's 11 of 4,112, where luck gives about 4. We didn't plan this count. Very hard days that the model can't see would do it.
+
+**Sides.** A side's collapses over the ten years before, against what its batters should have, did not help forecast its collapses of 2006 to 2024: −1.2 in log likelihood (−4.9 to 2.5), and −0.5 (−1.3 to 0.4) against its own general level. England had 46 in the 1990s where luck gives 50, and Pakistan 29 where it gives 27. Of 87 sides and decades, 6 are outside their 95% range, where luck puts about 4. West Indies in the 2000s had 57 against 43.
+
+```
+python scripts/settle_data.py TEST .refresh/collapse && python scripts/collapse_data.py TEST     # and ODI, T20
+python scripts/heavy.py --need 1.8 scripts/collapse.py planted TEST       # made-up innings with known panic
+python scripts/collapse_cards.py table && python scripts/collapse_page.py cards
+python scripts/heavy.py --need 2 scripts/collapse_page.py balls TEST      # and ODI, T20
+python scripts/collapse_page.py join
+python scripts/test_collapse.py
+```
+
 ### The Road to the Final
 
 Who reaches the World Test Championship final at The Oval in June 2027, and which Tests decide it? From Tests up to 21 December 2026, with 17 of 71 still to come:
@@ -642,6 +684,20 @@ Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `pla
 - **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
 - **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
 - **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
+
+### Ask Cricket
+
+A box at `ask/` that answers cricket questions typed in plain English: "best T20 death bowlers since 2020", "Kohli against left-arm spin in ODI chases", "lowest total defended in a World Cup". There is no AI in it and nothing typed leaves the reader's device.
+
+- **How it works.** `scripts/ask_data.py` packs every ball to about a character. `assets/ask-core.js` unpacks them in the browser and counts, `ask-read.js` turns the words into parts, `ask-say.js` writes the choices and the answer, and `ask.js` runs the page. Each reading is shown as choices that can be changed, and the link holds the whole reading.
+- **It refuses rather than guesses.** A word it can't use stops the answer. It names the word, or what our files lack (catches, captains, tosses, ages, which hand, ball speed, day-night matches), and offers the nearest question it can do. Slips of spelling, shared surnames and what "best" was taken to mean are listed under the choices.
+- **The test.** The rule and 184 questions with their one right reading were committed before the parser. 93 were used to build it, and 91 stayed unseen until it was finished. It needed 90% of those and read **88 of 91 (97%)** rightly, with no misreading hidden: `data/ask/test.json`. The three misses were a head-to-head shown as the bowler's whole line, not his wickets; "who has got Kohli out", read as Kohli's own wickets; and "who's got the most", split by batter. All three were then mended, and the score stands as it was. **The same hand wrote the questions and the parser**, so other people's wording will trip it more often than 3 times in 100.
+- **The numbers** are checked by `scripts/ask_check.py`, which shares no code with the page. All 4.5 million balls in `raw/every_ball` came out the same: who faced, who was at the other end, who bowled, the runs, the extras and the wicket. So did seven whole lists of averages, strike rates and economies, for 2,869 men in all, apart from two five-run penalties, which the page rightly doesn't charge to the bowler.
+- **When each kind of data starts.** Every ball: Tests from 19 December 2001, ODIs from 27 June 2002, T20Is from 17 February 2005 and each league's first season on file. Tests since 1877 and ODIs since 1971 are counted from scorecards when the question needs nothing more. An answer that can't go back that far says so above the figures.
+- **Honesty.** Averages and rates carry a nine-in-ten range from how much his innings vary, and men who can't be told apart from the leader are marked. With no minimum given, the page picks one (a quarter of what the tenth-busiest man did) and shows it. Balls from bowlers of unknown kind are counted and declared. Nothing is adjusted for opposition or era.
+- **Downloads**, as sent: 142 KB to open the page, then what a question needs, once each. The IPL is 203 KB, other leagues 19 to 250, T20Is 621, ODI balls 718 and Test balls 621. Scorecards take 270 to 440. All T20s together is the largest, at 1.6 MB, and the page says so before it fetches.
+
+`test_ask.py` runs with the weekly refresh: it reads both halves of the questions again, writes every answer and checks records nobody argues about.
 
 ### The Scout
 
