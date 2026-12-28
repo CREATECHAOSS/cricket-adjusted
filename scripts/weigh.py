@@ -25,6 +25,7 @@ FIRST = {                                               # page: what its scripts
     'long-game': ['data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/2019.json'], 'lost-years': ['data/lost-years/lost.json', 'data/lost-years/top.json'],
     'museum': ['data/museum/museum.json', 'data/museum/walls.json', THREE, 'assets/museum-build.js', 'assets/museum-scene.js'],
     'mystery': ['data/page/mystery.json', 'data/mystery/answers.json'], 'myths': ['data/myths/results.json'], 'one-cricket': ['data/one-cricket/bowlers.json'],
+    'rivalry': ['data/rivalry/TEST.json', 'data/rivalry/met-TEST.json'], 'turning': ['data/turning/page.json', 'data/turning/balls.json'],
     'rain': ['data/rain/rain.json'], 'records': ['data/records/records.json'], 'replay': ['data/replay/matches.json'], 'scout': ['data/scout/scout.json'],
     'selectors': ['data/selectors/page.json', 'data/selectors/players.json', 'data/selectors/ODI-India.json'], 'sides': ['data/sides/odi.json', 'data/sides/leagues.json', 'data/sides/check.json'],
     'skyline': ['data/replay/matches.json', THREE, 'assets/skyline-scene.js', 'data/replay/2026.json'], 'stat-machine': ['data/stat-machine/page.json'],
