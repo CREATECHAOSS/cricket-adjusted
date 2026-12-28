@@ -33,6 +33,8 @@ def facts():
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
     c = json.load(open('data/world-cup/cup.json', encoding='utf-8'))                                                       # a frozen forecast: scripts/worldcup_build.py
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
+    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
+    out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
@@ -530,6 +532,31 @@ def world_cup_page(body, repo):
 """
 
 
+def twins_page(body, repo):
+    """Cricket Twins: assets/twins.js fetches one of four files of fingerprints at a time, and the record of the tests."""
+    for asset in ('assets/theme.css', 'assets/twins.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/twins/{k}.json?v={ver(f"data/twins/{k}.json")}' for k in ('test-bat', 'test-bowl', 'odi-bat', 'odi-bowl', 'page')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Twins: who does he play like?</title>
+<meta name="description" content="Every Test and ODI cricketer's way of playing measured against his own time, and his nearest twins in any era.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.TWINS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('twins')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['twins'])}
+</main>
+</body>
+</html>
+"""
+
 def sides_page(body, repo):
     """Greatest Sides: assets/sides.js fetches the strength of every ODI and league side, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/sides-core.js', 'assets/sides.js'):
@@ -890,6 +917,8 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('twins', exist_ok=True)
+    open('twins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(twins_page(open('src/twins_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('grounds', exist_ok=True)
     u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
     open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))

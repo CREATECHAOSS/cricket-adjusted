@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
@@ -113,6 +114,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
@@ -468,6 +470,50 @@ Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanis
 - **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
 
 `worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
+
+### Cricket Twins
+
+Who does each man play like, in any era, and does his twin's story tell you what happens next? The first question has an answer. The second doesn't.
+
+**The fingerprint** (`scripts/twins.py`). Every Test since 1877 and every ODI between full members since 1971, from scorecards, with the ball-by-ball files added from 2001. Each trait is what a man did less what was usual, in the same match or in the same part of the order over that year and the four before it. A trait is used only if two halves of men's matches agree by more than three standard errors, judged on half the men.
+
+- **Repeat, so used.** Batting: runs, place in the order, scoring speed, boundaries, sixes, bowled, lbw, caught, how much he bowls (ODIs add out before ten and not outs). Bowling: wickets, runs given away, maidens, share of the overs, the new ball, his batting (Tests add four wickets in an innings).
+- **Don't clearly repeat, so left out.** Being better at home, turning fifties into hundreds, the second innings, run outs, and bowling better later in the match.
+
+How far men truly differ, and which traits go together, comes from the products of one half of each man's matches with the other, so luck drops out. The distance between two men is the expected gap between their true fingerprints: a man we can't be sure of is nobody's near twin.
+
+**Is the likeness real?** (`scripts/twins_test.py like final`). A held-out man's twin was found from his odd matches, and the two compared in their even ones, on traits other than the two plainest. Two men at random are 2 apart. "Plain twin" is the man nearest on runs and place in the order (or wickets and runs given away). "Finds himself" is how often a man's own even matches were among the ten nearest to his odd ones, with chance in brackets.
+
+| Group | Held-out men | Twin | Plain twin | Anybody | Finds himself | |
+|---|---|---|---|---|---|---|
+| Test batting, scorecards | 314 | 0.37 (0.28 to 0.47) | 1.89 (1.53 to 2.29) | 2.04 (1.85 to 2.25) | 36% (2%) | Passed |
+| Test batting, every ball | 137 | 0.48 (0.30 to 0.66) | 1.76 (1.31 to 2.32) | 2.08 (1.82 to 2.37) | 50% (4%) | Passed |
+| Test bowling, scorecards | 240 | 0.17 (0.12 to 0.24) | 0.85 (0.69 to 1.03) | 1.79 (1.68 to 1.91) | 52% (2%) | Passed |
+| Test bowling, every ball | 90 | 0.74 (0.30 to 1.28) | 0.82 (0.50 to 1.16) | 2.04 (1.67 to 2.43) | 70% (5%) | **Failed** |
+| ODI batting, scorecards | 199 | 0.38 (0.26 to 0.51) | 1.43 (1.12 to 1.76) | 1.96 (1.75 to 2.21) | 48% (2%) | Passed |
+| ODI batting, every ball | 128 | 0.43 (0.22 to 0.66) | 1.44 (0.99 to 1.91) | 1.85 (1.59 to 2.20) | 59% (4%) | Passed |
+| ODI bowling, scorecards | 172 | 0.10 (0.04 to 0.15) | 0.99 (0.81 to 1.19) | 1.85 (1.71 to 1.99) | 48% (3%) | Passed |
+| ODI bowling, every ball | 96 | 0.68 (0.35 to 1.04) | 1.54 (1.04 to 2.09) | 2.11 (1.77 to 2.51) | 59% (5%) | Passed |
+
+**Does his twin tell you what happens next?** (`scripts/twins_test.py next final`). No. From the end of 2010, 2014 and 2018, each man's next eight years were forecast four ways. The figures are CRPS in runs or wickets, lower being better. "Moved" is Career Forecasts shifted by how his 40 nearest twins did against theirs; "moved, no style" uses men alike only in age, matches and scoring or wicket-taking rate.
+
+| Group | Forecasts | Usual for his age | Career Forecasts | Twins alone | Moved by twins | Moved, no style | Gain from twins |
+|---|---|---|---|---|---|---|---|
+| Test batting | 266 | 629.7 | 528.4 | 561.1 | 530.7 | 533.5 | -2.37 (-13.64 to 8.51) |
+| Test bowling | 214 | 27.9 | 26.4 | 26.8 | 26.6 | 26.4 | -0.20 (-0.51 to 0.11) |
+| ODI batting | 339 | 589.6 | 512.4 | 576.0 | 523.6 | 523.0 | -11.21 (-21.11 to -0.58) |
+| ODI bowling | 286 | 16.3 | 14.5 | 16.1 | 14.5 | 14.6 | -0.01 (-0.24 to 0.22) |
+
+Twins alone beat both forms of the usual ageing curve only in Test batting, and never beat Career Forecasts. The rule needed a gain clearly above zero both over the forecast and over men alike without the style. No group managed both, so the page shows no forecast and says why. The rule was committed (a54f85f) before any held-out man or cut-off was scored.
+
+**On the page only.** Bowlers are matched with their own kind, pace or spin, where it is known; that was added after the test. The young are men under 27 with 35% of the usual minimum, beside others cut off at the same age.
+
+```
+python scripts/heavy.py scripts/twins_data.py              # raw/twins, about 15 seconds; needs raw/historical and raw/every_ball
+python scripts/heavy.py scripts/twins.py traits            # which traits repeat
+python scripts/heavy.py scripts/twins_test.py like final   # already looked at, once
+python scripts/heavy.py scripts/twins_page.py              # data/twins/*.json
+```
 
 ### The Ground Report
 

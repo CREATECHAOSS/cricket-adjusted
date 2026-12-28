@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M480 92V512" stroke="#33446e" stroke-width="2"/>
+<text x="440" y="60" font-size="30" font-weight="600" fill="#ffb27a" text-anchor="end">Rahul Dravid</text>
+<text x="520" y="60" font-size="30" font-weight="600" fill="#ffffff" text-anchor="start">Cheteshwar Pujara</text>
+<path d="M584 120L401 166L373 212L412 258L341 304L563 350L422 396L450 442L403 488" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" opacity=".6"/>
+<circle cx="584.0" cy="120.0" r="11" fill="#ffffff"/>
+<circle cx="400.7" cy="166.0" r="11" fill="#ffffff"/>
+<circle cx="373.4" cy="212.0" r="11" fill="#ffffff"/>
+<circle cx="412.4" cy="258.0" r="11" fill="#ffffff"/>
+<circle cx="340.9" cy="304.0" r="11" fill="#ffffff"/>
+<circle cx="563.2" cy="350.0" r="11" fill="#ffffff"/>
+<circle cx="421.5" cy="396.0" r="11" fill="#ffffff"/>
+<circle cx="450.1" cy="442.0" r="11" fill="#ffffff"/>
+<circle cx="403.3" cy="488.0" r="11" fill="#ffffff"/>
+<path d="M635 120L411 166L353 212L410 258L363 304L633 350L392 396L415 442L405 488" fill="none" stroke="#ffb27a" stroke-width="5" stroke-linejoin="round" opacity=".6"/>
+<circle cx="634.7" cy="120.0" r="11" fill="#ffb27a"/>
+<circle cx="411.1" cy="166.0" r="11" fill="#ffb27a"/>
+<circle cx="352.6" cy="212.0" r="11" fill="#ffb27a"/>
+<circle cx="409.8" cy="258.0" r="11" fill="#ffb27a"/>
+<circle cx="363.0" cy="304.0" r="11" fill="#ffb27a"/>
+<circle cx="633.4" cy="350.0" r="11" fill="#ffb27a"/>
+<circle cx="391.6" cy="396.0" r="11" fill="#ffb27a"/>
+<circle cx="415.0" cy="442.0" r="11" fill="#ffb27a"/>
+<circle cx="404.6" cy="488.0" r="11" fill="#ffb27a"/>
+</svg>
