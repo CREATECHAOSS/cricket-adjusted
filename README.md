@@ -152,6 +152,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `burnout_data.py`, `burnout.py` (+ `test_burnout.py`) | `data/burnout/check.json`: workload, form and absence, tried and failed. Run by hand |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
@@ -728,6 +729,30 @@ python -m unittest discover -s scripts -p "test_sides.py"
 - **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
+### Burnout: does bowling too much ruin fast bowlers? Match records can't show it
+
+`scripts/burnout.py` asked on 28 December 2026 whether a fast bowler's workload tells you what happens to him next. **None of its four claims passed, so there is no page.** The rules were committed before any result from 2022 on was looked at.
+
+**What it knew.** Every ball a man had bowled in men's Tests, ODIs, T20Is between full members and 11 T20 leagues: in the last 7, 28, 90 and 365 days and in his career, with his days of cricket, formats, leagues and sudden jumps. It was fitted on matches before 2022 and tested on 2022 to 21 December 2026, against a plain model of age, ability, form, past absences and fixtures.
+
+| Fast bowlers: does workload help forecast... | Tested on | Miss made smaller by | 95% range |
+|---|---|---|---|
+| how well he bowls in his next match | 13,458 matches | -0.04% | -0.22% to +0.14% |
+| a long absence starting now | 6,141 matches, 79 absences | -0.32% | -0.89% to +0.21% |
+| whether he still bowls 300 balls a year, three years on | 218 man-years | +2.36% | -2.46% to +6.65% |
+| how well he bowls over those three years | 192 man-years | +2.31% | -5.87% to +8.53% |
+
+A long absence is 120 days nowhere on file while his side played four or more matches in his formats. Injuries aren't on file: he may have been hurt, rested, dropped or finished.
+
+- **The same man against himself.** After 100 more balls than usual in a month, a fast bowler was 0.4 runs worse per 100 balls, with a range from 1.0 worse to 0.1 better (2005 to 2026). Spinners were 0.8 worse (0.2 to 1.5). So the small dip isn't special to fast bowling. Part of it may be that men are picked more after a good run and then come back to their usual level.
+- **The popular rule**, a week of more than one and a half times the month's average, didn't help either: -0.01%, range -0.02% to +0.01% for form and -0.08%, range -0.59% to +0.40% for absence. In the same-man comparison over all years, long absences were less common after a jump, by 0.5 in 100 matches (0.1 to 0.9). That is what you'd expect if fit men are the ones being bowled.
+- **Heavy bowlers last longer, if anything.** In the fitted model the men who bowled most were likelier to be there three years on. Good, fit men get bowled more, so this isn't a benefit of bowling.
+- **Fixtures he didn't choose.** The number of matches his side played in the last 28 days made no clear difference to his form or his absences.
+
+**This is not proof that workload is harmless.** To see how big a cost it could find, known costs were planted in the data. In the next-match test even 5 runs per 100 balls, for every 100 balls bowled in 28 days, only just showed. For absences it would have seen a risk 35% higher for every 100 balls, but not 20%. And tired or hurt men are rested, so their bad days never reach a scorecard.
+
+**What it can't see:** domestic first-class and 50-over cricket, nets, speed and injuries. A county or Ranji season is missing from a man's load. An answer would need injury records and every ball a man bowls, which boards keep and don't publish.
 
 ### The Time Machine: what would Bradman average today? Nobody can say
 
