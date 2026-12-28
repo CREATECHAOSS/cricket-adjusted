@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket, adjusted</title>
+<meta name="description" content="Cricketers compared fairly across eras, pitches and match situations, and games to play with them: draft a side, replay a last ball, or guess the daily mystery player.">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/theme.css">
+</head>
+<body>
+{{MENU}}
+<section class="hero" id="hero" aria-label="Cricket, adjusted">
+  <picture><source media="(max-width: 700px)" srcset="assets/pics/ground-tall.webp"><img src="assets/pics/ground.webp" width="1920" height="860" alt="" fetchpriority="high"></picture>
+  <div class="hero-text">
+    <h1>Cricket, adjusted</h1>
+    <p>Who was really the best, who’s next, and what should they have done? Straight answers from every ball on record, and games to play with them.</p>
+    <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
+  </div>
+</section>
+<main class="site-wrap home" data-theme="editorial">
+  <h2 class="home-h">What the numbers say</h2>
+  <div class="cards results">
+{{RESULTS}}
+  </div>
+
+{{GROUPS}}<!-- games -->
+  <div class="daily">
+  <a class="card today" href="mystery/">
+    <span class="today-tiles" aria-hidden="true"><i class="hit">✓</i><i class="near">↑</i><i>↓</i><i class="hit">✓</i><i class="near">↓</i><i>?</i></span>
+    <span><b>Mystery Cricketer</b> <span>A new Test player to guess every day. Eight guesses, six clues.</span></span>
+  </a>
+  <a class="card today" href="last-over/?day">
+    <span class="today-tiles" aria-hidden="true"><i>•</i><i class="near">4</i><i>1</i><i class="hit">6</i><i>W</i><i>?</i></span>
+    <span><b>Over of the day</b> <span>One last over for everybody, with the bat in your hands. New at midnight.</span></span>
+  </a>
+  <section class="card past" id="past" aria-labelledby="past-day" hidden>
+    <p class="past-top"><b id="past-day"></b> <button type="button" id="past-more">Another</button></p>
+    <p id="past-text" role="status"></p>
+  </section>
+  </div>
+  <h3 class="home-h3">Famous last balls, in 3D</h3>
+  <div class="moments" id="moments">
+    <button type="button" aria-pressed="false" disabled><b>Malinga wins the final</b> <span>2019</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Rinku Singh’s five sixes</b> <span>2023</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Run out for the title</b> <span>2017</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Dhoni finishes it</b> <span>2016</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Bharat clears the rope</b> <span>2021</span></button>
+    <button type="button" aria-pressed="false" disabled><b>Bravo at Eden Gardens</b> <span>2012</span></button>
+  </div>
+  <p class="hero-note" id="hero-note" role="status"></p>
+  <p class="home-small">How each ball ended is real. The shots and the fielding are made up to fit.</p>
+  <h3 class="home-h3">More to play</h3>
+<!-- /games -->
+  <p class="home-small">Built from free ball-by-ball data and official career figures. Every model here had to beat a simple guess on matches it had never seen. <a href="nerds/#tried">What we tried that didn’t work</a>. <span id="data-through">Data through {{all.through}}.</span></p>
+  <footer class="site-foot">
+    Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
+  </footer>
+</main>
+<script>{{SCRIPT}}</script>
+<script src="assets/stadium-panel.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

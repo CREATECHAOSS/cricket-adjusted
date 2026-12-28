@@ -74,6 +74,14 @@ Three things still need a person:
 - **A new IPL auction**: Auction Value leaves a season out until its purse and cycle are in `ipl_value.py` and its fees in `data/ipl_salary_overrides.csv`, each with a source.
 - **New Afghanistan matches**, which Cricsheet withholds, need `load_supplemental.py` and a copy of its ZIPs in `data/baselines/supplemental/`.
 
+## The front door
+
+The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The four menus are Players, Matches, History and Games.
+
+- **What the numbers say.** The six results at the top of the home page are read from the data files each time `build.py` runs, with a range or a plain note that there isn't one. `scripts/test_front.py` works them out again from the same files. `src/home_page.html` holds the rest of the page; `index.html` is written from it, so don't edit that by hand.
+- **More on him.** Under a player's name on seven pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
+- **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
+
 ## Checks on a pull request
 
 `.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
@@ -95,6 +103,7 @@ Three things still need a person:
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
+| `front.py`, `player_links.py`, `shared_names.py` (+ `test_front.py`, `test_front.js`) | the menu, the home page and `data/players/`: links to one man on every page that knows him (above) |
 | `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
 | `galaxy_data.py` (+ `test_galaxy.py`), `galaxy_card.py` | `data/galaxy/players.json`, from `hist_tests_careers.json`; the galaxy's preview picture |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
