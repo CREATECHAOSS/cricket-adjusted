@@ -1,0 +1,141 @@
+<!-- The Captain's Call: what each third-innings declaration was worth, and a game of making them. Drawn by assets/captains.js, sums and words in
+     assets/captains-core.js, data from scripts/captain_page.py. The rule is in scripts/captain_test.py and its result in data/captains-call/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.cc{display:flex;flex-direction:column;gap:48px;--soon:var(--series-2);--late:var(--accent);--fine:#8C8574}
+.cc [hidden]{display:none!important}
+.cc .tc-kicker{margin:0;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.cc h1{margin:10px 0 12px;font:600 clamp(32px,4.6vw,46px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.cc h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em;scroll-margin-top:76px}
+.cc h3{margin:0;font-size:17px;font-weight:650;line-height:1.35}
+.cc p{max-width:var(--measure)}
+.cc-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.cc-sec>p,.cc-two p{margin:0;line-height:1.55}
+.cc :is(button,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cc-note{font-size:14px;color:var(--color-fg-muted);line-height:1.5}
+.cc-card{border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);padding:24px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.cc-card p{margin:0;line-height:1.5}
+.cc-spot{margin:0;font:600 clamp(21px,2.6vw,27px)/1.3 var(--font-anthropic-serif);outline:none}
+.cc-facts{display:flex;flex-wrap:wrap;gap:14px 36px;margin:0}
+.cc-facts div{display:flex;flex-direction:column-reverse}
+.cc-facts dt{font-size:13.5px;color:var(--color-fg-muted)}
+.cc-facts dd{margin:0;font:600 clamp(26px,3.4vw,34px)/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.cc-choose{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cc-btn{min-height:48px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 15px/1.25 var(--font-anthropic-sans);cursor:pointer}
+.cc-btn:hover{border-color:var(--accent)}
+.cc-main{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.cc-odds{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.cc-odds :is(th,td){padding:10px 0 10px 12px;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400}
+.cc-odds th:first-child{padding-left:0;text-align:left}
+.cc-odds thead th{font-size:13px;color:var(--color-fg-muted)}
+.cc-odds .is-best :is(th,td){font-weight:700}
+.cc-odds small{color:var(--color-fg-muted);font-weight:400}
+.cc-foot{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.cc-key{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0;padding:0;list-style:none;font-size:14px}
+.cc-key li{display:flex;align-items:center;gap:8px}
+.cc-key i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.cc-key .is-open{background:none;border:2px solid var(--fine)}
+.cc-find{position:relative;max-width:440px}
+.cc-find label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.cc .cc-find input{width:100%;height:46px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:16px var(--font-anthropic-sans)}
+.cc-found{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.cc-found:empty{display:none}
+.cc-found button{display:block;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--color-fg);font:14.5px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.cc-found button:is(:hover,:focus-visible){background:var(--accent-soft)}
+.cc-found small{display:block;color:var(--color-fg-muted);font-size:13px}
+.cc-map svg,.cc-curve svg{display:block;width:100%;overflow:visible}
+.cc-map text,.cc-curve text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.cc-map text.is-named{fill:var(--color-fg);font-weight:600}
+.cc-map svg{cursor:pointer}
+.cc-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.cc-lists>div{min-width:0}
+.cc-list{margin:10px 0 0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.cc-list li{border-bottom:1px solid var(--color-border-line)}
+.cc-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;width:100%;min-height:66px;padding:10px 0;border:0;background:none;color:var(--color-fg);font:15px/1.35 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.cc-list button:hover span{color:var(--accent)}
+.cc-list span{font-weight:600}
+.cc-list small{grid-column:1;color:var(--color-fg-muted);font-size:13.5px}
+.cc-list b{grid-row:1/span 2;grid-column:2;font:600 24px/1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;text-align:right}
+.cc-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.cc-two>div{display:flex;flex-direction:column;gap:8px;min-width:0;border-top:2px solid var(--color-fg);padding-top:14px}
+.cc details{border-top:1px solid var(--color-border-line);padding-top:12px}
+.cc summary{min-height:32px;font-weight:600;cursor:pointer}
+.cc details li{margin:6px 0;max-width:var(--measure);line-height:1.5}
+@media (max-width:860px){.cc-lists,.cc-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.cc{gap:38px}.cc-card{padding:18px}.cc-choose{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-odds{font-size:14px}.cc-odds :is(th,td){padding-left:6px}}
+</style>
+<div class="cc" data-theme="editorial">
+  <header>
+    <p class="tc-kicker">The Captain’s Call</p>
+    <h1>Declare now, or bat on?</h1>
+    <p class="tc-lead">Every third-innings declaration in men’s Tests since 2001, {{CC_N}} of them, with the odds of closing sooner or later. {{CC_CLOSE}}</p>
+  </header>
+
+  <section class="cc-sec" id="play" aria-labelledby="cc-h-play">
+    <h2 id="cc-h-play">You’re the captain</h2>
+    <p>These moments are real. Choose first, then see the odds and what he did.</p>
+    <div class="cc-card">
+      <p class="cc-spot" id="cc-spot" tabindex="-1">Loading…</p>
+      <dl class="cc-facts" id="cc-facts"></dl>
+      <div class="cc-choose" id="cc-choose"></div>
+      <div id="cc-answer" hidden></div>
+      <div class="cc-foot"><button class="cc-btn cc-main" id="cc-next" type="button" hidden>Another Test</button><span class="cc-note" id="cc-tally"></span></div>
+    </div>
+    <p class="cc-note">A win is worth 100 points, a draw 50 and a defeat 0. So 2 points is one more win, in place of a defeat, every 50 Tests.</p>
+  </section>
+
+  <section class="cc-sec" id="calls" aria-labelledby="cc-h-calls">
+    <h2 id="cc-h-calls">Every declaration</h2>
+    <p>Each dot is one Test. The higher it is, the bigger the target. The further left, the less time was left to bowl the other side out. Tap one, or look a captain up.</p>
+    <div class="cc-find"><label for="cc-q">Find a declaration</label><input id="cc-q" type="search" placeholder="Captain, side, ground or year" autocomplete="off"><ul class="cc-found" id="cc-found"></ul></div>
+    <ul class="cc-key"><li style="--c:var(--fine)"><i></i>About right</li><li style="--c:var(--soon)"><i></i>Too soon by 2 points or more</li><li style="--c:var(--late)"><i></i>Too late by 2 or more</li><li><i class="is-open"></i>Too few like it to say</li></ul>
+    <div class="cc-map" id="cc-map"></div>
+    <div class="cc-card" id="call">
+      <div><h3 class="cc-spot" id="cc-title" tabindex="-1"></h3><p class="cc-note" id="cc-sub"></p></div>
+      <p id="cc-verdict"></p>
+      <div class="cc-curve" id="cc-curve"></div>
+      <p class="cc-note">The line is what closing the innings was worth, by overs before and after he did. Before the declaration it’s the match as it stood then. After it, it’s what batting on was likely to bring.</p>
+    </div>
+  </section>
+
+  <section class="cc-sec" id="lists" aria-labelledby="cc-h-lists">
+    <h2 id="cc-h-lists">The costliest calls, and the best</h2>
+    <div class="cc-lists">
+      <div><h3>Costliest</h3><p class="cc-note">In order of the least they cost on any version of our odds. Most were made with little time left, some to give a tired Test a finish.</p><ol class="cc-list" id="cc-cost"></ol></div>
+      <div><h3>Best timed</h3><p class="cc-note">Closed at about the right moment, when {{CC_AHEAD}} more overs would have cost the most.</p><ol class="cc-list" id="cc-best"></ol></div>
+    </div>
+  </section>
+
+  <section class="cc-sec" id="captains" aria-labelledby="cc-h-cap">
+    <h2 id="cc-h-cap">Do captains get it right?</h2>
+    <div class="cc-two">
+      <div><h3>They aren’t shown to be too cautious</h3><p>{{CC_CAUTION}}</p></div>
+      <div><h3>No captain is shown to be better at it</h3><p>{{CC_DIFFER}}</p></div>
+      <div><h3>The follow-on: too close to call</h3><p>{{CC_FOLLOW}}</p></div>
+      <div><h3>The toss: no sign that reading the ground helps</h3><p>{{CC_TOSS}} <a href="../myths/">The Myth Lab</a> couldn’t tell whether batting first helps, either.</p></div>
+    </div>
+  </section>
+
+  <section class="cc-sec" id="trust" aria-labelledby="cc-h-trust">
+    <h2 id="cc-h-trust">Can you trust it?</h2>
+    <p>{{CC_RIGHT}}</p>
+    <p>A captain also knew things we don’t: the forecast, who was injured, how the pitch was playing, and what a draw was worth to him in that series. A cost here is a cost on the odds, not proof of a mistake.</p>
+    <details><summary>How it works, and what we threw out</summary>
+      <ul>
+        <li><b>The odds</b> are <a href="../long-game/">The Long Game</a>’s, each Test from 2009 on read by a model that knew only earlier years. Older ones are read by a model built on 2009 to 2016. We ask it twice: what if he closes now, and what if he bats on and closes later?</li>
+        <li><b>Time left is a guess.</b> The files don’t record overs lost to rain and bad light, but the captain knew. Taken as they are, the odds expected far too few draws. So we learn the time left from earlier declarations: a captain who closes with a small lead usually has little time.</li>
+        <li><b>Big chases.</b> The Long Game was too kind to sides chasing after a declaration. That’s put right from earlier years’ fourth innings.</li>
+        <li><b>Six versions.</b> Each cost is worked out six ways: on all earlier Tests, on each half of them, with 15 overs more or less left, and with quicker scoring. The lowest and highest are shown.</li>
+        <li><b>No cost where few have been.</b> At least ten other Tests must have seen a declaration within 75 runs of the lead and 40 overs of the time left.</li>
+        <li><b>First-innings declarations</b> passed our rule and came out “too soon”. We threw that out. The odds almost never say “close” in a first innings, whatever the score, so they had made up their mind before any captain did.</li>
+        <li><b>Second-innings declarations</b> have too few like them to price.</li>
+        <li><b>One thing we got wrong.</b> Our first run took {{CC_PHANTOM}} innings for declarations that ended because a man couldn’t bat, India’s 36 at Adelaide among them. We took them out and ran the same rule again. {{CC_SECOND}}</li>
+        <li><b>Captains’ names</b> are on file up to March 2024. After that we name the side.</li>
+      </ul>
+      <p class="cc-note">The rule and the model are in <a href="https://github.com/{{CC_REPO}}/blob/main/scripts/captain_test.py">captain_test.py</a> and <a href="https://github.com/{{CC_REPO}}/blob/main/scripts/captain_model.py">captain_model.py</a>, the results in <a href="https://github.com/{{CC_REPO}}/blob/main/data/captains-call/check.json">check.json</a>. This explains matches; it isn’t betting advice.</p>
+    </details>
+  </section>
+  <p class="tc-vh" id="cc-live" role="status"></p>
+</div>
+<script src="../assets/captains-core.js"></script>
+<script src="../assets/captains.js"></script>
