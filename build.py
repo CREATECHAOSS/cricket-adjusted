@@ -3,7 +3,7 @@ import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, lost_build, player_links
+import front, lost_build, player_file, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -43,6 +43,7 @@ def facts():
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
+    out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
@@ -107,7 +108,7 @@ def home_page(text):
     for token, made in (('{{MENU}}', nav_html('', './')), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
         assert text.count(token) == 1, f'src/home_page.html should have {token} once'
         text = text.replace(token, made)
-    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
+    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|find-man\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
@@ -643,6 +644,32 @@ def world_cup_page(body, repo):
 """
 
 
+def player_page(body, repo):
+    """The Player File: assets/player.js, with the words in player-core.js, from one small file in data/player/ for the man asked for."""
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/player-core.js', 'assets/player.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/player/*.json'))).encode()).hexdigest()[:8]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Player File: look anyone up</title>
+<meta name="description" content="Everything this site knows about any cricketer in one place: how good he was, the matches he won, who he plays like and what comes next. Or set two men side by side.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.PLAYER_DATA = {{v: '{of}'}};</script>
+</head>
+<body>
+{nav_html('player')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['player'])}
+</main>
+</body>
+</html>
+"""
+
+
 def scout_page(body, repo):
     """The Scout: assets/scout.js runs it from one file, data/scout/scout.json."""
     for asset in ('assets/theme.css', 'assets/scout.js'):
@@ -978,8 +1005,8 @@ def skyline_page(body, repo):
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
+    player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
     known = facts()
-    player_links.write()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',
@@ -1055,6 +1082,8 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('player', exist_ok=True)
+    open('player/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(player_page(open('src/player_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('scout', exist_ok=True)
     open('scout/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(scout_page(open('src/scout_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('twins', exist_ok=True)

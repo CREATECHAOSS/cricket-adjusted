@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. It works out nothing of its own.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
@@ -91,10 +92,10 @@ Three things still need a person:
 
 ## The front door
 
-The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The four menus are Players, Matches, History and Games.
+The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The menu starts with The Player File, then five groups: Players, Next (the forecasts), Matches, History and Games. A group holds eight pages at most, which a test checks; The Player File has no row in the list, because it stands before the groups (`FILE` in `front.py`).
 
 - **What the numbers say.** The six results at the top of the home page are read from the data files each time `build.py` runs, with a range or a plain note that there isn't one. `scripts/test_front.py` works them out again from the same files. `src/home_page.html` holds the rest of the page; `index.html` is written from it, so don't edit that by hand.
-- **More on him.** Under a player's name on seven pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
+- **More on him.** Under a player's name on ten pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
 - **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
 
 ## Pages must agree
@@ -135,6 +136,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `player_file.py` (+ `test_player.py`, `test_player.js`) | `data/player/`: one small record per man for The Player File (below). At every build, about three seconds |
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
@@ -499,6 +501,17 @@ Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanis
 - **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
 
 `worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
+
+### The Player File
+
+Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `player/#virat-kohli+joe-root`. `scripts/player_file.py` copies each figure from the file behind the page that shows it, so the two can't disagree. `build.py` runs it every time, which keeps it in step with the weekly refresh at a cost of about three seconds.
+
+- **Who is who.** It starts from the same men as "More on him" (`player_links.people()`). A figure is joined by ID, by a short name nobody else in Cricsheet's records shares, or, for the all-time Test lists, by a career only he had: the same surname, first year and runs or wickets. If that isn't certain, the fact is left out. So is the era-adjusted average of about 40 men, because that list lacks a Test or two of theirs and the page would show two averages for one man.
+- **Counted here, the way the page counts it.** Two things aren't stored anywhere: The Selectors' totals for a man and the runs Getting In expects as he walks in. Both are redone in Python and tested against the pages' own JavaScript.
+- **His biggest ball** is looked for among the three that moved each match most, counts only if his side won, and credits a bowler only with wickets that are his.
+- **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
+- **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
+- **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
 
 ### The Scout
 

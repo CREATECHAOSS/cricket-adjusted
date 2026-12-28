@@ -43,13 +43,25 @@ a { color: var(--series-1); }
 .nav-more > div a { padding: 8px 12px 9px; font-weight: 600; line-height: 1.35; border-radius: 6px; color: var(--color-fg); text-decoration: none; }
 .nav-more > div a:hover, .nav-more > div a[aria-current] { background: var(--color-bg); }
 .nav-more > div small { display: block; color: var(--color-fg-muted); font-size: 13px; font-weight: 400; }
+.find-man { position: relative; }
+.find-man input { width: 100%; height: 44px; box-sizing: border-box; font-size: 16px; }
+.find-man ul { position: absolute; z-index: 12; left: 0; right: 0; margin: 4px 0 0; padding: 4px; list-style: none; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); box-shadow: var(--cds-shadow-popover); }
+.find-man li { padding: 8px 10px; border-radius: 7px; font-size: 15px; cursor: pointer; }
+.find-man li[aria-selected=true], .find-man li:hover { background: var(--accent-soft, var(--color-bg)); }
+.find-man li small { display: block; font-size: 12.5px; color: var(--color-fg-muted); }
+.home-find { max-width: 560px; margin-bottom: 34px; }
+.home-find label { display: block; margin-top: 0; }
+.home-find input { height: 52px; padding: 0 16px; border: 1px solid var(--color-border-line); border-radius: 12px; background: var(--color-panel); color: var(--color-fg); font-family: inherit; }
+.home-find input:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
 @media (max-width: 640px) { .nav-more { position: static; } .nav-more > div { width: auto; left: 12px; right: 12px; top: calc(100% - 4px); } }
-/* On a phone: the name and For Nerds on one line, the four menus spread along the next. */
+/* On a phone: the name, the Player File and For Nerds on one line, the five menus spread along the next. */
 @media (max-width: 560px) {
   .site-nav { justify-content: space-between; gap: 2px 8px; padding-block: 10px 8px; }
   .site-nav::after { content: ""; order: 1; flex: 0 0 100%; }   /* the line break after For Nerds */
   .site-nav a.nav, .nav-more { order: 2; font-size: clamp(12.5px, 3.55vw, 15px); }
-  .site-nav a.nav.nav-nerds { order: 1; }
+  .site-nav a.nav.nav-nerds, .site-nav a.nav.nav-file { order: 1; }
+  .site-nav a.nav.nav-file { padding-right: 6px; }
+  .nav-more summary::after { margin-left: 5px; }
 }
 /* The quiet tab at the far right: smaller and fainter than the two main pages */
 .site-nav a.nav.nav-nerds { font-size: 13px; letter-spacing: .02em; opacity: .8; }

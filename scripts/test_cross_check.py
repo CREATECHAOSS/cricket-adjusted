@@ -177,6 +177,91 @@ class Men(unittest.TestCase):
         self.assertEqual(run(k, c, {'k:1': 'Craig Young'}, {'c:a': 'CA Young'}, link={'c:z': 'k:1'}), {})                # already spoken for
 
 
+class PlayerFile(unittest.TestCase):
+    """The Player File copies the other pages: each figure is looked up again here, where it came from."""
+    @classmethod
+    def setUpClass(cls):
+        cls.men = {f['id']: dict(f, slug=s) for i in range(256) for s, f in read(f'player/{i:02x}.json').items()}
+
+    def test_wins_and_careers(self):
+        d = read('wins/players.json')
+        at = [d['cols'].index(c) for c in ('n', 'first', 'last', 'won', 'bat', 'bowl', 'half')]
+        for pid, name, _, by in d['players']:
+            self.assertEqual(self.men[pid]['w'], {k: [r[i] for i in at] for k, r in by.items()}, name)
+            self.assertEqual(self.men[pid]['n'], name)
+        for fmt in BOX:
+            for pid, f in self.men.items():
+                c = f.get('c', {}).get(fmt.upper())
+                if c and pid in played(fmt):
+                    n, runs, wkts = upto(fmt, pid, '9999')
+                    self.assertTrue(n <= c[0] and c[3] == runs and c[5] == wkts, (fmt, f['n'], c, n, runs, wkts))
+
+    def test_ratings_are_his_and_he_played_for_that_side(self):
+        n = 0
+        for fmt, file, v in (('TEST', 'tests/tests_ridge', 'true_avg'), ('ODI', 'white-ball/wb_ridge_ODI', 'true_raa_100'), ('T20I', 'white-ball/wb_ridge_T20I', 'true_raa_100'), ('IPL', 'white-ball/wb_ridge_IPL', 'true_raa_100')):
+            rows = defaultdict(list)
+            for r in read(f'{file}.json')['rows']:
+                rows[r['name'], r['role']].append(r)
+            for pid, f in self.men.items():
+                for r in f.get('r', []):
+                    if r[0] == fmt:
+                        his = rows[f.get('o', f['n']), r[1]]
+                        self.assertEqual([(x[v], x['ci_low'], x['ci_high'], x['balls']) for x in his], [tuple(r[2:])], (fmt, f['n']))
+                        if fmt != 'IPL' and f['t']:
+                            self.assertTrue(set(his[0]['teams']) & set(f['t']), (fmt, f['n']))
+                        if pid.startswith('c:'):
+                            self.assertEqual(pid, 'c:' + his[0]['id'])
+                        n += 1
+        self.assertGreater(n, 2000)
+
+    def test_averages_allowing_for_his_era_belong_to_the_same_career(self):
+        lists = {'bat': (read('tests/alltime_batting.json')['rows'], 'runs', 3), 'bowl': (read('tests/alltime_bowling.json')['rows'], 'wkts', 5)}
+        n = 0
+        for job, (rows, k, i) in lists.items():
+            have = {(r['first'], r['last'], r['avg'], r['adj_avg'], r['mat'], r[k]) for r in rows}
+            for f in self.men.values():
+                e = f.get('e', {}).get(job)
+                if e:
+                    self.assertIn(tuple(e), have)
+                    self.assertTrue(e[0] == f['c']['TEST'][1] and abs(e[2] - f['c']['TEST'][i + 1]) < .015, (f['n'], e, f['c']['TEST']))
+                    n += 1
+        self.assertGreater(n, 1500)
+
+    def test_forecasts_twins_lost_years_and_scout(self):
+        for fmt in ('test', 'odi', 't20i'):
+            theirs = {m[0]: m for m in read(f'careers/{fmt}.json')['men']}
+            for f in self.men.values():
+                c = f.get('f', {}).get(fmt.upper())
+                if c:
+                    x = theirs[dict(f['x'][8])[fmt]] if f['x'] else next(x for x in theirs.values() if x[5] == c['h'] and x[3] == c['last'] and x[1] in f['t'])
+                    m = [x] if x[1] in f['t'] else []
+                    self.assertEqual([(x[7], x[8], [[q[0], q[2], q[4]] for q in x[6]]) for x in m], [(c['over'], c['till'], c['fan'])], f['n'])
+        for g in read('lost-years/lost.json')['gaps']:
+            if g['id'] in self.men and ('R' in g or 'W' in g):
+                self.assertTrue(any(x['a'] == g['from'] and all(x.get(k) == g[k]['v'] for k in 'RW' if k in g) for x in self.men[g['id']]['l']), g['n'])
+        s = read('scout/scout.json')['men']
+        for pid, f in self.men.items():
+            if 's' in f:
+                self.assertEqual([r[:6] for r in f['s']['rows']], [r[:6] for r in s[pid][2]])
+            if 'tw' in f:
+                d = read(f"twins/{f['tw'][0]}.json")
+                i = next(i for i, m in enumerate(d['men']) if m[0] == pid)
+                self.assertEqual([t[1] for t in f['tw'][1:]], [d['men'][j][1] for j, _ in d['twins']['card'][i][:3]])
+
+    def test_his_matches_were_his(self):
+        row = {r[1]: r for r in read('greatest-matches/index.json')['rows']}
+        for pid, f in self.men.items():
+            for m in f.get('m', [0])[1:]:
+                self.assertEqual((row[m[0]][2], row[m[0]][10]), (m[3], m[7]))
+                fmt = {'TEST': 'test', 'ODI': 'odi'}.get(m[0].split('-')[0])
+                if fmt:
+                    self.assertIn(m[3], [x[0] for x in played(fmt)[pid].values()], (f['n'], m))
+            for b in f.get('b', {}).values():
+                self.assertTrue(b[7] in row and b[0] > 0 and b[10] == row[b[7]][2])
+                if b[7].split('-')[0] in ('TEST', 'ODI', 'T20I') and f['t']:
+                    self.assertTrue({b[8], b[9]} & set(f['t']), (f['n'], b))
+
+
 class Words(unittest.TestCase):
     def test_pages_say_rightly_whether_they_are_kept_up(self):
         from refresh_all import EXTRAS
