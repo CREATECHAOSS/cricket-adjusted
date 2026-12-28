@@ -2,7 +2,8 @@
 
     python scripts/selectors_page.py        # writes data/selectors/page.json, players.json and one file for each country and format
 
-A country's file: men [name, id], and a row for each match, [date, opponent, numbers], the numbers a flat run of fours:
+A country's file: men [name, id], cups (the tournaments it played in), and a row for each match, [date, opponent, numbers], with the place of its
+tournament in cups and its knock-out round added where it has them (tournaments.py). The numbers are a flat run of fours:
 which man; code = role + 5 x state; projected x 10; did x 10 (0 for a man not picked).
 States: 0 picked, 1 left out and playing somewhere within two months either side, 2 left out and not seen playing, 3 never capped in any format.
 """
@@ -14,6 +15,7 @@ import pandas as pd
 from selectors_judge import REAL, countries
 from selectors_model import DATA, FMTS, HELD, WORK
 from selectors_picks import SPELL, against, spells
+from tournaments import labeller
 
 ROLES = ['batter', 'keeper', 'all-rounder', 'fast bowler', 'spinner']
 SINCE = '1990'
@@ -26,7 +28,7 @@ def write(name, x):
 
 def files(P, names):
     """One file for each country and format, and the list of every man and where he appears."""
-    index = {}
+    index, label = {}, labeller(pd.read_parquet(WORK / 'events.parquet').astype(object).where(lambda d: d.notna(), None).itertuples(index=False, name=None))
     P['state'] = np.select([P.picked, ~P.capped & ~P.capped_any, P.free], [0, 3, 1], 2)
     P['code'] = P.role.map(ROLES.index).astype(int) + 5 * P.state
     best = P[P.state == 3].groupby(['fmt', 'team', 'date', 'role']).worth.rank(ascending=False, method='first')
@@ -38,8 +40,11 @@ def files(P, names):
         g['k'] = g.pid.map(at)
         n = np.column_stack([g.k, g.code, (g.worth * 10).round().astype(int), (g.did * 10).round().astype(int)])
         rows = [[date, opp, n[i].ravel().tolist()] for (date, opp), i in g.assign(row=np.arange(len(g))).groupby(['date', 'opp'], sort=True).row.agg(list).items()]
+        which = [label(fmt, r[0], team, r[1]) for r in rows]
+        cups = list(dict.fromkeys(c for c, _ in which if c))
+        rows = [r + ([cups.index(c)] if c else []) + ([s] if s else []) for r, (c, s) in zip(rows, which)]
         name = f"{fmt}-{team.replace(' ', '-')}"
-        write(name, dict(format=fmt, team=team, men=[[names[p], p] for p in men], matches=rows))
+        write(name, dict(format=fmt, team=team, men=[[names[p], p] for p in men], cups=cups, matches=rows))
         c = g[g.state == 0].groupby('pid').date.agg(['size', 'min', 'max'])
         for p in men:
             index.setdefault(p, []).append([name, *([int(c['size'][p]), int(c['min'][p][:4]), int(c['max'][p][:4])] if p in c.index else [0, 0, 0])])
@@ -139,6 +144,7 @@ def main():
                 teams=sorted(P.team.unique()))
     page['total']['men'] = files(P, names)
     page['start'] = dict(TEST='k:12894', ODI='k:60806', T20I='k:67609')           # who the page opens on: Ashwin, Samson, Kuldeep Yadav
+    page['open'] = dict(TEST=['India', '2023-06-07'], ODI=['England', '2019-07-14'], T20I=['India', '2024-06-29'])     # and the match: two World Cup finals, and the Test final Ashwin missed
     write('page', page)
     card(P, 'k:67609', 'India')
     return page
