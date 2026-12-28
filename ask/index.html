@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Cricket: type a question, get a count</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Ask a cricket question">
+<meta property="og:description" content="In plain English, counted from every ball on record.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/ask/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/ask.png?v=4b842353">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ask a cricket question: In plain English, counted from every ball on record.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Ask a cricket question in plain English. It's counted in your browser from every ball on record, with the sample, the range and how the question was read.">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<script>window.ASK_DATA = {v: 'fc3b5074'};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
+    <div>
+      <a href="../ask/" aria-current="page">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../collapse/">The Collapse <small>Does one wicket bring another?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- Ask Cricket: a question in plain English, read by assets/ask-read.js, counted by ask-core.js from data/ask/ (scripts/ask_data.py), worded by ask-say.js. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ask{gap:20px}
+.ask [hidden]{display:none!important}
+.ask :is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ask-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ask-form input{min-height:52px;padding:0 16px;font-size:18px}
+.ask-form .tc-btn{min-height:52px;padding:0 24px;font-size:16px}
+.ask-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask-try{min-height:38px;padding:7px 14px;border:1px solid var(--color-border-line);border-radius:19px;background:transparent;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.ask-try:hover{border-color:var(--accent)}
+.ask-h3{margin:18px 0 0;font:600 15px/1.3 var(--font-anthropic-sans)}
+#ask-read{scroll-margin-top:90px}
+#ask-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask .ask-pick{display:inline-flex;flex-direction:row;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-weight:400;gap:8px;min-height:42px;max-width:100%;box-sizing:border-box;padding:0 6px 0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);font-size:14.5px}
+.ask .ask-pick.is-set{border-color:var(--accent)}
+.ask-pick>span{flex:none;font-size:12.5px;color:var(--color-fg-muted)}
+.ask .ask-pick select{width:auto;min-width:0;min-height:0;margin:0;padding:0 4px;max-width:240px;height:38px;border:0;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.ask-pick b{font-weight:600}
+.ask-pick b small{margin-left:6px;font-weight:400;color:var(--color-fg-muted)}
+.ask-man button{width:34px;height:38px;border:0;background:none;color:var(--color-fg-muted);font-size:20px;line-height:1;cursor:pointer}
+.ask .ask-add{border-style:dashed}
+#ask-said{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+#ask-said:empty{display:none}
+.ask-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.ask-row .find-man{flex:1 1 220px;max-width:340px}
+.ask-row label{display:block;margin-bottom:5px;font-size:13.5px;font-weight:600}
+.ask-out{display:grid;gap:20px;min-width:0}
+.ask-out>div{display:grid;gap:20px;min-width:0}
+.ask-card{min-width:0}
+.ask-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:12px 0 0;font-size:16px;color:var(--color-fg-muted)}
+.ask-big b{font:600 clamp(32px,5vw,44px)/1.1 var(--font-anthropic-serif);color:var(--accent)}
+.ask-big span{color:var(--color-fg);font-weight:600}
+.ask-card a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+.ask-close,.ask-none{margin:10px 0 0;font-size:15px;line-height:1.5}
+.ask-close{padding:8px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ask-none:first-child{margin:0}
+.ask-late{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+.ask-wide{overflow-x:auto;margin-top:14px}
+.ask-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.ask-t :is(th,td){padding:9px 0 9px 14px;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:top;font-weight:400;white-space:nowrap}
+.ask-t :is(th,td):first-child{padding-left:0;text-align:left}
+.ask-t tbody th,.ask-t thead th:nth-child(2):not(.n){text-align:left;font-weight:600;white-space:normal;min-width:118px}
+.ask-t thead th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted);vertical-align:bottom}
+.ask-t small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--color-fg-muted)}
+.ask-t .v{font-weight:600;color:var(--accent)}
+.ask-t td.w,.ask-t th.n:nth-child(4):last-child{white-space:normal;min-width:150px;text-align:left}
+.ask-t abbr{margin-left:3px;color:var(--accent);text-decoration:none}
+.ask-more{margin-top:14px}
+.ask-foot,.ask-since{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
+.ask-since{margin:0;padding-left:18px}
+.ask-cant .ask-try{border-color:var(--accent);font-size:16px}
+@media (max-width:640px){
+  .ask-form{grid-template-columns:minmax(0,1fr)}
+  .ask-eg{flex-wrap:nowrap;margin-inline:-20px;padding:2px 20px;overflow-x:auto;scrollbar-width:none}
+  .ask-eg .ask-try{flex:none;white-space:nowrap}
+  #ask-picks{gap:6px}
+  .ask .ask-pick{padding-left:9px;gap:3px}
+  .ask .ask-pick select{max-width:210px;font-size:14px}
+  .ask-t tbody th,.ask-t thead th:nth-child(2):not(.n){min-width:92px}
+  .ask-t td.w,.ask-t th.n:nth-child(4):last-child{min-width:104px}
+  .ask-t{font-size:13.5px}
+  .ask-t :is(th,td){padding-left:10px}
+}
+</style>
+
+<div class="tc ask" data-theme="editorial" id="ask">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Ask Cricket · Matches to 21 December 2026</p>
+    <h1 class="tc-title">Ask a cricket question</h1>
+    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from 5.4 million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+  </header>
+  <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
+
+  <section>
+    <form class="ask-form" id="ask-form" role="search">
+      <label class="tc-vh" for="ask-q">Your question</label>
+      <input class="tc-search" id="ask-q" type="text" enterkeyhint="search" placeholder="Kohli against left-arm spin in ODI chases" autocomplete="off" spellcheck="false">
+      <button class="tc-btn tc-btn-primary" type="submit">Ask</button>
+    </form>
+    <div class="ask-eg" aria-label="Examples">
+      <button type="button" class="ask-try">Kohli against left-arm spin in ODI chases</button>
+      <button type="button" class="ask-try">lowest total defended in a World Cup</button>
+      <button type="button" class="ask-try">who averages most in the fourth innings, at least 20 innings</button>
+      <button type="button" class="ask-try">Tendulkar v McGrath</button>
+      <button type="button" class="ask-try">highest opening partnerships in Tests</button>
+    </div>
+  </section>
+
+  <section class="tc-card" id="ask-read" hidden>
+    <h2 class="tc-h2">How I read it</h2>
+    <div id="ask-picks"></div>
+    <ul id="ask-said"></ul>
+    <div class="ask-row">
+      <div class="find-man"><label for="ask-who">Add a man</label><input class="tc-search" id="ask-who" type="text" role="combobox" aria-expanded="false" aria-controls="ask-hits" aria-autocomplete="list" placeholder="Type a name" autocomplete="off" spellcheck="false"><ul id="ask-hits" role="listbox" aria-label="Players" hidden></ul></div>
+      <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
+    </div>
+  </section>
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
+
+  <section class="tc-card">
+    <h2 class="tc-h2">How it works</h2>
+    <ul class="tc-notes">
+      <li>There’s no AI in it and nothing you type leaves your device. A list of rules turns the words into the choices you see, and the page counts.</li>
+      <li>We wrote 184 questions before the rules, and kept half unseen until the rules were finished. It read 88 of the 91 unseen ones rightly, and it showed how it read the rest. We wrote the questions too, so yours may trip it more often.</li>
+      <li>Ball-by-ball figures start in December 2001 for Tests, June 2002 for ODIs, February 2005 for T20Is and each league’s first season on file. Tests since 1877 and ODIs since 1971 are counted from scorecards, when the question needs nothing more.</li>
+      <li>T20Is include every national side. Add “Sides” to keep to the 12 full members.</li>
+      <li>Against one bowler, or one kind of bowling, only dismissals that bowler gets credit for are counted.</li>
+      <li>It doesn’t know about catches, captains, tosses, ages, which hand a man bats with, how fast a ball was, or day-night matches. The kind of bowling isn’t on file for some lesser-known men.</li>
+      <li>A better figure doesn’t prove a better player. Nothing here allows for the opposition or the times. <a href="../wins/">Match Winners</a> and <a href="../tests/">Test cricket</a> do.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/find-man.js?v=7dc2e326"></script>
+<script src="../assets/ask-core.js?v=b2a17469"></script>
+<script src="../assets/ask-read.js?v=751da467"></script>
+<script src="../assets/ask-say.js?v=444f44a0"></script>
+<script src="../assets/ask.js?v=8995701f"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>
