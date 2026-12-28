@@ -41,6 +41,7 @@ def facts():
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
+    out['captains'] = dict(last=json.load(open('data/captains-call/calls.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
@@ -317,6 +318,35 @@ def records_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['records'])}
+</main>
+</body>
+</html>
+"""
+
+
+def captains_page(body, repo):
+    """The Captain's Call: assets/captains.js fetches the declarations (scripts/captain_page.py). The words quote data/captains-call/check.json."""
+    for asset in ('assets/theme.css', 'assets/captains-core.js', 'assets/captains.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/captains-call/{f}.json', encoding='utf-8')) for f in ('calls', 'check'))
+    for k, v in front.captain_words(d, c).items():
+        body = body.replace('{{CC_%s}}' % k.upper(), str(v))
+    body = body.replace('{{CC_REPO}}', repo)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Captain’s Call: declare now, or bat on?</title>
+<meta name="description" content="Every third-innings declaration in men’s Tests since 2001, with what closing sooner or later was worth. Make the call yourself, then see the odds.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.CAPTAINS = {json.dumps('../data/captains-call/calls.json?v=' + ver('data/captains-call/calls.json'))};</script>
+</head>
+<body>
+{nav_html('captains-call')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['captains-call'])}
 </main>
 </body>
 </html>
@@ -1106,6 +1136,9 @@ if __name__ == '__main__':
     os.makedirs('records', exist_ok=True)
     b = records_page(open('src/records_page.html', encoding='utf-8').read(), repo)
     open('records/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
+    os.makedirs('captains-call', exist_ok=True)
+    q = captains_page(open('src/captains_page.html', encoding='utf-8').read(), repo)
+    open('captains-call/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('rain', exist_ok=True)
     a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
     open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))
