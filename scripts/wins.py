@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import packed  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, OUT = ROOT / '.refresh' / 'wins', ROOT / 'data' / 'wins'
@@ -339,7 +340,7 @@ def export(names, link, deals=DEALS):
     cols = 'n first last won drew bat bowl half own lost runs outs balls place conc wkts sent keep ct st swing'.split()
     for name, d in (('players', dict(meta=head, teams=teams, cols=cols, players=[[p, people[p]['name'], people[p]['teams'], people[p]['f']] for p in order])),
                     ('years', dict(cols='year n won drew bat bowl own lost'.split(), players=[years[p] for p in order]))):
-        (OUT / f'{name}.json').write_text(clean(d), encoding='utf-8', newline='\n')
+        packed.save(OUT / f'{name}.json', json.loads(clean(d)))
         print(name, len(order), 'men', (OUT / f'{name}.json').stat().st_size // 1024, 'KB')
 
 

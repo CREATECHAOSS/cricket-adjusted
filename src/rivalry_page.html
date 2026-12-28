@@ -1,0 +1,107 @@
+<!-- The Rivalry Engine: any batter against any bowler. assets/rivalry-core.js does the sums on data/rivalry/ (scripts/rivalry_model.py, rivalry_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.rv{gap:20px}
+.rv :is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rv-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.rv-pick label,.rv-set label{display:block;margin-bottom:5px;font-size:13.5px;font-weight:600}
+.rv-pick input::placeholder{color:var(--color-fg);opacity:1}
+.rv-pick input:focus::placeholder{opacity:.45}
+.rv-set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.rv-set select{height:42px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg,#fff);color:inherit;font:400 15px var(--font-anthropic-sans)}
+.rv-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rv-eg a{padding:8px 14px;border:1px solid var(--color-border-line);border-radius:19px;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-decoration:none}
+.rv-eg a:hover{border-color:var(--accent)}
+.rv-out{display:grid;gap:20px;min-width:0}
+.rv .tc-card a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+.rv .tc-card p{max-width:68ch;margin:10px 0 0;font-size:16px;line-height:1.55}
+.rv .rv-when,.rv .rv-small{font-size:14px;color:var(--color-fg-muted)}
+.rv .rv-when{margin-top:4px}
+.rv .rv-big{margin-top:16px;font-size:18px}
+.rv-big b{font:600 clamp(30px,5vw,42px)/1.15 var(--font-anthropic-serif);color:var(--accent)}
+.rv-bars{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.rv-bars li{display:grid;grid-template-columns:150px 48px minmax(0,1fr) 96px;gap:4px 12px;align-items:center;font-size:15px}
+.rv-bars li>b{font-weight:600;text-align:right}
+.rv-bars small{font-size:13px;color:var(--color-fg-muted)}
+.rv-bar{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.rv-bar i{position:absolute;top:2px;bottom:2px;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.rv-bar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent)}
+.rv-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--color-fg)}
+.rv .rv-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--color-fg-muted)}
+.rv-key span{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+.rv-key i{width:24px;height:9px;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.rv-key u{width:2px;height:15px;background:var(--color-fg)}
+.rv-why{margin:14px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--color-fg-muted)}
+.rv-why li+li{margin-top:5px}
+.rv-next{display:grid;gap:14px;margin:18px 0 0;padding:0;list-style:none}
+.rv-next li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;align-items:center;font-size:14px}
+.rv-next li>b{grid-row:span 2;font-size:15px}
+.rv-next span{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.rv-next em{font-style:normal;color:var(--color-fg-muted)}
+.rv-next i{display:block;height:16px;border-radius:0 5px 5px 0;background:color-mix(in srgb,var(--color-fg) 24%,transparent)}
+.rv-next .is-after i{background:var(--accent)}
+.rv .tc-h3{margin-top:22px}
+.rv-wide{overflow-x:auto;margin-top:8px}
+.rv-t{width:100%;border-collapse:collapse;font-size:15px}
+.rv-t :is(th,td){padding:9px 0 9px 14px;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400}
+.rv-t :is(th,td):first-child{padding-left:0;text-align:left}
+.rv-t tbody th{font-weight:600}
+.rv-t thead th{font-size:12.5px;color:var(--color-fg-muted);vertical-align:bottom}
+.rv-t small{display:block;font-size:12.5px;font-weight:400;color:var(--color-fg-muted)}
+.rv-how{margin:12px 0 0;padding-left:18px;max-width:68ch;font-size:15px;line-height:1.55}
+.rv-how li+li{margin-top:8px}
+@media (max-width:640px){
+  .rv-pick{grid-template-columns:minmax(0,1fr)}
+  .rv-bars li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .rv-bar{grid-column:1/-1;grid-row:2}
+  .rv-bars small{grid-column:1/-1;grid-row:3}
+  .rv-next span{grid-template-columns:minmax(0,1fr) 128px}
+}
+</style>
+<div class="tc rv" data-theme="editorial">
+  <header>
+    <p class="tc-eyebrow">The Rivalry Engine</p>
+    <h1 class="tc-title">Any batter against any bowler</h1>
+    <p class="tc-lede">Pick two men from any era. You’ll see how it would probably go, how sure we are, and what happened if they really met. We also checked whether bunnies are real. <strong>We found no sign of it: past meetings didn’t help forecast the next one.</strong></p>
+  </header>
+  <section class="tc-card">
+    <div class="rv-pick">
+      <div class="find-man"><label for="rv-bat">Batter</label><input class="tc-search" id="rv-bat" type="text" role="combobox" aria-expanded="false" aria-controls="rv-bat-hits" aria-autocomplete="list" placeholder="Donald Bradman" autocomplete="off" spellcheck="false"><ul id="rv-bat-hits" role="listbox" aria-label="Batters" hidden></ul></div>
+      <div class="find-man"><label for="rv-bowl">Bowler</label><input class="tc-search" id="rv-bowl" type="text" role="combobox" aria-expanded="false" aria-controls="rv-bowl-hits" aria-autocomplete="list" placeholder="Shane Warne" autocomplete="off" spellcheck="false"><ul id="rv-bowl-hits" role="listbox" aria-label="Bowlers" hidden></ul></div>
+    </div>
+    <div class="rv-set">
+      <div><label for="rv-fmt">Cricket</label><select id="rv-fmt"><option value="TEST">Tests</option><option value="ODI">ODIs</option><option value="T20">T20s</option></select></div>
+      <div><label for="rv-year">Year</label><select id="rv-year"><option>2000</option></select></div>
+      <div><label for="rv-balls">Balls</label><select id="rv-balls"><option>30</option><option selected>100</option><option>300</option></select></div>
+      <button class="tc-btn tc-btn-ghost" id="rv-copy" type="button">Copy link</button>
+    </div>
+    <div class="rv-eg"><a href="#test+donald-bradman+shane-warne+2000+100">Bradman v Warne</a><a href="#test+virat-kohli+james-anderson+2018+100">Kohli v Anderson</a><a href="#odi+viv-richards+jasprit-bumrah+2026+100">Richards v Bumrah, ODIs</a><a href="#t20+virat-kohli+jasprit-bumrah+2026+30">Kohli v Bumrah, T20s</a><a href="#test+brian-lara+muthiah-muralidaran+2001+300">Lara v Muralidaran</a></div>
+  </section>
+  <p class="tc-vh" id="rv-live" aria-live="polite"></p>
+  <div class="rv-out" id="rv-out"><section class="tc-card"><p>Loading the figures…</p></section></div>
+  <section class="tc-card" id="bunnies">
+    <h2 class="tc-h2">Are bunnies real?</h2>
+    <p>At the start of each year from 2011, we listed every bowler who had got a batter out at least four times, and at least twice as often as their records say he should. Then we watched what he did to that batter in the year ahead.</p>
+    __NEXT__
+    <p>The hold vanished. __AFTER__</p>
+    <h3 class="tc-h3">The famous ones</h3>
+    <div class="rv-wide"><table class="rv-t"><thead><tr><th scope="col">Batter and bowler</th><th scope="col">Times out</th><th scope="col">Expected</th><th scope="col">Extra</th></tr></thead><tbody>
+__FAMOUS__
+    </tbody></table></div>
+    <p class="rv-small">Expected dismissals come from each man’s record against everyone else and the balls bowled. For Atherton and McGrath, who met before our ball-by-ball files begin, we shared out his dismissals by McGrath’s share of the wickets in each Test. The 19 is the usual published count, because our old scorecards don’t name the bowler.</p>
+    <p>A few of these may be real. But nothing in a head-to-head record tells you which, so when we look ahead we treat all the extra ones as luck.</p>
+  </section>
+  <section class="tc-card">
+    <h2 class="tc-h2">How it works</h2>
+    <ul class="rv-how">
+      <li><b>Each man is measured against his own time.</b> His wickets and runs are set against what an ordinary player would have managed in the same matches. Then both men are placed in the year you pick. We can’t know whether ordinary players got better over the years, so this doesn’t say they did.</li>
+      <li><b>The test.</b> We fixed the rules first, then forecast every meeting from 2019 to 2026 using only what had happened before. __TEST__</li>
+      <li><b>Hand and bowling type.</b> Adding the batter’s hand and the kind of bowling helped with Test runs and dismissals, and with ODI and T20 runs. The biggest effects are the ones coaches teach: off spinners concede fewer runs to left-handers, and left-arm spinners fewer to right-handers.</li>
+      <li><b>Past meetings.</b> What two men had done to each other before didn’t clearly help in any of the six trials.</li>
+      <li><b>What it can’t know.</b> Form, fitness, the pitch, the field, or a bowler’s plan for one man. T20 figures mix internationals and 11 leagues.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/find-man.js"></script>
+<script src="../assets/rivalry-core.js"></script>
+<script src="../assets/rivalry.js"></script>

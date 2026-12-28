@@ -68,6 +68,7 @@
     <summary>History</summary>
     <div>
       <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../turning/">The Turning Points <small>Which ball changed cricket most?</small></a>
       <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
       <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
@@ -79,6 +80,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../beat/">Beat the Model <small>Can you beat our forecasts?</small></a>
       <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
@@ -432,7 +434,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 60 files</td><td class="num"><b>473</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 66 files</td><td class="num"><b>528</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -508,6 +510,7 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-gloves-what-is-a-keeper-worth-behind-the-stumps-scorecards-cant-say">The Gloves</a></th><td>What is a wicketkeeper worth behind the stumps?</td><td>Scorecards can’t say, because drops and missed stumpings aren’t recorded. No keeper’s catches, stumpings or byes set him clearly apart. Their batting has changed: 61% of a specialist’s Test average in the 1980s, 94% now.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-next-ten-years-who-will-rule-cricket-in-2030-we-cant-say-clearly-better-than-two-simple-guesses">The Next Ten Years</a></th><td>Who will rule cricket in 2030 and 2035?</td><td>We can’t say clearly better than “same as today”. Great sides tend to come back to the pack, but with a dozen sides that could still be luck. Knowing the ages of their men didn’t help.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#era-ladder-why-there-is-no-all-time-standard">Era Ladder</a></th><td>How much better has Test batting got since 1877?</td><td>Scorecards can’t say. The answer changes from “worse” to “better” with the age you think batters peak at, and both fit equally well.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#why-is-the-ipl-so-hard-to-call">How much is luck?</a></th><td>Is the IPL the most level T20 league in the world? Which league leaves most to luck?</td><td>We can’t say. The order of 11 leagues from odd years didn’t match the one from even years surely enough. Only the Syed Mushtaq Ali Trophy stands apart, as the least level. In the IPL we think the better side wins about 56% of matches.</td></tr>
     </tbody>
   </table></div>
   <h3 class="n-tried">Parts left off a page</h3>
@@ -531,6 +534,9 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-arms-race">The Arms Race</a></th><td>When will 300 be an ordinary T20 total? Did the impact sub speed up the IPL?</td><td>We can’t date it. Our forecast of totals was closer than two simple guesses, but not surely enough. The IPL did jump when the rule came in, but leagues have jumped nearly as much with no new rule.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#beat-the-model">Beat the Model</a></th><td>Can our odds call a past T20 league match before it starts?</td><td>Barely. On 600 drawn by lot they weren’t clearly better than a coin toss, so the game doesn’t offer them.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selection-room">The Selection Room</a></th><td>Can the numbers pick a country’s T20 side, or an IPL club’s?</td><td>Not a country’s: neither its odds nor its changes passed. Over 11 leagues together both did, but in the IPL alone our odds were no better than 50–50 and changes of men couldn’t be shown to help. The page says so beside the chance.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-rivalry-engine">The Rivalry Engine</a></th><td>Are bunnies real? Does a bowler’s hold over a batter last?</td><td>We found no sign of it. Past meetings failed all six trials as a forecast. In Tests, bowlers who had got a man out 2.6 times as often as expected got him just as often as expected the year after.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-turning-points">The Turning Points</a></th><td>Can we say who’d win an IPL or T20 league season, part-way through?</td><td>Not well enough. On 67 league seasons our odds beat equal chances, but they should have been bolder, and coin tosses that know only the table did as well. So the page lists no league balls.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#echoes-has-this-happened-before">Echoes</a></th><td>Do the 50 matches most like this one say how it will end?</td><td>Not as well as a plain sum on runs, wickets and overs left. They do look alike in T20s and ODIs, so the page shows them and makes no forecast.</td></tr>
     </tbody>
   </table></div>
 </section>

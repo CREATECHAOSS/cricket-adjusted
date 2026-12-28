@@ -766,6 +766,25 @@ def collapse(page, shot):
     page.locator('#co-side').select_option('Pakistan')
     page.locator('#co-side').scroll_into_view_if_needed()
     shot('pakistan')
+def turning(page, shot):
+    page.locator('#tp-bars li').first.wait_for()
+    page.locator('#tp-list button').first.wait_for()
+    shot('top')
+    page.locator('#tp-change').scroll_into_view_if_needed()
+    shot('all', full_page=True)
+    page.locator('#tp-famous button').nth(2).click()
+    page.locator('#tp-ends button').last.click()
+    page.locator('#tp-panel').scroll_into_view_if_needed()
+    shot('misbah')
+    page.locator('#tp-list button').nth(4).click()
+    page.wait_for_timeout(900)
+    shot('from-the-list')
+    page.locator('#tp-cup').select_option(index=3)
+    page.locator('#tp-one').select_option(index=5)
+    page.locator('#tp-one').scroll_into_view_if_needed()
+    shot('one-cup')
+
+
 def wtc(page, shot):
     page.locator('#wt-now tr').first.wait_for()
     page.locator('#wt-chart svg').wait_for()
@@ -786,6 +805,19 @@ def paper(page, shot):
     page.locator('#pp-pick').select_option(index=3)        # a back issue, made afterwards
     page.locator('#pp-after').wait_for()
     shot('back', full_page=True)
+
+
+def echoes(page, shot):
+    page.locator('#ec-rows tr').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#ec-try button').nth(3).click()
+    page.wait_for_function("document.getElementById('ec-heard').textContent.includes('ODI')")
+    page.locator('#ec-more').click()
+    shot('odi', full_page=True)
+    page.locator('#ec-in').fill('87/4')
+    page.locator('#ec-go').click()
+    shot('error')
 
 
 def ledger(page, shot):
@@ -861,6 +893,24 @@ def lost_years(page, shot):
     shot('bans')
 
 
+def rivalry(page, shot):
+    page.locator('.rv-bars').wait_for(timeout=60000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#rv-bat').fill('Kohli')
+    page.locator('#rv-bat-hits li').first.click()
+    page.locator('#rv-bowl').fill('James Anderson')
+    page.locator('#rv-bowl-hits li').first.click()
+    page.locator('#rv-year').select_option('2018')
+    page.get_by_text('Virat Kohli faced').wait_for(timeout=60000)
+    shot('met', full_page=True)
+    page.get_by_role('link', name='Bradman v Warne').click()
+    page.get_by_text('never played at the same time').wait_for(timeout=60000)
+    page.locator('#rv-fmt').select_option('T20')              # before T20s were thought of
+    page.get_by_text('Not enough to go on').wait_for(timeout=60000)
+    shot('none')
+
+
 def ask(page, shot):
     page.locator('#ask-out .ask-t').first.wait_for(timeout=60000)
     page.wait_for_timeout(300)
@@ -883,8 +933,8 @@ def ask(page, shot):
     shot('choices', full_page=True)
 
 
-PAGES = {'home': ('', home), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+PAGES = {'home': ('', home), 'rivalry': ('rivalry/', rivalry), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'turning': ('turning/', turning), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

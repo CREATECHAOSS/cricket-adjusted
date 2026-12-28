@@ -62,6 +62,7 @@ import zipfile
 
 import numpy as np
 import pandas as pd
+import packed
 
 ROOT = Path(__file__).resolve().parent.parent
 ML = ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json'
@@ -184,7 +185,7 @@ def load_cricsheet(zpath: Path) -> pd.DataFrame:
 
 
 def load_impact() -> pd.DataFrame:
-    ml = json.loads(ML.read_text(encoding='utf-8'))
+    ml = packed.load(ML)
     year = [m[ml['match_cols'].index('year')] for m in ml['matches']]
     out = defaultdict(lambda: [0.0, 0.0, 0, 0])               # bat live RA, bowl live RA, balls faced, balls bowled
     for key, cols, ra_i, ball_i in (('bat', ml['bat_cols'], 0, 2), ('bowl', ml['bowl_cols'], 1, 3)):

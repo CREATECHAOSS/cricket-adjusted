@@ -3,7 +3,7 @@ import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, ledger, lost_build, player_file, player_links
+import front, ledger, lost_build, packed, player_file, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -22,7 +22,7 @@ def facts():
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])
     out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
-    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
+    w = packed.load('data/wins/players.json')          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
@@ -36,17 +36,20 @@ def facts():
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
+    out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['captains'] = dict(last=json.load(open('data/captains-call/calls.json', encoding='utf-8'))['last'])
     out['selection'] = dict(last=json.load(open('data/selection/men.json', encoding='utf-8'))['last'])
+    out['rivalry'] = dict(last=json.load(open('data/rivalry/made.json', encoding='utf-8'))['last'])                           # rebuilt by hand
     out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
@@ -95,6 +98,7 @@ def page(title, body, sources, which, repo):
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
+<script src="../assets/unpack.js?v={ver("assets/unpack.js")}"></script>
 <script src="../assets/dash.js?v={ver("assets/dash.js")}"></script>
 </head>
 <body>
@@ -280,7 +284,7 @@ def mystery_page(body, repo):
     """Mystery Cricketer: assets/mystery.js fetches the players and the order of answers (scripts/mystery.py)."""
     for asset in ('assets/theme.css', 'assets/mystery-core.js', 'assets/mystery.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/timeless/players.json'), ('answers', 'data/mystery/answers.json'))}
+    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/page/mystery.json'), ('answers', 'data/mystery/answers.json'))}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -366,7 +370,7 @@ def selection_page(body, repo):
     """The Selection Room: assets/selection.js fetches the squads (scripts/sel_page.py). The words quote data/selection/."""
     for asset in ('assets/theme.css', 'assets/selection-core.js', 'assets/selection.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    words, warn = front.selection_words(*(json.load(open(f'data/selection/{f}.json', encoding='utf-8')) for f in ('check', 'rating', 'men')))
+    words, warn = front.selection_words(*(json.load(open(f'data/{f}.json', encoding='utf-8')) for f in ('selection/check', 'selection/rating', 'selection/men', 'even/suspects', 'even/ipl')))
     for k, v in words.items():
         body = body.replace('{{SR_%s}}' % k.upper(), str(v))
     body = body.replace('{{SR_REPO}}', repo)
@@ -594,9 +598,9 @@ def settle_page(body, repo):
 
 def wins_page(body, repo):
     """Match Winners: assets/wins.js fetches every player's wins, by format and by year, and the record of the checks."""
-    for asset in ('assets/theme.css', 'assets/wins-core.js', 'assets/wins.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/wins-core.js', 'assets/wins.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    files = {k: f'../data/wins/{k}.json?v={ver(f"data/wins/{k}.json")}' for k in ('players', 'years', 'check')}
+    files = {k: f'../{f}?v={ver(f)}' for k, f in dict(players='data/wins/players.json', years='data/wins/years.json', check='data/wins/check.json').items()}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -641,6 +645,57 @@ def lost_years_page(body, repo):
 </body>
 </html>
 """
+
+def turning_words(p, c, ten, low, n):
+    """The Turning Points' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    K, cups = c['kinds'], [x for x in p['cups'] if x]
+    assert [K[k]['passed'] for k in p['kinds']] == [True, True, False, False] and all(v['passed'] for v in c['stages'].values()) and p['famous'][2]['rank'] == 1 and .08 <= ten < .095
+    mean = lambda f: sum(f(x['s']) for x in cups) / n
+    return {
+        'LEDE': f"In the 2007 T20 World Cup final Pakistan needed six from four balls. Misbah scooped the next one to short fine leg, and 53 points of title chance went with it. No other ball in the {n} World Cups, Champions Trophies and T20 World Cups we could read moved a title as much.",
+        'LIST': 'In a final that is the chance of the match itself; earlier on, a match is only part of the title. Pick one to change it.',
+        'SHARE': f"Mostly the quiet ones, and there are thousands of them. In an average tournament the ten biggest balls moved {100 * ten:.0f}% of all the title chance that changed hands, and the hundred biggest {100 * mean(lambda s: s['hundred'] / s['all']):.0f}%. But the quietest thousand moved about {100 * mean(lambda s: s['quiet'] / s['all']):.1f}%: those are mostly from matches already decided.",
+        'TEST': f"We went back to the morning of every match and asked who would win the title. World Cups, Champions Trophies and T20 World Cups passed. The T20 leagues beat equal chances, but their odds weren’t bold enough to pass our rule, and the Blast’s lead could be luck. So no IPL or other league balls are listed.",
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            'Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.',
+            'They are weakest in tight one-day finishes, and we say so beside those balls.',
+            f"{p['matches']} of the {sum(x['s']['of'] for x in cups)} matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.",
+            'Our ball-by-ball files of World Cups start in 2003, so 1983, 1996 and 1999 aren’t here.',
+            'The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.'))}
+
+
+def turning_page(body, repo):
+    """The Turning Points: assets/turning.js draws data/turning/ (scripts/turning_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/turning-core.js', 'assets/turning.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    p, c = (json.load(open(f'data/turning/{k}.json', encoding='utf-8')) for k in ('page', 'check'))
+    cups = [x for x in p['cups'] if x]
+    share = lambda f: sum(f(x['s']) for x in cups) / len(cups)
+    ten, low = share(lambda s: s['top'] / s['all']), share(lambda s: s['below'] / s['all'])
+    row = lambda n, v: f"<tr><th scope=\"row\">{n}</th><td class=\"is-n\">{v['cups']}</td><td class=\"is-n\">{v['loss']:.2f}</td><td class=\"is-n\">{v['equal']:.2f}</td><td>{'Passed' if v['passed'] else 'Failed, left out'}</td></tr>"
+    say = {'REPO': repo, 'ROWS': ''.join(row(n, v) for g in ('stages', 'kinds') for n, v in c[g].items()), **turning_words(p, c, ten, low, len(cups))}
+    body = re.sub(r'\{\{TP_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    files = {k: f'../data/turning/{k}.json?v={ver(f"data/turning/{k}.json")}' for k in ('page', 'balls')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Turning Points: which ball changed cricket most?</title>
+<meta name="description" content="The single balls that moved a World Cup, Champions Trophy, IPL or T20 league title most. Give any of them another ending and see how every side’s chance changes.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.TURNING = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('turning')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['turning'])}
+</main>
+</body>
+</html>
+"""
+
 
 def collapse_page(body, repo):
     """The Collapse: assets/collapse.js draws data/collapse/ (scripts/collapse_page.py, by hand)."""
@@ -754,6 +809,43 @@ def paper_page(body, repo):
 </html>
 """
 
+def echoes_page(body, repo):
+    """Echoes: assets/echoes.js reads the typed score and fetches that format's matches (scripts/echoes_build.py); the test's figures are in the page."""
+    for asset in ('assets/theme.css', 'assets/echoes-core.js', 'assets/echoes.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    t, w = (json.load(open(f'data/echoes/{k}.json', encoding='utf-8')) for k in ('result', 'weights'))
+    d = {f: json.load(open(f'data/echoes/{f}.json', encoding='utf-8')) for f in ('T20', 'ODI')}
+    n = {f: len(x['matches']) for f, x in d.items()}
+    assert not any(t[f]['forecast'] for f in t) and t['T20']['alike'] and t['ODI']['alike'] and not t['TEST']['alike'] and round(t['TEST']['close'], 2) == .5          # the words on the page say so
+    a, b = t['T20'], t['ODI']
+    words = {'EC_LAST': front.day(max(x['last'] for x in d.values())), 'EC_ALL': f"{sum(n.values()):,}", 'EC_T20': f"{n['T20']:,}", 'EC_ODI': f"{n['ODI']:,}", 'EC_TESTS': f"{t['TEST']['matches']} Tests since 2021 against all those before them, back to 2001",
+             'EC_MARKS': ''.join(f"<tr><th scope=\"row\">{name}</th><td>{t[f]['matches']:,}</td><td>{t[f]['near']:.3f}</td><td>{t[f]['plain']:.3f}</td></tr>" for f, name in (('T20', 'T20s'), ('ODI', 'ODIs'), ('TEST', 'Tests'))),
+             'EC_ALIKE': f"In an ODI’s first innings, the runs a side still added were {b['next']:.0f} away from those its look-alikes added, on average. Pick 50 by the plain score alone and it’s {b['next_rival']:.0f}. In T20s the gain is small: {a['next']:.1f} runs against {a['next_rival']:.1f}."}
+    for k, v in words.items():
+        assert '{{%s}}' % k in body, k
+        body = body.replace('{{%s}}' % k, v)
+    data = json.dumps(dict(files={f: f'../data/echoes/{f}.json?v=' + ver(f'data/echoes/{f}.json') for f in n}, wicket={f: w[f]['w'] for f in n}))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Echoes: when has this happened before?</title>
+<meta name="description" content="Type any T20 or ODI score and see the 50 real matches that looked most like it, and how each one ended.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ECHOES = {data};</script>
+</head>
+<body>
+{nav_html('echoes')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['echoes'])}
+</main>
+</body>
+</html>
+"""
+
+
 def beat_page(body, repo):
     """Beat the Model: assets/beat.js deals the past matches of data/beat/ (scripts/beat_data.py, a finished set) and the coming ones of The Ledger."""
     for asset in ('assets/theme.css', 'assets/beat-core.js', 'assets/beat.js'):
@@ -861,7 +953,7 @@ def greatest_matches_page(body, repo):
            'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
     body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
     v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
-    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../data/greatest-matches/{k}.json?v={ver(f"data/greatest-matches/{k}.json")}' for k in ('index', 'nerve')})
+    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../{p}?v={ver(p)}' for k, p in dict(index='data/greatest-matches/index.json', nerve='data/greatest-matches/nerve.json').items()})
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -953,6 +1045,54 @@ def player_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['player'])}
+</main>
+</body>
+</html>
+"""
+
+
+def rivalry_page(body, repo):
+    """The Rivalry Engine: assets/rivalry.js fetches one format's two files from data/rivalry/ (scripts/rivalry_page.py). The bunnies are written in here."""
+    f, c = (json.load(open(f'data/rivalry/{k}.json', encoding='utf-8')) for k in ('found', 'check'))
+    names, e = {'TEST': 'Tests', 'ODI': 'ODIs', 'T20': 'T20s'}, lambda s: s.replace('&', '&amp;')
+    ok = {k: v['passed'] for k, v in c.items()}
+    # the page's words say this and nothing else, so they stop the build if a new test says otherwise
+    assert not any(v['pair'] for v in ok.values()) and [k for k, v in ok.items() if not v['both']] == ['ODI wickets'] and [k for k, v in ok.items() if v['kind']] == ['TEST wickets', 'TEST runs', 'ODI runs', 'T20 runs']
+    w = {k: f[k]['next']['wickets'] for k in names}
+    assert all(v['low'] <= 1 <= v['high'] for v in w.values())
+    bar = lambda x, words, after='': f'<span{after}><i style="width:{100 * x / 3:.0f}%"></i><em>{words}</em></span>'
+    rows = ''.join(f'<li><b>{names[k]}</b>{bar(v["before"], f"Before: {v['before']:.1f} times")}{bar(v["after"], f"After: {v['after']:.1f} times", ' class="is-after"')}</li>' for k, v in w.items())
+    t = w['TEST']
+    after = (f"In Tests, these {t['pairs']} pairs had seen {t['before']:.1f} times as many dismissals as expected. In the years that followed there were {t['got']}, and their records alone led us to expect "
+             f"{t['due']:.0f}. Allowing for luck, the true figure in Tests is between {t['low']:.2f} and {t['high']:.2f} times what you’d expect.")
+    men = [dict(f['before_balls'][0], out=f['before_balls'][0]['books'], fmt='TEST', years=[1994, 2001]), *f['famous']]
+    for m in men:
+        m['due'] = int(m['due'] + .5)
+    table = '\n'.join(f'      <tr><th scope="row">{e(m["bat"])} and {e(m["bowl"])}<small>{names[m["fmt"]]}, {m["years"][0]}–{m["years"][1]}</small></th><td>{m["out"]}</td><td>{m["due"]}</td>'
+                      f'<td>{"+" if m["out"] > m["due"] else "−" if m["out"] < m["due"] else ""}{abs(m["out"] - m["due"])}</td></tr>' for m in men)
+    n = sum(v['balls'] for k, v in c.items() if k.endswith('runs'))
+    test = (f"That was {n / 1e6:.1f} million balls. Using both men beat using either man alone for runs in every format, and for dismissals in Tests and T20s. In ODIs the bowler’s record didn’t clearly help with "
+            "dismissals, so there we go by the batter.")
+    for k, v in (('__NEXT__', f'<ul class="rv-next">{rows}</ul>\n    <p class="rv-small">Dismissals against what their records say: 1 is just as expected.</p>'), ('__AFTER__', after), ('__FAMOUS__', table), ('__TEST__', test)):
+        body = body.replace(k, v)
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/rivalry-core.js', 'assets/rivalry.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/rivalry/*.json'))).encode()).hexdigest()[:8]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rivalry Engine: any batter against any bowler</title>
+<meta name="description" content="Pick any batter and any bowler from any era and see how it would probably go, with a range. And are bunnies real? We tested it.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RIVALRY_DATA = {{v: '{of}'}};</script>
+</head>
+<body>
+{nav_html('rivalry')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['rivalry'])}
 </main>
 </body>
 </html>
@@ -1321,6 +1461,7 @@ if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
     player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
+    packed.write_parts()                               # and the pages that need only part of a file
     known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
@@ -1408,6 +1549,8 @@ if __name__ == '__main__':
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('player', exist_ok=True)
     open('player/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(player_page(open('src/player_page.html', encoding='utf-8').read(), repo), known))
+    os.makedirs('rivalry', exist_ok=True)
+    open('rivalry/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(rivalry_page(open('src/rivalry_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('ask', exist_ok=True)
     open('ask/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(ask_page(open('src/ask_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('scout', exist_ok=True)
@@ -1426,9 +1569,15 @@ if __name__ == '__main__':
     os.makedirs('paper', exist_ok=True)
     y = paper_page(open('src/paper_page.html', encoding='utf-8').read(), repo)
     open('paper/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('echoes', exist_ok=True)
+    y = echoes_page(open('src/echoes_page.html', encoding='utf-8').read(), repo)
+    open('echoes/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('turning', exist_ok=True)
+    y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
+    open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

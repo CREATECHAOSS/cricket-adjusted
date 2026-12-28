@@ -113,7 +113,7 @@
       const [us, them] = chances(S.g, G, S.a, S.b, {land: S.where, ground: S.where}), n = percents(us), g = percents(them), test = S.g === 'TEST';
       $('lg-odds').innerHTML = [[name(S.a), 0], ...(test ? [['Draw', 1]] : []), [name(S.b), 2]].map(([t, i]) => `<span><b>${n[i]}%</b>${esc(t)}<br><small class="tc-note">simple guess ${g[i]}%</small></span>`).join('');
       $('lg-bar').innerHTML = [['', 0], ['is-draw', 1], ['is-b', 2]].filter((x) => n[x[1]]).map(([c, i]) => `<i class="${c}" style="flex:${n[i]}"></i>`).join('');
-      $('lg-group-note').textContent = {TEST: 'On trial. The simple guess knows only who is at home.', T20I: 'On trial. When a full member plays a smaller nation, expect these to be too timid. The simple guess goes by past results alone.', LEAGUES: 'T20 leagues are hard to call: this method was right 57 times in 100. The simple guess goes by past results alone.'}[S.g];
+      $('lg-group-note').textContent = {TEST: 'On trial. The simple guess knows only who is at home.', T20I: 'On trial. When a full member (one of the twelve countries that play Tests) meets a smaller nation, expect these to be too timid. The simple guess goes by past results alone.', LEAGUES: 'T20 leagues are hard to call: this method was right 57 times in 100. The simple guess goes by past results alone.'}[S.g];
     };
     press($('lg-group'), Object.entries(GROUPS), S.g, (k) => { S.g = k; draw(true); });
     const comps = [...new Set(Object.keys(M.groups.LEAGUES.sides).map((k) => k.split('|')[0]))].sort((x, y) => COMPS[x].localeCompare(COMPS[y]));

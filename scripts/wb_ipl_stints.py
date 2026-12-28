@@ -33,6 +33,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wb_ridge_model import TEAM_ALIASES  # noqa: E402  (one alias table for every IPL file)
+import packed  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ML = ROOT / 'data' / 'white-ball' / 'wb_ml_IPL.json'
@@ -251,8 +252,7 @@ def main(argv=None):
     ap.add_argument('--audit', action='store_true', help='print the sum-check and spot checks')
     ap.add_argument('--raw', help='Cricsheet IPL ZIP or folder to cross-check balls and runs against')
     a = ap.parse_args(argv)
-    with open(ML, encoding='utf-8') as f:
-        ml = json.load(f)
+    ml = packed.load(ML)
     st = build(ml)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(st, f, separators=(',', ':'), allow_nan=False)

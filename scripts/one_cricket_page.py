@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import one_cricket_backtest as bt
+import packed
 from every_ball import root
 from one_cricket import MET, TASKS, Skills
 from one_cricket_tables import styles
@@ -51,7 +52,7 @@ def elsewhere():
     """Bowlers in the site's ODI and T20I files, which hold matches the ball files here lack (Afghanistan's, for one): {name}, and sides by id."""
     out, side = [], {}
     for f in ('ODI', 'T20I'):
-        d = json.loads((ROOT / 'data' / 'white-ball' / f'wb_ml_{f}.json').read_text(encoding='utf-8'))
+        d = packed.load(ROOT / 'data' / 'white-ball' / f'wb_ml_{f}.json')
         i = d['bowl_cols'].index('p')
         out.append({d['players'][r[i]] for r in d['bowl']})
         for r in json.loads((ROOT / 'data' / 'white-ball' / f'wb_ridge_{f}.json').read_text(encoding='utf-8'))['rows']:

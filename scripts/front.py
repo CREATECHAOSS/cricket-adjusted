@@ -2,6 +2,7 @@
 page is one row here, and the results at the top of the home page are read from the data files each time the site is built."""
 import datetime, html, json, math, re
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -50,6 +51,8 @@ PAGES = {
                       'data/home/captains-call.svg', 'Dots for every declaration by overs left and lead, climbing together; a few were costly', 'captains'),
     'greatest-matches': ('History', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
                          'data/home/greatest-matches.svg', 'The chances through the 2019 World Cup final, swinging to the last ball and ending level', 'greatest_matches'),
+    'echoes': ('History', 'Echoes', 'When has this happened before?', 'Type any T20 or ODI score, and see the 50 real matches that looked most like it and how they ended.',
+               'data/home/echoes.svg', 'Fifty chases from the same score, over by over: the few that were won stand out among the many that weren’t', 'echoes'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
              'data/home/rain.svg', 'Curves for the share of a T20 innings left, by overs left and wickets down', 'all'),
     'grounds': ('Matches', 'The Ground Report', 'How does this ground really play?', 'Every ground with the players taken out: which are quick, which are slow, and how they’ve changed.',
@@ -60,6 +63,10 @@ PAGES = {
                      'data/home/stat-machine.svg', 'Twenty thousand specks, one for each batting stat tried; a few hundred are lit, and none in the bands about getting out', 'stat_machine'),
     'leagues': ('Matches', 'T20 Leagues', 'How strong is each T20 league?', 'The IPL and ten others on one scale, with the best players in each.',
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
+    'rivalry': ('Games', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
+                'data/home/rivalry.svg', 'Two men’s names facing each other over a bar with a range, and two bars: before, 2.6 times as often as expected, and after, just as expected', 'rivalry'),
+    'turning': ('History', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
+                'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
     'records': ('Next', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
@@ -80,10 +87,11 @@ PAGES = {
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
+UNDER = {'echoes': 'greatest-matches'}          # on the home page but not in the menu, which is full at eight a group: the page it hangs from links to it
 FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
-read = lambda f: json.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
+read = lambda f: packed.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
 
 
 def menu(which, root='../'):
@@ -93,7 +101,7 @@ def menu(which, root='../'):
     out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>',
            f'  <a class="nav nav-file" href="{root}{FILE[0]}/"{" aria-current=" + chr(34) + "page" + chr(34) if which == FILE[0] else ""}>{FILE[1]}</a>']
     for g in GROUPS:
-        links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g)
+        links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g and k not in UNDER)
         out.append(f'  <details class="nav-more" name="menu"{" data-on" if g == here else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
     out.append(f'  <a class="nav nav-nerds" href="{root}nerds/"{" aria-current=" + chr(34) + "page" + chr(34) if which == "nerds" else ""}>For Nerds</a>\n</nav>')
     return '\n'.join(out) + '\n' + MENU_JS
@@ -109,14 +117,19 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
+    'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
-    'paper': ('ledger', 'greatest-matches'),
+    'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
+    'turning': ('greatest-matches', 'last-over'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
     'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
+
+
+links_file = lambda page: f'data/page/links-{page}.json' if page in packed.LINKS else 'data/players/links.json'
 
 
 def finish(page, ver):
@@ -128,7 +141,7 @@ def finish(page, ver):
     text = text.replace('<footer class="site-foot"', f'<nav class="next-q" aria-label="The next question"><span>Next question</span>{links}</nav>\n<footer class="site-foot"')
     if page in MEN:
         i = text.rindex('</body>')
-        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
+        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../{links_file(page)}?v={ver(links_file(page))}"></script>\n{text[i:]}'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
 
@@ -147,7 +160,7 @@ def arms_words(c, r, frozen):
         lead=f"A T20 innings from 2024 to 2026 brought {20 * p['all']['size']:.0f} more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.",
         level=f"Does it level off? It may. In {level} of our {len(end)} forecasts for 2029, the figure for 2026 lies inside the range, so neither a further climb nor a halt can be ruled out.",
         why=f"The rise was {20 * p['all']['size']:.0f} runs an innings ({20 * p['all']['low']:.0f} to {20 * p['all']['high']:.0f}). The same men at the same grounds account for about {20 * p['same risk']['size']:.0f}; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.",
-        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs. He used to score {sum(h['before'][:10]):.1f} off them, and now scores {sum(h['after'][:10]):.1f}.",
+        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs, counting every batter in the innings. One man used to score {sum(h['before'][:10]):.1f} off his first ten, and now scores {sum(h['after'][:10]):.1f}.",
         sixes=f"Sixes brought {h['kind']['Sixes']:.0f} more runs an innings and fours {h['kind']['Fours']:.0f} more. Runs between the wickets fell by {n(h['kind']['Run'], 0)}.",
         impact=f"IPL scoring jumped {n(i['jump'])} runs an over more than other leagues’ from 2023, when a twelfth man was allowed. Leagues have jumped by as much as {n(i['high'] - i['jump'])} with no change of rule, so we can’t pin it on the rule.",
         ideas=f"We followed {len(r['ideas'])} habits. {word('spread')} spread, {word('went away')} {'is' if word('went away') == 1 else 'are'} fading and {word('no clear change')} show no clear change. {'None died out.' if not word('died out') else str(word('died out')) + ' died out.'}",
@@ -156,23 +169,25 @@ def arms_words(c, r, frozen):
         price=f"{w['price']:.0f}", men=len(r['ahead']['all']))
 
 
-def selection_words(c, r, m):
-    """What The Selection Room says in words, from its own files (check.json, rating.json, men.json), and the line under each competition's chance."""
+def selection_words(c, r, m, e, y):
+    """What The Selection Room says in words, from its own files (check.json, rating.json, men.json) and data/even/ (suspects.json, ipl.json), and the line under each competition's chance."""
     a, t, ipl, sma = c['LEAGUES'], c['T20I'], r['comps']['IPL'], r['comps']['SMA']
     g, h, b, n = m['comps']['IPL']['gaps'], m['comps']['SMA']['gaps'], a['by']['IPL'], lambda x: f'{x:.1f}'
     assert a['odds'] and a['change'] and not t['odds'] and not t['change'] and b['loss'] > .6931 and b['slope'][1] < 0 and g['toss'] > g['men'] / 2          # the words below say so
+    v = e['level']['IPL']
+    assert y['bold'] < .5
     pts = lambda x: f"{n(x)} point{'' if n(x) == '1.0' else 's'}"
     day = datetime.date.fromisoformat(r['upto'])
     return dict(
         lead=f"Most names hardly matter: of the {g['men']} places in our best IPL sides, {g['toss']} are toss-ups with the next man.",
         toss=f"We found the best side for each of the ten IPL clubs. Of its {g['men']} men, {g['toss']} can’t be told apart from the man who’d replace them. The middle gap is worth {pts(g['middle'])} of chance and the biggest {n(g['most'])}. In the Syed Mushtaq Ali Trophy, where squads are thinner, {h['toss']} of {h['men']} are toss-ups and the biggest gap is {n(h['most'])}.",
-        changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, our number moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
-        odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than two rivals: a rating from past results alone, and <a href=\"../ledger/\">The Ledger</a>’s, which don’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
-        moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When our number rose, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it only just clears nothing.",
-        ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50, and we couldn’t show that a change of men helped. The auction keeps the clubs close, and that’s too few matches to settle it. Treat an IPL chance here as a guide to how little there is in it.",
+        changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, its chance moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
+        odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than those of a rating from past results alone. On the {a['with_ledger']:,} where <a href=\"../ledger/\">The Ledger</a> had odds, they were closer than those too: The Ledger doesn’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
+        moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When the new men raised our chance, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it’s only just clear of 0, which would mean no effect.",
+        ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50. Our best explanation is that the clubs are so level. We think the better one wins about {100 * v['better_side_wins'][0]:.0f}% of IPL matches ({100 * v['better_side_wins'][1]:.0f} to {100 * v['better_side_wins'][2]:.0f}%). Our odds look too bold for clubs that close. For 2027 we’ve made them less than half as bold and <a href=\"../ledger/#ipl-2027\">frozen them in The Ledger</a>, so they differ a little from the ones above. One season won’t show whether they’re any good.",
         t20i=f"In {t['matches']} T20Is between full members the odds beat past results, but not clearly The Ledger’s, and the changes test missed. So there are no countries to pick here.",
         upto=f"{day.day} {day:%B %Y}"), dict(
-        IPL=f"Don’t lean on it: in the IPL alone these odds have done no better than 50–50 since 2021.",
+        IPL="Don’t lean on it: IPL clubs are so level that these odds have done no better than 50–50 since 2021, and they’re probably too bold.",
         SMA=f"In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues.")
 
 

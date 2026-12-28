@@ -13,10 +13,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wins  # noqa: E402
+import packed  # noqa: E402
 import wins_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-read = lambda name: json.loads((ROOT / 'data' / 'wins' / f'{name}.json').read_text(encoding='utf-8'))
+read = lambda name: packed.loads((ROOT / 'data' / 'wins' / f'{name}.json').read_text(encoding='utf-8'))
 HERE = (wins_data.OUT / 'TEST_match.parquet').exists()
 
 

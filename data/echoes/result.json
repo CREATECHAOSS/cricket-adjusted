@@ -1,0 +1,65 @@
+{
+ "T20": {
+  "matches": 3351,
+  "positions": 115128,
+  "near": 0.17018,
+  "plain": 0.16692,
+  "gap": [
+   0.00326,
+   0.00287,
+   0.00365
+  ],
+  "forecast": false,
+  "next": 22.61,
+  "next_rival": 23.25,
+  "next_gap": [
+   -0.63208,
+   -0.74249,
+   -0.52908
+  ],
+  "close": 0.995,
+  "alike": true
+ },
+ "ODI": {
+  "matches": 328,
+  "positions": 5276,
+  "near": 0.1705,
+  "plain": 0.16748,
+  "gap": [
+   0.00302,
+   0.00086,
+   0.00506
+  ],
+  "forecast": false,
+  "next": 47.83,
+  "next_rival": 53.35,
+  "next_gap": [
+   -5.52365,
+   -6.72384,
+   -4.40479
+  ],
+  "close": 0.9634,
+  "alike": true
+ },
+ "TEST": {
+  "matches": 241,
+  "positions": 6660,
+  "near": 0.42304,
+  "plain": 0.40119,
+  "gap": [
+   0.02185,
+   0.01363,
+   0.0299
+  ],
+  "forecast": false,
+  "next": 84.63,
+  "next_rival": 116.36,
+  "next_gap": [
+   -31.73243,
+   -33.81916,
+   -29.52508
+  ],
+  "close": 0.5,
+  "alike": false
+ }
+}

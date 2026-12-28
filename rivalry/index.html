@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rivalry Engine: any batter against any bowler</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Could Bradman have handled Warne?">
+<meta property="og:description" content="Any batter against any bowler, from any era.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/rivalry/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/rivalry.png?v=dfe218ca">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Could Bradman have handled Warne: Any batter against any bowler, from any era.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Pick any batter and any bowler from any era and see how it would probably go, with a range. And are bunnies real? We tested it.">
+<link rel="stylesheet" href="../assets/site.css?v=91483b2c">
+<script>window.RIVALRY_DATA = {v: '055e927f'};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../collapse/">The Collapse <small>Does one wicket bring another?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../turning/">The Turning Points <small>Which ball changed cricket most?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Games</summary>
+    <div>
+      <a href="../rivalry/" aria-current="page">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../beat/">Beat the Model <small>Can you beat our forecasts?</small></a>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../selection/">The Selection Room <small>Who would you pick?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Rivalry Engine: any batter against any bowler. assets/rivalry-core.js does the sums on data/rivalry/ (scripts/rivalry_model.py, rivalry_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.rv{gap:20px}
+.rv :is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rv-pick{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.rv-pick label,.rv-set label{display:block;margin-bottom:5px;font-size:13.5px;font-weight:600}
+.rv-pick input::placeholder{color:var(--color-fg);opacity:1}
+.rv-pick input:focus::placeholder{opacity:.45}
+.rv-set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.rv-set select{height:42px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg,#fff);color:inherit;font:400 15px var(--font-anthropic-sans)}
+.rv-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rv-eg a{padding:8px 14px;border:1px solid var(--color-border-line);border-radius:19px;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-decoration:none}
+.rv-eg a:hover{border-color:var(--accent)}
+.rv-out{display:grid;gap:20px;min-width:0}
+.rv .tc-card a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+.rv .tc-card p{max-width:68ch;margin:10px 0 0;font-size:16px;line-height:1.55}
+.rv .rv-when,.rv .rv-small{font-size:14px;color:var(--color-fg-muted)}
+.rv .rv-when{margin-top:4px}
+.rv .rv-big{margin-top:16px;font-size:18px}
+.rv-big b{font:600 clamp(30px,5vw,42px)/1.15 var(--font-anthropic-serif);color:var(--accent)}
+.rv-bars{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.rv-bars li{display:grid;grid-template-columns:150px 48px minmax(0,1fr) 96px;gap:4px 12px;align-items:center;font-size:15px}
+.rv-bars li>b{font-weight:600;text-align:right}
+.rv-bars small{font-size:13px;color:var(--color-fg-muted)}
+.rv-bar{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--color-fg) 7%,transparent)}
+.rv-bar i{position:absolute;top:2px;bottom:2px;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.rv-bar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent)}
+.rv-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--color-fg)}
+.rv .rv-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--color-fg-muted)}
+.rv-key span{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
+.rv-key i{width:24px;height:9px;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.rv-key u{width:2px;height:15px;background:var(--color-fg)}
+.rv-why{margin:14px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--color-fg-muted)}
+.rv-why li+li{margin-top:5px}
+.rv-next{display:grid;gap:14px;margin:18px 0 0;padding:0;list-style:none}
+.rv-next li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 12px;align-items:center;font-size:14px}
+.rv-next li>b{grid-row:span 2;font-size:15px}
+.rv-next span{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.rv-next em{font-style:normal;color:var(--color-fg-muted)}
+.rv-next i{display:block;height:16px;border-radius:0 5px 5px 0;background:color-mix(in srgb,var(--color-fg) 24%,transparent)}
+.rv-next .is-after i{background:var(--accent)}
+.rv .tc-h3{margin-top:22px}
+.rv-wide{overflow-x:auto;margin-top:8px}
+.rv-t{width:100%;border-collapse:collapse;font-size:15px}
+.rv-t :is(th,td){padding:9px 0 9px 14px;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400}
+.rv-t :is(th,td):first-child{padding-left:0;text-align:left}
+.rv-t tbody th{font-weight:600}
+.rv-t thead th{font-size:12.5px;color:var(--color-fg-muted);vertical-align:bottom}
+.rv-t small{display:block;font-size:12.5px;font-weight:400;color:var(--color-fg-muted)}
+.rv-how{margin:12px 0 0;padding-left:18px;max-width:68ch;font-size:15px;line-height:1.55}
+.rv-how li+li{margin-top:8px}
+@media (max-width:640px){
+  .rv-pick{grid-template-columns:minmax(0,1fr)}
+  .rv-bars li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .rv-bar{grid-column:1/-1;grid-row:2}
+  .rv-bars small{grid-column:1/-1;grid-row:3}
+  .rv-next span{grid-template-columns:minmax(0,1fr) 128px}
+}
+</style>
+<div class="tc rv" data-theme="editorial">
+  <header>
+    <p class="tc-eyebrow">The Rivalry Engine</p>
+    <h1 class="tc-title">Any batter against any bowler</h1>
+    <p class="tc-lede">Pick two men from any era. You’ll see how it would probably go, how sure we are, and what happened if they really met. We also checked whether bunnies are real. <strong>We found no sign of it: past meetings didn’t help forecast the next one.</strong></p>
+  </header>
+  <section class="tc-card">
+    <div class="rv-pick">
+      <div class="find-man"><label for="rv-bat">Batter</label><input class="tc-search" id="rv-bat" type="text" role="combobox" aria-expanded="false" aria-controls="rv-bat-hits" aria-autocomplete="list" placeholder="Donald Bradman" autocomplete="off" spellcheck="false"><ul id="rv-bat-hits" role="listbox" aria-label="Batters" hidden></ul></div>
+      <div class="find-man"><label for="rv-bowl">Bowler</label><input class="tc-search" id="rv-bowl" type="text" role="combobox" aria-expanded="false" aria-controls="rv-bowl-hits" aria-autocomplete="list" placeholder="Shane Warne" autocomplete="off" spellcheck="false"><ul id="rv-bowl-hits" role="listbox" aria-label="Bowlers" hidden></ul></div>
+    </div>
+    <div class="rv-set">
+      <div><label for="rv-fmt">Cricket</label><select id="rv-fmt"><option value="TEST">Tests</option><option value="ODI">ODIs</option><option value="T20">T20s</option></select></div>
+      <div><label for="rv-year">Year</label><select id="rv-year"><option>2000</option></select></div>
+      <div><label for="rv-balls">Balls</label><select id="rv-balls"><option>30</option><option selected>100</option><option>300</option></select></div>
+      <button class="tc-btn tc-btn-ghost" id="rv-copy" type="button">Copy link</button>
+    </div>
+    <div class="rv-eg"><a href="#test+donald-bradman+shane-warne+2000+100">Bradman v Warne</a><a href="#test+virat-kohli+james-anderson+2018+100">Kohli v Anderson</a><a href="#odi+viv-richards+jasprit-bumrah+2026+100">Richards v Bumrah, ODIs</a><a href="#t20+virat-kohli+jasprit-bumrah+2026+30">Kohli v Bumrah, T20s</a><a href="#test+brian-lara+muthiah-muralidaran+2001+300">Lara v Muralidaran</a></div>
+  </section>
+  <p class="tc-vh" id="rv-live" aria-live="polite"></p>
+  <div class="rv-out" id="rv-out"><section class="tc-card"><p>Loading the figures…</p></section></div>
+  <section class="tc-card" id="bunnies">
+    <h2 class="tc-h2">Are bunnies real?</h2>
+    <p>At the start of each year from 2011, we listed every bowler who had got a batter out at least four times, and at least twice as often as their records say he should. Then we watched what he did to that batter in the year ahead.</p>
+    <ul class="rv-next"><li><b>Tests</b><span><i style="width:88%"></i><em>Before: 2.6 times</em></span><span class="is-after"><i style="width:33%"></i><em>After: 1.0 times</em></span></li><li><b>ODIs</b><span><i style="width:95%"></i><em>Before: 2.8 times</em></span><span class="is-after"><i style="width:29%"></i><em>After: 0.9 times</em></span></li><li><b>T20s</b><span><i style="width:95%"></i><em>Before: 2.9 times</em></span><span class="is-after"><i style="width:34%"></i><em>After: 1.0 times</em></span></li></ul>
+    <p class="rv-small">Dismissals against what their records say: 1 is just as expected.</p>
+    <p>The hold vanished. In Tests, these 141 pairs had seen 2.6 times as many dismissals as expected. In the years that followed there were 154, and their records alone led us to expect 154. Allowing for luck, the true figure in Tests is between 0.84 and 1.17 times what you’d expect.</p>
+    <h3 class="tc-h3">The famous ones</h3>
+    <div class="rv-wide"><table class="rv-t"><thead><tr><th scope="col">Batter and bowler</th><th scope="col">Times out</th><th scope="col">Expected</th><th scope="col">Extra</th></tr></thead><tbody>
+      <tr><th scope="row">Mike Atherton and Glenn McGrath<small>Tests, 1994–2001</small></th><td>19</td><td>11</td><td>+8</td></tr>
+      <tr><th scope="row">David Warner and Stuart Broad<small>Tests, 2013–2023</small></th><td>17</td><td>14</td><td>+3</td></tr>
+      <tr><th scope="row">Virat Kohli and James Anderson<small>Tests, 2012–2022</small></th><td>7</td><td>10</td><td>−3</td></tr>
+      <tr><th scope="row">Cheteshwar Pujara and Nathan Lyon<small>Tests, 2013–2023</small></th><td>13</td><td>12</td><td>+1</td></tr>
+      <tr><th scope="row">Joe Root and Pat Cummins<small>Tests, 2017–2025</small></th><td>13</td><td>7</td><td>+6</td></tr>
+      <tr><th scope="row">Joe Root and Jasprit Bumrah<small>Tests, 2018–2025</small></th><td>11</td><td>9</td><td>+2</td></tr>
+      <tr><th scope="row">Virat Kohli and Nathan Lyon<small>Tests, 2011–2025</small></th><td>7</td><td>12</td><td>−5</td></tr>
+      <tr><th scope="row">Rohit Sharma and Trent Boult<small>ODIs, 2016–2023</small></th><td>4</td><td>3</td><td>+1</td></tr>
+      <tr><th scope="row">Virat Kohli and Sandeep Sharma<small>T20s, 2013–2026</small></th><td>7</td><td>2</td><td>+5</td></tr>
+    </tbody></table></div>
+    <p class="rv-small">Expected dismissals come from each man’s record against everyone else and the balls bowled. For Atherton and McGrath, who met before our ball-by-ball files begin, we shared out his dismissals by McGrath’s share of the wickets in each Test. The 19 is the usual published count, because our old scorecards don’t name the bowler.</p>
+    <p>A few of these may be real. But nothing in a head-to-head record tells you which, so when we look ahead we treat all the extra ones as luck.</p>
+  </section>
+  <section class="tc-card">
+    <h2 class="tc-h2">How it works</h2>
+    <ul class="rv-how">
+      <li><b>Each man is measured against his own time.</b> His wickets and runs are set against what an ordinary player would have managed in the same matches. Then both men are placed in the year you pick. We can’t know whether ordinary players got better over the years, so this doesn’t say they did.</li>
+      <li><b>The test.</b> We fixed the rules first, then forecast every meeting from 2019 to 2026 using only what had happened before. That was 1.8 million balls. Using both men beat using either man alone for runs in every format, and for dismissals in Tests and T20s. In ODIs the bowler’s record didn’t clearly help with dismissals, so there we go by the batter.</li>
+      <li><b>Hand and bowling type.</b> Adding the batter’s hand and the kind of bowling helped with Test runs and dismissals, and with ODI and T20 runs. The biggest effects are the ones coaches teach: off spinners concede fewer runs to left-handers, and left-arm spinners fewer to right-handers.</li>
+      <li><b>Past meetings.</b> What two men had done to each other before didn’t clearly help in any of the six trials.</li>
+      <li><b>What it can’t know.</b> Form, fitness, the pitch, the field, or a bowler’s plan for one man. T20 figures mix internationals and 11 leagues.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/find-man.js?v=ddf258f8"></script>
+<script src="../assets/rivalry-core.js?v=d096a7ca"></script>
+<script src="../assets/rivalry.js?v=5095531c"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ask/"><b>Got a question about cricket?</b> <small>Ask Cricket</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

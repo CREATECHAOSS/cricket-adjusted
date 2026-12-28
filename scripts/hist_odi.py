@@ -50,7 +50,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
+from cricsheet_io import link_by_name, matches as cricsheet_matches, named  # noqa: E402
+import packed  # noqa: E402
 
 LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, balls, outs, wickets) for every men\'s ODI since 1971. '
@@ -101,7 +102,7 @@ def load_kaggle(path):
     bowl = pd.DataFrame(dict(mk=W.mk, pid=W.pid, team=W.team.replace(TEAM_ALIAS), balls=W.balls.astype(int),
                              conc=W.conceded.astype(int), wkts=W.wickets.astype(int)))
     bat, bowl = bat[bat.mk.isin(valid)], bowl[bowl.mk.isin(valid)]
-    names = {'k:' + str(int(r.player_id)): r.player_name for r in P.itertuples()}
+    names = {**named(), **{'k:' + str(int(r.player_id)): r.player_name for r in P.itertuples()}}      # and the few it leaves out, found by their figures
     report.update(kaggle_batting_rows_read=n0, kaggle_dup_batting_lines_dropped=dup_b, kaggle_dup_bowling_lines_dropped=dup_w)
     # reconciliation: batters' runs + extras = team total
     tot = pd.concat([M[['Match ID', 'Team1 Name', 'Team1 Runs Scored', 'Team1 Extras Rec']].set_axis(['id', 'team', 'tot', 'ext'], axis=1),
@@ -284,7 +285,7 @@ def calibrate(bat, bowl, link_rev_names, wbml_path):
     """Correlate box-score impact with Runs Added for the same player in the same ODI (2003-2026, full-member matches)."""
     if not Path(wbml_path).exists():
         return None
-    d = json.load(open(wbml_path, encoding='utf-8'))
+    d = packed.load(wbml_path)
     mdate = [m[1] for m in d['matches']]
     res = {}
     for kind, df, rows, cols in (('bat', bat, d['bat'], d['bat_cols']), ('bowl', bowl, d['bowl'], d['bowl_cols'])):

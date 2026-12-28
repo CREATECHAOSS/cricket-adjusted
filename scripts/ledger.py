@@ -30,6 +30,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ledger_model as M  # noqa: E402
+import packed  # noqa: E402
 
 ROOT = HERE.parent
 OUT, SIDES = ROOT / 'data' / 'ledger', ROOT / '.refresh' / 'sides'
@@ -41,7 +42,7 @@ day = datetime.date.fromisoformat
 
 
 def read(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+    return packed.loads(Path(path).read_text(encoding='utf-8'))
 
 
 def save(path, d, indent=None):
@@ -273,7 +274,27 @@ def mark_pace(F, today, data=None):
     return dict(ranges=rows) if rows else {}
 
 
-MARKERS = dict(pace=mark_pace, matches=mark_matches, men=mark_men, cup=mark_world_cup, wtc=mark_championship, scout=mark_scout, careers=mark_careers)
+def mark_ipl(F, today, data):
+    """The IPL of 2027 against 50-50, and against the same odds before they were made less bold (scripts/even_ipl.py has the rule)."""
+    from even_ipl import odds
+    from sides import SAME
+    m, rows, unknown, void = data()['LEAGUES'], [], 0, 0
+    at = {SAME.get(c, c): c for c in F['clubs']}
+    for r in m[(m.comp == 'IPL') & (m.date >= F['first']) & (m.date <= F['last'])].itertuples():
+        a, b = (at.get(SAME.get(t, t)) for t in (r.t0, r.t1))
+        if not a or not b:
+            unknown += 1
+        elif r.res not in (0., 1.):
+            void += 1
+        else:
+            p, was = (float(odds(F, a, b, r.venue.split(',')[0], how)) for how in ('bold', 'as_it_was'))
+            i = 0 if r.res == 1 else 1
+            rows.append(row(f'{r.t0} v {r.t1}', r.date, [p, 1 - p][i], .5, comp='IPL', at=r.venue.split(',')[0], result=f'{(r.t0, r.t1)[i]} won', as_it_was=round([was, 1 - was][i], 4),
+                            chances=[[round(p, 4), int(i == 0)], [round(1 - p, 4), int(i == 1)]]))
+    return dict(yes_no=rows, unknown=unknown, void=void) if rows or unknown or void else {}
+
+
+MARKERS = dict(ipl=mark_ipl, pace=mark_pace, matches=mark_matches, men=mark_men, cup=mark_world_cup, wtc=mark_championship, scout=mark_scout, careers=mark_careers)
 
 
 def total(done):

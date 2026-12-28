@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 import gloves_model as G
+import packed
 
 FILE, DATA = G.DEST / 'after.json', G.HERE.parent / 'data'
 TRY = dict(catches=(0, .1, .2), stumpings=(.2, .4), byes=(.2, .4))                    # 0: how often luck alone passes
@@ -78,7 +79,7 @@ def bat():
 
     Where every ball is on file the keeper is the man gloves_who.py is sure of. In other matches he is the man with the
     most stumpings a match over his career (the matches count 20 more than they are), and `rule` says how often that is right where we are sure."""
-    W = json.loads((DATA / 'wins/players.json').read_text(encoding='utf-8'))
+    W = packed.loads((DATA / 'wins/players.json').read_text(encoding='utf-8'))
     K, c, out, stars = pd.read_parquet(G.WORK / 'kept.parquet'), W['cols'], {}, {}
     for f, box in (('TEST', 'tests/hist_tests_box'), ('ODI', 'white-ball/hist_odi_box')):
         link = json.loads((G.WORK.parent / 'wins' / f'link_{f}.json').read_text(encoding='utf-8'))

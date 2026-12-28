@@ -50,11 +50,14 @@
     document.title = `${f.n}: The Player File`;
   }
   // ---- two men ----
+  /** One batting to the other, on The Rivalry Engine, if the second has taken wickets. */
+  const duel = (f, g) => (C.record(g).some((r) => r[4] >= 20) ? `<p class="pf-go"><a href="../rivalry/#${f.slug}+${g.slug}">How would ${esc(f.n)} go against ${esc(g.n)}’s bowling?</a></p>` : '');
   function pair(f, g) {
     const d = C.compare(f, g), cell = (r, k, side) => `<td${r.who === k ? ' class="is-ahead"' : ''}>${r[side]}${r['r' + side] ? `<small>${r['r' + side]}</small>` : ''}</td>`;
     $('top').innerHTML = `<h2 class="pf-name" id="pf-name" tabindex="-1">${esc(f.n)} and ${esc(g.n)}</h2><p class="pf-about">${esc(C.line(f))}; ${esc(C.line(g))}</p>`;
     $('pair').innerHTML = `${d.notes.map((n) => `<p class="pf-warn">${esc(n)}</p>`).join('')}${d.parts.map((p) => `<h3 class="tc-h2">${p.fmt}</h3><table class="pf-two"><thead><tr><th scope="col"><span class="tc-vh">Figure</span></th><th scope="col">${esc(f.n)}</th><th scope="col">${esc(g.n)}</th></tr></thead><tbody>${p.rows.map((r) => `<tr><th scope="row">${esc(r.what)}${r.who === 0 ? '<small>Too close to call</small>' : r.who === null ? '<small>No range, so no call</small>' : ''}</th>${cell(r, 1, 'a')}${cell(r, 2, 'b')}</tr>`).join('')}</tbody></table>`).join('')}
       <p class="tc-note">The coloured figure is clearly ahead: the gap is bigger than the doubt about both. Ranges hold nine times in ten. In Tests a lower bowling figure is better. Nothing is added up across formats, because a Test and a T20I don’t ask the same things of a man. ODI matches are those he batted or bowled in.</p>
+      ${duel(f, g) + duel(g, f)}
       <p class="pf-chips"><a class="pf-chip" href="#${f.slug}">All about ${esc(f.n)}</a><a class="pf-chip" href="#${g.slug}">All about ${esc(g.n)}</a></p>`;
     $('pair').hidden = false; $('facts').hidden = true; $('drop').hidden = false;
     document.title = `${f.n} and ${g.n}: The Player File`;

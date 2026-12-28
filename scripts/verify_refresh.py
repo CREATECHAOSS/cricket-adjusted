@@ -26,9 +26,10 @@ import threading
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import packed  # noqa: E402
 from refresh_all import ROOT, published, read_disk  # noqa: E402
 
-PAGES = {'': 'all', 'ask/': 'ask', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'collapse/': 'collapse', 'arms-race/': 'arms', 'selection/': 'selection', 'captains-call/': 'captains', 'ledger/': 'ledger', 'beat/': 'beat', 'wtc/': 'wtc', 'paper/': 'paper', 'records/': 'records', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'twins/': 'twins', 'scout/': 'scout', 'player/': 'player', 'lost-years/': 'lost_years', 'greatest-matches/': 'greatest_matches', 'grounds/': 'grounds', 'world-cup/': 'world_cup', 'getting-in/': 'settle', 'one-cricket/': 'one_cricket', 'careers/': 'careers', 'rain/': 'rain', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
+PAGES = {'': 'all', 'rivalry/': 'rivalry', 'ask/': 'ask', 'turning/': 'turning', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'collapse/': 'collapse', 'arms-race/': 'arms', 'selection/': 'selection', 'captains-call/': 'captains', 'ledger/': 'ledger', 'beat/': 'beat', 'wtc/': 'wtc', 'paper/': 'paper', 'records/': 'records', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'twins/': 'twins', 'scout/': 'scout', 'player/': 'player', 'lost-years/': 'lost_years', 'greatest-matches/': 'greatest_matches', 'grounds/': 'grounds', 'world-cup/': 'world_cup', 'getting-in/': 'settle', 'one-cricket/': 'one_cricket', 'echoes/': 'echoes', 'careers/': 'careers', 'rain/': 'rain', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
 
 
 def strict(text):
@@ -78,7 +79,7 @@ def compare(before, now):
 def check_counts(base):
     def committed(path):
         r = git('show', f'{base}:{path}')
-        return json.loads(r.stdout.decode('utf-8')) if r.returncode == 0 else None
+        return packed.loads(r.stdout.decode('utf-8')) if r.returncode == 0 else None
     before, now = published(committed), published(read_disk)
     if not before:
         return [f'no published counts found in {base}'], ''

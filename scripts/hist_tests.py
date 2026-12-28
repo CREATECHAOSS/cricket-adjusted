@@ -56,7 +56,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
+from cricsheet_io import link_by_name, matches as cricsheet_matches, named  # noqa: E402
 
 LAYER = 'Box-score · 1877–{}'                # the year of the latest Test goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, outs, wickets, runs conceded) for every men\'s Test since 1877. '
@@ -126,13 +126,15 @@ def load_kaggle(path):
                              team=W.team, inn=W.innings.astype(int), balls=W.balls.astype(float),
                              conc=W.conceded.astype(int), wkts=W.wickets.astype(int)))
     names = {'k:' + str(int(r.player_id)): r.player_name for r in P.itertuples()}
+    listed = set(names)
+    names = {**named(), **names}                                          # the few it leaves out, found by their figures
     apps = []
     for t in ('Team1', 'Team2'):
         for mk, team, xi in zip(key, M[f'{t} Name'], M[f'{t} Playing 11']):
             apps += [(mk, 'k:' + x, team) for x in ast.literal_eval(xi)] if isinstance(xi, str) else []
     apps = pd.DataFrame(apps, columns=['mk', 'pid', 'team']).drop_duplicates(['mk', 'pid'])
     rep['kaggle_tests_without_playing_xi'] = int(len(set(key) - set(apps.mk)))
-    rep['kaggle_players_without_name'] = int(len((set(bat.pid) | set(bowl.pid)) - set(names)))
+    rep['kaggle_players_without_name'] = int(len((set(bat.pid) | set(bowl.pid)) - listed))
 
     # reconciliation: each side's batters' runs + extras = its match runs (both innings)
     tot = []

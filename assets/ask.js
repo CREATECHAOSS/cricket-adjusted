@@ -96,7 +96,7 @@
     const h = location.hash.slice(1), m = h.match(/(?:^|&)q=([^&]*)/), at = R.unlink(h, who);
     let t = ''; try { t = m ? decodeURIComponent(m[1]) : ''; } catch (e) { /* a broken link: go by the rest */ }
     if (at.what && !C.WHAT[at.what]) delete at.what;
-    if (at.what || at.ids) { q = at; text = t; $('q').value = t; const r = t && read(t); notes = r && !r.cant && R.link(r.q, who) === R.link(q, who) ? r.said : []; tidy(); choices(); answer(); } else if (t) ask(t); else ask('best T20 death bowlers since 2020');
+    if (at.what || at.ids) { q = at; text = t; $('q').value = t; const r = t && read(t); notes = r && !r.cant && R.link(r.q, who) === R.link(q, who) ? r.said : []; tidy(); choices(); answer(); } else if (t) ask(t); else ask('best IPL death bowlers since 2020');      // one league: every T20 on file is 1.6 MB
   }
   Promise.all([get('who'), get('words')]).then(([a, b]) => {
     who = a; words = b; read = R.reader(who, words);
