@@ -252,7 +252,7 @@ export function stage(T, S, F, info, {make = null, rng = Math.random, calm = fal
 export async function mount(host, urls, info) {
   if (typeof info === 'string') info = {name: info};
   const [T, S, F] = await Promise.all([import(urls.three), import(urls.stadium), import(urls.figures)]), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const renderer = new T.WebGLRenderer({antialias: true}), el = renderer.domElement;
+  const renderer = new T.WebGLRenderer({antialias: true}), el = renderer.domElement, pace = S.pacer(renderer.getContext());
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const light = mirrored(T, renderer), s = stage(T, S, F, info, {make: canvas, calm}), {scene, camera, trophy} = s, END = HOME + 1;
@@ -263,22 +263,17 @@ export async function mount(host, urls, info) {
     paper = s.papers && s.papers(); if (paper) scene.add(paper.mesh);
   }
   begin();
-  // A slow graphics chip is never sent a frame before it has finished the last. They pile up otherwise, and leaving the page waits for them all.
-  const gl = renderer.getContext();
-  let sent = null;
-  const behind = () => { if (!sent) return false; if (gl.getSyncParameter(sent, gl.SYNC_STATUS) === gl.UNSIGNALED) return true; gl.deleteSync(sent); sent = null; return false; };
   function draw(now) {
     raf = 0;
     if (closed) return;
     if (!host.isConnected) { close(); return; }
-    if (behind()) { next(); return; }
+    if (pace.behind()) { next(); return; }
     const dt = Math.min(0.05, was ? (now - was) / 1000 : 0), idle = calm || t < HOME ? 0 : 0.35;
     was = now; if (!calm) t += dt;
     if (!drag) { trophy.rotation.y += spin * dt; spin += (idle - spin) * Math.min(1, dt * 1.5); }
     if (paper && paper.mesh.visible) paper.mesh.visible = paper.step(dt, t);
     s.show(t);
-    renderer.render(scene, camera);
-    if (!window.OLD_CUP) sent = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    renderer.render(scene, camera); pace.sent();
     if (!calm || drag || Math.abs(spin) > 0.01) next(); else was = 0;
   }
   const next = () => { if (!raf && seen && !document.hidden && !closed) raf = requestAnimationFrame(draw); };

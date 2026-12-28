@@ -407,13 +407,28 @@ export function world(T, {crowd = 18000, calm = false, seed = 11, small = false,
     mode: (m) => { mode = m; }, state: () => ({now, men, ball})};
 }
 
+// Keeps a page from sending a slow graphics chip a frame before it has finished the last one. They pile up otherwise, and a reload or a tap on
+// a link waits for every one of them: 19 seconds on GitHub's machines, which draw without a chip. Call sent() after each frame, and draw none while behind().
+export function pacer(gl) {
+  let mark = null;
+  return {
+    sent() { if (mark) gl.deleteSync(mark); mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); },
+    behind() {
+      if (!mark) return false;
+      if (gl.getSyncParameter(mark, gl.SYNC_STATUS) === gl.UNSIGNALED) return true;      // a lost context answers null, and holds nothing up
+      gl.deleteSync(mark); mark = null;
+      return false;
+    },
+  };
+}
+
 // Puts the ground in `host` and returns {play(event, info, speed), skip, win, show, close}. play() resolves when the ball is dead.
 export async function mount(host, three) {
   const T = await import(three), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, small = Math.min(innerWidth, innerHeight) < 700, art = await sheet(T);
   const renderer = new T.WebGLRenderer({antialias: !small, powerPreference: 'high-performance'}), w = world(T, {crowd: small ? 9000 : 18000, calm, small, art});
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
-  const el = renderer.domElement;
+  const el = renderer.domElement, pace = pacer(renderer.getContext());
   el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'The match in a 3D stadium. The commentary says what happens in words.');
   host.prepend(el);
   const orbit = new T.OrbitControls(w.camera, el);
@@ -425,12 +440,12 @@ export async function mount(host, three) {
     raf = 0;
     if (closed || !seen || document.hidden) return;
     const gap = at - last;
-    if (!w.busy() && gap < 30) { raf = requestAnimationFrame(loop); return; }                                                            // 30 frames a second between balls
+    if (pace.behind() || (!w.busy() && gap < 30)) { raf = requestAnimationFrame(loop); return; }                                                            // 30 frames a second between balls
     last = at;
     const dt = Math.min(gap / 1000, 0.1);
     for (let left = dt * (w.busy() ? speed : 1); left > 0; left -= 0.05) w.frame(Math.min(left, 0.05));
     if (orbit.enabled) orbit.update();
-    renderer.render(w.scene, w.camera);
+    renderer.render(w.scene, w.camera); pace.sent();
     if (!w.busy() && done) { const f = done; done = null; f(); }
     if (awake()) raf = requestAnimationFrame(loop);
   }
