@@ -169,6 +169,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `dynasty_data.py`, `dynasty_model.py`, `dynasty_after.py` (+ `test_dynasties.py`) | `data/dynasties/`: each side's strength 1 to 10 years on, and whether its men's ages help. Tried, not published. Run by hand |
 | `gloves_data.py`, `gloves_who.py`, `gloves_model.py`, `gloves_after.py` (+ `test_gloves.py`) | `data/gloves/`: who kept wicket, whether his catches, stumpings and byes last, and keepers' batting by decade. Tried, not published. Run by hand |
 | `burnout_data.py`, `burnout.py` (+ `test_burnout.py`) | `data/burnout/check.json`: workload, form and absence, tried and failed. Run by hand |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
@@ -910,6 +911,80 @@ python -m unittest discover -s scripts -p "test_sides.py"
 - **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
+### The Next Ten Years: who will rule cricket in 2030? We can't say clearly better than two simple guesses
+
+`scripts/dynasty_model.py` tried on 28 December 2026 to forecast how strong each men's side will be 1, 3, 5 and 10 years on, from its strength and the ages of its men. **None of the 12 trials passed, so there is no page, no forecast for 2030 or 2035, and nothing in The Ledger.** The rule was committed (`a752fec`) before any year from 2010 on was scored.
+
+**How it was judged.** It stood at the end of each past year and used only what was known then. Strengths are Greatest Sides' own: the lead over the average of the eight strongest. (Its settings came from matches up to 2020, and up to 2022 in T20Is.) A forecast was scored on the side's results in the later year, allowing for opponents and grounds. Practice was on years to 2009 (T20Is 2018). To pass, it had to beat both simple guesses in practice and again on the later years, be clearly ahead over all of them, and have honest ranges.
+
+- **Same as today**, and **back to the country's own average** are the two simple guesses.
+- **Back to the pack** is what practice picked: every side drifts towards the middle of all sides.
+
+| Format, years on | Miss: same as today | Country's average | Back to the pack | Lead over today, all years (90% range) | Lead over country's average | 80% ranges held |
+|---|---|---|---|---|---|---|
+| Tests, 1 | 16.0 | 15.9 | 15.9 | +0.5 (−0.5 to +1.3) | +0.5 (−0.5 to +1.5) | 77% |
+| Tests, 3 | 17.6 | 17.4 | 17.2 | +0.9 (−0.8 to +2.4) | +1.0 (−0.8 to +2.7) | 74% |
+| Tests, 5 | 17.5 | 17.4 | 17.2 | +1.2 (−1.3 to +3.5) | +1.4 (−1.3 to +4.2) | 82% |
+| Tests, 10 | 22.6 | 23.0 | 23.0 | +2.4 (−2.6 to +6.6) | +2.2 (−3.0 to +6.7) | 81% |
+| ODIs, 1 | 12.1 | 12.0 | 11.7 | +0.5 (−0.4 to +1.4) | +0.5 (−0.5 to +1.6) | 79% |
+| ODIs, 3 | 13.5 | 13.6 | 12.8 | +1.1 (−0.9 to +3.5) | +1.5 (−0.7 to +4.1) | 81% |
+| ODIs, 5 | 14.1 | 14.5 | 13.7 | +2.1 (−1.6 to +6.8) | +2.9 (−1.5 to +8.4) | 82% |
+| ODIs, 10 | 21.3 | 22.7 | 18.5 | +3.6 (−5.9 to +14.0) | +5.1 (−5.3 to +16.8) | 79% |
+| T20Is, 1 | 11.8 | 11.3 | 10.9 | +0.4 (−0.7 to +1.2) | +0.1 (−0.9 to +0.7) | 81% |
+| T20Is, 3 | 13.0 | 12.5 | 11.3 | +1.9 (−0.4 to +4.1) | +1.4 (−0.8 to +3.6) | 85% |
+| T20Is, 5 | 16.0 | 15.1 | 13.3 | +2.6 (−1.0 to +6.2) | +1.9 (−1.8 to +5.4) | 83% |
+| T20Is, 10 | 14.8 | 13.9 | 11.3 | +3.5 (−0.6 to +9.6) | +2.6 (−1.1 to +8.0) | 93% |
+
+Misses are squared, × 1,000, and a large part of each is the luck of a year's matches, so no forecast could get near nought. The first three columns are 2010 to 2026 (T20Is 2019 to 2026). T20Is are too young for a practice run at ten years.
+
+- **Close, but not clear.** Back to the pack missed by less than both guesses in 11 of the 12 trials on the later years. But there are only a dozen sides, and their years overlap, so every lead could still be luck. In Tests ten years on it was no better than saying nothing changes.
+- **What it would say:** a side loses about 14% of its lead in a year, 22% in three, 27% in five and 40% in ten. That's the best single guess, not a finding.
+- **The top changes hands.** The strongest Test side was still the strongest five years later 28 times in 72, and ten years later 18 in 67. In ODIs it was 22 in 42 and 10 in 37.
+
+**Do the men's ages help? Not that we can show.** For every man we took what he adds and the share of matches the Career Forecasts model gives him that many years on, which turns on his age. That was added to back to the pack, all formats together:
+
+| Years on | Gain from 2010 on | Gain, all years (90% range) |
+|---|---|---|
+| 1 | −0.04 | +0.01 (−0.19 to +0.20) |
+| 3 | −0.22 | −0.10 (−0.51 to +0.31) |
+| 5 | −0.35 | −0.15 (−0.51 to +0.25) |
+| 10 | +0.26 | +0.22 (−0.51 to +1.18) |
+
+The average age of the eleven didn't help either. Practice also tried the quality of newcomers, the number of good young men, a side's trend and its strength in the other formats, and nothing helped steadily. Uncapped league players were left out, because The Scout couldn't forecast them.
+
+**That isn't proof that ages don't matter.** We planted a known effect and ran the test again. It would have seen a lead of about 4 points for each step more left in a side's men at one and three years, 5 at five and 8 at ten (a step is one standard deviation; 5 points is about 6 in 100 on the chance of winning an even ODI). Anything smaller would be missed. A side's strength today already counts the men it has, and sides replace those who leave.
+
+**The great falls.** The leads are in points, before the fall, and then five and ten years on:
+
+| Side | End of | Lead | Average age | Forecast, five years on (80% range) | Five years on | Ten years on |
+|---|---|---|---|---|---|---|
+| West Indies, Tests | 1994 | +6 | 29.5, fourth oldest of 9 | +4 (−6 to +14) | −1 | −13 |
+| West Indies, ODIs | 1994 | +10 | 29.8, third oldest of 9 | +7 (−3 to +17) | −6 | −5 |
+| Australia, Tests | 2006 | +23 | 33.2, oldest of 10 | +15 (+4 to +25) | +6 | +8 |
+| Australia, ODIs | 2006 | +18 | 31.6, oldest of 10 | +11 (+1 to +22) | +14 | +12 |
+| Sri Lanka, Tests | 2014 | −5 | 30.4, fourth oldest of 10 | −4 (−14 to +6) | −11 | −4 |
+| Sri Lanka, ODIs | 2014 | −3 | 30.4, second oldest of 12 | −2 (−12 to +8) | −20 | −11 |
+
+- **Australia** had the oldest side in both formats, and strong sides come back anyway. Their Test fall was inside the range. In ODIs they were still the strongest ten years later, with nearly the same warning.
+- **West Indies and Sri Lanka** weren't the oldest. Four of the six five-year figures were inside the range. The ODI falls of both were further than it allowed, and age gave no warning of that.
+- **Old, strong sides fell further, but they had further to fall.** Over five years strong Test and ODI sides older than usual lost 4 points and younger ones 1. But the older ones began 4 points higher. Among sides of the same strength the gap is 2 points, with a range from 5 worse to 1 better.
+
+**Today** (21 December 2026), average ages weighted by matches in the last two years, against what is usual since 2000 for a side that strong:
+
+- **Tests:** among the strong sides Australia are the oldest for their strength, at 33.7, 3.2 years over the usual. India are the youngest, at 30.4. Of all sides Zimbabwe are the oldest for their strength (31.9).
+- **ODIs:** New Zealand (32.1) and India (32.4) are the oldest of the strong sides, and Bangladesh (29.0) and Afghanistan (29.2) the youngest for their strength. Zimbabwe (31.8) are again the oldest.
+- **T20Is:** New Zealand are the oldest (32.1) and Bangladesh the youngest (28.0).
+
+Nearly every side is older than has been usual since 2000. By the test above, these ages are a description and not a warning.
+
+**What would change it:** time. The years to 2026 are now used up, so a new try needs new years. Under-19 and domestic first-class records, which aren't on file, could say more about who comes next.
+
+```bash
+python scripts/heavy.py --need 2 scripts/dynasty_data.py       # after wins_data.py and sides_data.py; about two minutes
+python scripts/heavy.py --need 1 scripts/dynasty_model.py final        # already opened, once
+python scripts/heavy.py --need 1 scripts/dynasty_after.py
+```
 
 ### The Gloves: what is a keeper worth behind the stumps? Scorecards can't say
 
