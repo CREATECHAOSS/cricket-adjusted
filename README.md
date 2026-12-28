@@ -17,6 +17,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
+- **The Rivalry Engine** (`rivalry/`): any batter against any bowler, from any era, over 100 balls, with a range and their real record beside it. And are bunnies real? Past meetings failed all six trials as a forecast.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Record Book** (`records/`): cricket's history replayed 2,000 times to see which records were freaks, and the chance each falls by 2030, 2035 and 2040
@@ -82,6 +83,7 @@ python scripts/verify_refresh.py
   | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
   | The Greatest Matches | every Monday there are new matches | adds the new matches only. The rest keep the chances they were published with, which would all move a hair each time: 12 MB of them. Build it whole by hand (`great_build.py`) when the model changes |
   | The Lost Years | the lists of today's records on every build, the rest by hand | the gaps are history |
+  | The Rivalry Engine | by hand, a few times a year | career ratings move slowly, and its test is finished |
   | Cricket Twins | by hand | needs archives that can't be published |
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
@@ -155,6 +157,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `paper.py`, `paper_check.py` (+ `test_paper.py`, `test_paper.js`) | `data/paper/`: one file an issue (never rewritten), `index.json`, and `after.json` (odds for the weeks before The Ledger began) |
@@ -719,6 +722,51 @@ Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `pla
 - **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
 - **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
 - **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
+
+### The Rivalry Engine
+
+`rivalry/` takes any batter, any bowler, a format and a year, and says how it would probably go. The real question was whether anything about the **pair** matters beyond the two men.
+
+**The model** (`scripts/rivalry_model.py`). Every ball is set against One Cricket's par (format, competition, innings, over, wickets down, how long he has been in, season, ground) plus how many were down when he came in. Four forecasts are built up in steps: one man alone; both men; both with hand against kind of bowling and each man's own record in that match-up; and all that with what this pair have done to each other before.
+
+**The test.** The rule was committed (9b11552) before any result, settings were chosen on 2011–2018 and committed (9dc2605), and 2019–2026 was opened once. Each year is forecast from earlier balls only. The figures are the share of the loss (Poisson deviance a meeting) each step takes off the one before. ✓ means the 99% range of the lead is above nothing, with the same batter, bowler and match turning up again allowed for.
+
+| | Meetings | Both men, over the batter alone | Over the bowler alone | Adding hand and kind | Adding past meetings | 80% ranges held |
+|---|---|---|---|---|---|---|
+| Test, wickets | 25,800 | +0.21% ✓ | +0.62% ✓ | +0.15% ✓ | −0.00% ✗ | 81% |
+| Test, runs | 25,800 | +2.08% ✓ | +5.48% ✓ | +1.65% ✓ | +0.08% ✗ | 80% |
+| ODI, wickets | 31,893 | +0.10% ✗ | +0.56% ✓ | +0.08% ✗ | −0.01% ✗ | 82% |
+| ODI, runs | 31,893 | +0.80% ✓ | +1.93% ✓ | +0.38% ✓ | 0.00% ✗ | 80% |
+| T20, wickets | 235,819 | +0.04% ✓ | +0.47% ✓ | +0.01% ✗ | −0.00% ✗ | 79% |
+| T20, runs | 235,819 | +0.65% ✓ | +1.00% ✓ | +0.29% ✓ | +0.02% ✗ | 69% |
+
+- **Past meetings failed all six trials.** They add nothing on dismissals. On T20 runs the lead fell just short (99% range −0.00001 to +0.00096 a meeting). Among pairs who had met for 100 balls or more they failed too.
+- **ODI dismissals go by the batter alone**, because adding the bowler wasn't clearly better. The page says so.
+- **Hand and kind** passed for Tests and for ODI and T20 runs, and is used only there.
+- **The gains are small** because nearly all of one meeting is luck.
+- **T20 runs: the ranges held 69% of the time and not 80%**, so the page widens them until they do, as the rule said.
+
+**What became of the bunnies** (`rivalry_page.py found`; told after the test, not part of it). At each 1 January from 2011 to 2026 we took the pairs where he had got him at least four times and at least twice as often as expected, and followed them for the year.
+
+| | Pairs | Before, against expected | The year after (95% range) |
+|---|---|---|---|
+| Tests | 141 | 2.63 | **1.00** (0.84 to 1.17) |
+| ODIs | 73 | 2.84 | **0.88** (0.63 to 1.15) |
+| T20s | 259 | 2.85 | **1.03** (0.88 to 1.19) |
+
+**Old players.** Where our balls cover four fifths of a man's career in the format, his rating comes from balls. Otherwise it comes from scorecards: his average, and his pace where balls were written down, against the other men in the same matches. 166 Test batters and 143 bowlers with both show how far scorecards miss, and that miss is added to his range. So Bradman against Warne is about twice as unsure as Kohli against Anderson. Where nobody wrote down his balls, his pace is a guess and the page says that. A man is as far above the ordinary player of the chosen year as he was above his own: whether ordinary men got better can't be known (see Era Ladder).
+
+- **A figure thrown out.** We first counted how many "bunnies" luck alone would make among all pairs. The sum ignored that a batter's balls stop when he's out, so it was dropped before publishing. The before-and-after table doesn't have that problem.
+- **Atherton and McGrath** met before ball by ball, and old scorecards don't name the bowler. The expected figure shares out Atherton's dismissals by McGrath's share of the wickets in each of their 17 Tests. The 19 is the usual published count.
+- **The years 2019–2026 are used up.** A changed model needs matches from 2027 on.
+
+By hand, not in the weekly refresh. Batting hands are in `data/batting_hands.csv`. They are missing for a third of T20 balls faced, and those pairs get no hand-and-kind step.
+
+```bash
+python scripts/heavy.py --need 2.5 scripts/rivalry_model.py cache
+python scripts/heavy.py --need 2.5 scripts/rivalry_page.py balls       # then page, then found
+python scripts/test_rivalry.py
+```
 
 ### Ask Cricket
 

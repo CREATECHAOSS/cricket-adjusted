@@ -1,4 +1,6 @@
 """The Rivalry Engine's method on made-up cricket: it must find a pair effect that is there, and none that isn't."""
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -65,6 +67,24 @@ class Method(unittest.TestCase):
     def test_kinds_and_hands(self):
         hand, kind = R.men(['nobody'])
         self.assertEqual((hand[0], kind[0]), (0, 0))
+
+
+class Page(unittest.TestCase):
+    def test_sums_and_words(self):
+        r = subprocess.run(['node', str(Path(__file__).with_name('test_rivalry.js'))], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+
+    def test_nothing_the_test_failed_is_used(self):
+        check = json.loads((R.DEST / 'check.json').read_text(encoding='utf-8'))
+        for f in R.FMT:
+            d = json.loads((R.DEST / f'{f}.json').read_text(encoding='utf-8'))
+            for k, what in enumerate(R.WHAT):
+                ok = check[f'{f} {what}']['passed']
+                if not ok['kind']:
+                    self.assertFalse(any(map(any, d['table'][what])))
+                    self.assertFalse(any(m[p] and (m[p][4 * k + 2] or m[p][4 * k + 3]) for m in d['men'] for p in (7, 8)))
+                if not ok['both']:
+                    self.assertFalse(any(m[8] and m[8][4 * k] for m in d['men']))
 
 
 if __name__ == '__main__':

@@ -47,6 +47,7 @@ def facts():
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['captains'] = dict(last=json.load(open('data/captains-call/calls.json', encoding='utf-8'))['last'])
     out['selection'] = dict(last=json.load(open('data/selection/men.json', encoding='utf-8'))['last'])
+    out['rivalry'] = dict(last=json.load(open('data/rivalry/made.json', encoding='utf-8'))['last'])                           # rebuilt by hand
     out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
@@ -959,6 +960,54 @@ def player_page(body, repo):
 """
 
 
+def rivalry_page(body, repo):
+    """The Rivalry Engine: assets/rivalry.js fetches one format's two files from data/rivalry/ (scripts/rivalry_page.py). The bunnies are written in here."""
+    f, c = (json.load(open(f'data/rivalry/{k}.json', encoding='utf-8')) for k in ('found', 'check'))
+    names, e = {'TEST': 'Tests', 'ODI': 'ODIs', 'T20': 'T20s'}, lambda s: s.replace('&', '&amp;')
+    ok = {k: v['passed'] for k, v in c.items()}
+    # the page's words say this and nothing else, so they stop the build if a new test says otherwise
+    assert not any(v['pair'] for v in ok.values()) and [k for k, v in ok.items() if not v['both']] == ['ODI wickets'] and [k for k, v in ok.items() if v['kind']] == ['TEST wickets', 'TEST runs', 'ODI runs', 'T20 runs']
+    w = {k: f[k]['next']['wickets'] for k in names}
+    assert all(v['low'] <= 1 <= v['high'] for v in w.values())
+    bar = lambda x, words, after='': f'<span{after}><i style="width:{100 * x / 3:.0f}%"></i><em>{words}</em></span>'
+    rows = ''.join(f'<li><b>{names[k]}</b>{bar(v["before"], f"Before: {v['before']:.1f} times")}{bar(v["after"], f"After: {v['after']:.1f} times", ' class="is-after"')}</li>' for k, v in w.items())
+    t = w['TEST']
+    after = (f"In Tests, these {t['pairs']} pairs had seen {t['before']:.1f} times as many dismissals as expected. In the years that followed there were {t['got']}, and their records alone led us to expect "
+             f"{t['due']:.0f}. Allowing for luck, the true figure in Tests is between {t['low']:.2f} and {t['high']:.2f} times what you’d expect.")
+    men = [dict(f['before_balls'][0], out=f['before_balls'][0]['books'], fmt='TEST', years=[1994, 2001]), *f['famous']]
+    for m in men:
+        m['due'] = int(m['due'] + .5)
+    table = '\n'.join(f'      <tr><th scope="row">{e(m["bat"])} and {e(m["bowl"])}<small>{names[m["fmt"]]}, {m["years"][0]}–{m["years"][1]}</small></th><td>{m["out"]}</td><td>{m["due"]}</td>'
+                      f'<td>{"+" if m["out"] > m["due"] else "−" if m["out"] < m["due"] else ""}{abs(m["out"] - m["due"])}</td></tr>' for m in men)
+    n = sum(v['balls'] for k, v in c.items() if k.endswith('runs'))
+    test = (f"That was {n / 1e6:.1f} million balls. Using both men beat using either man alone for runs in every format, and for dismissals in Tests and T20s. In ODIs the bowler’s record didn’t clearly help with "
+            "dismissals, so there we go by the batter.")
+    for k, v in (('__NEXT__', f'<ul class="rv-next">{rows}</ul>\n    <p class="rv-small">Dismissals against what their records say: 1 is just as expected.</p>'), ('__AFTER__', after), ('__FAMOUS__', table), ('__TEST__', test)):
+        body = body.replace(k, v)
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/rivalry-core.js', 'assets/rivalry.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/rivalry/*.json'))).encode()).hexdigest()[:8]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Rivalry Engine: any batter against any bowler</title>
+<meta name="description" content="Pick any batter and any bowler from any era and see how it would probably go, with a range. And are bunnies real? We tested it.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RIVALRY_DATA = {{v: '{of}'}};</script>
+</head>
+<body>
+{nav_html('rivalry')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['rivalry'])}
+</main>
+</body>
+</html>
+"""
+
+
 def ask_page(body, repo):
     """Ask Cricket: assets/ask.js reads the question and fetches only the files in data/ask/ it needs."""
     for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/ask-core.js', 'assets/ask-read.js', 'assets/ask-say.js', 'assets/ask.js'):
@@ -1408,6 +1457,8 @@ if __name__ == '__main__':
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('player', exist_ok=True)
     open('player/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(player_page(open('src/player_page.html', encoding='utf-8').read(), repo), known))
+    os.makedirs('rivalry', exist_ok=True)
+    open('rivalry/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(rivalry_page(open('src/rivalry_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('ask', exist_ok=True)
     open('ask/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(ask_page(open('src/ask_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('scout', exist_ok=True)

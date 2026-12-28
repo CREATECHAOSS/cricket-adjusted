@@ -28,6 +28,7 @@ CARDS = {
     'ledger': ('ledger/', 'Are our forecasts any good?', 'Every one frozen before the matches, and marked as they’re played.', '1 • 4 W 6 1'),
     'greatest-matches': ('greatest-matches/', 'Which ball decided it?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
     'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),
+    'rivalry': ('rivalry/', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era.', '4 • W 1 4 •'),
     'sides': ('sides/', 'Which side was the greatest?', 'Every ODI and T20 league side, rated match by match against its own time.', '4 6 W 1 4 W'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.', '1 6 • 4 6 6'),
