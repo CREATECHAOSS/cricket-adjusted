@@ -46,6 +46,9 @@ def facts():
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
+    a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
+    end = max(s[1] for s in a['span']['balls'].values())
+    out['ask'] = dict(last=f'{end[:4]}-{end[4:6]}-{end[6:]}', balls=f"{a['balls'] / 1e6:.1f}", asked=sum(1 for _ in open('data/ask/questions.txt', encoding='utf-8')), right=t['right'], unseen=t['questions'])
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
@@ -746,6 +749,32 @@ def player_page(body, repo):
 """
 
 
+def ask_page(body, repo):
+    """Ask Cricket: assets/ask.js reads the question and fetches only the files in data/ask/ it needs."""
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/ask-core.js', 'assets/ask-read.js', 'assets/ask-say.js', 'assets/ask.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/ask/*.json'))).encode()).hexdigest()[:8]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Cricket: type a question, get a count</title>
+<meta name="description" content="Ask a cricket question in plain English. It's counted in your browser from every ball on record, with the sample, the range and how the question was read.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ASK_DATA = {{v: '{of}'}};</script>
+</head>
+<body>
+{nav_html('ask')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['ask'])}
+</main>
+</body>
+</html>
+"""
+
+
 def scout_page(body, repo):
     """The Scout: assets/scout.js runs it from one file, data/scout/scout.json."""
     for asset in ('assets/theme.css', 'assets/scout.js'):
@@ -1163,6 +1192,8 @@ if __name__ == '__main__':
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
     os.makedirs('player', exist_ok=True)
     open('player/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(player_page(open('src/player_page.html', encoding='utf-8').read(), repo), known))
+    os.makedirs('ask', exist_ok=True)
+    open('ask/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(ask_page(open('src/ask_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('scout', exist_ok=True)
     open('scout/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(scout_page(open('src/scout_page.html', encoding='utf-8').read(), repo), known))
     os.makedirs('twins', exist_ok=True)

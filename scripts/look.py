@@ -771,7 +771,29 @@ def lost_years(page, shot):
     shot('bans')
 
 
-PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+def ask(page, shot):
+    page.locator('#ask-out .ask-t').first.wait_for(timeout=60000)
+    page.wait_for_timeout(300)
+    shot('top', full_page=True)
+    for name, words in (('kohli', 'Kohli against left-arm spin in ODI chases'), ('apart', 'Tendulkar v McGrath'), ('stands', 'highest opening partnerships in Tests'), ('pair', 'Kohli or Babar average in ODIs since 2019')):
+        page.locator('#ask-q').fill(words)
+        page.locator('#ask-q').press('Enter')
+        page.wait_for_timeout(200)
+        page.locator('.ask-since').wait_for(timeout=60000)
+        shot(name, full_page=True)
+    page.locator('#ask-q').fill('most catches in Tests by Rahul Dravid')
+    page.locator('#ask-q').press('Enter')
+    page.locator('.ask-cant').wait_for()
+    shot('cant')
+    page.goto(page.url.split('#')[0] + '#what=wkts&fmt=TEST&kind=spin&in=Asia')
+    page.reload()
+    page.locator('.ask-since').wait_for(timeout=60000)
+    page.locator('#ask-picks select[data-k="by"], #ask-picks select[data-k="+"]').last.select_option('by')
+    page.locator('.ask-since').wait_for(timeout=60000)
+    shot('choices', full_page=True)
+
+
+PAGES = {'home': ('', home), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'ledger': ('ledger/', ledger), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 

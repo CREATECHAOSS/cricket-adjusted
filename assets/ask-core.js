@@ -10,11 +10,11 @@
   const ASIA = new Set(['India', 'Pakistan', 'Sri Lanka', 'Bangladesh', 'UAE', 'Afghanistan', 'Nepal', 'Oman', 'Malaysia', 'Singapore', 'Hong Kong', 'Thailand', 'Qatar', 'Kuwait', 'Bahrain']);
   // what can be counted. better: which way is good. ratio: [top, bottom, times]. one: a single performance, not a career
   const WHAT = {
-    runs: {job: 'bat', better: 1}, avg: {job: 'bat', better: 1, ratio: ['r', 'o', 1]}, sr: {job: 'bat', better: 1, ratio: ['r', 'b', 100]}, hs: {job: 'bat', better: 1, one: 1},
+    runs: {job: 'bat', better: 1}, avg: {job: 'bat', better: 1, ratio: ['r', 'o', 1]}, sr: {job: 'bat', better: 1, ratio: ['k', 'b', 100]}, hs: {job: 'bat', better: 1, one: 1},
     hundreds: {job: 'bat', better: 1}, fifties: {job: 'bat', better: 1}, sixes: {job: 'bat', better: 1}, fours: {job: 'bat', better: 1}, ducks: {job: 'bat', better: 1}, balls: {job: 'bat', better: 1}, innings: {job: 'bat', better: 1}, outs: {job: 'bat', better: 1},
     isix: {job: 'bat', better: 1, one: 1}, ifour: {job: 'bat', better: 1, one: 1},
     dot: {job: 'bat', better: -1, ratio: ['d', 'b', 100]}, bpct: {job: 'bat', better: 1, ratio: ['e', 'b', 100]}, fast50: {job: 'bat', better: -1, one: 1}, fast100: {job: 'bat', better: -1, one: 1},
-    wkts: {job: 'bowl', better: 1}, bavg: {job: 'bowl', better: -1, ratio: ['r', 'o', 1]}, econ: {job: 'bowl', better: -1, ratio: ['r', 'b', 6]}, bsr: {job: 'bowl', better: -1, ratio: ['b', 'o', 1]}, bbi: {job: 'bowl', better: 1, one: 1},
+    wkts: {job: 'bowl', better: 1}, bavg: {job: 'bowl', better: -1, ratio: ['r', 'o', 1]}, econ: {job: 'bowl', better: -1, ratio: ['k', 'b', 6]}, bsr: {job: 'bowl', better: -1, ratio: ['b', 'q', 1]}, bbi: {job: 'bowl', better: 1, one: 1},
     fivefors: {job: 'bowl', better: 1}, bdot: {job: 'bowl', better: 1, ratio: ['d', 'b', 100]}, maidens: {job: 'bowl', better: 1},
     matches: {job: 'both', better: 1}, stand: {job: 'pair', better: 1, one: 1},
     total: {job: 'team', better: 1, one: 1}, chase: {job: 'team', better: 1, one: 1}, defended: {job: 'team', better: 1, one: 1}, wins: {job: 'team', better: 1}, winpct: {job: 'team', better: 1},
@@ -114,14 +114,15 @@
   const where = (a, b, c) => (a === c ? 'home' : b === c ? 'away' : 'neutral');
 
   // ---- adding up ----
-  const blank = (man) => ({man, inns: 0, r: 0, b: 0, o: 0, four: 0, six: 0, d: 0, e: 0, best: -1, no: false, n50: 0, n100: 0, duck: 0, five: 0, mdn: 0, games: new Set(), sq: {}});
-  const RATIOS = {bat: [['r', 'o'], ['r', 'b'], ['d', 'b'], ['e', 'b']], bowl: [['r', 'o'], ['r', 'b'], ['b', 'o'], ['d', 'b']]};
+  const blank = (man) => ({man, inns: 0, k: 0, q: 0, blind: 0, r: 0, b: 0, o: 0, four: 0, six: 0, d: 0, e: 0, best: -1, no: false, n50: 0, n100: 0, duck: 0, five: 0, mdn: 0, games: new Set(), sq: {}});
+  const RATIOS = {bat: [['r', 'o'], ['k', 'b'], ['d', 'b'], ['e', 'b']], bowl: [['r', 'o'], ['k', 'b'], ['b', 'q'], ['d', 'b']]};
   function add(T, key, man, x, g, job, comp) {
     let t = T.get(key);
     if (!t) T.set(key, t = blank(man));
+    if (x.blind) { t.blind++; x.k = x.q = 0; } else { x.k = x.r; x.q = x.o; }             // k and q: the runs and wickets of innings whose balls are known
     t.inns++; t.games.add(comp + g);
     x.e = (x.four || 0) + (x.six || 0);
-    for (const k of ['r', 'b', 'o', 'four', 'six', 'd', 'e', 'mdn']) t[k] += x[k] || 0;
+    for (const k of ['r', 'k', 'q', 'b', 'o', 'four', 'six', 'd', 'e', 'mdn']) t[k] += x[k] || 0;
     for (const [a, b] of RATIOS[job]) { const s = t.sq[a + b] || (t.sq[a + b] = [0, 0, 0]), y = x[a] || 0, z = x[b] || 0; s[0] += y * y; s[1] += y * z; s[2] += z * z; }
     if (job === 'bat') {
       if (x.r > t.best || x.r === t.best && !x.o) { t.best = x.r; t.no = !x.o; }
@@ -144,7 +145,7 @@
     const [a, b, k] = w.ratio, X = t[b], n = t.inns;
     if (!X) return {v: null, lo: null, hi: null};
     const R = t[a] / X, s = t.sq[a + b], sd = n > 1 ? Math.sqrt(Math.max(0, s[0] - 2 * R * s[1] + R * R * s[2]) * n / (n - 1)) / X : NaN;
-    const thin = b === 'o' ? X < 5 : n < 5;
+    const thin = b === 'o' || b === 'q' ? X < 5 : n < 5;
     return {v: k * R, lo: thin ? null : Math.max(0, k * (R - 1.645 * sd)), hi: thin ? null : k * (R + 1.645 * sd), se: thin ? null : k * sd};
   }
 
@@ -244,10 +245,8 @@
       if (inn && R.n[i] !== inn) { if (!R.n[i]) ctx.unknown = (ctx.unknown || 0) + 1; continue; }
       const team = D.teams[s ? G.b[g] : G.a[g]], foe = D.teams[s ? G.a[g] : G.b[g]], spot = D.grounds[G.ground[g]];
       const sub = by === 'year' ? G.day[g].slice(0, 4) : by === 'against' ? foe : by === 'in' ? spot[3] : by === 'ground' ? spot[1] : by === 'inn' ? R.n[i] : by === 'at' ? where(team, foe, spot[3]) : by === 'result' ? (G.won[g] === s ? 'won' : G.won[g] === 1 - s ? 'lost' : 'neither') : by === 'event' ? D.events[G.event[g] - 1] || 'Other' : '';
-      const x = job === 'bat' ? {r: R.r[i], b: Math.max(0, R.f[i]), o: R.o[i], four: R.four ? R.four[i] : 0, six: R.six ? R.six[i] : 0} : {r: R.c[i], b: Math.max(0, R.l[i]), o: R.k[i]};
-      if (job === 'bat' && R.f[i] < 0) ctx.noBalls = (ctx.noBalls || 0) + 1;
+      const x = job === 'bat' ? {r: R.r[i], b: Math.max(0, R.f[i]), o: R.o[i], four: R.four ? R.four[i] : 0, six: R.six ? R.six[i] : 0, blind: R.f[i] < 0} : {r: R.c[i], b: Math.max(0, R.l[i]), o: R.k[i], blind: R.l[i] < 0};
       if (one) one.push({v: ONE(x, what), man, team, foe, day: G.day[g], ground: spot[1], comp, r: x.r, b: x.b, o: x.o});
-      if (job === 'bat' && R.f[i] < 0 && what === 'sr') continue;        // balls faced weren't written down
       const k = man + '|' + sub;
       add(T, k, man, x, g, job, comp);
       T.get(k).sub = sub;
@@ -294,9 +293,9 @@
   function wilson(w, n) { if (!n) return [0, 0]; const z = 1.645, p = w / n, d = 1 + z * z / n, m = (p + z * z / (2 * n)) / d, h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d; return [100 * (m - h), 100 * (m + h)]; }
 
   // ---- the answer ----
-  /** The least he must have done to be listed, when the question didn't say: half of what the tenth-busiest man did, to a round number. */
+  /** The least he must have done to be listed, when the question didn't say: a quarter of what the tenth-busiest man did, to a round number. */
   function usual(rows, what) {
-    const unit = WHAT[what].ratio[1] === 'o' && WHAT[what].job === 'bat' ? 'i' : 'b', size = rows.map((t) => (unit === 'i' ? t.inns : t.b)).sort((a, b) => b - a), x = (size[Math.min(9, size.length - 1)] || 0) / 2;
+    const unit = WHAT[what].ratio[1] === 'o' && WHAT[what].job === 'bat' ? 'i' : 'b', size = rows.map((t) => (unit === 'i' ? t.inns : t.b)).sort((a, b) => b - a), x = (size[Math.min(9, size.length - 1)] || 0) / 4;
     const step = x >= 1000 ? 500 : x >= 200 ? 100 : x >= 60 ? 30 : x >= 20 ? 10 : 5;
     return Math.max(unit === 'i' ? 3 : 12, Math.floor(x / step) * step) + unit;
   }

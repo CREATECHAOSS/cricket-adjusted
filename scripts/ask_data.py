@@ -375,7 +375,7 @@ def words(seen):
     span = {}
     for f, d in seen:
         span['balls' if 'b' in d else 'cards'] = {**span.get('balls' if 'b' in d else 'cards', {}), f: [d['first'], d['last'], len(d['games']['day'])]}
-    return dict(grounds=sorted(grounds.values(), key=lambda g: (-g[4], g[0])), sides={f: [t for t, _ in c.most_common()] for f, c in sides.items()}, span=span)
+    return dict(grounds=sorted(grounds.values(), key=lambda g: (-g[4], g[0])), sides={f: [t for t, _ in c.most_common()] for f, c in sides.items()}, span=span, balls=sum(len(d['b']) for _, d in seen if 'b' in d))
 
 
 def main():

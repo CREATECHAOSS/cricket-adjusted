@@ -58,6 +58,9 @@
     if (['total', 'chase', 'defended'].includes(what)) return r.w >= 10 ? n0(r.v) : `${n0(r.v)} for ${r.w}`;
     return d ? r.v.toFixed(d) : n0(r.v);
   }
+  /** Whether a group has nothing in it. */
+  const empty = (g) => (g.shape === 'line' ? ![...g.bat || [], ...g.bowl || []].some((t) => t.inns) : !g.rows.length);
+  const BLIND = 'For some old innings the balls weren’t written down. Those are left out of the balls, and of any rate per ball.';
   const span = (r, what) => (r.lo == null ? '' : `${r.lo.toFixed(WHAT[what][2] > 1 ? 1 : 0)} to ${r.hi.toFixed(WHAT[what][2] > 1 ? 1 : 0)}`);
   const PART = {powerplay: 'Powerplay', middle: 'Middle overs', death: 'Death overs', whole: 'All overs', home: 'Home', away: 'Away', neutral: 'Neutral', won: 'Won', lost: 'Lost', neither: 'Drawn, tied or no result'};
   function part(q, sub, who) {
@@ -105,7 +108,7 @@
           : table([first, 'Inns', 'Balls', 'Runs', 'Wickets', 'Average', 'Economy', 'Balls a wicket', ...(vs ? [] : ['Best'])], cut.map((t) => `<tr><th scope="row">${name(t)}</th><td>${n0(t.inns)}</td><td>${n0(t.b)}</td><td>${n0(t.r)}</td><td>${n0(t.o)}</td><td>${v(t, 'bavg')}</td><td>${v(t, 'econ')}</td><td>${v(t, 'bsr')}</td>${vs ? '' : `<td>${t.fig ? t.fig.join(' for ') : '–'}</td>`}</tr>`))));
         void top;
       }
-      return out.length ? `<section class="tc-card ask-card">${head}${out.join('')}<p class="ask-foot">Small figures are ranges: how far the luck of a few innings could move it, nine times in ten. There’s none under five innings or five wickets.</p></section>` : none('He has nothing here. Loosen a choice above.');
+      return out.length ? `<section class="tc-card ask-card">${head}${out.join('')}<p class="ask-foot">Small figures are ranges: how far the luck of a few innings could move it, nine times in ten. There’s none under five innings or five wickets.${[...g.bat || [], ...g.bowl || []].some((t) => t.blind) ? ` ${BLIND}` : ''}</p></section>` : none('He has nothing here. Loosen a choice above.');
     }
     const rows = g.rows, top = rows[0];
     if (!top) return none(g.asked ? `Nobody has ${least(g.min)} here. Ask for fewer.` : 'Nothing fits all of that. Loosen a choice above.');
@@ -130,12 +133,12 @@
     } else {
       const bowl = g.job === 'bowl', all = [['Inns', 'inns', 'innings'], ['Balls', 'b', 'balls'], ['Runs', 'r', 'runs'], [bowl ? 'Wickets' : 'Out', 'o', bowl ? 'wkts' : 'outs']].filter((c) => q.what !== 'matches' && c[2] !== q.what), cols = [...(w.ratio ? ['Range'] : []), ...all.map((c) => c[0])];
       body = table(['#', over('Man'), WHAT[q.what][0], ...cols], list.map((r) => `<tr><td>${sorted ? rank(r) : ''}${mark(r)}</td><th scope="row">${label(r)}</th><td class="v">${figure(r, q.what)}</td>${w.ratio ? `<td>${span(r, q.what) || '–'}</td>` : ''}${all.map((c) => `<td>${n0(r[c[1]])}</td>`).join('')}</tr>`));
-      foot = `${g.min ? `At least ${least(g.min)}${g.asked ? '' : ', our choice. Change it above'}. ` : ''}${w.ratio ? 'The range is how far the luck of single innings could move it, nine times in ten.' : 'This is a count, so it has no range.'}`;
+      foot = `${g.min ? `At least ${least(g.min)}${g.asked ? '' : ', our choice. Change it above'}. ` : ''}${w.ratio ? 'The range is how far the luck of single innings could move it, nine times in ten.' : 'This is a count, so it has no range.'}${list.some((r) => r.blind) ? ` ${BLIND}` : ''}`;
     }
     return `<section class="tc-card ask-card">${head}${lead}${body}${more(rows.length)}<p class="ask-foot">${foot}</p></section>`;
   }
   /** Where the figures start and end. */
   const since = (spans) => spans.map((s) => `${cap(LONG[s.comp])}: ${s.source === 'cards' ? 'scorecards' : 'ball by ball'}, ${day(s.first)} to ${day(s.last)}.`);
-  root.AskSay = {WHAT, JOBS, NAME, options, shown, title, card, since, esc, cap, least};
+  root.AskSay = {empty, WHAT, JOBS, NAME, options, shown, title, card, since, esc, cap, least};
   if (typeof module !== 'undefined') module.exports = root.AskSay;
 }(typeof window !== 'undefined' ? window : globalThis));

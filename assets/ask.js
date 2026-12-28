@@ -43,7 +43,7 @@
     history.replaceState(null, '', `#${R.link(q, who)}${text ? `&q=${encodeURIComponent(text)}` : ''}`);
     $('act').hidden = false; out.innerHTML = '';
     if (!C.used(q).length) { out.innerHTML = '<section class="tc-card"><p class="ask-none">No kind of cricket here has all of that together. Change a choice above.</p></section>'; return; }
-    const spans = [], extra = new Set();
+    const spans = [], extra = new Set(), bare = [];
     for (const f of sets) {                                                // one format at a time, so the first answer doesn't wait for the last
       const one = {...q, fmt: f}, need = C.files(one), fresh = need.filter((x) => !held[x]), kb = fresh.reduce((s, x) => s + (words.size[x] || 0), 0);
       if (!C.used(one).length) continue;
@@ -54,8 +54,10 @@
       await new Promise((r) => setTimeout(r, 0));
       if (mine !== turn) return;
       const a = C.answer(one, held, who), draw = (n) => { box.innerHTML = a.groups.map((g) => S.card(q, g, who, words, n)).join(''); const b = box.querySelector('.ask-more'); if (b) b.onclick = () => draw(n + 40); };
-      draw(most); spans.push(...a.spans); a.notes.forEach((n) => extra.add(n));
+      if (sets.length > 1 && a.groups.every(S.empty)) { box.remove(); bare.push(R.LONG[f]); } else draw(most);
+      spans.push(...a.spans); a.notes.forEach((n) => extra.add(n));
     }
+    if (bare.length) out.insertAdjacentHTML('beforeend', `<section class="tc-card"><p class="ask-none">Nothing in ${esc(bare.join(' or '))}.</p></section>`);
     out.insertAdjacentHTML('beforeend', `<ul class="ask-since">${[...S.since(spans), ...extra].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`);
     say('Answered.');
     if (focus) out.scrollIntoView({block: 'nearest'});

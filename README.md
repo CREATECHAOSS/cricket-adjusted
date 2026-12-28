@@ -69,6 +69,7 @@ python scripts/verify_refresh.py
   |---|---|---|
   | Tests, White Ball, Leagues and the pages drawn from them (The Draft, Replay, Timeless, Mystery, Last Over, Skyline, Galaxy, Globe, The Long Room, For Nerds) | every Monday | the groups themselves |
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
+  | Ask Cricket | every Monday | a minute, and a question about this month should have this month's matches |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
   | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
@@ -556,6 +557,20 @@ Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `pla
 - **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
 - **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
 - **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
+
+### Ask Cricket
+
+A box at `ask/` that answers cricket questions typed in plain English: "best T20 death bowlers since 2020", "Kohli against left-arm spin in ODI chases", "lowest total defended in a World Cup". There is no AI in it and nothing typed leaves the reader's device.
+
+- **How it works.** `scripts/ask_data.py` packs every ball to about a character. `assets/ask-core.js` unpacks them in the browser and counts, `ask-read.js` turns the words into parts, `ask-say.js` writes the choices and the answer, and `ask.js` runs the page. Each reading is shown as choices that can be changed, and the link holds the whole reading.
+- **It refuses rather than guesses.** A word it can't use stops the answer. It names the word, or what our files lack (catches, captains, tosses, ages, which hand, ball speed, day-night matches), and offers the nearest question it can do. Slips of spelling, shared surnames and what "best" was taken to mean are listed under the choices.
+- **The test.** The rule and 184 questions with their one right reading were committed before the parser. 93 were used to build it, and 91 stayed unseen until it was finished. It needed 90% of those and read **88 of 91 (97%)** rightly, with no misreading hidden: `data/ask/test.json`. The three misses were a head-to-head shown as the bowler's whole line, not his wickets; "who has got Kohli out", read as Kohli's own wickets; and "who's got the most", split by batter. All three were then mended, and the score stands as it was. **The same hand wrote the questions and the parser**, so other people's wording will trip it more often than 3 times in 100.
+- **The numbers** are checked by `scripts/ask_check.py`, which shares no code with the page. All 4.5 million balls in `raw/every_ball` came out the same: who faced, who was at the other end, who bowled, the runs, the extras and the wicket. So did seven whole lists of averages, strike rates and economies, for 2,869 men in all, apart from two five-run penalties, which the page rightly doesn't charge to the bowler.
+- **When each kind of data starts.** Every ball: Tests from 19 December 2001, ODIs from 27 June 2002, T20Is from 17 February 2005 and each league's first season on file. Tests since 1877 and ODIs since 1971 are counted from scorecards when the question needs nothing more. An answer that can't go back that far says so above the figures.
+- **Honesty.** Averages and rates carry a nine-in-ten range from how much his innings vary, and men who can't be told apart from the leader are marked. With no minimum given, the page picks one (a quarter of what the tenth-busiest man did) and shows it. Balls from bowlers of unknown kind are counted and declared. Nothing is adjusted for opposition or era.
+- **Downloads**, as sent: 142 KB to open the page, then what a question needs, once each. The IPL is 203 KB, other leagues 19 to 250, T20Is 621, ODI balls 718 and Test balls 621. Scorecards take 270 to 440. All T20s together is the largest, at 1.6 MB, and the page says so before it fetches.
+
+`test_ask.py` runs with the weekly refresh: it reads both halves of the questions again, writes every answer and checks records nobody argues about.
 
 ### The Scout
 

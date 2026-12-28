@@ -16,6 +16,7 @@ CARDS = {
     'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.', '4 1 6 • 2 4'),
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'wins': ('wins/', 'How many matches did he win?', 'Every Test, ODI and T20I player, counted in the matches he won for his side.', '4 W 1 6 W 4'),
+    'ask': ('ask/', 'Ask a cricket question', 'In plain English, counted from every ball on record.', '4 • 1 6 W 2'),
     'player': ('player/', 'Look anyone up', 'Everything we know about any cricketer since 1877, in one place.', '6 1 W 4 • 2'),
     'scout': ('scout/', 'Which newcomers will last?', 'Every new Test and ODI player’s chance of a long career, with a range.', '1 • 1 4 • 6'),
     'twins': ('twins/', 'Who does he play like?', 'Every Test and ODI cricketer beside his nearest twins in any era.', '4 • 1 4 • 1'),

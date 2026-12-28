@@ -263,6 +263,9 @@
       if (take(/\b(between|only|among|by)? ?(the )?(12 |twelve )?full members?( (sides|teams|nations|only))?\b/)) q.sides = 'full';
 
       // places and countries
+      if (q.fmt === 'IPL') for (const [k, v] of Object.entries(CITY)) if ((m = s.match(new RegExp(`(?:\\b(at|in|against|v|vs|versus) )?\\b${k}\\b`))) && !['at', 'in'].includes(m[1])) {
+        s = s.replace(m[0], ` #${sides.length} `).replace(/\s+/g, ' '); sides.push({team: v, fmt: 'IPL', how: m[1]}); said.push(`“${k[0].toUpperCase() + k.slice(1)}” was read as ${v}. Say “at ${k[0].toUpperCase() + k.slice(1)}” for the ground.`);
+      }
       for (const k of groundKeys) if ((m = s.match(new RegExp(`(?:\\b(at|in) (?:the )?)?\\b${k}\\b`))) && (m[1] || GROUNDS[k] || k.includes(' '))) { q.ground = grounds.get(k); if (town.get(k) > 1) said.push(`${k[0].toUpperCase() + k.slice(1)} has had more than one ground. This is ${places.get(q.ground)[1]}, the busiest.`); s = s.replace(m[0], ' ').replace(/\s+/g, ' '); break; }
       if (take(/\bin asia(n conditions)?\b/)) q.in = 'Asia';
       for (const k of nationKeys) while ((m = s.match(new RegExp(`(?:\\b(against|v|vs|versus|in|at|to|over) )?(?:the )?\\b${k}\\b(?: (conditions|soil))?`)))) {
@@ -358,6 +361,7 @@
     function teamOnly() { return false; }
   }
 
+  const CITY = {bangalore: 'Royal Challengers Bengaluru', bengaluru: 'Royal Challengers Bengaluru', chennai: 'Chennai Super Kings', mumbai: 'Mumbai Indians', delhi: 'Delhi Capitals', kolkata: 'Kolkata Knight Riders', punjab: 'Punjab Kings', hyderabad: 'Sunrisers Hyderabad', rajasthan: 'Rajasthan Royals', lucknow: 'Lucknow Super Giants', gujarat: 'Gujarat Titans'};
   const NOTNAMES = new Set('chased chases chasing target targets season seasons series spell spells single singles double doubles triple twos threes consecutive streak between under above below less than finisher finishers anchor captain clutch chance chances century'.split(' '));
   const NICK = {murali: 'muthiah muralidaran', muralitharan: 'muthiah muralidaran', abd: 'ab de villiers', sky: 'suryakumar yadav', 'surya': 'suryakumar yadav', 'steve smith': 'steven smith', 'ab': 'ab de villiers', kp: 'kevin pietersen', 'imran': 'imran khan', 'viv': 'viv richards', 'boom boom afridi': 'shahid afridi', 'freddie flintoff': 'andrew flintoff', 'the don': 'donald bradman', 'don bradman': 'donald bradman', 'baz mccullum': 'brendon mccullum', 'thala': 'ms dhoni', 'mahi': 'ms dhoni', 'jimmy anderson': 'james anderson'};
   const PHASE = {T20: {powerplay: '1-6', middle: '7-15', death: '16-20'}, ODI: {powerplay: '1-10', middle: '11-40', death: '41-50'}};
