@@ -1,0 +1,213 @@
+{
+ "marked": "2026-12-28",
+ "last": "2026-12-21",
+ "entries": [
+  {
+   "id": "world-cup-2027",
+   "kind": "cup",
+   "title": "World Cup 2027",
+   "says": "Each side’s chance to reach the semi-finals and to win the men’s ODI World Cup.",
+   "made": "2026-12-28",
+   "upto": "2026-12-07",
+   "rule": "A side that plays in a semi-final reached it. The winner is whoever wins the final. All 20 sides count, the qualifiers’ sides too.",
+   "guess": "Equal chances: 1 in 12 for each of the ten sides already in, and the last two places shared among the ten in the Qualifier.",
+   "by": "refresh",
+   "commit": "00ecb9d",
+   "page": "world-cup/",
+   "settles": "November 2027",
+   "first": "2027-10-02",
+   "last": "2027-11-30",
+   "count": 40,
+   "settled": 0
+  },
+  {
+   "id": "scout-2026",
+   "kind": "scout",
+   "title": "The Scout: who lasts",
+   "says": "The chance each newcomer plays 30 or more internationals for a full member in five years.",
+   "made": "2026-12-21",
+   "upto": "2026-12-21",
+   "rule": "Marked yes the week he reaches 30, and no if he hasn’t by 21 December 2031. T20 internationals count only between full members. Men whose age isn’t known were given a chance for each age, so they aren’t marked.",
+   "guess": "The same chance for everyone: 43%, how many such men lasted in the years it was tested on.",
+   "by": "refresh",
+   "commit": "d14e893",
+   "page": "scout/",
+   "settles": "December 2031, or sooner for a man who gets there",
+   "note": "Three men had been on file twice. Two have the corrected chances published on 28 December 2026 and one, no newcomer after all, was taken off.",
+   "last": "2031-12-21",
+   "count": 45,
+   "settled": 0
+  },
+  {
+   "id": "careers-2026",
+   "kind": "careers",
+   "title": "Career Forecasts",
+   "says": "Each active man’s career runs in Tests, ODIs and T20 internationals at the end of every year to come, with a range that should hold 8 times in 10.",
+   "made": "2026-12-28",
+   "upto": "2026-12-17",
+   "rule": "Marked at every year’s end, 14 days later, by his career runs on the scorecards this site uses. When he has stopped, his last total goes on counting.",
+   "guess": "What he has, and as many runs a year as in his last three years.",
+   "by": "refresh",
+   "commit": "0cf8176",
+   "page": "careers/",
+   "settles": "every January from 2028",
+   "note": "Four men had been on file twice: their rows are as corrected on 28 December 2026 (commit a330db5). The odds on round numbers and side records on that page have no fixed day, so they aren’t marked here.",
+   "first": "2027-12-31",
+   "last": "2046-12-31",
+   "count": 970,
+   "settled": 0
+  },
+  {
+   "id": "records-2026",
+   "kind": "records",
+   "title": "The Record Book",
+   "says": "The chance each of 55 records has fallen by the end of 2030, 2035 and 2040.",
+   "made": "2026-12-28",
+   "upto": "2026-12-17",
+   "rule": "A record has fallen if its number is higher at the year’s end than it was on 17 December 2026, counted as scripts/records.py counts it. Equalling it isn’t enough. A person runs `records.py history` for each format and enters the result.",
+   "guess": "Matches to come as a share of all matches: the same chance for every record in a format.",
+   "by": "hand",
+   "commit": "a330db5",
+   "page": "records/",
+   "settles": "the ends of 2030, 2035 and 2040",
+   "note": "The chances for career runs in Tests and ODIs were lowered on the day they were published, to agree with Career Forecasts. These are the lowered ones.",
+   "last": "2030-12-31",
+   "count": 165,
+   "waiting": false,
+   "settled": 0
+  },
+  {
+   "id": "t20-model-2027",
+   "kind": "test",
+   "title": "Which T20 model is better in 2027?",
+   "says": "Two ways of rating T20 league players each foretell every ball of 2027. The second follows a man’s recent form and age. If it is clearly better it becomes the one behind the league rankings.",
+   "made": "2026-12-24",
+   "upto": "2026-12-21",
+   "rule": "Judged once, on all matches of the season, by the \"adjusted\" line of the score command (each league-season's mean error removed). The forecasting model replaces Model B only if its mean squared error is lower and the 90% interval of the difference, clustered by match, excludes 0. Otherwise Model B stays. Looks during the season decide nothing.",
+   "guess": "The model the rankings use now.",
+   "by": "hand",
+   "commit": "4a83dc7",
+   "settles": "January 2028",
+   "last": "2028-01-15",
+   "count": 1,
+   "waiting": false,
+   "settled": 0
+  },
+  {
+   "id": "perfect-innings",
+   "kind": "test",
+   "title": "Perfect Innings: its last chance",
+   "says": "A plan for how hard to hit in a T20, which failed two tests and was never published. Its numbers are frozen for one more.",
+   "made": "2026-12-27",
+   "upto": "2021-12-31",
+   "rule": "Once 1,500 full-length T20 international chases with an associate side, from 1 January 2027 on, are on file, the test in scripts/perfect_test.py is run once.",
+   "guess": "Sides that ignore the plan.",
+   "by": "hand",
+   "commit": "04ed73b",
+   "settles": "about the end of 2029",
+   "last": "2029-12-31",
+   "count": 1,
+   "waiting": false,
+   "settled": 0
+  },
+  {
+   "id": "2027Q1-matches",
+   "kind": "matches",
+   "title": "Every match of the quarter",
+   "says": "The chance each side wins, for any two sides that meet in Tests, T20 internationals or 11 T20 leagues. It was fixed before the quarter began, without knowing who would play whom.",
+   "made": "2026-12-28",
+   "upto": "2026-12-21",
+   "rule": "Every match on file that starts from 2027-01-01 to 2027-03-31 is marked by its result, if both sides were known on the day we froze this. No results and ties are left out, a tie settled by a Super Over too. A Test has three outcomes. A match counts for the quarter it starts in.",
+   "guess": "Past results alone (Elo) for T20s, who is at home for Tests.",
+   "by": "refresh",
+   "note": "ODIs aren’t here: their odds missed the rule we set. Tests and T20 internationals are on trial, because their ratings failed an earlier test. When a full member met an associate in 2023 to 2026 the T20 odds were too timid: we would have said 77% and it won 85%. A side with too few matches behind it, such as a new franchise, isn’t covered.",
+   "first": "2027-01-01",
+   "last": "2027-03-31",
+   "quarter": "2027Q1",
+   "settled": 0,
+   "unknown": 0,
+   "void": 0
+  },
+  {
+   "id": "2027Q1-men",
+   "kind": "men",
+   "title": "Runs and wickets in the quarter",
+   "says": "How many runs and wickets each active man makes in the quarter, over Tests, ODIs, T20 internationals between full members and 11 T20 leagues, with a range that should hold 8 times in 10.",
+   "made": "2026-12-28",
+   "upto": "2026-12-21",
+   "rule": "Marked once, on the first refresh 14 or more days after 2027-03-31, on every match on file that starts from 2027-01-01 to 2027-03-31. A man who doesn’t play has 0. Wickets are those credited to the bowler.",
+   "guess": "A quarter of what he made in the last year.",
+   "by": "refresh",
+   "first": "2027-01-01",
+   "last": "2027-03-31",
+   "quarter": "2027Q1",
+   "settled": 0
+  }
+ ],
+ "settled": 0,
+ "closer": 0,
+ "bins": [
+  [
+   0,
+   0,
+   null,
+   0
+  ],
+  [
+   10,
+   0,
+   null,
+   0
+  ],
+  [
+   20,
+   0,
+   null,
+   0
+  ],
+  [
+   30,
+   0,
+   null,
+   0
+  ],
+  [
+   40,
+   0,
+   null,
+   0
+  ],
+  [
+   50,
+   0,
+   null,
+   0
+  ],
+  [
+   60,
+   0,
+   null,
+   0
+  ],
+  [
+   70,
+   0,
+   null,
+   0
+  ],
+  [
+   80,
+   0,
+   null,
+   0
+  ],
+  [
+   90,
+   0,
+   null,
+   0
+  ]
+ ],
+ "misses": [],
+ "ranges": []
+}

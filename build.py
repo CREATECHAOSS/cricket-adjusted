@@ -3,7 +3,7 @@ import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, lost_build, player_file, player_links
+import front, ledger, lost_build, player_file, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -35,6 +35,7 @@ def facts():
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
+    out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
@@ -539,6 +540,51 @@ def lost_years_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['lost-years'])}
+</main>
+</body>
+</html>
+"""
+
+def ledger_page(body, repo):
+    """The Ledger: assets/ledger.js fetches the marks, and the frozen files of the quarter in play (scripts/ledger.py)."""
+    for asset in ('assets/theme.css', 'assets/ledger.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/ledger/{k}.json', encoding='utf-8')) for k in ('ledger', 'check'))
+    m, men = c['matches'], c['men']
+    assert not m['ODI']['passed'] and all(m[g]['passed'] for g in ('TEST', 'T20I', 'LEAGUES')) and men['runs']['passed'] and men['wkts']['passed']          # the words below say so
+    n, k = len(d['entries']), d['settled']
+    right = lambda g: f"{100 * m[g]['right']:.0f}"
+    held = [f"{100 * men[w]['all']['held']:.0f}" for w in ('runs', 'wkts')]
+    miss = lambda w, i: f"{men[w]['all']['miss'][i]:.{0 if w == 'runs' else 1}f}"
+    say = {'REPO': repo,
+           'STATE': f'{n} are in so far, and nothing has settled yet.' if not k else f'{k:,} forecasts have been marked so far.' + (' That is still few: luck can move everything below.' if k < 300 else ''),
+           'ODI': f"We tried the same method on {m['ODI']['matches']} ODIs of {m['ODI']['first']} to {m['ODI']['last']}. It came out a little closer than plain past results, but not by enough to rule out luck.",
+           'TRIAL': f"The ratings behind them failed an earlier test as a way to rank sides. As forecasts, on {m['TEST']['matches']} Tests and {m['T20I']['matches']:,} T20 internationals, they were clearly closer than the simple guess. Future matches will settle it.",
+           'MEN': f"Played back from {men['runs']['first'][:4]} to {men['runs']['last'][:4]}, the ranges held {held[0]} times in 100 for runs and {held[1]} for wickets. The middle figure was out by {miss('runs', 'forecast')} runs a man, and a quarter of his last year by {miss('runs', 'year')}. For wickets it was {miss('wkts', 'forecast')} and {miss('wkts', 'year')}."}
+    body = re.sub(r'\{\{LG_(\w+)\}\}', lambda x: say[x[1]], body)
+    full, seen = {}, collections.Counter(r[1] for r in json.load(open('data/players/links.json', encoding='utf-8')) if r[1])
+    known = {r[1]: r[0] for r in json.load(open('data/players/links.json', encoding='utf-8')) if r[0] and r[1] and seen[r[1]] == 1}
+    for e in d['entries']:
+        if e['kind'] == 'men':
+            for rows in json.load(open(f"data/ledger/frozen/{e['id']}.json", encoding='utf-8'))['men'].values():
+                full.update({r[0]: known[r[1]] for r in rows if r[1] in known})
+    files = dict(repo=repo, ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', practice=ledger.practice(),
+                 practiced=sum(m[g]['matches'] for g in ledger.GROUPS), names=full)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ledger: when we make a forecast, is it right?</title>
+<meta name="description" content="Every dated cricket forecast on this site, frozen before the matches and marked as they are played: the score so far, the biggest misses, and how each did against a simple guess.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.LEDGER = {json.dumps(files, ensure_ascii=False)};</script>
+</head>
+<body>
+{nav_html('ledger')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['ledger'])}
 </main>
 </body>
 </html>
@@ -1094,6 +1140,9 @@ if __name__ == '__main__':
     os.makedirs('world-cup', exist_ok=True)
     y = world_cup_page(open('src/world_cup_page.html', encoding='utf-8').read(), repo)
     open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('ledger', exist_ok=True)
+    y = ledger_page(open('src/ledger_page.html', encoding='utf-8').read(), repo)
+    open('ledger/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('greatest-matches', exist_ok=True)
     y = greatest_matches_page(open('src/greatest_matches_page.html', encoding='utf-8').read(), repo)
     open('greatest-matches/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

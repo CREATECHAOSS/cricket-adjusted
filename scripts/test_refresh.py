@@ -165,6 +165,8 @@ class Due(unittest.TestCase):
             self.assertEqual(due(dict(a='1', b='1', c='1'), {'b': '2026-01-04'}), [])                    # nothing new
             self.assertEqual(due(dict(a='1', b='2', c='2'), {}), ['a', 'b', 'c'])                        # never built, or it failed last time
             self.assertEqual(due(dict(a='1', b='1', c='1'), {'b': '2027-01-31'}, force=True), ['a', 'b', 'c'])
+        with mock.patch.object(ra, 'EXTRAS', {'a': dict(), 'b': dict(needs='a'), 'c': dict(needs='b')}):
+            self.assertEqual(ra.due_extras(dict(a='1', b='1', c='2'), dict(a='1', b='1', c='1'), {}, day), ['a', 'b', 'c'])      # and what those need
 
 
 class Listed(unittest.TestCase):

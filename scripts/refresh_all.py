@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'ledger/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -91,6 +91,8 @@ EXTRAS = {
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game', every=28,          # every chance in it moves a little each time: 12 MB
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],
                      files=['scripts/rain_rule.py', 'scripts/great_nerve.py', 'scripts/tournaments.py']),
+    'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
+                   writes=['data/ledger/**/*.json'], files=['scripts/ledger_model.py', 'scripts/sides.py']),
 }
 
 
@@ -286,7 +288,10 @@ def due_extras(hashes, was, when, today, force=False):
         last = when.get(x)
         return not last or (today - datetime.date.fromisoformat(last)).days >= EXTRAS[x].get('every', 0)
     due = {x for x in EXTRAS if force or hashes[x] != was.get(x) and ready(x)}
-    return [x for x in EXTRAS if x in due or any(EXTRAS[y].get('needs') == x for y in due)]
+    for x in list(due):
+        while x := EXTRAS[x].get('needs'):
+            due.add(x)
+    return [x for x in EXTRAS if x in due]
 
 
 def digest(lines, files):

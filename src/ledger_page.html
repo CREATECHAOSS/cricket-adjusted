@@ -1,0 +1,144 @@
+<!-- The Ledger: every dated forecast and its mark, drawn by assets/ledger.js from data/ledger/ (scripts/ledger.py). The rules are in scripts/ledger_model.py. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.lg{display:flex;flex-direction:column;gap:38px}
+.lg [hidden]{display:none!important}
+.lg-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lg-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.lg h3{margin:0;font:600 18px/1.3 var(--font-anthropic-serif)}
+.lg-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin:0}
+.lg-nums div{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:2px solid var(--color-border-line)}
+.lg-nums dt{font-size:14.5px;line-height:1.4;color:var(--color-fg-muted)}
+.lg-nums dd{margin:0;order:-1;font:600 38px/1.05 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.lg-two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px 40px;align-items:start}
+.lg-svg{display:block;width:100%;max-width:440px;height:auto}
+.lg-svg text{fill:var(--color-fg-muted);font:400 13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.lg-side{display:grid;gap:12px;align-content:start;line-height:1.6}
+.lg-side p{margin:0}
+.lg-seg{display:flex;flex-wrap:wrap;gap:6px}
+.lg-seg button,.lg-more{min-height:44px;padding:0 15px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:500 14px/1 var(--font-anthropic-sans);cursor:pointer}
+.lg-seg button:hover,.lg-more:hover{border-color:var(--accent)}
+.lg-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--color-bg)}
+.lg-more{align-self:flex-start}
+.lg-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.lg-pick label{display:grid;gap:5px;font-size:13.5px;color:var(--color-fg-muted)}
+.lg .lg-pick select,.lg .lg-pick input{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.lg-panel{display:grid;gap:18px;padding:22px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.lg-bar{display:flex;gap:3px;height:16px;margin-top:10px}
+.lg-bar i{display:block;border-radius:3px;background:var(--accent)}
+.lg-bar i.is-draw{background:var(--cds-chart-muted)}
+.lg-bar i.is-b{background:var(--color-fg-muted)}
+.lg-odds{display:flex;flex-wrap:wrap;gap:6px 30px;justify-content:space-between;margin:0;font-size:15px}
+.lg-odds b{display:block;font:600 30px/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.lg-scroll{overflow-x:auto}
+.lg-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.lg-scroll th,.lg-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.lg-scroll thead th{font-weight:600}
+.lg-scroll tbody th{font-weight:500}
+.lg-scroll .is-n{text-align:right}
+.lg-scroll small{color:var(--color-fg-muted);font-size:13px}
+.lg-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.lg-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;padding:12px 0;border-bottom:1px solid var(--color-border-line);line-height:1.45}
+.lg-list small{grid-column:1;color:var(--color-fg-muted);font-size:13.5px}
+.lg-list em{grid-row:1/3;grid-column:2;font:600 22px/1.1 var(--font-anthropic-serif);text-align:right;font-variant-numeric:tabular-nums}
+.lg-list em small{display:block;font:400 12.5px/1.3 var(--font-anthropic-sans)}
+.lg-all{display:grid;border-top:1px solid var(--color-border-line)}
+.lg-one{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 30px;padding:20px 0;border-bottom:1px solid var(--color-border-line);line-height:1.55}
+.lg-one p{margin:4px 0 0;max-width:64ch}
+.lg-one .lg-when{font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+.lg-when b{display:block;color:var(--color-fg);font-weight:600}
+.lg details>summary{min-height:44px;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}
+.lg details>summary::-webkit-details-marker{display:none}
+.lg details>summary::before{content:"";flex:none;border-left:9px solid var(--accent);border-block:5.5px solid transparent}
+.lg details[open]>summary::before{transform:rotate(90deg)}
+.lg-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:720px){
+  .lg-nums,.lg-two,.lg-pick,.lg-one{grid-template-columns:minmax(0,1fr)}
+  .lg-nums{gap:0}
+  .lg-nums div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 14px;align-items:center;padding:10px 0;border-top-width:1px}
+  .lg-nums dd{font-size:28px}
+  .lg-panel{padding:18px 14px}
+  .lg-odds b{font-size:25px}
+  .lg-scroll th,.lg-scroll td{padding-right:10px}
+}
+</style>
+
+<div class="tc lg" data-theme="editorial" id="lg">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Ledger</p>
+    <h1 class="tc-title">When we make a forecast, is it right?</h1>
+    <p class="tc-lede">Every dated forecast on this site, kept in one place and marked as the cricket happens. None is ever changed or taken down. <b id="lg-state">{{LG_STATE}}</b></p>
+  </header>
+  <p class="tc-note" id="lg-wait" role="status">Loading the forecasts…</p>
+
+  <section class="lg-sec" id="lg-score" hidden>
+    <h2 class="tc-h2">The score so far</h2>
+    <dl class="lg-nums" id="lg-nums"></dl>
+    <div class="lg-scroll" id="lg-table"></div>
+  </section>
+
+  <section class="lg-sec" id="lg-miss" hidden>
+    <h2 class="tc-h2">Our biggest misses</h2>
+    <div class="lg-seg" id="lg-miss-kind" role="group" aria-label="Kind of forecast"></div>
+    <ol class="lg-list" id="lg-miss-list"></ol>
+    <button type="button" class="lg-more" id="lg-miss-more">Show more</button>
+  </section>
+
+  <section class="lg-sec" id="lg-cal" hidden>
+    <h2 class="tc-h2">When we say 70%, does it happen 70% of the time?</h2>
+    <div class="lg-two">
+      <div id="lg-chart"></div>
+      <div class="lg-side" id="lg-cal-words"></div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="lg-match" hidden>
+    <h2 class="tc-h2" id="lg-match-head">This quarter’s matches</h2>
+    <p id="lg-match-say"></p>
+    <div class="lg-panel">
+      <div class="lg-seg" id="lg-group" role="group" aria-label="Kind of match"></div>
+      <div class="lg-pick">
+        <label id="lg-comp-label">League<select id="lg-comp"></select></label>
+        <label>Side<select id="lg-a"></select></label>
+        <label>Against<select id="lg-b"></select></label>
+        <label>Where<select id="lg-where"></select></label>
+      </div>
+      <div aria-live="polite">
+        <p class="lg-odds" id="lg-odds"></p>
+        <div class="lg-bar" id="lg-bar" aria-hidden="true"></div>
+      </div>
+      <p class="tc-note" id="lg-group-note"></p>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="lg-men" hidden>
+    <h2 class="tc-h2" id="lg-men-head">This quarter’s runs and wickets</h2>
+    <p>Each range should hold 8 times in 10. A lowest figure of 0 allows for the many men who don’t play.</p>
+    <div class="lg-seg" id="lg-what" role="group" aria-label="Runs or wickets"></div>
+    <div class="lg-pick" style="max-width:380px"><label>Find a man<input id="lg-q" type="search" placeholder="Joe Root" autocomplete="off"></label></div>
+    <div class="lg-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col" class="is-n">Most likely range</th><th scope="col" class="is-n">Middle</th><th scope="col" class="is-n">Simple guess</th></tr></thead><tbody id="lg-men-rows"></tbody></table></div>
+    <p class="tc-note" id="lg-men-count" role="status"></p>
+    <button type="button" class="lg-more" id="lg-men-more">Show more</button>
+  </section>
+
+  <section class="lg-sec" id="lg-every" hidden>
+    <h2 class="tc-h2">Every forecast, and how it will be marked</h2>
+    <div class="lg-all" id="lg-all"></div>
+  </section>
+
+  <section class="lg-sec">
+    <h2 class="tc-h2">How we keep it honest</h2>
+    <ul class="lg-facts">
+      <li><b>Written down first.</b> The words, the numbers and the rule for marking each forecast are published before it can come true. Its public record on GitHub shows the day.</li>
+      <li><b>Locked.</b> Each file has a fingerprint. If one letter changes, our checks fail and the site isn’t updated.</li>
+      <li><b>Marked by a program.</b> It reads the new scorecards every Monday. The Record Book and the two model tests are run by a person when their day comes, by the rule written here.</li>
+      <li><b>Always against a simple guess.</b> Being right about India beating Nepal proves nothing. The question is whether we did better than something anyone could do.</li>
+      <li><b>Why no fixtures?</b> Our source holds only finished matches. So each quarter we fix how strong every side is, which fixes the chance for any two that meet.</li>
+      <li><b>What we left out: ODIs, match by match.</b> {{LG_ODI}} So the only ODI forecast for sides here is the World Cup.</li>
+      <li><b>On trial: Tests and T20 internationals.</b> {{LG_TRIAL}}</li>
+      <li><b>Men’s runs and wickets.</b> {{LG_MEN}}</li>
+    </ul>
+    <p class="tc-note">The rules in full: <a href="https://github.com/{{LG_REPO}}/blob/main/scripts/ledger_model.py">ledger_model.py</a>. The frozen files: <a href="https://github.com/{{LG_REPO}}/tree/main/data/ledger/frozen">data/ledger/frozen</a>.</p>
+  </section>
+</div>
+<script src="../assets/ledger.js"></script>
