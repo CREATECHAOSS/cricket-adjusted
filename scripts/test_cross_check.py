@@ -149,6 +149,10 @@ class Men(unittest.TestCase):
         first = read('scout/frozen_2026-12-21.json')
         self.assertIn('Kamran Ghulam', [m[1] for m in first['men']])                                              # as first published
         self.assertIn('Kamran Ghulam', [m[1] for m in first['corrections']['men']])
+        now, was = read('scout/scout.json'), {m[1]: m[4] for m in first['men']}                                    # the list redone with every match
+        for name in ('D Ferreira', 'R Mondol'):
+            new = next(r[-1][3] for n, _, r in now['men'].values() if n == name)
+            self.assertRegex((ROOT / 'src/scout_page.html').read_text(encoding='utf-8'), f'{name}[^.]* {was[name]}% to {new}%')
 
     def test_two_men_with_one_name_stay_two(self):
         d = read('tests/tests_matchlevel.json')
