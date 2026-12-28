@@ -101,7 +101,7 @@
 .rb-next>span{flex:1 1 0;min-width:0}
 #one{scroll-margin-top:76px}
 #rb-say{display:flex;flex-direction:column;gap:10px}
-#rb-chart text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+#rb-chart text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted);paint-order:stroke;stroke:var(--color-bg);stroke-width:5px;stroke-linejoin:round}
 #rb-chart svg{display:block;width:100%;overflow:visible}
 #rb-men{display:flex;flex-direction:column;gap:8px;max-width:var(--measure)}
 #rb-men ul{margin:0;padding:0;list-style:none}
@@ -118,7 +118,7 @@
 .rb ul.rb-plain li{margin:6px 0}
 @media (max-width:640px){.rb-list button{grid-template-columns:minmax(0,1fr);gap:8px}.rb-list button{padding:14px 8px}}
 </style>
-<div class="rb" id="records-app">
+<div class="rb" id="records-app" data-theme="editorial">
   <header>
     <p class="tc-kicker">The Record Book</p>
     <h1>Bound to happen, or a freak?</h1>

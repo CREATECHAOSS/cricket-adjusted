@@ -84,6 +84,9 @@ class Published(unittest.TestCase):
                 self.assertAlmostEqual(r['now'], now[r['key']][0], 1)
                 self.assertEqual(r['fell'], int(then[r['key']][0] > now[r['key']][0] + 1e-9), r)
 
+    def test_the_page_wears_the_sites_colours(self):
+        self.assertIn('id="records-app" data-theme="editorial"', (HERE.parent / 'records' / 'index.html').read_text(encoding='utf-8'))
+
     def test_the_page_file(self):
         for f, v in PAGE['formats'].items():
             for r in v['records']:
