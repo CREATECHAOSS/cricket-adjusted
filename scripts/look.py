@@ -42,9 +42,15 @@ def press(page, name, wait=0):
 
 def home(page, shot):
     shot('top')
-    page.locator('.nav-more summary').click()
-    shot('menu')
+    menus = page.locator('.nav-more')
+    for i in range(menus.count()):
+        menus.nth(i).locator('summary').click()         # opening one shuts the last
+        assert page.locator('.nav-more[open]').count() == 1
+        box, size = menus.nth(i).locator('> div').bounding_box(), page.viewport_size
+        assert box['x'] >= 0 and box['x'] + box['width'] <= size['width'] and box['y'] + box['height'] <= size['height'], f'menu {i + 1} runs off the screen: {box}'
+        shot(f'menu{i + 1}')
     page.keyboard.press('Escape')
+    assert page.locator('.nav-more[open]').count() == 0
     page.evaluate(SCROLL)                   # pictures load as they come near the screen
     page.wait_for_timeout(1500)
     shot('all', full_page=True)
@@ -536,6 +542,15 @@ def careers(page, shot):
     page.locator('#cf-when button').nth(1).click()
     page.wait_for_timeout(500)
     shot('gill', full_page=True)
+    page.locator('.more-him a', has_text='Matches he won').click()          # follow him to another page, and on to a third
+    page.locator('.wn-name', has_text='Shubman Gill').wait_for()
+    page.locator('.more-him').scroll_into_view_if_needed()
+    page.wait_for_timeout(800)
+    shot('gill-wins')
+    page.locator('.more-him a', has_text='His Tests').click()
+    page.locator('.viz-spotlight-name', has_text='Shubman Gill').wait_for()
+    page.locator('.more-him').scroll_into_view_if_needed()
+    shot('gill-tests')
 
 
 def stat_machine(page, shot):

@@ -1,6 +1,9 @@
 """The front door: every page in one list, with the one question it answers. build.py makes the menu and the home page from it, so a new
 page is one row here, and the results at the top of the home page are read from the data files each time the site is built."""
-import datetime, html, json, math
+import datetime, html, json, math, re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 GROUPS = {'Players': ('Players', 'How good he was, how good he is, and what comes next.'),
           'Matches': ('Matches and tactics', 'Why sides win, and what they should do about it.'),
@@ -22,7 +25,7 @@ PAGES = {
                    'data/home/settle.svg', 'The danger of getting out climbs over a T20 batter’s first ten balls and stays up', 'all'),
     'selectors': ('Players', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
                   'data/home/selectors.svg', 'Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out', 'selectors'),
-    'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of 904 Tests, the greatest escapes, and odds for any position.',
+    'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over since 2004, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
              'data/home/rain.svg', 'Curves for the share of a T20 innings left, by overs left and wickets down', 'all'),
@@ -46,7 +49,7 @@ PAGES = {
 }
 FACTS = {'nerds': 'all', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
-read = lambda f: json.load(open(f'data/{f}.json', encoding='utf-8'))
+read = lambda f: json.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
 
 
 def menu(which, root='../'):
@@ -147,6 +150,16 @@ def results():
 def home_results():
     return '\n'.join(f'    <a class="card result" href="{r["page"]}/">\n      <h2>{esc(r["q"])}</h2>\n      <p class="result-big"><b>{esc(r["big"])}</b> {esc(r["what"])}</p>\n      <p class="result-range">{esc(r["range"])}</p>\n      <p>{esc(r["line"])}</p>\n'
                      f'      <span class="result-go">{esc(PAGES[r["page"]][1])}</span>\n    </a>' for r in results())
+
+
+def tried(repo):
+    """What we tried that didn't work, from data/tried.json: first the ideas that failed whole, then the parts missing from pages that passed."""
+    d, out = read('tried'), []
+    slug = lambda h: re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-')          # as GitHub names a heading's link
+    for key, title in (('ideas', 'Ideas with no page'), ('parts', 'Parts left off a page')):
+        rows = ''.join(f'      <tr><th scope="row"><a href="https://github.com/{repo}#{slug(r["readme"])}">{esc(r["name"])}</a></th><td>{esc(r["asked"])}</td><td>{esc(r["found"])}</td></tr>\n' for r in d[key])
+        out.append(f'  <h3 class="n-tried">{title}</h3>\n  <div class="n-table-wrap"><table class="n-table is-wordy">\n    <thead><tr><th scope="col">What</th><th scope="col">The question</th><th scope="col">What happened</th></tr></thead>\n    <tbody>\n{rows}    </tbody>\n  </table></div>')
+    return '\n'.join(out)
 
 
 def home_groups(games):

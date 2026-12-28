@@ -3,7 +3,7 @@ import datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front
+import front, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -98,6 +98,7 @@ def home_page(text):
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
+    body = body.replace('{{TRIED}}', front.tried(repo))
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     return f"""<!doctype html>
 <html lang="en">
@@ -759,6 +760,7 @@ if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
     known = facts()
+    player_links.write()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',

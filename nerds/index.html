@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
 <link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
-<link rel="stylesheet" href="../assets/nerds.css?v=3df14655">
+<link rel="stylesheet" href="../assets/nerds.css?v=88164fbe">
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
@@ -82,6 +82,7 @@
   <a href="#pipeline">Pipeline</a>
   <a href="#models">Models</a>
   <a href="#validation">Validation</a>
+  <a href="#tried">What failed</a>
   <a href="#traps">Traps</a>
   <a href="#limits">Limits</a>
 </nav>
@@ -409,7 +410,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 33 files</td><td class="num"><b>234</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 34 files</td><td class="num"><b>250</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -460,9 +461,43 @@
 </section>
 
 <!-- 4 ─────────────────────────────────────────────────────────── -->
+<section id="tried" aria-labelledby="h-tried">
+  <div class="n-head">
+    <p class="n-num">04 · Failed tests</p>
+    <h2 id="h-tried">What we tried that didn’t work</h2>
+    <p>A model goes on this site only if it beats a simple guess on matches it has never seen. These didn’t, so you won’t find them on a page. Each name goes to the full write-up.</p>
+  </div>
+  <h3 class="n-tried">Ideas with no page</h3>
+  <div class="n-table-wrap"><table class="n-table is-wordy">
+    <thead><tr><th scope="col">What</th><th scope="col">The question</th><th scope="col">What happened</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#living-talent-moving-ratings-dont-predict-better">Living Talent</a></th><td>Does recent form tell you how his next Test will go?</td><td>No better than his plain career record does. Allowing for his age made it slightly worse. For bowlers the gain was too small to tell from none.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-oracle-tried-not-published">The Oracle</a></th><td>Can you give the odds for an IPL season from the squads?</td><td>No. Over 13 seasons its match odds were no better than a coin’s, and its edge at naming the top four could be luck.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#test-engine-experiment-not-published">Test engine</a></th><td>Can a Test be played out by computer, draws and all?</td><td>Nearly. Innings, the share of draws and the odds of a win came out right on 384 Tests, but it couldn’t tell which Tests would be drawn.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#perfect-innings-the-best-plan-not-published">Perfect Innings</a></th><td>How hard should a side attack on each ball?</td><td>The idea held up on later seasons, but the plan built on it failed when it was tried on smaller nations’ T20Is.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#better-together-no-pair-is-more-than-its-two-men-as-far-as-anyone-can-tell">Better Together</a></th><td>Do some pairs do more than the two men apart?</td><td>None that we can show. None of 24 tests passed, and 23 of 24 famous partnerships are within what luck explains.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#how-soon-can-you-tell-not-soon-enough-to-forecast-a-test-batter">How soon can you tell?</a></th><td>What do his first few innings say about the rest?</td><td>Too little. Only 6 of 15 numbers passed and 8 were needed. A Test batter’s average was forecast no better than by his place in the order.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#era-ladder-why-there-is-no-all-time-standard">Era Ladder</a></th><td>How much better has Test batting got since 1877?</td><td>Scorecards can’t say. The answer changes from “worse” to “better” with the age you think batters peak at, and both fit equally well.</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="n-tried">Parts left off a page</h3>
+  <div class="n-table-wrap"><table class="n-table is-wordy">
+    <thead><tr><th scope="col">What</th><th scope="col">The question</th><th scope="col">What happened</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#one-cricket-how-a-bowler-is-scored-off-travels-wickets-and-batting-dont-pass">One Cricket</a></th><td>How would he bat, or take wickets, in a format he’s never played?</td><td>Only how a bowler gets scored off carries over well enough. Wickets and batting failed.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#career-forecasts-runs-pass-wickets-and-hundreds-dont">Career Forecasts</a></th><td>How many wickets and hundreds has he got left?</td><td>Wickets were forecast no better than by a simple guess, and hundreds ran too high. Only runs are on the page.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#greatest-sides">Greatest Sides</a></th><td>Which Test side and which T20I side was the greatest?</td><td>The ratings didn’t beat simpler ones on matches they’d never seen, so there are only ODI and T20 league sides.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#match-winners">Match Winners</a></th><td>Who won the most matches in T20 leagues?</td><td>The method failed there, so it covers internationals only.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-rain-rule">The Rain Rule</a></th><td>What is a fair target in an ODI?</td><td>Our rule came out ahead of the Duckworth–Lewis table, but not clearly, so the calculator is for T20s only.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selectors">The Selectors</a></th><td>Did the selectors get it wrong?</td><td>We can’t say so. The men the numbers wanted did a little better, but not by enough to rule out luck. Bowlers’ projections didn’t clearly beat a simple rule either.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#getting-in">Getting In</a></th><td>When does a batter get settled in ODIs and Tests? Do some men settle faster?</td><td>Not clearly shown, so the page is about T20s. We couldn’t show in any format that men settle in ways of their own.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
 <section id="traps" aria-labelledby="h-traps">
   <div class="n-head">
-    <p class="n-num">04 · Post-mortems</p>
+    <p class="n-num">05 · Post-mortems</p>
     <h2 id="h-traps">Statistical traps we caught, and killed</h2>
     <p>Four ways this model looked fine and was wrong. Each is the reason something in the final design exists.</p>
   </div>
@@ -511,7 +546,7 @@
 <!-- 5 ─────────────────────────────────────────────────────────── -->
 <section id="limits" aria-labelledby="h-limits">
   <div class="n-head">
-    <p class="n-num">05 · Honest caveats</p>
+    <p class="n-num">06 · Honest caveats</p>
     <h2 id="h-limits">Known limits</h2>
     <p>What the data cannot tell us, and the places where we had to approximate.</p>
   </div>

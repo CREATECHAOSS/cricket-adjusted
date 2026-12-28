@@ -1,6 +1,6 @@
 """Who is who across the pages: data/players/links.json, so a page about a player can link to him on the others.
 
-    python scripts/player_links.py
+    python scripts/player_links.py        # build.py does this too, so the links follow every refresh
 
 The pages name men in two ways ("Virat Kohli", "V Kohli") and there are namesakes. The Selectors has both a short name and an ID and Match
 Winners an ID and a full name, so those two are joined by ID. The other pages carry only the short name, and a man is joined to them only if
@@ -101,10 +101,15 @@ def build():
     return sorted(rows, key=lambda r: (r[0] or r[1], str(r[1]), str(r[3])))
 
 
-if __name__ == '__main__':
+def write():
     rows = build()
     out = ROOT / 'data/players/links.json'
     out.write_text('[' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + ']\n', encoding='utf-8', newline='\n')
+    return rows, out
+
+
+if __name__ == '__main__':
+    rows, out = write()
     print(f'{len(rows):,} men on two pages or more, {out.stat().st_size / 1024:.0f} KB')
     for who in ('Virat Kohli', 'Joe Root', 'Jasprit Bumrah', 'Muthiah Muralidaran', 'Suryakumar Yadav'):
         print([r for r in rows if r[0] == who])

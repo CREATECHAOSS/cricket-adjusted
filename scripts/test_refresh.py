@@ -108,7 +108,7 @@ class Home(unittest.TestCase):
         for tag in ('a', 'div', 'h2', 'p'):
             self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
         self.assertTrue(all(len(re.findall('<h2[ >]', c)) <= 1 for c in cards))
-        where = [c.split('href="')[1].split('"')[0] for c in cards]
+        where = [c.split('href="')[1].split('"')[0] for c in cards if '<img' in c]        # the results at the top lead to some of the same pages
         self.assertEqual(len(where), len(set(where)))
 
 
