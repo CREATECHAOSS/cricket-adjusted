@@ -33,18 +33,20 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const START = {'test-bat': 'Rahul Dravid', 'test-bowl': 'Glenn McGrath', 'odi-bat': 'Virat Kohli', 'odi-bowl': 'Muthiah Muralidaran'};
   const S = {fmt: 'test', job: 'bat', man: 0, twin: 0, list: 'card'}, got = {};
-  let d;
+  let d, ready = false, look;                                        // look: search again for what has been typed
   const get = (k) => (got[k] = got[k] || fetch(URLS[k]).then((r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return r.json(); }));
   const fail = (e) => { console.error(e); $('name').textContent = 'The figures could not be loaded'; $('line').textContent = 'Reload the page to try again.'; };
 
   function open(id) {
     const g = `${S.fmt}-${S.job}`;
+    ready = false; look();
     return get(g).then((x) => {
       if (g !== `${S.fmt}-${S.job}`) return;
       d = x;
       const was = d.men.findIndex((m) => m[ID] === id);
       choose(was >= 0 ? was : d.men.findIndex((m) => m[NAME] === START[g]), was >= 0);
       odd(); young();
+      ready = true; look();                                            // a name typed before this list had loaded
     }).catch(fail);
   }
   function choose(i, keep) {
@@ -106,7 +108,8 @@
       if (hits.length) q.setAttribute('aria-activedescendant', `tw-hit-${at}`);
     };
     const take = (n) => { if (hits[n] === undefined) return; choose(hits[n], true); $('live').textContent = d.men[S.man][NAME]; q.value = ''; hits = []; close(); };
-    q.addEventListener('input', () => { if (!d) return; hits = Twins.search(d.men, q.value); at = 0; if (q.value.trim()) show(); else close(); });
+    look = () => { hits = ready ? Twins.search(d.men, q.value) : []; at = 0; if (ready && q.value.trim()) show(); else close(); };
+    q.addEventListener('input', look);
     q.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); take(at); } else if (e.key === 'Escape') close();
       else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && hits.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length; show(); }
