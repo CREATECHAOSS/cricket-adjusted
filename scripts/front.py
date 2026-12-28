@@ -50,6 +50,8 @@ PAGES = {
                       'data/home/captains-call.svg', 'Dots for every declaration by overs left and lead, climbing together; a few were costly', 'captains'),
     'greatest-matches': ('History', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
                          'data/home/greatest-matches.svg', 'The chances through the 2019 World Cup final, swinging to the last ball and ending level', 'greatest_matches'),
+    'echoes': ('History', 'Echoes', 'When has this happened before?', 'Type any T20 or ODI score, and see the 50 real matches that looked most like it and how they ended.',
+               'data/home/echoes.svg', 'Fifty chases from the same score, over by over: the few that were won stand out among the many that weren’t', 'echoes'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
              'data/home/rain.svg', 'Curves for the share of a T20 innings left, by overs left and wickets down', 'all'),
     'grounds': ('Matches', 'The Ground Report', 'How does this ground really play?', 'Every ground with the players taken out: which are quick, which are slow, and how they’ve changed.',
@@ -110,7 +112,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'beat': ('ledger', 'greatest-matches'),
-    'paper': ('ledger', 'greatest-matches'),
+    'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),

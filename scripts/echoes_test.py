@@ -2,7 +2,7 @@
 
     python scripts/heavy.py --need 2 scripts/echoes_test.py states        # raw/every_ball -> .refresh/echoes/<FORMAT>.npz
     python scripts/heavy.py --need 2 scripts/echoes_test.py tune          # settles the weights, on matches of 2016 to 2020 only
-    python scripts/heavy.py --need 2 scripts/echoes_test.py test          # the one look at 2021 on: data/echoes/test.json
+    python scripts/heavy.py --need 2 scripts/echoes_test.py test          # the one look at 2021 on: data/echoes/result.json
 
 THE RULE
 A position is the score at the end of an over: after overs 2 to 19 of a T20 innings, every fifth over of an ODI innings, every tenth of a Test
@@ -225,7 +225,7 @@ def test():
         out[fmt] = dict(matches=len(e), positions=len(r), near=round(float(e.near.mean()), 5), plain=round(float(e.plain.mean()), 5), gap=d, forecast=bool(d[0] <= 0),
                         next=round(float(f.far.mean()), 2), next_rival=round(float(f.far_naive.mean()), 2), next_gap=g, close=round(close, 4), alike=bool(g[2] < 0 and close >= .9))
         print(fmt, json.dumps(out[fmt]), flush=True)
-    (ROOT / 'data/echoes/test.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
+    (ROOT / 'data/echoes/result.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':
