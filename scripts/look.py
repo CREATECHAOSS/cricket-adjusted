@@ -595,8 +595,29 @@ def stat_machine(page, shot):
     shot('bowlers', full_page=True)
 
 
+
+def lost_years(page, shot):
+    page.locator('#ly-test tr').first.wait_for()
+    page.wait_for_timeout(500)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#ly-q').fill('graeme pol')
+    page.wait_for_timeout(200)
+    shot('find')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(500)
+    shot('pollock')
+    page.locator('#ly-q').fill('alderman')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(300)
+    shot('refused')
+    page.locator('#ly-kind button').nth(2).click()
+    page.locator('#ly-most').scroll_into_view_if_needed()
+    shot('bans')
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

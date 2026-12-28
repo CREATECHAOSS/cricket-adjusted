@@ -3,7 +3,7 @@ import datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, player_links
+import front, lost_build, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -31,6 +31,7 @@ def facts():
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
     g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
+    out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
@@ -477,6 +478,31 @@ def wins_page(body, repo):
 </html>
 """
 
+def lost_years_page(body, repo):
+    """The Lost Years: assets/lost-years.js fetches every gap filled in, and the real record lists (scripts/lost_build.py)."""
+    for asset in ('assets/theme.css', 'assets/lost-years.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/lost-years/{k}.json?v={ver(f"data/lost-years/{k}.json")}' for k in ('lost', 'top')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lost Years: what did war, bans and absence take from Test cricketers?</title>
+<meta name="description" content="The Test runs Bradman, Hutton, Pollock and hundreds more would probably have made in the years they missed, always with a range, and tested on years we hid.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.LOST_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('lost-years')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['lost-years'])}
+</main>
+</body>
+</html>
+"""
+
 def grounds_page(body, repo):
     """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
@@ -865,6 +891,9 @@ if __name__ == '__main__':
     os.makedirs('grounds', exist_ok=True)
     u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
     open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
+    os.makedirs('lost-years', exist_ok=True)
+    y = lost_years_page(open('src/lost_years_page.html', encoding='utf-8').read(), repo)
+    open('lost-years/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))

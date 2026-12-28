@@ -24,7 +24,9 @@ Beside it `usual`, a harder rival: career average, times his side's matches, tim
 
 What practice says to expect: runs pass everywhere; wickets in `back` are close (10% ahead of `sides`, 0 to 18, and 85 in 100).
 """
+import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -122,6 +124,19 @@ def table(r):
         print(f'{kind:7s} {what} {case:5s} men {q.p.nunique():4d} real {(w * q.y).sum():6.0f} said {(w * q["mean"]).sum():6.0f} miss {(w * q.miss).sum():5.0f} | 80% holds {100 * (w * q.u.between(.1, .9)).sum():.0f} below {100 * (w * (q.u < .1)).sum():.0f} above {100 * (w * (q.u > .9)).sum():.0f} | smaller miss, %:', s, flush=True)
 
 
+def save(c, r, men):
+    """The final look's figures for the page."""
+    out = []
+    for name, g in (('all', r), ('thin', r[r.thin])):
+        for (kind, what, case), q in g.groupby(['kind', 'what', 'case'], sort=False):
+            w = q.weight / q.weight.sum()
+            out.append(dict(who=name, matches=kind, what=what, case=case, men=int(q.p.nunique()), real=round(float((w * q.y).sum())), said=round(float((w * q['mean']).sum())), holds=round(100 * float((w * q.u.between(.1, .9)).sum())),
+                            **{h: [round(float(x)) for x in ratio(q.miss, q['m_' + h], q.weight, q.p)] for h in HOW}))
+    path = Path(__file__).resolve().parent.parent / 'data' / 'lost-years' / 'test.json'
+    path.parent.mkdir(exist_ok=True)
+    path.write_text('{"men": %d, "rows": [\n' % len(men) + ',\n'.join(map(json.dumps, out)) + '\n]}\n', encoding='utf-8', newline='\n')
+
+
 def groups(c, r):
     """The kinds of men the page is about, each on its own: few Tests to go on, regulars, and the best."""
     q = r[(r.kind == 'known')]
@@ -150,4 +165,4 @@ if __name__ == '__main__':
         table(r), groups(c, r), trap(c, a)
     elif sys.argv[1] == 'final':
         r = judge(c, a, b)
-        table(r), groups(c, r), trap(c, b)
+        table(r), groups(c, r), trap(c, b), save(c, r, b)

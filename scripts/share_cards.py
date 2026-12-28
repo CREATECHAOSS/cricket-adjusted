@@ -17,6 +17,7 @@ CARDS = {
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'wins': ('wins/', 'How many matches did he win?', 'Every Test, ODI and T20I player, counted in the matches he won for his side.', '4 W 1 6 W 4'),
     'grounds': ('grounds/', 'How does the ground really play?', 'Every ground with the players taken out, and its myths on trial.', '4 • 1 6 W •'),
+    'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),
     'sides': ('sides/', 'Which side was the greatest?', 'Every ODI and T20 league side, rated match by match against its own time.', '4 6 W 1 4 W'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),
     'last-over': ('last-over/', 'Six balls left. Can you finish it?', 'Bat through the last over of a real IPL chase, in 3D.', '1 6 • 4 6 6'),

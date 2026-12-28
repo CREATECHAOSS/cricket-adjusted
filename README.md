@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
@@ -114,6 +115,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
+| `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
@@ -780,6 +782,43 @@ python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK practice power
 python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK final
 python scripts/heavy.py --need 2.5 scripts/attack_why.py WORK
 ```
+
+### The Lost Years: what wars, bans and absence took
+
+What would Bradman have made without the war, or Graeme Pollock without isolation? `scripts/lost_model.py` fills any gap of 3 to 8 calendar years in a Test career, always with a range. Page: `lost-years/`.
+
+**The model.** First his level: what he made a match in the known years, nearest years counting most, allowing for his age then and now (each man against himself), for how high the scoring was, and pulled a little towards the average. Then a forest looks through hidden stretches of other men's real careers for the ones most like him, by age, level, form, length of the gap, how much of his side's cricket he played, and what came after. Each gives one draw: the share of his side's matches that man really played, and what he really made against his own level. So men who were dropped, hurt or finished are in the range too.
+
+**The trap: who came back.** Men who return after a gap are the ones who were still good. With five years hidden, they had played 58% of their side's matches in those years; everyone who might have played, 20%; those who never returned, 11%. So three cases are learnt and judged apart: *back* (he returned, and that record is used), *gone* (his side played on and he didn't return) and *blind* (nothing later is used: he died, or nobody could have picked him).
+
+**The test.** The rule is in `lost_test.py`, committed (`1a3e90c`) after practising on half of all Test men and before the one look at the other 1,559. To be shown, a figure had to miss by less than two simple ways, each with its whole 95% range above nothing, and its 80% ranges had to hold 74 to 86 times in 100. Both simple ways were first given their best multiplier.
+
+| Hidden years, second half of men | Miss smaller than his average × matches missed | Than his years either side | Than average × matches × his usual share | 80% ranges held |
+|---|---|---|---|---|
+| Runs, men who came back | 16% (7 to 24) | 13% (7 to 19) | 3% (−4 to 10) | 85 |
+| Runs, men who never did | 48% (44 to 53) | 17% (13 to 20) | 25% (21 to 30) | 81 |
+| Runs, not knowing which | 33% (29 to 37) | 20% (16 to 23) | 24% (20 to 28) | 82 |
+| **Wickets, men who came back: failed** | 22% (11 to 32) | 7% (−2 to 15) | 6% (−1 to 12) | 86 |
+| Wickets, men who never did | 58% (53 to 64) | 18% (14 to 23) | 25% (20 to 31) | 83 |
+| Wickets, not knowing which | 41% (36 to 46) | 18% (14 to 22) | 21% (16 to 25) | 85 |
+
+- **Returning bowlers get no wickets on the page**, because that line failed.
+- **For batters who came back, a careful simple sum is about as good.** The column with his usual share was reported beside the rule. What the model adds there is the range.
+- **When the side's matches are guessed too** (wars, shut-outs) runs still pass everywhere: 7% (1 to 13) ahead of the closer rival for men who came back, 84 in 100. Guesses use the side's rate before and after, or for a side shut out its rate before and how much the others played.
+- **Three to nine Tests are enough for a wide range** (81 in 100, 17% ahead). Under three, no figure.
+- **The very best are slightly underdone.** Batters on 70 or more runs a match really made 1,737 in the hidden years where the model's average was 1,400 (not knowing whether they came back). Their ranges still held 84 in 100.
+
+**What it says.** Hutton lost 3,900 runs (2,200 to 6,300), Bradman 3,200 (1,800 to 5,100), Hammond 3,100 (1,300 to 5,200), and the middle of each range takes him past 10,000. For Barry Richards (four Tests) it is 1,500 with a range from 300 to 3,200: that is how little is known.
+
+**The gaps.** Years are calendar years with no Test. For the wars, only 1915–19 and 1940–45 count as matches lost. South Africans get their first eight years out, because further ahead was never tested. India had no Tests from 1937 to 1945, nine years, so nobody there can be filled in. World Series Cricket was too short. Every other gap of 3 to 8 years while a man's side played on is listed as "missing". Reasons are given only where a public source confirmed them, and each is linked; other causes of death among men who didn't return weren't checked. First-class records aren't on file.
+
+```sh
+python scripts/heavy.py --need 2 scripts/lost_test.py practice
+python scripts/heavy.py --need 2 scripts/lost_test.py final        # the figures above, in data/lost-years/test.json
+python scripts/heavy.py --need 2 scripts/lost_build.py             # the page's data, taught on every man
+```
+
+The gaps are history, so the weekly refresh doesn't refill them. The record lists are redone by every build.
 
 ### Frozen T20 forecasts
 
