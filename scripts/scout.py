@@ -19,6 +19,8 @@ league: uncapped, first seen in a T20 league in the last three years) only if, o
   2. its chances miss by less (log-loss) than each simple way's do, and clearly less than giving everyone the same chance: 95% range above zero;
   3. the average chance it gave is within a third of the share who made it.
 The page is built if `est` or `star` passes for the young. Any group or question that fails is named on the page and has no figures of its own there.
+Corrected after the held-out years were opened: the first scoring also counted ODIs for associate countries, against the words "for a full member"
+above. Both scorings are kept (test_final.json, test_final_first.json) and the README gives both.
 Building years: 1995-2010 (league 2010-2014). Held out: 2013-2022 (league 2017-2022), whose five years end in December 2026. No man is in both.
 """
 import json

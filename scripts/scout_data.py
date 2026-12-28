@@ -15,6 +15,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from cricsheet_io import FULL_MEMBERS
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / '.refresh' / 'selectors'
 LONG = ('TEST', 'ODI')
@@ -24,9 +26,12 @@ GOOD = 15                                  # internationals he must play in thos
 PRIOR = 15                                 # matches of nothing added to a record before it is read
 
 
-def load():
+def load(full=True):
+    """full: international matches for the twelve full members only. False is the first scoring, which counted associates' ODIs by mistake."""
     a, p, who = (pd.read_parquet(SRC / f'{n}.parquet') for n in ('apps', 'perf', 'people'))
     a = a.drop_duplicates(['fmt', 'comp', 'date', 'pid'])
+    if full:
+        a, p = (d[(d.fmt == 'LEAGUE') | d.team.isin(FULL_MEMBERS)].reset_index(drop=True) for d in (a, p))
     for d in (a, p):
         d['t'] = pd.to_datetime(d.date)
         d['day'] = d.t.dt.year + (d.t.dt.dayofyear - 1) / 366

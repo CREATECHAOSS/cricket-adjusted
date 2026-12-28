@@ -1,0 +1,125 @@
+<!-- The Scout: which newcomers to international cricket will last. assets/scout.js runs the page from data/scout/scout.json
+     (scripts/scout_data.py, scripts/scout.py, scripts/scout_ages.py, scripts/scout_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.sc{--c1:#B5432A;--ok:#2F7D4F;gap:22px}
+@media (prefers-color-scheme:dark){.sc{--c1:#D9583A;--ok:#5DB27F}}
+.sc small{color:var(--color-fg-muted);font-weight:400}
+.sc button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sc-find{position:relative;max-width:340px;margin-top:12px}
+.sc-find input{width:100%;height:36px;box-sizing:border-box}
+.sc-find ul{position:absolute;z-index:12;top:40px;left:0;right:0;margin:0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.sc-find li{padding:7px 10px;border-radius:7px;font-size:13.5px;cursor:pointer}
+.sc-find li[aria-selected=true],.sc-find li:hover{background:var(--accent-soft)}
+.sc-find li small{display:block;font-size:12px}
+.sc-name{font-family:var(--font-anthropic-serif);font-size:27px;font-weight:600;line-height:1.15;margin:16px 0 0}
+.sc-says{margin:4px 0 0;font-size:14.5px;line-height:1.5;max-width:var(--measure)}
+.sc-chart{margin-top:12px;max-width:620px}
+.sc-chart svg{display:block;width:100%;height:auto}
+.sc-chart text{font-size:12.5px;fill:var(--color-fg-muted)}
+.sc-chart text.is-big{font-size:14px;font-weight:600;fill:var(--color-fg)}
+.sc-list{margin:0;padding:0;list-style:none}
+.sc-list li{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.4em minmax(0,11em);gap:2px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-border-line);font-size:14px}
+.sc-list small{display:block;font-size:12px;line-height:1.4}
+.sc-link{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.sc-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.sc-bar{position:relative;height:16px;border-radius:4px;background:color-mix(in srgb,var(--color-fg) 6%,transparent)}
+.sc-bar i{position:absolute;top:6px;height:4px;border-radius:2px;background:var(--c1);opacity:.4}
+.sc-bar b{position:absolute;top:2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c1)}
+.sc-num{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.sc-end{font-size:12.5px;line-height:1.4;color:var(--color-fg-muted)}
+.sc-end b{color:var(--ok)}
+.sc-more{align-self:flex-start;margin-top:12px}
+.sc-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px}
+.sc-two .sc-list li{grid-template-columns:minmax(0,1fr) 3.4em}
+.sc .tc-table td,.sc .tc-table th{white-space:normal}
+.sc .tc-table tbody th{text-transform:none;letter-spacing:0;font-size:13.5px;line-height:1.35;color:var(--color-fg);padding-block:7px}
+.sc .tc-table tbody th small{display:block;font-size:12px}
+@media (max-width:760px){
+  .sc-two{grid-template-columns:minmax(0,1fr)}
+  .sc-list li{grid-template-columns:minmax(0,1fr) 3.4em}
+  .sc-list .sc-bar{grid-column:1/-1;grid-row:2}
+  .sc-list .sc-end{grid-column:1/-1}
+  .sc-find{max-width:none}
+  .sc .tc-table :is(th,td){padding-inline:6px;font-size:12.5px}
+}
+</style>
+
+<div class="tc sc" data-theme="editorial" id="sc">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Scout · Matches to {{scout.through}}</p>
+    <h1 class="tc-title">Which newcomers will last?</h1>
+    <p class="tc-lede">Every man capped in Tests or ODIs in the last three years, and his chance of playing 30 more internationals in the next five. The same forecast is shown as it would have stood each January since 1995, beside what happened.</p>
+  </header>
+  <p class="tc-vh" id="sc-live" role="status" aria-live="polite"></p>
+
+  <section class="tc-card" id="sc-man">
+    <div id="sc-about">
+      <h2 class="tc-h2">What would it have said about him?</h2>
+      <div class="sc-find"><input class="tc-search" id="sc-q" type="text" role="combobox" aria-expanded="false" aria-controls="sc-hits" aria-autocomplete="list" placeholder="Find a player capped since 1992" aria-label="Find a player" autocomplete="off" spellcheck="false"><ul id="sc-hits" role="listbox" aria-label="Players" hidden></ul></div>
+      <h3 class="sc-name" id="sc-name">Loading…</h3><p class="sc-says" id="sc-line"></p>
+    </div>
+    <div class="sc-chart" id="sc-chart"></div>
+    <p class="tc-note" id="sc-under"></p>
+  </section>
+
+  <section class="tc-card" id="today">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Today’s newcomers</h2>
+      <p class="tc-note" id="sc-today-note"></p>
+    </div>
+      <div class="tc-controls">
+        <div class="tc-seg" id="sc-group" role="group" aria-label="Which men"><button type="button" data-g="young" aria-pressed="true">Under 24</button><button type="button" data-g="late" aria-pressed="false">24 and over</button><button type="button" data-g="blank" aria-pressed="false">Age not on file</button></div>
+        <label class="tc-field" id="sc-age-box" hidden>If he’s <select class="dash-select" id="sc-age" aria-label="His age"></select></label>
+      </div>
+    </div>
+    <ul class="sc-list" id="sc-today"></ul>
+    <button type="button" class="tc-btn sc-more" id="sc-more" hidden>Show all</button>
+  </section>
+
+  <section class="tc-card" id="past">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">The same list, years ago</h2>
+      <p class="tc-note" id="sc-past-note"></p>
+    </div>
+      <div class="tc-controls"><label class="tc-field">1 January <select class="dash-select" id="sc-year" aria-label="Year"></select></label></div>
+    </div>
+    <ul class="sc-list" id="sc-past"></ul>
+    <button type="button" class="tc-btn sc-more" id="sc-past-more" hidden>Show all</button>
+  </section>
+
+  <section class="tc-card" id="misses">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Its worst misses</h2>
+      <p class="tc-note">Men under 24, from the years it was tested on (2013 to 2022).</p>
+    </div></div>
+    <div class="sc-two">
+      <div><h3 class="tc-h3">Said he’d last. He didn’t.</h3><ul class="sc-list" id="sc-high"></ul></div>
+      <div><h3 class="tc-h3">Said he wouldn’t. He did.</h3><ul class="sc-list" id="sc-low"></ul></div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Could anyone have known?</h2>
+      <p class="tc-note">Who’d last, partly. Which of the young would become stars, no better than by counting caps. The rule was written down before 2013 to 2022 was looked at, once.</p>
+    </div></div>
+    <p class="tc-p">Take one man who made it and one who didn’t. How often did each way rank them the right way round? Guessing gets 50 in 100.</p>
+    <div class="tc-wrap"><table class="tc-table" id="sc-test"></table></div>
+    <p class="tc-p"><b>Being the youngest says little by itself.</b> Among men already capped before 24, ranking them by age was close to guessing. Playing often, for a side with plenty of matches, says most.</p>
+    <p class="tc-p"><b>Will he be picked isn’t the same as will he be good.</b> This forecasts who keeps being chosen. Among those who were, it couldn’t clearly tell who’d play best, so there’s no figure for that.</p>
+    <p class="tc-p"><b>League players who haven’t been capped aren’t here.</b> We tried it on 1,508 of them and it failed. Only 16 became stars.</p>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>What it reads.</b> His age, how often he has played and lately, his share of his side’s matches, how many matches his side plays, the formats he’s been capped in, and what his batting and bowling were worth against others in the same matches, leagues included. A short record is pulled towards the ordinary.</p>
+    <p class="tc-p"><b>Lasting</b> means 30 or more internationals for a full member in five years, all formats together. T20Is count only when both sides are full members. <b>A star</b> has lasted and was among the world’s 20 best batters or 20 best bowlers in a format over those five years, by runs added. Star chances are shown for men of 24 and over only, because that’s where they passed.</p>
+    <p class="tc-p"><b>No looking ahead.</b> Each January’s chances come from careers whose five years had already ended. The years before 2013 were used to build it, so its record there flatters it.</p>
+    <p class="tc-p"><b>The range</b> is how far the chance moves when the past careers it learned from are drawn again. It’s about the forecast, not a promise about the man.</p>
+    <p class="tc-p"><b>Ages.</b> Most men capped since March 2024 have no birth date in our files. We don’t guess: pick an age and see his chance. For uncapped league players, having a birth date on file is itself a sign he was capped later, so it was never used.</p>
+    <p class="tc-p"><b>Beside Career Forecasts.</b> <a href="../careers/">That page</a> plays every active man’s career forward for his runs. This one asks a yes or no question about newcomers only, from different facts, so the two can disagree about a man.</p>
+    <p class="tc-p"><b>To be marked.</b> Today’s list is saved with its date and won’t be changed. We’ll mark it in December 2031.</p>
+  </details>
+</div>
+<script src="../assets/scout.js"></script>

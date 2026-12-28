@@ -2,76 +2,76 @@
  {
   "group": "young",
   "target": "est",
-  "men": 536,
-  "rows": 1192,
-  "made": 252,
-  "said": 0.436,
-  "happened": 0.4294,
+  "men": 452,
+  "rows": 1009,
+  "made": 238,
+  "said": 0.4531,
+  "happened": 0.4849,
   "auc": {
-   "model": 0.745,
-   "youngest": 0.512,
-   "record so far": 0.564,
-   "matches so far": 0.712,
-   "formats capped in": 0.664,
-   "the same for all": 0.51
+   "model": 0.741,
+   "youngest": 0.539,
+   "record so far": 0.579,
+   "matches so far": 0.695,
+   "formats capped in": 0.624,
+   "the same for all": 0.519
   },
   "loss": {
-   "model": 0.5831,
-   "youngest": 0.6925,
-   "record so far": 0.7283,
-   "matches so far": 0.6548,
-   "formats capped in": 0.6854,
-   "the same for all": 0.7291
+   "model": 0.5985,
+   "youngest": 0.6963,
+   "record so far": 0.7652,
+   "matches so far": 0.6935,
+   "formats capped in": 0.7296,
+   "the same for all": 0.7636
   },
   "lead": {
    "youngest": {
     "auc": [
-     0.1844,
-     0.2799
+     0.1516,
+     0.253
     ],
     "loss": [
-     0.0817,
-     0.1367
+     0.0679,
+     0.1269
     ]
    },
    "record so far": {
     "auc": [
-     0.1338,
-     0.2253
+     0.112,
+     0.2139
     ],
     "loss": [
-     0.104,
-     0.1844
+     0.1238,
+     0.2077
     ]
    },
    "matches so far": {
     "auc": [
-     0.0141,
-     0.0531
+     0.0237,
+     0.0666
     ],
     "loss": [
-     0.044,
-     0.0998
+     0.0665,
+     0.1227
     ]
    },
    "formats capped in": {
     "auc": [
-     0.0448,
-     0.1165
+     0.081,
+     0.1519
     ],
     "loss": [
-     0.0679,
-     0.1367
+     0.0966,
+     0.1653
     ]
    },
    "the same for all": {
     "auc": [
-     0.1823,
-     0.2829
+     0.1668,
+     0.2772
     ],
     "loss": [
-     0.1054,
-     0.1836
+     0.1231,
+     0.2046
     ]
    }
   },
@@ -80,310 +80,310 @@
  {
   "group": "late",
   "target": "est",
-  "men": 925,
-  "rows": 2199,
-  "made": 241,
-  "said": 0.2308,
-  "happened": 0.2234,
+  "men": 685,
+  "rows": 1568,
+  "made": 222,
+  "said": 0.2661,
+  "happened": 0.282,
   "auc": {
-   "model": 0.849,
-   "youngest": 0.716,
-   "record so far": 0.645,
-   "matches so far": 0.773,
-   "formats capped in": 0.686,
-   "the same for all": 0.522
-  },
-  "loss": {
-   "model": 0.3783,
-   "youngest": 0.481,
-   "record so far": 0.5194,
-   "matches so far": 0.4654,
-   "formats capped in": 0.494,
-   "the same for all": 0.5415
-  },
-  "lead": {
-   "youngest": {
-    "auc": [
-     0.1013,
-     0.1661
-    ],
-    "loss": [
-     0.0811,
-     0.1246
-    ]
-   },
-   "record so far": {
-    "auc": [
-     0.1635,
-     0.2462
-    ],
-    "loss": [
-     0.1203,
-     0.1626
-    ]
-   },
-   "matches so far": {
-    "auc": [
-     0.0554,
-     0.0984
-    ],
-    "loss": [
-     0.0716,
-     0.1028
-    ]
-   },
-   "formats capped in": {
-    "auc": [
-     0.129,
-     0.1971
-    ],
-    "loss": [
-     0.0968,
-     0.1359
-    ]
-   },
-   "the same for all": {
-    "auc": [
-     0.2798,
-     0.3733
-    ],
-    "loss": [
-     0.1411,
-     0.1869
-    ]
-   }
-  },
-  "passed": true
- },
- {
-  "group": "young",
-  "target": "star",
-  "men": 536,
-  "rows": 1192,
-  "made": 82,
-  "said": 0.1622,
-  "happened": 0.1262,
-  "auc": {
-   "model": 0.735,
-   "youngest": 0.479,
+   "model": 0.822,
+   "youngest": 0.677,
    "record so far": 0.64,
-   "matches so far": 0.685,
-   "formats capped in": 0.634,
-   "the same for all": 0.514
+   "matches so far": 0.751,
+   "formats capped in": 0.648,
+   "the same for all": 0.535
   },
   "loss": {
-   "model": 0.3372,
-   "youngest": 0.3933,
-   "record so far": 0.3644,
-   "matches so far": 0.3537,
-   "formats capped in": 0.3658,
-   "the same for all": 0.3795
+   "model": 0.4455,
+   "youngest": 0.5595,
+   "record so far": 0.5719,
+   "matches so far": 0.5203,
+   "formats capped in": 0.5655,
+   "the same for all": 0.5954
   },
   "lead": {
    "youngest": {
     "auc": [
-     0.178,
-     0.3314
+     0.1086,
+     0.1843
     ],
     "loss": [
-     0.031,
-     0.0796
+     0.088,
+     0.1417
     ]
    },
    "record so far": {
     "auc": [
-     0.0296,
-     0.1561
+     0.1391,
+     0.2272
     ],
     "loss": [
-     0.0026,
-     0.0534
+     0.1016,
+     0.1521
     ]
    },
    "matches so far": {
     "auc": [
-     0.0185,
-     0.0836
+     0.0486,
+     0.0944
     ],
     "loss": [
-     -0.0013,
-     0.0366
+     0.0548,
+     0.0939
     ]
    },
    "formats capped in": {
     "auc": [
-     0.0514,
-     0.149
+     0.1388,
+     0.2127
     ],
     "loss": [
-     0.0073,
-     0.0516
+     0.0951,
+     0.1438
     ]
    },
    "the same for all": {
     "auc": [
-     0.1325,
-     0.3119
+     0.2345,
+     0.3422
     ],
     "loss": [
-     0.014,
-     0.0729
+     0.1223,
+     0.179
     ]
    }
   },
   "passed": true
  },
  {
-  "group": "late",
+  "group": "young",
   "target": "star",
-  "men": 925,
-  "rows": 2199,
+  "men": 452,
+  "rows": 1009,
   "made": 82,
-  "said": 0.1001,
-  "happened": 0.0732,
+  "said": 0.1742,
+  "happened": 0.1486,
   "auc": {
-   "model": 0.878,
-   "youngest": 0.702,
-   "record so far": 0.761,
-   "matches so far": 0.811,
-   "formats capped in": 0.771,
-   "the same for all": 0.519
+   "model": 0.705,
+   "youngest": 0.465,
+   "record so far": 0.629,
+   "matches so far": 0.657,
+   "formats capped in": 0.571,
+   "the same for all": 0.478
   },
   "loss": {
-   "model": 0.184,
-   "youngest": 0.2497,
-   "record so far": 0.2503,
-   "matches so far": 0.2337,
-   "formats capped in": 0.2393,
-   "the same for all": 0.2717
+   "model": 0.3812,
+   "youngest": 0.4313,
+   "record so far": 0.4082,
+   "matches so far": 0.4012,
+   "formats capped in": 0.4183,
+   "the same for all": 0.4235
   },
   "lead": {
    "youngest": {
     "auc": [
-     0.1308,
-     0.2196
+     0.1615,
+     0.3194
     ],
     "loss": [
-     0.046,
-     0.0858
+     0.0243,
+     0.0758
     ]
    },
    "record so far": {
     "auc": [
-     0.0755,
-     0.165
+     0.0098,
+     0.1429
     ],
     "loss": [
-     0.0512,
-     0.0815
+     0.0013,
+     0.0546
     ]
    },
    "matches so far": {
     "auc": [
-     0.0359,
-     0.1003
-    ],
-    "loss": [
-     0.0377,
-     0.0616
-    ]
-   },
-   "formats capped in": {
-    "auc": [
-     0.0742,
-     0.1433
-    ],
-    "loss": [
-     0.0407,
-     0.0715
-    ]
-   },
-   "the same for all": {
-    "auc": [
-     0.2957,
-     0.4208
-    ],
-    "loss": [
-     0.0676,
-     0.1084
-    ]
-   }
-  },
-  "passed": false
- },
- {
-  "group": "young",
-  "target": "good",
-  "men": 330,
-  "rows": 683,
-  "made": 72,
-  "said": 0.2186,
-  "happened": 0.1904,
-  "auc": {
-   "model": 0.668,
-   "youngest": 0.446,
-   "record so far": 0.627,
-   "matches so far": 0.607,
-   "formats capped in": 0.557,
-   "the same for all": 0.476
-  },
-  "loss": {
-   "model": 0.4542,
-   "youngest": 0.4961,
-   "record so far": 0.4709,
-   "matches so far": 0.4781,
-   "formats capped in": 0.4835,
-   "the same for all": 0.4881
-  },
-  "lead": {
-   "youngest": {
-    "auc": [
-     0.1273,
-     0.3143
-    ],
-    "loss": [
-     0.021,
-     0.0632
-    ]
-   },
-   "record so far": {
-    "auc": [
-     -0.0082,
-     0.0909
+     0.017,
+     0.0831
     ],
     "loss": [
      0.0018,
-     0.0319
-    ]
-   },
-   "matches so far": {
-    "auc": [
-     0.0058,
-     0.1139
-    ],
-    "loss": [
-     0.0055,
-     0.0431
+     0.0407
     ]
    },
    "formats capped in": {
     "auc": [
-     0.0434,
-     0.1755
+     0.0825,
+     0.1847
     ],
     "loss": [
-     0.0098,
-     0.0492
+     0.0136,
+     0.0611
     ]
    },
    "the same for all": {
     "auc": [
-     0.0915,
-     0.2847
+     0.1385,
+     0.3155
     ],
     "loss": [
      0.0125,
-     0.0568
+     0.0747
+    ]
+   }
+  },
+  "passed": true
+ },
+ {
+  "group": "late",
+  "target": "star",
+  "men": 685,
+  "rows": 1568,
+  "made": 82,
+  "said": 0.1189,
+  "happened": 0.0988,
+  "auc": {
+   "model": 0.85,
+   "youngest": 0.652,
+   "record so far": 0.746,
+   "matches so far": 0.789,
+   "formats capped in": 0.709,
+   "the same for all": 0.476
+  },
+  "loss": {
+   "model": 0.2329,
+   "youngest": 0.3116,
+   "record so far": 0.3002,
+   "matches so far": 0.2848,
+   "formats capped in": 0.3014,
+   "the same for all": 0.3264
+  },
+  "lead": {
+   "youngest": {
+    "auc": [
+     0.1506,
+     0.2505
+    ],
+    "loss": [
+     0.053,
+     0.1062
+    ]
+   },
+   "record so far": {
+    "auc": [
+     0.0592,
+     0.1521
+    ],
+    "loss": [
+     0.048,
+     0.087
+    ]
+   },
+   "matches so far": {
+    "auc": [
+     0.0299,
+     0.0961
+    ],
+    "loss": [
+     0.0378,
+     0.0669
+    ]
+   },
+   "formats capped in": {
+    "auc": [
+     0.0991,
+     0.1853
+    ],
+    "loss": [
+     0.0487,
+     0.0885
+    ]
+   },
+   "the same for all": {
+    "auc": [
+     0.3095,
+     0.4393
+    ],
+    "loss": [
+     0.0682,
+     0.1199
+    ]
+   }
+  },
+  "passed": true
+ },
+ {
+  "group": "young",
+  "target": "good",
+  "men": 298,
+  "rows": 623,
+  "made": 67,
+  "said": 0.2199,
+  "happened": 0.1935,
+  "auc": {
+   "model": 0.676,
+   "youngest": 0.433,
+   "record so far": 0.625,
+   "matches so far": 0.605,
+   "formats capped in": 0.537,
+   "the same for all": 0.469
+  },
+  "loss": {
+   "model": 0.4564,
+   "youngest": 0.5012,
+   "record so far": 0.4737,
+   "matches so far": 0.4827,
+   "formats capped in": 0.4899,
+   "the same for all": 0.4927
+  },
+  "lead": {
+   "youngest": {
+    "auc": [
+     0.1457,
+     0.3372
+    ],
+    "loss": [
+     0.0227,
+     0.0659
+    ]
+   },
+   "record so far": {
+    "auc": [
+     -0.0,
+     0.1043
+    ],
+    "loss": [
+     0.0024,
+     0.0327
+    ]
+   },
+   "matches so far": {
+    "auc": [
+     0.0121,
+     0.1302
+    ],
+    "loss": [
+     0.0083,
+     0.0451
+    ]
+   },
+   "formats capped in": {
+    "auc": [
+     0.0674,
+     0.214
+    ],
+    "loss": [
+     0.014,
+     0.0537
+    ]
+   },
+   "the same for all": {
+    "auc": [
+     0.0991,
+     0.3094
+    ],
+    "loss": [
+     0.0138,
+     0.0591
     ]
    }
   },
@@ -392,76 +392,76 @@
  {
   "group": "late",
   "target": "good",
-  "men": 322,
-  "rows": 641,
-  "made": 92,
-  "said": 0.202,
-  "happened": 0.2484,
+  "men": 278,
+  "rows": 553,
+  "made": 83,
+  "said": 0.2061,
+  "happened": 0.2554,
   "auc": {
-   "model": 0.699,
-   "youngest": 0.535,
-   "record so far": 0.669,
-   "matches so far": 0.618,
-   "formats capped in": 0.603,
-   "the same for all": 0.504
+   "model": 0.715,
+   "youngest": 0.516,
+   "record so far": 0.679,
+   "matches so far": 0.643,
+   "formats capped in": 0.574,
+   "the same for all": 0.453
   },
   "loss": {
-   "model": 0.5105,
-   "youngest": 0.5701,
-   "record so far": 0.5411,
-   "matches so far": 0.5504,
-   "formats capped in": 0.5551,
-   "the same for all": 0.5662
+   "model": 0.5121,
+   "youngest": 0.5816,
+   "record so far": 0.5479,
+   "matches so far": 0.5549,
+   "formats capped in": 0.5663,
+   "the same for all": 0.5764
   },
   "lead": {
    "youngest": {
     "auc": [
-     0.0916,
-     0.2344
+     0.1229,
+     0.2693
     ],
     "loss": [
-     0.0265,
-     0.0931
+     0.0349,
+     0.1068
     ]
    },
    "record so far": {
     "auc": [
-     -0.0223,
-     0.0826
+     -0.0138,
+     0.0856
     ],
     "loss": [
-     0.0034,
-     0.0568
+     0.0095,
+     0.064
     ]
    },
    "matches so far": {
     "auc": [
-     0.028,
-     0.1323
+     0.014,
+     0.1246
     ],
     "loss": [
-     0.0134,
-     0.0657
+     0.0163,
+     0.0702
     ]
    },
    "formats capped in": {
     "auc": [
-     0.0275,
-     0.1582
+     0.0686,
+     0.2115
     ],
     "loss": [
-     0.0143,
-     0.074
+     0.0239,
+     0.0868
     ]
    },
    "the same for all": {
     "auc": [
-     0.0997,
-     0.2852
+     0.1702,
+     0.3529
     ],
     "loss": [
-     0.0218,
-     0.0897
+     0.0301,
+     0.1019
     ]
    }
   },
@@ -470,64 +470,64 @@
  {
   "group": "league",
   "target": "picked",
-  "men": 192,
-  "rows": 408,
+  "men": 194,
+  "rows": 413,
   "made": 30,
-  "said": 0.1537,
-  "happened": 0.1536,
+  "said": 0.1523,
+  "happened": 0.1521,
   "auc": {
-   "model": 0.583,
-   "record so far": 0.48,
-   "matches so far": 0.461,
-   "in the IPL": 0.529,
-   "the same for all": 0.417
+   "model": 0.587,
+   "record so far": 0.473,
+   "matches so far": 0.465,
+   "in the IPL": 0.532,
+   "the same for all": 0.42
   },
   "loss": {
-   "model": 0.4264,
-   "record so far": 0.4337,
-   "matches so far": 0.4312,
-   "in the IPL": 0.4264,
-   "the same for all": 0.4323
+   "model": 0.4232,
+   "record so far": 0.4319,
+   "matches so far": 0.4283,
+   "in the IPL": 0.4232,
+   "the same for all": 0.4294
   },
   "lead": {
    "record so far": {
     "auc": [
-     -0.0048,
-     0.2102
+     0.0057,
+     0.222
     ],
     "loss": [
-     -0.0043,
-     0.0184
+     -0.0025,
+     0.0198
     ]
    },
    "matches so far": {
     "auc": [
-     0.0134,
-     0.2259
+     0.0188,
+     0.2334
     ],
     "loss": [
-     -0.0088,
-     0.0172
+     -0.0078,
+     0.018
     ]
    },
    "in the IPL": {
     "auc": [
-     -0.0228,
-     0.1295
+     -0.0193,
+     0.1388
     ],
     "loss": [
-     -0.0108,
-     0.0087
+     -0.0096,
+     0.0089
     ]
    },
    "the same for all": {
     "auc": [
-     0.063,
-     0.2696
+     0.0639,
+     0.2822
     ],
     "loss": [
-     -0.0075,
-     0.0185
+     -0.007,
+     0.0191
     ]
    }
   },
@@ -536,64 +536,64 @@
  {
   "group": "league",
   "target": "est",
-  "men": 192,
-  "rows": 408,
+  "men": 194,
+  "rows": 413,
   "made": 17,
-  "said": 0.0822,
-  "happened": 0.0825,
+  "said": 0.0814,
+  "happened": 0.0816,
   "auc": {
-   "model": 0.541,
-   "record so far": 0.466,
-   "matches so far": 0.544,
-   "in the IPL": 0.427,
-   "the same for all": 0.44
+   "model": 0.544,
+   "record so far": 0.455,
+   "matches so far": 0.548,
+   "in the IPL": 0.441,
+   "the same for all": 0.445
   },
   "loss": {
-   "model": 0.2872,
-   "record so far": 0.2864,
-   "matches so far": 0.2847,
-   "in the IPL": 0.2861,
-   "the same for all": 0.2857
+   "model": 0.2844,
+   "record so far": 0.2846,
+   "matches so far": 0.2825,
+   "in the IPL": 0.2839,
+   "the same for all": 0.2835
   },
   "lead": {
    "record so far": {
     "auc": [
-     -0.0408,
-     0.1813
+     -0.0236,
+     0.1932
     ],
     "loss": [
-     -0.0103,
-     0.0058
+     -0.0081,
+     0.0062
     ]
    },
    "matches so far": {
     "auc": [
-     -0.0992,
-     0.1001
+     -0.1002,
+     0.0959
     ],
     "loss": [
-     -0.01,
+     -0.0085,
      0.0038
     ]
    },
    "in the IPL": {
     "auc": [
-     -0.0114,
-     0.241
+     -0.0362,
+     0.2297
     ],
     "loss": [
-     -0.0106,
+     -0.0089,
      0.0065
     ]
    },
    "the same for all": {
     "auc": [
-     -0.0091,
-     0.2207
+     -0.007,
+     0.2118
     ],
     "loss": [
-     -0.0108,
-     0.0059
+     -0.0095,
+     0.0058
     ]
    }
   },
@@ -602,64 +602,64 @@
  {
   "group": "league",
   "target": "star",
-  "men": 192,
-  "rows": 408,
+  "men": 194,
+  "rows": 413,
   "made": 7,
-  "said": 0.0341,
-  "happened": 0.0347,
+  "said": 0.0338,
+  "happened": 0.0344,
   "auc": {
-   "model": 0.285,
+   "model": 0.283,
    "record so far": 0.252,
-   "matches so far": 0.337,
-   "in the IPL": 0.289,
-   "the same for all": 0.283
+   "matches so far": 0.333,
+   "in the IPL": 0.287,
+   "the same for all": 0.282
   },
   "loss": {
-   "model": 0.1587,
-   "record so far": 0.158,
-   "matches so far": 0.1559,
-   "in the IPL": 0.1575,
-   "the same for all": 0.1569
+   "model": 0.1575,
+   "record so far": 0.1568,
+   "matches so far": 0.1547,
+   "in the IPL": 0.1563,
+   "the same for all": 0.1557
   },
   "lead": {
    "record so far": {
     "auc": [
-     -0.0767,
-     0.1284
+     -0.0841,
+     0.1283
     ],
     "loss": [
-     -0.004,
-     0.0019
+     -0.0041,
+     0.0017
     ]
    },
    "matches so far": {
     "auc": [
-     -0.1694,
-     0.0331
+     -0.1648,
+     0.0349
     ],
     "loss": [
-     -0.0081,
+     -0.0078,
      0.0005
     ]
    },
    "in the IPL": {
     "auc": [
-     -0.0672,
-     0.0522
+     -0.071,
+     0.0538
     ],
     "loss": [
      -0.0052,
-     0.0013
+     0.0012
     ]
    },
    "the same for all": {
     "auc": [
-     -0.1318,
-     0.1144
+     -0.1306,
+     0.1114
     ],
     "loss": [
-     -0.0069,
-     0.0018
+     -0.0068,
+     0.0016
     ]
    }
   },
