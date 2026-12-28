@@ -17,7 +17,7 @@ from every_ball import root
 from twins import GROUPS, LEAST, Prints, people
 from twins_data import OUT, ROOT
 
-TWINS, YOUNG = 6, 25
+TWINS, YOUNG = 6, 27
 SAY = {  # trait: (name, the low end, the high end)
     'quality': ('Runs', 'fewer', 'more'), 'pos': ('Place in the order', 'higher', 'lower'), 'speed': ('Scoring speed', 'slower', 'faster'),
     'fours': ('Runs in boundaries', 'fewer', 'more'), 'sixes': ('Runs in sixes', 'fewer', 'more'), 'start': ('Out before ten', 'less often', 'more often'),
@@ -78,9 +78,10 @@ def group(fmt, job, like, c):
     names = [p.traits[k] for k in np.where(p.keep)[0]]
     iu = np.triu_indices(len(ok), 1)
     out = {}
-    raw, var = p.raw(on)
-    seen = np.isfinite(var[p.keep][:, ok]).T
-    has = seen[:, [n.startswith('ball ') for n in names]].all(1) & (np.bincount(p.who, (p.X[[t.startswith('ball ') for t in p.traits]][0, 1] > 0), len(p.men))[ok] >= 15)
+    _, var = p.raw(on)
+    left = (var[p.keep][:, ok] / p.sd[p.keep, None] ** 2).T
+    seen = left < 1                                                 # more known than guessed: else the page draws an open dot
+    has = np.isfinite(left)[:, [n.startswith('ball ') for n in names]].all(1) & (np.bincount(p.who, (p.X[[t.startswith('ball ') for t in p.traits]][0, 1] > 0), len(p.men))[ok] >= 15)
     for layer in ('card', 'ball'):
         if not like[layer]['passed']:
             continue
@@ -103,13 +104,15 @@ def group(fmt, job, like, c):
         name = c.names[at[k]] if k in at else k
         men.append([k, name, t.team, int(t['first']), int(t['last']), facts.get(k, ('', ''))[0] if job == 'bat' else style[i], int(t.n), int(t.a), float(t.avg),
                     [int(round(100 * x)) for x in z[i]], ''.join('1' if s else '0' for s in seen[i]), round(float(alone[i]), 2)])
-    odd = [int(i) for i in np.argsort(-alone)[:12]]
+    much = np.bincount(p.who, p.size, len(p.men))[ok] / np.array([m[6] for m in men])
+    often = much >= (100 if fmt == 'test' else 40) if job == 'bowl' else much > 0                  # a man who hardly bowls is not an unusual bowler
+    odd = [int(i) for i in np.argsort(-np.where(often, alone, 0))[:10]]
     # today's young, beside everybody at the same age
     born = np.array([c.born[at[k]] if k in at else np.nan for k in p.men])
     dates = np.array([int(d[:4]) + (int(d[5:7]) - .5) / 12 for d in p.date])
     now = dates.max()
     age_then = dates - born[p.who]
-    young, share = [], .4
+    young, share = [], .35
     fresh = np.bincount(p.who, dates > now - 1.5, len(p.men)) > 0
     pick = np.where(fresh & (now - born < YOUNG) & p.enough(on, share))[0]
     full = p.shape(on)

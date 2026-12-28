@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cricket Twins: who does he play like?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who does he play like?">
+<meta property="og:description" content="Every Test and ODI cricketer beside his nearest twins in any era.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/twins/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/twins.png?v=b9da1cb9">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who does he play like: Every Test and ODI cricketer beside his nearest twins in any era.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every Test and ODI cricketer's way of playing measured against his own time, and his nearest twins in any era.">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
+<script>window.TWINS_DATA = {"test-bat": "../data/twins/test-bat.json?v=6343f26f", "test-bowl": "../data/twins/test-bowl.json?v=c27b58fa", "odi-bat": "../data/twins/odi-bat.json?v=2e56f482", "odi-bowl": "../data/twins/odi-bowl.json?v=d425b8ee", "page": "../data/twins/page.json?v=f2b2e266"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/" aria-current="page">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- Cricket Twins: who each player plays like, in any era. assets/twins.js runs the page from data/twins
+     (scripts/twins_data.py, scripts/twins.py, scripts/twins_test.py, scripts/twins_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.tw{--c1:#B5432A;--c2:#1F78C8;gap:22px}
+@media (prefers-color-scheme:dark){.tw{--c1:#D9583A;--c2:#4AA3F5}}
+.tw-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 10px;background:color-mix(in srgb,var(--color-panel) 95%,transparent);backdrop-filter:blur(10px);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.tw-find{position:relative;flex:1 1 220px;max-width:340px;margin-left:auto}
+.tw-find input{width:100%;height:36px;box-sizing:border-box}
+.tw-find ul{position:absolute;z-index:12;top:40px;left:0;right:0;margin:0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.tw-find li{padding:7px 10px;border-radius:7px;font-size:13.5px;cursor:pointer}
+.tw-find li[aria-selected=true],.tw-find li:hover{background:var(--accent-soft)}
+.tw small{color:var(--color-fg-muted);font-weight:400}
+.tw-find li small,.tw-twin small{display:block;font-size:12px;line-height:1.4}
+.tw-name{font-family:var(--font-anthropic-serif);font-size:27px;font-weight:600;line-height:1.15;margin:0}
+.tw-says{margin:4px 0 0;font-size:14.5px;line-height:1.5}
+.tw-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:28px;margin-top:18px}
+.tw-lists{display:flex;flex-direction:column;gap:8px}
+.tw-lists h3{margin:6px 0 0}
+.tw-twin{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer}
+.tw-twin:hover{border-color:var(--c2)}
+.tw-twin[aria-pressed=true]{border-color:var(--c2);box-shadow:inset 0 0 0 1px var(--c2)}
+.tw button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tw-twin em{flex:none;font-style:normal;font-weight:400;font-size:12px;color:var(--color-fg-muted);text-align:right}
+.tw-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 6px;font-size:14px;font-weight:600}
+.tw-key span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:50%;background:var(--c1)}
+.tw-key span+span::before{background:var(--c2)}
+.tw-trait{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr);gap:0 12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--color-border-line);font-size:13.5px}
+.tw-track{position:relative;height:20px}
+.tw-track::before{content:"";position:absolute;left:0;right:0;top:9.5px;height:1px;background:var(--cds-chart-axis)}
+.tw-track::after{content:"";position:absolute;left:50%;top:3px;bottom:3px;width:1px;background:var(--cds-chart-axis)}
+.tw-track i{position:absolute;z-index:1;top:4px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--c1);box-shadow:0 0 0 1.5px var(--color-panel)}
+.tw-track i+i{background:var(--c2)}
+.tw-track i.is-thin{background:var(--color-panel);box-shadow:inset 0 0 0 2px var(--c1)}
+.tw-track i+i.is-thin{box-shadow:inset 0 0 0 2px var(--c2)}
+.tw-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--color-fg-muted)}
+.tw-link{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.tw-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.tw-odd,.tw-young{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.tw-odd li,.tw-young li{padding:12px 14px;border:1px solid var(--color-border-line);border-radius:12px;font-size:13.5px;line-height:1.5}
+.tw-odd .tw-link,.tw-young b{font-size:15.5px}
+.tw-young p{margin:6px 0 0}
+.tw .tc-table td,.tw .tc-table th{white-space:normal}
+@media (max-width:760px){
+  .tw-two{grid-template-columns:minmax(0,1fr);gap:20px}
+  .tw-find{max-width:none;flex-basis:100%}
+  .tw-trait{grid-template-columns:minmax(0,9em) minmax(0,1fr)}
+  .tw .tc-table :is(th,td){padding-inline:6px;font-size:12.5px}
+}
+</style>
+
+<div class="tc tw" data-theme="editorial" id="tw">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Cricket Twins · Matches to 27 November 2026</p>
+    <h1 class="tc-title">Who does he play like?</h1>
+    <p class="tc-lede">Every man here has a fingerprint: how fast he scored, where he batted, how he got out, how he bowled, each measured against his own time. So a man from 1905 can be set beside one from today. Pick a player to see his nearest twins.</p>
+  </header>
+  <p class="tc-vh" id="tw-live" role="status" aria-live="polite"></p>
+
+  <div class="tw-bar">
+    <div class="tc-seg" id="tw-fmt" role="group" aria-label="Which matches"><button type="button" data-f="test" aria-pressed="true">Tests</button><button type="button" data-f="odi" aria-pressed="false">ODIs</button></div>
+    <div class="tc-seg" id="tw-job" role="group" aria-label="Batting or bowling"><button type="button" data-j="bat" aria-pressed="true">Batting</button><button type="button" data-j="bowl" aria-pressed="false">Bowling</button></div>
+    <div class="tw-find"><input class="tc-search" id="tw-q" type="text" role="combobox" aria-expanded="false" aria-controls="tw-hits" aria-autocomplete="list" placeholder="Find a player" aria-label="Find a player" autocomplete="off" spellcheck="false"><ul id="tw-hits" role="listbox" aria-label="Players" hidden></ul></div>
+  </div>
+
+  <section class="tc-card" id="tw-man">
+    <div id="tw-about"><h2 class="tw-name" id="tw-name">Loading…</h2><p class="tw-says" id="tw-line"></p></div>
+    <div class="tw-two">
+      <div class="tw-lists" id="tw-lists"></div>
+      <div>
+        <p class="tw-key" id="tw-key"></p>
+        <p class="tc-note" id="tw-same"></p>
+        <div id="tw-traits"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="unusual">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="tw-odd-title">Nobody is like them</h2>
+      <p class="tc-note">The men furthest from their own nearest twin. Unusual isn’t the same as good.</p>
+    </div></div>
+    <ol class="tw-odd" id="tw-odd"></ol>
+  </section>
+
+  <section class="tc-card" id="young">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Today’s young, and who they’re like so far</h2>
+      <p class="tc-note">Men under 27 beside the players most like them at the same age. <b>This isn’t a forecast.</b> We tested whether a man’s twins show where his career goes, and found no sign that they do (see below).</p>
+    </div></div>
+    <ul class="tw-young" id="tw-young"></ul>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Does it hold up?</h2>
+      <p class="tc-note">The likeness does. The fortune-telling doesn’t. Both rules were written down before the held-back men and years were looked at, once.</p>
+    </div></div>
+    <h3 class="tc-h3">Is a twin really alike?</h3>
+    <p class="tc-p">We found each man’s twin using only every other match he played, then compared the two in the matches we’d left out. Two men picked at random are 2 apart on this scale. The plain twin is the man nearest on the two most obvious figures alone.</p>
+    <div class="tc-wrap"><table class="tc-table" id="tw-like"></table></div>
+    <p class="tc-p" id="tw-self"></p>
+    <h3 class="tc-h3">Does his twin’s story tell you what happens next?</h3>
+    <p class="tc-p">No. We stood at the end of 2010, 2014 and 2018 and forecast each man’s next eight years. Nudging <a href="../careers/">Career Forecasts</a> by how his 40 nearest twins had fared didn’t clearly improve it in any group.</p>
+    <div class="tc-wrap"><table class="tc-table" id="tw-next"></table></div>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>Measured against his own time.</b> Runs and wickets are set against everybody else’s in the same match. Scoring speed and boundaries are too, where the scorecard gives them. How often a man was bowled or lbw is set against men in the same part of the order in that year and the four before it.</p>
+    <p class="tc-p"><b>Only what repeats.</b> A trait counts only if one half of men’s matches agrees with the other half. Being better at home, turning fifties into hundreds and doing better in the second innings didn’t repeat clearly enough, so they’re left out.</p>
+    <p class="tc-p"><b>Luck held back.</b> With few matches a figure is pulled towards the usual, and a man we can’t be sure about is nobody’s close twin. An open dot marks a figure there’s little or no record of, so it’s mostly filled in from the rest of his game.</p>
+    <p class="tc-p"><b>Two kinds of twin.</b> Twins in any era use scorecards only, because that’s all there is before 2001. Old scorecards often leave out balls faced. The second list adds every ball since 2001: his first 20 balls, pace and spin, risk. Test bowlers have no second list, because it failed its test.</p>
+    <p class="tc-p"><b>What a scorecard can’t see.</b> Which hand he bats with, his strokes, his fielding and whether he kept wicket aren’t in the fingerprint. Bowlers are only matched with their own kind, pace or spin, where we know it. That last rule was added after the test.</p>
+    <p class="tc-p"><b>Who’s here.</b> Matches between the twelve full members. Batters need 30 innings in Tests or 40 in ODIs, in the top seven or eight on average. Bowlers need 3,000 balls in Tests or 2,000 in ODIs.</p>
+  </details>
+</div>
+<script src="../assets/twins.js?v=6a737652"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../galaxy/"><b>Where does he stand among them all?</b> <small>The Galaxy</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 27 November 2026.
+</footer>
+</main>
+<script src="../assets/more-on-him.js?v=3327c27d" data-page="twins" data-links="../data/players/links.json?v=201135bd"></script>
+</body>
+</html>

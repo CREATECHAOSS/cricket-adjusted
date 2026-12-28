@@ -7,7 +7,9 @@ const names = (f, k) => new Set(read(f)[k].map((p) => (typeof p === 'string' ? p
 const careers = Object.fromEntries(['test', 'odi', 't20i'].map((f) => [f, names(`careers/${f}`, 'men')]));
 const known = {tests: names('tests/tests_matchlevel', 'players'), IPL: names('white-ball/wb_ml_IPL', 'players'), T20I: names('white-ball/wb_ml_T20I', 'players'), ODI: names('white-ball/wb_ml_ODI', 'players'),
   'one-cricket': names('one-cricket/bowlers', 'players'), 'getting-in': names('settle/settle', 'players')};
+const twins = Object.fromEntries(['test-bat', 'test-bowl', 'odi-bat', 'odi-bowl'].map((g) => [g, names(`twins/${g}`, 'men')]));
 const there = {
+  twins: (u) => { const [g, id] = u.hash.slice(1).split('/'); return twins[g].has(id); },
   wins: (u) => slugs.has(u.hash.slice(1)), selectors: (u) => { const [f, id] = u.hash.slice(1).split('/'); return picks.has(id) && picks.get(id)[2].some((w) => w[0].startsWith(f + '-')); },
   careers: (u) => careers[u.searchParams.get('f')].has(u.searchParams.get('p')), tests: (u) => known.tests.has(u.searchParams.get('player')) && u.hash === '#player',
   'white-ball': (u) => known[u.searchParams.get('format')].has(u.searchParams.get('player')) && u.hash === '#player',

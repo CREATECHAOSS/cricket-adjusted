@@ -102,6 +102,18 @@ def wins():
     return svg(parts)
 
 
+def twins():
+    d = read('data/twins/test-bat.json')
+    i = next(i for i, m in enumerate(d['men']) if m[1] == 'Rahul Dravid')
+    a, b = d['men'][i], d['men'][d['twins']['card'][i][0][0]]
+    rows = [k for k, t in enumerate(d['traits']) if not t[0].startswith('ball ')]
+    x, y = lambda v: 480 + 130 * max(-3, min(3, v / 100)), lambda n: 120 + 46 * n
+    parts = [f'<path d="M480 92V{y(len(rows) - 1) + 24}" stroke="{LINE}" stroke-width="2"/>', text(440, 60, a[1], 30, PEACH, 'end'), text(520, 60, b[1], 30, WHITE)]
+    for m, col in ((b, WHITE), (a, PEACH)):
+        parts += ['<path d="M' + 'L'.join(f'{x(m[9][k]):.0f} {y(n)}' for n, k in enumerate(rows)) + f'" fill="none" stroke="{col}" stroke-width="5" stroke-linejoin="round" opacity=".6"/>', *(dot(x(m[9][k]), y(n), 11, col) for n, k in enumerate(rows))]
+    return svg(parts)
+
+
 def grounds():
     d = read('data/grounds/grounds.json')
     par = lambda v: d['meta']['rates']['T20']['total'] * math.exp(d['meta']['pull'] * v / 1000)
@@ -148,7 +160,7 @@ def long_game():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('sides', sides), ('long-game', long_game)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('twins', twins), ('sides', sides), ('long-game', long_game)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

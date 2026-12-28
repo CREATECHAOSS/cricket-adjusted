@@ -19,6 +19,8 @@ PAGES = {
               'data/home/tests.svg', 'Dots for every Test batter by adjusted average, with Bradman far ahead', 'tests'),
     'white-ball': ('Players', 'IPL, T20Is and ODIs', 'Who is worth the most in white-ball cricket?', 'What every ball was worth in runs, added up for each batter and bowler. Look anyone up.',
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
+    'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
+              'data/home/twins.svg', 'Two lines of dots that nearly match: how Rahul Dravid and his nearest twin played', 'twins'),
     'one-cricket': ('Players', 'One Cricket', 'How would he bowl in a format he’s never played?', 'One model of every ball, from Tests to 11 T20 leagues, says how he’d be scored off in all of them.',
                     'data/home/one-cricket.svg', 'Dots for every Test bowler: the forecast from his other cricket against what he really cost', 'one_cricket'),
     'getting-in': ('Players', 'Getting In', 'Which T20 batters are hard to shift?', 'How likely each is to be out next ball, and who your best bowler should aim at.',
@@ -78,9 +80,9 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('wins', 'tests'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('wins', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
-    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'),
-    'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'tests'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
-MEN = 'wins careers tests white-ball one-cricket getting-in selectors'.split()          # pages about one player: assets/more-on-him.js links them
+    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'),
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
+MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins'.split()          # pages about one player: assets/more-on-him.js links them
 
 
 def finish(page, ver):
