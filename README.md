@@ -415,7 +415,7 @@ How a ground plays once the players are taken out of it. `scripts/grounds.py` us
 | Boundaries a ball | **14.1%** | **21.7%** | **13.6%** |
 | Runs a wicket | −0.1%, failed | **2.5%** | **1.0%** |
 | Wickets a ball | −1.2%, failed | 1.2%, failed | 0.2%, failed |
-| Spin's wickets against pace's | **1.3%** | −1.0%, failed | 0.0%, failed |
+| Spin's wickets against pace's | **1.3%** | −1.1%, failed | 0.0%, failed |
 | Spin's runs a ball against pace's | 0.3%, failed | 0.3%, failed | **0.6%** |
 | New ball's runs against the old's | 4.2%, failed | 1.3%, failed | **1.3%** |
 | Runs a wicket late in the match against early | 1.3%, failed | – | – |
@@ -429,12 +429,12 @@ Real totals were judged by the same rule. Average miss from 2022 on (runs in a f
 |---|---|---|---|---|---|---|
 | T20s | **23.9** | 24.1 | 24.2 | 24.9 | 28.2 | passed |
 | ODIs | 50.01 | 50.30 | **49.99** | 50.43 | 60.52 | failed, by 0.03 of a run |
-| Tests | 7.24 | **6.98** | 7.05 | 7.08 | 8.07 | failed |
+| Tests | 7.24 | **6.97** | 7.05 | 7.08 | 8.07 | failed |
 
 So only T20s get a par total on the page.
 
-- **No bat-first grounds.** The T20 grounds best for batting first in the older half of their matches (+15 wins in 100) were at +2 in the newer half. Sides' form is allowed for with a rating.
-- **No fortresses.** Home sides do win more, but once their strength is taken out no ground is worth clearly more than another: the strongest T20 fortresses fell from +14 to −5 wins in 100. That is home advantage *between grounds*; Greatest Sides finds it differs between countries.
+- **Bat-first grounds don't last.** The T20 grounds best for batting first in the older half of their matches (+15 wins in 100) were at +2 in the newer half. Sides' form is allowed for with a rating.
+- **Fortresses don't last.** Home sides do win more, but once their strength is taken out no ground can be shown to be worth more than another: the strongest T20 fortresses fell from +14 to −4 wins in 100.
 - **Failed isn't false.** Tests at one ground are few. Wear in particular leans the right way in Tests (halves agree by .31, with a range of −.12 to .61) and could pass with more matches.
 - **Many tries.** Forty-eight leanings were tested. The two smallest passes, spin's and the new ball's runs in T20s, explain little and are shown with their ranges.
 - **Career averages move little.** Only 20 of 193 ODI batters and 8 of 416 in T20s move by a run or more on ordinary grounds. Test averages aren't corrected, because runs a wicket failed there.

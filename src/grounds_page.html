@@ -65,6 +65,8 @@
 .gr-trait svg{display:block;width:100%;height:34px;overflow:visible}
 .gr-trait .tick{stroke:var(--cds-text-secondary);stroke-opacity:.28;stroke-width:1.5}
 .gr-trait .mid{stroke:var(--cds-chart-axis)}
+.gr #gr-other{max-width:320px;width:100%;box-sizing:border-box}
+.gr .tc-wrap:has(.gr-plain){max-height:none}
 .gr-ends{display:flex;justify-content:space-between;margin:0;padding:0 106px 0 162px;font-size:11.5px;color:var(--color-fg-muted)}
 .gr-head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px}
 .gr-head2 h3{margin:0}
@@ -86,14 +88,16 @@
   .gr-bar{padding:6px;gap:6px 10px}
   .gr-bar > .tc-seg{flex:1 1 100%}.gr-bar > .tc-seg button{flex:1 1 0;padding:0 4px}
   .gr-board .tc-controls label{flex:1 1 40%}.gr-board .tc-controls :is(select,input){width:100%;box-sizing:border-box}
-  .gr-board .tc-table :is(th,td).gr-xs{display:none}
+  .gr .tc-table :is(th,td).gr-xs{display:none}
   .gr .tc-table :is(th,td){padding-inline:8px}
   .gr .tc-table td{white-space:normal}
   .gr .tc-table td.tc-num{white-space:nowrap}
   .gr .tc-table th{white-space:normal;line-height:1.25}
   .gr-find{flex:1 1 100%}
   .gr .gr-plain :is(th,td){padding-inline:5px}.gr .gr-plain th{font-size:10px;letter-spacing:0;text-transform:none}.gr .gr-plain{font-size:12.5px}
-  .gr-bar .gr-find{margin-left:0}
+  .gr-bar .gr-find{margin-left:0;flex:1 1 100%}
+  .gr-head2 .tc-controls,.gr-head2 label{width:100%}
+  .gr .gr-plain td small{display:block;font-weight:400}
   .gr-trait{grid-template-columns:minmax(0,1fr) auto}.gr-trait svg{grid-column:1/-1;grid-row:2}
   .gr-ends{padding:0}
   .gr-hero strong{font-size:44px}
