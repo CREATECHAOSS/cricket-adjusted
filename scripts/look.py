@@ -678,6 +678,35 @@ def greatest_matches(page, shot):
     shot('nerve')
 
 
+def ledger(page, shot):
+    page.locator('#lg-men-rows tr').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#lg-group button').nth(2).click()
+    page.locator('#lg-match').scroll_into_view_if_needed()
+    shot('league')
+    page.locator('#lg-q').fill('root')
+    page.locator('#lg-men').scroll_into_view_if_needed()
+    shot('root')
+
+    def later(route):                                      # how it will look once there are marks: made-up ones, shown nowhere else
+        d = route.fetch().json()
+        for e in d['entries']:
+            if e['kind'] == 'matches':
+                e.update(settled=212, closer=121, chance=[.58, .54], void=9, unknown=6)
+            if e['kind'] == 'men':
+                e.update(settled=793, closer=460, held=641, ranges=793, miss=dict(runs=[78.2, 90.1], wkts=[3.8, 4.5]))
+        d.update(settled=1005, closer=581, bins=[[10 * i, 40, .05 + .1 * i, [1, 7, 9, 15, 17, 22, 27, 29, 35, 39][i]] for i in range(10)],
+                 misses=[dict(id='2027Q1-matches', what='Example A v Example B', when='2027-02-03', said=.06 + .02 * i, guess=.2, result='Example A won') for i in range(12)],
+                 ranges=[dict(id='2027Q1-men', of='runs', what='An Example', when='2027-03-31', low=10, middle=90, high=200, guess=80, real=640)])
+        route.fulfill(json=d)
+    page.route('**/ledger/ledger.json*', later)
+    page.reload()
+    page.locator('#lg-miss-list li').first.wait_for()
+    page.locator('#lg-men-rows tr').first.wait_for()
+    shot('later', full_page=True)
+
+
 def lost_years(page, shot):
     page.locator('#ly-test tr').first.wait_for()
     page.wait_for_timeout(500)
@@ -699,7 +728,7 @@ def lost_years(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'sides': ('sides/', sides), 'ledger': ('ledger/', ledger), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

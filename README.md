@@ -12,6 +12,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **The Record Book** (`records/`): cricket's history replayed 2,000 times to see which records were freaks, and the chance each falls by 2030, 2035 and 2040
@@ -73,6 +74,7 @@ python scripts/verify_refresh.py
   | Cricket Twins | by hand | needs archives that can't be published |
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
+  | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
@@ -138,6 +140,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
@@ -464,6 +467,43 @@ python scripts/heavy.py scripts/wins_data.py       # one row per man and match, 
 python scripts/heavy.py scripts/wins.py            # data/wins/players.json and years.json, under a minute
 python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --second and --gather for the rest
 python -m unittest discover -s scripts -p "test_wins.py"
+```
+
+### The Ledger
+
+When this site makes a forecast, is it right? `/ledger/` holds every dated forecast in one place. Each has its words, its date, the commit that proves the date, the rule for marking it and a simple guess to beat, all written before it could come true. The rules for the new ones, with the date they were set, are at the top of `scripts/ledger_model.py`.
+
+**What went in on 28 December 2026.**
+
+| Forecast | Settles | Simple guess |
+|---|---|---|
+| Matches, January to March 2027 (new) | as they are played | past results alone (Elo); in Tests, who is at home |
+| Men's runs and wickets, January to March 2027 (new): 454 and 339 men | mid-April 2027 | a quarter of his last year |
+| World Cup 2027 (`00ecb9d`) | November 2027 | equal chances |
+| The T20 model on trial (`4a83dc7`) | January 2028, by hand | the model in use |
+| Career Forecasts (`0cf8176`, corrected `a330db5`) | each January from 2028 | his last three years go on |
+| Perfect Innings, its last test (`04ed73b`) | about the end of 2029, by hand | sides that ignore the plan |
+| The Record Book (`e3d7fca`, corrected `a330db5`) | the ends of 2030, 2035 and 2040, by hand | the same chance for every record in a format |
+| The Scout (`d14e893`) | December 2031, or when a man gets there | 43% for everybody |
+
+**No fixtures, so strengths are frozen.** Cricsheet holds only finished matches. Each quarter's file fixes how strong every side is, and that fixes the chance for any two that meet. The method was chosen on matches to 2019 or 2020 and looked at once on later ones, each quarter from earlier matches only.
+
+| | Matches | Log loss | Simple guess | Lead (90% range) | |
+|---|---|---|---|---|---|
+| Tests, 2021–26 | 237 | 0.907 | 0.993 | 0.086 (0.038 to 0.134) | passed |
+| T20 internationals, 2023–26 | 1,775 | 0.523 | 0.587 | 0.064 (0.054 to 0.074) | passed |
+| T20 leagues, 2021–26 | 2,552 | 0.674 | 0.680 | 0.006 (0.003 to 0.010) | passed |
+| **ODIs, 2021–26** | 711 | 0.594 | 0.600 | 0.007 (−0.001 to 0.014) | **failed: not published** |
+
+Tests and T20 internationals stay "on trial", because Greatest Sides' ratings failed there on another question. One weakness was seen after freezing was set up and is on the page: when a full member met an associate in 2023–26 (117 matches), the T20 odds would have said 77% and it won 85%.
+
+Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 for a quarter of his last year, wickets by 3.8 against 4.6. The 80% ranges held 81% and 83% of the time. Most misses are above the range, since nobody can make fewer than 0.
+
+**Nothing changes.** `lock()` refuses to write a file twice. `test_ledger.py` checks each file against its fingerprint, the fingerprints against the last commit, and the first eight against copies of its own. If a refresh misses the week before a quarter, its matches are frozen late, for later days only, and its men are skipped. Marks are worked out again each week, because Cricsheet corrects scorecards, but the refresh stops if marks go missing.
+
+```bash
+python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
+python scripts/test_ledger.py
 ```
 
 ### World Cup 2027

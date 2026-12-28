@@ -3,6 +3,7 @@
     python scripts/heavy.py scripts/ledger.py weekly              # what the refresh runs: freeze the next quarter if it's time, then mark
     python scripts/heavy.py scripts/ledger.py freeze 2027Q2       # by hand
     python scripts/ledger.py mark
+    python scripts/ledger.py picture                              # the home page's picture, once
     python scripts/ledger.py long                                 # once, on 28 December 2026: copied in what was already frozen
 
 data/ledger/frozen/<id>.json  one frozen forecast each, with its words, its date and the rule for marking it. Written once. Never edited, never deleted.
@@ -286,7 +287,8 @@ def mark(today, data=None):
     misses.sort(key=lambda r: (r['said'], r['when'], r['what']))
     wide = sorted((dict(r, id=e['id'], far=round((max(r['low'] - r['real'], r['real'] - r['high'], 0)) / max(r['high'] - r['low'], 1), 2)) for e in entries if (MARKED / f'{e["id"]}.json').exists() and e.get('ranges')
                    for r in read(MARKED / f'{e["id"]}.json')['ranges']), key=lambda r: (-r['far'], r['what']))
-    save(OUT / 'ledger.json', dict(marked=str(today), entries=entries, settled=sum(e['settled'] for e in entries), closer=sum(e.get('closer', 0) for e in entries), bins=bins,
+    last = max(str(m.date.max()) for m in data().values() if len(m))
+    save(OUT / 'ledger.json', dict(marked=str(today), last=last, entries=entries, settled=sum(e['settled'] for e in entries), closer=sum(e.get('closer', 0) for e in entries), bins=bins,
                                    misses=misses[:40], ranges=[r for r in wide if r['far'] > 0][:40]), 1)
     print(f'Marked {sum(e["settled"] for e in entries):,} forecasts in {len(entries)} entries')
 
@@ -356,10 +358,31 @@ def long():
               guess='Sides that ignore the plan.', command='python scripts/perfect_test.py T20 WORK 2022 --second --since 2027', source='data/forecasts/perfect_innings.json', sha256=print_of(ROOT / 'data/forecasts/perfect_innings.json')))
 
 
+def practice():
+    """How the match forecasts did when the method was tried out (check.json), as [said, happened, how many] by tens, for the three groups that passed."""
+    c, bins = read(OUT / 'check.json')['matches'], {}
+    for g in GROUPS:
+        for said, real, n in c[g]['bins']:
+            bins.setdefault(int(10 * said), []).append((said, real, n))
+    return [[round(float(np.average([b[k] for b in v], weights=[b[2] for b in v])), 3) for k in (0, 1)] + [sum(b[2] for b in v)] for _, v in sorted(bins.items())]
+
+
+def picture():
+    """data/home/ledger.svg: those same dots along the line where they should be. Drawn once."""
+    X, Y = (lambda v: 300 + 400 * v), (lambda v: 460 - 400 * v)
+    grid = ''.join(f'<path d="M300 {Y(v):.0f}H700M{X(v):.0f} 60V460" stroke="#26375f" stroke-width="1.5"/>' for v in (0, .25, .5, .75, 1))
+    dots = ''.join(f'<circle cx="{X(a):.0f}" cy="{Y(b):.0f}" r="11" fill="#0f1a38" stroke="#ffc24b" stroke-width="5"/>' for a, b, _ in practice())
+    (ROOT / 'data/home/ledger.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs>'
+        f'<rect width="960" height="540" fill="url(#g)"/>{grid}<path d="M300 460L700 60" stroke="#b9c6e4" stroke-width="3" stroke-dasharray="4 10"/>{dots}'
+        '<text x="280" y="86" font-size="28" fill="#b9c6e4" text-anchor="end">It happened</text><text x="720" y="466" font-size="28" fill="#b9c6e4">We said</text></svg>\n', encoding='utf-8', newline='\n')
+
+
 if __name__ == '__main__':
     now = datetime.date.today()
     if sys.argv[1] == 'long':
         long()
+    elif sys.argv[1] == 'picture':
+        picture()
     elif sys.argv[1] == 'freeze':
         freeze(sys.argv[2], now)
     elif sys.argv[1] == 'mark':
