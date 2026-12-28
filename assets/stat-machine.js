@@ -67,9 +67,10 @@
 
   // ---- One player ----
   async function player(i) {
-    const k = key();
+    const k = key(), late = !men[k];
     men[k] = men[k] || await get(STAT_MACHINE_DATA.men[k]);
     if (k !== key()) return;
+    if (late) hits();                                          // a name typed while the list was on its way
     const m = men[k], g = group();
     if (i == null) i = who[k] == null ? m.balls.indexOf(Math.max(...m.balls)) : who[k];
     who[k] = i;
@@ -169,9 +170,9 @@
       make('tbody', {}, page.pairs.rows.map((r) => make('tr', {}, make('th', {scope: 'row'}, r.name), FORMATS.map(([k]) => cell(r.cells[k]))))));
   }
 
-  function choose(i) {
+  function choose(i, first) {
     bar(); kept(); wait();
-    $('sm-hits').hidden = true; $('sm-find').value = '';
+    if (!first) { $('sm-hits').hidden = true; $('sm-find').value = ''; }
     return Promise.all([player(i), piled()]);
   }
   async function start() {
@@ -181,7 +182,6 @@
     specks(); grave(); pairs();
     let i = null;
     if (id && page.groups[g]) { men[g] = await get(STAT_MACHINE_DATA.men[g]); i = men[g].ids.indexOf(id); if (i < 0) i = null; }
-    await choose(i);
     $('sm-find').addEventListener('input', hits);
     $('sm-find').addEventListener('keydown', (e) => {
       if (e.key === 'Escape') $('sm-hits').hidden = true;
@@ -198,6 +198,7 @@
     const again = () => { paintSpecks(); paintMap($('sm-map').querySelector('canvas')); };
     addEventListener('resize', () => { if (innerWidth !== last) { last = innerWidth; clearTimeout(timer); timer = setTimeout(again, 120); } });
     dark.addEventListener('change', again);
+    await choose(i, true);
   }
   start().catch((e) => { console.error(e); $('sm-specks').replaceChildren(make('p', {}, 'The numbers didn’t load. Check your connection, then reload the page.')); });
 })();
