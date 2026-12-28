@@ -141,10 +141,9 @@
 
   function all(D) {
     const when = (e) => (e.waiting && !e.settled ? 'Its day has come: waiting to be run' : e.settles ? `Settles ${e.settles}` : e.kind === 'matches' ? `Settles match by match, ${day(e.first)} to ${day(e.last)}` : `Settles two weeks after ${day(e.last)}`);
-    const proof = (e) => (e.commit ? `https://github.com/${F.repo}/commit/${e.commit}` : `https://github.com/${F.repo}/commits/main/data/ledger/frozen/${e.id}.json`);
     const left = (e) => (e.unknown || e.void ? `<li><b>Left out so far:</b> ${[e.void && `${num(e.void)} tied or without a result`, e.unknown && `${num(e.unknown)} with a side or a man we can’t match to the forecast`].filter(Boolean).join(', ')}.</li>` : '');
     $('lg-all').innerHTML = [...D.entries].reverse().map((e) => `<article class="lg-one" id="${esc(e.id)}"><div><h3>${e.page ? `<a href="../${e.page}">${esc(e.title)}</a>` : esc(e.title)}${e.quarter ? `, ${span(e.quarter)}` : ''}</h3><p>${esc(e.says)}</p>
-      <details><summary>How it’s marked</summary><ul class="lg-facts"><li><b>The rule:</b> ${esc(e.rule)}</li><li><b>The simple guess:</b> ${esc(e.guess)}</li>${e.note ? `<li><b>Good to know:</b> ${esc(e.note)}</li>` : ''}${left(e)}<li>Matches up to ${day(e.upto)} were used. <a href="${proof(e)}">Proof of the date</a>, and <a href="https://github.com/${F.repo}/blob/main/data/ledger/frozen/${e.id}.json">the frozen file</a>.</li></ul></details></div>
+      <details><summary>How it’s marked</summary><ul class="lg-facts"><li><b>The rule:</b> ${esc(e.rule)}</li><li><b>The simple guess:</b> ${esc(e.guess)}</li>${e.note ? `<li><b>Good to know:</b> ${esc(e.note)}</li>` : ''}${left(e)}<li>Matches up to ${day(e.upto)} were used. <a href="${F.frozen}${e.id}.json">The frozen file</a>, made ${day(e.made)}. Its fingerprint (SHA-256): <code class="lg-print">${esc(F.prints[e.id])}</code></li></ul></details></div>
       <div class="lg-when"><b>${e.settled ? `${num(e.settled)} marked` : 'Not settled yet'}</b>Made ${day(e.made)}<br>${when(e)}</div></article>`).join('');
   }
 

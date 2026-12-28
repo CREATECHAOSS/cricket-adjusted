@@ -87,12 +87,12 @@ EXTRAS = {
     'rain': dict(steps=['scripts/rain_data.py .refresh/rain', 'scripts/rain_real.py .refresh/rain .refresh/rain/real.json', 'scripts/rain_build.py .refresh/rain'],
                  tests='scripts/test_rain.py', scratch='.refresh/rain', writes=['data/rain/rain.json', 'data/home/rain.svg'],
                  files=['scripts/rain_rule.py', 'scripts/rain_dl.py', 'scripts/rain_test.py']),
-    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
-                      tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json'],
-                      files=['scripts/long_model.py', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
+    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/one_clock.py start', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
+                      tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/start.json'], needs='sides',      # starts from The Ledger's odds
+                      files=['scripts/long_model.py', 'scripts/one_clock.py', 'scripts/captain_model.py', 'scripts/ledger_model.py', 'data/long-game/clock.json', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
     'captains-call': dict(steps=['scripts/captain_page.py new'], tests='scripts/test_captains.py', scratch='.refresh/captain', needs='long-game',      # only the years since the last Test it has: the rest keep
                           writes=['data/captains-call/calls.json', 'data/home/captains-call.svg'],
-                          files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
+                          files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/one_clock.py', 'data/long-game/clock.json', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
     'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 around', 'scripts/great_model.py ODI around'], 'scripts/great_tests.py', 'scripts/great_build.py new'],
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game',                    # only new matches: every other chance would move a hair each week, 12 MB of them
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],

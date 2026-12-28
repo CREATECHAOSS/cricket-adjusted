@@ -41,7 +41,7 @@ class Files(unittest.TestCase):
                 self.assertAlmostEqual(sum(p), 1, delta=.004)
                 self.assertGreater(p[out], 0)
                 if k.startswith('mid'):
-                    self.assertLessEqual(max(p), .951)
+                    self.assertLessEqual(max(p), .99 if k == 'mid-tests' else .951)          # drawn at 95% or less; the Tests' odds were changed since (beat_tests.py)
                 if 'tests' not in k:
                     self.assertNotEqual(out, 1)
 

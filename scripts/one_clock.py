@@ -2,7 +2,9 @@
 
     python scripts/heavy.py --need 1.5 scripts/one_clock.py raw 2005 2026     # .refresh/clock/raw_<year>.parquet, once
     python scripts/heavy.py --need 1.5 scripts/one_clock.py practice          # 2009-2016, where it was built
-    python scripts/heavy.py --need 1.5 scripts/one_clock.py final             # 2017-2026, once -> data/long-game/clock.json
+    python scripts/heavy.py --need 1.5 scripts/one_clock.py final             # 2017-2026, once
+    python scripts/heavy.py --need 1.5 scripts/one_clock.py freeze            # data/long-game/{clock,check,frozen}.json: what was learnt and found, once
+    python scripts/heavy.py scripts/one_clock.py start                        # every Monday: data/long-game/start.json, The Ledger's odds for new Tests
 
 WHY. At one moment of one Test the site gave two answers: up to 73 points apart at a declaration (The Captain's Call learns how much time was left from
 the declaration itself, The Long Game doesn't) and 7 apart at the start (The Ledger's odds, which Beat the Model uses, against The Long Game's).
@@ -68,7 +70,7 @@ def ledger(upto='2026Q4'):
     X, (H, states, _, cut) = M.replay('TEST', upto)
     X['i'] = [i for _, i in kept(M, 'TEST', H, states, cut)]
     date, out = H.m.date.astype(str).str[:10].to_numpy(), {}
-    for q in sorted(X.q[X.year >= 2005].unique()):
+    for q in sorted(X.q[X.year >= 2001].unique()):
         now = X[X.q == q]
         c, _ = M.scales('TEST', X.dropna(subset='res').reset_index(drop=True), q)
         for i, p in zip(now.i, odds(c, now.d.to_numpy(), now[['d0', 'd1']].to_numpy())):
@@ -132,16 +134,23 @@ def bend(b, P, s):
     return Z / Z.sum(1, keepdims=True)
 
 
+def pull(P):
+    """Odds (first, draw, second) as two free numbers: the first side against the second, and the draw against the rest."""
+    return np.stack([np.log(P[..., 0].clip(1e-6) / P[..., 2].clip(1e-6)), logit(P[..., 1].clip(1e-6, 1 - 1e-6))], -1)
+
+
+def back(x):
+    w, d = expit(x[..., 0]), expit(x[..., 1])
+    return np.stack([(1 - d) * w, d, (1 - d) * (1 - w)], -1)
+
+
 def start(v, P, s, was, pre):
     """The Ledger's word at the first ball, fading. was: this model's own odds then; pre: The Ledger's (missing: no change)."""
     t = s.t.to_numpy()[:, None]
     g = np.exp(-t / np.exp(v))
     ok = ~np.isnan(pre[:, 0])
-    f = lambda p: np.stack([np.log(p[:, 0].clip(1e-6) / p[:, 2].clip(1e-6)), logit(p[:, 1].clip(1e-6, 1 - 1e-6))], 1)
-    move = np.where(ok[:, None], f(np.where(ok[:, None], pre, 1 / 3)) - f(was), 0)
-    x = f(P) + g * move
-    w, d = expit(x[:, 0]), expit(x[:, 1])
-    return np.stack([(1 - d) * w, d, (1 - d) * (1 - w)], 1)
+    move = np.where(ok[:, None], pull(np.where(ok[:, None], pre, 1 / 3)) - pull(was), 0)
+    return back(pull(P) + g * move)
 
 
 def settle(s, P, was, pre):
@@ -252,11 +261,113 @@ def main(look):
     print(json.dumps({k: v for k, v in out.items() if k != 'four'}, indent=None), '\n', out['four']['rules'])
 
 
+# ---------------------------------------------------------------- for the pages
+def known():
+    return json.loads((DEST / 'clock.json').read_text(encoding='utf-8'))
+
+
+def save(f, x, **k):
+    (DEST / f).write_text(json.dumps(x, ensure_ascii=False, **k) + '\n', encoding='utf-8', newline='\n')
+
+
+def openings():
+    """Adds to start.json the odds each new Test began with: from the file The Ledger froze for its quarter, or by the same method before the first of those.
+    [first side, draw, second side], or null where The Ledger didn't know a side. What is there never changes."""
+    import ledger_model as M
+    f = DEST / 'start.json'
+    had = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+    m, old = pd.read_parquet(L.OUT / 'matches.parquet').sort_values(['date', 'mid']), None
+    for k, d, a, b, land in zip(m.mid, m.date, m['first'], m.other, m.country):
+        if k in had:
+            continue
+        frozen = L.HERE.parent / 'data' / 'ledger' / 'frozen' / f'{M.quarter(d)}-matches.json'
+        if frozen.exists():
+            F = json.loads(frozen.read_text(encoding='utf-8'))['groups']['TEST']
+            z = M.leads('TEST', F, a, b, land)
+            p = M.chance(F['scale'], z[0], z[2]) if z else None
+        else:
+            old = ledger() if old is None else old
+            p = old.get((d, a, b))
+        had[k] = None if p is None else [round(float(v), 4) for v in p]
+    save('start.json', had, separators=(',', ':'))
+    print(len(had), 'Tests,', sum(v is None for v in had.values()), 'The Ledger had no odds for')
+
+
+def value(o, m, M, b, now, y):
+    """The odds for any moments of year y (columns as long_page.value asks), M read by long_page.fitted. At the start of an over they are the ones that were judged."""
+    import captain_model as C
+    when, c = m.date.str[:4].astype(int), known()
+    c = c['years'][str(min(y, max(map(int, c['years']))))] if y >= 2009 else c['before']
+    past = m[when < y] if y >= 2009 else m[(when >= 2009) & (when < 2017)]
+    T, more = M.clock.left(b.mid.map(now.country).to_numpy(), b.t.to_numpy()), M.shift(b)
+    i, Ti, lead, gone = after(o, m, C.Seen(o, past, M.clock), M.clock, b)
+    odds = np.zeros((len(b), 3, 3, 2))
+    for j, pitch in enumerate(Q.SCALE):                      # one grid in memory at a time
+        odds[:, j] = Q.ask(Q.backwards(M, pitch), b, T, more)
+        if i.any():
+            odds[i, j] = Q.ask([C.chases(M, pitch)] * 4, b[i], Ti, more[i])
+    for a in range(3):
+        for e in range(3):
+            b[f'w{a}{e}'], b[f'd{a}{e}'] = odds[:, a, e].T
+    b['rest'], b['unit'], b['edge'] = T.mean(1), M.edge, b.mid.map(now.edge).to_numpy()
+    b['said'], b['gone'] = np.nan, 0.
+    b.loc[i, 'rest'], b.loc[i, 'said'], b.loc[i, 'gone'] = Ti.mean(1), lead, gone
+    b['ground_rpw'], b['ground_speed'] = M.ground(now, b.mid)
+    P = Q.odds(np.array(c['odds']), Q.ready(b))
+    zero = {k: p for k, p, t in zip(b.mid, P, b.t) if t == 0}
+    at = json.loads((DEST / 'start.json').read_text(encoding='utf-8'))
+    pre = {k: at.get(k) or (np.nan,) * 3 for k in now.index}
+    v = np.array(c['last'])
+    return start(v[3:], bend(v[:3], P, b), b, np.array([zero[k] for k in b.mid]), np.array([pre[k] for k in b.mid], float))
+
+
+def freeze():
+    """What the test settled and found, kept so that no later run learns or judges again."""
+    o, m = L.read()
+    full = {k: json.loads((OUT / f'{k}.json').read_text()) for k in ('practice', 'final')}
+    assert full['final']['passed']
+    years = {y: v for k in full for y, v in full[k].pop('settled').items()}
+    y = max(map(int, years)) + 1                              # the year after the test, learnt the same way from all before it
+    R = pd.concat([raw(o, m, k) for k in range(2005, y)], ignore_index=True)
+    ry, x, E = R.date.str[:4].astype(int).to_numpy(), m.set_index('mid'), ledger()
+    pre = {k: E.get((d, a, b), (np.nan,) * 3) for k, d, a, b in zip(x.index, x.date, x['first'], x.other)}
+    pre = np.array([pre[k] for k in R.mid], float)
+    base = np.zeros((len(R), 3))
+    for k in range(2009, y):
+        base[ry == k] = Q.odds(np.array(years[str(k)]['odds']), Q.ready(R[ry == k]))
+    zero = {k: p for k, p, t in zip(R.mid, base, R.t) if t == 0}
+    was = np.array([zero[k] for k in R.mid])
+    def both(t, on):
+        return dict(odds=t.round(5).tolist(), last=settle(R[on], base[on], was[on], pre[on]).round(4).tolist())
+    years[str(y)] = both(Q.learn(R, y, np.array(years[str(y - 1)]['odds'])), ry >= 2009)
+    built = (ry >= 2009) & (ry < 2017)
+    before = both(Q.learn(R[built], 2017), built)
+    save('clock.json', dict(note='Written once by one_clock.py freeze. years: what each year is read with; before: for the years before 2009. practice and final: the rule, on the building years and the one look.',
+                            learnt_to=str(o.date.max()), years=years, before=before, **full), indent=1)
+    c = json.loads((DEST / 'check.json').read_text(encoding='utf-8'))
+    if 'before_clock' not in c:                               # the page's figures, for the odds it now shows
+        c['before_clock'] = {k: c[k] for k in ('final', 'build')}
+    for k, name, ys in (('build', 'practice', L.BUILD), ('final', 'final', L.FINAL)):
+        s, r = L.forecast(o, m, ys)
+        new = pd.read_parquet(OUT / f'{name}.parquet').set_index(['mid', 'inn', 'over'])[ODDS]
+        c[k] = dict(L.judge(s, {**r, 'model': new.reindex(pd.MultiIndex.from_frame(s[['mid', 'inn', 'over']])).to_numpy()}), years=[min(ys), max(ys)])
+    save('check.json', c, indent=1)
+    import long_page as P
+    f, s = json.loads((DEST / 'frozen.json').read_text(encoding='utf-8')), pd.read_parquet(OUT / 'final.parquet')
+    g = s.groupby('mid')
+    end, low = g.end.first(), {k: g[k].min() <= .05 for k in 'ab'}
+    f['fell'] = [int(low['a'].sum() + low['b'].sum()), int(((end == 0) & low['a']).sum() + ((end == 2) & low['b']).sum())]
+    f['honest'] = P.honest(s)
+    save('frozen.json', f, separators=(',', ':'))
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == 'raw':
         o, m = L.read()
         for y in range(int(sys.argv[2]), int(sys.argv[3]) + 1):
             raw(o, m, y)
+    elif sys.argv[1] in ('start', 'freeze'):
+        openings() if sys.argv[1] == 'start' else freeze()
     else:
         main(sys.argv[1])

@@ -3,6 +3,7 @@
     python scripts/heavy.py --need 2 scripts/great_build.py       # data/greatest-matches/*.json and data/home/greatest-matches.svg
     python scripts/heavy.py --need 2 scripts/great_build.py new   # what the refresh runs: only matches that aren't on the page yet. The rest keep
                                                                   # the chances they were published with, which would all move a hair every week
+    python scripts/heavy.py --need 2 scripts/great_build.py tests # by hand, if The Long Game's odds change (last: 29 December 2026): Tests anew, the rest untouched
 
 index.json   one row a match: who, when, which tournament, how much it swung, how lost the winner was, how alive the loser was at the end
 <set>.json   a year of a format or a season of a league, loaded when one of its matches is opened: the chances after every ball
@@ -171,10 +172,12 @@ def published():
     return old, {r[1]: r for r in old['rows']}, {f.stem: json.loads(f.read_text(encoding='utf-8')) for f in DEST.glob('*-*.json')}
 
 
-def main(only_new=False):
+def main(only=''):
     DEST.mkdir(exist_ok=True)
-    was, kept, had = published() if only_new else ({}, {}, {})
-    seen = set()
+    was, kept, had = published() if only else ({}, {}, {})
+    if only == 'tests':
+        kept = {k: r for k, r in kept.items() if r[0] != 'TEST'}
+    seen = set(kept) if only == 'tests' else set()
     for f in DEST.glob('*.json'):
         f.stem in ('nerve', 'test') or f.unlink()
     C, sets, rows, tops = cards(), {}, [], dict(bat=[], bowl=[])
@@ -201,10 +204,10 @@ def main(only_new=False):
                      code('round', stage or ''), float(swing), round(10 * float(low)), round(10 * float(last)), round(float(big))])
 
     tests(C, add, tops)
-    for g in ('ODI', 'T20'):
+    for g in ('ODI', 'T20') if only != 'tests' else ():
         white(g, C, add, tops)
         print(g, len(rows), flush=True)
-    usual = was.get('usual') or {g: float(np.mean([r[10] for r in rows if r[0] == g])) for g in GROUPS}
+    usual = {**{g: float(np.mean([r[10] for r in rows if r[0] == g])) for g in GROUPS if any(r[0] == g for r in rows)}, **{g: v for g, v in was.get('usual', {}).items() if only != 'tests' or g != 'TEST'}}
     print(len(rows), 'new matches,', len(seen), 'kept,', len(kept) - len(seen), 'gone from the files', flush=True)
     for r in rows:
         r[10] = round(100 * r[10] / usual[r[0]])
@@ -216,13 +219,13 @@ def main(only_new=False):
         if stay:
             sets[k] = {**stay, **sets.get(k, {})}
     rows.sort(key=lambda r: (-r[10], r[1]))
-    tops = {k: [x for x in v if x[2] not in kept] + [x for x in was.get('balls', {}).get(k, []) if x[2] in seen] for k, v in tops.items()}
+    tops = {k: [x for x in v if x[2] not in kept] + [x for x in was.get('balls', {}).get(k, []) if x[2] in kept and x[2] in seen] for k, v in tops.items()}
     top = {k: [[round(x[0], 1), *x[1:]] for g in GROUPS for x in sorted((x for x in v if x[1] == g), key=lambda x: -x[0])[:25]] for k, v in tops.items()}
     dump = lambda f, d: (DEST / f'{f}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
-    if (OUT / 'test_second.json').exists():                                  # after the tests. Any other run leaves what they found as published
+    if not only and (OUT / 'test_second.json').exists():                                  # after the tests. Any other run leaves what they found as published
         test = dict(second=json.loads((OUT / 'test_second.json').read_text()), first=json.loads((OUT / 'test_final.json').read_text()), practice=json.loads((OUT / 'test_practice.json').read_text()))
         dump('test', test)
-    dump('index', dict(last=max(r[2] for r in rows), usual={k: round(v) for k, v in usual.items()}, names=names, rows=rows, balls=top, old=old(), rain={k: int((OUT / f'{k}_on_file.txt').read_text()) for k in ('ODI', 'T20')}))
+    dump('index', dict(last=max(r[2] for r in rows), usual={k: round(v) for k, v in usual.items()}, names=names, rows=rows, balls=top, old=old(), rain=was['rain'] if only == 'tests' else {k: int((OUT / f'{k}_on_file.txt').read_text()) for k in ('ODI', 'T20')}))
     for k, v in sets.items():
         dump(k, v)
     picture(sets['ODI-2019']['1144530'])
@@ -231,4 +234,4 @@ def main(only_new=False):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] == ['new'])
+    main(*sys.argv[1:])

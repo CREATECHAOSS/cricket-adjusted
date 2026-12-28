@@ -90,8 +90,24 @@ class Published(unittest.TestCase):
     def test_the_new_end_of_a_chase_earned_its_place(self):
         c = CHECK['chase']['final']
         self.assertTrue(c['passed'] and all(c['rules'].values()))
-        self.assertEqual(c['new'], CHECK['final']['loss']['model'])
+        self.assertEqual(c['new'], CHECK['before_clock']['final']['loss']['model'])
         self.assertTrue(c['new'] <= c['old'] and c['100']['ahead'][1] > 0 and c['50']['ahead'][0] > 0)
+
+    def test_one_clock_earned_its_place(self):
+        c = read('clock')['final']
+        self.assertTrue(c['passed'] and all(c['rules'].values()))
+        self.assertAlmostEqual(c['long']['new'], CHECK['final']['loss']['model'], places=4)
+        self.assertEqual(c['long']['old'], CHECK['before_clock']['final']['loss']['model'])
+        self.assertTrue(c['long']['ahead'][0] >= 0 and c['declared']['ahead']['captain'][0] >= 0 and c['declared']['ahead'][c['declared']['worse']][1] > 0)
+
+    def test_the_last_steps_of_the_odds(self):
+        import one_clock as K
+        P = np.array([[.5, .3, .2], [.5, .3, .2]])
+        s = pd.DataFrame(dict(t=[0, 5000], side=1, said=np.nan, gone=0.))
+        pre = np.array([[.3, .3, .4]] * 2)
+        np.testing.assert_allclose(K.start(np.log([100., 100.]), P, s, P, pre), [pre[0], P[1]], atol=1e-6)            # The Ledger's word at the first ball, gone at the end
+        np.testing.assert_allclose(K.start(np.log([100., 100.]), P, s, P, pre * np.nan), P, atol=1e-6)
+        np.testing.assert_allclose(K.bend(np.array([1., 1., 1.]), P, s), P)                                          # nobody declared: nothing to put right
 
     def test_every_test_adds_up(self):
         n = 0
