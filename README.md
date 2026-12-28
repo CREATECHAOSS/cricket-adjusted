@@ -13,6 +13,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
@@ -142,6 +143,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
@@ -507,6 +509,45 @@ Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 fo
 ```bash
 python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
 python scripts/test_ledger.py
+```
+
+### The Collapse
+
+Does one wicket bring another, or is that just what luck looks like? The rules were committed on 28 December 2026 before the years used to judge them were opened. They're at the top of `scripts/collapse.py`.
+
+**How.** The chance of a wicket on every ball comes from who is batting and how settled he is (Getting In), who is bowling, the over, wickets down, the ground, and how the innings and this bowler have gone so far. Then a self-exciting term, as used for earthquakes and aftershocks, asks whether another recent wicket adds anything. The wicket that brought the striker in isn't counted, because a new man is easier to get out anyway. Fitted before 2022, judged on 2022 to 2026.
+
+| | Wickets just after a wicket, against expected | Gain in the forecast, per 100 innings | Verdict |
+|---|---|---|---|
+| Tests, next 30 balls | −0.6% (−5.8 to +4.9) | 0.10 (−0.17 to 0.39) | No such thing |
+| ODIs, next 18 balls | −0.5% (−6.4 to +5.6) | −0.06 (−0.17 to 0.03) | No such thing |
+| T20s, next 6 balls | −5.7% (−8.2 to −3.0) | 0.12 (0.00 to 0.24), by *lowering* the chance | The opposite |
+
+"No such thing" was set in advance as the top of the range being below +10%. Panic planted in made-up innings is read about a third too low, so what's ruled out is a true rise of about 15% or more. A few per cent isn't ruled out. A hard spell that the model can't see pushes the figure up by about 5 points, so it can't hide panic.
+
+**Some detail against the grain.** In Tests of 2022 to 2026 a set man was out 8.7% more often than expected just after his partner went (0.6 to 16.9), and a new man 7.9% less often (−15.9 to +0.6). In the practice years it was the other way round, so we don't make anything of it.
+
+**Counts.** Tests from 1877 to March 2024 have 1,848 collapses (five wickets for 30 runs or fewer) in 8,875 innings. Luck gives 1,829 (1,756 to 1,902) with the model fitted on all of them. For 2006 to 2024, fitted only on earlier years, it is 531 against 530 (491 to 569). Ball by ball in 2022 to 2026:
+
+| | Real | Luck, as fitted | Luck, at these years' own rate of wickets |
+|---|---|---|---|
+| Tests, 5 in 60 balls | 160 | 141 (122 to 162) | 156 (136 to 175) |
+| ODIs, 5 in 36 balls | 76 | 61 (48 to 73) | 71 (56 to 84) |
+| T20s, 4 in 12 balls | 647 | 643 (609 to 678) | 695 (660 to 732) |
+
+The last column was added after the look. Wickets fell 4.6% faster than the model expected in Tests, 5.8% in ODIs and 2.2% in T20s, all through the innings and not just after a wicket. As fitted, ODIs do have more collapses than luck.
+
+**The steepest of all.** An innings is judged by the steepest of seven readings (four wickets to ten), against the steepest of the same seven in each copy. In Tests, 4 of 3,373 innings are rarer than 1 in 1,000, and in T20s 7 of 14,471: no more than luck. In ODIs it's 11 of 4,112, where luck gives about 4. We didn't plan this count. Very hard days that the model can't see would do it.
+
+**Sides.** A side's collapses over the ten years before, against what its batters should have, did not help forecast its collapses of 2006 to 2024: −1.2 in log likelihood (−4.9 to 2.5), and −0.5 (−1.3 to 0.4) against its own general level. England had 46 in the 1990s where luck gives 50, and Pakistan 29 where it gives 27. Of 87 sides and decades, 6 are outside their 95% range, where luck puts about 4. West Indies in the 2000s had 57 against 43.
+
+```
+python scripts/settle_data.py TEST .refresh/collapse && python scripts/collapse_data.py TEST     # and ODI, T20
+python scripts/heavy.py --need 1.8 scripts/collapse.py planted TEST       # made-up innings with known panic
+python scripts/collapse_cards.py table && python scripts/collapse_page.py cards
+python scripts/heavy.py --need 2 scripts/collapse_page.py balls TEST      # and ODI, T20
+python scripts/collapse_page.py join
+python scripts/test_collapse.py
 ```
 
 ### World Cup 2027
