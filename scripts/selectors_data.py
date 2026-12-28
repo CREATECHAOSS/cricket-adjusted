@@ -53,6 +53,10 @@ def frozen(name):
         return pd.read_csv(z.open(f'{name}.csv'))
 
 
+# one man the scorecards can't join: Kamran Ghulam's only ODI before they end was one in which he neither batted nor bowled
+SAME = {'35f4cf7e': 'k:70577'}
+
+
 def links():
     """Cricsheet id -> scorecard id, from innings that match exactly in both sources."""
     kept = OUT / 'links.json'
@@ -65,6 +69,7 @@ def links():
         pairs = pairs[0] if isinstance(pairs, tuple) else pairs
         out.update(m.link_ids(pairs, k[1], k[2], c[1], c[2])[0])
     out = {c.removeprefix('c:'): k for c, k in out.items()}           # bare Cricsheet ids, as the ball files have them
+    out.update(SAME)
     kept.write_text(json.dumps(out))
     return out
 
