@@ -9,7 +9,8 @@ for (const [k, C] of Object.entries(D.comps)) {
     const squad = S.men(club, D.keys), xi = S.best(squad, C, D.faced);
     if (!S.legal(xi, C, squad)) throw new Error('no legal eleven: ' + JSON.stringify(S.lacks(xi, C, squad)));
     club.best = xi.map((q) => q.i);
-    for (const a of S.against(xi, squad, C, D.faced)) if (a.next) { all++; toss += a.toss; gaps.push(a.gap * C.scale * 25); }
+    club.gaps = [];                                            // points over the next man, and whether it's a toss-up
+    for (const a of S.against(xi, squad, C, D.faced)) if (a.next) { all++; toss += a.toss; gaps.push(a.gap * C.scale * 25); club.gaps.push([+(a.gap * C.scale * 25).toFixed(2), +a.toss]); }
   }
   gaps.sort((a, b) => a - b);
   C.gaps = {men: all, toss, middle: +gaps[gaps.length >> 1].toFixed(2), most: +gaps[gaps.length - 1].toFixed(1), over: gaps.filter((g) => g >= 2).length};

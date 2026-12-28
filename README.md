@@ -32,6 +32,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
 - **The Long Game** (`long-game/`): the odds of a win, a draw and a defeat after every over of 904 Tests, the greatest turnarounds and escapes, the players who moved a match most, and odds for any position.
 - **The Captain's Call** (`captains-call/`): every third-innings declaration since 2001 with what closing sooner or later was worth, and a game of making the call on real matches.
+- **The Selection Room** (`selection/`): pick an IPL or Syed Mushtaq Ali side and see how much each man moves its chance. Most choices are toss-ups.
 - **The Arms Race** (`arms-race/`): how fast T20 is changing in twelve competitions, what made it faster, the batters who were years ahead, and a dated forecast to 2029.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
@@ -168,6 +169,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
 | `captain_model.py`, `captain_judge.py`, `captain_test.py`, `captain_page.py` (+ `test_captains.py`, `test_captains.js`) | `data/captains-call/`: every third-innings declaration and its cost, the captains' names, and the test's result. `captain_page.py new` runs weekly; the rest once, by hand |
+| `sel_model.py`, `sel_data.py`, `sel_test.py`, `sel_page.py`, `selection_best.js` (+ `test_selection.py`, `test_selection.js`) | `data/selection/`: the test's result, what runs are worth and each club's strength (`rating`, by hand), and every man's figures (`weekly`) |
 | `arms_data.py`, `arms_model.py`, `arms_why.py`, `arms_test.py`, `arms_page.py` (+ `test_arms.py`, `test_arms.js`) | `data/arms-race/`: every T20 season's measures, the breakdown, the batters ahead of their time, and the test's result. `arms_page.py new` runs weekly; `freeze` wrote `data/ledger/frozen/t20-pace-2026.json` once |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
@@ -1602,6 +1604,58 @@ python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 
 The test itself, run once: `long_game.py raw 2005 2026 0 1`, `dev`, `final`, then `long_page.py freeze`.
+
+## The Selection Room
+
+`/selection/` lets you pick an IPL or Syed Mushtaq Ali side and see its chance move with each name. `scripts/sel_test.py` holds the rule, committed (b9189b1) before any match after 2020 was scored.
+
+**The sums.** One Cricket's figures for each man in that competition, on the first of the month, become runs above par: his batting for the balls a man in his usual place faces, his bowling for the balls he usually bowls. A rating of the sides (as in Greatest Sides) learns match by match what those runs are worth, and adds the side's own strength and the home edge.
+
+**The one look, 2021-2026.** Log-loss, lower is better; a coin toss is .693. Elo gets the same scaling as our odds.
+
+| | Matches | Ours | Elo | Lead over Elo | Lead over The Ledger's odds | Stretch | Passed |
+|---|---|---|---|---|---|---|---|
+| 11 leagues | 2,964 | 0.6672 | 0.6760 | 0.0088 (0.0040 to 0.0137) | 0.0092 (0.0055 to 0.0129) | 0.98 | **yes** |
+| T20Is, full members | 549 | 0.6326 | 0.6507 | 0.0181 (0.0046 to 0.0312) | 0.0083 (-0.0062 to 0.0239) | 1.06 | no |
+
+Against Greatest Sides' odds from the morning of the match, which weren't in the rule, the leagues' lead is 0.0020 (-0.0003 to 0.0043): not told apart.
+
+**Does changing the men change the result?** Where a side changed two or more, we forecast the match as if it had named the same men again, and asked whether the change in our number explained what was left. 1 means changes are worth just what we say.
+
+- Leagues: 0.86 (0.02 to 1.70) on 1,738 matches. **Passed, with nothing to spare.**
+- T20Is: 0.87 (-0.30 to 2.03) on 374. Failed, so the page has no countries.
+
+**The IPL alone shows nothing.** The rule judged the leagues together, but the page is mostly about the IPL, so this is said beside the chance:
+
+| League | Matches | Ours | Elo | Slope of changes |
+|---|---|---|---|---|
+| IPL | 419 | 0.701 | 0.705 | -1.0 (-3.9 to 1.9) |
+| Big Bash | 291 | 0.663 | 0.674 | 2.9 (0.3 to 5.6) |
+| Bangladesh Premier League | 202 | 0.636 | 0.656 | 0.7 (-1.6 to 3.0) |
+| Caribbean Premier League | 197 | 0.682 | 0.684 | -1.2 (-3.8 to 1.4) |
+| T20 Blast | 733 | 0.674 | 0.677 | 1.4 (-0.5 to 3.3) |
+| Syed Mushtaq Ali Trophy | 402 | 0.571 | 0.618 | 0.5 (-2.1 to 3.1) |
+| Pakistan Super League | 209 | 0.682 | 0.688 | 1.1 (-2.5 to 4.7) |
+| Lanka Premier League | 116 | 0.723 | 0.698 | -2.1 (-6.3 to 2.0) |
+| SA20 | 122 | 0.718 | 0.701 | 2.3 (-1.4 to 6.1) |
+| ILT20 | 165 | 0.697 | 0.703 | 1.5 (-0.7 to 3.7) |
+| Major League Cricket | 108 | 0.700 | 0.687 | 0.6 (-3.0 to 4.1) |
+
+In the IPL our odds were worse than a coin toss, and stretching them to fit best would flatten them to nothing. The slopes differ between leagues by no more than luck would give (Q = 9.6 on 10), so the IPL may be like the rest, but 419 matches can't show it.
+
+**How small the gaps are.** The page finds the best side by swapping one or two men at a time from four starts (checked against every possible eleven of a 17-man squad or smaller), then sets each man against the best stand-in the rules allow. A gap we're less than 80% sure of is a toss-up. When it was built, 84 of 120 IPL places were, and the middle gap was 0.3 points of chance. The doubt is One Cricket's own about each man. It leaves out the doubt about what runs are worth, so if anything there are more toss-ups.
+
+**Not in it:** whether a man suits a ground (not tested), other leagues (we have no full list of who counts as overseas), ODIs and Tests (T20s didn't pass easily enough).
+
+```sh
+python scripts/heavy.py --need 1.7 scripts/sel_model.py figures 2012 2026    # One Cricket's figures month by month, about 25 minutes
+python scripts/heavy.py --need 1.5 scripts/sel_data.py 2026
+python scripts/heavy.py --need 1.5 scripts/sel_test.py final                 # looked at once
+python scripts/heavy.py --need 1.5 scripts/sel_page.py rating                # by hand, before a season
+python scripts/heavy.py --need 1.2 scripts/sel_page.py weekly
+```
+
+The squads are `data/draft/ipl_2027_squads.csv`, and the men named in the last Syed Mushtaq Ali Trophy.
 
 ## The Arms Race
 

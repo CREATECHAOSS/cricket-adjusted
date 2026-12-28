@@ -8,7 +8,7 @@
 
   /** Balls each man faces and bowls: the order by where he usually bats, the overs by who usually bowls. */
   function shares(xi, faced) {
-    const order = xi.map((q, j) => j).sort((a, b) => xi[a].place - xi[b].place || a - b), bat = xi.map(() => 0);
+    const order = xi.map((q, j) => j).sort((a, b) => xi[a].place - xi[b].place || xi[a].i - xi[b].i), bat = xi.map(() => 0);
     order.forEach((j, n) => { bat[j] = faced[n] || 0; });
     let bowl = xi.map((q) => Math.min(q.balls, MOST));
     for (let r = 0; r < 5; r++) { const t = Math.max(bowl.reduce((s, x) => s + x, 0), 1); bowl = bowl.map((x) => Math.min(x * 120 / t, MOST)); }

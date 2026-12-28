@@ -4,7 +4,7 @@
     python scripts/sel_page.py weekly                                  # every man's figures as they stand -> data/selection/men.json
 
 `rating` needs .refresh/selection/games_2026.pkl (sel_data.py). `weekly` needs One Cricket's tables and the elevens sides_data.py leaves.
-The odds in the reader's browser (assets/selection-core.js) are those of sel_test.py: test_selection.py plays real matches through both.
+The odds in the reader's browser (assets/selection-core.js) are those of sel_test.py: test_selection.py checks one against the other.
 """
 import csv
 import json
@@ -118,6 +118,8 @@ def weekly():
     out['keys'] = ['name', 'bat', 'batsd', 'bowl', 'bowlsd', 'place', 'balls', 'keeper', 'overseas', 'seen']
     write('men.json', out)
     subprocess.run(['node', str(ROOT / 'scripts' / 'selection_best.js')], check=True)               # adds each side's best eleven
+    import number_pictures
+    (ROOT / 'data' / 'home' / 'selection.svg').write_text(number_pictures.selection(), encoding='utf-8', newline='\n')
     print(men, 'men', last, f"{(OUT / 'men.json').stat().st_size / 1024:.0f} KB")
 
 

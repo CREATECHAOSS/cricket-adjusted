@@ -9,6 +9,7 @@ grounds     what an ordinary T20 side makes batting first at nine well-known gro
 world-cup   each side's chance of winning in 2027, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
 arms-race       sixes in the middle overs, season by season (made by arms_page.py)
+selection       what each man adds over the next man, side by side (made by sel_page.py)
 captains-call   every third-innings declaration by overs left and lead (made by captain_page.py)
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
@@ -198,6 +199,15 @@ def arms_race():
         p = sorted((r[2], r[3]) for r in rows if r[1] == c)
         out.append(f'<polyline points="{" ".join(f"{x(a):.0f},{y(b):.0f}" for a, b in p)}" fill="none" stroke="{PEACH if c == "IPL" else SOFT}" stroke-width="{9 if c == "IPL" else 4}" stroke-linejoin="round" opacity="{1 if c == "IPL" else .6}"/>')
     return svg(sorted(out, key=lambda t: PEACH in t))
+
+
+def selection():
+    """The ten IPL sides, a column each: what each man of the best twelve adds over the next man."""
+    clubs = read('data/selection/men.json')['comps']['IPL']['clubs']
+    top = max(g for c in clubs.values() for g, _ in c['gaps'])
+    x, y = lambda i: 70 + 830 * i / (len(clubs) - 1), lambda v: 480 - 420 * v / top
+    return svg([f'<path d="M40 480H930" stroke="{SOFT}" stroke-width="3" opacity=".6"/>']
+               + [f'<circle cx="{x(i):.0f}" cy="{y(g):.0f}" r="{10 if t else 13}" fill="{SOFT if t else PEACH}" opacity="{.7 if t else 1}"/>' for i, c in enumerate(clubs.values()) for g, t in c['gaps']])
 
 
 def captains_call():
