@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'captains-call/index.html', 'ledger/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'captains-call/index.html', 'ledger/index.html', 'wtc/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -96,6 +96,8 @@ EXTRAS = {
                      files=['scripts/rain_rule.py', 'scripts/great_nerve.py', 'scripts/tournaments.py']),
     'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
                    writes=['data/ledger/**/*.json'], files=['scripts/ledger_model.py', 'scripts/sides.py']),
+    'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
+                files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
 }
 
 

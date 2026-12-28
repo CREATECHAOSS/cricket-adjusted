@@ -142,6 +142,24 @@
    "last": "2027-03-31",
    "quarter": "2027Q1",
    "settled": 0
+  },
+  {
+   "id": "wtc-2027",
+   "kind": "wtc",
+   "title": "The Road to the Final",
+   "says": "Each side’s chance to reach the World Test Championship final of 2027, and to win it.",
+   "made": "2026-12-28",
+   "upto": "2026-12-17",
+   "rule": "The two sides that play the final reached it. The winner is whoever wins the final; if it is drawn the title is shared and nobody has won it.",
+   "guess": "The same table and the same Tests to come, with nine equally good sides.",
+   "by": "refresh",
+   "page": "wtc/",
+   "settles": "June 2027",
+   "note": "Made from Tests that had finished. Two more were under way that day, Australia v New Zealand in Melbourne and South Africa v England in Centurion, and their scores weren’t used.",
+   "first": "2027-05-01",
+   "last": "2027-07-31",
+   "count": 18,
+   "settled": 0
   }
  ],
  "settled": 0,
