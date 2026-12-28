@@ -22,9 +22,15 @@
   function finder(q, box, load, take) {
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
     let rows = null, asked = false, hits = [], at = 0;
-    const close = () => { box.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
+    const waiting = (on) => {                                                            // said inside the box: a list with nothing in it would only cover the page
+      const around = box.parentElement; q.setAttribute('aria-busy', on); around.classList.toggle('is-waiting', on);
+      if (on) { around.style.setProperty('--box-top', `${q.offsetTop}px`); around.style.setProperty('--box-tall', `${q.offsetHeight}px`); }
+    };
+    const close = () => { waiting(false); box.hidden = true; q.setAttribute('aria-expanded', 'false'); q.removeAttribute('aria-activedescendant'); };
     const show = () => {
-      box.innerHTML = hits.length ? hits.map((r, n) => `<li role="option" id="${box.id}-${n}" data-i="${n}" aria-selected="${n === at}">${esc(r[0])}<small>${esc(small(r))}</small></li>`).join('') : `<li>${rows ? 'Nobody here by that name. Try his surname.' : asked === 'failed' ? 'The list didn’t load. Try again in a moment.' : 'Loading…'}</li>`;
+      if (!rows && asked !== 'failed') { close(); waiting(true); return; }
+      waiting(false);
+      box.innerHTML = hits.length ? hits.map((r, n) => `<li role="option" id="${box.id}-${n}" data-i="${n}" aria-selected="${n === at}">${esc(r[0])}<small>${esc(small(r))}</small></li>`).join('') : `<li>${rows ? 'Nobody here by that name. Try his surname.' : 'The list didn’t load. Try again in a moment.'}</li>`;
       box.hidden = false; q.setAttribute('aria-expanded', 'true');
       box.scrollIntoView({block: 'nearest'});                                            // the home page's box sits near the foot of the screen
       if (hits.length) q.setAttribute('aria-activedescendant', `${box.id}-${at}`); else q.removeAttribute('aria-activedescendant');

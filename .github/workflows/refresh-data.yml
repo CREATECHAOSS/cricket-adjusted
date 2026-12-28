@@ -20,7 +20,6 @@ on:
 
 permissions:
   contents: write   # push the refreshed files
-  pages: write      # ask GitHub Pages to rebuild (a push made with the workflow token doesn't)
 
 concurrency:
   group: refresh-data
@@ -73,13 +72,7 @@ jobs:
           git add -- data ':(glob)*.html' ':(glob)*/index.html'      # every page build.py writes; one left out would stop the rebase below
           git commit --file .refresh/summary.md --cleanup=verbatim
           git pull --rebase origin "$GITHUB_REF_NAME"   # stops here, pushing nothing, if someone edited the same files meanwhile
-          git push origin "HEAD:$GITHUB_REF_NAME"
-
-      - name: Rebuild GitHub Pages
-        if: steps.changed.outputs.data == 'true' && github.ref_name == 'main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          git push origin "HEAD:$GITHUB_REF_NAME"       # Cloudflare Pages publishes every push to main by itself
 
       - name: Keep the logs of a failed run
         if: failure()

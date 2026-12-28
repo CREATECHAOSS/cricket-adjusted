@@ -54,21 +54,20 @@
   const STYLES = [['Pace', 'All pace'], ['Spin', 'All spin']];
   const TYPES = {Pace: [['RAP', 'Right-arm pace'], ['LAP', 'Left-arm pace']], Spin: [['Off', 'Off-spin'], ['Leg', 'Leg-spin / wrist spin'], ['SLA', 'Left-arm orthodox']]};
   const who = {team: '', batrole: '', style: ''};
+  // Filled at once, not with the ratings: a menu with nothing in it shrinks to its arrow.
+  form.elements.batrole.replaceChildren(new Option('Any role', ''), ...ROLES.map((r) => new Option(r, r)));
+  form.elements.style.replaceChildren(new Option('Any style', ''), ...STYLES.map(([v, l]) => new Option(l, v)),
+    ...Object.entries(TYPES).map(([family, list]) => {
+      const group = document.createElement('optgroup'); group.label = family;
+      group.append(...list.map(([v, l]) => new Option(l, v)));
+      return group;
+    }));
   function syncFilters(rows, bat) {
     const {team, batrole, style} = form.elements;
     const teams = [...new Set(rows.flatMap((r) => r.teams || []))].sort((a, b) => a.localeCompare(b));
     if (who.team && !teams.includes(who.team)) who.team = '';
     team.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     team.value = who.team;
-    if (!batrole.options.length) {
-      batrole.replaceChildren(new Option('Any role', ''), ...ROLES.map((r) => new Option(r, r)));
-      style.replaceChildren(new Option('Any style', ''), ...STYLES.map(([v, l]) => new Option(l, v)),
-        ...Object.entries(TYPES).map(([family, list]) => {
-          const group = document.createElement('optgroup'); group.label = family;
-          group.append(...list.map(([v, l]) => new Option(l, v)));
-          return group;
-        }));
-    }
     batrole.value = who.batrole; style.value = who.style;
     batrole.closest('label').hidden = !bat; style.closest('label').hidden = bat;
   }

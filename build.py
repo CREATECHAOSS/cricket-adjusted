@@ -1,4 +1,4 @@
-"""Wrap the dashboard pages and the For Nerds page into standalone HTML pages for GitHub Pages."""
+"""Wrap the dashboard pages and the For Nerds page into standalone HTML pages, served from the root of a site."""
 import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
@@ -67,6 +67,7 @@ def stamp(html, known):
         return f'{v:,}' if isinstance(v, int) else v
     return re.sub(r'\{\{(\w+)\.(\w+)\}\}', value, html)
 
+SITE = '/'     # where the site lives, for the share tags. Apps that show link cards want a whole address: once there is one, put it here, such as 'https://example.com/'
 nav_html, PAGE_FACTS = front.menu, front.FACTS          # the menu, and which date goes at the foot of a page: scripts/front.py
 
 def page(title, body, sources, which, repo):
@@ -178,13 +179,11 @@ def draft_page(body, repo):
 </html>
 """
 
-def share_tags(name, repo):
+def share_tags(name):
     """What a chat app or social site shows for a link to the page (scripts/share_cards.py draws the picture)."""
     folder, headline, under, _ = CARDS[name]
-    owner, project = repo.split('/')
-    site = f'https://{owner.lower()}.github.io/{project}/'
-    tags = [('og:type', 'website'), ('og:site_name', 'Cricket, adjusted'), ('og:title', headline), ('og:description', under), ('og:url', site + folder),
-            ('og:image', f'{site}assets/cards/{name}.png?v={ver(f"assets/cards/{name}.png")}'), ('og:image:width', '1200'), ('og:image:height', '630'),
+    tags = [('og:type', 'website'), ('og:site_name', 'Cricket, adjusted'), ('og:title', headline), ('og:description', under), ('og:url', SITE + folder),
+            ('og:image', f'{SITE}assets/cards/{name}.png?v={ver(f"assets/cards/{name}.png")}'), ('og:image:width', '1200'), ('og:image:height', '630'),
             ('og:image:alt', f'{headline.rstrip("?")}: {under}')]
     return ''.join(f'<meta property="{k}" content="{html.escape(v)}">\n' for k, v in tags) + '<meta name="twitter:card" content="summary_large_image">\n'
 
@@ -194,11 +193,11 @@ def icon_tags(name):
     return (f'<link rel="icon" href="{up}{url("ball.svg")}" type="image/svg+xml">\n<link rel="apple-touch-icon" href="{up}{url("ball-180.png")}">\n'
             f'<link rel="manifest" href="{up}{url("site.webmanifest")}">\n')
 
-def add_share_tags(name, repo):
+def add_share_tags(name):
     path = CARDS[name][0] + 'index.html'
     text = open(path, encoding='utf-8').read()
     text = re.sub(r'<(?:meta (?:property="og:|name="twitter:)|link rel="(?:icon|apple-touch-icon|manifest)")[^>]*>\n', '', text)        # index.html keeps last week's
-    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + icon_tags(name) + share_tags(name, repo), text, count=1)
+    text, n = re.subn(r'(</title>\n)', lambda m: m[1] + icon_tags(name) + share_tags(name), text, count=1)
     assert n == 1, f'{path} has no title line'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
@@ -1405,8 +1404,7 @@ if __name__ == '__main__':
     for name in front.PAGES:
         front.finish(name, ver)
     for name in CARDS:
-        add_share_tags(name, repo)
-    owner, project = repo.split('/')
-    missing = open('src/404_page.html', encoding='utf-8').read().replace('{{SITE}}', f'https://{owner.lower()}.github.io/{project}/')
+        add_share_tags(name)
+    missing = open('src/404_page.html', encoding='utf-8').read()
     open('404.html', 'w', encoding='utf-8', newline='\n').write(missing)
     print('built; data through', known['all']['through'])
