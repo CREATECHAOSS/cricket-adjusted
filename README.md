@@ -47,7 +47,7 @@ so they filter by team, era and minimums only.
 
 ## Weekly refresh
 
-`.github/workflows/refresh-data.yml` runs every Monday at 06:00 UTC, or on demand from the Actions tab (**Refresh data → Run workflow**). It runs `refresh_all.py`, then `verify_refresh.py`, and commits to `main` only if both pass and a data file changed. To do the same by hand:
+`.github/workflows/refresh-data.yml` runs every Monday at 06:17 UTC, with a second try at 10:43 that finds nothing to do if the first ran, or on demand from the Actions tab (**Refresh data → Run workflow**). It runs `refresh_all.py`, then `verify_refresh.py`, and commits to `main` only if both pass and a data file changed. To do the same by hand:
 
 ```sh
 pip install -r requirements-refresh.txt
@@ -129,13 +129,13 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
-| `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
+| `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
-| `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
+| `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, rebuilt weekly, except the test's result and the price of a wicket: The Rain Rule (below) |
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below). `tournaments.py` names the tournament and knock-out round of each match; nothing a model reads |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
 | `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
@@ -1168,15 +1168,16 @@ On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival ha
 - **Tests before 2009** are read by a model built on 2009–2016, as too few came earlier. They are for looking at, and no part of the test.
 - **Credit** goes ball by ball to batter and bowler, with a win worth 100 points and a draw 50. Byes and run outs at the other end go to nobody, and neither do declarations.
 
-It is rebuilt by hand:
+It is rebuilt every Monday, without learning or judging again: `frozen.json` holds what the model had learnt for each year and what the test found. A finished year comes out the same each time, and Tests from 2027 on are read with the lessons of 2005–2026.
 
 ```sh
 python scripts/heavy.py --need 1.5 scripts/long_game.py states         # needs raw/every_ball
-python scripts/heavy.py --need 1.5 scripts/long_game.py raw 2005 2026 0 1    # about 20 seconds a year
-python scripts/heavy.py --need 1.5 scripts/long_game.py dev            # and final
+python scripts/heavy.py --need 1.5 scripts/long_page.py people
 python scripts/heavy.py --need 2 scripts/long_page.py balls
 python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
+
+The test itself, run once: `long_game.py raw 2005 2026 0 1`, `dev`, `final`, then `long_page.py freeze`.
 
 ## Myth Lab
 

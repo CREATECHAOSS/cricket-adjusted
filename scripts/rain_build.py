@@ -2,6 +2,8 @@
 
     python scripts/rain_build.py WORK wickets N    # N = 0, 1, 2: the price of a wicket in three spells of years, matches redrawn
     python scripts/rain_build.py WORK              # data/rain/rain.json (after scripts/rain_real.py WORK WORK/real.json)
+
+The last step is run every Monday. RESULT, the final look, never changes, and the price of a wicket stays as published unless the slow step before has been run.
 """
 import json
 import sys
@@ -78,10 +80,18 @@ def picture(p):
     (Path(__file__).parent.parent / 'data/home/rain.svg').write_text('\n'.join(out), encoding='utf8', newline='\n')
 
 
+def priced(work):
+    new = [Path(work) / f'rain_wickets_{i}.json' for i in range(len(SPELLS))]
+    if all(f.exists() for f in new):
+        return [json.loads(f.read_text()) for f in new]
+    return json.loads((Path(__file__).parent.parent / 'data/rain/rain.json').read_text(encoding='utf8'))['wickets']
+
+
 def main(work):
     c, d = states(work, 'T20')
-    p = yearly(c, 'T20', 2027, 2027)[2027]
-    q, usual = first_yearly(d, 'T20', 2027, 2027)[2027]
+    after = int(max(load('T20', ['date']).date)[:4]) + 1                         # everything on file
+    p = yearly(c, 'T20', after, after)[after]
+    q, usual = first_yearly(d, 'T20', after, after)[after]
     dls, e, r = reconstruct(json.load(open(work + '/rain_hits.json')))
     f = unpack(np.r_[q[:12], np.zeros(5)])
     t20 = np.array([x[1] == 20 for x in r])
@@ -104,7 +114,7 @@ def main(work):
         first=dict(Z=float(f['Z']), b=float(f['b']), F=[float(x) for x in f['F']], power=float(q[12]), K=float(np.exp(q[13])), average=round(float(usual), 1)),
         table=dict(F=[float(x) for x in STD_F], b=float(STD_B)), dls=[float(x) for x in dls],
         rebuilt=dict(targets=int(t20.sum()), stopped=int(stopped.sum()), median=round(float(np.median(miss[stopped])), 1), within2=int((miss[stopped] <= 2).sum())),
-        wickets=[json.load(open(f'{work}/rain_wickets_{i}.json')) for i in range(len(SPELLS))], matches=json.load(open(work + '/real.json')), result=RESULT, checks=checks,
+        wickets=priced(work), matches=json.load(open(work + '/real.json')), result=RESULT, checks=checks,
         last=max(load('T20', ['date']).date),      # the last day the rule has seen: the page's own date
         often=[[int(((c['u'] == u) & (c['down'] == w)).sum()) for w in range(10)] for u in OVERS_SHOWN],
         seen=dict(chases=len(np.unique(c['match'])), hits=sum(x['g'] == 'T20' and x['method'] == 'D/L' and bool(x['target']) and x['date'] >= '2010' for x in json.load(open(work + '/rain_hits.json')))))

@@ -29,17 +29,18 @@ def facts():
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
-    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
+    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
     c = json.load(open('data/world-cup/cup.json', encoding='utf-8'))                                                       # a frozen forecast: scripts/worldcup_build.py
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
-    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
+    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
-    out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
+    r = json.load(open('data/rain/rain.json', encoding='utf-8'))
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
@@ -319,7 +320,7 @@ def records_page(body, repo):
 
 
 def long_game_page(body, repo):
-    """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py, run by hand). The page quotes data/long-game/check.json."""
+    """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py). The page quotes data/long-game/check.json."""
     for asset in ('assets/theme.css', 'assets/long-game-core.js', 'assets/long-game.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     d, c = (json.load(open(f'data/long-game/{f}.json', encoding='utf-8')) for f in ('index', 'check'))
@@ -353,7 +354,7 @@ def long_game_page(body, repo):
 """
 
 def rain_page(body, repo):
-    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py, run by hand)."""
+    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py)."""
     for asset in ('assets/theme.css', 'assets/rain-engine.js', 'assets/rain.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     return f"""<!doctype html>

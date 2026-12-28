@@ -59,7 +59,9 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
         'scripts/ball_matches.py', 'scripts/last_over.py', 'scripts/wb_wpa.py']),
 }
 BALLS = ['scripts/every_ball.py']
-EXTRAS = {   # steps in order; tests to pass; files they write; scratch they leave; anything they are made from besides the groups
+# Steps in order (a list is run side by side); tests to pass; files they write; scratch they leave; anything they are made from besides the groups.
+# page: its tests read the built page, so that is made first. needs: another page whose scratch it reads. every: days that must pass before it's rebuilt again, for a page that is big or slow and hardly moves.
+EXTRAS = {
     'wins': dict(steps=['scripts/wins_data.py', 'scripts/wins.py'], tests='scripts/test_wins.py', scratch='.refresh/wins',
                  writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip']),
     'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
@@ -79,6 +81,12 @@ EXTRAS = {   # steps in order; tests to pass; files they write; scratch they lea
                        tests='scripts/test_settle.py', scratch='.refresh/settle',
                        writes=['data/settle/settle.json', 'data/settle/fixture.json', 'data/home/settle.svg'],
                        files=['scripts/settle_model.py', 'scripts/settle_test.py']),
+    'rain': dict(steps=['scripts/rain_data.py .refresh/rain', 'scripts/rain_real.py .refresh/rain .refresh/rain/real.json', 'scripts/rain_build.py .refresh/rain'],
+                 tests='scripts/test_rain.py', scratch='.refresh/rain', writes=['data/rain/rain.json', 'data/home/rain.svg'],
+                 files=['scripts/rain_rule.py', 'scripts/rain_dl.py', 'scripts/rain_test.py']),
+    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
+                      tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json'],
+                      files=['scripts/long_model.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
 }
 
 
@@ -261,7 +269,20 @@ def group_hash(group, stock):
 
 def extra_hash(name, groups):
     x = EXTRAS[name]
-    return digest([f'{g}={groups[g]}' for g in sorted(groups)], BALLS + [s.split()[0] for s in x['steps']] + [x['tests']] + x['files'])
+    return digest([f'{g}={groups[g]}' for g in sorted(groups)], BALLS + scripts_of(x) + [x['tests']] + x['files'])
+
+
+def scripts_of(x):
+    return list(dict.fromkeys(s.split()[0] for step in x['steps'] for s in ([step] if isinstance(step, str) else step)))
+
+
+def due_extras(hashes, was, when, today, force=False):
+    """The player pages to rebuild: what they are made from has changed and their time has come round, and any page those need."""
+    def ready(x):
+        last = when.get(x)
+        return not last or (today - datetime.date.fromisoformat(last)).days >= EXTRAS[x].get('every', 0)
+    due = {x for x in EXTRAS if force or hashes[x] != was.get(x) and ready(x)}
+    return [x for x in EXTRAS if x in due or any(EXTRAS[y].get('needs') == x for y in due)]
 
 
 def digest(lines, files):
@@ -281,16 +302,22 @@ def last_line(error):
 
 
 class Runner:
-    def __init__(self, work):
-        self.logs = work / 'logs'
+    def __init__(self, work, repo=()):
+        self.repo, self.logs = repo, work / 'logs'
         self.logs.mkdir(parents=True, exist_ok=True)
         self.times = []
         # Fixed thread and hash settings, so the same matches always give the same files.
         self.env = dict(os.environ, PYTHONUTF8='1', PYTHONHASHSEED='0', PYTHONDONTWRITEBYTECODE='1',
                         OPENBLAS_NUM_THREADS='4', OMP_NUM_THREADS='4', MKL_NUM_THREADS='4')
 
-    def __call__(self, script, *args):
-        name = Path(script).stem
+    def together(self, steps):
+        """Steps that don't wait for each other, side by side."""
+        with ThreadPoolExecutor(len(steps)) as pool:
+            for job in [pool.submit(self, *s.split(), name=f'{Path(s.split()[0]).stem}-{i}') for i, s in enumerate(steps)]:
+                job.result()
+
+    def __call__(self, script, *args, name=None):
+        name = name or Path(script).stem
         t, log = time.perf_counter(), self.logs / f'{name}.log'
         with open(log, 'w', encoding='utf-8') as out:
             code = subprocess.run([sys.executable, str(ROOT / script), *map(str, args)], cwd=ROOT, env=self.env, stdout=out,
@@ -318,7 +345,9 @@ class Runner:
             shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # nothing left over from another day's matches
             try:
                 for step in x['steps']:
-                    self(*step.split())
+                    self(*step.split()) if isinstance(step, str) else self.together(step)
+                if x.get('page'):
+                    self('build.py', *self.repo)
                 self(x['tests'])
                 good.append(name)
             except RuntimeError as e:
@@ -488,8 +517,8 @@ def main(argv=None):
     todo = [g for g in GROUPS if a.force or hashes[g] != old.get('groups', {}).get(g)]
     was = old.get('extras', {})
     extra_hashes = {x: extra_hash(x, hashes) for x in EXTRAS}
-    due = {x for x in EXTRAS if a.force or extra_hashes[x] != was.get(x)}
-    due = [x for x in EXTRAS if x in due or any(EXTRAS[y].get('needs') == x for y in due)]
+    when, today = old.get('extras_on', {}), datetime.datetime.now(datetime.timezone.utc).date()
+    due = due_extras(extra_hashes, was, when, today, a.force)
     known = set(old.get('unlisted_bowlers', []))
     print('Rebuild: ' + (', '.join(todo + due) or 'nothing, everything is up to date'))
     if a.dry_run or not todo + due:
@@ -502,7 +531,7 @@ def main(argv=None):
     for p in keep:
         (backup / p.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, backup / p.relative_to(ROOT))
-    run = Runner(work)
+    run = Runner(work, [a.repo])
     try:
         good, failed = rebuild(todo, raw, scratch, run, a.jobs, due)
         now = published(read_disk)
@@ -513,6 +542,7 @@ def main(argv=None):
             note='Written by scripts/refresh_all.py. facts: what the pages print. groups: hash of matches + scripts + baselines.',
             facts=make_facts(stock, now), groups=hashes,
             extras={x: extra_hashes[x] if x in good or x not in due else was.get(x, '') for x in EXTRAS},      # one that failed is tried again next time
+            extras_on={**{x: d for x, d in when.items() if x in EXTRAS}, **{x: str(today) for x in good if 'every' in EXTRAS[x]}},
             archives={k: dict(matches=s['n'], last=s['last'], content=s['hash']) for k, s in stock.items()},
             unlisted_bowlers=sorted(unlisted))
         MANIFEST.write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
