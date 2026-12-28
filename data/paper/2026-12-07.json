@@ -1,0 +1,230 @@
+{
+ "id": "2026-12-07",
+ "made": "2026-12-28",
+ "from": "2026-12-01",
+ "to": "2026-12-07",
+ "title": "1 to 7 December 2026",
+ "notes": [
+  "1 Test, 3 ODIs, 1 T20 international and 18 T20 league matches ended in these 7 days."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "Match of the week",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=SMA-1546797",
+   "head": "Rajasthan beat Mumbai by 3 wickets",
+   "text": [
+    "They met in the Syed Mushtaq Ali Trophy at Vidarbha Cricket Association Ground, 4 December.",
+    "The chances moved 1.7 times as much as in the usual T20.",
+    "Their chance was 11% at its lowest.",
+    "The ball that swung it most: TU Deshpande to MK Lomror. It went for 6 runs, and Rajasthan’s chance went from 48% to 70%.",
+    "1 ODI isn’t in The Greatest Matches yet, so it wasn’t in the running."
+   ],
+   "match": "SMA-1546797"
+  },
+  {
+   "key": "upset",
+   "label": "Biggest upset",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Andhra beat Punjab",
+   "text": [
+    "Andhra won by 5 wickets in the Syed Mushtaq Ali Trophy at Vidarbha Cricket Association Ground, 4 December.",
+    "Our odds, worked out afterwards from earlier matches only, gave Andhra 32%."
+   ],
+   "after": true,
+   "match": "SMA-1546795"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 7, wrong 11",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 7 of 18 matches.",
+    "We had no odds for the other 5."
+   ],
+   "after": true,
+   "rows": [
+    [
+     1,
+     "Sharjah Warriorz v MI Emirates",
+     "MI Emirates won",
+     "61% MI Emirates"
+    ],
+    [
+     1,
+     "Andhra v Baroda",
+     "Baroda won",
+     "61% Baroda"
+    ],
+    [
+     1,
+     "Desert Vipers v Sharjah Warriorz",
+     "Desert Vipers won",
+     "57% Desert Vipers"
+    ],
+    [
+     0,
+     "Punjab v Andhra",
+     "Andhra won",
+     "68% Punjab"
+    ],
+    [
+     0,
+     "Rajasthan v Andhra",
+     "Andhra won",
+     "63% Rajasthan"
+    ],
+    [
+     0,
+     "Desert Vipers v Abu Dhabi Knight Riders",
+     "Abu Dhabi Knight Riders won",
+     "61% Desert Vipers"
+    ]
+   ]
+  },
+  {
+   "key": "final",
+   "label": "Road to the final",
+   "page": "wtc",
+   "href": "wtc/",
+   "head": "Australia up to 69%",
+   "text": [
+    "New Zealand and India drew.",
+    "These are the chances of reaching the World Test Championship final in June 2027. They were worked out afterwards."
+   ],
+   "after": true,
+   "moves": [
+    [
+     "Australia",
+     "63%",
+     "69%"
+    ],
+    [
+     "New Zealand",
+     "32%",
+     "27%"
+    ],
+    [
+     "India",
+     "8%",
+     "6%"
+    ]
+   ]
+  },
+  {
+   "key": "records",
+   "label": "Closing in",
+   "page": "records",
+   "href": "records/",
+   "head": "Adam Zampa is 22 short",
+   "text": [
+    "Adil Rashid has the record for T20I wickets: 175. Adam Zampa has 153, with 2 of them this week."
+   ],
+   "record": [
+    "t20i",
+    "wickets",
+    "Adam Zampa"
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#c:844e79d1",
+   "head": "D Brevis",
+   "text": [
+    "D Brevis of South Africa made 12 runs in 3 internationals.",
+    "The Scout gives him a 93% chance of 30 or more internationals in five years, with a range of 92 to 95%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "c:844e79d1"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/#tristan-stubbs",
+   "head": "Tristan Stubbs, 136",
+   "text": [
+    "He made them off 131 balls for South Africa against Bangladesh in an ODI at St George's Park, 4 December.",
+    "In 14 earlier ODI innings on file his best was 112, and he made 27 on average."
+   ],
+   "man": "85b3fab2",
+   "match": "ODI-1525665",
+   "what": "bat"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#TEST-bat/919a3be2",
+   "head": "Rishabh Pant",
+   "text": [
+    "He makes 80 runs off every 100 balls of spin in Tests. The usual is 53.",
+    "Only one man on its list has a higher figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "TEST-bat",
+    "Scoring off spin",
+    "919a3be2",
+    "most",
+    1
+   ]
+  }
+ ],
+ "matches": [
+  "ILT-1557456",
+  "ODI-1525664",
+  "TEST-1539443",
+  "ILT-1557457",
+  "ILT-1557458",
+  "SMA-1546791",
+  "SMA-1546792",
+  "SMA-1546793",
+  "SMA-1546794",
+  "T20I-1528710",
+  "ILT-1557459",
+  "ILT-1557460",
+  "ODI-1525665",
+  "SMA-1546795",
+  "SMA-1546796",
+  "SMA-1546797",
+  "SMA-1546798",
+  "ILT-1557461",
+  "ILT-1557462",
+  "ILT-1557463",
+  "SMA-1546799",
+  "ILT-1557464",
+  "ODI-1525666"
+ ],
+ "after": true,
+ "wtc": [
+  0.6859,
+  0.0,
+  0.0007,
+  0.0649,
+  0.2668,
+  0.0,
+  0.9817,
+  0.0,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}

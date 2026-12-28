@@ -251,6 +251,14 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .home .result p { font-size: 14.5px; line-height: 1.5; }
 .result-go { margin-top: auto; padding-top: 4px; color: var(--series-1); font-weight: 600; font-size: 14px; }
 .result-go::after { content: " \2192"; }
+.week { margin-bottom: 34px; }
+.week-card { display: grid; gap: 10px; }
+.week-top { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; margin: 0; }
+.week-top b { font-family: var(--font-anthropic-serif); font-size: 22px; }
+.week-card ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 22px; margin: 0; padding: 0; list-style: none; }
+.week-card li { font-weight: 600; line-height: 1.35; color: var(--color-fg); }
+.week-card small { display: block; font-size: 13.5px; font-weight: 400; color: var(--color-fg-muted); }
+@media (max-width: 760px) { .week-card ul { grid-template-columns: minmax(0, 1fr); } }
 .home-about { margin: -6px 0 14px; color: var(--color-fg-muted); }
 .home-h3 { margin: 26px 0 10px; font: 700 var(--cds-font-size-heading)/1.3 var(--font-anthropic-sans); }
 .group { margin-top: 44px; }

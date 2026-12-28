@@ -22,6 +22,7 @@ CARDS = {
     'grounds': ('grounds/', 'How does the ground really play?', 'Every ground with the players taken out, and its myths on trial.', '4 • 1 6 W •'),
     'world-cup': ('world-cup/', 'Who will win the 2027 World Cup?', 'Every side’s chances, and how unsure they are.', '4 1 W • 6 2'),
     'wtc': ('wtc/', 'Who will play for the Test Championship?', 'Every side’s chance of the 2027 final. Set the results and see it change.', '• 4 • W 1 •'),
+    'paper': ('paper/', 'The week in cricket, by the numbers', 'The match of the week, the upsets, and our forecasts marked right or wrong.', '1 • 4 W 6 •'),
     'ledger': ('ledger/', 'Are our forecasts any good?', 'Every one frozen before the matches, and marked as they’re played.', '1 • 4 W 6 1'),
     'greatest-matches': ('greatest-matches/', 'Which ball decided it?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
     'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),

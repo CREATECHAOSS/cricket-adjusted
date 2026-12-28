@@ -1,0 +1,52 @@
+{
+ "issues": [
+  {
+   "id": "2026-12-21",
+   "title": "15 to 21 December 2026",
+   "head": "Dubai Capitals win by 5 runs",
+   "print": "1c0cdd944c40825f"
+  },
+  {
+   "id": "2026-12-14",
+   "title": "8 to 14 December 2026",
+   "head": "Dubai Capitals beat Gulf Giants by 4 wickets",
+   "print": "aa3b00bfe00dc771",
+   "after": true
+  },
+  {
+   "id": "2026-12-07",
+   "title": "1 to 7 December 2026",
+   "head": "Rajasthan beat Mumbai by 3 wickets",
+   "print": "dc24f10625aa011b",
+   "after": true
+  },
+  {
+   "id": "2026-11-30",
+   "title": "24 to 30 November 2026",
+   "head": "Chhattisgarh beat Goa by 4 wickets",
+   "print": "64075a43c2583b24",
+   "after": true
+  },
+  {
+   "id": "2026-11-23",
+   "title": "17 to 23 November 2026",
+   "head": "Jammu & Kashmir win by 5 wickets",
+   "print": "db2a5aee8041efa0",
+   "after": true
+  },
+  {
+   "id": "2026-11-16",
+   "title": "10 to 16 November 2026",
+   "head": "Hyderabad (India) win by 1 wicket",
+   "print": "8820e75410244b61",
+   "after": true
+  },
+  {
+   "id": "2026-11-09",
+   "title": "3 to 9 November 2026",
+   "head": "West Indies and Bangladesh draw",
+   "print": "b5c22bc2a492094e",
+   "after": true
+  }
+ ]
+}

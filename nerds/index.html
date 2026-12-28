@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="How the numbers are made: The data, models, checks and limits behind Cricket, adjusted.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
-<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<link rel="stylesheet" href="../assets/site.css?v=39bc51e7">
 <link rel="stylesheet" href="../assets/nerds.css?v=9951eb7d">
 </head>
 <body>
@@ -40,6 +40,7 @@
   <details class="nav-more" name="menu">
     <summary>Next</summary>
     <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
       <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
       <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
@@ -427,7 +428,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 54 files</td><td class="num"><b>429</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 55 files</td><td class="num"><b>442</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>

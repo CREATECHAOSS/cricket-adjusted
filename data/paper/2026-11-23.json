@@ -1,0 +1,271 @@
+{
+ "id": "2026-11-23",
+ "made": "2026-12-28",
+ "from": "2026-11-17",
+ "to": "2026-11-23",
+ "title": "17 to 23 November 2026",
+ "notes": [
+  "3 Tests, 1 ODI, 1 T20 international and 53 T20 league matches ended in these 7 days."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "Match of the week",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=SMA-1546741",
+   "head": "Jammu & Kashmir win by 5 wickets",
+   "text": [
+    "Jammu & Kashmir beat Punjab by 5 wickets in the Syed Mushtaq Ali Trophy at Daly College Ground, 22 November.",
+    "The chances moved 1.9 times as much as in the usual T20.",
+    "Their chance was 16% at its lowest.",
+    "The ball that swung it most: Krish Bhagat to Lone Nasir Muzaffar. It went for 6 runs, and Jammu & Kashmir’s chance went from 59% to over 99%.",
+    "Punjab still had a 41% chance before the last ball.",
+    "1 T20 league match isn’t in The Greatest Matches yet, so it wasn’t in the running."
+   ],
+   "match": "SMA-1546741"
+  },
+  {
+   "key": "upset",
+   "label": "Biggest upset",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Bihar beat Delhi",
+   "text": [
+    "Bihar won by 2 wickets in the Syed Mushtaq Ali Trophy at Daly College Ground, 18 November.",
+    "Our odds, worked out afterwards from earlier matches only, gave Bihar 27%."
+   ],
+   "after": true,
+   "match": "SMA-1546701"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 36, wrong 18",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 36 of 54 matches.",
+    "We had no odds for the other 4."
+   ],
+   "after": true,
+   "rows": [
+    [
+     1,
+     "Mizoram v Karnataka",
+     "Karnataka won",
+     "87% Karnataka"
+    ],
+    [
+     1,
+     "Bangladesh v South Africa",
+     "South Africa won",
+     "86% South Africa"
+    ],
+    [
+     1,
+     "Rajasthan v Mizoram",
+     "Rajasthan won",
+     "85% Rajasthan"
+    ],
+    [
+     0,
+     "Delhi v Bihar",
+     "Bihar won",
+     "73% Delhi"
+    ],
+    [
+     0,
+     "Punjab v Jammu & Kashmir",
+     "Jammu & Kashmir won",
+     "70% Punjab"
+    ],
+    [
+     0,
+     "Uttarakhand v Gujarat",
+     "Uttarakhand won",
+     "64% Gujarat"
+    ]
+   ]
+  },
+  {
+   "key": "final",
+   "label": "Road to the final",
+   "page": "wtc",
+   "href": "wtc/",
+   "head": "New Zealand down to 32%",
+   "text": [
+    "South Africa beat Bangladesh by 9 wickets, Pakistan beat Sri Lanka by 8 wickets and New Zealand and India drew.",
+    "These are the chances of reaching the World Test Championship final in June 2027. They were worked out afterwards."
+   ],
+   "after": true,
+   "moves": [
+    [
+     "New Zealand",
+     "39%",
+     "32%"
+    ],
+    [
+     "Australia",
+     "59%",
+     "63%"
+    ],
+    [
+     "South Africa",
+     "93%",
+     "96%"
+    ],
+    [
+     "India",
+     "9%",
+     "8%"
+    ]
+   ]
+  },
+  {
+   "key": "records",
+   "label": "Closing in",
+   "page": "records",
+   "href": "records/",
+   "head": "Adil Rashid is 2 short",
+   "text": [
+    "Rohit Sharma has the record for T20I matches: 149. Adil Rashid has 147."
+   ],
+   "record": [
+    "t20i",
+    "caps",
+    "Adil Rashid"
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#k:102743",
+   "head": "Yashasvi Jaiswal",
+   "text": [
+    "Yashasvi Jaiswal of India made 85 runs in 1 international.",
+    "The Scout gives him a 96% chance of 30 or more internationals in five years, with a range of 94 to 97%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "k:102743"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/#kagiso-rabada",
+   "head": "Kagiso Rabada, 72",
+   "text": [
+    "He made them off 93 balls for South Africa against Bangladesh in a Test at Wanderers Stadium, 15 to 19 November.",
+    "In 112 earlier Test innings on file his best was 71, and he made 10 on average."
+   ],
+   "man": "e62dd25d",
+   "match": "TEST-1525662",
+   "what": "bat"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#ODI-bat/a757b0d8",
+   "head": "Kieron Pollard",
+   "text": [
+    "He hits 5.8 sixes off every 100 balls of spin in ODIs. The usual is 1.6.",
+    "Only two men on its list have a higher figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "ODI-bat",
+    "Sixes off spin",
+    "a757b0d8",
+    "most",
+    2
+   ]
+  }
+ ],
+ "matches": [
+  "ODI-1528705",
+  "SMA-1546697",
+  "SMA-1546698",
+  "SMA-1546699",
+  "SMA-1546700",
+  "SMA-1546701",
+  "SMA-1546702",
+  "SMA-1546703",
+  "SMA-1546704",
+  "SMA-1546705",
+  "SMA-1546706",
+  "SMA-1546707",
+  "SMA-1546708",
+  "SMA-1546709",
+  "SMA-1546710",
+  "SMA-1546711",
+  "SMA-1546712",
+  "SMA-1546713",
+  "SMA-1546714",
+  "SMA-1546715",
+  "TEST-1525662",
+  "SMA-1546716",
+  "SMA-1546717",
+  "SMA-1546718",
+  "SMA-1546719",
+  "SMA-1546720",
+  "SMA-1546721",
+  "SMA-1546722",
+  "SMA-1546723",
+  "SMA-1546724",
+  "SMA-1546725",
+  "SMA-1546726",
+  "SMA-1546727",
+  "SMA-1546732",
+  "SMA-1546733",
+  "SMA-1546734",
+  "TEST-1550712",
+  "ILT-1557443",
+  "T20I-1528706",
+  "ILT-1557444",
+  "ILT-1557445",
+  "SMA-1546735",
+  "SMA-1546736",
+  "SMA-1546737",
+  "SMA-1546738",
+  "SMA-1546739",
+  "SMA-1546740",
+  "SMA-1546741",
+  "SMA-1546742",
+  "SMA-1546743",
+  "SMA-1546744",
+  "SMA-1546745",
+  "SMA-1546746",
+  "SMA-1546748",
+  "SMA-1546749",
+  "SMA-1546750",
+  "ILT-1557446",
+  "TEST-1539442"
+ ],
+ "after": true,
+ "wtc": [
+  0.634,
+  0.0002,
+  0.0006,
+  0.0793,
+  0.3235,
+  0.0,
+  0.9624,
+  0.0,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}

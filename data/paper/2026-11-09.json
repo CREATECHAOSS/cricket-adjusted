@@ -1,0 +1,123 @@
+{
+ "id": "2026-11-09",
+ "made": "2026-12-28",
+ "from": "2026-11-03",
+ "to": "2026-11-09",
+ "title": "3 to 9 November 2026",
+ "notes": [
+  "1 Test and 2 ODIs ended in these 7 days."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "The only match with odds",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=TEST-1553296",
+   "head": "West Indies and Bangladesh draw",
+   "text": [
+    "They met in a Test at Sylhet International Cricket Stadium, 5 to 9 November.",
+    "The chances moved 1.7 times as much as in the usual Test.",
+    "One side’s chance had been as high as 73%.",
+    "2 ODIs aren’t in The Greatest Matches yet, so they weren’t in the running."
+   ],
+   "match": "TEST-1553296"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 0, wrong 1",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 0 of 1 match.",
+    "That’s too few to judge by.",
+    "We had no odds for the other 2."
+   ],
+   "after": true,
+   "rows": [
+    [
+     0,
+     "West Indies v Bangladesh",
+     "Drawn",
+     "54% Bangladesh"
+    ]
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#k:91227",
+   "head": "Towhid Hridoy",
+   "text": [
+    "Towhid Hridoy of Bangladesh made 324 runs in 1 international.",
+    "The Scout gives him an 81% chance of 30 or more internationals in five years, with a range of 79 to 84%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "k:91227"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/#hasan-mahmud",
+   "head": "Hasan Mahmud, 6 for 90",
+   "text": [
+    "He took them for Bangladesh against West Indies in a Test at Sylhet International Cricket Stadium, 5 to 9 November.",
+    "In 30 earlier Test spells on file he had never taken more, and he took 1.6 on average."
+   ],
+   "man": "80ad39ac",
+   "match": "TEST-1553296",
+   "what": "bowl"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#T20-bat/80fe764d",
+   "head": "Tanzid Hasan",
+   "text": [
+    "He hits a four off 6.3 of every 100 balls in overs 7 to 15 of a T20. The usual is 8.9.",
+    "Nobody on its list has a lower figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "T20-bat",
+    "Fours with the field out",
+    "80fe764d",
+    "least",
+    0
+   ]
+  }
+ ],
+ "matches": [
+  "ODI-1539437",
+  "ODI-1539438",
+  "TEST-1553296"
+ ],
+ "after": true,
+ "wtc": [
+  0.5875,
+  0.0015,
+  0.0006,
+  0.0923,
+  0.3851,
+  0.0,
+  0.9295,
+  0.0035,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}

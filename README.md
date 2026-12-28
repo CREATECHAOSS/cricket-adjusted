@@ -13,6 +13,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
+- **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
@@ -75,13 +76,14 @@ python scripts/verify_refresh.py
   | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
   | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
-  | The Greatest Matches | every 28 days | its 12 MB change a little everywhere each time, which would swell the repository. The test and the search for nerve stay |
+  | The Greatest Matches | every Monday there are new matches | adds the new matches only. The rest keep the chances they were published with, which would all move a hair each time: 12 MB of them. Build it whole by hand (`great_build.py`) when the model changes |
   | The Lost Years | the lists of today's records on every build, the rest by hand | the gaps are history |
   | Cricket Twins | by hand | needs archives that can't be published |
   | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
   | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
   | The Ledger | every Monday there are new matches | marks what has settled, and freezes the next quarter in the week before it starts. A frozen forecast is never written again |
   | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
+  | The Monday Paper | every Monday, last of all, when a week or so of new matches has ended | one new issue. Old ones are never written again. If it can't be made, or one figure isn't found at its source, the last issue stays and every other page is still published |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
@@ -149,6 +151,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
+| `paper.py`, `paper_check.py` (+ `test_paper.py`, `test_paper.js`) | `data/paper/`: one file an issue (never rewritten), `index.json`, and `after.json` (odds for the weeks before The Ledger began) |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
@@ -518,6 +521,35 @@ Men's quarters (2020 to September 2026): runs were out by 78 a man against 91 fo
 ```bash
 python scripts/ledger.py weekly        # needs .refresh/sides, from sides_data.py
 python scripts/test_ledger.py
+```
+
+### The Monday Paper
+
+`scripts/paper.py` runs last in the weekly refresh and writes one issue of `paper/` by rules. Nothing in it is a new model or a rival figure, and no AI or outside service is used.
+
+**What it covers.** Men's matches that ended since the last issue, and any older one (up to 21 days) whose scorecard came late. If the last issue is under five days old the matches wait for the next one. A story with nothing to say is left out, so a quiet week gives a short paper.
+
+| Story | Rule | Read from |
+|---|---|---|
+| Match of the week | the chances moved most for its format | The Greatest Matches |
+| Biggest upset | the winner given the least chance; at 50% or more it says there were no upsets | The Ledger |
+| Our forecasts, marked | how often the likeliest result came in, and as many misses shown as hits | The Ledger |
+| Road to the final | chances that moved a point or more since the last issue | The Road to the Final |
+| Closing in | a record that fell, or the man who played with the biggest share (85% at least) of a career record | The Record Book, with totals counted its way |
+| One to watch | of the newcomers who played an international, the likeliest to last | The Scout |
+| Surprise of the week | an innings or spell at least his best after ten or more, furthest above his usual | the scorecards |
+| Odd but true | a man near the top or bottom of a list, someone who played that week if there is one | The Stat Machine |
+
+The surprise is the one story no page works out. How unlikely it was only chooses it; the paper prints counts from the scorecards and nothing else.
+
+**Hindsight.** The Ledger's first frozen odds are for matches from 1 January 2027. The first issue covers 15 to 21 December 2026, and six more were made for the weeks before it, all on 28 December 2026. Their odds were worked out that day by The Ledger's own method, from matches before each quarter, and are marked "worked out afterwards" wherever they appear. `test_paper.py` fails if the mark is missing. From 2027 the paper uses frozen odds or none.
+
+**The check.** `scripts/paper_check.py` shares no code with `paper.py`. It reads Cricsheet's own files and the data behind each page again, and lists every number each sentence may print. One that isn't on the list stops the issue. It was tried on 84 sentences with one figure changed, and caught 81; the other three landed on another true figure of the same story. One of those was a date it now catches. It also passed on odd weeks back to 2016: ties, draws, no-results and weeks with a single match. That run found one fault in the check itself, which misread 31 January, now fixed.
+
+```
+python scripts/heavy.py scripts/paper.py weekly        # one new issue, if there is one
+python scripts/heavy.py scripts/paper_check.py all     # every issue: true on the day they were made, before the pages moved on
+python scripts/test_paper.py
 ```
 
 ### The Road to the Final

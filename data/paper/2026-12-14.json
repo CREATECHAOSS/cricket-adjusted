@@ -1,0 +1,207 @@
+{
+ "id": "2026-12-14",
+ "made": "2026-12-28",
+ "from": "2026-12-08",
+ "to": "2026-12-14",
+ "title": "8 to 14 December 2026",
+ "notes": [
+  "1 Test, 1 ODI, 3 T20 internationals and 9 T20 league matches ended in these 7 days.",
+  "2 had no result."
+ ],
+ "stories": [
+  {
+   "key": "lead",
+   "label": "Match of the week",
+   "page": "greatest-matches",
+   "href": "greatest-matches/?m=ILT-1557467",
+   "head": "Dubai Capitals beat Gulf Giants by 4 wickets",
+   "text": [
+    "They met in the ILT20 at Dubai International Cricket Stadium, 10 December.",
+    "The chances moved 2.0 times as much as in the usual T20.",
+    "Their chance was 14% at its lowest.",
+    "The ball that swung it most: Azmatullah Omarzai to Karim Janat. It went for 4 runs, and Dubai Capitals’ chance went from 51% to 91%.",
+    "1 Test, 1 ODI and 1 T20 international aren’t in The Greatest Matches yet, so they weren’t in the running."
+   ],
+   "match": "ILT-1557467"
+  },
+  {
+   "key": "upset",
+   "label": "Biggest upset",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Abu Dhabi Knight Riders beat Desert Vipers",
+   "text": [
+    "Abu Dhabi Knight Riders won by 1 wicket in the ILT20 at Dubai International Cricket Stadium, 12 December.",
+    "Our odds, worked out afterwards from earlier matches only, gave Abu Dhabi Knight Riders 37%."
+   ],
+   "after": true,
+   "match": "ILT-1557469"
+  },
+  {
+   "key": "marks",
+   "label": "Our forecasts, marked",
+   "page": "ledger",
+   "href": "ledger/",
+   "head": "Right 4, wrong 6",
+   "text": [
+    "These odds were worked out afterwards, so they don’t count as forecasts. The likeliest result came in 4 of 10 matches.",
+    "We had no odds for the other 2."
+   ],
+   "after": true,
+   "rows": [
+    [
+     1,
+     "Melbourne Renegades v Perth Scorchers",
+     "Perth Scorchers won",
+     "66% Perth Scorchers"
+    ],
+    [
+     1,
+     "Sharjah Warriorz v Abu Dhabi Knight Riders",
+     "Sharjah Warriorz won",
+     "55% Sharjah Warriorz"
+    ],
+    [
+     1,
+     "Desert Vipers v Gulf Giants",
+     "Desert Vipers won",
+     "55% Desert Vipers"
+    ],
+    [
+     0,
+     "Australia v New Zealand",
+     "Drawn",
+     "64% Australia"
+    ],
+    [
+     0,
+     "Desert Vipers v Abu Dhabi Knight Riders",
+     "Abu Dhabi Knight Riders won",
+     "63% Desert Vipers"
+    ],
+    [
+     0,
+     "Dubai Capitals v Abu Dhabi Knight Riders",
+     "Abu Dhabi Knight Riders won",
+     "58% Dubai Capitals"
+    ]
+   ]
+  },
+  {
+   "key": "final",
+   "label": "Road to the final",
+   "page": "wtc",
+   "href": "wtc/",
+   "head": "Australia down to 63%",
+   "text": [
+    "Australia and New Zealand drew.",
+    "These are the chances of reaching the World Test Championship final in June 2027. They were worked out afterwards."
+   ],
+   "after": true,
+   "moves": [
+    [
+     "Australia",
+     "69%",
+     "63%"
+    ],
+    [
+     "New Zealand",
+     "27%",
+     "31%"
+    ],
+    [
+     "India",
+     "6%",
+     "8%"
+    ]
+   ]
+  },
+  {
+   "key": "newcomer",
+   "label": "One to watch",
+   "page": "scout",
+   "href": "scout/#k:102030",
+   "head": "Rishad Hossain",
+   "text": [
+    "Rishad Hossain of Bangladesh bowled without a wicket in 2 internationals.",
+    "The Scout gives him an 83% chance of 30 or more internationals in five years, with a range of 81 to 86%.",
+    "That is its chance for him on 1 January 2026, worked out afterwards."
+   ],
+   "after": true,
+   "man": "k:102030"
+  },
+  {
+   "key": "surprise",
+   "label": "Surprise of the week",
+   "page": "player",
+   "href": "player/#harry-tector",
+   "head": "Harry Tector, 5 for 18",
+   "text": [
+    "He took them for Desert Vipers against Abu Dhabi Knight Riders in the ILT20 at Dubai International Cricket Stadium, 12 December.",
+    "In 22 earlier T20 spells on file he had never taken more than 2, and he took 0.7 on average."
+   ],
+   "man": "59ea70a4",
+   "match": "ILT-1557469",
+   "what": "bowl"
+  },
+  {
+   "key": "odd",
+   "label": "Odd but true",
+   "page": "stat-machine",
+   "href": "stat-machine/#T20-bat/bbd41817",
+   "head": "Andre Russell",
+   "text": [
+    "He runs a two or a three off 4.6 of every 100 balls in T20s. The usual is 7.2.",
+    "Only one man on its list has a lower figure.",
+    "He played this week. The figure comes from matches up to 21 December 2026."
+   ],
+   "fact": [
+    "T20-bat",
+    "Running twos",
+    "bbd41817",
+    "least",
+    1
+   ]
+  }
+ ],
+ "matches": [
+  "ILT-1557465",
+  "ILT-1557466",
+  "ILT-1557467",
+  "T20I-1525667",
+  "ILT-1557468",
+  "BBL-1545498",
+  "ILT-1557469",
+  "T20I-1525668",
+  "ILT-1557470",
+  "ILT-1557471",
+  "ODI-1529235",
+  "T20I-1525669",
+  "TEST-1528711",
+  "ILT-1557472"
+ ],
+ "after": true,
+ "wtc": [
+  0.6262,
+  0.0,
+  0.0005,
+  0.0814,
+  0.3107,
+  0.0,
+  0.9812,
+  0.0,
+  0.0
+ ],
+ "settled": {
+  "world-cup-2027": 0,
+  "scout-2026": 0,
+  "careers-2026": 0,
+  "records-2026": 0,
+  "t20-model-2027": 0,
+  "perfect-innings": 0,
+  "2027Q1-matches": 0,
+  "2027Q1-men": 0,
+  "wtc-2027": 0,
+  "t20-pace-2026": 0
+ }
+}
