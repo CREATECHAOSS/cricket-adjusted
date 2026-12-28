@@ -766,6 +766,25 @@ def collapse(page, shot):
     page.locator('#co-side').select_option('Pakistan')
     page.locator('#co-side').scroll_into_view_if_needed()
     shot('pakistan')
+def turning(page, shot):
+    page.locator('#tp-bars li').first.wait_for()
+    page.locator('#tp-list button').first.wait_for()
+    shot('top')
+    page.locator('#tp-change').scroll_into_view_if_needed()
+    shot('all', full_page=True)
+    page.locator('#tp-famous button').nth(2).click()
+    page.locator('#tp-ends button').last.click()
+    page.locator('#tp-panel').scroll_into_view_if_needed()
+    shot('misbah')
+    page.locator('#tp-list button').nth(4).click()
+    page.wait_for_timeout(900)
+    shot('from-the-list')
+    page.locator('#tp-cup').select_option(index=3)
+    page.locator('#tp-one').select_option(index=5)
+    page.locator('#tp-one').scroll_into_view_if_needed()
+    shot('one-cup')
+
+
 def wtc(page, shot):
     page.locator('#wt-now tr').first.wait_for()
     page.locator('#wt-chart svg').wait_for()
@@ -900,7 +919,7 @@ def ask(page, shot):
 
 
 PAGES = {'home': ('', home), 'rivalry': ('rivalry/', rivalry), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'turning': ('turning/', turning), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
