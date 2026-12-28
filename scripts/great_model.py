@@ -1,13 +1,15 @@
 """The chances after every ball of a limited-overs match, for The Greatest Matches. The rules it is judged by are in great_test.py.
 
     python scripts/heavy.py scripts/great_model.py states      # one row per ball, from raw/every_ball -> .refresh/great/
-    python scripts/heavy.py scripts/great_model.py T20         # and ODI: each year read by a model of earlier years
+    python scripts/heavy.py --need 3 scripts/great_model.py fresh      # the same for matches with a side below full membership
+    python scripts/heavy.py scripts/great_model.py T20 before  # and ODI: each year read by a model of earlier years. Failed (great_test.py)
+    python scripts/heavy.py scripts/great_model.py T20 around  # each match read by a model of other matches from the years around it
 
 1. A chase: The Rain Rule's formula (rain_rule.py), with runs counted against what the ground and competition usually bring.
 2. The end of a chase: played out ball by ball, from how often balls in such a spot brought a wicket, 0, 1, 2, 4, 6 or a wide.
    A bell curve can't see that 3 from one ball needs a boundary.
 3. A first innings: the runs still to come by the same formula, and the chance of defending each total it could end at.
-4. A small correction from years already read the same way, which also knows the two sides' earlier results.
+4. A small correction from other matches read the same way, which also knows the two sides' earlier results.
 Tests come from The Long Game as they stand.
 """
 import sys
@@ -34,10 +36,15 @@ DOWN = np.array([0, 0, 0, 0, 1, 1, 1, 2, 2, 3])
 
 
 # ---------------------------------------------------------------- the state before each ball
-def states(g):
-    from every_ball import load
+def states(g, tag=''):
+    from every_ball import FULL_MEMBERS, load
     full = OVERS[g] * 6
-    d = load(g, 'comp mid date venue inn bat bowl over ball legal runs extras wide nb kind winner target_runs target_overs overs'.split())
+    cols = 'comp mid date venue inn bat bowl over ball legal runs extras wide nb kind winner target_runs target_overs overs'.split()
+    if tag:
+        d = pd.read_parquet(OUT / f"fresh/{'T20I' if g == 'T20' else g}.parquet", columns=cols)
+        d = d[~(d.bat.isin(FULL_MEMBERS) & d.bowl.isin(FULL_MEMBERS))]
+    else:
+        d = load(g, cols)
     d = d[(d.inn < 2) & (d.overs == OVERS[g])]
     k = ['comp', 'mid', 'inn']
     d['tot'], d['wkt'] = (d.runs + d.extras).astype('int16'), (d.kind != '').astype('int8')
@@ -64,8 +71,8 @@ def states(g):
     d = d.merge(m[['comp', 'mid', 'm']], on=['comp', 'mid'])
     d['left'] = full - d.done
     d = d[d.left > 0].sort_values(['m', 'inn'], kind='stable')
-    d[['m', 'inn', 'left', 'down', 'score', 'tot', 'wkt', 'fair']].astype('int32').reset_index(drop=True).to_parquet(OUT / f'{g}_balls.parquet')
-    m[['m', 'comp', 'mid', 'date', 'year', 'venue', 'bat', 'bat2', 's', 'w', 'n', 's2', 'w2', 'n2', 'won2', 'par', 'edge']].to_parquet(OUT / f'{g}_matches.parquet')
+    d[['m', 'inn', 'left', 'down', 'score', 'tot', 'wkt', 'fair']].astype('int32').reset_index(drop=True).to_parquet(OUT / f'{g}{tag}_balls.parquet')
+    m[['m', 'comp', 'mid', 'date', 'year', 'venue', 'bat', 'bat2', 's', 'w', 'n', 's2', 'w2', 'n2', 'won2', 'par', 'edge']].to_parquet(OUT / f'{g}{tag}_matches.parquet')
 
 
 def ratings(m, g):
@@ -103,8 +110,8 @@ def usual(m, g):
     return m.assign(par=par)
 
 
-def read(g):
-    d, m = pd.read_parquet(OUT / f'{g}_balls.parquet').reset_index(drop=True), pd.read_parquet(OUT / f'{g}_matches.parquet')
+def read(g, tag=''):
+    d, m = pd.read_parquet(OUT / f'{g}{tag}_balls.parquet').reset_index(drop=True), pd.read_parquet(OUT / f'{g}{tag}_matches.parquet')
     for c in ('year', 's', 'par', 'edge', 'won2'):
         d[c] = m[c].to_numpy()[d.m]
     return d, m
@@ -155,10 +162,11 @@ def play_out(f, balls, most):
 
 # ---------------------------------------------------------------- one year's model
 class Model:
-    def __init__(self, g, d, before):
+    def __init__(self, g, d, at, memory=MEMORY):
+        """d: the balls it may learn from. at: the year they count in full, less the further away."""
         self.g, self.full = g, OVERS[g] * 6
-        c = d[(d.year < before) & (d.inn == 1)]
-        age = .5 ** ((before - 1 - c.year.to_numpy()) / MEMORY)
+        c = d[d.inn == 1]
+        age = .5 ** (np.abs(at - c.year.to_numpy()) / memory)
         k = ((c.left % 6 == 0) & ((c.left // 6 + c.m) % (2 if g == 'T20' else 4) == 0) & c.fair.astype(bool) & (c.won2 != .5)).to_numpy()
         x, r = c[k], (USUAL[g] / c.par[k]).to_numpy()
         n = x.groupby('m').m.transform('size').to_numpy()
@@ -166,10 +174,10 @@ class Model:
         e = c.left.to_numpy() <= END[g][1]
         self.f = frequencies(c[e], age[e])
         self.P = play_out(self.f, END[g][1], 6 * END[g][1])
-        a = d[(d.year < before) & (d.inn == 0) & (d.left % 6 == 0) & (d.fair == 1)]
+        a = d[(d.inn == 0) & (d.left % 6 == 0) & (d.fair == 1)]
         r = (USUAL[g] / a.par).to_numpy()
         m, over = self.rest(a.left.to_numpy(), a.down.to_numpy(), a.score.to_numpy() * r)
-        gone, w = ((a.s - a.score) * r).to_numpy(), .5 ** ((before - 1 - a.year.to_numpy()) / MEMORY)
+        gone, w = ((a.s - a.score) * r).to_numpy(), .5 ** (np.abs(at - a.year.to_numpy()) / memory)
         X = np.stack([m, m * over, m * np.maximum(over, 0)], 1)
         self.b = np.linalg.solve((X * w[:, None]).T @ X + np.diag([1., 5e4, 5e4]), (X * w[:, None]).T @ gone + np.array([1., 0, 0]))
         miss = gone - X @ self.b
@@ -232,13 +240,13 @@ def correct(z, X, y, wt, ridge=20.):
     return b
 
 
-def every_year(g):
+def before(g):
     d, m = read(g)
     full, last = OVERS[g] * 6, int(m.year.max())
     raw = np.full(len(d), np.nan)
     models = {}
     for y in range(FIRST[g], last + 1):
-        models[y] = Model(g, d, y)
+        models[y] = Model(g, d[d.year < y], y - 1)
         k = ((d.year == y) | ((d.year < FIRST[g]) & (y == EARLY[g]))).to_numpy()
         raw[k] = models[y].raw(d[k])
         print(g, y, k.sum(), flush=True)
@@ -250,10 +258,40 @@ def every_year(g):
         k, past = ((d.year == y) | ((d.year < FIRST[g]) & (y == EARLY[g]))).to_numpy(), some & (d.year < y).to_numpy()
         coef[y] = correct(z[past], X[past], d.won2.to_numpy()[past], 6. * 10 / n[past] * .5 ** ((y - 1 - d.year.to_numpy()[past]) / MEMORY))
         p[k] = expit(z[k] + X[k] @ coef[y])
-    pd.DataFrame(dict(raw=raw, p=p)).astype('float32').to_parquet(OUT / f'{g}_p.parquet')
-    import pickle
-    pickle.dump((models, coef), open(OUT / f'{g}_models.pkl', 'wb'))
+    pd.DataFrame(dict(raw=raw, p=p)).astype('float32').to_parquet(OUT / f'{g}_before.parquet')
     print({y: b.round(2).tolist() for y, b in coef.items()})
+
+
+def around(g, tag='', until=2100, memory=3., folds=3):
+    """Each match read by a model that never saw it, but did see others from the same years: for telling what happened, not what will."""
+    d, m = read(g, tag)
+    d, full = d[d.year <= until].reset_index(drop=True), OVERS[g] * 6
+    fold = np.random.default_rng(11).integers(0, folds, len(m))[d.m.to_numpy()]
+    y, inn, left, edge, year = (d[c].to_numpy() for c in ('won2', 'inn', 'left', 'edge', 'year'))
+    n = d.groupby('m').m.transform('size').to_numpy()
+    raw, p = np.empty(len(d)), np.empty(len(d))
+    some = left % 6 == 0
+    for t in np.unique(year):
+        near = np.abs(year - t) <= 4 * memory
+        now = year == t
+        one = [Model(g, d[(fold != f) & near], t, memory) for f in range(folds)]
+        # the correction for a third of the matches is learnt on the other two thirds, read by models that saw neither them nor it
+        two = {(f, h): Model(g, d[(fold != f) & (fold != h) & near], t, memory) for f in range(folds) for h in range(f)}
+        for f in range(folds):
+            z, X, j = [], [], []
+            for h in range(folds):
+                k = np.flatnonzero(some & near & (fold == h))
+                if h != f:
+                    a, b = terms(two[max(f, h), min(f, h)].raw(d.iloc[k]), inn[k], left[k], edge[k], full)
+                    z, X, j = z + [a], X + [b], j + [k]
+            j = np.concatenate(j)
+            b = correct(np.concatenate(z), np.concatenate(X), y[j], 60. / n[j] * .5 ** (np.abs(year[j] - t) / memory))
+            k = now & (fold == f)
+            raw[k] = one[f].raw(d[k])
+            a, X = terms(raw[k], inn[k], left[k], edge[k], full)
+            p[k] = expit(a + X @ b)
+        print(g + tag, t, now.sum(), b.round(2), flush=True)
+    return d, p, raw
 
 
 if __name__ == '__main__':
@@ -261,5 +299,13 @@ if __name__ == '__main__':
     if sys.argv[1] == 'states':
         for g in OVERS:
             states(g)
+    elif sys.argv[1] == 'fresh':
+        from every_ball import build
+        for g, c in (('T20', 'T20I'), ('ODI', 'ODI')):
+            (OUT / f'fresh/{c}.parquet').exists() or print(build(c, everyone=True, out=OUT / 'fresh'))
+            states(g, '_fresh')
+    elif sys.argv[2] == 'before':
+        before(sys.argv[1])
     else:
-        every_year(sys.argv[1])
+        _, p, raw = around(sys.argv[1], *sys.argv[3:4])
+        pd.DataFrame(dict(raw=raw, p=p)).astype('float32').to_parquet(OUT / f"{sys.argv[1]}{''.join(sys.argv[3:4])}_p.parquet")

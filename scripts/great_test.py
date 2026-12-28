@@ -2,6 +2,7 @@
 
     python scripts/heavy.py scripts/great_test.py practice     # T20 2013-21, ODI 2011-19, Tests 2009-16: used to build
     python scripts/heavy.py scripts/great_test.py final        # T20 2022-26, ODI 2020-26, Tests 2017-26: one look
+    python scripts/heavy.py scripts/great_test.py second       # the second design, after the first failed: one look
 
 THE RULE, written on 28 December 2026 before any match of the final years was scored with these chances.
 Every year is read by a model of earlier years only. Every ball counts the same; ranges come from drawing whole matches again. The score is the log-loss of who won; ties count half. Matches cut by rain are left out.
@@ -26,6 +27,23 @@ one time in three. The range still decides there, and its width is published.
 
 Practice, 28 December: all three formats pass. T20 slope 1.00 over every ball, 0.94 in the last stretch (0.88 to 1.03), 0.91 when
 tight. ODI chasers won 6 points more often than said when tight (-5 to +18). Tests: ahead of The Long Game by 0.009 and 0.010.
+
+THE FINAL LOOK, 28 December. Tests, 148 with 100 or fewer wanted, PASSED: ahead of The Long Game by 0.049 (0.012 to 0.097), miss
+-0.8 points. T20, 2,757 matches: FAILED. Better than the past in every zone, but the chasers won 2.4 points more often than said in
+the last stretch (0.9 to 3.8) and 5.9 when tight (0.3 to 11.6): finishing has got better every year, and a model of earlier years
+is always behind. ODI, 345 matches: FAILED. Too sure of itself (slope 0.75, 0.62 to 0.93) and its lead over every ball not clear.
+
+A SECOND RULE, written after that look and before the second design was scored on anything but the practice years.
+The page tells what happened; it forecasts nothing. So a match may be read by a model of OTHER matches from the years around it,
+never one that saw the match itself (great_model.around: thirds of the matches, years counting half after three). Nothing else is
+changed. The final years have now been seen, so they can't decide alone. The judge is every match on file with a side below full
+membership (T20Is and ODIs), which nothing here has scored: the same recipe, fitted and read inside those matches.
+A format's charts go on the page if all of these hold, in the same three zones, against what sides in the same spot did in other
+matches of any year:
+  a. on those fresh matches: ahead on the average in every zone, and honest (2 above)
+  b. on the page's own matches: ahead with a range clear of zero over every ball and in the last stretch, and honest
+  c. on the final years that it failed: honest
+If not, only Tests get charts. The page says that the first try failed.
 """
 import json
 import sys
@@ -77,6 +95,28 @@ def span(v, m, level=95, n=2000, seed=0):
     return [float(v.mean()), *np.percentile(a[j].sum(1) / k[j].sum(1), [50 - level / 2, 50 + level / 2]).tolist()]
 
 
+def cell(d, g):
+    full, inn = OVERS[g] * 6, d.inn.to_numpy()
+    o, w = (d.left.to_numpy() - 1) // (6 if g == 'T20' else 12), (d.down.to_numpy() + 1) // 2
+    rate = np.where(inn == 1, (d.s + 1 - d.score) / d.left * 6, d.score / np.maximum(full - d.left.to_numpy(), 6) * 6)
+    r = np.clip(np.floor(rate / (1.5 if g == 'T20' else 1.)), 0, 14).astype(int)
+    return (inn * 50 + o) * 15 + r, w
+
+
+def elsewhere(d, g, folds=10, lean=25.):
+    """What sides in this spot did in other matches of any year."""
+    c, w = cell(d, g)
+    y, m = d.won2.to_numpy(), d.m.to_numpy()
+    f = np.random.default_rng(4).integers(0, folds, m.max() + 1)[m]
+    out = np.empty(len(d))
+    for k in range(folds):
+        a, b = f != k, f == k
+        up = (np.bincount(c[a], y[a], 5000) + lean * y[a].mean()) / (np.bincount(c[a], minlength=5000) + lean)
+        q = c * 6 + w
+        out[b] = ((np.bincount(q[a], y[a], 30000) + lean * np.repeat(up, 6)) / (np.bincount(q[a], minlength=30000) + lean))[q[b]]
+    return out
+
+
 def slope(p, y, m, level=99, n=400, seed=0):
     z = logit(np.clip(p, 1e-3, 1 - 1e-3))
     q = np.floor(z * 10).astype(int)                          # states of a match with about the same chance go together
@@ -124,12 +164,41 @@ def judge(p, y, m, rival, zones):
     return res
 
 
+def zones(d, g):
+    chase, p = (d.inn == 1).to_numpy(), d.p.to_numpy(float)
+    return dict(all=np.ones(len(d), bool), late=chase & (d.left <= LATE[g]).to_numpy(), tight=chase & (d.left <= TIGHT[g]).to_numpy() & (p >= .2) & (p <= .8))
+
+
+def honest(r):
+    return all(v['miss'][1] <= 0 <= v['miss'][2] and (k == 'tight' or abs(v['miss'][0]) < 5) and v['slope'][1] <= 1 <= v['slope'][2] for k, v in r.items())
+
+
+def second():
+    out = {}
+    for g in OVERS:
+        out[g] = {}
+        for part, tag, since in (('fresh', '_fresh', 0), ('page', '', 0), ('final', '', LOOKS['final'][g][0])):
+            d, _ = read(g, tag)
+            d['p'] = pd.read_parquet(OUT / f'{g}{tag}_p.parquet').p
+            rival = elsewhere(d, g)
+            k = (d.year >= since).to_numpy()
+            d, rival = d[k].reset_index(drop=True), rival[k]
+            print(g, part, int(d.year.min()), int(d.year.max()))
+            r = judge(d.p.to_numpy(float), d.won2.to_numpy(), d.m.to_numpy(), rival, zones(d, g))
+            ahead = dict(fresh=all(v['lead'][0] > 0 for v in r.values()), page=r['all']['lead'][1] > 0 and r['late']['lead'][1] > 0, final=True)[part]
+            out[g][part] = dict(years=[int(d.year.min()), int(d.year.max())], zones=r, better=bool(ahead), honest=bool(honest(r)))
+            print('  better', ahead, 'honest', honest(r))
+        out[g]['passed'] = all(x['better'] and x['honest'] for x in out[g].values())
+        print(g, '->', 'PASS' if out[g]['passed'] else 'FAIL')
+    (OUT / 'test_second.json').write_text(json.dumps(out, indent=1))
+
+
 def main(look):
     out = {}
     for g in OVERS:
         lo, hi = LOOKS[look][g]
         d, _ = read(g)
-        d['p'] = pd.read_parquet(OUT / f'{g}_p.parquet').p
+        d['p'] = pd.read_parquet(OUT / f'{g}_before.parquet').p
         rival = lookup(d, g, lo, hi)
         k = d.year.between(lo, hi).to_numpy()
         d, rival = d[k].reset_index(drop=True), rival[k]
@@ -158,4 +227,4 @@ def main(look):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    second() if sys.argv[1] == 'second' else main(sys.argv[1])

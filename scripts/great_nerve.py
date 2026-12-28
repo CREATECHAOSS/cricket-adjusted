@@ -8,6 +8,9 @@ What is known already (Myth Lab): nobody can be shown to be better or worse in k
 small part of a finisher's edge at the death is real. So a man is held against himself in the same part of an innings, and being
 good at the death doesn't count as nerve.
 
+Changed before anything was looked at: the trees are also told the year, and the chances are those of great_test.py's second rule.
+Finishing has got better, so without it a whole generation would have looked as if it had nerve.
+
   A ball's weight    how far an ordinary ball in that spot moved the chances, from trees fitted on the other half of the matches.
   When it matters    the tenth of a format's balls with the most weight.
   What he did        how far the ball moved his side's chances, over its weight, less what trees fitted on the other half of the
@@ -60,7 +63,7 @@ def balls(g):
         t = t.iloc[e['at'].to_numpy()].reset_index(drop=True)
         up = up.iloc[e['at'].to_numpy()].to_numpy()
         me = np.where(t.side == 0, t.a, t.b)
-        X = np.stack([t.inn, t.wkts, t['lead'], me, t.d, t.over_match], 1).astype('float32')
+        X = np.stack([t.year, t.inn, t.wkts, t['lead'], me, t.d, t.over_match], 1).astype('float32')
         part = t.inn.to_numpy()
     else:
         d, m = read(g)
@@ -71,8 +74,9 @@ def balls(g):
         d['n'], e['n'] = d.groupby(k).cumcount(), e.groupby(k).cumcount()
         e = e.merge(d[[*k, 'n', 'left', 'down', 'score', 's', 'p', 'up', 'tot']].rename(columns=dict(down='dn', score='sc')), on=[*k, 'n'])
         assert (e.tot == e.runs + e.extras).all()
+        e['mid_year'] = e.date.str[:4].astype(int)
         up, one = e.up.to_numpy(), (e.inn == 0).to_numpy()
-        X = np.stack([e.inn, e.left, e.dn, np.where(one, e.sc, e.s + 1 - e.sc), np.where(one, 1 - e.p, e.p)], 1).astype('float32')
+        X = np.stack([e.mid_year, e.inn, e.left, e.dn, np.where(one, e.sc, e.s + 1 - e.sc), np.where(one, 1 - e.p, e.p)], 1).astype('float32')
         part = np.digitize(e.over, PARTS[g])
     fold = np.random.default_rng(2).integers(0, 2, e.match.max() + 1)[e.match.to_numpy()]
     weight = np.maximum(halves(X, np.abs(up), fold), .02)
