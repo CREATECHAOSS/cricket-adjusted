@@ -6,6 +6,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import * as P from '../assets/stadium-plan.mjs';
 import * as F from '../assets/stadium-figures.mjs';
+import {pacer} from '../assets/stadium.mjs';
 
 let s = 7;
 const rng = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; };
@@ -93,3 +94,20 @@ for (const small of [false, true]) {
 }
 assert(fs.statSync(new URL('../assets/arena-models.mjs', import.meta.url)).size + fs.statSync(new URL('../assets/arena-crowd.webp', import.meta.url)).size < 400 * 1024, 'the arena is over 400 KB');
 console.log(`arena ok: ${chairs.length} seats`);
+
+{ // a frame is sent only once the last one is drawn, and nothing is left behind on the chip
+  let state = 'busy', held = 0;
+  const gl = {SYNC_STATUS: 1, SYNC_GPU_COMMANDS_COMPLETE: 2, UNSIGNALED: 'busy', fenceSync: () => (held++, {}), deleteSync: () => { held--; }, flush() {}, getSyncParameter: () => state}, p = pacer(gl);
+  assert.equal(p.behind(), false);
+  p.sent(); assert.equal(p.behind(), true); assert.equal(p.behind(), true);
+  state = 'drawn'; assert.equal(p.behind(), false); assert.equal(held, 0);
+  state = 'busy'; p.sent(); p.sent(); assert.equal(held, 1);
+  state = null; assert.equal(p.behind(), false, 'a lost context must not hold the page up');
+  gl.fenceSync = () => null; p.sent(); assert.equal(p.behind(), false);
+  for (const f of ['stadium', 'trophy']) {
+    const text = fs.readFileSync(new URL(`../assets/${f}.mjs`, import.meta.url), 'utf8'), loop = text.slice(text.indexOf('export async function mount'));
+    assert.equal(loop.split('renderer.render(').length, loop.split('pace.sent()').length, `${f}: a frame that isn't followed`);
+    assert(loop.includes('pace.behind()'), f);
+  }
+  console.log('pacer ok');
+}
