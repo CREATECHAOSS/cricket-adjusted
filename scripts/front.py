@@ -60,6 +60,8 @@ PAGES = {
                      'data/home/stat-machine.svg', 'Twenty thousand specks, one for each batting stat tried; a few hundred are lit, and none in the bands about getting out', 'stat_machine'),
     'leagues': ('Matches', 'T20 Leagues', 'How strong is each T20 league?', 'The IPL and ten others on one scale, with the best players in each.',
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
+    'turning': ('History', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
+                'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
     'records': ('Next', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
@@ -111,6 +113,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'beat': ('ledger', 'greatest-matches'),
     'paper': ('ledger', 'greatest-matches'),
+    'turning': ('greatest-matches', 'last-over'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),

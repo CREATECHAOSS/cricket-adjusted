@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Turning Points: which ball changed cricket most?</title>
+<meta name="description" content="The single balls that moved a World Cup, Champions Trophy, IPL or T20 league title most. Give any of them another ending and see how every side’s chance changes.">
+<link rel="stylesheet" href="../assets/site.css?v=91483b2c">
+<script>window.TURNING = {"page": "../data/turning/page.json?v=2289c004", "balls": "../data/turning/balls.json?v=58957dec"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../collapse/">The Collapse <small>Does one wicket bring another?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../turning/" aria-current="page">The Turning Points <small>Which ball changed cricket most?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../beat/">Beat the Model <small>Can you beat our forecasts?</small></a>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../selection/">The Selection Room <small>Who would you pick?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Turning Points: the balls that moved a title most. Drawn by assets/turning.js from data/turning/ (scripts/turning_data.py, turning_model.py, turning_balls.py, turning_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.tp{display:flex;flex-direction:column;gap:44px}
+.tp [hidden]{display:none!important}
+.tp-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.tp-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.tp-famous{display:flex;flex-wrap:wrap;gap:8px}
+.tp button{font:inherit;color:inherit;cursor:pointer}
+.tp-famous button{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.tp-famous button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.tp-pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:12px;max-width:760px}
+.tp-pick label{display:grid;gap:5px;font-size:13.5px;color:var(--color-fg-muted);min-width:0}
+.tp .tp-pick select{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.tp-panel{display:grid;gap:16px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.tp-panel p{margin:0;line-height:1.55;max-width:70ch}
+.tp-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.tp-where{font-size:14px;color:var(--color-fg-muted)}
+.tp-ends{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.tp-ends button{display:grid;gap:2px;justify-items:start;min-height:62px;padding:9px 12px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-bg);text-align:left;font-variant-numeric:tabular-nums}
+.tp-ends b{font-size:16px}
+.tp-ends small{font-size:12.5px;line-height:1.3;color:var(--color-fg-muted)}
+.tp-ends button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.tp-say{font-size:17px;min-height:3.1em}
+.tp-bars{display:grid;gap:11px;margin:0;padding:0;list-style:none}
+.tp-bars li{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 118px;gap:12px;align-items:center;font-size:15px}
+.tp-bars i{position:relative;height:16px;border-radius:4px;background:var(--cds-chart-grid)}
+.tp-bars i>b{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--accent);transition:width .35s}
+.tp-bars i>u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--color-fg)}
+.tp-bars span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tp-bars small{color:var(--color-fg-muted);font-size:13px}
+.tp-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--color-fg-muted)}
+.tp-key i{display:inline-block;width:18px;height:10px;margin-right:6px;border-radius:3px;background:var(--accent)}
+.tp-key u{display:inline-block;width:3px;height:14px;margin-right:7px;vertical-align:-2px;border-radius:2px;background:var(--color-fg)}
+.tp-list{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.tp-list button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:13px 4px;border:0;border-bottom:1px solid var(--color-border-line);background:none;text-align:left;align-items:baseline}
+.tp-list button:hover{background:var(--accent-soft)}
+.tp-list b{font-weight:600;font-size:16px}
+.tp-list small{grid-column:2;color:var(--color-fg-muted);font-size:13.5px;line-height:1.45}
+.tp-list span{color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.tp-list em{font:600 19px var(--font-anthropic-serif);font-variant-numeric:tabular-nums;color:var(--accent)}
+.tp-more{justify-self:start;align-self:flex-start;min-height:44px;padding:0 18px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel)}
+.tp-split{display:flex;height:46px;gap:2px;border-radius:8px;overflow:hidden}
+.tp-split i{background:var(--cds-chart-muted)}
+.tp-split i:first-child{background:var(--accent)}
+.tp-split i:nth-child(2){background:var(--accent);opacity:.45}
+.tp-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0}
+.tp-parts dt{font-size:14px;color:var(--color-fg-muted);line-height:1.35}
+.tp-parts dt::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px;background:var(--cds-chart-muted)}
+.tp-parts div:first-child dt::before{background:var(--accent)}
+.tp-parts div:nth-child(2) dt::before{background:var(--accent);opacity:.45}
+.tp-parts dd{margin:0;font:600 27px/1.2 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.tp-scroll{overflow-x:auto}
+.tp-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.tp-scroll th,.tp-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.tp-scroll thead th,.tp-scroll tbody th{font-weight:600}
+.tp-scroll .is-n{text-align:right}
+.tp-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:720px){
+  .tp-pick{grid-template-columns:minmax(0,1fr)}
+  .tp-panel{padding:18px 14px}
+  .tp-bars li{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}
+  .tp-bars i{grid-column:1/-1;grid-row:2}
+  .tp-ends{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tp-ends button{padding:8px 7px}
+  .tp-ends b{font-size:14.5px}
+  .tp-parts{grid-template-columns:minmax(0,1fr);gap:10px}
+  .tp-parts div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:10px}
+  .tp-scroll th,.tp-scroll td{padding-right:9px}
+}
+@media (prefers-reduced-motion:reduce){.tp-bars i>b{transition:none}}
+</style>
+
+<div class="tc tp" data-theme="editorial" id="tp">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Turning Points</p>
+    <h1 class="tc-title">Which ball changed cricket most?</h1>
+    <p class="tc-lede">In the 2007 T20 World Cup final Pakistan needed six from four balls. Misbah scooped the next one to short fine leg, and 53 points of title chance went with it. No other ball in the 22 World Cups, Champions Trophies and T20 World Cups we could read moved a title as much.</p>
+  </header>
+
+  <section class="tp-sec" id="tp-change">
+    <h2 class="tc-h2">Change one ball</h2>
+    <p>Pick a ball, then give it a different ending. The bars show each side’s chance of winning the whole tournament from there.</p>
+    <div class="tp-famous" id="tp-famous" role="group" aria-label="Famous balls"></div>
+    <div class="tp-pick">
+      <label>Tournament<select id="tp-cup"></select></label>
+      <label>One of its ten biggest balls<select id="tp-ball"></select></label>
+    </div>
+    <div class="tp-panel" id="tp-panel">
+      <p class="tp-where" id="tp-where"></p>
+      <h3 id="tp-what"></h3>
+      <p id="tp-story" hidden></p>
+      <div class="tp-ends" id="tp-ends" role="group" aria-label="How the ball could have ended"></div>
+      <p class="tp-say" id="tp-say" aria-live="polite"></p>
+      <ul class="tp-bars" id="tp-bars"></ul>
+      <p class="tp-key"><span><i></i>Chance of the title after this ending</span><span><u></u>After what really happened</span></p>
+      <p class="tc-note" id="tp-note" hidden></p>
+    </div>
+    <p class="tc-note">The small number on each ending is how often balls in such a spot bring it. Everything after the ball is left to chance: nobody knows what would have come next.</p>
+  </section>
+
+  <section class="tp-sec">
+    <h2 class="tc-h2">The balls that moved a title most</h2>
+    <p>“Points” are the title chance that changed hands on that one ball. In a final that is the chance of the match itself; earlier on, a match is only part of the title. Pick one to change it.</p>
+    <ol class="tp-list" id="tp-list"></ol>
+    <button type="button" class="tp-more" id="tp-more">Show all 100</button>
+  </section>
+
+  <section class="tp-sec">
+    <h2 class="tc-h2">Ten big balls, or a thousand quiet ones?</h2>
+    <p>Mostly the quiet ones, and there are thousands of them. In an average tournament the ten biggest balls moved 9% of all the title chance that changed hands, and the hundred biggest 31%. But the quietest thousand moved about 0.1%: those are mostly from matches already decided.</p>
+    <div class="tp-pick" style="max-width:340px;grid-template-columns:minmax(0,1fr)"><label>Tournament<select id="tp-one"></select></label></div>
+    <div class="tp-split" id="tp-split" role="img"></div>
+    <dl class="tp-parts" id="tp-parts"></dl>
+    <p class="tc-note" id="tp-split-note" aria-live="polite"></p>
+  </section>
+
+  <section class="tp-sec">
+    <h2 class="tc-h2">Can these chances be trusted?</h2>
+    <p>We went back to the morning of every match and asked who would win the title. World Cups, Champions Trophies and T20 World Cups passed. The T20 leagues beat equal chances, but their odds weren’t bold enough to pass our rule, and the Blast’s lead could be luck. So no IPL or other league balls are listed.</p>
+    <div class="tp-scroll"><table><thead><tr><th scope="col">Rewound to</th><th scope="col" class="is-n">Tournaments</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Equal chances</th><th scope="col">Verdict</th></tr></thead><tbody><tr><th scope="row">Groups, first half</th><td class="is-n">83</td><td class="is-n">1.88</td><td class="is-n">2.05</td><td>Passed</td></tr><tr><th scope="row">Groups, second half</th><td class="is-n">83</td><td class="is-n">1.57</td><td class="is-n">1.89</td><td>Passed</td></tr><tr><th scope="row">Knock-outs</th><td class="is-n">83</td><td class="is-n">1.04</td><td class="is-n">1.15</td><td>Passed</td></tr><tr><th scope="row">One-day cups</th><td class="is-n">12</td><td class="is-n">1.47</td><td class="is-n">2.01</td><td>Passed</td></tr><tr><th scope="row">T20 World Cups</th><td class="is-n">10</td><td class="is-n">1.86</td><td class="is-n">2.21</td><td>Passed</td></tr><tr><th scope="row">T20 leagues</th><td class="is-n">67</td><td class="is-n">1.54</td><td class="is-n">1.77</td><td>Failed, left out</td></tr><tr><th scope="row">T20 Blast</th><td class="is-n">8</td><td class="is-n">2.64</td><td class="is-n">2.71</td><td>Failed, left out</td></tr></tbody></table></div>
+    <p class="tc-note">The miss is log loss on the side that won: lower is better, and 0 would be knowing the winner.</p>
+    <ul class="tp-facts">
+      <li>Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.</li><li>They are weakest in tight one-day finishes, and we say so beside those balls.</li><li>634 of the 754 matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.</li><li>World Cups before 2003 have no ball-by-ball files, so 1983, 1996 and 1999 aren’t here.</li><li>The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.</li>
+      <li>The rule was fixed before any title odds were marked. <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-turning-points">Read the full test</a>.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/turning-core.js?v=b373bd4d" defer></script>
+<script src="../assets/turning.js?v=b3401ae5" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../greatest-matches/"><b>Which match had the most drama?</b> <small>The Greatest Matches</small></a><a href="../last-over/"><b>Six balls left. Can you finish it?</b> <small>The Last Over</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 8 March 2026.
+</footer>
+</main>
+</body>
+</html>

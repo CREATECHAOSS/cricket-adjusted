@@ -36,6 +36,7 @@ def facts():
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
+    out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -641,6 +642,57 @@ def lost_years_page(body, repo):
 </body>
 </html>
 """
+
+def turning_words(p, c, ten, low, n):
+    """The Turning Points' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    K, cups = c['kinds'], [x for x in p['cups'] if x]
+    assert [K[k]['passed'] for k in p['kinds']] == [True, True, False, False] and all(v['passed'] for v in c['stages'].values()) and p['famous'][2]['rank'] == 1 and .08 <= ten < .095
+    mean = lambda f: sum(f(x['s']) for x in cups) / n
+    return {
+        'LEDE': f"In the 2007 T20 World Cup final Pakistan needed six from four balls. Misbah scooped the next one to short fine leg, and 53 points of title chance went with it. No other ball in the {n} World Cups, Champions Trophies and T20 World Cups we could read moved a title as much.",
+        'LIST': 'In a final that is the chance of the match itself; earlier on, a match is only part of the title. Pick one to change it.',
+        'SHARE': f"Mostly the quiet ones, and there are thousands of them. In an average tournament the ten biggest balls moved {100 * ten:.0f}% of all the title chance that changed hands, and the hundred biggest {100 * mean(lambda s: s['hundred'] / s['all']):.0f}%. But the quietest thousand moved about {100 * mean(lambda s: s['quiet'] / s['all']):.1f}%: those are mostly from matches already decided.",
+        'TEST': f"We went back to the morning of every match and asked who would win the title. World Cups, Champions Trophies and T20 World Cups passed. The T20 leagues beat equal chances, but their odds weren’t bold enough to pass our rule, and the Blast’s lead could be luck. So no IPL or other league balls are listed.",
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            'Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.',
+            'They are weakest in tight one-day finishes, and we say so beside those balls.',
+            f"{p['matches']} of the {sum(x['s']['of'] for x in cups)} matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.",
+            'World Cups before 2003 have no ball-by-ball files, so 1983, 1996 and 1999 aren’t here.',
+            'The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.'))}
+
+
+def turning_page(body, repo):
+    """The Turning Points: assets/turning.js draws data/turning/ (scripts/turning_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/turning-core.js', 'assets/turning.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    p, c = (json.load(open(f'data/turning/{k}.json', encoding='utf-8')) for k in ('page', 'check'))
+    cups = [x for x in p['cups'] if x]
+    share = lambda f: sum(f(x['s']) for x in cups) / len(cups)
+    ten, low = share(lambda s: s['top'] / s['all']), share(lambda s: s['below'] / s['all'])
+    row = lambda n, v: f"<tr><th scope=\"row\">{n}</th><td class=\"is-n\">{v['cups']}</td><td class=\"is-n\">{v['loss']:.2f}</td><td class=\"is-n\">{v['equal']:.2f}</td><td>{'Passed' if v['passed'] else 'Failed, left out'}</td></tr>"
+    say = {'REPO': repo, 'ROWS': ''.join(row(n, v) for g in ('stages', 'kinds') for n, v in c[g].items()), **turning_words(p, c, ten, low, len(cups))}
+    body = re.sub(r'\{\{TP_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    files = {k: f'../data/turning/{k}.json?v={ver(f"data/turning/{k}.json")}' for k in ('page', 'balls')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Turning Points: which ball changed cricket most?</title>
+<meta name="description" content="The single balls that moved a World Cup, Champions Trophy, IPL or T20 league title most. Give any of them another ending and see how every side’s chance changes.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.TURNING = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('turning')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['turning'])}
+</main>
+</body>
+</html>
+"""
+
 
 def collapse_page(body, repo):
     """The Collapse: assets/collapse.js draws data/collapse/ (scripts/collapse_page.py, by hand)."""
@@ -1429,6 +1481,9 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('turning', exist_ok=True)
+    y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
+    open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

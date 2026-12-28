@@ -26,6 +26,7 @@ from turning_data import OUT  # noqa: E402
 END = {'T20': 18, 'ODI': 30}
 SETS = [('T20', ''), ('ODI', ''), ('T20', '_fresh'), ('ODI', '_fresh')]
 FINAL19 = '1144530'
+STOPPED = {'65272', '66205', '412686'}                              # rain ended these at the end of an over, so the files look like shorter chases played out
 
 
 # ---------------------------------------------------------------- the same models again, kept
@@ -196,6 +197,8 @@ def rain(who, had, want):
         o, r = v.s.iloc[0], won[k]
         if not (n >= v.cap.iloc[0] or w >= 10 or s > o) or s != s or r['none'] or v.cap.iloc[0] < 30:
             continue                                                                   # stopped by rain before the end
+        if v.cap.iloc[0] % 6 or s > o + 6 or k[1] in STOPPED:                         # part of an over, or further ahead than one ball can take a side: rain ended it, and nobody knew it would
+            continue
         res = 1. if s > o else .5 if s == o else 0.
         if res != .5 and r['won'] != (v.bat if res else v.bowl).iloc[0]:
             continue

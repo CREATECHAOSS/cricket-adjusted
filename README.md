@@ -14,6 +14,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
 - **The Ledger** (`ledger/`): every dated forecast the site has frozen, marked as the cricket happens, against a simple guess each time. Pick two sides for this quarter's frozen chance, or look up a man's range for runs and wickets.
@@ -155,6 +156,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
+| `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `paper.py`, `paper_check.py` (+ `test_paper.py`, `test_paper.js`) | `data/paper/`: one file an issue (never rewritten), `index.json`, and `after.json` (odds for the weeks before The Ledger began) |
@@ -591,6 +593,50 @@ The surprise is the one story no page works out. How unlikely it was only choose
 python scripts/heavy.py scripts/paper.py weekly        # one new issue, if there is one
 python scripts/heavy.py scripts/paper_check.py all     # every issue: true on the day they were made, before the pages moved on
 python scripts/test_paper.py
+```
+
+### The Turning Points
+
+`turning/`: how far each ball moved the chance of winning a tournament, and what another ending would have done. The rule for the title odds was committed (`e371b25`) before any were scored, the last choice next (`4f1bfe7`), and the one look after that (`3097a1b`). It is at the top of `scripts/turning_model.py`.
+
+**The sums.** A match's chances come from The Greatest Matches, each match read by a model of other matches. The rest of the tournament is played out 8,000 times from that morning, with the real table, net run rate, draw, points docked and the ratings Greatest Sides had then. If a side's title chance is W with this match won and L with it lost, a ball that moves its match by 10 points moves its title by a tenth of W − L. A ball's **title chance moved** is all that the sides gained by it. In a final that is the move in the match.
+
+**The bracket.** `turning_data.py` rebuilds 116 tournaments (5,555 matches). Every real side comes out in its real knock-out place, which needed matches Cricsheet withholds or lacks put back by hand, tie-breaks by year, seedings, carried points and points docked.
+
+**The one look.** Every tournament rewound to the morning of every match, marked by log loss on the side that won. A stage or kind passes if the 90% range of its lead over equal chances (for sides still in it) is above 0 and its odds are honest: best stretch .8 to 1.25, or, for a kind with under 30 tournaments, a range that holds 1.
+
+| | Tournaments | Our miss | Equal chances | Lead (90% range) | Coin-toss tournament | Best stretch | |
+|---|---|---|---|---|---|---|---|
+| Groups, first half | 83 | 1.882 | 2.047 | 0.165 (0.080 to 0.251) | 1.925 | 1.02 (0.70 to 1.44) | passed |
+| Groups, second half | 83 | 1.566 | 1.888 | 0.321 (0.232 to 0.407) | 1.562 | 1.24 (0.94 to 1.66) | passed |
+| Knock-outs | 83 | 1.040 | 1.152 | 0.112 (0.062 to 0.164) | 1.053 | 1.22 (0.90 to 1.64) | passed |
+| One-day cups | 12 | 1.465 | 2.008 | 0.543 (0.169 to 0.866) | 1.855 | 1.22 (0.60 to 2.50) | passed |
+| T20 World Cups | 10 | 1.860 | 2.209 | 0.350 (0.120 to 0.617) | 2.117 | 1.14 (0.70 to 1.92) | passed |
+| T20 leagues | 67 | 1.541 | 1.766 | 0.225 (0.161 to 0.288) | 1.520 | 1.30 (1.00 to 1.68) | **failed** |
+| T20 Blast | 8 | 2.640 | 2.709 | 0.069 (−0.280 to 0.406) | 2.672 | 0.68 (0.40 to 2.48) | **failed** |
+
+- **Leagues are out, and so is the IPL.** They beat equal chances but should have been bolder (1.30 against a limit of 1.25), and they were no better than a tournament of coin tosses that knows only the table. In practice, on tournaments to 2016, they had looked too bold, which is why their luck was set wide. Setting it again now would be choosing on the answers.
+- **Not fresh in one way.** Who won all of these was known when the rule was written.
+- **World Cups are few**: 12 one-day cups and 10 T20 World Cups, so their ranges are wide.
+- **The Test Championship is not listed.** Three finished seasons are too few to test its league table. In its three finals, by The Long Game's odds, no ball moved the title by more than 16.5 points (Boult to Pant, 2021).
+
+**Which balls.** 234,098 balls of 634 matches in 22 tournaments, 2003 to 2026. A chase cut by rain is read only over its last 18 balls (30 in an ODI), and only if it was played to its end; one that rain stopped is left out, because nobody knew it would end there (South Africa's tie with Sri Lanka in 2003 is the famous case).
+
+**The final of 2019.** England had hit more boundaries, so a level super over was theirs. A tie was therefore worth 54% to them, not half, through the last ten overs, and New Zealand's super over is read with a level finish worth nothing. Super overs are worked out ball by ball from how last overs of chases go: over 41 of them in the 116 tournaments the side batting second won 51%, where the sums said 50%.
+
+**What the odds don't know.** Who is batting, on strike or bowling. With Dhoni at the crease in 2019 India surely had more than the 5% given here, and the five Simon Taufel said Stokes should have had would also have put Rashid on strike. Tight one-day finishes are the odds' known weak spot (chasers won about 6 points more often than said) and carry a note. Ties in knock-outs without a super over count half to each side. In two spots shown the odds are up to 3 points better after a wicket than after no run, which is noise in them.
+
+**Big balls and quiet ones.** In an average tournament the ten biggest balls hold 9% of all title chance moved, the hundred biggest 31%, and half of it takes about 342 balls. The quietest thousand hold 0.1%. Counted by the square of the move, which adds up to the doubt a tournament settles, the ten biggest hold 45%. This is a description, not a test.
+
+**What the files can't show** (a drop, a foot on the rope, an umpire's error) is told only with a link to a report.
+
+```bash
+python scripts/turning_data.py                                     # the tournaments; needs raw/ and data/baselines/supplemental
+python scripts/heavy.py --need 1.5 scripts/turning_model.py final   # needs .refresh/sides. The look has been taken: don't tune on it
+python scripts/heavy.py --need 1.7 scripts/turning_balls.py models T20   # and ODI, T20 _fresh, ODI _fresh; needs .refresh/great
+python scripts/heavy.py --need 1.5 scripts/turning_balls.py balls
+python scripts/heavy.py --need 1.5 scripts/turning_page.py
+python scripts/test_turning.py
 ```
 
 ### The Collapse
