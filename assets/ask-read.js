@@ -32,6 +32,7 @@
   ];
 
   const FORMATS = [
+    [/\b(the )?ashes( series| tests?)?\b/, {event: 'Ashes', fmt: 'TEST'}],
     [/\b(t20 world cups?|twenty20 world cups?|t20 wcs?|world t20s?|world twenty20|t20i world cups?)\b/, {event: 'T20_World_Cup', fmt: 'T20I'}],
     [/\b(world test championship|wtc)\b/, {event: 'World_Test_Championship', fmt: 'TEST'}],
     [/\b(champions trophy|champions trophies)\b/, {event: 'Champions_Trophy', fmt: 'ODI'}],
@@ -58,7 +59,7 @@
   ];
   const HOWS = [[/\b(lbws?( dismissals?)?|leg before( wicket)?)\b/, 'lbw'], [/\b(run ?outs?)\b/, 'run_out'], [/\b(stumped)\b/, 'stumped'], [/\bhit wicket\b/, 'hit_wicket'], [/\bcaught\b/, 'caught']];
 
-  const NATIONS = {india: 'India', indian: 'India', indians: 'India', australia: 'Australia', aussie: 'Australia', aussies: 'Australia', australian: 'Australia', australians: 'Australia', aus: 'Australia', england: 'England', english: 'England', pakistan: 'Pakistan', pakistani: 'Pakistan', pakistanis: 'Pakistan',
+  const NATIONS = {englishman: 'England', englishmen: 'England', irishman: 'Ireland', irishmen: 'Ireland', india: 'India', indian: 'India', indians: 'India', australia: 'Australia', aussie: 'Australia', aussies: 'Australia', australian: 'Australia', australians: 'Australia', aus: 'Australia', england: 'England', english: 'England', pakistan: 'Pakistan', pakistani: 'Pakistan', pakistanis: 'Pakistan',
     'new zealand': 'New_Zealand', 'new zealander': 'New_Zealand', 'new zealanders': 'New_Zealand', kiwi: 'New_Zealand', kiwis: 'New_Zealand', nz: 'New_Zealand', 'south africa': 'South_Africa', 'south african': 'South_Africa', 'south africans': 'South_Africa', proteas: 'South_Africa', 'sri lanka': 'Sri_Lanka', 'sri lankan': 'Sri_Lanka', 'sri lankans': 'Sri_Lanka',
     'west indies': 'West_Indies', 'west indian': 'West_Indies', 'west indians': 'West_Indies', windies: 'West_Indies', bangladesh: 'Bangladesh', bangladeshi: 'Bangladesh', bangladeshis: 'Bangladesh', zimbabwe: 'Zimbabwe', zimbabwean: 'Zimbabwe', zimbabweans: 'Zimbabwe', afghanistan: 'Afghanistan', afghan: 'Afghanistan', afghans: 'Afghanistan', ireland: 'Ireland', irish: 'Ireland',
     netherlands: 'Netherlands', dutch: 'Netherlands', scotland: 'Scotland', scottish: 'Scotland', nepal: 'Nepal', namibia: 'Namibia', oman: 'Oman', kenya: 'Kenya', canada: 'Canada', usa: 'United_States_of_America', 'united states': 'United_States_of_America', uae: 'United_Arab_Emirates', 'united arab emirates': 'United_Arab_Emirates', 'hong kong': 'Hong_Kong', 'papua new guinea': 'Papua_New_Guinea', italy: 'Italy', uganda: 'Uganda', 'the caribbean': 'West_Indies', caribbean: 'West_Indies'};
@@ -70,7 +71,7 @@
     'headingley': 'headingley', leeds: 'headingley', birmingham: 'edgbaston', manchester: 'old-trafford', nottingham: 'trent-bridge', southampton: 'rose-bowl', cardiff: 'cardiff', kandy: 'pallekele', 'sabina park': 'sabina', durban: 'kingsmead', 'warner park': 'warner-park', ssc: 'ssc'};
 
   // plain English that carries nothing on its own
-  const STOP = new Set(('a an the of in at on for to by with and or is are was were be been has have had does do did who whom whose which what whats when where how that this those these his her him he they their it its as from than then ever all time any me show tell give list find get got getting please most many much more best top leading leader leaders highest biggest largest greatest good better ' +
+  const STOP = new Set(('history country countries different a an the of in at on for to by with and or is are was were be been has have had does do did who whom whose which what whats when where how that this those these his her him he they their it its as from than then ever all time any me show tell give list find get got getting please most many much more best top leading leader leaders highest biggest largest greatest good better ' +
     'player players man men bowler bowlers batter batters batsman batsmen bowling batting cricketer cricketers side sides team teams scorer scorers taker takers getter getters run runs wicket wickets match matches game games innings inns ball balls record records stats stat statistics numbers figures number no numero cricket career careers score scores scored scoring total totals hit hits took take taken made make makes makers won ' +
     'play played playing plays bowl bowls bowled bat bats batted face faces faced facing concede concedes conceded conceding cost against if so far including both each other another only just since else do doing done had used use try next say says tell know versus overall s t ; per each every over overs during when while against v vs versus compare compared between out times time often dismissed dismiss dismisses dismissing gets have there one ones us i we you can will just only also about go goes fare perform performed performance percentage percent rate ratio lowest worst fewest least slowest fastest quickest highest slow fast quick lot lots  top').split(' '));
 
@@ -142,7 +143,7 @@
       else if ((m = take(/\b(?:in |during |of )?(?:the )?((?:18|19|20)\d)0s\b/))) years(m[1] + '0', m[1] + '9');
       else if ((m = take(/\b(?:in |during |of )?the (\d)0s\b/))) years((+m[1] < 3 ? '20' : '19') + m[1] + '0', (+m[1] < 3 ? '20' : '19') + m[1] + '9');
       else if ((m = take(/\b(?:in |during |of )?the (twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties)\b/))) { const d = 1920 + 10 * ['twenties', 'thirties', 'forties', 'fifties', 'sixties', 'seventies', 'eighties', 'nineties'].indexOf(m[1]); years(d, d + 9); }
-      else if ((m = take(new RegExp(`\\b(?:in |over |during )?the (?:last|past) ${NUM} (?:years|seasons|calendar years)\\b`)))) years(now - num(m[1]) + 1, now);
+      else if ((m = take(new RegExp(`\\b(?:in |over |during )?(?:the )?(?:last|past) ${NUM} (?:years|seasons|calendar years)\\b`)))) years(now - num(m[1]) + 1, now);
       else if (take(/\b(?:in |during |so far )?this (?:calendar )?(?:year|season)\b/)) years(now, now);
       else if (take(/\b(?:in |during )?last (?:year|season)\b/)) years(now - 1, now - 1);
       else if (take(/\b(?:in |during )?this decade\b/)) years(now - now % 10);
@@ -199,7 +200,7 @@
       let role = null;                                                    // 'bat' or 'bowl', where the words say
       if ((m = s.match(/\b(?:who|whom|which \w+)(?: (?:has|have|did|does|do))? (@\d|(?!been |got |dismissed |taken |has |have |is |did |does |do )[a-z]+(?: (?!been |got |dismissed |taken )[a-z]+)?) (?:been )?(?:dismiss(?:ed|es)?|got(?:ten)?(?: out)?|gets? out|taken|removed)(?: out)?(?: the)?(?: (?:most|more)(?: often| times)?)?/))) { q.what = 'wkts'; q.by = 'vs'; s = s.replace(m[0], ` ${m[1]} `); }
       else if ((m = s.match(/\b(?:who|which \w+)(?: (?:has|have))? (?:dismiss(?:ed|es)?|got(?:ten)?|gets?|removed) (?!the |more |most |out |a )(@\d|[a-z]+)(?: out)?(?: the)?(?: (?:most|more)(?: often| times)?)?/))) { q.what = 'outs'; q.by = 'vs'; s = s.replace(m[0], ` ${m[1]} `); }
-      metric('fast50', /\b(fastest|quickest) (ever )?(\^ )?(half ?centur(y|ies)|half (hundreds?|tons?)|fift(y|ies)|50s?)\b/) || metric('fast100', /\b(fastest|quickest) (ever )?(\^ )?(centur(y|ies)|hundreds?|100s?|tons?)\b/);
+      metric('fast50', /\b(fastest|quickest|fewest balls (?:to|for)(?: an?| reach)?) (ever )?(\^ )?(half ?centur(y|ies)|half (hundreds?|tons?)|fift(y|ies)|50s?)\b/) || metric('fast100', /\b(fastest|quickest|fewest balls (?:to|for)(?: an?| reach)?) (ever )?(\^ )?(centur(y|ies)|hundreds?|100s?|tons?)\b/);
       metric('stand', /\b((opening|run) )?(partnerships?|stands?)\b/) && /opening/.test(plain(question)) && (q.pos = '1-1');
       const player = /\b(average[sd]?|averaging|runs?|hundreds?|centur|strike rate|sr|batter|batsm|opener|sixes|fours|wickets?|econom|bowler|fift|ducks)/.test(s.replace(/\bruns? chase[sd]?\b/g, '')) || men.length;
       if (!player) metric('defended', /\b((totals?|scores?) )?(ever )?(successfully )?(defended|to defend|defence)\b/) && take(/\b(totals?|scores?)\b/);
@@ -231,6 +232,10 @@
 
       if (single) { const one = {runs: 'hs', wkts: 'bbi', sixes: 'isix', fours: 'ifour', total: 'total', hs: 'hs', bbi: 'bbi', fivefors: 'fivefors'}[q.what]; if (one) q.what = one; else cant.push('in an innings'); }
       if (q.what === 'hs' && !men.length && /\b(teams?|sides?|country|countries)\b/.test(s)) q.what = 'total';
+
+      if (!q.what && !men.length && !/@/.test(s) && /\b(teams?|sides?|country)\b/.test(s) && /\brecords?\b/.test(s)) q.what = 'winpct';
+      if (['runs', 'wkts', 'sixes', 'fours', 'hundreds', 'fifties'].includes(q.what) && q.event && !q.by && !q.from && / in an? /.test(plain(question))) said.push('This adds up every tournament. To count each one apart, add “Split” and choose “By year”.');
+      if (q.event === 'Ashes') said.push('The Ashes here means every Test between England and Australia.');
 
       // how he was out, the bowling, where he batted
       for (const [re, v] of HOWS) if ((m = take(re))) { q.how = v; break; }

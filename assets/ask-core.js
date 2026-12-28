@@ -83,8 +83,8 @@
   /** The formats a question is about, leaving out those that can't have it. */
   function used(q) {
     let list = comps(q.fmt);
-    if (q.event && !q.fmt) list = {World_Cup: ['ODI'], T20_World_Cup: ['T20I'], Champions_Trophy: ['ODI'], Asia_Cup: ['ODI', 'T20I'], World_Test_Championship: ['TEST']}[q.event] || list;
-    list = list.filter((c) => stretch(q.overs, c) && !(c === 'TEST' && ['chase', 'defended'].includes(q.what)) && !(q.at && !NATIONAL.includes(c)));
+    if (q.event && !q.fmt) list = {World_Cup: ['ODI'], T20_World_Cup: ['T20I'], Champions_Trophy: ['ODI'], Asia_Cup: ['ODI', 'T20I'], World_Test_Championship: ['TEST'], Ashes: ['TEST']}[q.event] || list;
+    list = list.filter((c) => stretch(q.overs, c) && !(c === 'TEST' && q.what === 'defended') && !(q.at && !NATIONAL.includes(c)));
     if (!q.fmt && (q.what === 'defended' || q.what === 'chase')) list = list.filter((c) => c !== 'TEST');
     return list;
   }
@@ -94,12 +94,13 @@
   function gate(q, D, comp) {
     const G = D.games, team = name(q.team), foe = name(q.against), ev = q.event && 1 + D.events.indexOf(name(q.event)), from = q.from ? +q.from : 0, to = q.to ? +q.to : 9999, st = q.stage;
     const ground = q.ground && new Set(D.grounds.map((g, i) => [g, i]).filter(([g]) => g[0] === q.ground || g[1] === name(q.ground)).map(([, i]) => i)), land = name(q.in);
-    if (q.event && !ev) return () => false;
+    const ashes = q.event === 'Ashes', urn = (t) => t === 'England' || t === 'Australia';
+    if (q.event && !ev && !ashes) return () => false;
     /** Does a match count for the man or side on side s of it? */
     return (g, s) => {
       const y = +G.day[g].slice(0, 4);
       if (y < from || y > to) return false;
-      if (ev && G.event[g] !== ev) return false;
+      if (ev && !ashes && G.event[g] !== ev || ashes && !(urn(D.teams[G.a[g]]) && urn(D.teams[G.b[g]]))) return false;
       if (st && (st === 'knockout' ? !G.stage[g] : D.stages[G.stage[g]] !== name(st))) return false;
       if (ground && !ground.has(G.ground[g])) return false;
       const a = D.teams[s ? G.b[g] : G.a[g]], b = D.teams[s ? G.a[g] : G.b[g]], c = D.grounds[G.ground[g]][3];
@@ -271,7 +272,7 @@
     for (const x of totalsOf(D, comp)) {
       if (!pass(x.g, x.s) || q.inn && x.n !== +q.inn) continue;
       const cut = G.cut && G.cut[x.g];
-      if (q.what === 'chase' && !(x.n === 2 && G.won[x.g] === x.s) || q.what === 'defended' && !(x.n === 1 && G.won[x.g] === x.s && !cut)) continue;
+      if (q.what === 'chase' && !(x.n === (comp === 'TEST' ? 4 : 2) && G.won[x.g] === x.s) || q.what === 'defended' && !(x.n === 1 && G.won[x.g] === x.s && !cut)) continue;
       if (q.what === 'total' && q.order === 'low' && (!x.over || cut)) continue;
       one.push({v: x.r, w: x.w, team: D.teams[x.s ? G.b[x.g] : G.a[x.g]], foe: D.teams[x.s ? G.a[x.g] : G.b[x.g]], day: G.day[x.g], ground: D.grounds[G.ground[x.g]][1], n: x.n, comp, id: G.id && G.id[x.g], res: G.won[x.g] === x.s ? 'won' : G.won[x.g] === 1 - x.s ? 'lost' : ['tied', 'drawn', 'no result'][G.won[x.g] - 2]});
     }

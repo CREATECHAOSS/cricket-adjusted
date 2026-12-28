@@ -30,7 +30,7 @@
       if (q.event) delete q.event;
       for (const s of ['team', 'against']) if (q[s] && q.fmt && q.fmt !== 'T20' && !words.sides[q.fmt].includes(C.name(q[s]))) delete q[s];
     }
-    if (k === 'event') { const f = {World_Cup: 'ODI', T20_World_Cup: 'T20I', Champions_Trophy: 'ODI', World_Test_Championship: 'TEST'}[q.event]; if (f) q.fmt = f; }
+    if (k === 'event') { const f = {World_Cup: 'ODI', T20_World_Cup: 'T20I', Champions_Trophy: 'ODI', World_Test_Championship: 'TEST', Ashes: 'TEST'}[q.event]; if (f) q.fmt = f; }
     if (q.from && q.to && +q.from > +q.to) { if (k === 'from') delete q.to; else delete q.from; }
     for (const x of Object.keys(q)) if (q[x] === '' || q[x] == null || x === 'ids' && !q.ids.length) delete q[x];
     if (q.vsId != null && !q.ids) { q.ids = [q.vsId]; delete q.vsId; delete q.vs; }
