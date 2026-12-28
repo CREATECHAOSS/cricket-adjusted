@@ -60,7 +60,7 @@ PAGES = {
                      'data/home/stat-machine.svg', 'Twenty thousand specks, one for each batting stat tried; a few hundred are lit, and none in the bands about getting out', 'stat_machine'),
     'leagues': ('Matches', 'T20 Leagues', 'How strong is each T20 league?', 'The IPL and ten others on one scale, with the best players in each.',
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
-    'rivalry': ('History', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
+    'rivalry': ('Games', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
                 'data/home/rivalry.svg', 'Two men’s names facing each other over a bar with a range, and two bars: before, 2.6 times as often as expected, and after, just as expected', 'rivalry'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
