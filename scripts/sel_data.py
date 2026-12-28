@@ -2,7 +2,7 @@
 
     python scripts/heavy.py --need 1.5 scripts/sel_data.py 2020        # matches up to that year -> .refresh/selection/games_2020.pkl
 
-For each side three elevens are worked out: today's, and the one it named in its match before, with today's figures for both.
+For each side two elevens are worked out: today's, and the one it named in its match before, with today's figures for both.
 """
 import json
 import pickle

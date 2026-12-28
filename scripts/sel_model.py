@@ -71,7 +71,8 @@ def eleven_runs(men, man, U, F, c):
 
 
 def figures(cut, now, where):
-    """One Cricket's log rates against par on a day: (players, 12 T20 competitions, 4 outcomes) for batting and for bowling, and balls."""
+    """One Cricket's log rates against par on a day: (players, 12 T20 competitions, 4 outcomes) for batting and for bowling, balls, and the
+    variance of the rates."""
     import one_cricket_backtest as B
     from one_cricket import Skills
     B.root = lambda: where
@@ -86,8 +87,8 @@ def figures(cut, now, where):
         i = np.flatnonzero(balls.sum(1) > 0)
         O, E, ph = o[i].reshape(len(i), -1), e[i].reshape(len(i), -1), np.tile(phi, B.T)
         m = Skills(OPT['k'], OPT['rounds'], OPT['ridge'], B.LIKE, OPT['pool']).fit(O, E, ph, x[i], g[i], gv[i])
-        eta = m.predict(O, E, ph, x[i], g[i], gv[i])[0].reshape(len(i), B.T, B.M)[:, 2:]
-        out.append((i, eta.astype('float32'), balls[i][:, 2:].sum(1), balls[i].sum(1)))
+        eta, var = (v.reshape(len(i), B.T, B.M)[:, 2:].astype('float32') for v in m.predict(O, E, ph, x[i], g[i], gv[i])[:2])
+        out.append((i, eta, balls[i][:, 2:].sum(1), balls[i].sum(1), var))
     return out
 
 

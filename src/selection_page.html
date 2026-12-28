@@ -1,0 +1,100 @@
+<!-- The Selection Room: pick a T20 side and see what each name does to its chance. Drawn by assets/selection.js, sums in assets/selection-core.js,
+     data from scripts/sel_page.py. The rule is in scripts/sel_test.py and its result in data/selection/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.sr{display:flex;flex-direction:column;gap:48px}
+.sr [hidden]{display:none!important}
+.sr .tc-kicker{margin:0;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.sr h1{margin:10px 0 12px;font:600 clamp(32px,4.6vw,46px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.sr h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em}
+.sr h3{margin:0;font-size:17px;font-weight:650;line-height:1.35}
+.sr p{max-width:var(--measure)}
+.sr-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.sr-sec>p,.sr-two p{margin:0;line-height:1.55}
+.sr :is(button,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr .sr-note{margin:0;font-size:14px;color:var(--color-fg-muted);line-height:1.5}
+.sr-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.sr-tabs button,.sr-btn{min-height:44px;padding:0 16px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 15px var(--font-anthropic-sans);cursor:pointer}
+.sr-tabs button[aria-pressed="true"]{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.sr-btn:hover{border-color:var(--accent)}
+.sr-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sr-pick label{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.sr-pick select{width:100%;height:46px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:16px var(--font-anthropic-sans)}
+.sr-odds{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:center;padding:16px 0;border-block:1px solid var(--color-border-line);background:var(--color-bg)}
+.sr-odds b{font:600 clamp(46px,7vw,68px)/1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;min-width:2.2em}
+.sr-odds p{margin:0;line-height:1.45}
+.sr-odds p+p{margin-top:4px}
+.sr-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.sr-list li{display:grid;grid-template-columns:minmax(0,1fr) 150px 84px;gap:4px 18px;align-items:center;min-height:62px;padding:8px 0;border-bottom:1px solid var(--color-border-line)}
+.sr-list b{font-weight:650}
+.sr-list small{display:block;color:var(--color-fg-muted);font-size:13.5px;line-height:1.4}
+.sr-list svg{display:block;width:150px;height:22px}
+.sr-list button{min-height:44px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 14px var(--font-anthropic-sans);cursor:pointer}
+.sr-list button:hover{border-color:var(--accent)}
+.sr-head{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.sr-foot{display:flex;flex-wrap:wrap;gap:10px}
+.sr-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.sr-two>div{display:flex;flex-direction:column;gap:8px;min-width:0;border-top:2px solid var(--color-fg);padding-top:14px}
+.sr details{border-top:1px solid var(--color-border-line);padding-top:12px}
+.sr summary{min-height:32px;font-weight:600;cursor:pointer}
+.sr details li{margin:6px 0;max-width:var(--measure);line-height:1.5}
+@media (max-width:760px){.sr-two,.sr-pick{grid-template-columns:minmax(0,1fr)}.sr{gap:38px}}
+@media (max-width:640px){.sr-list li{grid-template-columns:minmax(0,1fr) 74px;gap:4px 12px}.sr-list svg{grid-column:1;grid-row:2}.sr-list button{grid-column:2;grid-row:1/span 2}.sr-list .is-out svg{display:none}}
+</style>
+<div class="sr" data-theme="editorial">
+  <header>
+    <p class="tc-kicker">The Selection Room</p>
+    <h1>Who would you pick?</h1>
+    <p class="tc-lead">You’re the selector. Name the side and watch its chance move. {{SR_LEAD}}</p>
+  </header>
+
+  <section class="sr-sec" id="pick" aria-labelledby="sr-h-pick">
+    <h2 id="sr-h-pick">Pick your side</h2>
+    <div class="sr-tabs" id="sr-comp" role="group" aria-label="Competition"></div>
+    <div class="sr-pick">
+      <div><label for="sr-us">Your side</label><select id="sr-us"></select></div>
+      <div><label for="sr-them">Against</label><select id="sr-them"></select></div>
+      <div id="sr-where"><label for="sr-ground">Where</label><select id="sr-ground"></select></div>
+    </div>
+    <div class="sr-odds"><b id="sr-chance">…</b><div><p id="sr-says"></p><p class="sr-note" id="sr-warn"></p></div></div>
+    <div class="sr-head"><h3 id="sr-named"></h3><div class="sr-foot"><button class="sr-btn" type="button" id="sr-best">Best side</button><button class="sr-btn" type="button" id="sr-clear">Start empty</button></div></div>
+    <p class="sr-note">The dot is what he adds over the next man, in points of chance. The bar is our doubt. If the bar crosses the line, take either.</p>
+    <ul class="sr-list" id="sr-in"></ul>
+    <h3 id="sr-h-out">Left out</h3>
+    <ul class="sr-list" id="sr-out"></ul>
+    <p class="sr-note" id="sr-absent"></p>
+  </section>
+
+  <section class="sr-sec" id="gaps" aria-labelledby="sr-h-gaps">
+    <h2 id="sr-h-gaps">Most of it is a toss-up</h2>
+    <p>{{SR_TOSS}}</p>
+    <p>{{SR_CHANGES}}</p>
+  </section>
+
+  <section class="sr-sec" id="trust" aria-labelledby="sr-h-trust">
+    <h2 id="sr-h-trust">Can you trust it?</h2>
+    <div class="sr-two">
+      <div><h3>The odds beat simpler ones</h3><p>{{SR_ODDS}}</p></div>
+      <div><h3>Changing the men changes the result, just</h3><p>{{SR_MOVES}}</p></div>
+      <div><h3>But not in the IPL alone</h3><p>{{SR_IPL}}</p></div>
+      <div><h3>And not for countries</h3><p>{{SR_T20I}}</p></div>
+    </div>
+    <details><summary>How it works, and what it leaves out</summary>
+      <ul>
+        <li><b>The men.</b> <a href="../one-cricket/">One Cricket</a> says how often each man would be out, score or be scored off in this competition, from all his cricket in Tests, ODIs and T20s. A man with little on file is taken for an average newcomer.</li>
+        <li><b>The side.</b> His batting counts for the balls a man in his usual place faces, his bowling for the balls he usually bowls. We add them up, then add the club’s own strength and the home edge.</li>
+        <li><b>The rules.</b> A keeper and five men who usually bowl an over or more. In the IPL you name twelve, one of them the impact player, with four overseas men at most.</li>
+        <li><b>The other side</b> is their best eleven by the same sums.</li>
+        <li><b>The ground</b> only sets who is at home. We didn’t test whether some men suit some grounds.</li>
+        <li><b>Left out:</b> form this week, fitness, catching, who bowls to whom, left and right hands, and captaincy. A real selector knows more than this page.</li>
+        <li><b>Bowlers’ wickets</b> count for little here. What a bowler concedes says more about the next match than what he takes.</li>
+        <li><b>The squads.</b> IPL squads are for 2027, after the auction. Syed Mushtaq Ali squads are the men named in the 2026 tournament.</li>
+        <li><b>Clubs’ own strength</b> was last worked out on matches to {{SR_UPTO}}. The men’s figures move every week.</li>
+      </ul>
+      <p class="sr-note">The rule and the tests are in <a href="https://github.com/{{SR_REPO}}/blob/main/scripts/sel_test.py">sel_test.py</a>, the sums in <a href="https://github.com/{{SR_REPO}}/blob/main/scripts/sel_model.py">sel_model.py</a>, the result in <a href="https://github.com/{{SR_REPO}}/blob/main/data/selection/check.json">check.json</a>.</p>
+    </details>
+  </section>
+  <p class="tc-vh" id="sr-live" role="status"></p>
+</div>
+<script src="../assets/selection-core.js"></script>
+<script src="../assets/selection.js"></script>
