@@ -31,6 +31,8 @@ def facts():
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
     g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
+    c = json.load(open('data/world-cup/cup.json', encoding='utf-8'))                                                       # a frozen forecast: scripts/worldcup_build.py
+    out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
@@ -502,6 +504,32 @@ def grounds_page(body, repo):
 </html>
 """
 
+def world_cup_page(body, repo):
+    """World Cup 2027: assets/worldcup.js draws the frozen chances and plays tournaments in the browser."""
+    for asset in ('assets/theme.css', 'assets/worldcup-core.js', 'assets/worldcup.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/world-cup/{k}.json?v={ver(f"data/world-cup/{k}.json")}' for k in ('cup', 'past', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Cup 2027: who will win, and how sure can anybody be?</title>
+<meta name="description" content="Every side’s chance of winning the 2027 men’s ODI World Cup, with ranges. Play the tournament yourself, swap players in and out, and see how past World Cups looked the day before they began.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WORLD_CUP_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('world-cup')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['world-cup'])}
+</main>
+</body>
+</html>
+"""
+
+
 def sides_page(body, repo):
     """Greatest Sides: assets/sides.js fetches the strength of every ODI and league side, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/sides-core.js', 'assets/sides.js'):
@@ -865,6 +893,9 @@ if __name__ == '__main__':
     os.makedirs('grounds', exist_ok=True)
     u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
     open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
+    os.makedirs('world-cup', exist_ok=True)
+    y = world_cup_page(open('src/world_cup_page.html', encoding='utf-8').read(), repo)
+    open('world-cup/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))

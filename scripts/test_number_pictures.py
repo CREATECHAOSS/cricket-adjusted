@@ -12,7 +12,7 @@ import number_pictures as n  # noqa: E402
 
 class NumberPictures(unittest.TestCase):
     def test_published_from_todays_numbers(self):
-        for name, draw in (('tests', n.tests), ('white-ball', n.white_ball), ('leagues', n.leagues), ('wins', n.wins), ('grounds', n.grounds), ('sides', n.sides), ('long-game', n.long_game)):
+        for name, draw in (('tests', n.tests), ('white-ball', n.white_ball), ('leagues', n.leagues), ('wins', n.wins), ('grounds', n.grounds), ('world-cup', n.world_cup), ('sides', n.sides), ('long-game', n.long_game)):
             with self.subTest(name):
                 made = draw()
                 self.assertEqual((n.OUT / f'{name}.svg').read_text(encoding='utf-8'), made)

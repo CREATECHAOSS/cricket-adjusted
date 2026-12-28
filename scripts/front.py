@@ -25,6 +25,8 @@ PAGES = {
                    'data/home/settle.svg', 'The danger of getting out climbs over a T20 batter’s first ten balls and stays up', 'all'),
     'selectors': ('Players', 'The Selectors', 'Did they pick the right men?', 'Every side since 1990 beside the men left out, and what the numbers expected of each.',
                   'data/home/selectors.svg', 'Kuldeep Yadav’s T20 internationals as dots: filled where he was picked, hollow where he was left out', 'selectors'),
+    'world-cup': ('Matches', 'World Cup 2027', 'Who will win the 2027 World Cup?', 'Every side’s chances, with ranges. Play the tournament, or change a side and see what moves.',
+                  'data/home/world-cup.svg', 'Each side’s chance of winning the 2027 World Cup, with a wide range on each', 'world_cup'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
@@ -78,7 +80,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('wins', 'tests'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('wins', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
-    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'),
+    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
     'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'tests'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors'.split()          # pages about one player: assets/more-on-him.js links them
 

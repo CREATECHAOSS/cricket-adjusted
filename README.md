@@ -7,6 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
+- **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
@@ -27,7 +28,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except The Ground Report, which is rebuilt by hand, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
+Data refreshes every Monday (below), except The Ground Report, which is rebuilt by hand, World Cup 2027, whose forecast is frozen, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
 
 ## Local preview
 
@@ -61,7 +62,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, One Cricket, The Selectors, Getting In | rebuilt |
   | Myth Lab, The Rain Rule, The Stat Machine | left alone: a verdict belongs to the matches it was tested on. The page shows the day they end |
   | The Long Game | left alone: it learns a model for every year. The page shows the day its Tests end |
-  | Career Forecasts | left alone on purpose, so that its forecasts can be scored later |
+  | Career Forecasts, World Cup 2027 | left alone on purpose, so that their forecasts can be scored later |
 
   To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players, and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
 - **`verify_refresh.py`** refuses NaN or Infinity, match counts or latest dates below the last commit's, a failing unit test, and any console error, failed download or blank view in headless Chromium. If Cricsheet really withdraws a match, use `--allow-fewer` (a tick box in the workflow).
@@ -113,6 +114,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). By hand, not in the weekly refresh |
+| `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
@@ -430,6 +432,40 @@ python scripts/heavy.py scripts/wins.py            # data/wins/players.json and 
 python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --second and --gather for the rest
 python -m unittest discover -s scripts -p "test_wins.py"
 ```
+
+### World Cup 2027
+
+Who wins the men's ODI World Cup of October and November 2027, and how sure can anybody be? The forecast was made on 28 December 2026 from ODIs up to 7 December and is frozen in `data/forecasts/world_cup_2027.json`, to be marked when the tournament is over.
+
+| | Semi-final | Winners | Eight times in ten the chance ends up between |
+|---|---|---|---|
+| South Africa | 74% | 27% | 9% and 46% |
+| India | 70% | 23% | 8% and 41% |
+| England | 50% | 12% | 2% and 25% |
+| New Zealand | 48% | 11% | 2% and 24% |
+| Australia | 49% | 11% | 2% and 22% |
+| Pakistan | 41% | 8% | 1% and 16% |
+
+Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanistan 1%.
+
+- **The match model** (`scripts/worldcup.py`) uses the scorecards of all 5,038 men's ODIs since 1971 on file, smaller nations included. Four things make the chance of winning: a side's rating from the margins of its results (a Kalman filter), the ratings of the men it has been picking, a plain results rating (Elo), and home advantage. Their weights are fitted only on earlier forecasts made from just as far away.
+- **The test.** Settings came from ODIs up to 2006. Each later ODI was forecast 6 to 12 months ahead, and the rule was committed before any of them was scored: beat Elo (tuned on the same early matches) and equal chances in at least 90% of 10,000 resamples of half-years, beat Elo in both 2007–16 and 2017–26, and give odds that need stretching by no more than 0.8 to 1.25. One look, `data/world-cup/check.json`:
+
+| 2,315 ODIs, 2007–2026, 6 to 12 months ahead | Log loss a match (lower is better) | Favourites who won |
+|---|---|---|
+| This forecast | **0.5834** | **68.6%** |
+| Elo | 0.5915 | 67.7% |
+| Equal chances | 0.6931 | 50% |
+
+  It beat Elo in 99.9% of the resamples (gain 0.0081, 90% range 0.0038 to 0.0121) and in both periods, and its odds needed stretching by 1.05. The men's ratings helped on top of the side's and Elo's in 99.9%. The gain is real and small. From close up (up to three months) it is 0.0048.
+- **Title odds aren't proven, and can't be.** The day before the last eleven World Cups the favourites went on to win three (2007, 2015, 2019). Elo gave the eleven winners slightly better chances than this model did. The cups up to 2003 are also among the matches the model was built on.
+- **The tournament** (`assets/worldcup-core.js`, the same code in the browser and the build). Each run nudges every side up or down for its whole length, because sides turn out better or worse than forecast for months at a time: the size, 0.38 in log odds, is how strongly one side's surprises agreed within a half-year in 2007–2026 (0.34 and 0.28 from 1993–2006 are used for the past cups). The range on a title chance is how far it would move if those nudges were known.
+- **The format**, checked on 28 December 2026: [fixtures](https://www.icc-cricket.com/tournaments/icc-cricket-world-cup-2027/news/fixture-schedule-announced-for-icc-men-s-cricket-world-cup-2027) and [format](https://www.icc-cricket.com/media-releases/icc-men-s-cricket-world-cup-2027-schedule-revealed-and-ballot-system-opens) from the ICC. Two groups of six, then a Super 7 (three from each group and the better fourth, nothing carried over), semi-finals and a final. Ten sides are settled. The last two come from a ten-side Qualifier in [February and March 2027](https://www.espncricinfo.com/story/world-cup-2027-qualifier-set-to-be-played-from-february-22-to-march-23-1548740): its [winner goes straight in](https://www.espncricinfo.com/story/odi-world-cup-qualifier-winner-gains-direct-entry-to-2027-main-round-1546041), second to fourth play off in Windhoek. **Assumed**, because it wasn't announced: the Qualifier's shape (two fives and a Super Six, as in 2023), its draw (random each run) and that nobody is at home in it. Net run rate is stood in for by margins.
+- **Swapping men** uses a more careful rating than the match model: 40 matches of doubt for each man. That number gave the best forecast of how men of 1983–2006 did over the next 6 to 12 months against their own team-mates, and was again the best of those tried on 2006–2026. It was chosen after the look above, from early matches only.
+- **Tried and left out:** rating sides by how they do in each part of the world. It didn't help on the early matches.
+- **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
+
+`worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
 
 ### The Ground Report
 

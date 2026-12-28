@@ -441,6 +441,20 @@ def grounds(page, shot):
     shot('tests', full_page=True)
 
 
+def world_cup(page, shot):
+    page.locator('#wc-rows .wc-bar').first.wait_for()
+    page.get_by_role('button', name='Play the World Cup').click()
+    page.get_by_role('button', name='Make the change').click()
+    page.locator('#wc-moved table').wait_for(timeout=60000)
+    page.wait_for_timeout(200)
+    shot('2027', full_page=True)
+    page.locator('#wc-which').select_option('1999')
+    page.get_by_role('button', name='Play 1999 again').click()
+    page.get_by_role('button', name='1983', exact=True).click()
+    page.wait_for_timeout(200)
+    shot('past', full_page=True)
+
+
 def sides(page, shot):
     page.locator('#gs-best button').first.wait_for()
     shot('odis', full_page=True)
@@ -592,7 +606,7 @@ def stat_machine(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

@@ -1,4 +1,4 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,sides,long-game}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,world-cup,sides,long-game}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
@@ -6,6 +6,7 @@ tests       every Test batter with 50 innings or more, by average adjusted for h
 white-ball  every IPL batter with 300 balls or more: balls faced across, Runs Added up
 wins        the nine men who won their sides the most matches in Tests, ODIs and T20Is together, with the range on each
 grounds     what an ordinary T20 side makes batting first at nine well-known grounds, with the range on each
+world-cup   each side's chance of winning in 2027, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
@@ -117,6 +118,18 @@ def grounds():
     return svg(parts)
 
 
+def world_cup():
+    d = read('data/world-cup/cup.json')
+    rows = sorted(((v[5], *d['ranges'][t][2], t) for t, v in d['odds'].items()), reverse=True)[:9]
+    x = lambda v: 330 + 480 * v / max(r[2] for r in rows)
+    parts = [f'<path d="M{x(0):.0f} 36V504" stroke="{LINE}" stroke-width="2"/>']
+    for i, (v, lo, hi, t) in enumerate(rows):
+        y, col = 62 + i * 52, SOFT if i else PEACH
+        parts += [text(300, y + 9, t, 26, WHITE if i else PEACH, 'end'), f'<path d="M{x(lo):.0f} {y}H{x(hi):.0f}" stroke="{col}" stroke-width="7" stroke-linecap="round" opacity=".45"/>', dot(x(v), y, 11, col),
+                  text(840, y + 9, f'{100 * v:.0f}%', 26, col)]
+    return svg(parts)
+
+
 def sides():
     d = read('data/sides/odi.json')
     n = max(q for l in d['line'].values() for q, _, _ in l)
@@ -148,7 +161,7 @@ def long_game():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('sides', sides), ('long-game', long_game)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('sides', sides), ('long-game', long_game)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
