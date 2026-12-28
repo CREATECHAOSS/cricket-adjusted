@@ -3,6 +3,7 @@
     python scripts/heavy.py scripts/wins_data.py              # first: .refresh/wins, every man's match since 1877
     python scripts/heavy.py --need 1 scripts/how_soon.py dev  # building careers only
     ... how_soon.py final                                     # later careers. Looked at ONCE
+    ... how_soon.py facts                                     # plain counts for the README
 
 THE RULES, written on 28 December 2026 before any model was fitted.
 
@@ -472,6 +473,23 @@ def dev(only=()):
         print('      p', np.round(J.n.p, 2), 'width', np.round(J.p, 2), 'simple', {k: round(v, 2) for k, v in J.simple.items()})
 
 
+def facts():
+    """Two plain counts for the README, no model: how men who were kept had started, and what became of the best and worst starts."""
+    for f, j in (('TEST', 'bat'), ('ODI', 'bat'), ('TEST', 'bowl')):
+        d = table(f, j)
+        d = d[d['first'] >= '1946']
+        n = d.groupby('pid').j.transform('size')
+        r = roles(at(d, 10), f, j)
+        for lo, hi in ((0, 20), (20, 50), (50, 999)):
+            q = d[(n >= lo) & (n < hi) & d.pid.isin(r.pid)]
+            a, b = q[q.j < 10], q[q.j >= 10]
+            print(f, j, f'{lo}-{hi} innings: {q.pid.nunique()} men, first ten {a.x.sum() / a.d.sum():.2f}, after {b.x.sum() / b.d.sum():.2f}')
+        r = r[r.more >= MORE]
+        a = r.cx / r.cd.clip(lower=1)
+        for name, s in (('highest quarter of starts', r[a >= a.quantile(.75)]), ('lowest', r[a <= a.quantile(.25)])):
+            print('   kept on,', name, len(s), f'men: first ten {s.cx.sum() / s.cd.sum():.2f}, rest {s.fx.sum() / s.fd.sum():.2f}')
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
-    {'dev': lambda: dev(sys.argv[2:]), 'ends': dev_ends, 'final': final}[sys.argv[1]]()
+    {'dev': lambda: dev(sys.argv[2:]), 'ends': dev_ends, 'final': final, 'facts': facts}[sys.argv[1]]()
