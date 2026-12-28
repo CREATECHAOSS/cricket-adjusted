@@ -30,6 +30,11 @@
         .sort((a, b) => (high ? b.r[P] - a.r[P] : a.r[P] - b.r[P])).filter((x) => !seen.has(x.m.id) && seen.add(x.m.id)).slice(0, 8);
     },
     age: (v) => Math.floor(v),
+    then(d, r) {
+      const n = `${r[NEXT]} international${r[NEXT] === 1 ? '' : 's'}`;
+      if (r[Y] > d.marked) return `He has played ${n} since.`;
+      return `He played ${n} in the next five years${r[WAS] === 1 ? ' and became a star' : r[NEXT] >= LAST ? ', so he lasted' : ''}.`;
+    },
     ended(d, r) {
       const n = `${r[NEXT]} international${r[NEXT] === 1 ? '' : 's'}`;
       if (r[Y] > d.marked) return `${n} so far`;
@@ -82,15 +87,15 @@
     }
     const r = m.rows[m.rows.length - 1], first = m.rows[0], now = r[Y] === d.now;
     $('line').innerHTML = now ? `${esc(m.team)}, ${Scout.age(r[AGE])}. ${caps(r[INTS])}. Chance of lasting: <b>${pct(r[P])}</b> (${r[LO]} to ${r[HI]}).${r[STAR] ? ` Of becoming a star: ${pct(r[STAR][0])} (${r[STAR][1]} to ${r[STAR][2]}).` : ''}`
-      : `${esc(m.team)}. In January ${first[Y]} he was ${Scout.age(first[AGE])} with ${caps(first[INTS])}, and the forecast gave him <b>${pct(first[P])}</b>. ${Scout.ended(d, first).replace('in five years', 'in the next five years')}.`;
+      : `${esc(m.team)}. In January ${first[Y]} he was ${Scout.age(first[AGE])} with ${caps(first[INTS])}, and the forecast gave him <b>${pct(first[P])}</b>. ${Scout.then(d, first)}`;
     $('chart').innerHTML = chart(m.rows.map((q) => [q[Y] === d.now ? 'Now' : q[Y], [q[P], q[LO], q[HI]]]), null, 'Chance of lasting each January');
     $('under').textContent = `He’s followed for the three years after his first Test or ODI.${first[Y] < 2013 ? ' Years before 2013 helped build the forecast.' : ''}`;
   }
   function chart(pts, mark, title) {
-    const W = 600, H = 190, x = (i) => (pts.length < 2 ? W / 2 : 60 + (W - 110) * i / (pts.length - 1)), y = (v) => 160 - 1.3 * v, few = pts.length < 8;
+    const W = innerWidth < 760 ? 330 : 600, H = 190, x = (i) => (pts.length < 2 ? W / 2 : 60 + (W - 110) * i / (pts.length - 1)), y = (v) => 160 - 1.3 * v, few = pts.length < 8;
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}: ${pts.map(([k, v]) => `${k} ${v[0]}%`).join(', ')}">${[0, 50, 100].map((v) => `<path d="M44 ${y(v)}H${W - 10}" stroke="var(--color-border-line)"/><text x="38" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join('')}` +
       (pts.length > 1 ? `<path d="M${pts.map((p, i) => `${x(i).toFixed(1)} ${y(p[1][0]).toFixed(1)}`).join('L')}" fill="none" stroke="var(--c1)" stroke-width="2.5"/>` : '') +
-      pts.map(([k, v], i) => `<path d="M${x(i).toFixed(1)} ${y(v[1]).toFixed(1)}V${y(v[2]).toFixed(1)}" stroke="var(--c1)" stroke-width="5" stroke-linecap="round" opacity=".3"/><circle cx="${x(i).toFixed(1)}" cy="${y(v[0]).toFixed(1)}" r="${k === mark || few ? 6 : 3.5}" fill="var(--c1)"/>${few || k === mark ? `<text class="is-big" x="${(x(i) + 11).toFixed(1)}" y="${(y(v[0]) - 8).toFixed(1)}">${v[0]}%</text>` : ''}${few || i % 4 === 0 ? `<text x="${x(i).toFixed(1)}" y="182" text-anchor="middle">${k}</text>` : ''}`).join('') + '</svg>';
+      pts.map(([k, v], i) => `<path d="M${x(i).toFixed(1)} ${y(v[1]).toFixed(1)}V${y(v[2]).toFixed(1)}" stroke="var(--c1)" stroke-width="5" stroke-linecap="round" opacity=".3"/><circle cx="${x(i).toFixed(1)}" cy="${y(v[0]).toFixed(1)}" r="${k === mark || few ? 6 : 3.5}" fill="var(--c1)"/>${few || k === mark ? `<text class="is-big" x="${(x(i) + 11).toFixed(1)}" y="${(y(v[0]) - 8).toFixed(1)}">${v[0]}%</text>` : ''}${few || i % (W < 400 ? 8 : 4) === 0 ? `<text x="${x(i).toFixed(1)}" y="182" text-anchor="middle">${k}</text>` : ''}`).join('') + '</svg>';
   }
   function today() {
     const rows = Scout.today(d, S.group, S.age), blank = S.group === 'blank';

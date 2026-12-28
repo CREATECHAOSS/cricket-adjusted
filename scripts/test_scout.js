@@ -11,8 +11,8 @@ function page(hash) {
   const all = {}, errors = [];
   const el = (id) => { const o = {id, dataset: {}, attrs: {}, on: {}, innerHTML: '', textContent: '', value: '', hidden: false, addEventListener: (k, f) => { (o.on[k] = o.on[k] || []).push(f); }, setAttribute: (k, v) => { o.attrs[k] = String(v); }, removeAttribute() {}, querySelectorAll: () => [], scrollIntoView() {}}; return o; };
   const document = {getElementById: (id) => (all[id] = all[id] || el(id))}, location = {hash};
-  new Function('window', 'document', 'fetch', 'matchMedia', 'console', 'location', 'history', 'module', fs.readFileSync(path.join(root, 'assets', 'scout.js'), 'utf8'))(
-    {SCOUT_DATA: 'x', addEventListener() {}}, document, () => Promise.resolve({ok: true, json: () => Promise.resolve(raw())}), () => ({matches: true}), {error: (e) => errors.push(e)}, location, {replaceState() {}}, undefined);
+  new Function('window', 'document', 'fetch', 'matchMedia', 'innerWidth', 'console', 'location', 'history', 'module', fs.readFileSync(path.join(root, 'assets', 'scout.js'), 'utf8'))(
+    {SCOUT_DATA: 'x', addEventListener() {}}, document, () => Promise.resolve({ok: true, json: () => Promise.resolve(raw())}), () => ({matches: true}), 400, {error: (e) => errors.push(e)}, location, {replaceState() {}}, undefined);
   const $ = (id) => document.getElementById('sc-' + id);
   return {$, errors, click: (id, data) => $(id).on.click.forEach((f) => f({target: {closest: () => ({dataset: data, setAttribute() {}})}})), change: (id, v) => $(id).on.change.forEach((f) => f({target: {value: v}})),
     clean(where) { for (const [k, o] of Object.entries(all)) { const bad = (o.innerHTML + o.textContent).match(/.{0,40}(undefined|NaN|\bnull\b|Infinity|\[object).{0,20}/); assert(!bad, `${where} ${k}: ${bad && bad[0]}`); } }};
