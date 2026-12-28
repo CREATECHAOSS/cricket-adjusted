@@ -35,7 +35,7 @@ def facts():
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
-    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # rebuilt by hand: scripts/great_build.py
+    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
@@ -560,7 +560,7 @@ def greatest_matches_page(body, repo):
     size = [x['missed'] * x['stake'] * x['each'] for x in n.values()]
     say = {'COUNT': f"{len(d['rows']):,}", 'REPO': repo,
            'NERVE': 'Nobody can be shown to.',
-           'NERVE_LONG': f"We took the tenth of balls with the most riding on them, and compared each man with himself on other balls in the same part of an innings. Then we asked if his edge in his odd matches came back in his even ones. In six trials, batting and bowling in each format, <b>it never did</b>. That doesn’t prove nerve is a myth, but typical gaps of {min(size):.0f} to {max(size):.0f} points of win chance a match should have shown up. Myth Lab had already looked at <a href=\"../myths/\">knock-outs, chases and finishers</a>.",
+           'NERVE_LONG': f"In matches up to 21 December 2026, we took the tenth of balls with the most riding on them, and compared each man with himself on other balls in the same part of an innings. Then we asked if his edge in his odd matches came back in his even ones. In six trials, batting and bowling in each format, <b>it never did</b>. That doesn’t prove nerve is a myth, but typical gaps of {min(size):.0f} to {max(size):.0f} points of win chance a match should have shown up. Myth Lab had already looked at <a href=\"../myths/\">knock-outs, chases and finishers</a>.",
            'HEAD': ''.join(f'<th scope="col">We said about {round(100 * (lo + hi) / 2)}%</th>' for lo, hi in bands),
            'ROWS': ''.join(f'<tr><th scope="row">{name} <small>· {second[g]["page"]["zones"][z]["matches"]:,} matches</small></th>{"".join(cell(g, z, *b) for b in bands)}</tr>' for g, z, name in rows),
            'FAILED': f"Reading each year from earlier years only, it beat simply looking up what past sides did in T20s, but in tight finishes from {first['T20']['years'][0]} on the chasers won {tight['miss'][0]:.0f} points more often than it said. Finishing keeps getting better, and it was always behind. In ODIs it was too sure of itself.",

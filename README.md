@@ -8,7 +8,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
-- **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of 9,349 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
+- **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
@@ -33,7 +33,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except on World Cup 2027, whose forecast is frozen, Cricket Twins, which is rebuilt by hand, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
+Data refreshes every Monday (below), except on pages that hold a dated forecast or a finished experiment, and a few rebuilt less often ([which and why](#weekly-refresh)); each page says how far its matches run.
 
 ## Local preview
 
@@ -62,15 +62,23 @@ python scripts/verify_refresh.py
 - **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
 - **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday.
 
-  | Page | Every Monday |
-  |---|---|
-  | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | rebuilt |
-  | Myth Lab, The Rain Rule, The Stat Machine | left alone: a verdict belongs to the matches it was tested on. The page shows the day they end |
-  | The Long Game | left alone: it learns a model for every year. The page shows the day its Tests end |
-  | Cricket Twins | left alone for now: rebuilt by hand. The page shows the day its matches end |
-  | Career Forecasts, World Cup 2027 | left alone on purpose, so that their forecasts can be scored later |
+  | Page | How often | Why |
+  |---|---|---|
+  | Tests, White Ball, Leagues and the pages drawn from them (The Draft, Replay, Timeless, Mystery, Last Over, Skyline, Galaxy, Globe, The Long Room, For Nerds) | every Monday | the groups themselves |
+  | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
+  | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
+  | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
+  | The Greatest Matches | every 28 days | its 12 MB change a little everywhere each time, which would swell the repository. The test and the search for nerve stay |
+  | The Lost Years | the lists of today's records on every build, the rest by hand | the gaps are history |
+  | Cricket Twins | by hand | needs archives that can't be published |
+  | The Record Book | by hand, once a year | its odds run from the end of a year, and need long replays |
+  | The Scout | by hand, each January | a dated forecast, frozen to be scored later |
+  | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
+  | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
-  To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players, and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
+  Every page shows the day its own matches end. No Monday writes over a forecast or a published test result.
+
+  To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players (with `every`, a number of days, if it should come round less often), and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
 - **`verify_refresh.py`** refuses NaN or Infinity, match counts or latest dates below the last commit's, a failing unit test, and any console error, failed download or blank view in headless Chromium. If Cricsheet really withdraws a match, use `--allow-fewer` (a tick box in the workflow).
 - **`data/refresh.json`** records counts and dates; `build.py` fills the `{{tests.through}}`-style tokens in `src/` from it.
 - **`data/baselines/`** (2.5 MB) freezes what Cricsheet doesn't have: Kaggle scorecards for older Tests and ODIs, Statsguru career figures, the supplemental Afghanistan matches and IPL salaries. `scripts/freeze_baselines.py` made it once and records how; the refresh never needs `raw/`.
