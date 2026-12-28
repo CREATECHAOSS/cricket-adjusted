@@ -187,7 +187,7 @@ def rain(who, had, want):
     x['s'] = np.where(x.target_runs.notna(), x.target_runs - 1, [first.get(k, np.nan) for k in zip(x.comp, x.mid)])
     x['cap'] = np.round(x.target_overs.fillna(x.overs) * 6)
     x['left'] = x.cap - x.done
-    end = e[e.inn == 1].set_index(['comp', 'mid'])
+    end = e[e.inn == 1].set_index(['comp', 'mid'])[['s', 'w', 'n']]
     x['g'] = np.where(x.cap <= 120, 'T20', 'ODI')
     keep, full = [], json.loads((OUT / 'files.json').read_text(encoding='utf-8'))
     won = {(f['c'], f['id']): f for f in full}
