@@ -72,6 +72,8 @@ PAGES = {
              'data/home/beat.svg', 'A slider set at 70%, between a side’s name and a question mark', 'beat'),
     'last-over': ('Games', 'The Last Over', 'Six balls left. Can you finish it?', 'Bat or bowl the end of a real IPL chase.', 'assets/pics/last-over.webp', '', 'IPL'),
     'draft': ('Games', 'The Draft', 'Can you build a better side?', 'Pick from the world’s T20 players, then play the match, a season or a whole career.', 'assets/pics/draft.webp', '', 'leagues'),
+    'selection': ('Games', 'The Selection Room', 'Who would you pick?', 'Name an IPL or Syed Mushtaq Ali side, and see how much each man really moves its chance.',
+                  'data/home/selection.svg', 'What each man in ten IPL sides adds over the next man: most dots sit close to nothing', 'selection'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
@@ -110,7 +112,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
@@ -149,6 +151,26 @@ def arms_words(c, r, frozen):
         big=f"We can’t put a date on it. Our forecast of first-innings totals was closer than both simple guesses, but not surely enough to pass. Since {three[0][0]} there has been {'one' if sum(t[4] for t in three) == 1 else sum(t[4] for t in three)} total of 300 in {sum(t[1] for t in three):,} full first innings between full members and in the leagues. The average is {mean:.0f}. If totals stay as spread out as they are now, it would have to reach about {r['need']['300']} for 300 to come once in 20 innings, and {r['need']['250']} for 250.",
         trust=f"We forecast {len(f)} measures and {len(good)} passed: sixes in each part of the innings, and runs in the middle overs. Overall scoring, totals and wickets didn’t, so we show their past and stop there.",
         price=f"{w['price']:.0f}", men=len(r['ahead']['all']))
+
+
+def selection_words(c, r, m):
+    """What The Selection Room says in words, from its own files (check.json, rating.json, men.json), and the line under each competition's chance."""
+    a, t, ipl, sma = c['LEAGUES'], c['T20I'], r['comps']['IPL'], r['comps']['SMA']
+    g, h, b, n = m['comps']['IPL']['gaps'], m['comps']['SMA']['gaps'], a['by']['IPL'], lambda x: f'{x:.1f}'
+    assert a['odds'] and a['change'] and not t['odds'] and not t['change'] and b['loss'] > .6931 and b['slope'][1] < 0 and g['toss'] > g['men'] / 2          # the words below say so
+    pts = lambda x: f"{n(x)} point{'' if n(x) == '1.0' else 's'}"
+    day = datetime.date.fromisoformat(r['upto'])
+    return dict(
+        lead=f"Most names hardly matter: of the {g['men']} places in our best IPL sides, {g['toss']} are toss-ups with the next man.",
+        toss=f"We found the best side for each of the ten IPL clubs. Of its {g['men']} men, {g['toss']} can’t be told apart from the man who’d replace them. The middle gap is worth {pts(g['middle'])} of chance and the biggest {n(g['most'])}. In the Syed Mushtaq Ali Trophy, where squads are thinner, {h['toss']} of {h['men']} are toss-ups and the biggest gap is {n(h['most'])}.",
+        changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, our number moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
+        odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than two rivals: a rating from past results alone, and <a href=\"../ledger/\">The Ledger</a>’s, which don’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
+        moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When our number rose, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it only just clears nothing.",
+        ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50, and we couldn’t show that a change of men helped. The auction keeps the clubs close, and that’s too few matches to settle it. Treat an IPL chance here as a guide to how little there is in it.",
+        t20i=f"In {t['matches']} T20Is between full members the odds beat past results, but not clearly The Ledger’s, and the changes test missed. So there are no countries to pick here.",
+        upto=f"{day.day} {day:%B %Y}"), dict(
+        IPL=f"Don’t lean on it: in the IPL alone these odds have done no better than 50–50 since 2021.",
+        SMA=f"In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues.")
 
 
 def captain_words(d, c):

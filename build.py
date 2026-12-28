@@ -45,6 +45,7 @@ def facts():
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['captains'] = dict(last=json.load(open('data/captains-call/calls.json', encoding='utf-8'))['last'])
+    out['selection'] = dict(last=json.load(open('data/selection/men.json', encoding='utf-8'))['last'])
     out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
@@ -354,6 +355,35 @@ def arms_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['arms-race'])}
+</main>
+</body>
+</html>
+"""
+
+
+def selection_page(body, repo):
+    """The Selection Room: assets/selection.js fetches the squads (scripts/sel_page.py). The words quote data/selection/."""
+    for asset in ('assets/theme.css', 'assets/selection-core.js', 'assets/selection.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    words, warn = front.selection_words(*(json.load(open(f'data/selection/{f}.json', encoding='utf-8')) for f in ('check', 'rating', 'men')))
+    for k, v in words.items():
+        body = body.replace('{{SR_%s}}' % k.upper(), str(v))
+    body = body.replace('{{SR_REPO}}', repo)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Selection Room: who would you pick?</title>
+<meta name="description" content="Pick an IPL or Syed Mushtaq Ali side and see how much each man moves its chance of winning. Most choices are toss-ups.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SELECTION = {json.dumps(dict(file='../data/selection/men.json?v=' + ver('data/selection/men.json'), warn=warn), ensure_ascii=False)};</script>
+</head>
+<body>
+{nav_html('selection')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['selection'])}
 </main>
 </body>
 </html>
@@ -1320,6 +1350,9 @@ if __name__ == '__main__':
     os.makedirs('arms-race', exist_ok=True)
     q = arms_page(open('src/arms_page.html', encoding='utf-8').read(), repo)
     open('arms-race/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
+    os.makedirs('selection', exist_ok=True)
+    q = selection_page(open('src/selection_page.html', encoding='utf-8').read(), repo)
+    open('selection/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('captains-call', exist_ok=True)
     q = captains_page(open('src/captains_page.html', encoding='utf-8').read(), repo)
     open('captains-call/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))

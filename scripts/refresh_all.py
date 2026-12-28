@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'ask/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'ask/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -99,6 +99,9 @@ EXTRAS = {
     'arms-race': dict(steps=['scripts/arms_page.py new'], tests='scripts/test_arms.py', scratch='.refresh/arms',                    # before the Ledger, which marks its forecast by seasons.json
                       writes=['data/arms-race/seasons.json', 'data/arms-race/race.json', 'data/home/arms-race.svg'],
                       files=['scripts/arms_data.py', 'scripts/arms_why.py', 'scripts/arms_model.py', 'scripts/arms_test.py', 'data/arms-race/check.json', 'data/bowler_styles.csv'], page=True),
+    'selection': dict(steps=['scripts/sel_page.py weekly'], tests='scripts/test_selection.py', scratch='.refresh/selection', needs=('one-cricket', 'sides'),      # every man's figures; what they're worth: sel_page.py rating, by hand
+                      writes=['data/selection/men.json', 'data/home/selection.svg'], page=True,
+                      files=['scripts/sel_model.py', 'scripts/one_cricket_backtest.py', 'scripts/selection_best.js', 'assets/selection-core.js', 'data/selection/rating.json', 'data/draft/ipl_2027_squads.csv']),
     'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
                    writes=['data/ledger/**/*.json'], files=['data/arms-race/seasons.json', 'scripts/ledger_model.py', 'scripts/sides.py']),
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
@@ -298,9 +301,11 @@ def due_extras(hashes, was, when, today, force=False):
         last = when.get(x)
         return not last or (today - datetime.date.fromisoformat(last)).days >= EXTRAS[x].get('every', 0)
     due = {x for x in EXTRAS if force or hashes[x] != was.get(x) and ready(x)}
-    for x in list(due):
-        while x := EXTRAS[x].get('needs'):
-            due.add(x)
+    ask = list(due)
+    while ask:                                                                 # needs: one name, or several
+        n = EXTRAS[ask.pop()].get('needs') or ()
+        ask += (n,) if isinstance(n, str) else n
+        due.update((n,) if isinstance(n, str) else n)
     return [x for x in EXTRAS if x in due]
 
 
