@@ -27,6 +27,7 @@ CARDS = {
     'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
     'myths': ('myths/', 'Is anything they say about cricket true?', 'More than a hundred old sayings, tried on every ball on file.', '4 W • 6 • W'),
     'one-cricket': ('one-cricket/', 'How would he go where he’s never bowled?', 'One model of every ball, from Tests to eleven T20 leagues.', '• 1 • 4 • 2'),
+    'stat-machine': ('stat-machine/', 'Which cricket stats are real?', '50,000 made up by a program, every one tested on 4.5 million balls.', '• • 1 • 4 •'),
     'rain': ('rain/', 'Rain shouldn’t change who’s winning', 'A fairer T20 target when overs are lost, compared with DLS.', '1 4 • W 2 6'),
     'getting-in': ('getting-in/', 'In a T20, staying in doesn’t make you safer', 'How hard each batter is to shift, and what his wicket is worth.', '• 1 • 4 6 W'),
     'nerds': ('nerds/', 'How the numbers are made', 'The data, models, checks and limits behind Cricket, adjusted.', '• 1 2 • 4 1'),
