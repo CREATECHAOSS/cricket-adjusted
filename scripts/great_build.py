@@ -1,4 +1,4 @@
-"""The Greatest Matches' files for the page, from the chances after every ball. Run by hand, after great_model.py ... around and great_tests.py:
+"""The Greatest Matches' files for the page, from the chances after every ball. After great_model.py states and around, and great_tests.py:
 
     python scripts/heavy.py --need 2 scripts/great_build.py       # data/greatest-matches/*.json and data/home/greatest-matches.svg
 
@@ -198,9 +198,10 @@ def main():
     rows.sort(key=lambda r: (-r[10], r[1]))
     top = {k: [[round(x[0], 1), *x[1:]] for g in GROUPS for x in sorted((x for x in v if x[1] == g), key=lambda x: -x[0])[:25]] for k, v in tops.items()}
     dump = lambda f, d: (DEST / f'{f}.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
-    test = dict(second=json.loads((OUT / 'test_second.json').read_text()), first=json.loads((OUT / 'test_final.json').read_text()), practice=json.loads((OUT / 'test_practice.json').read_text()))
-    dump('test', test)
-    dump('index', dict(last=max(r[2] for r in rows), usual={k: round(v) for k, v in usual.items()}, names=names, rows=rows, balls=top, old=old(), rain=dict(ODI=2084, T20=7275)))
+    if (OUT / 'test_second.json').exists():                                  # after the tests. Any other run leaves what they found as published
+        test = dict(second=json.loads((OUT / 'test_second.json').read_text()), first=json.loads((OUT / 'test_final.json').read_text()), practice=json.loads((OUT / 'test_practice.json').read_text()))
+        dump('test', test)
+    dump('index', dict(last=max(r[2] for r in rows), usual={k: round(v) for k, v in usual.items()}, names=names, rows=rows, balls=top, old=old(), rain={k: int((OUT / f'{k}_on_file.txt').read_text()) for k in ('ODI', 'T20')}))
     for k, v in sets.items():
         dump(k, v)
     picture(sets['ODI-2019']['1144530'])

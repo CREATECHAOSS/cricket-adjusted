@@ -29,19 +29,20 @@ def facts():
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
-    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
+    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']
     out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
     c = json.load(open('data/world-cup/cup.json', encoding='utf-8'))                                                       # a frozen forecast: scripts/worldcup_build.py
     out['world_cup'] = dict(last=c['upto'], made=front.day(c['made']))
-    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # by hand too
+    t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
-    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # rebuilt by hand: scripts/great_build.py
+    out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])          # every 28 days
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
-    out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
+    r = json.load(open('data/rain/rain.json', encoding='utf-8'))
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
     out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
@@ -321,7 +322,7 @@ def records_page(body, repo):
 
 
 def long_game_page(body, repo):
-    """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py, run by hand). The page quotes data/long-game/check.json."""
+    """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py). The page quotes data/long-game/check.json."""
     for asset in ('assets/theme.css', 'assets/long-game-core.js', 'assets/long-game.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     d, c = (json.load(open(f'data/long-game/{f}.json', encoding='utf-8')) for f in ('index', 'check'))
@@ -355,7 +356,7 @@ def long_game_page(body, repo):
 """
 
 def rain_page(body, repo):
-    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py, run by hand)."""
+    """The Rain Rule: assets/rain.js fetches the fitted numbers and the real matches (scripts/rain_build.py)."""
     for asset in ('assets/theme.css', 'assets/rain-engine.js', 'assets/rain.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     return f"""<!doctype html>
@@ -559,7 +560,7 @@ def greatest_matches_page(body, repo):
     size = [x['missed'] * x['stake'] * x['each'] for x in n.values()]
     say = {'COUNT': f"{len(d['rows']):,}", 'REPO': repo,
            'NERVE': 'Nobody can be shown to.',
-           'NERVE_LONG': f"We took the tenth of balls with the most riding on them, and compared each man with himself on other balls in the same part of an innings. Then we asked if his edge in his odd matches came back in his even ones. In six trials, batting and bowling in each format, <b>it never did</b>. That doesn’t prove nerve is a myth, but typical gaps of {min(size):.0f} to {max(size):.0f} points of win chance a match should have shown up. Myth Lab had already looked at <a href=\"../myths/\">knock-outs, chases and finishers</a>.",
+           'NERVE_LONG': f"In matches up to 21 December 2026, we took the tenth of balls with the most riding on them, and compared each man with himself on other balls in the same part of an innings. Then we asked if his edge in his odd matches came back in his even ones. In six trials, batting and bowling in each format, <b>it never did</b>. That doesn’t prove nerve is a myth, but typical gaps of {min(size):.0f} to {max(size):.0f} points of win chance a match should have shown up. Myth Lab had already looked at <a href=\"../myths/\">knock-outs, chases and finishers</a>.",
            'HEAD': ''.join(f'<th scope="col">We said about {round(100 * (lo + hi) / 2)}%</th>' for lo, hi in bands),
            'ROWS': ''.join(f'<tr><th scope="row">{name} <small>· {second[g]["page"]["zones"][z]["matches"]:,} matches</small></th>{"".join(cell(g, z, *b) for b in bands)}</tr>' for g, z, name in rows),
            'FAILED': f"Reading each year from earlier years only, it beat simply looking up what past sides did in T20s, but in tight finishes from {first['T20']['years'][0]} on the chasers won {tight['miss'][0]:.0f} points more often than it said. Finishing keeps getting better, and it was always behind. In ODIs it was too sure of itself.",

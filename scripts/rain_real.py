@@ -41,7 +41,8 @@ def main(work, out):
     hits = [x for x in json.load(open(work + '/rain_hits.json')) if x['g'] == 'T20' and x['method'] == 'D/L' and x['target'] and x['date'] >= '2010']
     dls = reconstruct(json.load(open(work + '/rain_hits.json')))[0]
     c, d = states(work, 'T20')
-    rules, firsts = yearly(c, 'T20', 2010, 2026), first_yearly(d, 'T20', 2010, 2026)
+    now = max(int(x['date'][:4]) for x in hits)
+    rules, firsts = yearly(c, 'T20', 2010, now), first_yearly(d, 'T20', 2010, now)
     rows, left = [], 0
     A = lambda v: np.array([v], float)
     for x in hits:

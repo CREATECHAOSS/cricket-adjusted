@@ -64,6 +64,7 @@ def states(g, tag=''):
     m = m.sort_values(['date', 'comp', 'mid']).reset_index(drop=True)
     odd = m.whole & (m.won2 != .5) & (m.winner != np.where(m.won2 == 1, m.bat2, m.bat))
     print(g, len(d.drop_duplicates(['comp', 'mid'])), 'matches;', m.whole.sum(), 'whole;', (m.whole & (m.won2 == .5)).sum(), 'ties; result and score disagree:', odd.sum())
+    (OUT / f'{g}{tag}_on_file.txt').write_text(str(len(d.drop_duplicates(['comp', 'mid']))))
     m = m[m.whole & ~odd].reset_index(drop=True)
     m['year'] = m.date.str[:4].astype(int)
     m['m'] = np.arange(len(m))
