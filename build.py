@@ -567,7 +567,7 @@ def wtc_page(body, repo):
     say = {'LAST': front.day(d['last']), 'FINAL': f'{d["final"]["venue"]}, in {d["final"]["when"]}', 'PLAYS': f'{d["plays"]:,}', 'SAY': state, 'TESTS': f'{t["matches"]["TEST"]["matches"]}', 'READ': front.day(z['read']),
            'TEST': f'We stopped each of the last three championships when a quarter, half, three quarters and nine tenths of its Tests had been played, and used only what was known then. The rule was written before we looked. '
                    f'Our chances of reaching the final were closer to what happened than two simple guesses, in all three.',
-           'MARKS': ''.join(f'<tr><th scope="row">{n}</th>' + ''.join(f'<td class="is-n">{v[k]:.3f}</td>' for k in ('ours', 'equal', 'table')) + '</tr>' for n, v in [*c['by'].items(), ('All three', c['all'])]),
+           'MARKS': ''.join(f'<tr><th scope="row">{n.replace("-", "–")}</th>' + ''.join(f'<td class="is-n">{v[k]:.3f}</td>' for k in ('ours', 'equal', 'table')) + '</tr>' for n, v in [*c['by'].items(), ('All three', c['all'])]),
            'LATE': ('Still missing: ' + join(late) + '.') if late else 'Our table was checked against the published one, and matched it.' if not more else 'Our table matched the published one when we last checked, and has moved on since.',
            'DOCKED': join([f'{k} {n}' for k, n in docked.most_common()]), 'LOOSE': (f'{join(loose)} had no dates or grounds yet, so we put {"it" if len(loose) == 1 else "them"} last.') if loose and not done else '',
            'SHARED': pct(sum(d['say']['shared']) / 2)}

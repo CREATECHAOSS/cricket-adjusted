@@ -30,7 +30,7 @@
   function race(D) {
     const N = D.C.sides, last = D.tests.length === 0;
     $('wt-rows').innerHTML = D.table.map((t, k) => `<tr${k === 1 ? ' class="is-cut"' : ''}><th scope="row">${t.side}</th><td class="is-n wt-hide">${t.won}, ${t.drawn}, ${t.lost}${t.docked ? `<small>docked ${t.docked}</small>` : ''}</td>`
-      + `<td class="is-n">${t.pct.toFixed(1)}%</td><td class="is-n">${Math.round(D.range[t.i][0])} to ${Math.round(D.range[t.i][1])}%</td><td><span class="wt-bar">${pct(D.say.final[t.i])}<i style="width:${(100 * D.say.final[t.i]).toFixed(1)}%"></i></span></td><td class="is-n">${pct(D.say.title[t.i])}</td></tr>`).join('');
+      + `<td class="is-n">${t.pct.toFixed(1)}%</td><td class="is-n">${[...new Set(D.range[t.i].map(Math.round))].join(' to ')}%</td><td class="wt-gap"><span class="wt-bar">${pct(D.say.final[t.i])}${D.say.final[t.i] >= .0005 ? `<i style="width:${(100 * D.say.final[t.i]).toFixed(1)}%"></i>` : ''}</span></td><td class="is-n">${pct(D.say.title[t.i])}</td></tr>`).join('');
     $('wt-pairs').textContent = last ? '' : `The likeliest finals: ${D.pairs.filter((p) => p[2] >= .02).slice(0, 4).map(([a, b, p]) => `${N[a]} and ${N[b]}, ${pct(p)}`).join('; ')}.`;
   }
 
@@ -63,7 +63,7 @@
   }
 
   function story(D) {
-    const N = D.C.sides, S = D.story, n = S.length, wide = root.innerWidth > 640, w = wide ? 900 : 380, h = wide ? 400 : 330, R = wide ? 116 : 78, L = 40;
+    const N = D.C.sides, S = D.story, n = S.length, wide = root.innerWidth > 640, w = wide ? 900 : 380, h = wide ? 400 : 330, R = wide ? 116 : 78, L = 50;
     const X = (k) => L + (w - L - R) * k / Math.max(1, n - 1), Y = (v) => h - 34 - (h - 52) * v, now = S[n - 1][1];
     const on = N.map((s, i) => i).filter((i) => INK[N[i]]).sort((a, b) => now[b] - now[a]), rest = N.map((s, i) => i).filter((i) => !INK[N[i]] && S.some((m) => m[1][i] >= .05));
     const line = (i) => `M${S.map((m, k) => `${X(k).toFixed(1)} ${Y(m[1][i]).toFixed(1)}`).join('L')}`, ys = [];

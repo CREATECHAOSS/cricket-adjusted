@@ -14,7 +14,8 @@
 .wt td small,.wt th small{display:block;font-size:13px;font-weight:400;color:var(--color-fg-muted)}
 .wt .is-n{text-align:right}
 .wt tr.is-cut>*{border-bottom:2px solid var(--accent)}
-.wt-bar{display:grid;grid-template-columns:64px minmax(80px,1fr);gap:10px;align-items:center;font-weight:600}
+.wt .wt-gap{padding-left:30px}
+.wt-bar{display:grid;grid-template-columns:78px minmax(80px,1fr);gap:10px;align-items:center;font-weight:600}
 .wt-bar i{display:block;height:10px;border-radius:3px;background:var(--accent);min-width:1px}
 .wt-what{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px 44px;align-items:start}
 .wt-panel{position:sticky;top:20px;display:grid;gap:12px;padding:20px 22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);z-index:2}
@@ -53,6 +54,7 @@
 @media (max-width:640px){
   .wt th,.wt td{padding-right:10px}
   .wt-hide{display:none}
+  .wt .wt-gap{padding-left:4px}
   .wt-bar{grid-template-columns:minmax(0,1fr);gap:5px}
   .wt-test{grid-template-columns:minmax(0,1fr)}
   .wt-pick{grid-template-columns:1fr 76px 1fr}
@@ -73,7 +75,7 @@
   <section class="wt-sec" id="wt-race" hidden>
     <h2 class="tc-h2">The table, and where it may end</h2>
     <p>Sides are ranked by the share of possible points they’ve won: 12 for a win, 4 for a draw. The likely finish holds 8 times in 10.</p>
-    <div class="wt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n wt-hide">Won, drawn, lost</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Likely finish</th><th scope="col">Reach the final</th><th scope="col" class="is-n">Win it</th></tr></thead><tbody id="wt-rows"></tbody></table></div>
+    <div class="wt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n wt-hide">Won, drawn, lost</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Likely finish</th><th scope="col" class="wt-gap">Reach the final</th><th scope="col" class="is-n">Win it</th></tr></thead><tbody id="wt-rows"></tbody></table></div>
     <p class="tc-note" id="wt-pairs"></p>
   </section>
 
