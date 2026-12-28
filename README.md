@@ -782,7 +782,7 @@ python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK final
 python scripts/heavy.py --need 2.5 scripts/attack_why.py WORK
 ```
 
-### The Auction Brain: knows as much as the clubs, not provably more
+### The Auction Brain: ahead of the clubs, but not provably
 
 What is an IPL player worth before the auction? `scripts/auction_model.py` forecasts each signing's next season from what was on file that day. **It was ahead of last season's figures and of the clubs' own prices, but not by enough to rule out luck, so it failed its test. There is no page, and no buy is called good or bad and no club clever.** (Auction Value, on the white-ball page, is something else: it looks back at what a season's money bought.)
 
