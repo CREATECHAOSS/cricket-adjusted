@@ -127,6 +127,9 @@ for (const k of KINDS) {
     near(rec.p.reduce((a, b) => a + b, 0), 1, 1e-9);
   }
   assert(els['bm-nums'].innerHTML.includes('>5<'));
+  els['bm-kind'].onchange({target: {value: 'mid-tests'}}); await wait();
+  for (let i = 0; i < 28; i++) { els['bm-lock'].onclick(); await wait(); els['bm-another'].onclick(); await wait(); }                      // to a verdict, in words
+  assert(/You’re [\d.]+ (behind|ahead) on average\. The true gap is likely between [\d.]+( ahead| behind)? and [\d.]+ (behind|ahead)\./.test(els['bm-luck'].innerHTML), els['bm-luck'].innerHTML);
   els['bm-date'].value = '2027-01-02'; els['bm-save'].onclick();
   assert(/locked/.test(els['bm-save-note'].textContent) && !JSON.parse(store['beat-the-model-1']).coming.length);        // begun somewhere already
   els['bm-date'].value = '2027-01-20'; els['bm-save'].onclick();

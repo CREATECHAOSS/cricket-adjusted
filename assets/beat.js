@@ -124,7 +124,8 @@
     $('bm-share').hidden = !d.n;
     $('bm-nums').innerHTML = [[d.n ? one(d.you) : '–', 'your average score out of 100'], [d.n ? one(d.us) : '–', 'the model’s, on the same matches'], [d.n, `${d.n === 1 ? 'match' : 'matches'} called${settled.length ? `, ${settled.length} of them before they were played` : ''}`]]
       .map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('');
-    const lead = d.lead && Math.abs(d.lead[0]), gap = d.lead && `Your average lead is ${one(d.lead[0]).replace('-', '−')}, and the true one is likely between ${one(d.lead[1]).replace('-', '−')} and ${one(d.lead[2]).replace('-', '−')}.`;
+    const lead = d.lead && Math.abs(d.lead[0]), behind = d.lead && d.lead[0] < 0, ends = d.lead && (behind ? [-d.lead[2], -d.lead[1]] : d.lead.slice(1)), worse = behind ? 'ahead' : 'behind',
+      gap = d.lead && `You’re ${one(lead)} ${behind ? 'behind' : 'ahead'} on average. The true gap is likely between ${ends[0] < 0 ? `${one(-ends[0])} ${worse}` : one(ends[0])} and ${one(ends[1])} ${behind ? 'behind' : 'ahead'}.`;
     $('bm-luck').innerHTML = {early: () => `<p>${d.n ? `<b>Too soon to say who’s better.</b> After ${C.NEED} matches we’ll tell you whether a lead is real or could be luck. ${C.NEED - d.n} to go.` : `Call a match to start. After ${C.NEED} we’ll tell you whether a lead is real or could be luck.`}</p>`,
       ahead: () => `<p><b>You’re really ahead of the model.</b> ${gap} Luck alone would rarely do this.</p>`,
       behind: () => `<p><b>The model is really ahead of you.</b> ${gap}</p>`,
