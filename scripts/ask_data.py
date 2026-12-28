@@ -393,9 +393,10 @@ def main():
             write(f'cards-{f}', top), write(f'cards-{f}-bat', bat), write(f'cards-{f}-bowl', bowl)
             seen.append((f, top))
     write('who' if pick == COMPS else 'who_some', everyone(who))
-    if pick == COMPS:
-        write('words', words(seen))
     import gzip
+    if pick == COMPS:                                                     # with what each file weighs on its way to a phone, in KB
+        sizes = {f.stem: round(len(gzip.compress(f.read_bytes(), 6)) / 1024) for f in sorted(OUT.glob('*-*.json'))}
+        write('words', {**words(seen), 'size': sizes})
     for f in sorted(OUT.glob('*.json')):
         raw = f.read_bytes()
         print(f'{f.name:18} {len(raw) // 1024:6} KB, {len(gzip.compress(raw, 6)) // 1024:5} KB sent')

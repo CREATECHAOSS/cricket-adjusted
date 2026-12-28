@@ -122,9 +122,11 @@ def answers():
         have = {r[0]: (r[4], r[5], r[6]) for r in got[0]['rows']}
         # men the page leaves out had nothing to divide by; the outs of men run out at the other end are compared only where he also batted
         bad = [(k, have[k], want.get(k)) for k in have if have[k][:2] != want.get(k, (0, 0, 0))[:2] or q['what'] not in ('sr',) and have[k][2] != want.get(k, (0, 0, 0))[2]]
+        fines = [x for x in bad if x[2] and x[2][0] - x[1][0] == 5 and x[1][1:] == x[2][1:]]        # five penalty runs, which the table charges to the bowler and the page doesn't
+        bad = [x for x in bad if x not in fines]
         lost = [k for k, v in want.items() if k not in have and v[1] and (v[2] or q['what'] in ('sr', 'econ'))]
         wrong += len(bad) + len(lost)
-        print(f'{name}: {len(have)} men, {len(bad)} differ, {len(lost)} missing', bad[:4])
+        print(f'{name}: {len(have)} men, {len(bad)} differ, {len(lost)} missing' + (f', {len(fines)} apart by a five-run penalty' if fines else ''), bad[:4])
     # sides
     s = i.assign(run=i.runs + i.extras)[i.inn < 2].groupby(['mid', 'inn', 'bat']).run.sum().sort_values(ascending=False)
     top = [r[2] for r in answer([dict(what='total', fmt='IPL')])[0][0]['rows'][:200]]

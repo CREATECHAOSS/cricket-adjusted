@@ -1,0 +1,112 @@
+<!-- Ask Cricket: a question in plain English, read by assets/ask-read.js, counted by ask-core.js from data/ask/ (scripts/ask_data.py), worded by ask-say.js. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.ask{gap:20px}
+.ask [hidden]{display:none!important}
+.ask :is(button,a,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ask-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.ask-form input{min-height:52px;padding:0 16px;font-size:18px}
+.ask-form .tc-btn{min-height:52px;padding:0 24px;font-size:16px}
+.ask-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask-try{min-height:38px;padding:7px 14px;border:1px solid var(--color-border-line);border-radius:19px;background:transparent;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.ask-try:hover{border-color:var(--accent)}
+.ask-h3{margin:18px 0 0;font:600 15px/1.3 var(--font-anthropic-sans)}
+#ask-picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask-pick{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;box-sizing:border-box;padding:0 6px 0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);font-size:14.5px}
+.ask-pick.is-set{border-color:var(--accent)}
+.ask-pick>span{flex:none;font-size:12.5px;color:var(--color-fg-muted)}
+.ask-pick select{min-width:0;max-width:240px;height:38px;border:0;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.ask-pick b{font-weight:600}
+.ask-pick b small{margin-left:6px;font-weight:400;color:var(--color-fg-muted)}
+.ask-man button{width:34px;height:38px;border:0;background:none;color:var(--color-fg-muted);font-size:20px;line-height:1;cursor:pointer}
+.ask-add{border-style:dashed}
+#ask-said{margin:12px 0 0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+#ask-said:empty{display:none}
+.ask-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:14px}
+.ask-row .find-man{flex:1 1 220px;max-width:340px}
+.ask-row label{display:block;margin-bottom:5px;font-size:13.5px;font-weight:600}
+.ask-out{display:grid;gap:20px;min-width:0}
+.ask-out>div{display:grid;gap:20px;min-width:0}
+.ask-card{min-width:0}
+.ask-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:12px 0 0;font-size:16px;color:var(--color-fg-muted)}
+.ask-big b{font:600 clamp(32px,5vw,44px)/1.1 var(--font-anthropic-serif);color:var(--accent)}
+.ask-big span{color:var(--color-fg);font-weight:600}
+.ask-card a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
+.ask-close,.ask-none{margin:10px 0 0;font-size:15px;line-height:1.5}
+.ask-close{padding:8px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ask-none:first-child{margin:0}
+.ask-late{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--color-fg-muted)}
+.ask-wide{overflow-x:auto;margin-top:14px}
+.ask-t{width:100%;border-collapse:collapse;font-size:14.5px}
+.ask-t :is(th,td){padding:9px 0 9px 14px;border-bottom:1px solid var(--color-border-line);text-align:right;vertical-align:top;font-weight:400;white-space:nowrap}
+.ask-t :is(th,td):first-child{padding-left:0;text-align:left}
+.ask-t tbody th,.ask-t thead th:nth-child(2):not(.n){text-align:left;font-weight:600;white-space:normal;min-width:118px}
+.ask-t thead th{font-size:12.5px;font-weight:500;color:var(--color-fg-muted);vertical-align:bottom}
+.ask-t small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--color-fg-muted)}
+.ask-t .v{font-weight:600;color:var(--accent)}
+.ask-t .w{white-space:normal;min-width:150px}
+.ask-t abbr{margin-left:3px;color:var(--accent);text-decoration:none}
+.ask-more{margin-top:14px}
+.ask-foot,.ask-since{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--color-fg-muted)}
+.ask-since{margin:0;padding-left:18px}
+.ask-cant .ask-try{border-color:var(--accent);font-size:16px}
+@media (max-width:640px){
+  .ask-form{grid-template-columns:minmax(0,1fr)}
+  .ask-pick select{max-width:200px}
+  .ask-t{font-size:13.5px}
+  .ask-t :is(th,td){padding-left:10px}
+}
+</style>
+
+<div class="tc ask" data-theme="editorial" id="ask">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Ask Cricket · Matches to {{ask.through}}</p>
+    <h1 class="tc-title">Ask a cricket question</h1>
+    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from {{ask.balls}} million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+  </header>
+  <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
+
+  <section>
+    <form class="ask-form" id="ask-form" role="search">
+      <label class="tc-vh" for="ask-q">Your question</label>
+      <input class="tc-search" id="ask-q" type="text" enterkeyhint="search" placeholder="Kohli against left-arm spin in ODI chases" autocomplete="off" spellcheck="false">
+      <button class="tc-btn tc-btn-primary" type="submit">Ask</button>
+    </form>
+    <div class="ask-eg" aria-label="Examples">
+      <button type="button" class="ask-try">Kohli against left-arm spin in ODI chases</button>
+      <button type="button" class="ask-try">lowest total defended in a World Cup</button>
+      <button type="button" class="ask-try">who averages most in the fourth innings, at least 20 innings</button>
+      <button type="button" class="ask-try">Tendulkar v McGrath</button>
+      <button type="button" class="ask-try">highest opening partnerships in Tests</button>
+    </div>
+  </section>
+
+  <section class="tc-card" id="ask-read" hidden>
+    <h2 class="tc-h2">How I read it</h2>
+    <div id="ask-picks"></div>
+    <ul id="ask-said"></ul>
+    <div class="ask-row">
+      <div class="find-man"><label for="ask-who">Add a man</label><input class="tc-search" id="ask-who" type="text" role="combobox" aria-expanded="false" aria-controls="ask-hits" aria-autocomplete="list" placeholder="Type a name" autocomplete="off" spellcheck="false"><ul id="ask-hits" role="listbox" aria-label="Players" hidden></ul></div>
+      <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
+    </div>
+  </section>
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
+
+  <section class="tc-card">
+    <h2 class="tc-h2">How it works</h2>
+    <ul class="tc-notes">
+      <li>There’s no AI in it and nothing you type leaves your device. A list of rules turns the words into the choices you see, and the page counts.</li>
+      <li>We wrote {{ask.asked}} questions before the rules, and kept half unseen until the rules were finished. It read {{ask.right}} of the {{ask.unseen}} unseen ones rightly, and it showed how it read the rest. We wrote the questions too, so yours may trip it more often.</li>
+      <li>Ball-by-ball figures start in December 2001 for Tests, June 2002 for ODIs, February 2005 for T20Is and each league’s first season on file. Tests since 1877 and ODIs since 1971 are counted from scorecards, when the question needs nothing more.</li>
+      <li>T20Is include every national side. Add “Sides” to keep to the 12 full members.</li>
+      <li>Against one bowler, or one kind of bowling, only dismissals that bowler gets credit for are counted.</li>
+      <li>It doesn’t know about catches, captains, tosses, ages, which hand a man bats with, how fast a ball was, or day-night matches. The kind of bowling isn’t on file for some lesser-known men.</li>
+      <li>A better figure doesn’t prove a better player. Nothing here allows for the opposition or the times. <a href="../wins/">Match Winners</a> and <a href="../tests/">Test cricket</a> do.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/find-man.js"></script>
+<script src="../assets/ask-core.js"></script>
+<script src="../assets/ask-read.js"></script>
+<script src="../assets/ask-say.js"></script>
+<script src="../assets/ask.js"></script>

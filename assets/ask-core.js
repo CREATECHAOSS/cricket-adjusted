@@ -174,6 +174,7 @@
         }
         if (v < o1 || v > o2) continue;
         const bw = D.W[t], bk = kindOf[bw];
+        if (kinds) { ctx.kinds = (ctx.kinds || 0) + 1; if (!bk) ctx.nokind = (ctx.nokind || 0) + 1; }
         if (kinds && !kinds.has(bk)) continue;
         const sub0 = by === 'phase' ? phase(v) : by === 'kind' ? bk : null, r = D.runs[D.C[t]];
         if (job === 'bat') {
@@ -351,6 +352,7 @@
       }
     }
     if (ctx.unknown) notes.push(`${ctx.unknown.toLocaleString('en-GB')} older ${ctx.unknown === 1 ? 'entry is' : 'entries are'} left out, because the scorecard doesn’t say who batted first.`);
+    if (ctx.nokind && ctx.nokind / ctx.kinds >= .005) notes.push(`${Math.round(100 * ctx.nokind / ctx.kinds)}% of the balls looked at were bowled by men whose kind of bowling isn’t on file, so they aren’t counted.`);
     for (const c of list) { const s = source(q, c), D = held[s === 'cards' ? `cards-${c}` : `balls-${c}`]; spans.push({comp: c, source: s, first: D.first, last: D.last}); }
     return {groups: out, spans, notes};
   }
@@ -363,6 +365,6 @@
     if (q.by === 'year' && (q.ids && q.ids.length || w.job === 'team' && q.team)) rows.sort((a, b) => (a.sub < b.sub ? -1 : 1));
   }
 
-  root.AskCore = {FULL, T20, NATIONAL, PHASE, KIND, KINDS, HOW, WHAT, comps, used, unpack, source, files, stretch, answer, value, totalsOf, name};
+  root.AskCore = {wilson, FULL, T20, NATIONAL, PHASE, KIND, KINDS, HOW, WHAT, comps, used, unpack, source, files, stretch, answer, value, totalsOf, name};
   if (typeof module !== 'undefined') module.exports = root.AskCore;
 }(typeof window !== 'undefined' ? window : globalThis));

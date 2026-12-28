@@ -197,7 +197,7 @@
       const bowlWord = /\b(bowl(s|ed|er|ers|ing)?|with the ball|bowling)\b/.test(s), batWord = /\b(bat(s|ter|ters|sman|smen|ting|ted)?|with the bat|openers?|opening|scorers?)\b/.test(s), low = /\b(lowest|worst|fewest|least|slowest|smallest|poorest)\b/.test(s), high = /\b(highest|worst|most|biggest)\b/.test(s), worst = /\bworst|poorest\b/.test(s), bestWord = /\b(best|top|greatest|leading|better|finest|elite)\b/.test(s), facing = /\b(against|v|vs|versus|facing|to) (the )?$/;
       const metric = (k, re) => { if (q.what || !take(re, ' ~ ')) return false; q.what = k; return true; };
       let role = null;                                                    // 'bat' or 'bowl', where the words say
-      if ((m = s.match(/\b(?:who|whom|which \w+)(?: (?:has|have|did|does|do))? (@\d|(?!been |got |dismissed |taken )[a-z]+(?: (?!been |got |dismissed |taken )[a-z]+)?) (?:been )?(?:dismiss(?:ed|es)?|got(?:ten)?(?: out)?|gets? out|taken|removed)(?: out)?(?: the)?(?: (?:most|more)(?: often| times)?)?/))) { q.what = 'wkts'; q.by = 'vs'; s = s.replace(m[0], ` ${m[1]} `); }
+      if ((m = s.match(/\b(?:who|whom|which \w+)(?: (?:has|have|did|does|do))? (@\d|(?!been |got |dismissed |taken |has |have |is |did |does |do )[a-z]+(?: (?!been |got |dismissed |taken )[a-z]+)?) (?:been )?(?:dismiss(?:ed|es)?|got(?:ten)?(?: out)?|gets? out|taken|removed)(?: out)?(?: the)?(?: (?:most|more)(?: often| times)?)?/))) { q.what = 'wkts'; q.by = 'vs'; s = s.replace(m[0], ` ${m[1]} `); }
       else if ((m = s.match(/\b(?:who|which \w+)(?: (?:has|have))? (?:dismiss(?:ed|es)?|got(?:ten)?|gets?|removed) (?!the |more |most |out |a )(@\d|[a-z]+)(?: out)?(?: the)?(?: (?:most|more)(?: often| times)?)?/))) { q.what = 'outs'; q.by = 'vs'; s = s.replace(m[0], ` ${m[1]} `); }
       metric('fast50', /\b(fastest|quickest) (ever )?(\^ )?(half ?centur(y|ies)|half (hundreds?|tons?)|fift(y|ies)|50s?)\b/) || metric('fast100', /\b(fastest|quickest) (ever )?(\^ )?(centur(y|ies)|hundreds?|100s?|tons?)\b/);
       metric('stand', /\b((opening|run) )?(partnerships?|stands?)\b/) && /opening/.test(plain(question)) && (q.pos = '1-1');
@@ -314,6 +314,7 @@
         pair = facingWord || versus && differ || q.what === 'wkts' && !/\b(or|and|compare)\b/.test(s) ? 'duel' : 'both';
         if (pair === 'duel' && q.what === 'wkts' && /\bby\b/.test(between)) q.what = 'outs';
       }
+      if (!q.what && order.length && /\b(dismiss\w*|got|gets?|been) ?(@\d )?(out|by|ed)?\b/.test(plain(question)) && /\b(dismiss\w*|out)\b/.test(plain(question))) q.what = /\b(been|is|was|gets?|got) (dismissed|out)\b/.test(plain(question)) ? 'outs' : 'wkts';
       const team = ['total', 'chase', 'defended', 'wins', 'winpct'].includes(q.what);
       if (pair === 'duel') { q.ids = [order[0].i]; q.vsId = order[1].i; q.vs = 1; } else if (order.length) q.ids = order.map((x) => x.i);
       if (order.length > 4) return {cant: 'words', why: 'That’s more men than it can set side by side.', word: '', left: [], said, men: order, rest: null};
