@@ -92,7 +92,7 @@ def stand(a, p, who, y, group, last=None):
         d['fixtures'] = d.team.map(m).fillna(0)
         d['share'] = d.year1 / d.fixtures.clip(lower=1)
     d['age'] = y - who.b.reindex(ids)
-    if last is None or y + WINDOW <= last + .03:
+    if last is None or y + WINDOW <= last + .05:                       # the files stop ten days short of the end of 2026
         x, top, good = outcomes(a, p, y)
         d['next'] = x.reindex(ids, fill_value=0)
         d['est'] = (d.next >= EST).astype(int)
