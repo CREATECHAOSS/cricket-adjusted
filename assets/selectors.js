@@ -1,7 +1,7 @@
 // The Selectors page. assets/selectors-core.js reads the files and has the wording; window.SELECTORS_DATA the files' addresses.
 (function () {
   'use strict';
-  const C = SelectorsCore, $ = (id) => document.getElementById(id), FORMATS = Object.keys(C.FORMATS), HOME = 'India';
+  const C = SelectorsCore, $ = (id) => document.getElementById(id), FORMATS = Object.keys(C.FORMATS);
   const NS = 'http://www.w3.org/2000/svg';
   function fill(e, props, kids) {
     for (const [k, v] of Object.entries(props || {})) {
@@ -14,9 +14,9 @@
   const make = (tag, props, ...kids) => { const [name, ...cls] = tag.split('.'), e = document.createElement(name); if (cls.length) e.className = cls.join(' '); return fill(e, props, kids); };
   const draw = (tag, props, ...kids) => fill(document.createElementNS(NS, tag), props, kids);
   const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-  let page, players, byId, format = 'T20I', man = {}, team = {}, game = {}, files = {};
+  let page, players, byId, format = 'ODI', man = {}, team = {}, game = {}, cup = {}, files = {};
   const load = (name) => files[name] || (files[name] = get(SELECTORS_DATA.files[name]));
-  const fileOf = (f, t) => `${f}-${t.replace(/ /g, '-')}`;
+  const fileOf = (f, t) => `${f}-${C.slug(t)}`, link = (end) => history.replaceState(null, '', `#${end}`);
 
   // ---- Who was right? What the numbers claimed beside what happened ----
   function right() {
@@ -81,7 +81,7 @@
       tip.style.left = `${Math.max(0, Math.min(W - tip.offsetWidth, x(r.date) - tip.offsetWidth / 2))}px`; tip.style.top = `${y(r.worth) - tip.offsetHeight - 10}px`;
     });
     svg.addEventListener('pointerleave', () => { tip.hidden = true; });
-    svg.addEventListener('click', (e) => { const r = near(e); if (r) { team[format] = file.team; game[format] = r.i; matchCard().then(() => $('sl-h-match').scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); } });
+    svg.addEventListener('click', (e) => { const r = near(e); if (r) { team[format] = file.team; game[format] = r.i; cup[format] = null; matchCard(true).then(() => $('sl-h-match').scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); } });
     box.replaceChildren(svg, tip);
   }
   function hits() {
@@ -91,25 +91,32 @@
     box.replaceChildren(...(found.length ? found.map((p) => { const w = p[2].filter((q) => q[0].startsWith(format + '-')).sort((a, b) => b[1] - a[1])[0]; return make('button', {type: 'button', onclick: () => pick(p[1])}, p[0], make('small', {}, `${w[0].slice(format.length + 1).replace(/-/g, ' ')}${w[1] ? `, ${w[2]}–${w[3]}` : ', never picked'}`)); }) : [make('p', {}, `Nobody by that name in the running in ${C.FORMATS[format][0]}.`)]));
     box.hidden = false;
   }
-  function pick(id) { $('sl-hits').hidden = true; $('sl-find').value = ''; history.replaceState(null, '', `#${format}/${id}`); player(id); }
+  function pick(id) { $('sl-hits').hidden = true; $('sl-find').value = ''; link(`${format}/${id}`); player(id); }
 
   // ---- One match ----
-  async function matchCard() {
+  async function matchCard(chosen) {
     const f = format, t = team[f], file = await load(fileOf(f, t));
     if (f !== format || t !== team[f]) return;
     const n = file.matches.length;
-    if (game[f] == null || game[f] >= n) game[f] = n - 1;
-    const i = game[f], m = C.match(file, i), year = m.date.slice(0, 4), name = (r) => file.men[r.man][0], go = (j) => { if (f === format) game[f] = j; matchCard(); };
+    if (typeof game[f] === 'string') { const j = C.findMatch(file, game[f]); game[f] = j < 0 ? null : j; if (j >= 0) cup[f] = C.match(file, j).cup; }      // a link, or the match the page opens on
+    if (!file.cups.includes(cup[f])) cup[f] = null;
+    if (game[f] == null || game[f] >= n) game[f] = cup[f] ? C.choices(file, {cup: cup[f]}).pop()[0] : n - 1;
+    const i = game[f], m = C.match(file, i), year = m.date.slice(0, 4), name = (r) => file.men[r.man][0], go = (j) => { if (f === format) game[f] = j; matchCard(true); };
+    if (chosen) link(C.matchLink(f, file, i));
     const years = [...new Set(file.matches.map((x) => x[0].slice(0, 4)))].reverse(), teams = Object.keys(SELECTORS_DATA.files).filter((k) => k.startsWith(f + '-')).map((k) => k.slice(f.length + 1).replace(/-/g, ' '));
     const choose = (label, list, value, on) => make('label', {}, label, make('select', {onchange: (e) => on(e.target.value)}, list.map(([v, text]) => make('option', {value: v, selected: String(v) === String(value)}, text))));
-    $('sl-choose').replaceChildren(choose('Country', teams.map((x) => [x, x]), t, (v) => { team[format] = v; game[format] = null; matchCard(); }), choose('Year', years.map((x) => [x, x]), year, (v) => go(file.matches.findIndex((x) => x[0].startsWith(v)))),
-      choose('Match', file.matches.map((x, j) => [j, `v ${x[1]}, ${C.day(x[0]).slice(0, -5)}`]).filter(([j]) => file.matches[j][0].startsWith(year)), i, (v) => go(Number(v))));
-    const link = (r) => make('button.sl-name', {type: 'button', onclick: () => { pick(file.men[r.man][1]); $('sl-h-man').scrollIntoView({block: 'start'}); }}, name(r));
-    const row = (r) => make(r.state ? 'li.is-out' : 'li', {}, link(r), make('b', {}, C.sign(r.worth)), make('span', {}, r.state ? (r.state === C.NEVER ? 'never capped' : 'left out') : C.sign(r.did)));
+    $('sl-choose').replaceChildren(choose('Country', teams.map((x) => [x, x]), t, (v) => { team[format] = v; game[format] = null; matchCard(true); }),
+      choose('Tournament', [['', 'All matches'], ...file.cups.slice().reverse().map((x) => [x, x])], cup[f] || '', (v) => { cup[f] = v || null; go(v ? null : i); }),
+      choose('Year', years.map((x) => [x, x]), year, (v) => { cup[f] = null; go(file.matches.findIndex((x) => x[0].startsWith(v))); }),
+      choose('Match', C.choices(file, cup[f] ? {cup: cup[f]} : {year}), i, (v) => go(Number(v))));
+    $('sl-missing').textContent = C.MISSING[f];
+    const person = (r) => make('button.sl-name', {type: 'button', onclick: () => { pick(file.men[r.man][1]); $('sl-h-man').scrollIntoView({block: 'start'}); }}, name(r));
+    const row = (r) => make(r.state ? 'li.is-out' : 'li', {}, person(r), make('b', {}, C.sign(r.worth)), make('span', {}, r.state ? (r.state === C.NEVER ? 'never capped' : 'left out') : C.sign(r.did)));
     const sides = C.sides(m), better = sides.reduce((a, s) => a + s.better.length, 0);
-    $('sl-match').replaceChildren(make('div.sl-head', {}, make('h3.tc-h3', {}, `${t} v ${m.opp}, ${C.day(m.date)}`), make('p.tc-note', {}, better ? `The numbers had ${C.plural(better, 'man', 'men')} who ${better === 1 ? 'was' : 'were'} playing elsewhere above somebody picked in the same role.` : 'Nobody known to be playing elsewhere was projected above the men picked.')),
+    $('sl-match').replaceChildren(make('div.sl-head', {}, make('h3.tc-h3', {}, `${t} v ${m.opp}, ${C.day(m.date)}`), m.cup && make('p.sl-cup', {}, C.titled(m)), make('p.tc-note', {}, better ? `The numbers had ${C.plural(better, 'man', 'men')} who ${better === 1 ? 'was' : 'were'} playing elsewhere above somebody picked in the same role.` : 'Nobody known to be playing elsewhere was projected above the men picked.')),
       make('div.sl-sides', {}, sides.map((s) => make('section', {}, make('h4', {}, C.PLURAL[s.role]), make('ul', {}, make('li.sl-cols', {'aria-hidden': 'true'}, make('span', {}, ''), make('b', {}, 'Projected'), make('span', {}, 'Made')), [...s.picked, ...s.better].sort((a, b) => b.worth - a.worth).map(row)),
-        s.unseen.length ? make('p.tc-note', {}, `Not seen playing: ${s.unseen.slice(0, 4).map(name).join(', ')}${s.unseen.length > 4 ? ` and ${s.unseen.length - 4} more` : ''}.`) : null))));
+        s.unseen.length ? make('p.tc-note', {}, `Not seen playing: ${s.unseen.slice(0, 4).map(name).join(', ')}${s.unseen.length > 4 ? ` and ${s.unseen.length - 4} more` : ''}.`) : null))),
+      make('button.sl-copy', {type: 'button', onclick: (e) => { const b = e.target; link(C.matchLink(f, file, i)); (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => { b.textContent = 'Link copied'; }, () => { b.textContent = 'The link is in the address bar'; }); }}, 'Copy a link to this match'));
   }
 
   // ---- The longest disagreements ----
@@ -132,9 +139,9 @@
   async function start() {
     [page, players] = await Promise.all([get(SELECTORS_DATA.page), get(SELECTORS_DATA.players)]);
     byId = new Map(players.map((p) => [p[1], p]));
-    for (const f of FORMATS) { man[f] = page.start[f]; team[f] = HOME; }
-    const [f, id] = decodeURIComponent(location.hash.slice(1)).split('/');
-    if (C.FORMATS[f] && byId.has(id)) { format = f; man[f] = id; }
+    for (const f of FORMATS) { man[f] = page.start[f]; [team[f], game[f]] = page.open[f]; }
+    const there = follow_link();
+    addEventListener('hashchange', () => { const to = follow_link(); if (to) everything().then(() => $(to).scrollIntoView({block: 'start'})); });
     right();
     $('sl-find').addEventListener('input', hits);
     $('sl-find').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const b = $('sl-hits').querySelector('button'); if (b && !$('sl-hits').hidden) b.click(); } if (e.key === 'Escape') $('sl-hits').hidden = true; });
@@ -142,6 +149,15 @@
     let wide = innerWidth;
     addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; const c = document.querySelector('.sl-chart'); if (c && c.redraw) c.redraw(); } });
     await everything();
+    if (there) $(there).scrollIntoView({block: 'start'});
+  }
+  // #ODI/k:60806 is a man, #ODI/England/2019-07-14 a match. Returns the heading to go to
+  function follow_link() {
+    const [f, who, date] = decodeURIComponent(location.hash.slice(1)).split('/');
+    if (!C.FORMATS[f]) return null;
+    if (date && SELECTORS_DATA.files[`${f}-${who}`]) { format = f; team[f] = who.replace(/-/g, ' '); game[f] = date; cup[f] = null; return 'sl-h-match'; }
+    if (byId.has(who)) { format = f; man[f] = who; return 'sl-h-man'; }
+    return null;
   }
   start().catch(fail);
 })();
