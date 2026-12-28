@@ -81,8 +81,11 @@ def men(until=2026):
 
 
 def main():
-    d = load()
-    z = np.load(WORK / 'sel.npz')
+    from sel_test import chances, leads
+    a, d = pickle.load(open(ROOT / '.refresh/selection/games_2026.pkl', 'rb'))['LEAGUES'], load()
+    mu = leads('LEAGUES', a)[0]
+    z = dict(mu=mu, P=chances(a['H'], mu, 2026), mk=a['H'].m.mk.to_numpy().astype(str))
+    np.savez(WORK / 'sel.npz', **z)                                   # The Selection Room's odds match by match, for even_ipl.py too
     d = d.merge(pd.DataFrame(dict(mk=z['mk'], mu=z['mu'], p=z['P'][:, 0] / (z['P'][:, 0] + z['P'][:, 2]))), on='mk').merge(men(), on='mk', how='left')
     old, out = (d.comp != 'IPL') | (d.year <= 2020), {}
     P = {k: pieces(v) for k, v in seasons(d).items()}

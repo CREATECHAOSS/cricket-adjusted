@@ -45,7 +45,7 @@ class Result(unittest.TestCase):
     def test_the_page_owns_up(self):
         t = (ROOT / 'selection/index.html').read_text(encoding='utf-8')
         self.assertNotIn('{{', t)
-        words, warn = front.selection_words(read('check.json'), read('rating.json'), read('men.json'))
+        words, warn = front.selection_words(read('check.json'), read('rating.json'), read('men.json'), *(json.loads((ROOT / f'data/even/{f}.json').read_text(encoding='utf-8')) for f in ('suspects', 'ipl')))
         for v in words.values():
             self.assertIn(v, t)
         self.assertIn('no better than 50–50', warn['IPL'])

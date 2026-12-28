@@ -116,8 +116,9 @@ def main(what):
             says='The chance each club wins, for any two clubs at any ground, from the best side in its 2027 squad. The clubs are so level that every chance here is close to 50%.',
             rule='Every IPL match of 2027 with a winner is marked, whoever plays. It counts as a success if these odds beat both 50-50 and the same odds before we made them less bold, over the whole season.',
             guess='50-50 every time.',
-            note=f'One season can’t settle this. By luck alone the odds would beat 50-50 in {pct(s["if_luck"]["beats_even"])}% of seasons, and if they are exactly right, in {pct(s["if_right"]["beats_even"])}%. '
-                 f'It would take about {s["seasons"]} seasons to be sure. In 2021 to 2026 The Selection Room’s odds did no better than 50-50 in the IPL.',
+            note=f'One season can’t settle this. If these odds are worth nothing they still beat 50-50 in {pct(s["if_luck"]["beats_even"])}% of seasons, and if they are exactly right, in only {pct(s["if_right"]["beats_even"])}%. '
+                 f'The double test in the rule is passed about {pct(s["if_luck"]["success"])}% of the time in both cases, so passing it would prove nothing. At this rate it would take hundreds of seasons to be sure. '
+                 'In 2021 to 2026 The Selection Room’s odds did no better than 50-50 in the IPL.',
             **{k: F[k] for k in ('scale', 'home', 'bold', 'clubs')}))
 
 

@@ -156,11 +156,13 @@ def arms_words(c, r, frozen):
         price=f"{w['price']:.0f}", men=len(r['ahead']['all']))
 
 
-def selection_words(c, r, m):
-    """What The Selection Room says in words, from its own files (check.json, rating.json, men.json), and the line under each competition's chance."""
+def selection_words(c, r, m, e, y):
+    """What The Selection Room says in words, from its own files (check.json, rating.json, men.json) and data/even/ (suspects.json, ipl.json), and the line under each competition's chance."""
     a, t, ipl, sma = c['LEAGUES'], c['T20I'], r['comps']['IPL'], r['comps']['SMA']
     g, h, b, n = m['comps']['IPL']['gaps'], m['comps']['SMA']['gaps'], a['by']['IPL'], lambda x: f'{x:.1f}'
     assert a['odds'] and a['change'] and not t['odds'] and not t['change'] and b['loss'] > .6931 and b['slope'][1] < 0 and g['toss'] > g['men'] / 2          # the words below say so
+    v = e['level']['IPL']
+    assert y['bold'] < .5
     pts = lambda x: f"{n(x)} point{'' if n(x) == '1.0' else 's'}"
     day = datetime.date.fromisoformat(r['upto'])
     return dict(
@@ -169,10 +171,10 @@ def selection_words(c, r, m):
         changes=f"Real changes are small too. Since 2021, when an IPL side changed two men or more, our number moved by {pts(ipl['changes']['typical'])} as a rule, and by more than {n(ipl['changes']['big'])} only once in 20 times.",
         odds=f"On {a['matches']:,} matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than two rivals: a rating from past results alone, and <a href=\"../ledger/\">The Ledger</a>’s, which don’t know who’s playing. The winner was the side we favoured {100 * a['right']:.0f}% of the time.",
         moves=f"In {a['changes']['matches']:,} of those matches a side changed two men or more. When our number rose, results got better, by {a['changes']['slope'][0]:.2f} for every 1 we said. The range is {a['changes']['slope'][1]:.2f} to {a['changes']['slope'][2]:.2f}, so it only just clears nothing.",
-        ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50, and we couldn’t show that a change of men helped. The auction keeps the clubs close, and that’s too few matches to settle it. Treat an IPL chance here as a guide to how little there is in it.",
+        ipl=f"On its {b['n']} matches our odds did a little worse than calling every one 50–50. Our best explanation is that the clubs are so level. We think the better one wins about {100 * v['better_side_wins'][0]:.0f}% of IPL matches ({100 * v['better_side_wins'][1]:.0f} to {100 * v['better_side_wins'][2]:.0f}%). Our odds look too bold for clubs that close. For 2027 we’ve made them less than half as bold and <a href=\"../ledger/#ipl-2027\">frozen them in The Ledger</a>, so they differ a little from the ones above. One season won’t show whether they’re any good.",
         t20i=f"In {t['matches']} T20Is between full members the odds beat past results, but not clearly The Ledger’s, and the changes test missed. So there are no countries to pick here.",
         upto=f"{day.day} {day:%B %Y}"), dict(
-        IPL=f"Don’t lean on it: in the IPL alone these odds have done no better than 50–50 since 2021.",
+        IPL="Don’t lean on it: IPL clubs are so level that these odds have done no better than 50–50 since 2021, and they’re probably too bold.",
         SMA=f"In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues.")
 
 
