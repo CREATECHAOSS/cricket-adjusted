@@ -3,7 +3,7 @@
 // player: it watches the box his name is drawn in, so the page's script doesn't have to know about it.
 (function (root) {
   'use strict';
-  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LOST = 9, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
+  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LOST = 10, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
   // how each page says who it's showing: its own address for him where it has one, his name where names there are never shared
   const SAME = {
     wins: (r, who) => r[WINS] === who, selectors: (r, who) => !!r[PICKS] && r[PICKS].split('/')[1] === who,
