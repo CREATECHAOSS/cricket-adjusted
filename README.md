@@ -99,6 +99,7 @@ Three things still need a person:
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
+| `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
@@ -891,6 +892,60 @@ python scripts/heavy.py --need 2.5 scripts/pairs.py parts ODI      # and TEST, T
 python scripts/heavy.py --need 1.5 scripts/pairs.py look ODI bat   # and confirm; bat and bowl
 python scripts/pairs.py verdicts                                   # all 57 tests, judged on their own
 python scripts/heavy.py scripts/pairs.py myths && python scripts/myths.py verdicts
+```
+
+## How soon can you tell? Not soon enough to forecast a Test batter
+
+What do a man's first 5, 10, 20 and 50 innings or spells say about the rest of his career? `scripts/how_soon.py` asked it on 28 December 2026 in Tests, ODIs, T20Is and the IPL, with the rules committed before any model. It failed, so there is no page.
+
+**The trap.** Men who start badly are dropped, so those left started well, partly by luck. The model is fitted on every innings of every man, the one-Test men too, always forecasting the next innings from those before. On made-up careers with known true averages, where bad starters are dropped, it gets the survivors right to within 5% (`test_how_soon.py`). It pulls a man's figure towards what is usual for his role, age and side, and believes more of it as innings add up.
+
+**The test.** It was built on careers up to 2005 (T20s 2014), frozen, and opened once on careers that began later. Each number is divided by what was usual at the time. 6 of the 15 numbers passed; the page needed 8, with the Test batting average among them.
+
+| Typical miss on the rest of his career, as a share of what is usual (men with 10 more innings or spells) | Men | The model | His figure so far | Usual for his role | Lead over the usual (99% range, points) | 80% range held | |
+|---|---|---|---|---|---|---|---|
+| Tests, batting average | 229 | 22.0% | 35.5% | 21.8% | -2.3 to +1.9 | 84% | failed |
+| Tests, bowling average | 176 | 21.8% | 34.9% | 24.6% | +0.4 to +4.9 | 84% | passed |
+| Tests, runs an over | 176 | 9.2% | 12.2% | 9.5% | -0.9 to +1.6 | 82% | failed |
+| ODIs, batting average | 272 | 21.9% | 32.5% | 23.7% | +0.2 to +3.5 | 79% | passed |
+| ODIs, strike rate | 272 | 9.7% | 13.2% | 12.1% | +1.2 to +3.6 | 83% | passed |
+| ODIs, bowling average | 272 | 25.4% | 40.5% | 28.7% | +1.7 to +4.8 | 80% | passed |
+| ODIs, runs an over | 272 | 7.3% | 10.0% | 8.3% | +0.4 to +1.5 | 83% | passed |
+| T20Is, batting average | 139 | 24.7% | 38.7% | 25.9% | -0.9 to +3.3 | 72% | failed |
+| T20Is, strike rate | 139 | 9.4% | 12.5% | 11.3% | +0.8 to +3.1 | 79% | passed |
+| T20Is, bowling average | 139 | 23.1% | 45.3% | 25.1% | -0.2 to +4.1 | 80% | failed |
+| T20Is, runs an over | 139 | 7.8% | 12.5% | 8.0% | -0.6 to +0.9 | 78% | failed |
+| IPL, batting average | 89 | 20.2% | 32.1% | 21.6% | -2.0 to +5.1 | 78% | failed |
+| IPL, strike rate | 89 | 8.8% | 13.6% | 8.2% | -1.8 to +0.6 | 78% | failed |
+| IPL, bowling average | 94 | 22.3% | 43.2% | 23.7% | -0.7 to +4.1 | 83% | failed |
+| IPL, runs an over | 94 | 6.7% | 10.4% | 6.7% | -1.0 to +0.9 | 84% | failed |
+
+- **His figure so far is the worst guide of the three.** It lost to the model clearly on all 15 numbers.
+- **For Test batters, the usual average for the position did as well as the model.** That is for men who were kept on, and with 229 of them a real gain of 1 or 2 points could hide.
+- **It worked best in ODIs**, where all four numbers passed. Strike rates and runs an over settle sooner than averages.
+- **A plain blend was often as good.** Pulling everyone towards his role by one amount, learnt from earlier careers, did at least as well on Test batting averages and Test runs an over. The model was clearly ahead of it on only three numbers: bowling averages in Tests and ODIs, and strike rates in T20Is.
+
+**How he ends up:** gone before 50 innings or spells, a regular, or great (50 or more, and in the best 15% of them). Read after 5, 10 and 20, for careers that began by 2018.
+
+| | Men | Log-loss (lower is better) | Shares of earlier men | Said: gone / regular / great | Happened | |
+|---|---|---|---|---|---|---|
+| Tests, batters | 230 | 0.708 | 0.808 | 53 / 41 / 6 | 57 / 40 / 3 | failed |
+| Tests, bowlers | 199 | 0.700 | 0.813 | 64 / 31 / 6 | 62 / 33 / 5 | passed |
+| ODIs, batters | 273 | 0.797 | 0.936 | 50 / 41 / 10 | 52 / 38 / 11 | passed |
+| ODIs, bowlers | 282 | 0.741 | 0.859 | 58 / 35 / 6 | 61 / 31 / 8 | passed |
+
+Test batters fail because it expected twice as many greats as came. T20s can't be judged: nobody's career there was eight years old in the building years.
+
+**Plain counts, no model** (Test batters who began after 1945 and had ten innings, on a scale where 1 is the usual top-seven average):
+
+- The 366 who went on to 50 innings averaged 0.98 in their first ten and 1.11 after. The 198 who never reached 20 had averaged 0.74.
+- Of those kept on, the best quarter of starts averaged 1.53, then 1.13 for the rest of their careers. The worst quarter averaged 0.51, then 0.97.
+
+The later careers are now used up for this question, so a better version has to wait for new ones.
+
+```sh
+python scripts/heavy.py scripts/wins_data.py                # every man's match, about a minute
+python scripts/heavy.py --need 1 scripts/how_soon.py dev    # rehearsals on building careers; then ends, final, facts
 ```
 
 ## Sources
