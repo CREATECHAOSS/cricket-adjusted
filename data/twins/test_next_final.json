@@ -1,0 +1,226 @@
+[
+ {
+  "group": "test bat",
+  "cuts": [
+   2010,
+   2014,
+   2018
+  ],
+  "years": 8,
+  "forecasts": 266,
+  "men": 177,
+  "crps": {
+   "model": 528.371,
+   "usual": 629.728,
+   "share": 622.065,
+   "alike": 576.15,
+   "twins alone": 561.113,
+   "model moved by twins": 530.743,
+   "state alone": 585.055,
+   "model moved by state": 533.513
+  },
+  "miss": {
+   "model": 725.58,
+   "usual": 870.66,
+   "share": 849.65,
+   "alike": 793.27,
+   "twins alone": 731.81,
+   "model moved by twins": 708.93,
+   "state alone": 802.74,
+   "model moved by state": 716.87
+  },
+  "twins_over_usual": {
+   "usual": [
+    68.616,
+    19.715,
+    126.227
+   ],
+   "share": [
+    60.953,
+    30.073,
+    91.458
+   ]
+  },
+  "moved_over_model": [
+   -2.372,
+   -13.637,
+   8.508
+  ],
+  "moved_over_state": [
+   2.77,
+   -2.502,
+   8.3
+  ],
+  "beats_usual": true,
+  "beats_model": false,
+  "passed": false
+ },
+ {
+  "group": "test bowl",
+  "cuts": [
+   2010,
+   2014,
+   2018
+  ],
+  "years": 8,
+  "forecasts": 214,
+  "men": 147,
+  "crps": {
+   "model": 26.372,
+   "usual": 27.921,
+   "share": 28.265,
+   "alike": 24.72,
+   "twins alone": 26.778,
+   "model moved by twins": 26.572,
+   "state alone": 26.318,
+   "model moved by state": 26.449
+  },
+  "miss": {
+   "model": 36.08,
+   "usual": 38.26,
+   "share": 38.98,
+   "alike": 33.2,
+   "twins alone": 36.13,
+   "model moved by twins": 36.09,
+   "state alone": 35.9,
+   "model moved by state": 35.89
+  },
+  "twins_over_usual": {
+   "usual": [
+    1.143,
+    -0.158,
+    2.363
+   ],
+   "share": [
+    1.487,
+    0.627,
+    2.456
+   ]
+  },
+  "moved_over_model": [
+   -0.2,
+   -0.511,
+   0.114
+  ],
+  "moved_over_state": [
+   -0.124,
+   -0.375,
+   0.12
+  ],
+  "beats_usual": false,
+  "beats_model": false,
+  "passed": false
+ },
+ {
+  "group": "odi bat",
+  "cuts": [
+   2010,
+   2014,
+   2018
+  ],
+  "years": 8,
+  "forecasts": 339,
+  "men": 209,
+  "crps": {
+   "model": 512.421,
+   "usual": 589.56,
+   "share": 619.706,
+   "alike": 558.34,
+   "twins alone": 575.97,
+   "model moved by twins": 523.635,
+   "state alone": 585.61,
+   "model moved by state": 523.019
+  },
+  "miss": {
+   "model": 701.1,
+   "usual": 805.88,
+   "share": 829.33,
+   "alike": 770.19,
+   "twins alone": 792.7,
+   "model moved by twins": 706.79,
+   "state alone": 808.74,
+   "model moved by state": 708.82
+  },
+  "twins_over_usual": {
+   "usual": [
+    13.59,
+    -40.19,
+    77.181
+   ],
+   "share": [
+    43.736,
+    14.725,
+    72.97
+   ]
+  },
+  "moved_over_model": [
+   -11.214,
+   -21.106,
+   -0.577
+  ],
+  "moved_over_state": [
+   -0.617,
+   -3.833,
+   2.773
+  ],
+  "beats_usual": false,
+  "beats_model": false,
+  "passed": false
+ },
+ {
+  "group": "odi bowl",
+  "cuts": [
+   2010,
+   2014,
+   2018
+  ],
+  "years": 8,
+  "forecasts": 286,
+  "men": 198,
+  "crps": {
+   "model": 14.468,
+   "usual": 16.314,
+   "share": 16.595,
+   "alike": 15.898,
+   "twins alone": 16.126,
+   "model moved by twins": 14.474,
+   "state alone": 16.212,
+   "model moved by state": 14.649
+  },
+  "miss": {
+   "model": 19.74,
+   "usual": 22.5,
+   "share": 21.34,
+   "alike": 21.66,
+   "twins alone": 22.43,
+   "model moved by twins": 19.8,
+   "state alone": 22.41,
+   "model moved by state": 20.12
+  },
+  "twins_over_usual": {
+   "usual": [
+    0.187,
+    -0.491,
+    0.859
+   ],
+   "share": [
+    0.469,
+    -0.013,
+    0.952
+   ]
+  },
+  "moved_over_model": [
+   -0.006,
+   -0.239,
+   0.222
+  ],
+  "moved_over_state": [
+   0.175,
+   0.013,
+   0.328
+  ],
+  "beats_usual": false,
+  "beats_model": false,
+  "passed": false
+ }
+]

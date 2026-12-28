@@ -31,6 +31,7 @@
       <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
       <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
       <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
       <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
       <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
       <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
@@ -39,6 +40,7 @@
   <details class="nav-more" name="menu">
     <summary>Matches</summary>
     <div>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
       <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
       <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
       <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
@@ -51,6 +53,8 @@
     <summary>History</summary>
     <div>
       <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
       <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
       <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
@@ -411,7 +415,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 36 files</td><td class="num"><b>274</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 42 files</td><td class="num"><b>323</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -478,7 +482,9 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#perfect-innings-the-best-plan-not-published">Perfect Innings</a></th><td>How hard should a side attack on each ball?</td><td>The idea held up on later seasons, but the plan built on it failed when it was tried on smaller nations’ T20Is.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#better-together-no-pair-is-more-than-its-two-men-as-far-as-anyone-can-tell">Better Together</a></th><td>Do some pairs do more than the two men apart?</td><td>None that we can show. None of 24 tests passed, and 23 of 24 famous partnerships are within what luck explains.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#how-soon-can-you-tell-not-soon-enough-to-forecast-a-test-batter">How soon can you tell?</a></th><td>What do his first few innings say about the rest?</td><td>Too little. Only 6 of 15 numbers passed and 8 were needed. A Test batter’s average was forecast no better than by his place in the order.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#deserved-crickets-run-margin-already-does-the-job-of-expected-goals">Deserved</a></th><td>Does taking the luck out of a result, like football’s expected goals, say more about the next match?</td><td>No, in all five formats. The margin of a match already carries nearly all that repeats. It came closest in Tests, but wasn’t clearly ahead of a plain Elo rating.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-bowling-plan-who-bowls-matters-when-hardly-does">The Bowling Plan</a></th><td>What’s the best way to spend 20 overs in a T20?</td><td>Who bowls matters, and that held up in later seasons. When he bowls didn’t clearly. The best order is worth 0.9 runs an innings at most.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-auction-brain-ahead-of-the-clubs-but-not-provably">The Auction Brain</a></th><td>What is an IPL player worth, before the auction?</td><td>We can’t say better than the clubs do. Its forecasts came out ahead of their prices and of last season’s figures, but not by enough to rule out luck.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#era-ladder-why-there-is-no-all-time-standard">Era Ladder</a></th><td>How much better has Test batting got since 1877?</td><td>Scorecards can’t say. The answer changes from “worse” to “better” with the age you think batters peak at, and both fit equally well.</td></tr>
     </tbody>
   </table></div>
@@ -492,6 +498,8 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#match-winners">Match Winners</a></th><td>Who won the most matches in T20 leagues?</td><td>The method failed there, so it covers internationals only.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-rain-rule">The Rain Rule</a></th><td>What is a fair target in an ODI?</td><td>Our rule came out ahead of the Duckworth–Lewis table, but not clearly, so the calculator is for T20s only.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-ground-report">The Ground Report</a></th><td>Are some grounds fortresses, or places to bat first?</td><td>Not in a way that lasts into later matches. Second-innings batting and wear failed as well.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#cricket-twins">Cricket Twins</a></th><td>Does his twin’s story tell you what happens next?</td><td>No. Moving his career forecast by how his twins had fared didn’t clearly improve it, so the page shows who he’s like and no prophecy.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-lost-years-what-wars-bans-and-absence-took">The Lost Years</a></th><td>How many wickets did bowlers who came back lose to the gap?</td><td>We can’t say. Our figure was closer than their years either side, but not clearly. Runs passed, and so did wickets for men who never came back.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selectors">The Selectors</a></th><td>Did the selectors get it wrong?</td><td>We can’t say so. The men the numbers wanted did a little better, but not by enough to rule out luck. Bowlers’ projections didn’t clearly beat a simple rule either.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#getting-in">Getting In</a></th><td>When does a batter get settled in ODIs and Tests? Do some men settle faster?</td><td>Not clearly shown, so the page is about T20s. We couldn’t show in any format that men settle in ways of their own.</td></tr>
     </tbody>
