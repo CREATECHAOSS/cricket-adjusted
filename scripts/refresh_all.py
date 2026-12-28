@@ -71,7 +71,7 @@ EXTRAS = {   # steps in order; tests to pass; files they write; scratch they lea
     'selectors': dict(steps=['scripts/selectors_data.py', 'scripts/selectors_picks.py build', 'scripts/selectors_page.py'],
                       tests='scripts/test_selectors.py', scratch='.refresh/selectors',
                       writes=['data/selectors/*-*.json', 'data/selectors/page.json', 'data/selectors/players.json', 'data/home/selectors.svg'],
-                      files=['scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
+                      files=['scripts/tournaments.py', 'scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
     'getting-in': dict(steps=['scripts/settle_data.py T20 .refresh/settle', 'scripts/settle_build.py .refresh/settle', 'scripts/settle_build.py picture'],
                        tests='scripts/test_settle.py', scratch='.refresh/settle',
                        writes=['data/settle/settle.json', 'data/settle/fixture.json', 'data/home/settle.svg'],
