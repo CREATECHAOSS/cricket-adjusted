@@ -11,13 +11,13 @@
 <meta property="og:site_name" content="Cricket, adjusted">
 <meta property="og:title" content="Test cricket, adjusted">
 <meta property="og:description" content="Every Test batter and bowler since 1877, measured against their own time.">
-<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/tests/">
-<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/tests.png?v=6118de0a">
+<meta property="og:url" content="/tests/">
+<meta property="og:image" content="/assets/cards/tests.png?v=6118de0a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Test cricket, adjusted: Every Test batter and bowler since 1877, measured against their own time.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<link rel="stylesheet" href="../assets/site.css?v=c8a5c504">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=2f6963fd", "ridge": "../data/tests/tests_ridge.json?v=964eb945", "meta": {"url": "../data/tests/tests_meta.json?v=69c70924", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=eddaab05", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=de2c4b3b", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/dash.js?v=700df4c5"></script>
@@ -1491,21 +1491,20 @@ dash.draw('phase_chart', (el) => {
     Spin: [['Off', 'Off-spin'], ['Leg', 'Leg-spin / wrist spin'], ['SLA', 'Left-arm orthodox']]};
   const TYPE_NAME = {RAP: 'right-arm pace', LAP: 'left-arm pace', Off: 'off-spin', Leg: 'leg-spin', SLA: 'left-arm orthodox'};
   const who = {team: '', batrole: '', style: ''};
+  // Filled at once, not with the ratings: a menu with nothing in it shrinks to its arrow.
+  form.elements.batrole.replaceChildren(new Option('Any role', ''), ...ROLES.map((r) => new Option(r, r)));
+  form.elements.style.replaceChildren(new Option('Any style', ''), ...STYLES.map(([v, l]) => new Option(l, v)),
+    ...Object.entries(TYPES).map(([family, list]) => {
+      const group = document.createElement('optgroup'); group.label = family;
+      group.append(...list.map(([v, l]) => new Option(l, v)));
+      return group;
+    }));
   function syncFilters(rows, bat) {
     const {team, batrole, style} = form.elements;
     const teams = [...new Set(rows.flatMap((r) => r.teams || []))].sort((a, b) => a.localeCompare(b));
     if (who.team && !teams.includes(who.team)) who.team = '';
     team.replaceChildren(new Option('All teams', ''), ...teams.map((t) => new Option(t, t)));
     team.value = who.team;
-    if (!batrole.options.length) {
-      batrole.replaceChildren(new Option('Any role', ''), ...ROLES.map((r) => new Option(r, r)));
-      style.replaceChildren(new Option('Any style', ''), ...STYLES.map(([v, l]) => new Option(l, v)),
-        ...Object.entries(TYPES).map(([family, list]) => {
-          const group = document.createElement('optgroup'); group.label = family;
-          group.append(...list.map(([v, l]) => new Option(l, v)));
-          return group;
-        }));
-    }
     batrole.value = who.batrole; style.value = who.style;
     batrole.closest('label').hidden = !bat; style.closest('label').hidden = bat;
   }

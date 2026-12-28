@@ -1500,7 +1500,7 @@ The home page shows a great performance from a Test that began on today's date. 
 
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 
-`scripts/icons.py` draws the site's icon, and `src/404_page.html` is what GitHub Pages shows at any missing address, so it uses no other file.
+`scripts/icons.py` draws the site's icon, and `src/404_page.html` is what Cloudflare Pages shows at any missing address, so it uses no other file. The site is served from `/`, straight from this repo with no build command; `SITE` in `build.py` is the address used in the share tags.
 
 ## Posters
 
