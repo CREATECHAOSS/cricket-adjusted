@@ -46,7 +46,7 @@
 
   function score(D) {
     const E = D.entries, held = E.reduce((n, e) => n + (e.held || 0), 0), ranges = E.reduce((n, e) => n + (e.ranges || 0), 0);
-    $('lg-nums').innerHTML = [[num(D.settled), D.settled ? 'forecasts marked' : 'forecasts marked. The first will be this quarter’s matches, as they’re played'],
+    $('lg-nums').innerHTML = [[num(D.settled), D.settled ? 'forecasts marked' : 'forecasts marked. The first will be the matches of January 2027, as they’re played'],
       [D.settled ? pct(D.closer / D.settled) : '–', D.settled ? 'of the time we were closer than the simple guess' : 'how often we beat the simple guess. Even is 50%'],
       [ranges ? pct(held / ranges) : '–', ranges ? 'of our ranges held. It should be 80%' : 'how often our ranges held. It should be 80%']].map(([n, t]) => `<div><dt>${t}</dt><dd>${n}</dd></div>`).join('');
     const rows = E.filter((e) => e.settled);
@@ -81,7 +81,7 @@
     const real = D.bins.reduce((n, b) => n + b[1], 0), own = real >= 200, bins = own ? D.bins.filter((b) => b[1] >= 5).map((b) => [b[2], b[3] / b[1], b[1]]) : F.practice;
     const X = (v) => 46 + 380 * v, Y = (v) => 392 - 380 * v, most = Math.max(...bins.map((b) => b[2]));
     const near = bins.reduce((x, y) => (Math.abs(y[0] - .75) < Math.abs(x[0] - .75) ? y : x));
-    $('lg-chart').innerHTML = `<svg class="lg-svg" viewBox="0 0 440 440" role="img" aria-label="${esc(bins.map((b) => `said ${pct(b[0])}, happened ${pct(b[1])}`).join('; '))}">`
+    $('lg-chart').innerHTML = `<svg class="lg-svg" viewBox="0 0 452 440" role="img" aria-label="${esc(bins.map((b) => `said ${pct(b[0])}, happened ${pct(b[1])}`).join('; '))}">`
       + [0, .25, .5, .75, 1].map((v) => `<path d="M${X(0)} ${Y(v)}H${X(1)}M${X(v)} ${Y(0)}V${Y(1)}" stroke="var(--cds-chart-grid)"/><text x="${X(v)}" y="410" text-anchor="middle">${100 * v}%</text>${v ? `<text x="38" y="${Y(v) + 4}" text-anchor="end">${100 * v}%</text>` : ''}`).join('')
       + `<path d="M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}" stroke="var(--cds-chart-reference)" stroke-width="1.5" stroke-dasharray="4 5"/>`
       + bins.map((b) => `<circle cx="${X(b[0]).toFixed(1)}" cy="${Y(b[1]).toFixed(1)}" r="${(4 + 6 * Math.sqrt(b[2] / most)).toFixed(1)}" fill="${own ? 'var(--accent)' : 'var(--color-panel)'}" stroke="var(--accent)" stroke-width="2.5"/>`).join('')

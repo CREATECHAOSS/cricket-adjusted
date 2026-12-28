@@ -20,11 +20,11 @@
 .lg-seg button:hover,.lg-more:hover{border-color:var(--accent)}
 .lg-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--color-bg)}
 .lg-more{align-self:flex-start}
-.lg-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.lg-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
 .lg-pick label{display:grid;gap:5px;font-size:13.5px;color:var(--color-fg-muted)}
 .lg .lg-pick select,.lg .lg-pick input{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
 .lg-panel{display:grid;gap:18px;padding:22px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
-.lg-bar{display:flex;gap:3px;height:16px}
+.lg-bar{display:flex;gap:3px;height:16px;margin-top:10px}
 .lg-bar i{display:block;border-radius:3px;background:var(--accent)}
 .lg-bar i.is-draw{background:var(--cds-chart-muted)}
 .lg-bar i.is-b{background:var(--color-fg-muted)}
@@ -115,7 +115,7 @@
     <h2 class="tc-h2" id="lg-men-head">This quarter’s runs and wickets</h2>
     <p>Each range should hold 8 times in 10. A lowest figure of 0 allows for the many men who don’t play.</p>
     <div class="lg-seg" id="lg-what" role="group" aria-label="Runs or wickets"></div>
-    <div class="lg-pick"><label>Find a man<input id="lg-q" type="search" placeholder="Joe Root" autocomplete="off"></label></div>
+    <div class="lg-pick" style="max-width:380px"><label>Find a man<input id="lg-q" type="search" placeholder="Joe Root" autocomplete="off"></label></div>
     <div class="lg-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col" class="is-n">Most likely range</th><th scope="col" class="is-n">Middle</th><th scope="col" class="is-n">Simple guess</th></tr></thead><tbody id="lg-men-rows"></tbody></table></div>
     <p class="tc-note" id="lg-men-count" role="status"></p>
     <button type="button" class="lg-more" id="lg-men-more">Show more</button>
