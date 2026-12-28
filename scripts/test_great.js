@@ -38,5 +38,26 @@ for (const who of ['bat', 'bowl']) for (const b of D.balls[who]) {
   const r = rows.find((x) => x.id === b[2]);
   assert(r && Math.abs(b[8] - b[7] - b[0]) < .2 && b[9] < decode(sets.get(file(r))[r.id.slice(r.id.indexOf('-') + 1)], r).length, b[2]);
 }
+// the chart itself, drawn for every match at both widths: circles never touch, stay inside, and names rarely meet the line
+const src = fs.readFileSync(path.join(__dirname, '..', 'assets', 'greatest-matches.js'), 'utf8'), body = src.slice(src.indexOf('  function chart() {'), src.indexOf('  function at(i) {'));
+const draw = new Function('root', 'P', 'rec', 'now', 'team', 'esc', 'result', body + '; return chart();');
+for (const width of [390, 1280]) {
+  let crossed = 0;
+  for (const r of rows) {
+    const rec = sets.get(file(r))[r.id.slice(r.id.indexOf('-') + 1)], P = decode(rec, r), svg = draw({innerWidth: width}, P, rec, r, (i) => T[i], String, () => '');
+    assert(!/NaN|undefined/.test(svg), r.id);
+    const [, W, H] = svg.match(/viewBox="0 0 (\d+) (\d+)"/).map(Number), dots = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)"/g)].map((m) => [+m[1], +m[2]]);
+    assert(dots.length === rec.big.length && dots.every(([x, y], i) => x <= W - 10 && y >= 18 && y <= H - 54 && dots.slice(0, i).every((o) => Math.hypot(o[0] - x, o[1] - y) > 21.8)), `${r.id} ${width}`);
+    const L = W < 700 ? 30 : 40, names = [...svg.matchAll(/is-name" x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)">([^<]*)</g)];
+    assert.strictEqual(names.length, 2, r.id);
+    names.forEach((m, up) => {
+      const wide = m[4].length * 7.6, x0 = m[3] === 'start' ? +m[1] : m[1] - wide, x1 = x0 + wide;
+      assert(x0 >= L && x1 <= W, `${r.id} ${m[4]}`);
+      if (P.some((p, i) => { const x = L + (W - L) * i / (P.length - 1), y = 8 + (H - 52) * (1 - (up ? p.a + p.d : p.a) / 100); return x > x0 && x < x1 && (up ? y < +m[2] : y > m[2] - 10); }) || dots.some(([x, y]) => x > x0 - 10 && x < x1 + 10 && Math.abs(y - m[2] + 5) < 15)) crossed++;
+    });
+  }
+  if (process.argv[2]) console.log(width, crossed, 'of', rows.length * 2);
+  assert(crossed < rows.length * 2 * .1, `${width}: ${crossed} names meet the line`);
+}
 assert(D.old.every((o) => T.includes(o[1]) && T.includes(o[2])));
 console.log('ok');

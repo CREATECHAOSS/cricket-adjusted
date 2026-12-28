@@ -51,11 +51,25 @@
     const line = (get) => P.map((p, i) => `${X(i).toFixed(1)} ${Y(get(p)).toFixed(1)}`), low = line((p) => p.a), high = line((p) => p.a + p.d);
     const starts = []; let k = 0;
     rec.n.forEach((c, i) => { starts.push([k, c, rec.s ? rec.s[i] : i]); k += c; });
-    const named = (i) => team(i ? now.b : now.a), mid = (g) => P.reduce((s, p, i) => (g(p) > g(P[s]) ? i : s), 0);
-    // each side's name goes where its band is deepest
-    const fits = (t) => (small && t.length > 14 ? t.replace(/^(\S+) .*?(\S+)$/, '$2') : t);
-    const label = (t, i, y) => `<text x="${Math.min(Math.max(X(i), L + 6 + t.length * 3.7), W - 6 - t.length * 3.7).toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle">${esc(t)}</text>`;
-    const ia = mid((p) => (p.end ? 0 : p.a)), ib = mid((p) => (p.end ? 0 : 100 - p.a - p.d));
+    const named = (i) => team(i ? now.b : now.a), fits = (t) => (small && t.length > 22 ? t.replace(/^(\S+) .*?(\S+)$/, '$2') : t);
+    // the balls that moved it most: numbered circles on the line, moved apart where they would touch, each tied to its ball
+    const dots = [];
+    rec.big.forEach((b, k) => {
+      const at = Math.min(b[0] + 1, n), top = T + 11, low0 = H - B - 11, x = Math.min(X(at), W - 11), y0 = Math.min(Math.max(Y(P[at].a), top), low0);
+      const free = (y) => y >= top && y <= low0 && dots.every((o) => Math.hypot(o.x - x, o.y - y) >= 22);
+      let y = y0;
+      for (let step = 1; !free(y) && step < 200; step++) y = y0 + (step % 2 ? -1 : 1) * Math.ceil(step / 2) * 2;
+      dots.push({x, y, px: X(at), py: Y(P[at].a), k});
+    });
+    // each side's name goes in the corner of its own band with the most room, clear of the line and the circles
+    const name = (t, up) => {
+      const wide = t.length * 7.6 + 8, y = up ? T + 17 : H - B - 9, room = (left) => {
+        const x0 = left ? L + 6 : W - 6 - wide, x1 = x0 + wide;
+        const line = Math.min(...P.map((p, i) => (X(i) < x0 - 4 || X(i) > x1 + 4 ? 1e3 : up ? Y(p.a + p.d) - y : y - 11 - Y(p.a))));
+        return dots.some((o) => o.x > x0 - 13 && o.x < x1 + 13 && Math.abs(o.y - y + 5) < 20) ? -1e3 : line;
+      }, left = room(true) >= Math.min(room(false), 12);
+      return `<text class="is-name" x="${left ? L + 8 : W - 8}" y="${y}" text-anchor="${left ? 'start' : 'end'}">${esc(t)}</text>`;
+    };
     return `<svg class="gm-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${named(0)} and ${named(1)}: each side’s chance of winning after every ball. ${result(now)}.`)}">` +
       `<path d="M${X(0)} ${Y(0)}L${low.join('L')}L${X(n)} ${Y(0)}Z" fill="var(--accent)" opacity=".3"/><path d="M${X(0)} ${Y(100)}L${high.join('L')}L${X(n)} ${Y(100)}Z" fill="var(--series-2)" opacity=".34"/>` +
       `<path d="M${low.join('L')}" fill="none" stroke="var(--accent)" stroke-width="2"/>${now.g === 'TEST' ? `<path d="M${high.join('L')}" fill="none" stroke="var(--series-2)" stroke-width="2"/>` : ''}` +
@@ -63,8 +77,8 @@
       [0, 50, 100].map((v) => `<text class="is-soft" x="${L - 5}" y="${Y(v) + (v === 100 ? 11 : 4)}" text-anchor="end">${v}${small ? '' : '%'}</text>`).join('') +
       starts.map(([s, c, side], i) => `${i ? `<line x1="${X(s)}" x2="${X(s)}" y1="${T}" y2="${H - B + 14}" stroke="var(--color-fg-muted)" opacity=".7"/>` : ''}${X(s + c) - X(s) > (small ? 60 : 90) ? `<text class="is-soft" x="${X(s) + (i ? 5 : 0)}" y="${H - 8}">${esc(small ? named(side).slice(0, Math.floor((X(s + c) - X(s)) / 7)) : `${named(side)} bat`)}</text>` : ''}`).join('') +
       P.map((p, i) => (p.wk ? `<line x1="${X(i + 1).toFixed(1)}" x2="${X(i + 1).toFixed(1)}" y1="${H - B + 4}" y2="${H - B + 13}" stroke="var(--color-fg)" stroke-width="1.6"/>` : '')).join('') +
-      (P[ia].a > 35 ? label(fits(named(0)), ia, Y(P[ia].a / 2) + 5) : '') + (100 - P[ib].a - P[ib].d > 35 ? label(fits(named(1)), ib, Y(100 - (100 - P[ib].a - P[ib].d) / 2) + 5) : '') +
-      rec.big.map((b, i) => { const at = Math.min(b[0] + 1, n), y = Math.min(Math.max(Y(P[at].a), T + 11), H - B - 11), x = Math.min(X(at), W - 11 - 24 * rec.big.slice(0, i).filter((o) => Math.abs(X(Math.min(o[0] + 1, n)) - X(at)) < 22).length); return `<circle cx="${x}" cy="${y}" r="10" fill="var(--color-fg)"/><text class="is-n" x="${x}" y="${y + 4}" text-anchor="middle">${i + 1}</text>`; }).join('') +
+      name(fits(named(0)), false) + name(fits(named(1)), true) +
+      dots.map((o) => `${Math.hypot(o.px - o.x, o.py - o.y) > 12 ? `<line x1="${o.px.toFixed(1)}" y1="${o.py.toFixed(1)}" x2="${o.x.toFixed(1)}" y2="${o.y.toFixed(1)}" stroke="var(--color-fg)"/>` : ''}<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="10" fill="var(--color-fg)"/><text class="is-n" x="${o.x.toFixed(1)}" y="${(o.y + 4).toFixed(1)}" text-anchor="middle">${o.k + 1}</text>`).join('') +
       `<line id="gm-cursor" y1="${T}" y2="${H - B}" stroke="var(--color-fg)" stroke-width="1.5"/></svg>`;
   }
   function at(i) {
