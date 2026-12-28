@@ -3,13 +3,14 @@
 // player: it watches the box his name is drawn in, so the page's script doesn't have to know about it.
 (function (root) {
   'use strict';
-  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
+  const NAME = 0, SHORT = 1, WINS = 2, PICKS = 3, TESTS = 4, LAB = 5, BOWLS = 6, BATS = 7, CAREER = 8, TWIN = 9, LOST = 9, LABEL = {IPL: 'IPL', T20I: 'T20Is', ODI: 'ODIs'}, e = encodeURIComponent;
   // how each page says who it's showing: its own address for him where it has one, his name where names there are never shared
   const SAME = {
     wins: (r, who) => r[WINS] === who, selectors: (r, who) => !!r[PICKS] && r[PICKS].split('/')[1] === who,
     tests: (r, who) => !!r[TESTS] && r[SHORT] === who, 'white-ball': (r, who) => !!r[LAB] && r[SHORT] === who,
     'one-cricket': (r, who) => !!r[BOWLS] && r[SHORT] === who, 'getting-in': (r, who) => !!r[BATS] && r[SHORT] === who,
     twins: (r, who) => !!r[TWIN] && r[TWIN].split('/')[1] === who,
+    'lost-years': (r, who) => !!r[LOST] && r[LOST] === who,
     careers: (r, who) => !!r[CAREER] && r[CAREER].some((c) => c.join('|') === who),
   };
   function links(rows, page, who) {
@@ -24,6 +25,7 @@
     if (r[BOWLS]) add('one-cricket', `?p=${e(r[SHORT])}`, 'How he’d bowl in any format');
     if (r[BATS]) add('getting-in', `?p=${e(r[SHORT])}`, 'How hard he is to get out');
     if (r[PICKS]) add('selectors', `#${r[PICKS]}`, 'When he was picked');
+    if (r[LOST]) add('lost-years', `#${r[LOST]}`, 'The years he missed');
     return out;
   }
   if (typeof module !== 'undefined') { module.exports = {links}; return; }
@@ -35,6 +37,7 @@
     careers: ['#cf-man', () => { const f = $('#cf-format [aria-pressed="true"]'); return f && `${f.dataset.f}|${said('#cf-name')}`; }, () => $('#cf-about')],
     'one-cricket': ['#oc-man', () => said('#oc-name'), () => $('#oc-about')],
     'getting-in': ['#gi-man', () => said('#gi-name'), () => $('#gi-about')],
+    'lost-years': ['#ly-man', () => $('#ly-man').dataset.man, () => $('#ly-about')],
     selectors: ['#sl-man', () => $('#sl-man').dataset.man, () => $('#sl-man .sl-head')],
     tests: ['#player-spotlight', () => said('.viz-spotlight-name'), () => $('#player-spotlight [data-draw="spotlight"]')],
     'white-ball': ['#player-hub', () => (root.WB && root.WB.hubName ? root.WB.hubName() : ''), () => $('#player-hub [data-draw="hub_head"]')],
