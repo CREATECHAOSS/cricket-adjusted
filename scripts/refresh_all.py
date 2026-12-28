@@ -65,13 +65,16 @@ EXTRAS = {   # steps in order; tests to pass; files they write; scratch they lea
     'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
                   writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
                   needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
+    'grounds': dict(steps=['scripts/grounds_data.py', 'scripts/grounds.py read', 'scripts/grounds_build.py'], tests='scripts/test_grounds.py', scratch='.refresh/grounds',
+                    writes=['data/grounds/grounds.json', 'data/grounds/men.json'], files=['scripts/wins_data.py', 'data/grounds/settings.json', 'data/grounds/check.json'],
+                    needs='wins'),                                       # takes the players' names from wins_data.py's scratch
     'one-cricket': dict(steps=['scripts/one_cricket.py cache', 'scripts/one_cricket_tables.py all', 'scripts/one_cricket_page.py'],
                         tests='scripts/test_one_cricket.py', scratch='.refresh/raw/one_cricket',
                         writes=['data/one-cricket/bowlers.json', 'data/home/one-cricket.svg'], files=['scripts/one_cricket_backtest.py']),
     'selectors': dict(steps=['scripts/selectors_data.py', 'scripts/selectors_picks.py build', 'scripts/selectors_page.py'],
                       tests='scripts/test_selectors.py', scratch='.refresh/selectors',
                       writes=['data/selectors/*-*.json', 'data/selectors/page.json', 'data/selectors/players.json', 'data/home/selectors.svg'],
-                      files=['scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
+                      files=['scripts/tournaments.py', 'scripts/selectors_model.py', 'scripts/selectors_judge.py', 'data/baselines/selectors_people.zip']),
     'getting-in': dict(steps=['scripts/settle_data.py T20 .refresh/settle', 'scripts/settle_build.py .refresh/settle', 'scripts/settle_build.py picture'],
                        tests='scripts/test_settle.py', scratch='.refresh/settle',
                        writes=['data/settle/settle.json', 'data/settle/fixture.json', 'data/home/settle.svg'],
