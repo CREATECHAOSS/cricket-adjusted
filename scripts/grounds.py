@@ -335,7 +335,7 @@ def passed(new, long):
     """THE RULE, fixed before the newest matches were looked at. A leaning counts as belonging to grounds in a format only if the model's
     forecasts beat all four rivals on the matches from 2022 on (which chose none of the settings), beat all four over every match from 2010 on,
     and over those the gain on saying nothing about the ground is clear of zero (its whole 95% range)."""
-    return all(new[r][0] > 0 for r in RIVALS) and all(long[r][0] > 0 for r in RIVALS) and long['nothing'][1] > 0
+    return bool(all(new[r][0] > 0 for r in RIVALS) and all(long[r][0] > 0 for r in RIVALS) and long['nothing'][1] > 0)
 
 
 def settings():
@@ -432,7 +432,7 @@ def totals(s, h):
             for n, p in ways.items():
                 gain = np.bincount(code[w], (np.abs(y - p) - np.abs(y - ways['model']))[w], k)
                 row[name][n] += [round(float(v), 3) for v in np.percentile(draw @ gain / np.maximum(draw @ np.bincount(code[w], minlength=k), 1), [2.5, 97.5])]
-        row['passed'] = 'new' in row and all(row[z]['model'][0] < row[z][r][0] for z in ('new', 'long') for r in RIVALS) and row['long']['nothing'][1] > 0
+        row['passed'] = bool('new' in row and all(row[z]['model'][0] < row[z][r][0] for z in ('new', 'long') for r in RIVALS) and row['long']['nothing'][1] > 0)
         out[g] = row
         print('totals', g, json.dumps(row), flush=True)
     return out
