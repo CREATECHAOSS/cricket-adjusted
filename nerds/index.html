@@ -18,30 +18,38 @@
 <meta property="og:image:alt" content="How the numbers are made: The data, models, checks and limits behind Cricket, adjusted.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The data, models, validation, bugs and limits behind Cricket, adjusted.">
-<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
 <link rel="stylesheet" href="../assets/nerds.css?v=9951eb7d">
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
-      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
       <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
       <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
       <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
-      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
       <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
       <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>Matches</summary>
     <div>
-      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
-      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
       <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
       <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
       <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
@@ -55,7 +63,6 @@
     <div>
       <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
       <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
-      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
       <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
       <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
@@ -417,7 +424,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 48 files</td><td class="num"><b>371</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 50 files</td><td class="num"><b>395</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -508,6 +515,7 @@
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-greatest-matches-honest-chances-at-the-second-try-and-no-sign-of-nerve">The Greatest Matches</a></th><td>Who stands up when it matters most?</td><td>Nobody can be shown to. In six trials no man’s edge on the biggest balls came back in his other matches. The chances for T20s and ODIs also failed their first test, then passed a second on matches never scored before.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-lost-years-what-wars-bans-and-absence-took">The Lost Years</a></th><td>How many wickets did bowlers who came back lose to the gap?</td><td>We can’t say. Our figure was closer than their years either side, but not clearly. Runs passed, and so did wickets for men who never came back.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-selectors">The Selectors</a></th><td>Did the selectors get it wrong?</td><td>We can’t say so. The men the numbers wanted did a little better, but not by enough to rule out luck. Bowlers’ projections didn’t clearly beat a simple rule either.</td></tr>
+      <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-ledger">The Ledger</a></th><td>Can ODI results be forecast a quarter ahead?</td><td>Not clearly better than from past results alone, on 711 ODIs. So The Ledger has odds for Tests and T20s, and for ODIs only the World Cup.</td></tr>
       <tr><th scope="row"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#getting-in">Getting In</a></th><td>When does a batter get settled in ODIs and Tests? Do some men settle faster?</td><td>Not clearly shown, so the page is about T20s. We couldn’t show in any format that men settle in ways of their own.</td></tr>
     </tbody>
   </table></div>
