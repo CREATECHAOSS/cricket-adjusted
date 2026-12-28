@@ -1,0 +1,182 @@
+{
+ "format": "t20i",
+ "cuts": [
+  2010
+ ],
+ "end": 2014,
+ "by_cut": [
+  {
+   "cut": 2010,
+   "what": "runs",
+   "men": 289,
+   "real": 30254,
+   "forecast": 28504,
+   "miss": {
+    "model": 72.7,
+    "usual": 83.4
+   },
+   "crps": {
+    "model": 52.49,
+    "usual": 60.46
+   }
+  },
+  {
+   "cut": 2010,
+   "what": "w",
+   "men": 289,
+   "real": 1038,
+   "forecast": 1055,
+   "miss": {
+    "model": 2.8,
+    "usual": 3.8
+   },
+   "crps": {
+    "model": 2.04,
+    "usual": 2.67
+   }
+  },
+  {
+   "cut": 2010,
+   "what": "m",
+   "real": 2092,
+   "forecast": 1998
+  },
+  {
+   "cut": 2010,
+   "what": "h",
+   "real": 4,
+   "forecast": 4
+  },
+  {
+   "cut": 2010,
+   "what": "f",
+   "real": 4,
+   "forecast": 5
+  }
+ ],
+ "also": {
+  "m": 0.876,
+  "h": null,
+  "f": null
+ },
+ "questions": {
+  "runs": {
+   "men": 289,
+   "crps": {
+    "model": 52.49,
+    "usual": 60.46
+   },
+   "miss": {
+    "model": 72.7,
+    "usual": 83.4
+   },
+   "lead": {
+    "usual": [
+     7.971,
+     3.455,
+     12.366
+    ]
+   },
+   "inside": 0.829,
+   "above": 0.132,
+   "brier": {
+    "model": 0.0975,
+    "usual": 0.1034
+   },
+   "marks": 188,
+   "odds": [
+    [
+     0.046,
+     0.06,
+     134
+    ],
+    [
+     0.293,
+     0.292,
+     24
+    ],
+    [
+     0.53,
+     0.545,
+     11
+    ],
+    [
+     0.666,
+     1.0,
+     12
+    ],
+    [
+     0.927,
+     0.571,
+     7
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "passed": true
+  },
+  "w": {
+   "men": 289,
+   "crps": {
+    "model": 2.04,
+    "usual": 2.67
+   },
+   "miss": {
+    "model": 2.8,
+    "usual": 3.8
+   },
+   "lead": {
+    "usual": [
+     0.634,
+     0.319,
+     0.96
+    ]
+   },
+   "inside": 0.884,
+   "above": 0.084,
+   "brier": {
+    "model": 0.0998,
+    "usual": 0.131
+   },
+   "marks": 168,
+   "odds": [
+    [
+     0.054,
+     0.064,
+     125
+    ],
+    [
+     0.268,
+     0.261,
+     23
+    ],
+    [
+     0.46,
+     0.444,
+     9
+    ],
+    [
+     0.708,
+     0.714,
+     7
+    ],
+    [
+     0.889,
+     0.5,
+     4
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "passed": true
+  }
+ }
+}

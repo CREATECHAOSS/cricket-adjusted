@@ -10,6 +10,7 @@ import argparse
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+import re
 import sys
 import threading
 import time
@@ -33,6 +34,8 @@ UNSEEN = '''[...document.querySelectorAll('.tc-table th[aria-sort]')].filter((th
 # Search boxes too narrow to show what they are for.
 NARROW = '''[...document.querySelectorAll('input[type=search], input[type=text], input:not([type])')].filter((i) => { const w = i.getBoundingClientRect().width; return w > 1 && w < 110; })
   .map((i) => i.placeholder || i.getAttribute('aria-label') || i.name)'''
+
+NEXT = re.compile('^(Next season|Take charge of )')      # the Draft's seasons are luck: a manager who is sacked takes the first job on offer
 
 
 def press(page, name, wait=0):
@@ -127,7 +130,7 @@ def draft(page, shot):
     page.reload()
     press(page, 'Carry on with your season', 1)
     for year in (2, 3):
-        press(page, 'Next season', 1)
+        press(page, NEXT, 1)
         for _ in range(5):                  # two trips each to the first two, one to the third
             press(page, 'Scout ')
         if year == 2:
@@ -443,8 +446,22 @@ def myths(page, shot):
         press(page, 'Close')
 
 
+def careers(page, shot):
+    page.locator('#cf-extra').wait_for()
+    page.wait_for_timeout(1000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#cf-format button').nth(1).click()
+    page.wait_for_timeout(800)
+    page.locator('#cf-q').fill('gill')
+    page.keyboard.press('Enter')
+    page.locator('#cf-when button').nth(1).click()
+    page.wait_for_timeout(500)
+    shot('gill', full_page=True)
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

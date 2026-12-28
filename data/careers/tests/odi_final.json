@@ -1,0 +1,336 @@
+{
+ "format": "odi",
+ "cuts": [
+  2010,
+  2014,
+  2018
+ ],
+ "end": 2026,
+ "by_cut": [
+  {
+   "cut": 2010,
+   "what": "runs",
+   "men": 369,
+   "real": 310949,
+   "forecast": 428789,
+   "miss": {
+    "model": 591.4,
+    "usual": 630.9,
+    "share": 692.1,
+    "alike": 631.5
+   },
+   "crps": {
+    "model": 460.4,
+    "usual": 497.84,
+    "share": 542.19,
+    "alike": 479.99
+   }
+  },
+  {
+   "cut": 2010,
+   "what": "w",
+   "men": 369,
+   "real": 7383,
+   "forecast": 9687,
+   "miss": {
+    "model": 15.4,
+    "usual": 16.4,
+    "share": 17.1,
+    "alike": 15.8
+   },
+   "crps": {
+    "model": 11.64,
+    "usual": 12.78,
+    "share": 13.84,
+    "alike": 12.25
+   }
+  },
+  {
+   "cut": 2010,
+   "what": "m",
+   "real": 13291,
+   "forecast": 16339
+  },
+  {
+   "cut": 2010,
+   "what": "h",
+   "real": 499,
+   "forecast": 876
+  },
+  {
+   "cut": 2010,
+   "what": "f",
+   "real": 74,
+   "forecast": 140
+  },
+  {
+   "cut": 2014,
+   "what": "runs",
+   "men": 348,
+   "real": 258437,
+   "forecast": 290823,
+   "miss": {
+    "model": 553.8,
+    "usual": 591.4,
+    "share": 619.9,
+    "alike": 587.7
+   },
+   "crps": {
+    "model": 400.99,
+    "usual": 458.79,
+    "share": 459.21,
+    "alike": 413.91
+   }
+  },
+  {
+   "cut": 2014,
+   "what": "w",
+   "men": 348,
+   "real": 5640,
+   "forecast": 7992,
+   "miss": {
+    "model": 12.9,
+    "usual": 13.8,
+    "share": 13.1,
+    "alike": 13.6
+   },
+   "crps": {
+    "model": 9.92,
+    "usual": 10.8,
+    "share": 10.63,
+    "alike": 10.45
+   }
+  },
+  {
+   "cut": 2014,
+   "what": "m",
+   "real": 10527,
+   "forecast": 12134
+  },
+  {
+   "cut": 2014,
+   "what": "h",
+   "real": 444,
+   "forecast": 434
+  },
+  {
+   "cut": 2014,
+   "what": "f",
+   "real": 56,
+   "forecast": 133
+  },
+  {
+   "cut": 2018,
+   "what": "runs",
+   "men": 345,
+   "real": 177485,
+   "forecast": 236110,
+   "miss": {
+    "model": 302.2,
+    "usual": 324.8,
+    "share": 330.9,
+    "alike": 322.1
+   },
+   "crps": {
+    "model": 229.38,
+    "usual": 249.89,
+    "share": 253.98,
+    "alike": 244.54
+   }
+  },
+  {
+   "cut": 2018,
+   "what": "w",
+   "men": 345,
+   "real": 5293,
+   "forecast": 6512,
+   "miss": {
+    "model": 10.8,
+    "usual": 11.4,
+    "share": 11.5,
+    "alike": 11.4
+   },
+   "crps": {
+    "model": 7.84,
+    "usual": 8.58,
+    "share": 8.57,
+    "alike": 8.27
+   }
+  },
+  {
+   "cut": 2018,
+   "what": "m",
+   "real": 7935,
+   "forecast": 9932
+  },
+  {
+   "cut": 2018,
+   "what": "h",
+   "real": 297,
+   "forecast": 368
+  },
+  {
+   "cut": 2018,
+   "what": "f",
+   "real": 63,
+   "forecast": 122
+  }
+ ],
+ "also": {
+  "m": 0.903,
+  "h": 0.922,
+  "f": 0.972
+ },
+ "questions": {
+  "runs": {
+   "men": 1062,
+   "crps": {
+    "model": 365.89,
+    "usual": 404.5,
+    "share": 421.37,
+    "alike": 381.85
+   },
+   "miss": {
+    "model": 485.1,
+    "usual": 518.5,
+    "share": 551.1,
+    "alike": 516.6
+   },
+   "lead": {
+    "usual": [
+     38.61,
+     4.08,
+     73.533
+    ],
+    "share": [
+     55.485,
+     36.119,
+     77.449
+    ],
+    "alike": [
+     15.96,
+     -1.429,
+     36.406
+    ]
+   },
+   "inside": 0.873,
+   "above": 0.065,
+   "brier": {
+    "model": 0.1056,
+    "usual": 0.1205,
+    "share": 0.117,
+    "alike": 0.1147
+   },
+   "marks": 1680,
+   "odds": [
+    [
+     0.049,
+     0.048,
+     917
+    ],
+    [
+     0.297,
+     0.223,
+     233
+    ],
+    [
+     0.501,
+     0.464,
+     183
+    ],
+    [
+     0.703,
+     0.677,
+     158
+    ],
+    [
+     0.907,
+     0.884,
+     189
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "passed": true
+  },
+  "w": {
+   "men": 1062,
+   "crps": {
+    "model": 9.84,
+    "usual": 10.77,
+    "share": 11.08,
+    "alike": 10.37
+   },
+   "miss": {
+    "model": 13.1,
+    "usual": 13.9,
+    "share": 14.0,
+    "alike": 13.6
+   },
+   "lead": {
+    "usual": [
+     0.928,
+     0.382,
+     1.552
+    ],
+    "share": [
+     1.24,
+     0.717,
+     1.846
+    ],
+    "alike": [
+     0.527,
+     0.093,
+     0.973
+    ]
+   },
+   "inside": 0.907,
+   "above": 0.042,
+   "brier": {
+    "model": 0.0846,
+    "usual": 0.0929,
+    "share": 0.0939,
+    "alike": 0.0917
+   },
+   "marks": 1271,
+   "odds": [
+    [
+     0.047,
+     0.031,
+     806
+    ],
+    [
+     0.284,
+     0.16,
+     181
+    ],
+    [
+     0.498,
+     0.486,
+     109
+    ],
+    [
+     0.694,
+     0.67,
+     97
+    ],
+    [
+     0.899,
+     0.872,
+     78
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    false,
+    true
+   ],
+   "passed": false
+  }
+ }
+}

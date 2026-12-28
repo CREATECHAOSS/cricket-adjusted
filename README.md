@@ -7,6 +7,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
+- **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **The Last Over** (`last-over/`): a game. Take over a real IPL chase that came down to its last over and bat it yourself in the 3D stadium: pick a gap, time the shot, and compare with what really happened. Or bowl it: pick the ball and the field, and let go at the right moment against a batter who learns. One over a day is the same for everybody.
@@ -466,6 +467,39 @@ python scripts/one_cricket.py cache
 python scripts/one_cricket_tables.py all            # and 2010 2011 ... 2026 for the tests
 python scripts/one_cricket_page.py                  # data/one-cricket/bowlers.json and the home page's picture
 python scripts/one_cricket_backtest.py bowl final save        # bat or bowl; add phase or style; without final, the 2012-2020 debuts
+```
+
+### Career Forecasts: runs pass, wickets and hundreds don't
+
+`careers/` plays every active man's career forward 4,000 times: how many more runs he is likely to make, the range, when he may stop, and which run records may fall.
+
+**The model** (`scripts/careers.py`). At each year-end a man has a state: his age, how much of his side's cricket he played in each of the last three years, how long he has been out, and his runs and wickets a match against the average man of the day. Small regressions, learned from every man-year on file by then, take him on a year: is he picked, in how many matches, how many runs. Nobody is told to retire. A true level of runs is drawn once for each future and lasts, fading with age. How many matches each side plays is drawn from how past years differed from the years before. T20Is are young, so ODIs help say how men come, stay and go. Data: every Test and ODI scorecard, T20Is between full members and at World Cups, and birth dates already in the repo or `raw/historical/`.
+
+**The test** (`scripts/careers_test.py`, results in `data/careers/tests/`). Settings were chosen on cut-offs from 1985 to 2003, with results to 2010 (T20Is: 2010, with results to 2014). The rule was then committed (`dfc11d8`) before any forecast from the end of 2010, 2014 or 2018 was scored against the end of 2026. The guesses to beat: recent runs a year times the usual years left at that age, and recent runs a year times what men of that age went on to add.
+
+| Typical miss | Men | Usual years left | Men of that age | Model | 80% range held | |
+|---|---|---|---|---|---|---|
+| Runs, Tests | 764 | 633 | 621 | 566 | 87% | published |
+| Runs, ODIs | 1,062 | 518 | 551 | 485 | 87% | published |
+| Runs, T20Is (2014 and 2018) | 565 | 282 | – | 259 | 76% | published, no odds |
+| Wickets, Tests | 764 | 18.9 | 18.8 | 18.2 | 85% | **failed** |
+| Wickets, ODIs | 1,062 | 13.9 | 14.0 | 13.1 | 91% | **failed** |
+| Wickets, T20Is | 565 | 9.6 | – | 9.8 | 80% | **failed** |
+
+- **Wickets.** In Tests the lead over the simple guesses could be luck (on ranges and middle together, +0.57 [−0.29, 1.46] and +0.23 [−0.39, 0.89]), and copying the 60 most similar men did a little better. In ODIs the model beat everything, but its ranges held 91% of the time where the rule allowed 90%. In T20Is its typical miss was larger.
+- **A third guess for runs**, copying the 60 most similar past careers, was behind the model in Tests and ODIs, but not clearly: +7.8 [−22.6, 36.7] and +16.0 [−1.4, 36.4]. The rule asked only that the model not be behind it.
+- **Hundreds are left out.** Their ranges held 93% and 92% of the time, but the Test forecasts added up to 1,765 against 1,269 made. The cut-offs before 2010 showed no such lean (12% too few), so there was no honest way to mend it.
+- **Totals lean.** Over the three looks the forecasts for runs came to 23% too many in Tests and 28% too many in ODIs, and 27% too few in T20Is.
+- **Odds** (`scripts/careers_records.py`, run after the look, nothing tuned). For each side's career run record in Tests and ODIs the model expected 30 of 66 to go to somebody else, and 34 did. Round numbers a man was at least a quarter of the way to were passed about as often as it said, with a lean to the high side on big Test totals. Odds on marks more than four times what a man had were far too bold (109 expected, 29 happened), so the page gives none. T20I odds were poor and are left out. Tendulkar's two world records are the warning: the model gave somebody 77%, 56% and 38% in Tests, and 73%, 27% and 14% in ODIs, and neither has fallen.
+- **At 25.** Of 838 men who were 25 at a year-end since 1960 and have finished, 85% ended their Test careers inside the range. The settings came from the same years, so that is an illustration, not a test.
+- **The years 2011–2026 are now used up.** The forecasts in `data/careers/` stand as they were made from the end of 2026 and can be scored later. A changed model needs that new evidence.
+
+The page is not part of the weekly refresh. To rebuild it:
+
+```
+python scripts/careers_test.py test final save      # also odi and t20i; dev for the earlier cut-offs
+python scripts/careers_records.py
+python scripts/careers_page.py now                  # then past, and picture
 ```
 
 ### Perfect Innings: the best plan, not published

@@ -23,6 +23,7 @@ def facts():
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
+    out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])               # nor is this
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -46,6 +47,7 @@ NAV = """<nav class="site-nav">
     <div>
       <a href="{root}wins/"{v}>Match Winners</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
+      <a href="{root}careers/"{f}>Career Forecasts</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
       <a href="{root}last-over/"{o}>The Last Over</a>
       <a href="{root}draft/"{d}>The Draft</a>
@@ -64,10 +66,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcab'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcab') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabf'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabf') else '', **cur)
 
-PAGE_FACTS = {'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -543,6 +545,50 @@ def one_cricket_page(body, repo):
 </html>
 """
 
+def careers_page(body, repo):
+    """Career Forecasts: assets/careers.js fetches one format at a time. The page quotes the tests saved by scripts/careers_test.py and careers_records.py."""
+    for asset in ('assets/theme.css', 'assets/careers-core.js', 'assets/careers.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    read = lambda f: json.load(open(f'data/careers/{f}.json', encoding='utf-8'))
+    files, tests = {k: f'data/careers/{k}.json' for k in ('test', 'odi', 't20i', 'records', 'past')}, {f: read(f'tests/{f}_final') for f in ('test', 'odi', 't20i')}
+    records, past, meta = read('records')['records'], read('tests/records'), read('test')['meta']
+    world = {r[0]: r for r in records if r[1] == 'World'}
+    root, kohli = (next(m for m in world[f][6] if m[0] == n) for f, n in (('test', 'Joe Root'), ('odi', 'Virat Kohli')))
+    home = [r for f in ('test', 'odi') for r in past[f]['records']['rows'] if r[1] != 'all']
+    names, rows = {'test': 'Tests', 'odi': 'ODIs', 't20i': 'T20Is'}, []
+    for what, word in (('runs', 'Runs'), ('w', 'Wickets')):
+        for f, name in names.items():
+            q = tests[f]['questions'][what]
+            miss = lambda n: f'{q["miss"][n]:.0f}' if what == 'runs' else f'{q["miss"][n]:.1f}'
+            rows.append(f'<tr><td>{word}, {name}</td><td>{miss("usual")}</td><td>{miss("share") if "share" in q["miss"] else "–"}</td><td>{miss("model")}</td><td>{100 * q["inside"]:.0f}%</td><td>{"Passed" if q["passed"] else "Failed"}</td></tr>')
+    total = lambda f, what, k: sum(r[k] for r in tests[f]['by_cut'] if r['what'] == what)
+    lean = lambda f: round(100 * (total(f, 'runs', 'forecast') / total(f, 'runs', 'real') - 1))
+    words = dict(scores='\n'.join(rows), men=meta['men'], noage=meta['noage'], mark=f'{world["test"][3]:,}', odimark=f'{world["odi"][3]:,}', root=round(100 * root[1]), rootnow=f'{root[2]:,}', need=f'{world["test"][3] - root[2] + 1:,}',
+                 kohli=round(100 * kohli[1]), world=round(100 * next(r[4] for r in past['test']['records']['rows'] if r[:2] == [2010, 'all'])), said=round(sum(r[4] for r in home)), fell=sum(r[5] for r in home), all=len(home),
+                 hightest=lean('test'), highodi=lean('odi'), lowt20=-lean('t20i'), hun=f'{total("test", "h", "forecast"):,}', hunreal=f'{total("test", "h", "real"):,}')
+    for k, v in words.items():
+        body = body.replace('{{CF_%s}}' % k.upper(), str(v))
+    addresses = json.dumps({k: f'../{f}?v={ver(f)}' for k, f in files.items()})
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Forecasts: how many runs has he got left?</title>
+<meta name="description" content="Every active Test, ODI and T20I player's career played forward 4,000 times: likely final runs, the range, and which run records may fall.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.CAREERS_DATA = {addresses};</script>
+</head>
+<body>
+{nav_html('f')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['f'])}
+</main>
+</body>
+</html>
+"""
+
 def skyline_page(body, repo):
     """Skyline: Change One Ball's data and engine, drawn with three.js, which assets/skyline.js imports itself."""
     for asset in ('assets/theme.css', 'assets/draft-engine.js', 'assets/replay-engine.js', 'assets/skyline-plan.js', 'assets/skyline.js'):
@@ -647,6 +693,9 @@ if __name__ == '__main__':
     os.makedirs('myths', exist_ok=True)
     b = myths_page(open('src/myths_page.html', encoding='utf-8').read(), repo)
     open('myths/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(b, known))
+    os.makedirs('careers', exist_ok=True)
+    c = careers_page(open('src/careers_page.html', encoding='utf-8').read(), repo)
+    open('careers/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))
     os.makedirs('one-cricket', exist_ok=True)
     c = one_cricket_page(open('src/one_cricket_page.html', encoding='utf-8').read(), repo)
     open('one-cricket/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(c, known))
