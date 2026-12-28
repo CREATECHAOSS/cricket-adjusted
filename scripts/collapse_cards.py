@@ -197,6 +197,32 @@ def fit_on(R, I, a):
     return fit(R[on], len(I))
 
 
+def carry(fitted, learn, test, n=200):
+    """Does a side's record of collapsing, against what its men deserved, over the ten years before tell you anything about its next innings?"""
+    out = {}
+    for name, deserve in (('batters', True), ('own level', False)):
+        J, S, _ = counts(fitted, (learn[0] - 10, test[1]), n, deserve=deserve)
+        p, y, yr = np.clip(J.chance.to_numpy(), .002, .95), J.got.to_numpy(float), J.year.to_numpy()
+        g = J.groupby(['side', 'year'])[['got', 'chance']].sum()
+        old = np.zeros(len(J))
+        for (side, q), k in J.groupby(['side', 'year']).indices.items():
+            h = g.loc[side]
+            h = h[(h.index >= q - 10) & (h.index < q)].sum()
+            old[k] = np.log((h.got + 10) / (h.chance + 10))
+        ll = lambda q: y * np.log(q) + (1 - y) * np.log(1 - q)
+        tilt = lambda k: np.clip(p * np.exp(k * old), .001, .97)
+        a, b = (yr >= learn[0]) & (yr <= learn[1]), (yr >= test[0]) & (yr <= test[1])
+        ks = np.arange(-.5, 2.01, .05)
+        k = ks[np.argmax([ll(tilt(x))[a].sum() for x in ks])]
+        _, m = np.unique(J.mid[b], return_inverse=True)
+        d = np.bincount(m, (ll(tilt(k)) - ll(p))[b])
+        r = np.random.default_rng(5).poisson(1, (4000, len(d))) @ d
+        each = (S[:, b] <= RUNS).sum(1)
+        out[name] = dict(innings=int(b.sum()), real=int(y[b].sum()), luck=round(float(each.mean()), 1), range=np.percentile(each, [2.5, 97.5]).round(1).tolist(), carried=round(float(k), 2),
+                         gain=[round(float(v), 3) for v in (d.sum(), *np.percentile(r, [2.5, 97.5]), (r <= 0).mean())])
+    return out
+
+
 def practice(a=(1877, 1989), b=(1990, 2005)):
     for deserve in (True, False):
         J, S, (beta, h, v) = counts(a, b, deserve=deserve)
@@ -216,6 +242,7 @@ def practice(a=(1877, 1989), b=(1990, 2005)):
 if __name__ == '__main__':
     if sys.argv[1] == 'try':
         practice()
+        print(json.dumps(carry((1877, 1985), (1955, 1985), (1986, 2005))))
     elif sys.argv[1] == 'table':
         WORK.mkdir(parents=True, exist_ok=True)
         for f in FILES:

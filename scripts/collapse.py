@@ -2,6 +2,25 @@
 
     for g in TEST ODI T20: python scripts/heavy.py --need 2 scripts/settle_data.py $g .refresh/collapse && python scripts/heavy.py --need 2 scripts/collapse_data.py $g
     python scripts/heavy.py --need 2 scripts/collapse.py try TEST        # fitted before 2016, tried on 2016-2021. As often as you like
+    python scripts/heavy.py --need 2 scripts/collapse.py planted TEST    # made-up innings with known panic, hidden hard days and hidden hard spells
+    python scripts/heavy.py --need 2 scripts/collapse.py tally TEST      # collapses in real innings and in luck's copies
+    python scripts/heavy.py --need 2 scripts/collapse.py final TEST      # 2022-2026, and for TEST the sides on 2006-2024. Looked at ONCE
+
+THE RULES, committed on 28 December 2026 before 2022-2026 (balls) or 2006-2024 (sides) was looked at.
+1. ONE BRINGS TWO, each format by itself. The base knows the batter and how settled he is, the bowler, the over, wickets down, ground, pitch, the rate
+   needed, and how the innings and this bowler have gone so far. Fitted before 2022. The wicket that brought the striker in is not counted: a new man is new.
+   PANIC needs all three: (a) contagion with one fade (36 balls in Tests, 18 in ODIs, 9 in T20s) raises the log likelihood of 2022-2026 ball by ball,
+   chance of luck below .05 shared over the three formats by Holm's method, with a positive weight; (b) wickets in the first 30 (18, 6) balls after a
+   wicket are above the number expected, against all other balls, 95% range clear of nothing; (c) the weight after a run-out, which says nothing about the
+   pitch or the bowler, is at least half the weight after a bowler's wicket. (a) and (b) without (c) is a SHARED CAUSE, not panic.
+   NO SUCH THING: the top of the range in (b) is below +10%. Planted panic is read about a third too low, so this rules out a true rise of about 15% or
+   more. That is one extra wicket for about every 12 that fall in a Test. If the whole range is below nothing: THE OPPOSITE.
+   Anything else: CAN'T TELL.
+2. SIDES (Tests). A side's collapses (five wickets for 30 runs or fewer) against what luck gives its batters, over the ten years before, must improve the
+   forecast of which innings of 2006-2024 hold one, 95% range clear of nothing: (a) over its batters alone, (b) over its batters and its own general level.
+   (a) and (b): some sides are collapsers. (a) alone: weak sides collapse because they are weak. Neither: no tendency carries.
+3. The page is built if Tests get a clear answer in 1 (panic, shared cause, no such thing or the opposite). Every format is shown with its own verdict.
+Said in advance, from 2016-2021: no gain in any format, about +2% in Tests, less than nothing in white-ball cricket; sides carried (a) and not (b).
 """
 import json
 from pathlib import Path
@@ -12,6 +31,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import settle_model as S  # noqa: E402
 from collapse_data import FADES, STEPS, WORK  # noqa: E402
+
+DEST = Path(__file__).resolve().parent.parent / 'data' / 'collapse'
 
 
 def read(g):
@@ -107,6 +128,8 @@ def attempt(g, cut, stop):
         out[f'balls {lo}-{hi} after'] = rise(b, zb, on), rise(a, za, on_a)
         lo = hi
     near = b['last'] <= e[1]
+    out['near'] = rise(b, zb, b['last'] <= NEAR[g])
+    out['near before the cut'] = rise(a, za, a['last'] <= NEAR[g])
     for n, on in (('set man', near & (b['t'] >= {'TEST': 30, 'ODI': 20, 'T20': 10}[g])), ('new man', near & (b['t'] < 10))):
         out[n] = rise(b, zb, on)
     return out
@@ -126,10 +149,10 @@ class Copies:
         self.B, n = B, len(which)
         lab = np.full(d['i'].max() + 1, -1)
         lab[which] = np.arange(n)
-        r = np.flatnonzero(lab[d['i']] >= 0)
+        self.full = {'TEST': 1300, 'ODI': 312, 'T20': 128}[g]                    # with room for the no-balls
+        r = np.flatnonzero((lab[d['i']] >= 0) & (d['pos'] <= self.full))
         i, pos = lab[d['i'][r]], d['pos'][r].astype(int)
         self.n, self.len = n, np.bincount(i, minlength=n)
-        self.full = {'TEST': 1300, 'ODI': 300, 'T20': 120}[g]
         end = np.lexsort((pos, i))
         r, i, pos = r[end], i[end], pos[end]
         first = np.r_[0, np.cumsum(self.len)[:-1]]
@@ -164,7 +187,8 @@ class Copies:
         t = np.arange(1400)
         z = [S.settling(dict(t=t, slot=np.full(1400, k)), g) @ self.settle for k in range(12)]
         self.curve = np.stack(z)
-        self.stop = np.where(np.bincount(i, q['out'], n) < 10, self.len, T) if g == 'TEST' else np.minimum(np.where(np.bincount(i, q['out'], n) < 10, self.len, T), T)
+        over = {'TEST': T, 'ODI': 300, 'T20': 120}[g]
+        self.stop = np.where(np.bincount(i, q['out'], n) < 9.5, self.len, np.maximum(over, self.len))
 
     def play(self, times, seed=1, panic=None, day=0., spell=0., keep=False):
         rng, n, T = np.random.default_rng(seed), self.n * times, self.full
@@ -228,7 +252,100 @@ def worst(fell, k):
     return np.nanmin(np.where(np.isnan(x), 1e9, x), 1)
 
 
+NEAR = {'TEST': 30, 'ODI': 18, 'T20': 6}                                   # balls after a wicket in which another is said to follow
+FEW = {'TEST': (5, 60), 'ODI': (5, 36), 'T20': (4, 12)}                    # a collapse on the ball files: this many wickets in this many balls
+
+
+def fall_balls(d, which):
+    """Balls at which each wicket of the real innings fell."""
+    lab = np.full(d['i'].max() + 1, -1)
+    lab[which] = np.arange(len(which))
+    i = lab[d['i']]
+    F = np.full((len(which), 10), np.nan)
+    up = np.flatnonzero((np.diff(d['before'].astype(int)) > 0) & (np.diff(d['i']) == 0))
+    for r in up:                                                            # two may go on one ball of the table (a run-out off a wide)
+        if i[r] >= 0:
+            F[i[r], d['before'][r]:d['before'][r + 1]] = d['pos'][r]
+    end = np.flatnonzero(np.r_[np.diff(d['i']) != 0, True] & (d['out'] == 1))
+    end = end[(i[end] >= 0) & (d['before'][end] < 10)]
+    F[i[end], d['before'][end]] = d['pos'][end]
+    return F
+
+
+def halves(g, cut, stop):
+    d = read(g)
+    a, b = S.cut(d, d['year'] < cut), S.cut(d, (d['year'] >= cut) & (d['year'] < stop))
+    a['people'] = b['people'] = d['people']
+    del d
+    B = Base(a, g)
+    B.beta[0] += np.log(a['out'].sum() / np.exp(B.log(a)).sum())
+    return B, b
+
+
+def planted(g, cut, stop):
+    """Innings with a known truth. What does the count of wickets just after a wicket say?"""
+    B, b = halves(g, cut, stop)
+    which = np.unique(b['i'])
+    which = np.random.default_rng(0).choice(which, min(len(which), 850), replace=False)
+    C = Copies(B, b, which)
+    for name, kw in (('nothing', {}), ('panic +20%', dict(panic=(np.log(1.2), NEAR[g]))), ('panic +10%', dict(panic=(np.log(1.1), NEAR[g]))), ('hard days .2', dict(day=.2)), ('hard spells .25', dict(spell=.25))):
+        got = []
+        for seed in range(3):
+            fell, rows, _ = C.play(1, seed, keep=True, **kw)
+            a, z, y, own = (np.concatenate([r[k] for r in rows]) for k in (0, 2, 3, 5))
+            pos = np.repeat([r[1] for r in rows], [len(r[0]) for r in rows])
+            ago = np.full(len(a), np.inf)
+            for j in range(10):
+                f = fell[a, j]
+                ok = (f < pos) & (f != own)
+                ago = np.where(ok, np.minimum(ago, pos - f), ago)
+            got.append(rise(dict(m=a, out=y.astype(float)), z, ago <= NEAR[g])[:3])
+        print(g, name, np.mean(got, 0).round(1), 'each', [round(x[0], 1) for x in got], 'wickets an innings', round(y.sum() / len(which), 2))
+
+
+def tally(g, cut, stop, times=20):
+    """Collapses in the real innings and in luck's copies of them."""
+    B, b = halves(g, cut, stop)
+    which = np.unique(b['i'])
+    C, F = Copies(B, b, which), fall_balls(b, which)
+    fell = np.stack([C.play(1, s)[0] for s in range(times)])
+    print(g, 'innings', len(which), 'wickets an innings: real', np.isfinite(F).sum(1).mean().round(2), 'luck', np.isfinite(fell).sum(2).mean().round(2), 'bowled out: real', np.isfinite(F[:, 9]).mean().round(3), 'luck', np.isfinite(fell[:, :, 9]).mean().round(3))
+    k, n = FEW[g]
+    for m in (n // 2, n, 2 * n):
+        r, q = (worst(F, k) <= m).sum(), [(worst(x, k) <= m).sum() for x in fell]
+        print('  ', k, 'wickets in', m, 'balls: real', r, 'luck', np.mean(q).round(1), np.percentile(q, [2.5, 97.5]))
+
+
+def verdict(x):
+    """Rule 1 for one format, but for Holm's share, which needs all three."""
+    (g, k), near, (_, (run, same, other)) = x['gain 1'], x['near'], x['gain cause']
+    a, b = g[3] < .05 / 3 and k[0] > 0, near[1] > 0
+    if a and b:
+        return 'panic' if run >= .5 * (same + other) / 2 else 'shared cause'
+    return 'the opposite' if near[2] < 0 else 'no such thing' if near[2] < 10 else "can't tell"
+
+
+def final(g):
+    DEST.mkdir(exist_ok=True)
+    f = DEST / 'check.json'
+    all_ = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
+    if g in all_:
+        sys.exit('Already looked at.')
+    all_[g] = attempt(g, 2022, 2027)
+    all_[g]['verdict'] = verdict(all_[g])
+    if g == 'TEST':
+        from collapse_cards import carry
+        all_['sides'] = carry((1877, 2005), (1950, 2005), (2006, 2024))
+    f.write_text(json.dumps(all_, indent=1) + '\n', encoding='utf-8', newline='\n')
+    for k, v in {**all_[g], **({'sides': all_['sides']} if g == 'TEST' else {})}.items():
+        print(k, json.dumps(v))
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'try':
+    if sys.argv[1] == 'final':
+        final(sys.argv[2])
+    elif sys.argv[1] in ('planted', 'tally'):
+        globals()[sys.argv[1]](sys.argv[2], 2016, 2022)
+    elif sys.argv[1] == 'try':
         for k, v in attempt(sys.argv[2], 2016, 2022).items():
             print(k, json.dumps(v))
