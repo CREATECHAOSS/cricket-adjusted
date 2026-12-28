@@ -59,6 +59,7 @@ NAV = """<nav class="site-nav">
       <a href="{root}stat-machine/"{z}>The Stat Machine</a>
       <a href="{root}myths/"{b}>Myth Lab</a>
       <a href="{root}rain/"{a}>The Rain Rule</a>
+      <a href="{root}getting-in/"{i}>Getting In</a>
     </div>
   </details>
   <a class="nav nav-nerds" href="{root}nerds/"{n}>For Nerds</a>
@@ -66,10 +67,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabz'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabz') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvcabiz'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvcabiz') else '', **cur)
 
-PAGE_FACTS = {'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'n': 'all', 'c': 'one_cricket'}
+PAGE_FACTS = {'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'i': 'all', 'n': 'all', 'c': 'one_cricket'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -364,6 +365,30 @@ def galaxy_page(body, repo):
 <div class="site-wrap">
 {FOOT.format(repo=repo, page=PAGE_FACTS['x'])}
 </div>
+</main>
+</body>
+</html>
+"""
+
+def settle_page(body, repo):
+    """Getting In: assets/settle.js fetches every batter's level and the tables that play out an innings (scripts/settle_build.py, run by hand)."""
+    for asset in ('assets/theme.css', 'assets/settle-engine.js', 'assets/settle.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting In: how hard is each T20 batter to shift?</title>
+<meta name="description" content="How likely a T20 batter is to be out on each ball he faces, how many runs he still has coming, and who your best bowler should aim at.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.SETTLE_DATA = {json.dumps('../data/settle/settle.json?v=' + ver('data/settle/settle.json'))};</script>
+</head>
+<body>
+{nav_html('i')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['i'])}
 </main>
 </body>
 </html>
@@ -678,6 +703,9 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('getting-in', exist_ok=True)
+    i = settle_page(open('src/settle_page.html', encoding='utf-8').read(), repo)
+    open('getting-in/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(i, known))
     os.makedirs('museum', exist_ok=True)
     h = museum_page(open('src/museum_page.html', encoding='utf-8').read(), repo)
     open('museum/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(h, known))
