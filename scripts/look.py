@@ -650,6 +650,29 @@ def stat_machine(page, shot):
 
 
 
+def greatest_matches(page, shot):
+    page.locator('#gm-cursor').wait_for(state='attached')
+    page.wait_for_timeout(500)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#gm-event').select_option(label='World Cup 2011')
+    page.locator('#gm-sort button').nth(1).click()
+    page.locator('#gm-lists').scroll_into_view_if_needed()
+    page.wait_for_timeout(300)
+    shot('worldcup')
+    page.goto(page.url.split('?')[0] + '?m=TEST-1336043')
+    page.locator('#gm-cursor').wait_for(state='attached')
+    page.locator('#gm-big button').first.click()
+    page.wait_for_timeout(300)
+    shot('test')
+    page.locator('#gm-ball-list button').first.click()
+    page.wait_for_timeout(1200)
+    shot('ball')
+    page.locator('#gm-trial button').nth(2).click()
+    page.locator('#gm-nerve').scroll_into_view_if_needed()
+    shot('nerve')
+
+
 def lost_years(page, shot):
     page.locator('#ly-test tr').first.wait_for()
     page.wait_for_timeout(500)
@@ -671,7 +694,7 @@ def lost_years(page, shot):
 
 
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():

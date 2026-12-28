@@ -25,6 +25,11 @@ Six trials: batting and bowling in T20s, ODIs and Tests. A trial passes if the h
 each man's odd matches with another man's even ones, after Holm's correction for six. Only then are names given, and only men whose
 own edge, drawn in towards nought as far as the trial says it should be, has a 95% range clear of nought. If none passes the page
 says that nobody can be shown to have it, and how big an edge this could have missed (planted edges found four times in five).
+
+THE LOOK, 28 December: none of the six passes (p from 0.53 to 0.93; the halves agree by -0.09 to 0.00). After it a slip was put right: a
+Test batter's own run-outs had been left out. Before that his trial read p 0.44; no verdict changed. An ordinary true gap between
+men of 0.07 of a ball's weight in T20s, 0.11 in ODIs or 0.18 to 0.22 in Tests would have been found four times in five: about 2 to 5
+points of win chance in a match with such balls.
 """
 import json
 import sys
@@ -138,12 +143,13 @@ def judge():
             n = f[mine].groupby(role)[{'bat': 'batter', 'bowl': 'bowler'}[role]].last()
             both, w = (e.a * e.wa + e.b * e.wb) / (e.wa + e.wb), e.wa + e.wb
             both -= np.average(both, weights=w)
-            var, v = max(x['spread'], 0) ** 2, e.noise / w
-            pull = var / (var + v)
-            est, se = pull * both, np.sqrt(pull * v)
-            t = pd.DataFrame(dict(name=n.reindex(e.index), balls=e.n, est=est, lo=est - 1.96 * se, hi=est + 1.96 * se)).sort_values('est')
-            x['table'] = [[r.name, int(r.balls), round(r.est, 3), round(r.lo, 3), round(r.hi, 3)] for r in (t if len(t) < 30 else pd.concat([t.head(15), t.tail(15)])).rename(columns=dict(name='name')).itertuples(index=False)]
-            x['clear'] = [int((t.lo > 0).sum()), int((t.hi < 0).sum())]
+            v = e.noise / w
+            pull = max(x['spread'], 0) ** 2 / (max(x['spread'], 0) ** 2 + v)
+            lo, hi = pull * both - 1.96 * np.sqrt(pull * v), pull * both + 1.96 * np.sqrt(pull * v)
+            # every man as he looks on paper: his edge in odd matches, in even ones, overall, and a 95% range, in hundredths of a ball's weight
+            x['mean'] = [round(float(100 * np.average(q, weights=k))) for q, k in ((e.a, e.wa), (e.b, e.wb))]
+            x['his'] = sorted([str(n[i]), *(int(round(100 * q)) for q in (r.a - np.average(e.a, weights=e.wa), r.b - np.average(e.b, weights=e.wb), both[i], 1.96 * v[i] ** .5)), int(r.n)] for i, r in e.iterrows())
+            x['clear'] = [int((lo > 0).sum()), int((hi < 0).sum())]
             out[f'{g}_{role}'] = x
     order = sorted(out, key=lambda k: out[k]['p'])
     ok = True
@@ -151,7 +157,7 @@ def judge():
         ok = ok and out[k]['p'] < .05 / (len(order) - i)
         out[k]['passed'] = ok
     for k, x in out.items():
-        print(k, {q: v if not isinstance(v, float) else round(v, 3) for q, v in x.items() if q != 'table'})
+        print(k, {q: v if not isinstance(v, float) else round(v, 3) for q, v in x.items() if q != 'his'})
     (HERE.parent / 'data/greatest-matches').mkdir(exist_ok=True)
     (HERE.parent / 'data/greatest-matches/nerve.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
 

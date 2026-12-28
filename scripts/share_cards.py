@@ -19,6 +19,7 @@ CARDS = {
     'twins': ('twins/', 'Who does he play like?', 'Every Test and ODI cricketer beside his nearest twins in any era.', '4 • 1 4 • 1'),
     'grounds': ('grounds/', 'How does the ground really play?', 'Every ground with the players taken out, and its myths on trial.', '4 • 1 6 W •'),
     'world-cup': ('world-cup/', 'Who will win the 2027 World Cup?', 'Every side’s chances, and how unsure they are.', '4 1 W • 6 2'),
+    'greatest-matches': ('greatest-matches/', 'Which ball decided it?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
     'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),
     'sides': ('sides/', 'Which side was the greatest?', 'Every ODI and T20 league side, rated match by match against its own time.', '4 6 W 1 4 W'),
     'draft': ('draft/', 'You pick, they pick, then you play', 'Draft a T20 side from real players and play it ball by ball.', '1 6 • 4 W 6'),

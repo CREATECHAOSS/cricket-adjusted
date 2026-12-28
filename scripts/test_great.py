@@ -1,4 +1,6 @@
 """The Greatest Matches: the end of a chase, the race in a fourth innings, and the two tests on made-up matches."""
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -36,8 +38,8 @@ class End(unittest.TestCase):
     def test_race(self):
         r = np.random.default_rng(0)
         n = 40000
-        c = pd.DataFrame(dict(wkts=r.integers(0, 10, n), runs=r.choice([0, 1, 2, 4], n, p=[.7, .18, .05, .07]), extras=0, out=False))
-        c['out'] = (c.runs == 0) & (r.random(n) < .03)
+        c = pd.DataFrame(dict(wkts=r.integers(0, 10, n), runs=r.choice([0, 1, 2, 4], n, p=[.7, .18, .05, .07]), extras=0, gone=False))
+        c['gone'] = (c.runs == 0) & (r.random(n) < .03)
         P = race(c, 30)
         self.assertTrue((P[10, 1], P[10, 2]) == (.5, 0) and (P[:, 0] == 1).all())
         self.assertTrue((np.diff(P, axis=1) <= 1e-12).all() and (np.diff(P[:, 1:], axis=0) <= 1e-12).all())
@@ -84,6 +86,27 @@ class Nerve(unittest.TestCase):
         t = nerve.trial(nerve.edges(men(.3, 5), 3), 300)
         self.assertLess(t['p'], .01)
         self.assertAlmostEqual(t['spread'], .3, delta=.08)
+
+
+class Page(unittest.TestCase):
+    ROOT = Path(__file__).resolve().parents[1]
+
+    def test_the_files_and_the_page_agree(self):
+        r = subprocess.run(['node', 'scripts/test_great.js'], cwd=self.ROOT, capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.stdout.strip(), 'ok', r.stderr[-1500:])
+
+    def test_the_verdicts_follow_the_rules(self):
+        t, n = (json.loads((self.ROOT / f'data/greatest-matches/{f}.json').read_text(encoding='utf-8')) for f in ('test', 'nerve'))
+        fair = lambda z: all(v['miss'][1] <= 0 <= v['miss'][2] and (k == 'tight' or abs(v['miss'][0]) < 5) and v['slope'][1] <= 1 <= v['slope'][2] for k, v in z.items())
+        for g in ('T20', 'ODI'):
+            self.assertFalse(fair(t['first'][g]['zones']))                       # the first try failed, and the page says so
+            s = t['second'][g]
+            self.assertTrue(all(fair(s[k]['zones']) for k in ('fresh', 'page', 'final')))
+            self.assertTrue(all(v['lead'][0] > 0 for v in s['fresh']['zones'].values()))
+            self.assertTrue(all(s['page']['zones'][z]['lead'][1] > 0 for z in ('all', 'late')))
+        self.assertTrue(t['first']['TEST']['passed'])
+        self.assertEqual(len(n), 6)
+        self.assertGreater(min(x['p'] for x in n.values()), .05 / 6)             # Holm's first step: none passes
 
 
 if __name__ == '__main__':

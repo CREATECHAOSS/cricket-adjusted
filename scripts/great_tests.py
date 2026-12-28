@@ -18,7 +18,7 @@ NEAR, FAR = 50, 100                                  # runs wanted: all race und
 
 def read():
     d = pd.concat([pd.read_parquet(f) for f in sorted(LONG.glob('balls_*.parquet'))], ignore_index=True)
-    d['year'], d['out'] = d.date.str[:4].astype(int), d.kind.ne('')
+    d['year'], d['gone'] = d.date.str[:4].astype(int), d.kind.ne('')
     return d
 
 
@@ -27,7 +27,7 @@ def race(c, most=FAR):
     c = c[c.wkts < 10]
     t = np.minimum(c.runs + c.extras, 6).to_numpy()
     n = np.zeros((10, 2, 7))
-    np.add.at(n, (c.wkts.to_numpy(), c.out.to_numpy().astype(int), t), 1.)
+    np.add.at(n, (c.wkts.to_numpy(), c.gone.to_numpy().astype(int), t), 1.)
     n /= n.sum((1, 2), keepdims=True)
     P = np.zeros((11, most + 1))
     P[:, 0], P[10, 1] = 1, .5
