@@ -104,7 +104,7 @@
 .rv-pick input::placeholder{color:var(--color-fg);opacity:1}
 .rv-pick input:focus::placeholder{opacity:.45}
 .rv-set{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
-.rv-set select{height:42px;padding:0 10px;font-size:15px}
+.rv-set select{height:42px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg,#fff);color:inherit;font:400 15px var(--font-anthropic-sans)}
 .rv-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .rv-eg a{padding:8px 14px;border:1px solid var(--color-border-line);border-radius:19px;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-decoration:none}
 .rv-eg a:hover{border-color:var(--accent)}
@@ -124,8 +124,9 @@
 .rv-bar b{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--accent)}
 .rv-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--color-fg)}
 .rv .rv-key{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--color-fg-muted)}
+.rv-key span{display:inline-flex;align-items:center;gap:8px;margin-right:12px}
 .rv-key i{width:24px;height:9px;border-radius:5px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
-.rv-key u{width:2px;height:15px;margin-left:12px;background:var(--color-fg)}
+.rv-key u{width:2px;height:15px;background:var(--color-fg)}
 .rv-why{margin:14px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55;color:var(--color-fg-muted)}
 .rv-why li+li{margin-top:5px}
 .rv-next{display:grid;gap:14px;margin:18px 0 0;padding:0;list-style:none}
@@ -208,7 +209,7 @@
 </div>
 <script src="../assets/find-man.js?v=ddf258f8"></script>
 <script src="../assets/rivalry-core.js?v=d096a7ca"></script>
-<script src="../assets/rivalry.js?v=621dc60f"></script>
+<script src="../assets/rivalry.js?v=5095531c"></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ask/"><b>Got a question about cricket?</b> <small>Ask Cricket</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
 <footer class="site-foot">

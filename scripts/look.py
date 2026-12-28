@@ -891,7 +891,9 @@ def rivalry(page, shot):
     page.locator('#rv-year').select_option('2018')
     page.get_by_text('Virat Kohli faced').wait_for(timeout=60000)
     shot('met', full_page=True)
-    page.locator('#rv-fmt').select_option('T20')
+    page.get_by_role('link', name='Bradman v Warne').click()
+    page.get_by_text('never played at the same time').wait_for(timeout=60000)
+    page.locator('#rv-fmt').select_option('T20')              # before T20s were thought of
     page.get_by_text('Not enough to go on').wait_for(timeout=60000)
     shot('none')
 

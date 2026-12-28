@@ -27,7 +27,7 @@
     $('out').innerHTML = `<section class="tc-card"><h2 class="tc-h2">${link(a)} against ${link(b)}</h2><p class="rv-when">${name}, on neutral ground, ${m.year}</p>
       <p class="rv-big"><b>${C.num(m.runs.mu)}</b> runs off ${s.balls} balls, out <b>${C.times(w.mu)}</b></p>
       <ul class="rv-bars">${bar('Average', m.average, 0)}${bar('Runs per 100 balls', per, 0)}${bar('Balls per dismissal', out, 0)}</ul>
-      <p class="rv-key"><i></i>Range, right eight times in ten <u></u>An ordinary pair that year</p>
+      <p class="rv-key"><span><i></i>Range, right eight times in ten</span> <span><u></u>An ordinary pair that year</span></p>
       <p>Any one spell can go anywhere. Over ${s.balls} balls, eight times in ten he’d make ${C.span(m.runs.from, m.runs.to)} runs and be out ${C.span(w.from, w.to)} ${w.to === 1 && w.from === 1 ? 'time' : 'times'}.</p>
       <ul class="rv-why">${C.basis(d, a, b, s.fmt).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>
       <section class="tc-card"><h2 class="tc-h2">When they really met</h2>${(met ? C.met(d, r, a, b, s.fmt) : ['Their record could not be loaded. Reload the page to try again.']).map((t) => `<p>${esc(t)}</p>`).join('')}${r ? '<p class="rv-small">This isn’t used in the forecast above. In our test, what two men had done to each other before didn’t improve it.</p>' : ''}</section>`;
