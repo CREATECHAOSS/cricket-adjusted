@@ -28,7 +28,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from refresh_all import ROOT, published, read_disk  # noqa: E402
 
-PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'grounds/': 'grounds', 'getting-in/': 'all', 'one-cricket/': 'one_cricket', 'careers/': 'careers', 'rain/': 'all', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
+PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'grounds/': 'grounds', 'getting-in/': 'settle', 'one-cricket/': 'one_cricket', 'careers/': 'careers', 'rain/': 'rain', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
 
 
 def strict(text):

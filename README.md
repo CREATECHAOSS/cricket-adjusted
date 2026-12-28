@@ -27,7 +27,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners, The Ground Report, Greatest Sides, The Long Game and Myth Lab, which are rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except The Ground Report, which is rebuilt by hand, and pages that report a finished experiment, such as Myth Lab; each page says how far its matches run.
 
 ## Local preview
 
@@ -49,11 +49,21 @@ so they filter by team, era and minimums only.
 pip install -r requirements-refresh.txt
 python -m playwright install chromium   # once, for the browser check
 python scripts/refresh_all.py --dry-run # what is new? changes nothing in the repo
-python scripts/refresh_all.py           # about 20-25 minutes, 4 GB of memory
+python scripts/refresh_all.py           # about 25 minutes, 4 GB of memory
 python scripts/verify_refresh.py
 ```
 
 - **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
+- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday.
+
+  | Page | Every Monday |
+  |---|---|
+  | Match Winners, Greatest Sides, One Cricket, The Selectors, Getting In | rebuilt |
+  | Myth Lab, The Rain Rule, The Stat Machine | left alone: a verdict belongs to the matches it was tested on. The page shows the day they end |
+  | The Long Game | left alone: it learns a model for every year. The page shows the day its Tests end |
+  | Career Forecasts | left alone on purpose, so that its forecasts can be scored later |
+
+  To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players, and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
 - **`verify_refresh.py`** refuses NaN or Infinity, match counts or latest dates below the last commit's, a failing unit test, and any console error, failed download or blank view in headless Chromium. If Cricsheet really withdraws a match, use `--allow-fewer` (a tick box in the workflow).
 - **`data/refresh.json`** records counts and dates; `build.py` fills the `{{tests.through}}`-style tokens in `src/` from it.
 - **`data/baselines/`** (2.5 MB) freezes what Cricsheet doesn't have: Kaggle scorecards for older Tests and ODIs, Statsguru career figures, the supplemental Afghanistan matches and IPL salaries. `scripts/freeze_baselines.py` made it once and records how; the refresh never needs `raw/`.
@@ -92,9 +102,9 @@ Three things still need a person:
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
-| `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). By hand, not in the weekly refresh |
+| `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). By hand, not in the weekly refresh |
-| `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). By hand, not in the weekly refresh |
+| `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
@@ -106,8 +116,8 @@ Three things still need a person:
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
-| `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, run by hand: The Selectors (below) |
-| `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/settle.json` and `data/home/settle.svg`, run by hand: Getting In (below) |
+| `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below) |
+| `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
 | `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
@@ -556,7 +566,7 @@ python scripts/oracle.py test    --raw-dir raw --out DIR
 - **Ranges.** The 80% ranges held 80–86% of the time over the four counts and total runs on 2021–2026. Over whole careers they are too narrow in Tests (69%), so the page widens them there until four in five are inside.
 - **The years 2021–2026 are now used up.** A changed model needs debuts from 2027 on to be tested.
 
-The page is not part of the weekly refresh: its numbers stop at the date it shows. To rebuild it, with the Cricsheet ZIPs in `raw/`:
+The page is rebuilt every Monday with the settings above. To rebuild it by hand, with the Cricsheet ZIPs in `raw/`:
 
 ```
 python scripts/every_ball.py

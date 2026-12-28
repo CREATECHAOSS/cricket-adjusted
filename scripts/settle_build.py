@@ -162,7 +162,7 @@ def main(work, d):
     T = tables(d, m, S, who['comps'])
     T['base'] = round(T['base'] + float(mid + .5 * np.median(sd[keep]) ** 2), 5)
     speed = float(np.average(S.speed, weights=np.bincount(d['bat'][recent], minlength=n)))
-    out = dict(meta=dict(least=FIRST, men=len(rows), balls=int(len(d['t'])), innings=int(len(first)), years=[int(d['year'].min()), int(d['year'].max())], start=start, speed=round(speed, 4), spread=round(float(np.sqrt(m.S[0, 0])), 3)),
+    out = dict(meta=dict(least=FIRST, men=len(rows), balls=int(len(d['t'])), innings=int(len(first)), years=[int(d['year'].min()), int(d['year'].max())], last=str(np.datetime64('2000-01-01') + int(d['day'].max())), start=start, speed=round(speed, 4), spread=round(float(np.sqrt(m.S[0, 0])), 3)),
                curve=curve(d, m), pace=pace(cut(d, d['year'] >= 2017)), table=T, players=rows)
     os.makedirs('data/settle', exist_ok=True)
     json.dump(out, open('data/settle/settle.json', 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, separators=(',', ':'))
@@ -173,7 +173,7 @@ def main(work, d):
     x = dict(slot=np.where(p == 2, 1, p), bat=s, over=np.array([start[q] for q in p]), down=p - 2, inn=np.zeros(5, int), need=np.zeros(5, 'float32'),
              comp=np.r_[np.full(4, who['comps'].index('IPL')), len(who['comps']) - 1], ground=np.zeros(5, 'float32'), pitch=np.zeros(5, 'float32'))
     V = ahead(*journey(S, m, x, own=a[s] + .5 * np.median(sd[keep]) ** 2))
-    json.dump({who['names'][s[j]]: [round(float(v), 3) for v in V[j, [0, 10, 30]]] for j in range(4)}, open('scripts/settle_fixture.json', 'w', newline='\n'))
+    json.dump({who['names'][s[j]]: [round(float(v), 3) for v in V[j, [0, 10, 30]]] for j in range(4)}, open('data/settle/fixture.json', 'w', newline='\n'))
 
 
 def picture():
