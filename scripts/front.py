@@ -118,7 +118,7 @@ def finish(page, ver):
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
 
-def arms_words(c, r):
+def arms_words(c, r, frozen):
     """What The Arms Race says in words, from its own files (check.json, race.json)."""
     w, f, i = c['why'], c['forecast'], c['impact']
     p, h, n = w['parts'], c['where'], lambda x, k=1: f'{abs(x):.{k}f}'
@@ -126,8 +126,12 @@ def arms_words(c, r):
     good, (y, many, a, b, top, mean) = [k for k, v in f.items() if v['passed']], r['big'][-1]
     word = lambda k: sum(t['word'] == k for t in r['ideas'])
     three = r['big'][-3:]
+    end = [q for q in frozen['rows'] if q[2] == 2029]
+    level = sum(q[3] <= q[6] <= q[5] for q in end)
+    assert level > .75 * len(end)
     return dict(
         lead=f"A T20 innings from 2024 to 2026 brought {20 * p['all']['size']:.0f} more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.",
+        level=f"Does it level off? It may. In {level} of our {len(end)} forecasts for 2029, the figure for 2026 lies inside the range, so neither a further climb nor a halt can be ruled out.",
         why=f"The rise was {20 * p['all']['size']:.0f} runs an innings ({20 * p['all']['low']:.0f} to {20 * p['all']['high']:.0f}). The same men at the same grounds account for about {20 * p['same risk']['size']:.0f}; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.",
         early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs. He used to score {sum(h['before'][:10]):.1f} off them, and now scores {sum(h['after'][:10]):.1f}.",
         sixes=f"Sixes brought {h['kind']['Sixes']:.0f} more runs an innings and fours {h['kind']['Fours']:.0f} more. Runs between the wickets fell by {n(h['kind']['Run'], 0)}.",

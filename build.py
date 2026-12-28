@@ -330,7 +330,7 @@ def arms_page(body, repo):
     for asset in ('assets/theme.css', 'assets/arms.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     c, r = (json.load(open(f'data/arms-race/{f}.json', encoding='utf-8')) for f in ('check', 'race'))
-    for k, v in front.arms_words(c, r).items():
+    for k, v in front.arms_words(c, r, json.load(open('data/ledger/frozen/t20-pace-2026.json', encoding='utf-8'))).items():
         body = body.replace('{{AR_%s}}' % k.upper(), str(v))
     body = body.replace('{{AR_REPO}}', repo)
     files = dict(seasons='data/arms-race/seasons.json', race='data/arms-race/race.json', check='data/arms-race/check.json', frozen='data/ledger/frozen/t20-pace-2026.json')
