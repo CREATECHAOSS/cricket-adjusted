@@ -156,6 +156,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `gloves_data.py`, `gloves_who.py`, `gloves_model.py`, `gloves_after.py` (+ `test_gloves.py`) | `data/gloves/`: who kept wicket, whether his catches, stumpings and byes last, and keepers' batting by decade. Tried, not published. Run by hand |
 | `burnout_data.py`, `burnout.py` (+ `test_burnout.py`) | `data/burnout/check.json`: workload, form and absence, tried and failed. Run by hand |
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
@@ -775,6 +776,58 @@ python -m unittest discover -s scripts -p "test_sides.py"
 - **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
+### The Gloves: what is a keeper worth behind the stumps? Scorecards can't say
+
+`scripts/gloves_model.py` asked on 28 December 2026 whether a wicketkeeper's catches, stumpings and byes tell you what he will do next. **Seven of nine trials failed, and the other two passed by the letter with nothing to show, so there is no page.** The rule was committed before any keeper's figure was worked out. Settings were chosen on 2010 to 2017, and 2018 to 2026 was looked at once.
+
+**Missed chances aren't in the data.** No dropped catch or missed stumping is on file. A man with few catches may have dropped some or been given few.
+
+**Who kept?** No scorecard we have says, so `gloves_who.py` works it out from each man's other matches, never the match itself. A stumping gives the keeper away, and on those matches it was right 98% of the time in Tests, 99% in ODIs and 98% in T20s. The unsure ones were left out: 9%, 10% and 22% of team sheets.
+
+**The test.** Each count was forecast from the balls bowled, the bowler, pace or spin, the batter, the stage of the innings, the ground, the competition and the year. Then his keeper's figure was added. It had to beat "every keeper is the same" in his later matches, and with bowlers he had never kept to, and do no worse than a figure for the whole side.
+
+| | Matches | Gain in log likelihood × 1,000 a match | 90% range | Passed |
+|---|---|---|---|---|
+| Tests, catches | 362 | +0.81 | −2.41 to +4.49 | no |
+| Tests, stumpings | 362 | −1.51 | −3.39 to +0.31 | no |
+| Tests, byes | 362 | −48.54 | −117.87 to +19.55 | no |
+| ODIs, catches | 714 | +0.21 | +0.01 to +0.46 | by the letter |
+| ODIs, stumpings | 714 | +0.67 | −1.05 to +2.78 | no |
+| ODIs, byes | 714 | −0.63 | −10.41 to +11.57 | no |
+| T20s, catches | 5,725 | +0.08 | +0.02 to +0.15 | by the letter |
+| T20s, stumpings | 5,725 | −0.40 | −0.76 to −0.08 | no |
+| T20s, byes | 5,725 | +2.74 | −1.76 to +7.65 | no |
+
+- **The two that passed can't tell any two men apart.** Practice chose the smallest gap it was allowed for both. No keeper's figure in ODIs strays more than 1.2% from the average, or 1.5% in T20s, and each has a range of about 3% either way. Not one of 56 ODI and 199 T20 keepers is clear of the average. With nine tries, about one lucky pass is no surprise.
+- **This does not show that keepers are equal.** We planted gaps of a known size and ran the test again, 10 times each (5 in T20s). With keepers typically 10% apart in catches it passed 1 time in 10 in Tests and in ODIs, and 1 in 5 in T20s. Even at 20% apart it passed 4 in 10 in Tests, 2 in 10 in ODIs and all 5 in T20s. So T20 keepers probably aren't 20% apart in catches. Nothing smaller, and nothing in Tests or ODIs, can be ruled out.
+- **So we name nobody.** Whether Foakes's hands are worth more than Pant's isn't something these records can answer.
+
+**The bat is another matter.** Keepers' averages beside the specialist batters in the same matches (men who usually bat in the first six):
+
+| | Keepers | Specialist batters | Keepers' share (90% range) |
+|---|---|---|---|
+| Tests, 1980s | 23.2 | 38.0 | 61% (51 to 71) |
+| Tests, 1990s | 28.6 | 37.2 | 77% (70 to 84) |
+| Tests, 2000s | 32.7 | 40.1 | 82% (73 to 90) |
+| Tests, 2010s | 34.5 | 39.6 | 87% (81 to 93) |
+| Tests, 2020s | 33.9 | 36.1 | 94% (86 to 101) |
+| ODIs, 1980s | 21.5 | 27.6 | 78% (63 to 96) |
+| ODIs, 1990s | 25.4 | 29.4 | 86% (77 to 96) |
+| ODIs, 2000s | 30.7 | 30.7 | 100% (90 to 108) |
+| ODIs, 2010s | 36.5 | 34.1 | 107% (96 to 117) |
+| ODIs, 2020s | 37.7 | 35.4 | 106% (95 to 117) |
+
+In the 1960s it was 63% in Tests, in the 1970s 71%. So the climb starts in the 1990s and is still going, and in ODIs keepers caught up in the 2000s. Some Test averages while keeping, with the specialists of their time in brackets: Alan Knott 32.8 (38.2), Ian Healy 27.4 (37.5), Jack Russell 27.1 (37.7), Adam Gilchrist 47.6 (39.5), MS Dhoni 37.7 (40.8), Rishabh Pant 44.9 (36.3), Ben Foakes 30.4 (37.0). Where every ball isn't on file, the keeper is taken to be the man with the most stumpings a match, which agrees with the surer method 94% of the time.
+
+**Was it worth it?** We can only give the price. Going from the 1980s' share to today's is worth about 19 runs a Test (12 to 26) at today's scores. A wicket costs about 30 runs, so a side would have to lose about 0.6 more wickets a Test through worse keeping to be no better off, about one in every 5 of the catches a keeper takes. We can't say whether sides lost that much, because the misses aren't recorded.
+
+**What would change it:** a record of every chance, taken or missed. More matches of the same scorecards would help only slowly.
+
+```bash
+python scripts/heavy.py scripts/gloves_data.py && python scripts/heavy.py scripts/gloves_who.py
+python scripts/heavy.py scripts/gloves_model.py final
+```
 
 ### Burnout: does bowling too much ruin fast bowlers? Match records can't show it
 
