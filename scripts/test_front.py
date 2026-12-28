@@ -64,7 +64,7 @@ class Results(unittest.TestCase):
         self.assertIn(r['big'], words(page('careers/index.html')))
 
     def test_most_wins_is_the_top_of_match_winners(self):
-        js = ("const C = require('./assets/wins-core.js'), g = C.load(require('./data/wins/players.json')), r = C.board(g, {list: 'careers', view: 'ALL', w: 1})[0];"
+        js = ("const C = require('./assets/wins-core.js'), g = C.load(require('./assets/unpack.js')(require('./data/wins/players.json'))), r = C.board(g, {list: 'careers', view: 'ALL', w: 1})[0];"
               "console.log(JSON.stringify([r.m.name, r.wins, r.half]))")
         name, wins, half = json.loads(subprocess.run(['node', '-e', js], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
         r = self.r['wins']
