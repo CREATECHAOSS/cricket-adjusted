@@ -127,6 +127,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
 | `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
@@ -613,6 +614,30 @@ python -m unittest discover -s scripts -p "test_sides.py"
 - **Even the right peak isn't enough.** Rises planted on the real fixture list are recovered, give or take 1.8 runs a decade. When out-of-form men are dropped, as they are in life, the method finds 4.5 to 5.5 runs a decade too many.
 
 Anything that puts players of different eras in one match has to let the reader choose how much the standard rose.
+
+### The Time Machine: what would Bradman average today? Nobody can say
+
+`scripts/time_machine.py` tried the Era Ladder's question again on 28 December 2026, with bowlers as well, true ages and a better answer to dropped men. **It failed its rules, so there is no page.** The rules were committed before the real answer was looked at.
+
+**What was new.** A man's talent is drawn from his generation, and short careers are kept in. In made-up histories that cuts the false rise caused by dropping men to about 1.4 runs a decade, which is then taken off. The best age was allowed to be anything from 26 to 32.
+
+**Made-up histories.** 200 of them, with a rise of 0 to 3 runs a decade planted. The rule was a smaller typical miss than "the standard never changes".
+
+| How far back | Typical miss, runs an out | "Never changes" | If told the best age | 80% ranges held |
+|---|---|---|---|---|
+| 10 years | 2.4 | 2.0 | 1.6 | 69% |
+| 20 years | 4.4 | 3.5 | 2.8 | 76% |
+| 30 years | 6.5 | 5.0 | 3.9 | 76% |
+
+It misses by more than saying nothing changed. Told the best age, it would win. So what's missing is one fact that no scorecard holds.
+
+**The real answer is too wide to use.** Batting's standard against today's, runs an out, 80% range: 20 years ago -7 to +13; 50 years ago -17 to +33; 100 years ago -34 to +65. If batters are at their best at 26, the standard of 50 years ago was 33 runs higher than today's; if at 32, 15 lower. Bowling's range for 50 years ago is -1 to +28.
+
+- **Bridges between real players can't settle it.** We hid long careers from their tenth year on and forecast them through everybody else. The forecasts are the same to the last decimal whichever best age is assumed, so even a perfect score would prove nothing about the trend. They also did no better than supposing a man stays where he stood.
+- **Nobody links 30 years**, so that distance can't be checked on real men at all.
+- **One mistake was put right after the look.** The first bridges pulled men with short starts towards the wrong average. Both versions are in `data/time-machine/check.json`, and both fail.
+
+**What would change it:** a measure of skill that doesn't depend on the opposition, such as ball speed or reaction time, kept over many years. More matches won't help.
 
 ### Living Talent: moving ratings don't predict better
 
