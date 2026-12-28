@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Road to the Final: who will play for the 2027 Test Championship?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who will play for the Test Championship?">
+<meta property="og:description" content="Every side’s chance of the 2027 final. Set the results and see it change.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/wtc/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/wtc.png?v=c74ac264">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who will play for the Test Championship: Every side’s chance of the 2027 final. Set the results and see it change.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every side’s chance of reaching the 2027 World Test Championship final, how much each Test left matters, and a what-if: set the results and see the table and the chances change.">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<script>window.WTC_DATA = '../data/wtc/live.json?v=090907bc';</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../wtc/" aria-current="page">The Road to the Final <small>Who will play for the Test Championship?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Road to the Final: the World Test Championship played out, drawn by assets/wtc.js from data/wtc/ (scripts/wtc.py). The rule is in scripts/wtc_model.py. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.wt{display:flex;flex-direction:column;gap:44px}
+.wt [hidden]{display:none!important}
+.wt-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wt-sec p{max-width:68ch;line-height:1.6;margin:0}
+.wt h3{margin:0;font:600 18px/1.3 var(--font-anthropic-serif)}
+.wt-scroll{overflow-x:auto}
+.wt table{width:100%;border-collapse:collapse;font-size:15px}
+.wt th,.wt td{padding:11px 14px 11px 0;border-bottom:1px solid var(--color-border-line);text-align:left;font-variant-numeric:tabular-nums}
+.wt thead th{font-size:13.5px;font-weight:600;color:var(--color-fg-muted);vertical-align:bottom}
+.wt tbody th{font-weight:600}
+.wt td small,.wt th small{display:block;font-size:13px;font-weight:400;color:var(--color-fg-muted)}
+.wt .is-n{text-align:right}
+.wt tr.is-cut>*{border-bottom:2px solid var(--accent)}
+.wt-bar{display:grid;grid-template-columns:64px minmax(80px,1fr);gap:10px;align-items:center;font-weight:600}
+.wt-bar i{display:block;height:10px;border-radius:3px;background:var(--accent);min-width:1px}
+.wt-what{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px 44px;align-items:start}
+.wt-panel{position:sticky;top:20px;display:grid;gap:12px;padding:20px 22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);z-index:2}
+.wt-panel table{font-size:14.5px}
+.wt-panel th,.wt-panel td{padding:8px 10px 8px 0}
+.wt-panel td:last-child,.wt-panel th:last-child{padding-right:0}
+.wt-up{color:var(--color-ok)}.wt-down{color:var(--color-bad)}
+.wt-series{display:grid;gap:2px}
+.wt-series+.wt-series{margin-top:26px}
+.wt-test{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;align-items:center;padding:10px 0;border-bottom:1px solid var(--color-border-line);line-height:1.4}
+.wt-test small{display:block;font-size:13px;color:var(--color-fg-muted)}
+.wt-pick{display:grid;grid-template-columns:112px 76px 112px;gap:5px}
+.wt-pick button,.wt-reset{min-height:46px;padding:4px 8px;border:1px solid var(--color-border-line);border-radius:8px;background:transparent;color:var(--color-fg);font:500 13.5px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.wt-pick button small{font-weight:400}
+.wt-pick button:hover,.wt-reset:hover{border-color:var(--accent)}
+.wt-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--color-bg)}
+.wt-pick button[aria-pressed="true"] small{color:inherit}
+.wt-reset{border-radius:999px;padding:0 16px;justify-self:start}
+.wt-reset:disabled{opacity:.45;cursor:default}
+.wt-key{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.wt-key li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 30px;padding:16px 0;border-bottom:1px solid var(--color-border-line);line-height:1.5}
+.wt-key b{font-weight:600}
+.wt-key small{display:block;color:var(--color-fg-muted);font-size:13.5px}
+.wt-key i{display:block;height:8px;border-radius:3px;background:var(--accent);margin-top:8px}
+.wt-key p+p{margin-top:4px}
+.wt-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.wt-svg text{fill:var(--color-fg-muted);font:400 13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.wt-svg .is-name{font-weight:600;fill:var(--color-fg)}
+.wt-read{min-height:3.2em}
+.wt details>summary{min-height:44px;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}
+.wt details>summary::-webkit-details-marker{display:none}
+.wt details>summary::before{content:"";flex:none;border-left:9px solid var(--accent);border-block:5.5px solid transparent}
+.wt details[open]>summary::before{transform:rotate(90deg)}
+.wt-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.6;max-width:70ch}
+@media (max-width:940px){.wt-what{grid-template-columns:minmax(0,1fr)}.wt-panel{order:-1;top:0}}
+@media (max-width:640px){
+  .wt th,.wt td{padding-right:10px}
+  .wt-hide{display:none}
+  .wt-bar{grid-template-columns:minmax(0,1fr);gap:5px}
+  .wt-test{grid-template-columns:minmax(0,1fr)}
+  .wt-pick{grid-template-columns:1fr 76px 1fr}
+  .wt-panel{padding:12px 14px;gap:6px;margin-inline:-4px;box-shadow:0 8px 18px -12px rgba(0,0,0,.4)}
+  .wt-panel th,.wt-panel td{padding:5px 8px 5px 0}
+  .wt-key li{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+</style>
+
+<div class="tc wt" data-theme="editorial" id="wt">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Road to the Final · Tests begun by 17 December 2026</p>
+    <h1 class="tc-title">Who will play for the Test Championship?</h1>
+    <p class="tc-lede">The top two sides meet at The Oval, London, in June 2027. We played out the Tests still to come 200,000 times. <b>South Africa have a 92% chance of getting there, New Zealand 64%, Australia 36% and India 9%.</b></p>
+  </header>
+  <p class="tc-note" id="wt-wait" role="status">Loading the table…</p>
+
+  <section class="wt-sec" id="wt-race" hidden>
+    <h2 class="tc-h2">The table, and where it may end</h2>
+    <p>Sides are ranked by the share of possible points they’ve won: 12 for a win, 4 for a draw. The likely finish holds 8 times in 10.</p>
+    <div class="wt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n wt-hide">Won, drawn, lost</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Likely finish</th><th scope="col">Reach the final</th><th scope="col" class="is-n">Win it</th></tr></thead><tbody id="wt-rows"></tbody></table></div>
+    <p class="tc-note" id="wt-pairs"></p>
+  </section>
+
+  <section class="wt-sec" id="wt-key" hidden>
+    <h2 class="tc-h2">The Tests that decide it</h2>
+    <p>How far one result in each series moves everybody’s chance of the final, biggest first.</p>
+    <ol class="wt-key" id="wt-key-list"></ol>
+  </section>
+
+  <section class="wt-sec" id="wt-if" hidden>
+    <h2 class="tc-h2">Set the results yourself</h2>
+    <p>Press a result and the rest is played out again. Each button shows the chance of that result today. Press it again to undo it.</p>
+    <div class="wt-what">
+      <div id="wt-tests"></div>
+      <div class="wt-panel" aria-live="polite">
+        <table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n">Points won</th><th scope="col" class="is-n">Final</th><th scope="col" class="is-n">Change</th></tr></thead><tbody id="wt-now"></tbody></table>
+        <button type="button" class="wt-reset" id="wt-reset" disabled>Clear all</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wt-sec" id="wt-story" hidden>
+    <h2 class="tc-h2">How the race has moved</h2>
+    <p>Each side’s chance of the final at the start of every month, from what was known then. We worked these out afterwards.</p>
+    <div id="wt-chart"></div>
+    <p class="tc-note wt-read" id="wt-read" role="status"></p>
+  </section>
+
+  <section class="wt-sec" id="wt-good">
+    <h2 class="tc-h2">Is it any good?</h2>
+    <p>We stopped each of the last three championships when a quarter, half, three quarters and nine tenths of its Tests had been played, and used only what was known then. The rule was written before we looked. Our chances of reaching the final were closer to what happened than two simple guesses, in all three.</p>
+    <div class="wt-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Championship</th><th scope="col" class="is-n">Ours</th><th scope="col" class="is-n">All sides equal</th><th scope="col" class="is-n">The table as it stood</th></tr></thead><tbody><tr><th scope="row">2019-21</th><td class="is-n">0.069</td><td class="is-n">0.085</td><td class="is-n">0.095</td></tr><tr><th scope="row">2021-23</th><td class="is-n">0.039</td><td class="is-n">0.085</td><td class="is-n">0.127</td></tr><tr><th scope="row">2023-25</th><td class="is-n">0.053</td><td class="is-n">0.099</td><td class="is-n">0.127</td></tr><tr><th scope="row">All three</th><td class="is-n">0.054</td><td class="is-n">0.089</td><td class="is-n">0.116</td></tr></tbody></table></div>
+    <p class="tc-note">The mean squared miss: 0 is perfect, and lower is better.</p>
+    <p><b>Three championships are few.</b> The better evidence is the odds for single Tests, which come from <a href="../ledger/">The Ledger</a> and were tested on 237 Tests. The chance of winning the final can’t be tested beyond that.</p>
+  </section>
+
+  <section class="wt-sec">
+    <h2 class="tc-h2">What it knows, and what it doesn’t</h2>
+    <ul class="wt-facts">
+      <li><b>The odds of a Test</b> come from past results, who is at home and how often Tests are drawn there. A side that wins gets stronger for its next Test. It doesn’t know who is injured or picked.</li>
+      <li><b>Results</b> are from the scorecards this site uses. Our table was checked against the published one, and matched it.</li>
+      <li><b>Points docked for slow over rates:</b> Pakistan 24, Sri Lanka 15, England 14 and West Indies 2. Each has a notice from the ICC. We can’t foresee more, and one over costs a point.</li>
+      <li><b>Fixtures and points docked</b> were last checked on 28 December 2026 against <a href="https://en.wikipedia.org/wiki/2025%E2%80%932027_World_Test_Championship">Wikipedia’s page</a>, which cites the ICC and ESPNcricinfo. Pakistan v New Zealand had no dates or grounds yet, so we put it last.</li>
+      <li><b>If sides finish level,</b> series won decide it, then points won away. The last tie-breaker is the ICC’s ranking, and we use our own rating for that.</li>
+      <li><b>If the final is drawn</b> the title is shared. That happens in about 14% of our finals and isn’t counted as winning it.</li>
+      <li><b>A frozen copy</b> of the forecast of 28 December 2026 is in <a href="../ledger/#wtc-2027">The Ledger</a>, to be marked after the final. This page moves every Monday, and that copy never does.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/wtc-core.js?v=dde76c1c"></script>
+<script src="../assets/wtc.js?v=d762a5af"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ledger/"><b>Are our forecasts any good?</b> <small>The Ledger</small></a><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+</footer>
+</main>
+</body>
+</html>
