@@ -28,7 +28,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from refresh_all import ROOT, published, read_disk  # noqa: E402
 
-PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'myths/': 'myths', 'wins/': 'wins', 'one-cricket/': 'one_cricket', 'rain/': 'all', 'nerds/': 'all'}   # page -> its date in facts
+PAGES = {'': 'all', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'mystery/': 'tests', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'getting-in/': 'all', 'one-cricket/': 'one_cricket', 'careers/': 'careers', 'rain/': 'all', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
 
 
 def strict(text):
@@ -176,33 +176,54 @@ def walk(page, name):
     return blank, views
 
 
-def check_browser():
+def open_page(name, root):
+    """Opens one page in a browser of its own and walks it. Returns what went wrong, and how many views it opened."""
     from playwright.sync_api import sync_playwright
+    errors, views = [], 0
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            page = browser.new_page(viewport=dict(width=1280, height=900))
+            page.on('console', lambda m: m.type == 'error' and errors.append(f'console: {m.text}'))
+            page.on('pageerror', lambda x: errors.append(f'script error: {x}'))
+            page.on('requestfailed', lambda r: errors.append(f'failed: {r.url} ({r.failure})'))
+            page.on('response', lambda r: r.status >= 400 and errors.append(f'HTTP {r.status}: {r.url}'))
+            page.goto(root + name, wait_until='load')
+            blank, views = walk(page, name)
+            errors += blank
+            if page.locator('#dashboard-notice:not([hidden])').count():
+                errors.append('the "data could not load" notice is showing')
+        except Exception as e:             # a missing control or a timeout is a failure of this page, not of the script
+            log = [x.strip(' -') for x in str(e).splitlines() if x.strip()]
+            errors.append('; '.join(dict.fromkeys(log[:1] + log[1:][-6:]))[:700])      # the end of Playwright's log says what was in the way
+        finally:
+            browser.close()
+    return list(dict.fromkeys(errors)), views
+
+
+def in_time(command, limit, goes=2):
+    """Runs a command that prints JSON. A page can freeze its browser, which Playwright waits on for ever, so a slow one is stopped and tried once more."""
+    for go in range(goes):
+        try:
+            r = subprocess.run(command, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=limit, cwd=ROOT)
+        except subprocess.TimeoutExpired:
+            continue
+        try:
+            return (*json.loads(r.stdout), go)
+        except ValueError:
+            return ['; '.join(r.stderr.splitlines()[-3:]) or 'no answer'], 0, go
+    return [f'froze: nothing within {limit}s, {goes} times'], 0, goes
+
+
+def check_browser(limit=150):
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     root, bad, seen = f'http://127.0.0.1:{server.server_port}/', [], []
     try:
-        with sync_playwright() as p:
-            for name in PAGES:
-                browser = p.chromium.launch()      # a new browser per page, so memory is handed back in between
-                try:
-                    page, errors = browser.new_page(viewport=dict(width=1280, height=900)), []
-                    page.on('console', lambda m, e=errors: m.type == 'error' and e.append(f'console: {m.text}'))
-                    page.on('pageerror', lambda x, e=errors: e.append(f'script error: {x}'))
-                    page.on('requestfailed', lambda r, e=errors: e.append(f'failed: {r.url} ({r.failure})'))
-                    page.on('response', lambda r, e=errors: r.status >= 400 and e.append(f'HTTP {r.status}: {r.url}'))
-                    page.goto(root + name, wait_until='load')
-                    blank, views = walk(page, name)
-                    errors += blank
-                    if page.locator('#dashboard-notice:not([hidden])').count():
-                        errors.append('the "data could not load" notice is showing')
-                    seen.append(f'{name.strip("/") or "home"} {views}')
-                except Exception as e:             # a missing control or a timeout is a failure of this page, not of the script
-                    log = [x.strip(' -') for x in str(e).splitlines() if x.strip()]
-                    errors.append('; '.join(dict.fromkeys(log[:1] + log[1:][-6:]))[:700])      # the end of Playwright's log says what was in the way
-                finally:
-                    browser.close()
-                bad += [f'{name or "home"} {e}' for e in dict.fromkeys(errors)]
+        for name in PAGES:                         # one process and one browser per page, so memory is handed back in between
+            errors, views, again = in_time([sys.executable, __file__, '--page', name, root], limit)
+            seen.append(f'{name.strip("/") or "home"} {views}' + (' (froze once)' if again == 1 else ''))
+            bad += [f'{name or "home"} {e}' for e in errors]
     finally:
         server.shutdown()
         server.server_close()
@@ -215,7 +236,11 @@ def main(argv=None):
     ap.add_argument('--allow-fewer', action='store_true', help='warn, instead of failing, when a count went down')
     ap.add_argument('--base', default='HEAD', help='commit whose data the counts are compared with')
     ap.add_argument('--jobs', type=int, default=4, help='test files run at once')
+    ap.add_argument('--page', nargs=2, metavar=('NAME', 'ROOT'), help=argparse.SUPPRESS)      # one page, for check_browser
     a = ap.parse_args(argv)
+    if a.page:
+        print(json.dumps(open_page(*a.page)))
+        return 0
     checks = [('Data', lambda: check_data(a.base)), ('Counts', lambda: check_counts(a.base)), ('Stamps', check_stamps),
               ('Tests', lambda: check_tests(a.jobs))]
     if not a.no_browser:

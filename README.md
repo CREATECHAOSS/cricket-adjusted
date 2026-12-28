@@ -6,7 +6,9 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
+- **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
 - **The Last Over** (`last-over/`): a game. Take over a real IPL chase that came down to its last over and bat it yourself in the 3D stadium: pick a gap, time the shot, and compare with what really happened. Or bowl it: pick the ball and the field, and let go at the right moment against a batter who learns. One over a day is the same for everybody.
@@ -16,11 +18,15 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
+- **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
+- **The Long Game** (`long-game/`): the odds of a win, a draw and a defeat after every over of 904 Tests, the greatest turnarounds and escapes, the players who moved a match most, and odds for any position.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
+- **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
+- **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners and Myth Lab, which are rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners, Greatest Sides, The Long Game and Myth Lab, which are rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -86,15 +92,20 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). By hand, not in the weekly refresh |
+| `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). By hand, not in the weekly refresh |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
+| `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
+| `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, run by hand: The Selectors (below) |
+| `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/settle.json` and `data/home/settle.svg`, run by hand: Getting In (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -398,6 +409,38 @@ python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --seco
 python -m unittest discover -s scripts -p "test_wins.py"
 ```
 
+### Greatest Sides
+
+`scripts/sides.py` gives every men's side a strength that moves after each match, in Tests, ODIs, T20Is and eleven T20 leagues. **ODIs and leagues passed the test and are on the page. Tests and T20Is failed and are not.**
+
+- **The rating** is a Kalman filter. What it tracks: each side's strength, one home edge for the game and one more for each country, and how much the records of the men picked count. After a match all of them move by the gap between the result with its margin and what was expected. Margins are a share of a win, priced as in Match Winners. Tests also need the odds of a draw, which follow how often matches were drawn lately, in the game and in that country.
+- **Who is in it.** Every national side in ODIs (29) and T20Is (110), full member or not, with the Afghanistan matches Cricsheet withholds. Franchises that were sold and renamed start afresh, except the IPL's plain renamings.
+- **What it can't say.** Strength is against a side's own time only, as in the Era Ladder below. The page never sets sides of different years against each other.
+- **Ranges.** Tuning on results fixes the ratio of the filter's noises, not their size, so the raw ranges were too wide (by about 13% in ODIs, and nearly twice in the leagues). They are scaled to the size of the real misses. Ratings and odds don't change.
+
+**The test** (`scripts/sides_check.py`; every figure is in `data/sides/check.json`). Settings were chosen on the years before 2021 (2023 for T20Is). The rule was committed, then the later matches were looked at once. A group passes if (1) its log loss is below a plain Elo's and below home advantage alone, on both sets of years, and also on closer matches only: between full members in T20Is, and without the Syed Mushtaq Ali Trophy in the leagues; (2) over all the years the 90% range of its lead over Elo is above 0; (3) its odds are honest, needing a stretch of between .8 and 1.25. Elo's step, home edge and start for newcomers were tuned on the same years.
+
+| Log loss × 1,000, newest matches | Matches | Home only | Elo | Rating | Lead over Elo (90% range) | |
+|---|---|---|---|---|---|---|
+| ODIs, 2021–26 | 713 | 678.0 | 592.2 | **587.3** | 4.9 (−3.5 to 13.4) | **passed** |
+| T20 leagues, 2021–26 | 2,964 | 691.4 | 677.6 | **671.8** | 5.8 (2.4 to 9.3) | **passed, narrowly** |
+| – without Syed Mushtaq Ali | 2,562 | 691.3 | 685.3 | 684.8 | 0.6 (−3.0 to 4.3) | level with Elo |
+| Tests, 2021–26 | 243 | 976.3 | 889.3 | 892.6 | −3.3 (−19.5 to 12.8) | **failed** (1) |
+| T20Is, 2023–26 | 1,991 | 689.2 | 564.2 | 499.3 | 65.0 (56.8 to 72.9) | **failed** (3) |
+
+- **The league gain comes mostly from the Syed Mushtaq Ali Trophy**, whose 38 state sides are very unequal. In the other ten leagues the rating is level with Elo and a little better than home advantage. League sides change too much, and are too close, for past results to say much.
+- **ODIs**: the lead on the newest matches alone could be luck. Over all 4,674 matches from 1980 on it is 8.6 (5.5 to 11.6).
+- **Tests** led by 15.5 (10.5 to 20.6) on 1901 to 2020 and then lost the last look. With 243 matches that could be bad luck, but the rule had no second look, so there is none.
+- **T20Is** beat Elo by far, but favourites won more often than the odds said: the best stretch was 1.5. The tuning years held half as many matches with an associate in them (792 against 1,653), and those are the most unequal. Next try: a new rule for odds in unequal matches, judged only on matches from 2027 on.
+
+```sh
+python scripts/heavy.py scripts/wins_data.py           # Tests come from here
+python scripts/heavy.py scripts/sides_data.py odi      # and t20: every national side, in .refresh/sides
+python scripts/heavy.py scripts/sides_check.py         # the years for tuning; --final wrote data/sides/check.json
+python scripts/heavy.py scripts/sides.py               # data/sides/odi.json and leagues.json, under a minute
+python -m unittest discover -s scripts -p "test_sides.py"
+```
+
 ### Era Ladder: why there is no all-time standard
 
 `scripts/era_ladder.py` asks whether overlapping Test careers can show how much the standard of batting has risen since 1877. **They can't**, so no era rating is published. (Audit only: it writes nothing.)
@@ -469,6 +512,39 @@ python scripts/one_cricket_page.py                  # data/one-cricket/bowlers.j
 python scripts/one_cricket_backtest.py bowl final save        # bat or bowl; add phase or style; without final, the 2012-2020 debuts
 ```
 
+### Career Forecasts: runs pass, wickets and hundreds don't
+
+`careers/` plays every active man's career forward 4,000 times: how many more runs he is likely to make, the range, when he may stop, and which run records may fall.
+
+**The model** (`scripts/careers.py`). At each year-end a man has a state: his age, how much of his side's cricket he played in each of the last three years, how long he has been out, and his runs and wickets a match against the average man of the day. Small regressions, learned from every man-year on file by then, take him on a year: is he picked, in how many matches, how many runs. Nobody is told to retire. A true level of runs is drawn once for each future and lasts, fading with age. How many matches each side plays is drawn from how past years differed from the years before. T20Is are young, so ODIs help say how men come, stay and go. Data: every Test and ODI scorecard, T20Is between full members and at World Cups, and birth dates already in the repo or `raw/historical/`.
+
+**The test** (`scripts/careers_test.py`, results in `data/careers/tests/`). Settings were chosen on cut-offs from 1985 to 2003, with results to 2010 (T20Is: 2010, with results to 2014). The rule was then committed (`dfc11d8`) before any forecast from the end of 2010, 2014 or 2018 was scored against the end of 2026. The guesses to beat: recent runs a year times the usual years left at that age, and recent runs a year times what men of that age went on to add.
+
+| Typical miss | Men | Usual years left | Men of that age | Model | 80% range held | |
+|---|---|---|---|---|---|---|
+| Runs, Tests | 764 | 633 | 621 | 566 | 87% | published |
+| Runs, ODIs | 1,062 | 518 | 551 | 485 | 87% | published |
+| Runs, T20Is (2014 and 2018) | 565 | 282 | – | 259 | 76% | published, no odds |
+| Wickets, Tests | 764 | 18.9 | 18.8 | 18.2 | 85% | **failed** |
+| Wickets, ODIs | 1,062 | 13.9 | 14.0 | 13.1 | 91% | **failed** |
+| Wickets, T20Is | 565 | 9.6 | – | 9.8 | 80% | **failed** |
+
+- **Wickets.** In Tests the lead over the simple guesses could be luck (on ranges and middle together, +0.57 [−0.29, 1.46] and +0.23 [−0.39, 0.89]), and copying the 60 most similar men did a little better. In ODIs the model beat everything, but its ranges held 91% of the time where the rule allowed 90%. In T20Is its typical miss was larger.
+- **A third guess for runs**, copying the 60 most similar past careers, was behind the model in Tests and ODIs, but not clearly: +7.8 [−22.6, 36.7] and +16.0 [−1.4, 36.4]. The rule asked only that the model not be behind it.
+- **Hundreds are left out.** Their ranges held 93% and 92% of the time, but the Test forecasts added up to 1,765 against 1,269 made. The cut-offs before 2010 showed no such lean (12% too few), so there was no honest way to mend it.
+- **Totals lean.** Over the three looks the forecasts for runs came to 23% too many in Tests and 28% too many in ODIs, and 27% too few in T20Is.
+- **Odds** (`scripts/careers_records.py`, run after the look, nothing tuned). For each side's career run record in Tests and ODIs the model expected 30 of 66 to go to somebody else, and 34 did. Round numbers a man was at least a quarter of the way to were passed about as often as it said, with a lean to the high side on big Test totals. Odds on marks more than four times what a man had were far too bold (109 expected, 29 happened), so the page gives none. T20I odds were poor and are left out. Tendulkar's two world records are the warning: the model gave somebody 77%, 56% and 38% in Tests, and 73%, 27% and 14% in ODIs, and neither has fallen.
+- **At 25.** Of 838 men who were 25 at a year-end since 1960 and have finished, 85% ended their Test careers inside the range. The settings came from the same years, so that is an illustration, not a test.
+- **The years 2011–2026 are now used up.** The forecasts in `data/careers/` stand as they were made from the end of 2026 and can be scored later. A changed model needs that new evidence.
+
+The page is not part of the weekly refresh. To rebuild it:
+
+```
+python scripts/careers_test.py test final save      # also odi and t20i; dev for the earlier cut-offs
+python scripts/careers_records.py
+python scripts/careers_page.py now                  # then past, and picture
+```
+
 ### Perfect Innings: the best plan, not published
 
 How hard should a side attack on each ball, and what did it lose by batting too slowly or too wildly? `scripts/perfect_plan.py` works a T20 or ODI innings backwards from balls left, wickets down, how settled the batters are and, in a chase, the runs needed. **It failed its own test twice, so there is no page and no side or batter is called slow or reckless.**
@@ -536,6 +612,55 @@ python scripts/rain_test.py WORK practice          # or final; add 1, 2, 3 or 4 
 python scripts/rain_real.py WORK WORK/real.json
 python scripts/rain_build.py WORK wickets 0        # then 1 and 2
 python scripts/rain_build.py WORK
+```
+
+### The Selectors
+
+`selectors/` sets every men's international side since 1990 beside the men who could have played. `scripts/selectors_model.py` projects what each was likely to do next from earlier matches only: his record in every format and in T20 leagues over several memories, age, workload and time away. The rule (`scripts/selectors_judge.py`) was chosen on matches up to 2014 and committed before 2015–2026 was opened.
+
+- **Batting projections pass.** Against career average plus last-ten average, squared error falls in all three formats, ranges above nought. The gain is 19% of what the simple rule itself explains in Tests, 20% in ODIs and 39% in T20Is. One match is still mostly luck: the correlation is 0.31, 0.21 and 0.15.
+- **Bowling projections don't.** Ahead in all three formats, but the ranges touch nought, so the page projects bowlers by the simple rule.
+- **Selectors can't be called wrong.** Where the numbers rated a man left out for five Tests, or ten ODIs or T20Is, above somebody picked in his role, he came back and beat that man by 3.7 runs a match in Tests (−2.3 to 8.9), 0.3 in ODIs (−1.1 to 1.6) and 0.8 in T20Is (0.0 to 1.6). All together that is 0.038 of a match's spread (−0.002 to 0.074). It had to be above nought. Bigger gaps did mean bigger differences in ODIs and T20Is.
+- **The first run passed** (0.054, 0.017 to 0.089; `data/selectors/first_run.json`). It used the bowling model that then failed its own test. With the simple rule for bowling it still passed, just (0.001 to 0.077). Then Afghans and associate players were found among the uncapped men of other countries, and mending that took it under. No rule or setting was changed.
+- **Matches are counted, not men.** A man who fails on his return is dropped again quickly, so averaging men makes every recall look a mistake: it turned a fair result into "13 runs worse" on the early years.
+- **Who never got the chance: no answer.** Only T20 leagues are on file, and 62 uncapped men did no better there the next season than those picked. Men with caps who were left out did do better in leagues, by 0.8 runs a match (0.2 to 1.5).
+- **Countries differ in how far picks follow the numbers**, and it repeats between odd and even years (rank correlation 0.79). That isn't the same as picking best: resting players counts against a side.
+- **1,586 of 3,214 long absences since 2015 never ended.** They are counted and never scored.
+
+```
+python scripts/heavy.py --need 2 scripts/selectors_data.py     # needs raw/; writes .refresh/selectors/
+python scripts/heavy.py --need 2 scripts/selectors_picks.py build
+python scripts/heavy.py --need 2 scripts/selectors_judge.py    # data/selectors/check.json
+python scripts/selectors_page.py                               # the page's files and the home picture
+```
+
+### Getting In
+
+How likely is a batter to be out on each ball, and does that fall once he is "set"? `scripts/settle_model.py` follows every ball faced in men's T20s, ODIs and Tests as a survival model:
+
+    log(chance of being out on this ball) = state of the game + a settling curve everybody shares + his own level (+ his own settling)
+
+The state is the over, wickets down, batting place, innings, the rate a chase needs, the competition, and the bowler's, the ground's and the match's earlier record. Levels are pulled towards the average by as much as the spread between batters says. The rule for publishing was committed in `settle_test.py` before anything from 2022 on was scored, and 2022–26 was looked at once. The figures are gains (95% ranges, whole matches redrawn): log likelihood per 100 innings ball by ball, and × 1,000 in the ranked probability score of his score, called as he walks in.
+
+| 2022–26 | Innings | Over a constant chance for each man: balls / score | Over one curve for all: balls / score | |
+|---|---|---|---|---|
+| T20 | 47,587 | 0.37 (0.29 to 0.44) / 1.45 (1.24 to 1.64) | 0.69 (0.61 to 0.78) / 2.33 (1.79 to 2.88) | **passed** |
+| ODI | 6,245 | **0.09 (−0.04 to 0.22)** / 0.96 (0.46 to 1.45) | 0.58 (0.36 to 0.80) / 2.02 (0.18 to 3.67) | not passed |
+| Test | 7,334 | **0.18 (−0.01 to 0.36)** / **0.12 (−0.45 to 0.66)** | 0.58 (0.37 to 0.80) / **0.48 (−1.08 to 2.15)** | not passed |
+
+- **T20 batters don't get safer.** With the state held still, a top-order batter's danger is 1.6 times the first ball's after 10 balls and 1.8 times after 40. He scores faster too: 15% under his usual speed in his first five balls, 2 to 6% over it later. Runs still to come, called for 24,662 later first innings, were right on average (19.4 and 19.4) and about 5% high for men past 30 balls. In chases they ran 6 to 21% high, so the page (`getting-in/`) shows first innings only.
+- **Do batters settle in their own ways? Not shown.** Differences learnt before 2022 carried over by 0.86 (−0.12 to 1.85) in Tests, 0.67 (−1.13 to 2.51) in ODIs and 0.56 (−0.26 to 1.36) in T20s, where 1 is in full and 0 not at all. So the page has no "worst starters" and nobody has a curve of his own.
+- **A near miss of our own.** The first practice run said batters settle exactly alike. Made-up batters who really differed were called alike too: weighing old seasons down had made the estimate too timid. It was mended before the rule was written.
+- **Lucky survivors** (`settle_fake.py`). Men who last are more often in form or on easy pitches, which fakes getting set. If so, the same man's innings close together, and team-mates' innings, would rise and fall together more than expected. The variance of such a hidden factor comes out at 0.00 in T20s, 0.00 (up to 0.01) in ODIs and 0.00 (up to 0.03) in Tests; a planted factor of 0.15 was found in both Tests and ODIs, one of 0.05 only in Tests (T20s weren't tried). A factor that belongs to one innings alone leaves no such trace and can't be ruled out. It would make T20 danger rise more steeply, not less.
+- **Good bowlers aren't deadlier to new batters.** The extra effect of a bowler's record in a man's first six balls was 0.15 (0.01 to 0.30) before 2022 and 0.02 (−0.16 to 0.18) after. Nor does it depend on who is batting. A record in the best 5% lifts the danger by about 5%.
+
+```sh
+python scripts/heavy.py scripts/settle_data.py T20 WORK                  # also ODI and TEST
+python scripts/heavy.py --need 3 scripts/settle_test.py WORK practice T20 scores     # or final
+python scripts/heavy.py --need 3 scripts/settle_fake.py WORK T20
+python scripts/heavy.py --need 3 scripts/settle_build.py WORK check       # runs still to come
+python scripts/heavy.py --need 3 scripts/settle_build.py WORK
+python scripts/settle_build.py picture
 ```
 
 ### Frozen T20 forecasts
@@ -645,6 +770,76 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## The Stat Machine
+
+A program writes statistics by the thousand and keeps those that measure something about a player that average, strike rate and the ones already kept don't. A candidate is who (batter or bowler) × what is counted × when (one situation or two) × how (the rate, the rate against the rest of his own balls, a slope, streaks, the spread between his matches). 49,949 were tried on 4.5 million balls.
+
+- **Against what's usual.** Each ball's outcome less an additive table (league and year, over and wickets down, balls faced, place in the order, kind of bowling, ball of the over, state of the chase, ground), less the opponent's record in other matches against other men, less how the rest of the match went. A player's own balls are never in his own baseline.
+- **Repeats.** His matches are halved at random six times. The mean product of the two halves is τ², the real spread between players; the split gap gives σ², the luck per ball; τ² ÷ (τ² + σ²/n) is how far to believe n balls, so half skill comes at n = σ²/τ². Players are the units of the t. One calendar year has to repeat in the next as well.
+- **News.** What a candidate shares with average, strike rate and the facts of a career is taken off by a regression on cross-half products, so luck in the known stats can't pass for news. Fitting with a man left in flatters it and leaving him out does the reverse; the two are averaged, and coin-toss stats give the zero.
+- **Two sets of men.** Half the players (a hash of the id) are for discovery. On them a ladder is climbed for each format and role: take the strongest stat left, count it as known, test the rest again. The 51 rungs were committed (`data/stat-machine/ladders.json`, commit `ec65ad9`) before the other half were scored on them. 50 repeat there and 35 also add something (Benjamini–Hochberg at 5%).
+- **Luck's own score.** Of 7,344 comparisons made of coin tosses none passed both sets of men. Swapping each man's second half with another man's passed discovery 1.5 times in ODI batting, 3.5 in T20 batting and never elsewhere.
+
+**What it found.** Batters differ in how they score by situation (685 of 20,976 comparisons repeat), bowlers hardly at all (42 of 19,008), and none of the 11,835 about getting out, or getting wickets, held up. Records can't show small differences there: the page gives, for each saying, the balls needed even at the largest difference allowed. A batter scoring off one particular bowler does repeat years later (t 9.6, 4.1 and 9.1 in Tests, ODIs and T20s; 6–12% of his rate), which overturns a rougher look that saw nothing; getting out to him doesn't. Partners and the bowler at the other end are worth at most a few per cent. Planted effects were recovered.
+
+**What failed.** The first design asked whether a stat was new given about 25 known ones. With that many noisy splits known, boundaries less fours less sixes, which is nothing, came out at four times its own size, so its 23 picks (`first-attempt.json`, held-out men opened once) say only whether they repeat. The ladder replaced it, with a check at every rung that such sums come to nothing. After the ladders were opened that check was also asked of the held-out men, with an upper limit on what may be left; it can only take a stat away.
+
+```powershell
+python scripts/heavy.py scripts/stat_machine.py run T20 bat --out WORK      # then nonsense, ladder; for each of TEST, ODI, T20 and bat, bowl
+python scripts/stat_machine.py freeze --out WORK
+python scripts/heavy.py scripts/stat_machine.py held T20 bat --out WORK     # then verdicts (once), publish
+python scripts/heavy.py scripts/stat_machine_pairs.py T20 --out WORK
+python scripts/stat_machine_page.py --out WORK
+python -m unittest discover -s scripts -p "test_stat_machine.py"
+```
+
+## The Long Game
+
+`/long-game/` gives the chance of a win, a draw and a defeat after every over of 904 Tests since 2001: every match as a river of odds, the greatest turnarounds and escapes, the 30 overs and the players that moved a Test most, and odds for any position a reader sets.
+
+**The model** (`scripts/long_model.py`) works backwards from the last over. For every innings, lead, number of wickets and number of overs left it knows how often such overs bring runs, wickets and declarations, so it can work out the chance of each result one over earlier, and so on back to the start. It does this for easy and hard pitches and for uneven sides, and mixes them by what the ground is usually like, both sides' results, who is at home and how the match has gone. Men still to bat and settled batters count as runs on the lead. A small regression corrects what is left.
+
+**The clock is the weak point.** Cricsheet doesn't record lost time or the day of the match. The model knows only how many overs have been bowled and how many Tests in that country usually get, and learns the second from draws (a win only says there were *at least* so many). The number of dates in a file would give rain away afterwards, so it is never used.
+
+**The test.** The rules were committed before any model, the design was frozen on Tests up to 2016, and 2017–2026 was then opened once: 390 Tests, 50 of them drawn, each year read by a model that knew only earlier years. It passed all four rules: ahead of every rival, ahead early and late, ahead on draws alone, and calibrated.
+
+| Log-loss, every Test counting once (lower is better) | Whole match | First 180 overs | Later | Draw or not | Lead over it (95% range) |
+|---|---|---|---|---|---|
+| **The Long Game** | 0.657 | 0.764 | 0.496 | 0.316 |  |
+| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.071 (0.037 to 0.104) |
+| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.244 (0.203 to 0.283) |
+| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.272 (0.226 to 0.315) |
+
+On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival had its bands, smoothing and memory picked on 2009–2016.
+
+| Calibration, 2017–2026 | Said | Happened | Miss, 99% range (points) | Slope, 99% range (1 is right) |
+|---|---|---|---|---|
+| Side batting first wins, first two days | 48.1% | 47.8% | -5.8 to +5.1 | 0.89 (0.66 to 1.19) |
+| Draw, first two days | 15.0% | 12.9% | -6.2 to +1.8 | 1.06 (0.64 to 1.64) |
+| Side batting second wins, first two days | 36.9% | 39.3% | -2.3 to +8.2 | 0.91 (0.72 to 1.18) |
+| Side batting first wins, later | 52.6% | 52.0% | -6.4 to +4.5 | 0.97 (0.76 to 1.36) |
+| Draw, later | 17.8% | 19.2% | -3.9 to +6.7 | 1.06 (0.76 to 1.49) |
+| Side batting second wins, later | 29.6% | 28.9% | -5.0 to +4.2 | 1.09 (0.85 to 1.47) |
+
+- **What a pass doesn't show.** With 50 draws the ranges on them are wide: a miss of 6 or 7 points could hide.
+- **On the building years it failed the calibration rule.** Sides batting first won 45.6% of late positions in 2009–2016 against 39.4% forecast. They had won 48% of decided Tests from December 2001 to 2008, then won 59% in 2009–2016, and nothing before said that was coming. The same could happen again.
+- **Comebacks come slightly more often than it says.** 406 sides fell to 5% or lower in 2017–2026 and 28 won (7%). So the order of the greatest turnarounds, all under 1%, is rough.
+- **One rule was changed, before any model was built.** The calibration rule first asked for twelve 95% ranges at once, which even a perfect model would often fail. It became 99% ranges with a miss of no more than 5 points. The change is logged in `long_game.py`.
+- **Dropped:** the elevens' batting and bowling averages (nothing beyond the ratings) and a longer memory.
+- **This isn't the Test engine's question.** That engine failed to say before a match which Tests would be drawn, and this doesn't change it.
+- **Tests before 2009** are read by a model built on 2009–2016, as too few came earlier. They are for looking at, and no part of the test.
+- **Credit** goes ball by ball to batter and bowler, with a win worth 100 points and a draw 50. Byes and run outs at the other end go to nobody, and neither do declarations.
+
+It is rebuilt by hand:
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/long_game.py states         # needs raw/every_ball
+python scripts/heavy.py --need 1.5 scripts/long_game.py raw 2005 2026 0 1    # about 20 seconds a year
+python scripts/heavy.py --need 1.5 scripts/long_game.py dev            # and final
+python scripts/heavy.py --need 2 scripts/long_page.py balls
+python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 
 ## Myth Lab
