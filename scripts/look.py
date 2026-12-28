@@ -670,7 +670,63 @@ def lost_years(page, shot):
     shot('bans')
 
 
-PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
+def stall_probe(page, shot):
+    import subprocess
+    dev = 'phone' if page.viewport_size['width'] < 700 else 'computer'
+    t0 = time.perf_counter()
+    say = lambda *a: print(f'PROBE {time.perf_counter() - t0:6.0f}s', *a, flush=True)
+    def go(what):
+        t = time.perf_counter()
+        try:
+            page.reload(timeout=12_000)
+            say(what, f'reload {time.perf_counter() - t:.1f}s')
+            return
+        except Exception as e:
+            say(what, 'STALLED', str(e).split(chr(10))[0])
+        for _ in range(2):
+            print(subprocess.run("top -H -b -d 3 -n 2 -w 200 | awk '/^top/{n++} n==2' | head -20; ps -eo pid,etimes,time,args | grep -o '.*--type=[a-z-]*' | cut -c1-40,41-400 | sed 's/ [^ ]*headless_shell.*--type/ --type/'; free -m | head -2; ss -tnp 2>/dev/null | grep -c headless", shell=True, capture_output=True, text=True).stdout, flush=True)
+        try:
+            page.wait_for_load_state('load', timeout=90_000)
+            say(what, f'came back after {time.perf_counter() - t:.1f}s')
+        except Exception as e:
+            say(what, f'still gone after {time.perf_counter() - t:.1f}s'); raise
+    press(page, 'Start the draft', 1)
+    page.goto(page.url.split('#')[0] + '#auction'); go('auction')
+    press(page, 'Open the auction', 1)
+    page.wait_for_timeout(2500)
+    press(page, 'Buy the rest for me', 2)
+    press(page, 'Play it ball by ball', 1)
+    page.wait_for_timeout(3000); go('toss')
+    press(page, 'Carry on with your season', 2)
+    play_out(page)
+    champ, plain = page.evaluate('''() => {
+      const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner), f = c.season.finals[3], out = [];
+      for (const w of [0, 1]) { if (f.a) f.h = w; else f.a = w; f.won = f.a ? (w ? 1 : 0) : 0; out.push(JSON.stringify(v)); }
+      return out; }''')
+    champ = page.evaluate('''() => {
+      const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner), f = c.season.finals[3];
+      if (f.a) f.h = 0; else f.a = 0; f.won = 0; return JSON.stringify(v); }''')
+    n = 0
+    while time.perf_counter() - t0 < 1200:
+        for arm in ('cup+shots', 'cup', 'cup closed', 'no 3D'):
+            page.evaluate("(x) => localStorage.setItem('draft-season', x)", champ)
+            go('before ' + arm) if n == 0 else page.reload(timeout=100_000)
+            press(page, 'Carry on with your season', 1)
+            if arm == 'no 3D':
+                page.evaluate("document.querySelectorAll('.cup3d').forEach((x) => x.remove())")
+            else:
+                page.locator('.cup3d canvas').wait_for(); page.locator('.cup3d').scroll_into_view_if_needed()
+            for i in range(3):
+                page.wait_for_timeout(4000)
+                if arm != 'cup': shot(f'{arm.split()[0]}{i}')
+            fps = page.evaluate("() => new Promise((ok) => { let n = 0; const t = performance.now(), f = () => { n++; const d = performance.now() - t; if (d > 2000) ok((n / d * 1000).toFixed(1)); else requestAnimationFrame(f); }; requestAnimationFrame(f); })")
+            if arm == 'cup closed':
+                page.evaluate("document.querySelectorAll('.cup3d').forEach((x) => x.remove())"); page.wait_for_timeout(1500)
+            go(f'{arm} (fps {fps})')
+        n += 1
+
+
+PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', stall_probe), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
