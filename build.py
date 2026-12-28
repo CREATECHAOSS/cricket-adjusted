@@ -20,17 +20,21 @@ def facts():
     gets `through` ('21 December 2026'), `short` ('21 Dec 2026') and `year`; {{tests.through}} in a page's source is
     replaced by it."""
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
-    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])      # not part of the weekly refresh
-    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])      # not part of the weekly refresh
-    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # run by hand, so the page has a date of its own
+    out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])
+    out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
+    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
-    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
-    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
-    out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])               # nor is this
+    out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
+    out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
+    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
+    out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
+    out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
+    out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
+    out['settle'] = dict(last=json.load(open('data/settle/settle.json', encoding='utf-8'))['meta']['last'])
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -425,7 +429,7 @@ def galaxy_page(body, repo):
 """
 
 def settle_page(body, repo):
-    """Getting In: assets/settle.js fetches every batter's level and the tables that play out an innings (scripts/settle_build.py, run by hand)."""
+    """Getting In: assets/settle.js fetches every batter's level and the tables that play out an innings (scripts/settle_build.py)."""
     for asset in ('assets/theme.css', 'assets/settle-engine.js', 'assets/settle.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     return f"""<!doctype html>
@@ -468,6 +472,31 @@ def wins_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['wins'])}
+</main>
+</body>
+</html>
+"""
+
+def grounds_page(body, repo):
+    """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/grounds/{k}.json?v={ver(f"data/grounds/{k}.json")}' for k in ('grounds', 'men', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ground Report: how every cricket ground really plays</title>
+<meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GROUNDS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('grounds')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['grounds'])}
 </main>
 </body>
 </html>
@@ -833,6 +862,9 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('grounds', exist_ok=True)
+    u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
+    open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))

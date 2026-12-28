@@ -1,7 +1,7 @@
 // node scripts/test_settle.js
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const at = (p) => path.join(__dirname, '..', p), read = (p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
-const S = require(at('assets/settle-engine.js'))(read('data/settle/settle.json')), real = read('scripts/settle_fixture.json');
+const S = require(at('assets/settle-engine.js'))(read('data/settle/settle.json')), real = read('data/settle/fixture.json');
 let n = 0;
 const test = (name, f) => { f(); n++; console.log('ok', name); };
 

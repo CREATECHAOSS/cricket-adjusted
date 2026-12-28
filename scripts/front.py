@@ -29,6 +29,8 @@ PAGES = {
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
              'data/home/rain.svg', 'Curves for the share of a T20 innings left, by overs left and wickets down', 'all'),
+    'grounds': ('Matches', 'The Ground Report', 'How does this ground really play?', 'Every ground with the players taken out: which are quick, which are slow, and how they’ve changed.',
+                'data/home/grounds.svg', 'What an ordinary T20 side makes batting first at nine grounds, with a range on each', 'grounds'),
     'myths': ('Matches', 'Myth Lab', 'Is what the commentators say true?', '115 old sayings put on trial. Guess first, then see the verdict.',
               'data/home/myths.svg', 'A wall of tiles, one for each trial, coloured by its verdict', 'myths'),
     'stat-machine': ('Matches', 'The Stat Machine', 'Which cricket stats mean anything?', 'A program made up 50,000 and tried them all. Most were luck.',
@@ -76,7 +78,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('wins', 'tests'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('wins', 'sides'), 'long-game': ('rain', 'sides'), 'rain': ('long-game', 'last-over'), 'myths': ('stat-machine', 'long-game'),
-    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('long-game', 'tests'),
+    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'sides': ('timeless', 'selectors'), 'museum': ('tests', 'galaxy'), 'galaxy': ('tests', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'),
     'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selectors'), 'mystery': ('galaxy', 'tests'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors'.split()          # pages about one player: assets/more-on-him.js links them
 

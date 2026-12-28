@@ -32,7 +32,7 @@ def files(P, names):
     best = P[P.state == 3].groupby(['fmt', 'team', 'date', 'role']).worth.rank(ascending=False, method='first')
     P = P.drop(index=best[best > 3].index)                      # of the never capped, the three best in each role
     for (fmt, team), g in P.groupby(['fmt', 'team']):
-        g = g.sort_values(['date', 'opp', 'state', 'worth'], ascending=[True, True, True, False], kind='stable')
+        g = g.sort_values(['date', 'opp', 'state', 'worth', 'pid'], ascending=[True, True, True, False, True], kind='stable')
         men = list(dict.fromkeys(g.pid))
         at = {p: i for i, p in enumerate(men)}
         g['k'] = g.pid.map(at)

@@ -63,7 +63,7 @@ One list on For Nerds, a line each with the reason and a link to its README sect
 
 The weekly refresh must rebuild the six results and the index when their data changes: agree the hook with `claude/weekly-refresh` once it is in main.
 
-## Room for two more
+## Added when they landed
 
 - **The Ground Report** (`grounds/`): one row in `PAGES` under Matches ("How does this ground really play?"), one in `NEXT`.
 - **The Bowling Plan** was tried and not published, so it goes in `data/tried.json` and has no card.

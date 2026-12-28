@@ -6,6 +6,7 @@ The last ball of an innings carries the dismissal, run-outs included (`out`). An
 there. Wides are not balls faced; a man run out without facing is left out. Bowler and ground records count earlier dates only.
 """
 import json
+import os
 import sys
 
 import numpy as np
@@ -22,6 +23,7 @@ def earlier(key, date, hit, exp, k):
 
 
 def main(g, work):
+    os.makedirs(work, exist_ok=True)
     d = load(g, 'comp mid date venue inn over ball legal striker_id non_id striker bowler_id runs extras wide kind out winner target_runs overs'.split())
     d['date'] = pd.to_datetime(d.date)
     d['inn'] = d.inn.astype('int8')

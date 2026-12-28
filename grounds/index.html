@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ground Report: how every cricket ground really plays</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How does the ground really play?">
+<meta property="og:description" content="Every ground with the players taken out, and its myths on trial.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/grounds/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/grounds.png?v=30414978">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How does the ground really play: Every ground with the players taken out, and its myths on trial.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
+<script>window.GROUNDS_DATA = {"grounds": "../data/grounds/grounds.json?v=6534ec3f", "men": "../data/grounds/men.json?v=faae498b", "check": "../data/grounds/check.json?v=145d05a5"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/" aria-current="page">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Ground Report: how every ground plays with the players taken out. assets/grounds.js runs the page and assets/grounds-core.js does the sums,
+     from data/grounds (scripts/grounds_data.py, scripts/grounds.py, scripts/grounds_build.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.gr{--c1:#B5432A;--c2:#1F78C8;--c3:#C79A1B;--c4:#7A3E9D;gap:22px}
+@media (prefers-color-scheme:dark){.gr{--c1:#D9583A;--c2:#4AA3F5;--c3:#B79D2C;--c4:#9048C8}}
+.gr-bar{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:8px 10px;background:color-mix(in srgb,var(--color-panel) 95%,transparent);backdrop-filter:blur(10px);border:1px solid var(--color-border-line);border-radius:12px;box-shadow:var(--card-shadow)}
+.gr-bar .tc-seg button{padding:0 18px}
+.gr .tc-table td button{padding:0;border:0;background:none;color:var(--color-fg);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.gr .tc-table td button:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.gr .tc-table button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+.gr .tc-table small{display:block;color:var(--color-fg-muted);font-size:11.5px;font-weight:400}
+.gr .tc-wrap{--row:46px}
+.gr-board .tc-wrap{max-height:calc(var(--head) + var(--row)*12 + 2px)}
+.gr .tc-table td.gr-big{font-size:15px;font-weight:650}
+.gr .tc-table td.gr-big span{display:block;font-size:11.5px;font-weight:400;color:var(--color-fg-muted)}
+.gr-range{width:26%;min-width:150px}
+.gr-track{position:relative;height:18px}
+.gr-track i{position:absolute;top:7px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c1) 30%,var(--color-panel))}
+.gr-track b{position:absolute;top:4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c1)}
+.gr-track u{position:absolute;top:0;bottom:0;width:1px;background:var(--cds-chart-axis)}
+.gr-more{align-self:center}
+.gr-find{position:relative;flex:0 1 230px;min-width:180px}
+.gr-find input{width:100%;height:36px;box-sizing:border-box}
+.gr-find ul{position:absolute;z-index:12;top:40px;left:0;min-width:270px;margin:0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.gr-find li{padding:7px 10px;border-radius:7px;font-size:13.5px;cursor:pointer}
+.gr-find li[aria-selected=true],.gr-find li:hover{background:var(--accent-soft)}
+.gr-find li small{display:block;color:var(--color-fg-muted);font-size:11.5px}
+.gr-chart{position:relative;min-width:0}
+.gr-chart svg{display:block;width:100%;overflow:visible}
+.gr-chart text{font:11.5px var(--font-anthropic-sans);fill:var(--cds-text-secondary);font-variant-numeric:tabular-nums}
+.gr-chart text.is-name{fill:var(--color-fg);font-weight:600}
+.gr-chart .g{stroke:var(--cds-chart-grid)}
+.gr-chart .z{stroke:var(--cds-chart-axis)}
+.gr-chart .halo{paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;stroke-linejoin:round}
+.gr-tip{position:absolute;z-index:6;pointer-events:none;max-width:250px;padding:9px 12px;border-radius:8px;background:var(--color-fg);color:var(--color-bg);box-shadow:var(--cds-shadow-popover);font-size:12.5px;line-height:1.5}
+.gr-tip b{display:block}
+.gr-tip span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.gr-tip i{width:9px;height:9px;border-radius:50%;flex:none}
+.gr-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-size:12.5px;color:var(--color-fg-muted)}
+.gr-key span{display:inline-flex;align-items:center;gap:6px}
+.gr-key i{width:11px;height:11px;border-radius:3px}
+.gr-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.gr-proof h3{margin:0 0 6px;font-size:15px;line-height:1.35}
+.gr-proof p{margin:0;font-size:14px;line-height:1.6}
+.gr .tc-table td.is-best{font-weight:650;color:var(--accent)}
+.gr-plain th small{text-transform:none;letter-spacing:0}
+.gr .gr-plain th{height:auto;padding-block:8px}
+.gr-plain td{height:auto;padding-block:9px;white-space:normal}
+.gr-wait{color:var(--color-fg-muted);font-size:14px}
+.gr [hidden]{display:none!important}
+.gr-bar .gr-find{margin-left:auto;flex:0 1 280px}
+.gr-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px 34px;align-items:start}
+.gr-name{font-family:var(--font-anthropic-serif);font-size:30px;font-weight:600;line-height:1.12;margin:0}
+.gr-name small{display:block;margin-top:5px;font:400 13.5px/1.45 var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.gr-says{margin:14px 0 0;font-size:16px;line-height:1.6}
+.gr-says strong{color:var(--accent);font-weight:650}
+.gr-hero{display:flex;align-items:baseline;gap:12px;margin:18px 0 0}
+.gr-hero strong{font-size:52px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.gr-hero span{font-size:13.5px;line-height:1.45;color:var(--color-fg-muted)}
+.gr-traits{display:flex;flex-direction:column;gap:12px}
+.gr-trait{display:grid;grid-template-columns:148px minmax(0,1fr) 92px;gap:4px 14px;align-items:center;font-size:13.5px}
+.gr-trait b{display:block;font-weight:600}.gr-trait small{display:block;font-size:11.5px;color:var(--color-fg-muted)}
+.gr-trait output{text-align:right;font-weight:650;font-size:15px}
+.gr-trait svg{display:block;width:100%;height:34px;overflow:visible}
+.gr-trait .tick{stroke:var(--cds-text-secondary);stroke-opacity:.28;stroke-width:1.5}
+.gr-trait .mid{stroke:var(--cds-chart-axis)}
+.gr #gr-other{max-width:320px;width:100%;box-sizing:border-box}
+.gr .tc-wrap:has(.gr-plain){max-height:none}
+.gr-ends{display:flex;justify-content:space-between;margin:0;padding:0 106px 0 162px;font-size:11.5px;color:var(--color-fg-muted)}
+.gr-head2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px}
+.gr-head2 h3{margin:0}
+.gr-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.gr-ideas button{height:36px;padding:0 14px;border:1px solid var(--color-border-line);border-radius:999px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:13.5px;cursor:pointer}
+.gr-ideas button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}
+.gr-ideas button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gr-idea{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 34px;align-items:start}
+.gr-stamp{display:inline-block;margin:0 0 10px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--color-border-line);color:var(--color-fg-muted)}
+.gr-stamp.is-yes{border-color:var(--accent);color:var(--accent)}
+.gr-idea h3{margin:0 0 8px;font-size:19px;line-height:1.3;font-family:var(--font-anthropic-serif);font-weight:600}
+.gr-idea p{margin:0 0 12px;font-size:14.5px;line-height:1.6}
+.gr-fall{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:end;gap:0 16px;margin:4px 0 12px}
+.gr-fall strong{display:block;font-size:32px;font-weight:600;line-height:1.1}.gr-fall span{font-size:12.5px;color:var(--color-fg-muted)}.gr-fall i{font-style:normal;font-size:22px;color:var(--color-fg-muted);padding-bottom:16px}
+.gr-dot{fill:var(--c2);fill-opacity:.5}.gr-dot.is-top{fill:var(--c1);fill-opacity:.95}.gr-dot:focus-visible{outline:none;stroke:var(--color-fg);stroke-width:2}
+.gr-up{color:var(--c1)}.gr-down{color:var(--c2)}
+@media (max-width:900px){.gr-top,.gr-idea{grid-template-columns:minmax(0,1fr)}.gr-proof{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .gr-bar{padding:6px;gap:6px 10px}
+  .gr-bar > .tc-seg{flex:1 1 100%}.gr-bar > .tc-seg button{flex:1 1 0;padding:0 4px}
+  .gr-board .tc-controls label{flex:1 1 40%}.gr-board .tc-controls :is(select,input){width:100%;box-sizing:border-box}
+  .gr .tc-table :is(th,td).gr-xs{display:none}
+  .gr .tc-table :is(th,td){padding-inline:8px}
+  .gr .tc-table td{white-space:normal}
+  .gr .tc-table td.tc-num{white-space:nowrap}
+  .gr .tc-table th{white-space:normal;line-height:1.25}
+  .gr-find{flex:1 1 100%}
+  .gr .gr-plain :is(th,td){padding-inline:5px}.gr .gr-plain th{font-size:10px;letter-spacing:0;text-transform:none}.gr .gr-plain{font-size:12.5px}
+  .gr-bar .gr-find{margin-left:0;flex:1 1 100%}
+  .gr-head2 .tc-controls,.gr-head2 label{width:100%}
+  .gr .gr-plain td small{display:block;font-weight:400}
+  .gr-trait{grid-template-columns:minmax(0,1fr) auto}.gr-trait svg{grid-column:1/-1;grid-row:2}
+  .gr-ends{padding:0}
+  .gr-hero strong{font-size:44px}
+  .gr-ideas button{height:34px;padding:0 11px;font-size:13px}
+  .gr .tc-card-head .tc-controls{width:100%}
+}
+</style>
+
+<div class="tc gr" data-theme="editorial" id="gr">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Ground Report · Matches to 21 December 2026</p>
+    <h1 class="tc-title">How does the ground really play?</h1>
+    <p class="tc-lede">A high-scoring ground may just have had good batters on it. This page takes the players out of 10,269 matches and leaves the pitch: what the same men would make at 169 grounds. Then it puts the famous ideas on trial, from <b>fortresses</b> to <b>grounds where you must bat first</b>.</p>
+  </header>
+  <p class="tc-vh" id="gr-live" role="status" aria-live="polite"></p>
+
+  <div class="gr-bar">
+    <div class="tc-seg" id="gr-fmt" role="group" aria-label="Which matches"><button type="button" data-f="TEST" aria-pressed="false">Tests</button><button type="button" data-f="ODI" aria-pressed="false">ODIs</button><button type="button" data-f="T20" aria-pressed="true">T20s</button></div>
+    <div class="gr-find"><input class="tc-search" id="gr-q" type="text" role="combobox" aria-expanded="false" aria-controls="gr-hits" aria-autocomplete="list" placeholder="Find a ground" aria-label="Find a ground" autocomplete="off" spellcheck="false"><ul id="gr-hits" role="listbox" aria-label="Grounds found" hidden></ul></div>
+  </div>
+
+  <section class="tc-card" id="ground">
+    <div class="gr-top">
+      <div><h2 class="gr-name" id="gr-name">Loading…</h2><div id="gr-hero"></div><p class="gr-says" id="gr-says"></p></div>
+      <div class="gr-traits" id="gr-traits"></div>
+    </div>
+    <div class="gr-head2">
+      <h3 class="tc-h3" id="gr-path-title">Year by year</h3>
+      <div class="tc-controls">
+        <label>Set against <select class="dash-select" id="gr-other"></select></label>
+        <div class="tc-seg" id="gr-of" role="group" aria-label="What to draw"><button type="button" data-m="runs" aria-pressed="true">Scoring</button><button type="button" data-m="fours" aria-pressed="false">Boundaries</button></div>
+      </div>
+    </div>
+    <div class="gr-chart" id="gr-path"></div>
+    <p class="tc-note" id="gr-path-note"></p>
+  </section>
+
+  <section class="tc-card gr-board" id="table">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="gr-title">Every ground</h2>
+      <p class="tc-note" id="gr-note"></p>
+    </div></div>
+    <form class="tc-controls" id="gr-filters" aria-label="Table filters">
+      <label>Order <select class="dash-select" name="by"></select></label>
+      <label>From <select class="dash-select" name="up"><option value="">The top</option><option value="1">The bottom</option></select></label>
+      <label>Country <select class="dash-select" name="country"><option value="">Everywhere</option></select></label>
+      <label>Name <input class="tc-search" type="search" name="find" placeholder="Search" autocomplete="off" spellcheck="false"></label>
+    </form>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Grounds, table"><table class="tc-table"><thead><tr id="gr-heads"></tr></thead><tbody id="gr-rows"><tr><td class="gr-wait">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="changed">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">The grounds that have changed</h2>
+      <p class="tc-note" id="gr-changed-note"></p>
+    </div></div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Grounds that have changed, table"><table class="tc-table"><thead><tr><th scope="col">Ground</th><th scope="col">Matches</th><th scope="col" class="tc-num">Change in scoring</th><th scope="col" class="gr-range gr-xs">Range</th></tr></thead><tbody id="gr-changed"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="ideas">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Which ideas about grounds last?</h2>
+      <p class="tc-note">Take each ground’s matches and cut them in half, old and new. If something belongs to the ground, the new half should repeat the old one and the dots should climb from left to right. If it was luck, they make a cloud.</p>
+    </div></div>
+    <div class="gr-ideas" id="gr-ideas" role="group" aria-label="Which idea"></div>
+    <div class="gr-idea">
+      <div class="gr-chart" id="gr-cloud"></div>
+      <div id="gr-idea"></div>
+    </div>
+  </section>
+
+  <section class="tc-card" id="averages">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2" id="gr-men-title">Averages the grounds have bent</h2>
+      <p class="tc-note" id="gr-men-note"></p>
+    </div>
+      <div class="tc-controls">
+        <div class="tc-seg" id="gr-job" role="group" aria-label="Batting or bowling"><button type="button" data-j="bat" aria-pressed="true">Batting</button><button type="button" data-j="bowl" aria-pressed="false">Bowling</button></div>
+        <div class="tc-seg" id="gr-by" role="group" aria-label="Which figure"><button type="button" data-b="av" aria-pressed="true">Average</button><button type="button" data-b="rate" aria-pressed="false">Strike rate</button></div>
+        <div class="tc-seg" id="gr-way" role="group" aria-label="Which way"><button type="button" data-z="" aria-pressed="true">Flattered</button><button type="button" data-z="1" aria-pressed="false">Hard done by</button></div>
+      </div>
+    </div>
+    <div class="tc-wrap" tabindex="0" role="region" aria-label="Averages the grounds have bent, table"><table class="tc-table"><thead><tr id="gr-men-heads"></tr></thead><tbody id="gr-men"></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="proof">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Does it hold up?</h2>
+      <p class="tc-note">Each match was forecast from earlier matches only. The settings came from matches before 2022, and the rule for passing was written down before anyone looked at a match from 2022 on.</p>
+    </div></div>
+    <h3 class="tc-h3">Guessing a T20 total</h3>
+    <p class="tc-p" id="gr-total-says"></p>
+    <div class="tc-wrap"><table class="tc-table gr-plain" id="gr-totals"></table></div>
+    <h3 class="tc-h3">What passed and what didn’t</h3>
+    <p class="tc-p">To pass, the forecasts had to beat four others on the matches since 2022 and on all of them since 2010: ignoring the ground, its country’s average, the ground’s own average held back sensibly, and its plain average. The figure is the share of match-to-match ups and downs explained since 2022. Most of what’s left is luck, so small figures are normal.</p>
+    <div class="tc-wrap"><table class="tc-table gr-plain" id="gr-verdicts"></table></div>
+  </section>
+
+  <details class="tc-card">
+    <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>Taking the players out.</b> Before each match, every batter and bowler has a record from the matches he has already played, a new man starting as average. Those records say what these men would make of each other on an ordinary ground at that time. What the match brought above or below that is put down to the ground, the day and luck.</p>
+    <p class="tc-p"><b>Finding the ground in it.</b> One match says little. So a ground’s figure leans on its country until it has matches of its own, recent years count for more than old ones, and each format learns from the others. A ground with few matches stays close to its country’s figure and has a wide range.</p>
+    <p class="tc-p"><b>The ± range</b> holds nine of every ten answers. Tested on later matches, nine in ten did land inside the range given for them. Two grounds whose ranges overlap a lot can’t be put in order.</p>
+    <p class="tc-p"><b>The runs.</b> Wides and no-balls count, byes and leg-byes don’t. “Ordinary” means the average for that format at that time, so a ground can stay level while scores rise everywhere.</p>
+    <p class="tc-p"><b>Failed isn’t the same as false.</b> It means these matches can’t tell the ground’s share from luck. A real but small effect could be hiding, most of all in Tests, where a ground may have one match a year. Pitches do wear and home sides do win more: what failed is saying it is more so at one ground than another.</p>
+    <p class="tc-p"><b>Day or night.</b> The files don’t say when a match was played, so day and night matches, dew and the pink ball can’t be told apart here.</p>
+    <p class="tc-p"><b>Which matches.</b> Men’s matches with every ball on file: Tests since December 2001 and ODIs since 2002 between the twelve full members, and T20Is and eleven T20 leagues since 2005. A ground needs five matches in a format to be listed. Career figures here cover only those matches, so an older player’s can differ from his full record. The page is complete to 21 December 2026, not updated every week like the rest of the site.</p>
+  </details>
+</div>
+<script src="../assets/grounds-core.js?v=874dbbff"></script>
+<script src="../assets/grounds.js?v=71a01d26"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../globe/"><b>Where are Test runs hard to get?</b> <small>Test Grounds</small></a><a href="../leagues/"><b>How strong is each T20 league?</b> <small>T20 Leagues</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>
