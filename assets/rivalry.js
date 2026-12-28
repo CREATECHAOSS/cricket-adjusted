@@ -52,7 +52,8 @@
       draw(d, met);
     }).catch((e) => { if (me !== asked) return; console.error(e); $('out').innerHTML = '<section class="tc-card"><p>The figures could not be loaded. Reload the page to try again.</p></section>'; });
   }
-  const go = (more) => { const h = C.address({...s, ...more}); if (root.location.hash === h) open(); else root.location.hash = h; };
+  const go = (more) => { s = {...s, ...more}; const h = C.address(s);          // kept at once, so a second choice made before the address changes adds to the first
+    if (root.location.hash === h) open(); else root.location.hash = h; };
   for (const [id, part] of [['bat', C.BAT], ['bowl', C.BOWL]]) F.finder($(id), $(`${id}-hits`), () => get(s.fmt).then((d) => { fill(d); return lists[id]; }), (r) => go({[id]: r[1]}));
   for (const id of ['fmt', 'year', 'balls']) $(id).addEventListener('change', () => { go({[id]: id === 'fmt' ? $(id).value : +$(id).value}); });
   $('copy').addEventListener('click', () => {

@@ -54,6 +54,8 @@
   const num = (v) => Math.round(v).toLocaleString('en-GB'), surname = (n) => n.split(' ').slice(-1)[0];
   const times = (v) => { const r = Math.round(v * 10) / 10; return r === 1 ? 'once' : r === 2 ? 'twice' : `${r} times`; };
   const span = (a, b) => (a === b ? `${a}` : `${a} to ${b}`);
+  /** Runs and dismissals together, without saying "takes … off" twice. */
+  const both = (x, o) => { const p = Math.round(100 * (x - 1)), q = Math.round(100 * (o - 1)); return p && q && p > 0 === q > 0 ? (p > 0 ? `adds ${p}% to the runs and ${q}% to the dismissals` : `takes ${-p}% off the runs and ${-q}% off the dismissals`) : `${change(x, 'runs')} and ${change(o, 'dismissals')}`; };
   const change = (x, what) => { const p = Math.round(100 * (x - 1)); return p === 0 ? `leaves the ${what} as they were` : p > 0 ? `adds ${p}% to the ${what}` : `takes ${-p}% off the ${what}`; };
   /** What lies behind the two ratings. */
   function basis(d, bat, bowl, fmt) {
@@ -64,7 +66,7 @@
     const h = bat[5], k = bowl[6];
     if (h && k) {
       const x = twist(d, bat, bowl, 'runs'), o = twist(d, bat, bowl, 'wickets');
-      const used = fmt === 'TEST' ? `${change(x, 'runs')} and ${change(o, 'dismissals')}` : change(x, 'runs');
+      const used = fmt === 'TEST' ? both(x, o) : change(x, 'runs');
       out.push(`${bat[0]} is a ${HANDS[h]} and ${bowl[0]} bowled ${KINDS[k]}. That match-up, and how each man has done in it, ${used}.`);
     } else out.push(`We don’t have ${!h ? `${bat[0]}’s batting hand` : ''}${!h && !k ? ' or ' : ''}${!k ? `what kind of bowler ${bowl[0]} was` : ''} on file, so that isn’t allowed for.`);
     if (fmt === 'ODI') out.push('The dismissals go by the batter alone. In ODIs, adding the bowler’s wicket-taking didn’t clearly improve our forecasts.');
