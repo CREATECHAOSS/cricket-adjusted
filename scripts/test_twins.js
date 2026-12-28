@@ -38,6 +38,14 @@ const settle = () => new Promise((r) => setTimeout(r, 30));
     const g = read(`${f}-${j}`);
     for (let i = 0; i < g.men.length; i += 9) { p.click('odd', {m: String(i)}); p.clean(g.men[i][1]); }
   }
+  // a name typed while the next list is still loading is looked up in that list, not the old one
+  const r = page(''); await settle();
+  r.click('job', {j: 'bowl'}); r.$('q').value = 'mcgrath'; r.$('q').on.input.forEach((f) => f());
+  assert(r.$('hits').hidden && !/Nobody/.test(r.$('hits').innerHTML));
+  await settle();
+  assert(!r.$('hits').hidden && /Glenn McGrath/.test(r.$('hits').innerHTML));
+  r.$('q').on.keydown.forEach((f) => f({key: 'Enter', preventDefault() {}}));
+  assert.strictEqual(r.$('name').textContent, 'Glenn McGrath');
   const q = page('#odi-bowl/k:2041'); await settle();
   assert.strictEqual(q.$('name').textContent, 'Muthiah Muralidaran'); assert.strictEqual(q.$('man').dataset.man, 'k:2041');
   console.log('twins page ok');
