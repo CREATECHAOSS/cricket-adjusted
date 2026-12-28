@@ -62,3 +62,8 @@ One list on For Nerds, a line each with the reason and a link to its README sect
 1. The one list and the menu. 2. Home page. 3. Player index and links. 4. The tried list. 5. Tests, README, ROADMAP, share card text, `look.py` (menus open on phone and computer, a player followed from page to page). 6. Merge main when 100, 102, 103 and the refresh are in, then checks, pictures, merge, live comparison.
 
 The weekly refresh must rebuild the six results and the index when their data changes: agree the hook with `claude/weekly-refresh` once it is in main.
+
+## Room for two more
+
+- **The Ground Report** (`grounds/`): one row in `PAGES` under Matches ("How does this ground really play?"), one in `NEXT`.
+- **The Bowling Plan** was tried and not published, so it goes in `data/tried.json` and has no card.
