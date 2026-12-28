@@ -324,12 +324,13 @@ def long_game_page(body, repo):
     for asset in ('assets/theme.css', 'assets/long-game-core.js', 'assets/long-game.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     d, c = (json.load(open(f'data/long-game/{f}.json', encoding='utf-8')) for f in ('index', 'check'))
-    b, c, (fell, rose) = c['build'], c['final'], d['fell']
+    b, c, (fell, rose), chase = c['build'], c['final'], d['fell'], c['chase']['final']['100']
     miss = b['calibration']['first late']
     marks = lambda k: (c['loss'][k], *c['parts'][k], c['draw_loss'][k])
     rows = ''.join(f'<tr{" class=is-ours" if k == "model" else ""}><th scope="row">{n}</th>' + ''.join(f'<td>{x:.3f}</td>' for x in marks(k)) + '</tr>'
                    for k, n in (('model', 'The Long Game'), ('lookup', 'Same score, wickets and day in the past'), ('ratings', 'The sides’ past results alone'), ('frequency', 'Innings and day alone')))
-    words = dict(tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'])
+    words = dict(tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'],
+                 changed='28 December 2026', chase_old=f"{chase['old']:.2f}", chase_new=f"{chase['new']:.2f}")
     for k, v in words.items():
         body = body.replace('{{LG_%s}}' % k.upper(), str(v))
     files = {k: f'../data/long-game/{k}.json?v=' + ver(f'data/long-game/{k}.json') for k in ('index', 'table', *sorted({t[1][:4] for t in d['tests']}))}

@@ -87,6 +87,12 @@ class Published(unittest.TestCase):
         for v in c['calibration'].values():
             self.assertTrue(v['slope'][1] <= 1 <= v['slope'][2] and v['gap'][1] <= 0 <= v['gap'][2] and abs(v['gap'][0]) <= 5)
 
+    def test_the_new_end_of_a_chase_earned_its_place(self):
+        c = CHECK['chase']['final']
+        self.assertTrue(c['passed'] and all(c['rules'].values()))
+        self.assertEqual(c['new'], CHECK['final']['loss']['model'])
+        self.assertTrue(c['new'] <= c['old'] and c['100']['ahead'][1] > 0 and c['50']['ahead'][0] > 0)
+
     def test_every_test_adds_up(self):
         n = 0
         for t in INDEX['tests']:
@@ -126,6 +132,9 @@ class Published(unittest.TestCase):
         self.assertEqual(chase, sorted(chase, reverse=True))
         self.assertGreater(b[3, L0(-400), 0, T(30), 1], .9)
         self.assertGreater(b[2, L0(300), 5, T(210), 0], .75)
+        few = [b[3, L0(1 - n), 9, T(90), 0] for n in (2, 6, 11, 20, 40, 70, 100)]                     # the last pair
+        self.assertEqual(few, sorted(few, reverse=True))
+        self.assertTrue(.7 < few[0] < .95 and few[3] < .35, few)
         start = b[0, L0(0), 0, T(450)]                                            # before a ball: near what level sides really do
         self.assertTrue(.3 < start[0] < .6 and .05 < start[1] < .25, start)
 
@@ -137,6 +146,8 @@ class Published(unittest.TestCase):
         self.assertIn(f'>{CHECK["final"]["loss"]["model"]:.3f}<', page)
         miss = CHECK['build']['calibration']['first late']                        # the failure is on the page too
         self.assertIn(f'won {miss["was"]}% of the later positions and it had said {miss["said"]}%', page)
+        now = CHECK['chase']['final']['100']                                       # and so is the change
+        self.assertIn(f'an error of {now["new"]:.2f}, down from {now["old"]:.2f}', page)
         for y in YEARS:
             self.assertIn(f'"{y}":"../data/long-game/{y}.json?v=', page)
 
