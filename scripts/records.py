@@ -26,6 +26,7 @@ If A fails there are no forecasts; if both fail there is no page. Anything chang
     python scripts/heavy.py --need 1.5 scripts/records.py block test 1996   # one later date, saved without a word printed
     python scripts/heavy.py --need 1.5 scripts/records.py final          # the verdict on A. Looked at ONCE
     python scripts/heavy.py --need 1.5 scripts/records.py history test   # B, one format
+    python scripts/heavy.py --need 1.5 scripts/records.py now test       # today's forecast, one format
 """
 import json
 import sys
@@ -196,9 +197,12 @@ def history(fmt, sims=2000, batch=100):
     R, tens = real(d), {k: float(v[9]) for k, v in values(d, d.y1).items()}
     keys = [k for k in ASK[fmt]]
     floor = {k: tens[k] * .55 if k in keys else 9e9 for k in KEYS}
+    books = []
     best, tenth = {k: [] for k in keys}, {k: [] for k in keys}
     for b in range(int(sims) // batch):
-        B, _, kept = replay(f, batch, 100 + b, floor)
+        B, who, kept, sides = replay(f, batch, 100 + b, floor)
+        if b < 2:                                                                # some whole universes, for the page
+            books += [{k: book(B[k][u], who[k][u], kept[k], u, sides, d) for k in keys} for u in range(batch)]
         for k in keys:
             best[k].append(B[k]), tenth[k].append(nth(kept[k], batch, 10))
     out = {}
@@ -209,8 +213,49 @@ def history(fmt, sims=2000, batch=100):
                       tenth=tens[k], tenth_range=[round(float(x), 2) for x in (lo, np.median(t), hi)], ok=bool(lo <= tens[k] <= hi))
         print(fmt, k, out[k], flush=True)
     WORK.mkdir(parents=True, exist_ok=True)
-    (WORK / f'history-{fmt}.json').write_text(json.dumps(out))
+    (WORK / f'history-{fmt}.json').write_text(json.dumps(dict(records=out, books=books)))
+
+
+def book(v, who, kept, u, sides, d):
+    """[number, side, year he got there] for the best in one universe."""
+    if who > -2:
+        return None
+    x = kept[(kept[:, 0] == u) & (kept[:, 1] == who)]
+    return [round(float(v), 2), d.teams[int(sides[-2 - int(who)])], d.y0 + int(x[np.argmax(x[:, 2]), 3])] if len(x) else None
+
+
+def steps(d):
+    """How each record has gone, year-end by year-end: [year, number, who]."""
+    out = {k: [] for k in KEYS}
+    for y in range(d.y0 + 1, d.y1 + 1):
+        for k, (v, p) in real(d, y).items():
+            if v > 0 and (not out[k] or v > out[k][-1][1] + 1e-9):
+                out[k].append([y, round(v, 2), p])
+    return out
+
+
+def now(fmt, sims=3000):
+    """From the end of 2026 to the ends of 2030, 2035 and 2040. One seed, so the three are the same futures cut off at different years."""
+    d = data(fmt)
+    f = Fit(d, d.y1)
+    out = {}
+    for end in (2030, 2035, 2040):
+        parts = [forward(f, end - d.y1, 500, 50 + i) for i in range(int(sims) // 500)]
+        was = parts[0][0]
+        for k in ASK[fmt]:
+            if was[k] >= CAP.get(k, 9e9):
+                continue
+            v, w = np.concatenate([p[1][k] for p in parts]), np.concatenate([p[2][k] for p in parts])
+            fell = v > was[k] + 1e-9
+            ids, n = np.unique(w[fell & (w >= 0)], return_counts=True)
+            o = np.argsort(-n)[:4]
+            out.setdefault(k, {})[end] = dict(p=round(float((fell.sum() + .5) / (len(v) + 1)), 3), range=[round(float(x), 2) for x in np.percentile(v, (10, 50, 90))],
+                                              men=[[int(ids[i]), round(float(n[i] / len(v)), 3)] for i in o if n[i] / len(v) >= .005], new=round(float((fell & (w < -1)).mean()), 3))
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / f'now-{fmt}.json').write_text(json.dumps(out))
+    for k, v in out.items():
+        print(fmt, k, [v[e]['p'] for e in v], v[2035]['range'], [(d.show[i], p) for i, p in v[2040]['men'][:3]], 'new', v[2040]['new'], flush=True)
 
 
 if __name__ == '__main__':
-    dict(dev=dev, block=block, final=final, history=history)[sys.argv[1]](*sys.argv[2:])
+    dict(dev=dev, block=block, final=final, history=history, now=now)[sys.argv[1]](*sys.argv[2:])

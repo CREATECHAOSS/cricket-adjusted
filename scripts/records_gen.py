@@ -344,7 +344,7 @@ def run(f, sims, seed, fixtures, par, wpm, start=None, best=None, total=None, fl
     bat, ball = f.levels
     bandlog = np.log(f.bands)
 
-    kept, born = {k: [] for k in floor or ()}, 0
+    kept, born, sides = {k: [] for k in floor or ()}, 0, []
 
     def keep(key, u, v, ids):
         if not len(u):
@@ -388,6 +388,8 @@ def run(f, sims, seed, fixtures, par, wpm, start=None, best=None, total=None, fl
         new = {x: np.zeros(Z, s[x].dtype) for x in FIELDS}
         new.update(u=uu, id=-2 - born - np.arange(Z), team=tt, kind=kk, age=rng.choice(f.debuts, Z), bat=draw(rng, bat.mu[kk], bat.lo[kk], bat.up[kk]) + bat.side[tt], ball=draw(rng, ball.mu[kk], ball.lo[kk], ball.up[kk]) + ball.side[tt])
         born += Z
+        if floor:
+            sides.append(tt)
         s = {x: np.concatenate([s[x], new[x]]) for x in FIELDS}
         m = np.concatenate([m, np.clip(np.round(sh * nn), 1, nn).astype(int)])
         N = np.concatenate([N, nn])
@@ -442,7 +444,7 @@ def run(f, sims, seed, fixtures, par, wpm, start=None, best=None, total=None, fl
             av = np.where(s['inn'][g] >= minn, s['R'][g] / np.maximum(s['O'][g], 1), 0.)
             keep('average', s['u'][g], av, s['id'][g]), keep('nohundred', s['u'][g], np.where(s['hundreds'][g] == 0, s['runs'][g], 0).astype(float), s['id'][g])
             s = {x: v[~done] for x, v in s.items()}
-    return (B, who, {k: np.vstack(v) if v else np.zeros((0, 4)) for k, v in kept.items()}) if floor else (B, who)
+    return (B, who, {k: np.vstack(v) if v else np.zeros((0, 4)) for k, v in kept.items()}, np.concatenate(sides)) if floor else (B, who)
 
 
 def replay(f, sims, seed=1, floor=None):
