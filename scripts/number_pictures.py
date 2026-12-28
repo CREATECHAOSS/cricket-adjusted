@@ -103,6 +103,20 @@ def wins():
     return svg(parts)
 
 
+def scout():
+    d = read('data/scout/scout.json')
+    rows = sorted(((r[3], r[7] >= 30, m[0]) for m in d['men'].values() for r in m[2] if r[0] == 2015 and r[1] < 24), reverse=True)
+    x = lambda v: 60 + 8.4 * v
+    parts = [f'<path d="M{x(0):.0f} 470H{x(100):.0f}" stroke="{LINE}" stroke-width="2"/>', *(text(x(v), 510, f'{v}%', 24, SOFT, 'middle', 400) for v in (0, 50, 100))]
+    held = {}
+    for p, lasted, name in rows:                                     # stacked where the chances are close
+        k = round(p / 4)
+        held[k] = held.get(k, 0) + 1
+        y = 470 - 26 * held[k]
+        parts.append(f'<circle cx="{x(4 * k):.0f}" cy="{y}" r="11" fill="{PEACH if lasted else "none"}" stroke="{PEACH if lasted else SOFT}" stroke-width="3"/>')
+    return svg(parts)
+
+
 def twins():
     d = read('data/twins/test-bat.json')
     i = next(i for i, m in enumerate(d['men']) if m[1] == 'Rahul Dravid')
@@ -184,7 +198,7 @@ def records():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('sides', sides), ('long-game', long_game), ('records', records)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

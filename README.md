@@ -6,7 +6,9 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
+- **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of 9,349 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
@@ -125,10 +127,12 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
+| `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
@@ -147,6 +151,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below). `tournaments.py` names the tournament and knock-out round of each match; nothing a model reads |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
 | `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
+| `umpires_data.py`, `umpires.py` (+ `test_umpires.py`) | `data/umpires/`: the check and what came after it. The Umpires experiment, tried and not published (below) |
 | `auction_data.py`, `auction_model.py`, `auction_test.py`, `auction_why.py` (+ `test_auction.py`) | Nothing: The Auction Brain experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
@@ -484,6 +489,43 @@ Sri Lanka have 3%, Bangladesh 2%, West Indies (who must qualify) 2% and Afghanis
 - **Not known to it:** injuries, retirements, squads, and anything after 7 December 2026.
 
 `worldcup_build.py` leaves `cup.json` alone unless given `--again`, and never overwrites the frozen copy.
+
+### The Scout
+
+Which newcomers will become stars, and how early could anyone have known? `scripts/scout.py` stands at each past 1 January, uses only what was on file by then, and forecasts the next five years.
+
+**The words, fixed first.** *Lasted*: 30 or more internationals for a full member in the five years (T20Is between full members only). *Star*: lasted, and among the world's 20 best batters or 20 best bowlers in a format over those years, by runs better than an average man in the same matches. *Good once picked*: among men who went on to play 15, in the best quarter a match.
+
+**The trap in the ages.** Birth dates on file come from an archive of Test and ODI players. Of men first seen uncapped in a T20 league, 61% of those capped later have one and 5% of the rest: just having an age would have told the model the answer. So ages are used only for men already capped in Tests or ODIs, where nearly all are known whether or not they lasted. League players are judged without one, which also means we can't say which of them are young.
+
+**The model.** Ridge logistic regression, each man counting once: age, matches so far and lately, his share of his side's matches, his side's fixtures, formats capped in, and his batting and bowling in runs against the usual for the same matches, pulled towards nothing by 15 matches. Scoring rate and economy, which The Stat Machine found to repeat, were tried on the building years and added nothing. Each year is forecast from careers whose five years were over. Built on 1995 to 2010 (leagues 2010 to 2014).
+
+**The held-out years**, 2013 to 2022 (leagues 2017 to 2022), opened once under a rule committed before (f52f402). The figures are AUC: how often it ranks a man who made it above one who didn't, 0.5 being a guess. To pass it had to rank clearly better than every simple way, miss by less than each of them, and be right on average to within a third.
+
+| Group and question | Made it | The Scout | Matches so far | Record so far | Youngest first | Formats | In the IPL | Said / happened | | First scoring |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Under 24: lasted | 136 of 250 | 0.76 | 0.70 | 0.62 | 0.53 | 0.66 | – | 50% / 50% | Passed | 0.79, passed |
+| 24 and over: lasted | 186 of 506 | 0.82 | 0.77 | 0.63 | 0.66 | 0.71 | – | 31% / 33% | Passed | 0.82, passed |
+| Under 24: became a star | 52 of 250 | 0.71 | 0.70 | 0.60 | 0.53 | 0.64 | – | 20% / 17% | **Failed** | 0.79, failed |
+| 24 and over: became a star | 68 of 506 | 0.81 | 0.75 | 0.69 | 0.63 | 0.68 | – | 12% / 11% | Passed | 0.82, passed |
+| Under 24: good once picked | 52 of 169 | 0.66 | 0.56 | 0.61 | 0.48 | 0.51 | – | 24% / 26% | **Failed** | 0.64, failed |
+| 24 and over: good once picked | 69 of 246 | 0.62 | 0.60 | 0.58 | 0.48 | 0.53 | – | 23% / 22% | **Failed** | 0.63, failed |
+| Uncapped, in leagues: picked (5 or more) | 144 of 1508 | 0.55 | 0.36 | 0.41 | – | – | 0.37 | 17% / 9% | **Failed** | 0.53, failed |
+| Uncapped, in leagues: lasted | 63 of 1508 | 0.58 | 0.49 | 0.46 | – | – | 0.45 | 8% / 3% | **Failed** | 0.58, failed |
+| Uncapped, in leagues: became a star | 16 of 1508 | 0.72 | 0.61 | 0.65 | – | – | 0.67 | 2% / 1% | **Failed** | 0.71, failed |
+
+**A correction after opening.** The rule says "for a full member", but the first scoring also counted associates' ODIs. The code was brought into line with the rule and scored again. No verdict changed; both are kept (`test_final.json`, `test_final_first.json`) and the last column is the first scoring.
+
+**What it says.** Who keeps being picked can be partly foreseen. Which of the young become stars can't, beyond counting how much they've played. Selection feeds on itself: this forecasts who will be chosen, and among the chosen it couldn't clearly tell who'd be best.
+
+**On the page.** Men with no birth date on file get a chance for each age from 18 to 34, never a guessed age. Some of today's ages come from the archive's uncapped names and the 2022 and 2023 IPL auction lists (`scout_ages.py`), for today's list only. The range is the middle 80% of 200 refits. Today's list is frozen in `data/scout/frozen_*.json`, to be marked in December 2031.
+
+```
+python scripts/heavy.py scripts/selectors_data.py       # .refresh/selectors, about a minute
+python scripts/heavy.py scripts/scout.py final          # already opened, once
+python scripts/heavy.py scripts/scout_ages.py           # data/scout/ages.csv; needs raw/
+python scripts/heavy.py scripts/scout_page.py           # data/scout/scout.json; --freeze keeps a dated copy
+```
 
 ### Cricket Twins
 
@@ -858,6 +900,38 @@ python scripts/heavy.py --need 3 scripts/settle_build.py WORK
 python scripts/settle_build.py picture
 ```
 
+### The Umpires: home umpires, not proven
+
+Did home umpires favour home sides, did neutral umpires and reviews end it, and how much of home advantage was it? `scripts/umpires.py` set visitors' lbws beside home batters', in 5,048 Tests and ODIs since 1970 with a home side, by how many of the two umpires were standing in their own country. **It failed two of its three tests, so there is no page. No umpire is called biased here, and none is named.**
+
+**What history changed.** Read from who stood in each match, not from the rule books: two home umpires in Tests until 1992, apart from a few series in Pakistan (1986, 1989, 1990); one until early 2002; none until 2020; home umpires again when travel stopped, until 2022. That matches [ESPNcricinfo's history](https://www.espncricinfo.com/page2/content/story/1500988.html) and [the ICC's 2022 return to neutral umpires](https://www.espncricinfo.com/ci/content/story/1310322.html). Reviews came ground by ground from 2008.
+
+**The tests.** The rule is at the top of `scripts/umpires.py`, committed (`4ebfc93`) after practising on Australia, New Zealand, West Indies, Sri Lanka and Zimbabwe, and before the one look at England, India, Pakistan, South Africa, Bangladesh and Ireland. The number is what two home umpires, against none, added to a visitor's odds of lbw rather than bowled or caught in the field, beyond the same for home batters and beyond a steady fade over time. Brackets are 95% ranges.
+
+| | Practice countries | **Countries kept back** | Needed | |
+|---|---|---|---|---|
+| Visitors' odds of lbw with two home umpires | +23% (+2 to +48) | **+12% (−4 to +30)** | range above 0 | Failed |
+| Umpires foretell unseen matches better than a steady fade does (log-likelihood) | +2.8 | **+1.1 (give or take 2.9)** | above 0 | Passed, just |
+| The control: caught in the field against bowled, which umpires seldom decide | +14% (−4 to +34) | **+7% (−7 to +25)** | under half the lbw number | Failed |
+
+**What that means.** Not that home umpires were fair. If the true number were the 16% below, this test would have passed its first part only about half the time. It means the scorecards can't separate them from everything else that changed.
+
+- **All countries together:** +16% (+3 to +30), much like the 16% that [Sacheti, Gregory-Smith and Paton](https://eprints.whiterose.ac.uk/id/eprint/86816/3/WRRO_86816.pdf) found in Tests. But the control moves by +10% (−1 to +22). In Tests alone it moves as much as lbw does: +16% against +15%. Something about how visitors got out was changing whoever stood.
+- **When home umpires came back,** from 2020: +9% (−9 to +31) against the neutral years around them. Can't tell.
+- **Reviews, 2008 to 2017:** visitors' odds moved by +2% (−20 to +29). Can't tell.
+- **Home advantage didn't go away.** Home sides won 62% of decided Tests with two home umpires (1970 to 1993) and 65% with two neutral ones (2002 to 2019). The sides and the number of draws changed too, so this isn't proof, but it leaves little for umpires to explain.
+- **How much could it be?** Visitors were out lbw 2.4 times a Test under two home umpires, home batters 2.0. The all-country number, taken at face value, makes 0.3 of those a Test the umpires' (0 to 0.6), out of twenty wickets.
+
+**One thing held: umpires differ.** How often men are lbw in an umpire's odd matches goes with his even ones by .25, for 91 umpires with 20 matches or more since 1992. Shuffling who stood where within the same three years beat that 6 times in 1,000; within the same country too, a check added afterwards, once. The differences are small, about 6% in the matches he stands in, and say how readily he gives lbws, not whom he gives them to. The scorecards don't say which umpire gave which decision.
+
+**Not in the files:** appeals turned down, and before 2001 who bowled each ball to whom. Catches behind and run outs weren't used in the test, because umpires decide many of them.
+
+```sh
+python scripts/heavy.py scripts/umpires_data.py        # needs .refresh/wins from wins_data.py
+python scripts/heavy.py scripts/umpires.py check       # data/umpires/check.json: the one look
+python scripts/heavy.py scripts/umpires.py after       # data/umpires/after.json: worked out once the rule had failed
+```
+
 ### The Bowling Plan: who bowls matters, when hardly does
 
 What is the best way to spend 20 overs in a T20: who takes the powerplay, who is held back for the death, when to use the best bowler? `scripts/attack_plan.py` prices every man in every over from earlier years only, then finds the best order. **It failed all three of its tests, so there is no page, and no captain, side or bowler is called well used or wasted.** What it did show is how little there is to win.
@@ -974,6 +1048,80 @@ python scripts/heavy.py --need 2 scripts/lost_build.py             # the page's 
 ```
 
 The gaps are history, so the weekly refresh doesn't refill them. The record lists are redone by every build.
+
+### The Greatest Matches: honest chances at the second try, and no sign of nerve
+
+Which match swung the most, which ball decided it, and who stands up when it matters? Page: `greatest-matches/`, with both sides' chances after every ball of 9,349 matches (904 Tests, 1,708 ODIs, 6,737 T20s).
+
+**The chances.** Nothing new where something had passed. Tests are The Long Game. T20s and ODIs are The Rain Rule's formula, with runs counted against what the ground and competition usually bring and both sides' earlier results. What is new is the end of a match, where such models usually fail: the last overs of a chase are worked back ball by ball from the last one, and the last 100 runs of a Test chase are a race between runs and wickets. The Long Game had given Test sides with 50 or fewer to get about 70% when they won half.
+
+**The first rule failed.** `great_test.py` was committed (`788d165`) before the final years were scored. Each year was read from earlier years only. Tests passed. T20s beat a lookup of what past sides did, but chasers in tight finishes won 6 points more often than said, because finishing keeps improving. ODIs were too sure of themselves.
+
+**The second rule.** The page explains matches already played, so a match may be read by a model of *other* matches from the years around it, never one that saw it. That is a second look at the final years, so it could not rest on them: the rule, committed before anything but practice years was scored, also had to hold on 2,746 T20Is and ODIs with a side below full membership, which nothing here had scored. It passed.
+
+| | Zone | Matches | Ahead of the lookup, log-loss (95%) | Chasers won more than said, points (99%) | Slope (99%; 1 is right) |
+|---|---|---|---|---|---|
+| **First design, T20 2022–26: failed** | all | 2,757 | 0.025 (0.019 to 0.031) | 0.4 (−1.4 to 2.3) | 0.98 (0.91 to 1.05) |
+| **First design, T20 2022–26: failed** | late | 2,463 | 0.012 (0.008 to 0.015) | 2.4 (0.9 to 3.8) | 0.98 (0.89 to 1.08) |
+| **First design, T20 2022–26: failed** | tight | 617 | 0.031 (0.019 to 0.043) | 5.9 (0.3 to 11.6) | 0.98 (0.77 to 1.21) |
+| **First design, ODI 2020–26: failed** | all | 345 | 0.030 (−0.001 to 0.058) | 0.4 (−4.7 to 6.3) | 0.75 (0.62 to 0.93) |
+| **First design, ODI 2020–26: failed** | late | 227 | 0.021 (−0.003 to 0.044) | 3.0 (−1.2 to 7.6) | 1.10 (0.78 to 1.74) |
+| **First design, ODI 2020–26: failed** | tight | 54 | 0.023 (−0.031 to 0.079) | 12.1 (−4.5 to 27.6) | 1.23 (0.38 to 2.54) |
+| Second, T20, fresh matches | all | 2,271 | 0.044 (0.037 to 0.051) | −0.7 (−2.6 to 1.1) | 1.01 (0.92 to 1.09) |
+| Second, T20, fresh matches | late | 1,712 | 0.011 (0.007 to 0.016) | 0.8 (−0.8 to 2.2) | 0.94 (0.84 to 1.04) |
+| Second, T20, fresh matches | tight | 320 | 0.015 (−0.001 to 0.031) | 1.6 (−5.7 to 8.1) | 0.94 (0.64 to 1.26) |
+| Second, T20, all on the page | all | 6,737 | 0.018 (0.014 to 0.021) | −0.6 (−1.7 to 0.6) | 0.98 (0.92 to 1.03) |
+| Second, T20, all on the page | late | 6,092 | 0.010 (0.008 to 0.012) | 0.4 (−0.5 to 1.3) | 0.95 (0.90 to 1.02) |
+| Second, T20, all on the page | tight | 1,599 | 0.020 (0.013 to 0.027) | 0.9 (−2.4 to 4.3) | 0.93 (0.81 to 1.06) |
+| Second, T20 2022–26 | all | 2,757 | 0.023 (0.017 to 0.028) | −0.2 (−2.1 to 1.7) | 1.00 (0.93 to 1.08) |
+| Second, T20 2022–26 | late | 2,463 | 0.012 (0.008 to 0.015) | 1.3 (−0.2 to 2.7) | 1.00 (0.90 to 1.10) |
+| Second, T20 2022–26 | tight | 620 | 0.030 (0.017 to 0.043) | 2.7 (−2.8 to 8.3) | 0.94 (0.74 to 1.19) |
+| Second, ODI, fresh matches | all | 475 | 0.048 (0.032 to 0.064) | −0.1 (−4.5 to 4.5) | 1.03 (0.83 to 1.26) |
+| Second, ODI, fresh matches | late | 299 | 0.026 (0.003 to 0.048) | 1.9 (−2.7 to 7.1) | 0.88 (0.69 to 1.23) |
+| Second, ODI, fresh matches | tight | 84 | 0.011 (−0.045 to 0.069) | 9.4 (−5.1 to 23.9) | 1.02 (0.40 to 1.64) |
+| Second, ODI, all on the page | all | 1,708 | 0.042 (0.031 to 0.052) | −0.1 (−2.5 to 2.2) | 0.98 (0.88 to 1.09) |
+| Second, ODI, all on the page | late | 1,206 | 0.012 (0.003 to 0.021) | 1.7 (−0.4 to 3.8) | 1.02 (0.89 to 1.19) |
+| Second, ODI, all on the page | tight | 300 | 0.001 (−0.029 to 0.029) | 5.9 (−1.8 to 13.3) | 1.00 (0.72 to 1.37) |
+| Second, ODI 2020–26 | all | 345 | 0.021 (−0.009 to 0.049) | 0.1 (−5.2 to 6.2) | 0.82 (0.65 to 1.03) |
+| Second, ODI 2020–26 | late | 227 | 0.011 (−0.016 to 0.036) | 2.9 (−1.4 to 7.6) | 1.08 (0.78 to 1.69) |
+| Second, ODI 2020–26 | tight | 58 | −0.002 (−0.072 to 0.066) | 12.8 (−4.6 to 28.8) | 1.25 (0.55 to 2.36) |
+| Tests 2017–26, runs wanted | 100 | 148 | 0.049 (0.012 to 0.097) | −0.8 (−7.8 to 6.3) | 0.82 (0.51 to 1.53) |
+| Tests 2017–26, runs wanted | 50 | 126 | 0.052 (0.007 to 0.114) | −0.5 (−7.1 to 5.2) | 0.89 (0.65 to 2.01) |
+
+*Late* is a chase's last 5 overs in a T20 and 10 in an ODI. *Tight* is the last 2 or 5 overs with the chance between 20% and 80%. For Tests the rival is The Long Game itself.
+
+- **Weak spot: tight ODI finishes.** Chasers won 6 points more often than said on the page's matches, 9 on the fresh ones and 13 since 2020. Each range holds nought, but all lean the same way.
+- **The test was changed twice before its first look**, and says so: every ball counts the same (counting every match the same would fail a perfect model, because a won chase ends early; `test_great.py` shows it), and the 5-point limit doesn't cover the tight zone.
+- **Matches left out:** those cut by rain, abandoned or unfinished, and Afghanistan's. In 12 matches an umpire allowed an extra ball at the end of an innings, and it isn't read.
+
+**Who stands up when it matters?** `great_nerve.py` takes the tenth of balls that could move the chances most. It sets what each man did there against his own other balls in the same part of an innings, after allowing for the spot, the opponent and the year. Then it asks if his edge in his odd matches returns in his even ones. Myth Lab had already found that a small part of T20 finishing is real, which is why the part of the innings is held level.
+
+| Trial | Men | Halves agree (correlation) | p | A typical gap it would have found four times in five, per match |
+|---|---|---|---|---|
+| T20 batting | 499 | −0.02 | 0.64 | 2 points |
+| T20 bowling | 545 | −0.02 | 0.65 | 2 points |
+| ODI batting | 257 | −0.00 | 0.53 | 3 points |
+| ODI bowling | 273 | −0.06 | 0.81 | 4 points |
+| Tests batting | 319 | −0.05 | 0.83 | 3 points |
+| Tests bowling | 223 | −0.08 | 0.93 | 5 points |
+
+**None passes, so nobody is named.** It doesn't prove there is no such thing: smaller gaps could hide, and a few men could differ without it showing. One slip was put right after the look: a Test batter's own run-outs had been left out. No verdict changed.
+
+**Swing** is every move of the chances added up, over the average match of its format (Tests over by over). It measures movement, not occasion. Older Tests with a scorecard only are listed by their finish and not ranked.
+
+```sh
+# needs raw/every_ball and The Long Game's .refresh/long
+python scripts/heavy.py --need 1.5 scripts/great_model.py states
+python scripts/heavy.py --need 3 scripts/great_model.py fresh
+python scripts/heavy.py --need 1.5 scripts/great_model.py T20 before     # the design that failed; and ODI
+python scripts/heavy.py --need 1.5 scripts/great_model.py T20 around     # and ODI, each also with _fresh; about 5 minutes
+python scripts/heavy.py --need 1.5 scripts/great_tests.py
+python scripts/heavy.py --need 1.5 scripts/great_test.py final           # and second
+python scripts/heavy.py --need 3 scripts/great_nerve.py balls T20        # and ODI, TEST; then judge
+python scripts/heavy.py --need 2 scripts/great_build.py
+```
+
+It is rebuilt by hand, so the page shows its own last day of play.
 
 ### Frozen T20 forecasts
 

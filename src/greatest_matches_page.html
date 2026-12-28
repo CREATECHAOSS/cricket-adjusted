@@ -1,0 +1,161 @@
+<!-- The Greatest Matches: the chances after every ball, drawn by assets/greatest-matches.js from data/greatest-matches/ (scripts/great_build.py).
+     The two rules and their results are in scripts/great_test.py and scripts/great_nerve.py. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.gm{display:flex;flex-direction:column;gap:34px}
+.gm [hidden]{display:none!important}
+.gm-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gm-match{display:grid;gap:16px;padding:24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.gm-top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
+.gm-top>div:first-child{flex:1 1 380px;min-width:0}
+.gm-top h2{margin:0;font:600 clamp(25px,3.8vw,38px)/1.12 var(--font-anthropic-serif);letter-spacing:-.015em}
+.gm-top h2:focus{outline:none}
+.gm-top p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--color-fg-muted)}
+.gm-top p b{color:var(--color-fg)}
+.gm-acts,.gm-seg{display:flex;flex-wrap:wrap;gap:6px}
+.gm-acts button,.gm-seg button,.gm-more{min-height:44px;padding:0 15px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:500 14px/1 var(--font-anthropic-sans);cursor:pointer}
+.gm-acts button:hover,.gm-more:hover{border-color:var(--accent)}
+.gm-acts .is-main,.gm-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--color-bg)}
+.gm-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.gm-svg text{fill:var(--color-fg);font:600 13px var(--font-anthropic-sans)}
+.gm-svg .is-soft{fill:var(--color-fg-muted);font-weight:400;font-size:12.5px;font-variant-numeric:tabular-nums}
+.gm-svg .is-name{paint-order:stroke;stroke:var(--color-panel);stroke-width:3px;stroke-linejoin:round}
+.gm-svg .is-n{fill:var(--color-bg);font-size:12px}
+.gm-chart input{display:block;width:100%;height:32px;margin:2px 0 0;accent-color:var(--accent)}
+.gm-now{margin:0;min-height:44px;font-size:15.5px;line-height:1.45;font-variant-numeric:tabular-nums}
+.gm-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin:0}
+.gm-nums div{display:flex;flex-direction:column;gap:3px;padding-top:12px;border-top:2px solid var(--color-border-line)}
+.gm-nums dt{font-size:14px;line-height:1.35}
+.gm-nums dd{margin:0;order:-1;font:600 32px/1.05 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.gm h3{margin:0;font:600 16px/1.3 var(--font-anthropic-sans)}
+.gm-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-line)}
+.gm-list li{border-bottom:1px solid var(--color-border-line)}
+.gm-list button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:56px;padding:9px 0;border:0;background:none;color:var(--color-fg);font:500 15.5px/1.35 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.gm-list button:hover b,.gm-list button:focus-visible b{color:var(--accent)}
+.gm-list button>span:first-child{color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.gm-list small{display:block;font-size:13.5px;font-weight:400;color:var(--color-fg-muted)}
+.gm-list em{font:600 20px/1.1 var(--font-anthropic-serif);text-align:right;font-variant-numeric:tabular-nums}
+.gm-list em small{font:400 12.5px/1.3 var(--font-anthropic-sans)}
+.gm-list .is-open{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.gm-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.gm-pick label,.gm-look label{display:grid;gap:5px;font-size:13.5px;color:var(--color-fg-muted)}
+.gm .gm-pick select,.gm .gm-look input{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.gm-more{justify-self:start;align-self:flex-start}
+.gm-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.gm-dots{max-width:460px}
+.gm-look{display:grid;gap:10px;align-content:start}
+.gm-man{margin:0;font-size:15px;line-height:1.5}
+.gm-scroll{overflow-x:auto}
+.gm-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.gm-scroll th,.gm-scroll td{padding:9px 12px 9px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.gm-scroll thead th{font-weight:600}
+.gm-scroll tbody th{font-weight:500}
+.gm-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.gm details>summary{min-height:44px;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600;list-style:none}
+.gm details>summary::-webkit-details-marker{display:none}
+.gm details>summary::before{content:"";flex:none;border-left:9px solid var(--accent);border-block:5.5px solid transparent}
+.gm details[open]>summary::before{transform:rotate(90deg)}
+.gm-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55}
+@media (max-width:720px){
+  .gm-match{padding:18px 14px}
+  .gm-nums{grid-template-columns:minmax(0,1fr);gap:0}
+  .gm-nums div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 14px;align-items:center;padding:9px 0;border-top-width:1px}
+  .gm-nums dd{font-size:26px}
+  .gm-pick,.gm-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .gm-two{grid-template-columns:minmax(0,1fr)}
+  .gm-list button{grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px}
+}
+</style>
+
+<div class="tc gm" data-theme="editorial" id="gm">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Greatest Matches · Men’s Tests, ODIs and T20s</p>
+    <h1 class="tc-title">Which match swung the most, and which ball decided it?</h1>
+    <p class="tc-lede">Both sides’ chances after every ball of {{GM_COUNT}} matches since 2001. Pick any one and drag through it. We also looked for the men who <b>stand up when it matters most</b>. {{GM_NERVE}}</p>
+  </header>
+  <p class="tc-vh" id="gm-live" role="status" aria-live="polite"></p>
+  <p class="tc-note" id="gm-wait">Loading the matches…</p>
+
+  <section class="gm-match" id="gm-match" aria-labelledby="gm-title" hidden>
+    <div class="gm-top">
+      <div><h2 id="gm-title" tabindex="-1"></h2><p id="gm-sub"></p></div>
+      <div class="gm-acts"><button type="button" class="is-main" id="gm-any">Surprise me</button><button type="button" id="gm-link">Copy link</button></div>
+    </div>
+    <div class="gm-chart">
+      <div id="gm-chart"></div>
+      <input id="gm-scrub" type="range" min="0" max="1" value="0" aria-label="Move through the match">
+    </div>
+    <p class="gm-now" id="gm-now"></p>
+    <dl class="gm-nums" id="gm-nums"></dl>
+    <h3 id="gm-big-name">The balls that decided it</h3>
+    <ol class="gm-list" id="gm-big"></ol>
+  </section>
+
+  <section class="gm-sec" id="gm-lists" hidden>
+    <h2 class="tc-h2">The greatest of them</h2>
+    <div class="gm-seg" id="gm-sort" role="group" aria-label="Order"></div>
+    <div class="gm-pick">
+      <label>Format<select id="gm-format"></select></label>
+      <label>Team<select id="gm-team"></select></label>
+      <label>Tournament<select id="gm-event"></select></label>
+      <label>Year<select id="gm-year"></select></label>
+    </div>
+    <p class="tc-note" id="gm-about"></p>
+    <ol class="gm-list" id="gm-list"></ol>
+    <button type="button" class="gm-more" id="gm-more">Show more</button>
+  </section>
+
+  <section class="gm-sec" id="gm-balls" hidden>
+    <h2 class="tc-h2">The most valuable balls</h2>
+    <div class="gm-seg" id="gm-who" role="group" aria-label="Hit or bowled"></div>
+    <div class="gm-seg" id="gm-ball-format" role="group" aria-label="Format"></div>
+    <p class="tc-note">How far one ball moved his side’s chance of winning.</p>
+    <ol class="gm-list" id="gm-ball-list"></ol>
+  </section>
+
+  <section class="gm-sec" id="gm-nerve" hidden>
+    <h2 class="tc-h2">Who stands up when it matters most?</h2>
+    <p>{{GM_NERVE_LONG}}</p>
+    <div class="gm-seg" id="gm-trial" role="group" aria-label="Batting or bowling, and format"></div>
+    <div class="gm-two">
+      <div class="gm-dots" id="gm-dots"></div>
+      <div class="gm-look">
+        <p class="gm-man" id="gm-verdict"></p>
+        <label>Look a man up<input id="gm-q" type="search" list="gm-men" placeholder="MS Dhoni" autocomplete="off"></label>
+        <datalist id="gm-men"></datalist>
+        <p class="gm-man" id="gm-man"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="gm-sec" id="gm-old" hidden>
+    <details><summary>Before every ball was kept: the closest Tests from the scorecard alone</summary>
+      <p class="tc-note">These have no record of each ball, so we can’t draw their chances or rank their swing. Only the finish is known.</p>
+      <div class="gm-scroll"><table><thead><tr><th scope="col">Began</th><th scope="col">Test</th><th scope="col">Result</th></tr></thead><tbody id="gm-old-rows"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="gm-sec" id="gm-trust">
+    <h2 class="tc-h2">Can you trust the chances?</h2>
+    <p>Each T20 and ODI was read by a model that never saw it, only others from the years around it. Here is how often the chasing side won when we said it would win this often.</p>
+    <div class="gm-scroll"><table><thead><tr><th scope="col"></th>{{GM_HEAD}}</tr></thead><tbody>{{GM_ROWS}}</tbody></table></div>
+    <ul class="gm-facts">
+      <li><b>The first try failed.</b> {{GM_FAILED}}</li>
+      <li><b>So we wrote a second rule before trying again.</b> It had to pass on {{GM_FRESH}} matches we had never scored, those with a side below full membership. It did.</li>
+      <li><b>Tight ODI finishes are the weak spot.</b> {{GM_ODI}}</li>
+      <li><b>Tests</b> use <a href="../long-game/">The Long Game</a>, with the end of a chase now played out as a race between runs and wickets. {{GM_TEST}}</li>
+    </ul>
+    <details><summary>How it works, and what’s left out</summary>
+      <ul class="gm-facts">
+        <li><b>Swing measures movement, not occasion.</b> A quiet league match counts like a World Cup final. Nothing here knows about crowds, rivalry or what was at stake.</li>
+        <li><b>Swing</b> is every move of the chances added up, divided by the average match of that format. Tests are added up over by over.</li>
+        <li><b>The chances know</b> the score, wickets, balls left, what the ground usually gives, and both sides’ earlier results. They don’t know who is batting, who is bowling, the weather or the dew.</li>
+        <li><b>Left out:</b> {{GM_LEFT}} T20s and ODIs cut by rain, abandoned or never finished. ODIs before 2002 aren’t here, nor is anything with Afghanistan, whose matches our source withholds. T20s are internationals between full members and 11 leagues.</li>
+        <li><b>A Super Over</b> isn’t drawn. The match is told as the tie it was.</li>
+        <li><b>A ball’s credit</b> goes to the batter and the bowler, even when a catch or a misfield did it.</li>
+      </ul>
+      <p class="tc-note">The rules, in full and dated: <a href="https://github.com/{{GM_REPO}}/blob/main/scripts/great_test.py">great_test.py</a> and <a href="https://github.com/{{GM_REPO}}/blob/main/scripts/great_nerve.py">great_nerve.py</a>. This explains matches already played; it isn’t betting advice.</p>
+    </details>
+  </section>
+</div>
+<script src="../assets/greatest-matches.js"></script>
