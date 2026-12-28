@@ -1,4 +1,4 @@
-"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,sides,long-game}.svg.
+"""The pictures on the home page's numbers cards, drawn from the numbers themselves: data/home/{tests,white-ball,leagues,wins,grounds,world-cup,sides,long-game,records}.svg.
 
     python scripts/number_pictures.py        # refresh_all.py runs it after everything else and before build.py
 
@@ -6,6 +6,7 @@ tests       every Test batter with 50 innings or more, by average adjusted for h
 white-ball  every IPL batter with 300 balls or more: balls faced across, Runs Added up
 wins        the nine men who won their sides the most matches in Tests, ODIs and T20Is together, with the range on each
 grounds     what an ordinary T20 side makes batting first at nine well-known grounds, with the range on each
+world-cup   each side's chance of winning in 2027, with the range on each
 sides       how far three ODI sides stood above or below their rivals, 1975 to now
 long-game   the odds of a win, a draw and a defeat through Headingley 2019
 leagues     the league ladder: how far each T20 league's players are behind the IPL's, in runs a 100 balls
@@ -102,6 +103,18 @@ def wins():
     return svg(parts)
 
 
+def twins():
+    d = read('data/twins/test-bat.json')
+    i = next(i for i, m in enumerate(d['men']) if m[1] == 'Rahul Dravid')
+    a, b = d['men'][i], d['men'][d['twins']['card'][i][0][0]]
+    rows = [k for k, t in enumerate(d['traits']) if not t[0].startswith('ball ')]
+    x, y = lambda v: 480 + 130 * max(-3, min(3, v / 100)), lambda n: 120 + 46 * n
+    parts = [f'<path d="M480 92V{y(len(rows) - 1) + 24}" stroke="{LINE}" stroke-width="2"/>', text(440, 60, a[1], 30, PEACH, 'end'), text(520, 60, b[1], 30, WHITE)]
+    for m, col in ((b, WHITE), (a, PEACH)):
+        parts += ['<path d="M' + 'L'.join(f'{x(m[9][k]):.0f} {y(n)}' for n, k in enumerate(rows)) + f'" fill="none" stroke="{col}" stroke-width="5" stroke-linejoin="round" opacity=".6"/>', *(dot(x(m[9][k]), y(n), 11, col) for n, k in enumerate(rows))]
+    return svg(parts)
+
+
 def grounds():
     d = read('data/grounds/grounds.json')
     par = lambda v: d['meta']['rates']['T20']['total'] * math.exp(d['meta']['pull'] * v / 1000)
@@ -114,6 +127,18 @@ def grounds():
         y, col = 62 + i * 52, PEACH if i in (0, len(rows) - 1) else SOFT
         parts += [text(330, y + 9, name.replace(' Stadium', '').replace(' International', ''), 26, PEACH if col == PEACH else WHITE, 'end'), f'<path d="M{x(par(v - h)):.0f} {y}H{x(par(v + h)):.0f}" stroke="{col}" stroke-width="7" stroke-linecap="round" opacity=".45"/>',
                   dot(x(par(v)), y, 11, col), text(850, y + 9, f'{par(v):.0f}', 26, col)]
+    return svg(parts)
+
+
+def world_cup():
+    d = read('data/world-cup/cup.json')
+    rows = sorted(((v[5], *d['ranges'][t][2], t) for t, v in d['odds'].items()), reverse=True)[:9]
+    x = lambda v: 330 + 480 * v / max(r[2] for r in rows)
+    parts = [f'<path d="M{x(0):.0f} 36V504" stroke="{LINE}" stroke-width="2"/>']
+    for i, (v, lo, hi, t) in enumerate(rows):
+        y, col = 62 + i * 52, SOFT if i else PEACH
+        parts += [text(300, y + 9, t, 26, WHITE if i else PEACH, 'end'), f'<path d="M{x(lo):.0f} {y}H{x(hi):.0f}" stroke="{col}" stroke-width="7" stroke-linecap="round" opacity=".45"/>', dot(x(v), y, 11, col),
+                  text(840, y + 9, f'{100 * v:.0f}%', 26, col)]
     return svg(parts)
 
 
@@ -146,9 +171,20 @@ def long_game():
                 text(62, 84, t[3], 30, '#0a1024'), text(62, 480, t[2], 30, '#0a1024')])
 
 
+def records():
+    steps = next(r for r in read('data/records/records.json')['formats']['test']['records'] if r['key'] == 'score')['steps']
+    x, y = lambda t: 40 + 880 * (t - 1877) / 149, lambda v: 470 - 380 * v / 400
+    path, last = f'M{x(steps[0][0]):.0f} {y(steps[0][1]):.0f}', None
+    for t, v, _ in steps[1:]:
+        path += f'H{x(t):.0f}V{y(v):.0f}'
+    names = {334: 'Bradman 334', 365: 'Sobers 365', 400: 'Lara 400'}
+    return svg([f'<path d="{path}H920V470H{x(steps[0][0]):.0f}Z" fill="{SOFT}" opacity=".35"/>', f'<path d="{path}H920" fill="none" stroke="{PEACH}" stroke-width="5"/>']
+               + [text(x(t) - 12, y(v) - 14, names[v], 26, '#ffffff', 'end') for t, v, _ in steps if v in names])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('sides', sides), ('long-game', long_game)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('sides', sides), ('long-game', long_game), ('records', records)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

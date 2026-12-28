@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Record Book: freaks, certainties and what falls next</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Bound to happen, or a freak?">
+<meta property="og:description" content="Cricket’s history replayed 2,000 times, and the records likely to fall next.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/records/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/records.png?v=b332314d">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bound to happen, or a freak: Cricket’s history replayed 2,000 times, and the records likely to fall next.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Men’s cricket replayed 2,000 times to see which records were bound to happen and which were freaks, and the chance each one falls by 2030, 2035 and 2040.">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
+<script>window.RECORDS = '../data/records/records.json?v=b69edbfa';</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/" aria-current="page">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Record Book: how freakish each record is and when it may fall. Drawn by assets/records.js from data/records/records.json.
+     The rules it was judged by are in scripts/records.py and the result in data/records/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.rb{display:flex;flex-direction:column;gap:44px}
+.rb .tc-kicker{margin:0;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rb h1{margin:10px 0 12px;font:600 clamp(32px,4.6vw,46px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.rb h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em}
+.rb h3{margin:0;font-size:16px}
+.rb p{max-width:var(--measure);margin:0;line-height:1.55}
+.rb-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rb-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.rb-tabs button,.rb-btn{min-height:44px;padding:0 16px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.rb-tabs button[aria-pressed="true"]{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.rb-btn{align-self:flex-start;border-color:var(--color-fg);background:var(--color-fg);color:#fff;font-weight:600}
+.rb-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.rb-list li{border-bottom:1px solid var(--color-border-line)}
+.rb-list button{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:center;width:100%;min-height:72px;padding:12px 10px;border:0;background:none;color:var(--color-fg);font:15px/1.35 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.rb-list button:hover .rb-name b{color:var(--accent)}
+.rb-list button[aria-pressed="true"]{background:var(--accent-soft)}
+.rb-list small{display:block;color:var(--color-fg-muted);font-size:13.5px}
+.rb-list b{font-weight:650;font-variant-numeric:tabular-nums}
+.rb-bar{display:block;height:8px;margin:5px 0 3px;border-radius:4px;background:var(--color-border-line);overflow:hidden}
+.rb-bar i{display:block;height:100%;background:var(--accent)}
+.rb-next{display:flex;gap:18px}
+.rb-next>span{flex:1 1 0;min-width:0}
+#one{scroll-margin-top:76px}
+#rb-say{display:flex;flex-direction:column;gap:10px}
+#rb-chart text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted);paint-order:stroke;stroke:var(--color-bg);stroke-width:5px;stroke-linejoin:round}
+#rb-chart svg{display:block;width:100%;overflow:visible}
+#rb-men{display:flex;flex-direction:column;gap:8px;max-width:var(--measure)}
+#rb-men ul{margin:0;padding:0;list-style:none}
+#rb-men li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--color-border-line)}
+.rb .rb-note{color:var(--color-fg-muted);font-size:14px}
+.rb-table{width:100%;border-collapse:collapse;font-size:15px}
+.rb-table th,.rb-table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-weight:400}
+.rb-table thead th{color:var(--color-fg-muted);font-size:13.5px}
+.rb-table small{display:block;color:var(--color-fg-muted);font-size:13px}
+.rb-table .is-more b{color:var(--accent)}
+.rb-table .is-ours{font-weight:650}
+.rb-table .is-ours th,.rb-table .is-ours td{font-weight:650}
+.rb ul.rb-plain{margin:0;padding-left:20px;max-width:var(--measure);line-height:1.55}
+.rb ul.rb-plain li{margin:6px 0}
+@media (max-width:640px){.rb-list button{grid-template-columns:minmax(0,1fr);gap:8px}.rb-list button{padding:14px 8px}}
+</style>
+<div class="rb" id="records-app" data-theme="editorial">
+  <header>
+    <p class="tc-kicker">The Record Book</p>
+    <h1>Bound to happen, or a freak?</h1>
+    <p>We replayed all of men’s cricket 2,000 times, with made-up players and the real fixture list. If most replays throw up a record as big as the real one, it was bound to happen. If hardly any do, it was a freak. Then we played on from today to see which records may fall next.</p>
+  </header>
+
+  <section class="rb-sec" id="all" aria-label="Every record">
+    <div class="rb-tabs" id="rb-formats" role="group" aria-label="Format"></div>
+    <div class="rb-tabs" id="rb-order" role="group" aria-label="Order"></div>
+    <p>First, how many replays in 100 went as far. Then the chance the record falls. Press one for its story.</p>
+    <ul class="rb-list" id="rb-list"><li>Loading the records.</li></ul>
+  </section>
+
+  <section class="rb-sec" id="one" aria-live="polite">
+    <h2 id="rb-title">One record</h2>
+    <div id="rb-say"></div>
+    <div id="rb-chart"></div>
+    <p class="rb-note">The line is the record at each year’s end. The shaded part is where it stands in four futures out of five.</p>
+    <div id="rb-men"></div>
+  </section>
+
+  <section class="rb-sec" id="replay">
+    <h2>Replay history</h2>
+    <p>Each press opens the record book of another world. The players are made up, so you get a side and the year he got there.</p>
+    <button type="button" class="rb-btn" id="rb-again">Replay history</button>
+    <p id="rb-universe" class="rb-note" aria-live="polite"></p>
+    <table class="rb-table"><thead><tr><th scope="col">Record</th><th scope="col">Ours</th><th scope="col">Theirs</th></tr></thead><tbody id="rb-book"></tbody></table>
+  </section>
+
+  <section class="rb-sec" id="trust">
+    <h2>Can you trust it?</h2>
+    <p>We stood at the end of 1996, 2006 and 2016, used only what was known then, and asked which records would fall in the next ten years. The rules were set before we looked. Of 111 records, it said about 54 would fall, and 56 did. Its ranges, meant to hold four times in five, held 80% of the time.</p>
+    <table class="rb-table"><thead><tr><th scope="col">Way of forecasting</th><th scope="col">Will it fall? Lower is better</th><th scope="col">How far? Lower is better</th></tr></thead><tbody><tr class=is-ours><th scope="row">The Record Book</th><td>0.45</td><td>10</td></tr><tr><th scope="row">Matches to come, over all matches</th><td>0.69</td><td>21</td></tr><tr><th scope="row">A curve through the best twenty men</th><td>0.74</td><td>18</td></tr><tr><th scope="row">How often it fell in the last thirty years</th><td>1.05</td><td>24</td></tr></tbody></table>
+    <ul class="rb-plain">
+      <li><b>It isn’t as much proof as it looks.</b> One great player holds several records, so 111 questions are really eight tests, one for each format and date. T20Is and the IPL had one each.</li>
+      <li><b>It was worst lately.</b> After 2016 no Test record on this list fell at all, though it expected about 4. Simpler methods did better on Tests and ODIs that time.</li>
+      <li><b>2040 is further than we tested.</b> The test went ten years ahead.</li>
+      <li><b>Some records can’t be judged.</b> If the replays’ tenth-best man was unlike the real one, we don’t say how freakish the record is. That rules out Bradman’s average: the replays make high averages too easily.</li>
+      <li><b>We’d seen some of the answer.</b> While building the replays we compared them with today’s records. The forecasts weren’t looked at until the rules were set.</li>
+      <li><b>Whose records.</b> T20Is are matches between full members and World Cup matches, so some totals are below the official ones. The replays know nothing of injuries, retirements or who opens the batting.</li>
+    </ul>
+    <p>The method, and what we tried, is in the <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-record-book">write-up</a>.</p>
+  </section>
+</div>
+<script src="../assets/records.js?v=aa048b6b"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a><a href="../sides/"><b>Which side was the greatest?</b> <small>Greatest Sides</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+</footer>
+</main>
+</body>
+</html>

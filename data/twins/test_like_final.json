@@ -1,0 +1,390 @@
+[
+ {
+  "group": "test bat",
+  "men": 314,
+  "pool": 617,
+  "traits": [
+   "quality",
+   "pos",
+   "speed",
+   "fours",
+   "sixes",
+   "bowled",
+   "lbw",
+   "caught",
+   "bowls"
+  ],
+  "ball_traits": [
+   "rate",
+   "dots",
+   "fours",
+   "twos",
+   "early",
+   "later",
+   "edge",
+   "settled",
+   "spin",
+   "pace",
+   "spinout",
+   "paceout"
+  ],
+  "card": {
+   "men": 314,
+   "of": 617,
+   "twin": [
+    0.369,
+    0.275,
+    0.471
+   ],
+   "plain": [
+    1.894,
+    1.528,
+    2.291
+   ],
+   "anyone": [
+    2.045,
+    1.85,
+    2.251
+   ],
+   "closer_than_plain": [
+    1.526,
+    1.181,
+    1.898
+   ],
+   "closer_than_anyone": [
+    1.676,
+    1.498,
+    1.88
+   ],
+   "finds_himself": {
+    "first": 0.137,
+    "top10": 0.357,
+    "chance10": 0.016,
+    "middle": 22.0
+   },
+   "passed": true
+  },
+  "ball": {
+   "men": 137,
+   "of": 257,
+   "twin": [
+    0.476,
+    0.3,
+    0.664
+   ],
+   "plain": [
+    1.761,
+    1.308,
+    2.32
+   ],
+   "anyone": [
+    2.079,
+    1.819,
+    2.367
+   ],
+   "closer_than_plain": [
+    1.284,
+    0.814,
+    1.773
+   ],
+   "closer_than_anyone": [
+    1.602,
+    1.338,
+    1.865
+   ],
+   "finds_himself": {
+    "first": 0.219,
+    "top10": 0.504,
+    "chance10": 0.039,
+    "middle": 10.0
+   },
+   "passed": true
+  }
+ },
+ {
+  "group": "test bowl",
+  "men": 240,
+  "pool": 469,
+  "traits": [
+   "strike",
+   "economy",
+   "maidens",
+   "load",
+   "opens",
+   "bursts",
+   "bats"
+  ],
+  "ball_traits": [
+   "dots",
+   "fours",
+   "newrun",
+   "late"
+  ],
+  "card": {
+   "men": 240,
+   "of": 469,
+   "twin": [
+    0.173,
+    0.116,
+    0.236
+   ],
+   "plain": [
+    0.848,
+    0.688,
+    1.034
+   ],
+   "anyone": [
+    1.795,
+    1.678,
+    1.913
+   ],
+   "closer_than_plain": [
+    0.675,
+    0.508,
+    0.843
+   ],
+   "closer_than_anyone": [
+    1.622,
+    1.511,
+    1.744
+   ],
+   "finds_himself": {
+    "first": 0.192,
+    "top10": 0.525,
+    "chance10": 0.021,
+    "middle": 9.0
+   },
+   "passed": true
+  },
+  "ball": {
+   "men": 90,
+   "of": 186,
+   "twin": [
+    0.741,
+    0.304,
+    1.28
+   ],
+   "plain": [
+    0.82,
+    0.502,
+    1.164
+   ],
+   "anyone": [
+    2.039,
+    1.673,
+    2.428
+   ],
+   "closer_than_plain": [
+    0.079,
+    -0.395,
+    0.498
+   ],
+   "closer_than_anyone": [
+    1.298,
+    0.769,
+    1.778
+   ],
+   "finds_himself": {
+    "first": 0.322,
+    "top10": 0.7,
+    "chance10": 0.054,
+    "middle": 3.0
+   },
+   "passed": false
+  }
+ },
+ {
+  "group": "odi bat",
+  "men": 199,
+  "pool": 403,
+  "traits": [
+   "quality",
+   "pos",
+   "speed",
+   "fours",
+   "sixes",
+   "start",
+   "notout",
+   "bowled",
+   "lbw",
+   "caught",
+   "bowls"
+  ],
+  "ball_traits": [
+   "rate",
+   "dots",
+   "fours",
+   "twos",
+   "early",
+   "later",
+   "edge",
+   "spin",
+   "pace",
+   "spinout",
+   "paceout"
+  ],
+  "card": {
+   "men": 199,
+   "of": 403,
+   "twin": [
+    0.379,
+    0.261,
+    0.511
+   ],
+   "plain": [
+    1.431,
+    1.119,
+    1.765
+   ],
+   "anyone": [
+    1.963,
+    1.753,
+    2.205
+   ],
+   "closer_than_plain": [
+    1.052,
+    0.773,
+    1.396
+   ],
+   "closer_than_anyone": [
+    1.584,
+    1.421,
+    1.785
+   ],
+   "finds_himself": {
+    "first": 0.236,
+    "top10": 0.477,
+    "chance10": 0.025,
+    "middle": 12.0
+   },
+   "passed": true
+  },
+  "ball": {
+   "men": 128,
+   "of": 265,
+   "twin": [
+    0.433,
+    0.223,
+    0.655
+   ],
+   "plain": [
+    1.436,
+    0.99,
+    1.91
+   ],
+   "anyone": [
+    1.855,
+    1.59,
+    2.198
+   ],
+   "closer_than_plain": [
+    1.004,
+    0.574,
+    1.453
+   ],
+   "closer_than_anyone": [
+    1.422,
+    1.14,
+    1.73
+   ],
+   "finds_himself": {
+    "first": 0.281,
+    "top10": 0.594,
+    "chance10": 0.038,
+    "middle": 6.5
+   },
+   "passed": true
+  }
+ },
+ {
+  "group": "odi bowl",
+  "men": 172,
+  "pool": 336,
+  "traits": [
+   "strike",
+   "economy",
+   "maidens",
+   "load",
+   "opens",
+   "bats"
+  ],
+  "ball_traits": [
+   "dots",
+   "fours",
+   "newrun",
+   "tail"
+  ],
+  "card": {
+   "men": 172,
+   "of": 336,
+   "twin": [
+    0.098,
+    0.044,
+    0.154
+   ],
+   "plain": [
+    0.989,
+    0.806,
+    1.185
+   ],
+   "anyone": [
+    1.853,
+    1.713,
+    1.993
+   ],
+   "closer_than_plain": [
+    0.89,
+    0.705,
+    1.083
+   ],
+   "closer_than_anyone": [
+    1.755,
+    1.623,
+    1.897
+   ],
+   "finds_himself": {
+    "first": 0.093,
+    "top10": 0.477,
+    "chance10": 0.03,
+    "middle": 11.5
+   },
+   "passed": true
+  },
+  "ball": {
+   "men": 96,
+   "of": 201,
+   "twin": [
+    0.679,
+    0.352,
+    1.036
+   ],
+   "plain": [
+    1.541,
+    1.037,
+    2.086
+   ],
+   "anyone": [
+    2.112,
+    1.766,
+    2.513
+   ],
+   "closer_than_plain": [
+    0.862,
+    0.381,
+    1.356
+   ],
+   "closer_than_anyone": [
+    1.434,
+    1.08,
+    1.785
+   ],
+   "finds_himself": {
+    "first": 0.167,
+    "top10": 0.594,
+    "chance10": 0.05,
+    "middle": 7.0
+   },
+   "passed": true
+  }
+ }
+]

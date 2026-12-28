@@ -85,14 +85,18 @@ def play_out(page):
 
 
 def reload(page):
-    """A reload now and then stalls half-way on GitHub's machines. It gets one more go; a page that really hangs fails both."""
+    """A reload now and then stalls on GitHub's machines: the page asks for itself and never hears back, and asking again in the same
+    place stalls too. So the second go leaves for a blank page first. A page that really hangs still fails."""
+    url, kept = page.url, page.evaluate('window.name')          # the Draft's steps keep a season in window.name
     try:
         page.reload(timeout=20_000)
     except Exception as e:
         if 'Timeout' not in str(e):
             raise
         print('    a reload stalled; trying once more', flush=True)
-        page.reload()
+        page.goto('about:blank')
+        page.goto(url)
+        page.evaluate('(n) => { window.name = n; }', kept)
 
 
 def draft(page, shot):
@@ -445,6 +449,37 @@ def grounds(page, shot):
     shot('tests', full_page=True)
 
 
+def world_cup(page, shot):
+    page.locator('#wc-rows .wc-bar').first.wait_for()
+    page.get_by_role('button', name='Play the World Cup').click()
+    page.get_by_role('button', name='Make the change').click()
+    page.locator('#wc-moved table').wait_for(timeout=60000)
+    page.wait_for_timeout(200)
+    shot('2027', full_page=True)
+    page.locator('#wc-which').select_option('1999')
+    page.get_by_role('button', name='Play 1999 again').click()
+    page.get_by_role('button', name='1983', exact=True).click()
+    page.wait_for_timeout(200)
+    shot('past', full_page=True)
+
+
+def twins(page, shot):
+    page.locator('#tw-lists [data-t]').first.wait_for()
+    page.locator('#tw-next td').first.wait_for()
+    page.wait_for_timeout(400)
+    shot('tests', full_page=True)
+    page.locator('#tw-lists [data-k="ball"]').first.click()
+    page.wait_for_timeout(200)
+    shot('balls')
+    press(page, 'ODIs')
+    press(page, 'Bowling')
+    page.locator('#tw-q').fill('mcgrath')
+    page.locator('#tw-hits [data-i]').first.wait_for()
+    page.locator('#tw-q').press('Enter')
+    page.wait_for_timeout(400)
+    shot('mcgrath', full_page=True)
+
+
 def sides(page, shot):
     page.locator('#gs-best button').first.wait_for()
     shot('odis', full_page=True)
@@ -482,6 +517,25 @@ def getting_in(page, shot):
     press(page, '6 and 7')
     page.wait_for_timeout(300)
     shot('narine', full_page=True)
+
+
+def records(page, shot):
+    page.locator('#records-app[data-ready]').wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    tab = lambda name: page.locator('#rb-formats button', has_text=name).first.click()
+    for name in ('ODIs', 'T20Is', 'IPL'):
+        tab(name)
+        page.locator('#all').scroll_into_view_if_needed()
+        shot(name.lower())
+    tab('Tests')
+    press(page, 'Likeliest to fall first')
+    page.locator('#rb-list button').first.click()
+    page.wait_for_timeout(900)
+    shot('one')
+    press(page, 'Replay history')
+    page.locator('#rb-again').scroll_into_view_if_needed()
+    shot('replay')
 
 
 def long_game(page, shot):
@@ -595,8 +649,29 @@ def stat_machine(page, shot):
     shot('bowlers', full_page=True)
 
 
+
+def lost_years(page, shot):
+    page.locator('#ly-test tr').first.wait_for()
+    page.wait_for_timeout(500)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#ly-q').fill('graeme pol')
+    page.wait_for_timeout(200)
+    shot('find')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(500)
+    shot('pollock')
+    page.locator('#ly-q').fill('alderman')
+    page.keyboard.press('Enter')
+    page.wait_for_timeout(300)
+    shot('refused')
+    page.locator('#ly-kind button').nth(2).click()
+    page.locator('#ly-most').scroll_into_view_if_needed()
+    shot('bans')
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'sides': ('sides/', sides), 'lost-years': ('lost-years/', lost_years), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
