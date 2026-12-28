@@ -1,4 +1,26 @@
-"""rule here"""
+"""The Auction Brain's test: does a forecast made before the auction know more than last season, and more than the clubs?
+
+    python scripts/heavy.py --need 1 scripts/auction_test.py WORK practice power
+    python scripts/heavy.py --need 1 scripts/auction_test.py WORK final
+
+THE RULE, written and committed on 28 December 2026, before any score was worked out for 2019 to 2026.
+Every setting was chosen on 2011-2018 (practice). 2019-2026 is looked at once, with nothing changed afterwards.
+
+Who       every new contract of those eight seasons (bought, kept or replacement, about 880), men who never got a game included
+Outcome   his `worth` that season (auction_model.py)
+Forecast  made for each season from earlier seasons only. All three (brain, price, last) are fitted on the same earlier signings
+Score     squared miss. Ranges redraw men, with all of a man's signings kept together
+PASS      only if the brain's miss is smaller than `last`'s AND smaller than `price`'s, each with its whole 95% range above nothing.
+          Then it gets a page. Anything less: no page, and a write-up
+Said beside it, whatever happens, and never a reason to publish: whether the brain still counts once the price is known (and the
+price once the brain is), the same figures for everyone under contract, rank correlations, and each season's miss.
+
+What practice says to expect: brain ahead of last season by 5.5% (1.9 to 9.0) and of the price by 2.2% (-3.3 to 7.9), on seasons it
+was tuned on. Made-up auctions of the final size: were the clubs' price or an even mix of the two the truth, the brain would beat the
+price about never; were the brain the truth, nearly always. So a miss can well mean that both know something.
+Known before the look: the outcome's own ball values come from a model that saw every season. That is how worth is measured, the same
+for all three forecasts. Yearly totals of worth for 2019-2026 were printed while the table was built; no forecast was set beside them.
+"""
 import sys
 
 import numpy as np
