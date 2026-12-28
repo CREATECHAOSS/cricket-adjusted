@@ -85,14 +85,18 @@ def play_out(page):
 
 
 def reload(page):
-    """A reload now and then stalls half-way on GitHub's machines. It gets one more go; a page that really hangs fails both."""
+    """A reload now and then stalls on GitHub's machines: the page asks for itself and never hears back, and asking again in the same
+    place stalls too. So the second go leaves for a blank page first. A page that really hangs still fails."""
+    url, kept = page.url, page.evaluate('window.name')          # the Draft's steps keep a season in window.name
     try:
         page.reload(timeout=20_000)
     except Exception as e:
         if 'Timeout' not in str(e):
             raise
         print('    a reload stalled; trying once more', flush=True)
-        page.reload()
+        page.goto('about:blank')
+        page.goto(url)
+        page.evaluate('(n) => { window.name = n; }', kept)
 
 
 def draft(page, shot):
