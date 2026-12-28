@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Collapse: does one wicket bring another?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Does one wicket bring another?">
+<meta property="og:description" content="Every Test collapse since 1877, against what luck alone would make.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/collapse/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/collapse.png?v=45801b3a">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Does one wicket bring another: Every Test collapse since 1877, against what luck alone would make.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Are batting collapses panic, or just what luck looks like? The chance of a wicket on every ball, famous collapses beside a hundred luck-only copies, and the unlikeliest Test collapses since 1877.">
+<link rel="stylesheet" href="../assets/site.css?v=b75847d0">
+<script>window.COLLAPSE = {"page": "../data/collapse/page.json?v=a3f2b101", "innings": "../data/collapse/innings.json?v=693aa21a", "after": {"TEST": [-0.63, -5.76, 4.85], "ODI": [-0.53, -6.4, 5.55], "T20": [-5.74, -8.21, -2.99]}};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav nav-file" href="../player/">Player File</a>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../twins/">Cricket Twins <small>Who does he play like?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../scout/">The Scout <small>Which newcomers will last?</small></a>
+      <a href="../world-cup/">World Cup 2027 <small>Who will win the 2027 World Cup?</small></a>
+      <a href="../ledger/">The Ledger <small>Are our forecasts any good?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Matches</summary>
+    <div>
+      <a href="../collapse/" aria-current="page">The Collapse <small>Does one wicket bring another?</small></a>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../captains-call/">The Captain’s Call <small>Declare now, or bat on?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../greatest-matches/">The Greatest Matches <small>Which match had the most drama?</small></a>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<main class="site-wrap">
+<!-- The Collapse: does one wicket bring another? Drawn by assets/collapse.js from data/collapse/ (scripts/collapse.py, collapse_cards.py, collapse_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.co{display:flex;flex-direction:column;gap:42px}
+.co [hidden]{display:none!important}
+.co-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.co-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.co h3{margin:0;font:600 18px/1.3 var(--font-anthropic-serif)}
+.co-after{display:grid;border-top:1px solid var(--color-border-line)}
+.co-after>div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:8px 34px;align-items:center;padding:16px 0;border-bottom:1px solid var(--color-border-line)}
+.co-after p{margin:0;line-height:1.5}
+.co-after p b{display:block;font:600 21px/1.25 var(--font-anthropic-serif)}
+.co svg{display:block;width:100%;height:auto}
+.co svg text{fill:var(--color-fg-muted);font:400 13px var(--font-anthropic-sans);font-variant-numeric:tabular-nums}
+.co svg text.is-strong{fill:var(--color-fg);font-weight:600}
+.co-pick{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.co .co-pick select{width:100%;height:46px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.co-panel{display:grid;gap:14px;padding:22px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.co-panel p{margin:0;line-height:1.55;max-width:70ch}
+.co-panel input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--accent)}
+.co-now{font-variant-numeric:tabular-nums;min-height:3.1em}
+.co-two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:20px 40px;align-items:start}
+.co-two p{margin:0 0 12px;line-height:1.6}
+.co-scroll{overflow-x:auto}
+.co-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.co-scroll th,.co-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.co-scroll thead th,.co-scroll tbody th{font-weight:600}
+.co-scroll .is-n{text-align:right}
+.co-scroll small{display:block;font-weight:400;color:var(--color-fg-muted);font-size:13px}
+.co details>summary{min-height:44px;display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:600;font-size:14.5px;list-style:none}
+.co details>summary::-webkit-details-marker{display:none}
+.co details>summary::before{content:"";flex:none;border-left:9px solid var(--accent);border-block:5.5px solid transparent}
+.co details[open]>summary::before{transform:rotate(90deg)}
+.co-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:720px){
+  .co-after>div,.co-two{grid-template-columns:minmax(0,1fr)}
+  .co-panel{padding:18px 14px}
+  .co-scroll th,.co-scroll td{padding-right:9px}
+}
+</style>
+
+<div class="tc co" data-theme="editorial" id="co">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Collapse</p>
+    <h1 class="tc-title">Does one wicket bring another?</h1>
+    <p class="tc-lede">No. We worked out the chance of a wicket on every ball from who was batting, who was bowling and the state of the game. Another wicket just before didn’t raise it. <b>Tests from 1877 to March 2024 have 1,848 collapses. Luck alone would give about 1,830.</b></p>
+  </header>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">Just after a wicket</h2>
+    <p>Wickets in the next few balls, against the number expected from the players and the game. These are from 2022 to 2026, matches the model had never seen.</p>
+    <div class="co-after" id="co-after"></div>
+    <p class="tc-note">The bar is the 95% range. A new batter is easier to get out in his first few balls, and that is already in the number expected.</p>
+  </section>
+
+  <section class="co-sec" id="co-watch">
+    <h2 class="tc-h2">Watch a collapse, ball by ball</h2>
+    <p>The red line is what happened. Each grey line is the same innings played again by luck alone: same batters, same bowlers, no panic.</p>
+    <label class="co-pick">Collapse<select id="co-which"></select></label>
+    <div class="co-panel">
+      <p id="co-say" aria-live="polite"></p>
+      <div id="co-chart"></div>
+      <input type="range" id="co-ball" min="1" value="1" aria-label="Ball of the innings">
+      <p class="co-now" id="co-now"></p>
+    </div>
+    <p class="tc-note">These are some of the unlikeliest collapses in our ball-by-ball files, which start in 2001 for Tests, 2002 for ODIs and 2005 for T20s. So nearly every grey line does better. In Tests, 4 of 3,373 innings were rarer than 1 in 1,000, about what luck gives. In ODIs it was 11 of 4,112, more than the 4 or so luck gives. That may be a few very hard days for batting that our model can’t see.</p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">How many should there be?</h2>
+    <div class="co-two">
+      <div id="co-hist"></div>
+      <div>
+        <p>Say a collapse is five wickets for 30 runs or fewer. In 2,708 Test innings from 2006 to March 2024 there were <b>531</b>.</p>
+        <p>We replayed those innings 2,000 times with no panic in them. The average was <b>530</b>, and 95 in 100 replays had between 491 and 569.</p>
+        <p>From 2022 to 2026, ODI sides lost five wickets in six overs 76 times in 696 innings, where luck gives 71 (range 56 to 84). T20 sides lost four in two overs 647 times in 5,881 innings, where luck gives 695 (range 660 to 732): fewer than luck.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">Do some sides collapse more than others?</h2>
+    <p>Weak batting collapses more, as you’d expect. The question is whether a side collapses more than its batters should. A side’s record over ten years didn’t help forecast its later collapses.</p>
+    <label class="co-pick" style="max-width:280px">Side<select id="co-side"></select></label>
+    <div id="co-sides"></div>
+    <p class="tc-note" id="co-side-note" aria-live="polite"></p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">The unlikeliest Test collapses</h2>
+    <p>The odds are for those batters, that day, from luck alone. There are 8,875 innings here, so even with no such thing as panic you’d expect about one as rare as 1 in 8,875.</p>
+    <div class="co-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col">The collapse</th><th scope="col" class="is-n">Odds</th></tr></thead><tbody id="co-worst"></tbody></table></div>
+    <p class="tc-note">Tests from 1877 to March 2024. Later ones are in the ball-by-ball list above.</p>
+  </section>
+
+  <section class="co-sec">
+    <h2 class="tc-h2">How sure is this?</h2>
+    <ul class="co-facts">
+      <li>We put made-up panic into made-up innings to see if this test would find it. It did, though it read it about a third too low. So a real rise of 15% or more is ruled out, but a small one of a few per cent isn’t.</li>
+      <li>Wickets fell 5% faster in Tests and 6% faster in ODIs of 2022 to 2026 than the model expected from earlier years. The white-ball counts of collapses above allow for that. We added this step after seeing the results: without it, ODIs had 76 against 61, more than luck gives.</li>
+      <li>In T20s a wicket makes the next one less likely for a few balls. Batters probably take fewer risks while they rebuild, but these files can’t show why.</li>
+      <li>A hard spell of bowling can look like panic. That would push the numbers up, and they didn’t go up.</li>
+      <li>The rules for all of this were fixed before we looked at 2022 to 2026. <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-collapse">Read the full test</a>.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/collapse.js?v=71aa6e94" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+</footer>
+</main>
+</body>
+</html>

@@ -36,6 +36,8 @@ PAGES = {
                   'data/home/world-cup.svg', 'Each side’s chance of winning the 2027 World Cup, with a wide range on each', 'world_cup'),
     'ledger': ('Next', 'The Ledger', 'Are our forecasts any good?', 'Every forecast we’ve frozen, marked as the cricket happens, with the biggest misses first.',
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
+    'collapse': ('Matches', 'The Collapse', 'Does one wicket bring another?', 'Real collapses ball by ball, beside a hundred copies made by luck alone.',
+                 'data/home/collapse.svg', 'The number of Test collapses luck gives, as a hump of bars, with the real count in the middle', 'collapse'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
     'captains-call': ('Matches', 'The Captain’s Call', 'Declare now, or bat on?', 'Every third-innings declaration since 2001 and what it was worth. Make the call yourself first.',
@@ -97,7 +99,7 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
-    'ask': ('wins', 'myths'), 'ledger': ('world-cup', 'stat-machine'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
+    'ask': ('wins', 'myths'),     'collapse': ('myths', 'getting-in'), 'ledger': ('world-cup', 'stat-machine'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('sides', 'careers'),
