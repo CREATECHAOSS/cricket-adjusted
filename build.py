@@ -29,6 +29,7 @@ def facts():
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])      # not part of the weekly refresh
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])                        # nor is this
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])               # nor is this
+    out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     for f in out.values():
         if 'last' in f:
             d = datetime.date.fromisoformat(f['last'])
@@ -52,6 +53,7 @@ NAV = """<nav class="site-nav">
     <div>
       <a href="{root}wins/"{v}>Match Winners</a>
       <a href="{root}sides/"{e}>Greatest Sides</a>
+      <a href="{root}long-game/"{j}>The Long Game</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
       <a href="{root}careers/"{f}>Career Forecasts</a>
       <a href="{root}mystery/"{y}>Mystery Cricketer</a>
@@ -75,10 +77,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabfzqi'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabfzqi') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabfzqij'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabfzqij') else '', **cur)
 
-PAGE_FACTS = {'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'i': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
+PAGE_FACTS = {'j': 'long_game', 'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'all', 'i': 'all', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -296,6 +298,40 @@ def mystery_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['y'])}
+</main>
+</body>
+</html>
+"""
+
+def long_game_page(body, repo):
+    """The Long Game: assets/long-game.js fetches the Tests, a year at a time (scripts/long_page.py, run by hand). The page quotes data/long-game/check.json."""
+    for asset in ('assets/theme.css', 'assets/long-game-core.js', 'assets/long-game.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/long-game/{f}.json', encoding='utf-8')) for f in ('index', 'check'))
+    b, c, (fell, rose) = c['build'], c['final'], d['fell']
+    miss = b['calibration']['first late']
+    marks = lambda k: (c['loss'][k], *c['parts'][k], c['draw_loss'][k])
+    rows = ''.join(f'<tr{" class=is-ours" if k == "model" else ""}><th scope="row">{n}</th>' + ''.join(f'<td>{x:.3f}</td>' for x in marks(k)) + '</tr>'
+                   for k, n in (('model', 'The Long Game'), ('lookup', 'Same score, wickets and day in the past'), ('ratings', 'The sides’ past results alone'), ('frequency', 'Innings and day alone')))
+    words = dict(tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'])
+    for k, v in words.items():
+        body = body.replace('{{LG_%s}}' % k.upper(), str(v))
+    files = {k: f'../data/long-game/{k}.json?v=' + ver(f'data/long-game/{k}.json') for k in ('index', 'table', *sorted({t[1][:4] for t in d['tests']}))}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Game: win, draw and defeat odds for every Test</title>
+<meta name="description" content="The chance of a win, a draw and a defeat after every over of {len(d['tests'])} Tests: the greatest turnarounds and escapes, the players who moved them, and odds for any position.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.LONG_GAME = {json.dumps(files, separators=(',', ':'))};</script>
+</head>
+<body>
+{nav_html('j')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['j'])}
 </main>
 </body>
 </html>
@@ -797,6 +833,9 @@ if __name__ == '__main__':
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('long-game', exist_ok=True)
+    q = long_game_page(open('src/long_game_page.html', encoding='utf-8').read(), repo)
+    open('long-game/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(q, known))
     os.makedirs('rain', exist_ok=True)
     a = rain_page(open('src/rain_page.html', encoding='utf-8').read(), repo)
     open('rain/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(a, known))

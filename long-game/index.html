@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Game: win, draw and defeat odds for every Test</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How every Test was won, lost or saved">
+<meta property="og:description" content="The odds after every over, the great turnarounds and the men who made them.">
+<meta property="og:url" content="https://createchaoss.github.io/cricket-adjusted/long-game/">
+<meta property="og:image" content="https://createchaoss.github.io/cricket-adjusted/assets/cards/long-game.png?v=f600809b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How every Test was won, lost or saved: The odds after every over, the great turnarounds and the men who made them.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="The chance of a win, a draw and a defeat after every over of 904 Tests: the greatest turnarounds and escapes, the players who moved them, and odds for any position.">
+<link rel="stylesheet" href="../assets/site.css?v=98cd1bf7">
+<script>window.LONG_GAME = {"index":"../data/long-game/index.json?v=1fa730c7","table":"../data/long-game/table.json?v=af2a7129","2001":"../data/long-game/2001.json?v=5860fe35","2002":"../data/long-game/2002.json?v=e45b8b59","2003":"../data/long-game/2003.json?v=36e71182","2004":"../data/long-game/2004.json?v=2fe3c94e","2005":"../data/long-game/2005.json?v=f9fe1b9d","2006":"../data/long-game/2006.json?v=a4b3c9ff","2007":"../data/long-game/2007.json?v=2532c123","2008":"../data/long-game/2008.json?v=f8afb3ea","2009":"../data/long-game/2009.json?v=8af36229","2010":"../data/long-game/2010.json?v=153aebcd","2011":"../data/long-game/2011.json?v=4a5052c2","2012":"../data/long-game/2012.json?v=20c9ed7c","2013":"../data/long-game/2013.json?v=d5706dd9","2014":"../data/long-game/2014.json?v=615fdd64","2015":"../data/long-game/2015.json?v=55bda3b9","2016":"../data/long-game/2016.json?v=b7cf665f","2017":"../data/long-game/2017.json?v=2ecaa904","2018":"../data/long-game/2018.json?v=3fea7518","2019":"../data/long-game/2019.json?v=57293724","2020":"../data/long-game/2020.json?v=51b8f9b7","2021":"../data/long-game/2021.json?v=ba09ceea","2022":"../data/long-game/2022.json?v=b3e6e88b","2023":"../data/long-game/2023.json?v=4e3ca24c","2024":"../data/long-game/2024.json?v=94cfcd9c","2025":"../data/long-game/2025.json?v=89352ed9","2026":"../data/long-game/2026.json?v=4c39e89f"};</script>
+</head>
+<body>
+<nav class="site-nav">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <a class="nav" href="../tests/">Tests</a>
+  <a class="nav" href="../white-ball/">White-Ball</a>
+  <a class="nav" href="../leagues/">T20 Leagues</a>
+  <details class="nav-more" data-on>
+    <summary>Play &amp; explore</summary>
+    <div>
+      <a href="../wins/">Match Winners</a>
+      <a href="../sides/">Greatest Sides</a>
+      <a href="../long-game/" aria-current="page">The Long Game</a>
+      <a href="../one-cricket/">One Cricket</a>
+      <a href="../careers/">Career Forecasts</a>
+      <a href="../mystery/">Mystery Cricketer</a>
+      <a href="../last-over/">The Last Over</a>
+      <a href="../draft/">The Draft</a>
+      <a href="../replay/">Change One Ball</a>
+      <a href="../timeless/">The Timeless Test</a>
+      <a href="../skyline/">Skyline</a>
+      <a href="../galaxy/">The Galaxy</a>
+      <a href="../globe/">Test Grounds</a>
+      <a href="../museum/">The Long Room</a>
+      <a href="../stat-machine/">The Stat Machine</a>
+      <a href="../myths/">Myth Lab</a>
+      <a href="../rain/">The Rain Rule</a>
+      <a href="../selectors/">The Selectors</a>
+      <a href="../getting-in/">Getting In</a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<main class="site-wrap">
+<!-- The Long Game: win, draw and defeat odds after every over of every Test on file. Drawn by assets/long-game.js, sums in assets/long-game-core.js,
+     data from scripts/long_page.py. The test behind it is in scripts/long_game.py and its result in data/long-game/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.lg{display:flex;flex-direction:column;gap:44px;--first:var(--accent);--second:var(--series-2);--draw:#DDD6C8}
+.lg [hidden]{display:none!important}
+.lg h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em}
+.lg p{max-width:var(--measure)}
+.lg-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.lg-sec>p{margin:0;line-height:1.55}
+.lg button:focus-visible,.lg input:focus-visible,.lg select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.lg-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.lg-find{position:relative;flex:1 1 260px;max-width:440px}
+.lg-find label,.lg-in label,.lg-in legend{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.lg .lg-find input{width:100%;height:46px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:16px var(--font-anthropic-sans)}
+.lg-btn{min-height:46px;padding:0 18px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:600 15px var(--font-anthropic-sans);cursor:pointer}
+.lg-btn:hover{border-color:var(--accent)}
+.lg-found{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:var(--cds-shadow-popover)}
+.lg-found:empty{display:none}
+.lg-found button{display:block;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:6px;background:none;color:var(--color-fg);font:14.5px/1.3 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.lg-found button:hover,.lg-found button:focus-visible{background:var(--accent-soft)}
+.lg-found small{display:block;color:var(--color-fg-muted);font-size:13px}
+
+#river{scroll-margin-top:76px}
+.lg-title{margin:0;font:600 clamp(22px,2.6vw,28px)/1.2 var(--font-anthropic-serif);outline:none}
+.lg-sub{margin:4px 0 0;color:var(--color-fg-muted);font-size:15px}
+.lg-now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:end}
+.lg-now>p{margin:0;font-size:17px;font-weight:600;line-height:1.35;min-height:2.7em;display:flex;flex-direction:column;justify-content:flex-end}
+.lg-now>p small{font-size:13.5px;font-weight:400;color:var(--color-fg-muted)}
+.lg-odds{display:flex;gap:26px;margin:0}
+.lg-odds div{display:flex;flex-direction:column-reverse;min-width:74px}
+.lg-odds dt{display:flex;align-items:center;gap:7px;font-size:13.5px;line-height:1.3}
+.lg-odds dt::before{content:"";flex:none;width:11px;height:11px;border-radius:3px;background:var(--c)}
+.lg-odds dd{margin:0;font:600 clamp(30px,4vw,42px)/1.05 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.lg-chart{position:relative;touch-action:pan-y}
+.lg-chart svg{display:block;width:100%;overflow:visible;cursor:crosshair}
+.lg-chart text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.lg-chart .on-dark{fill:#fff;font-weight:600;font-size:14px}
+.lg-chart .on-sand{fill:var(--color-fg);font-weight:600}
+.lg .lg-scrub{display:block;width:100%;height:32px;margin:0;accent-color:var(--color-fg);cursor:pointer}
+.lg-inns{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.lg-inns button{min-height:44px;padding:6px 12px;border:1px solid var(--color-border-line);border-left:4px solid var(--c);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:14.5px var(--font-anthropic-sans);cursor:pointer}
+.lg-inns button:hover{border-color:var(--c)}
+.lg-inns b{font-weight:650;font-variant-numeric:tabular-nums}
+.lg-stars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;margin:0;padding:0;list-style:none}
+.lg-stars li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;padding:12px 0;border-top:2px solid var(--c)}
+.lg-stars b{font:600 28px/1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.lg-stars span{font-weight:600;line-height:1.25}
+.lg-stars small{display:block;font-weight:400;font-size:13px;color:var(--color-fg-muted)}
+.lg-note{margin:0;font-size:14px;color:var(--color-fg-muted);line-height:1.5}
+
+.lg-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.lg-tabs button{min-height:44px;padding:0 16px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.lg-tabs button[aria-pressed="true"]{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.lg-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line);columns:2;column-gap:40px}
+.lg-list li{break-inside:avoid;border-bottom:1px solid var(--color-border-line)}
+.lg-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;width:100%;min-height:66px;padding:10px 0;border:0;background:none;color:var(--color-fg);font:15px/1.35 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.lg-list button:hover span{color:var(--accent)}
+.lg-list span{font-weight:600}
+.lg-list small{grid-column:1;color:var(--color-fg-muted);font-size:13.5px}
+.lg-list b{grid-row:1/span 2;grid-column:2;font:600 26px/1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+
+.lg-try{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--color-border-line);border-radius:14px;overflow:hidden;background:var(--color-panel)}
+.lg-in{display:flex;flex-direction:column;gap:18px;padding:24px}
+.lg-in fieldset{margin:0;padding:0;border:0;min-width:0}
+.lg-in legend{padding:0}
+.lg-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lg-seg button{min-height:44px;padding:0;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:500 15px var(--font-anthropic-sans);cursor:pointer}
+.lg-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:650}
+.lg-in label{display:flex;justify-content:space-between;gap:12px;margin-bottom:2px}
+.lg-in output{font-variant-numeric:tabular-nums}
+.lg .lg-in input{display:block;width:100%;height:36px;margin:0;accent-color:var(--accent);cursor:pointer}
+.lg-out{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:26px;background:var(--color-bg);border-left:1px solid var(--color-border-line)}
+.lg-out>p{margin:0;font-size:17px;line-height:1.45}
+.lg-bar{display:flex;height:34px;gap:2px;border-radius:6px;overflow:hidden}
+.lg-bar i{display:block;min-width:0;background:var(--c);transition:flex-grow .18s ease-out}
+.lg-ready{display:flex;flex-wrap:wrap;gap:8px}
+.lg-ready button{min-height:44px;padding:6px 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:14px/1.25 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.lg-ready button:hover{border-color:var(--accent)}
+
+.lg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}
+.lg-two>div{min-width:0}
+.lg-two h3{margin:0 0 4px;font-size:16px;font-weight:650}
+.lg-honest svg{display:block;width:100%;max-width:420px;height:auto}
+.lg-honest text{font:12.5px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.lg-score{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+.lg-score th,.lg-score td{padding:10px 0 10px 12px;border-bottom:1px solid var(--color-border-line);text-align:right;font-weight:400}
+.lg-score th:first-child{padding-left:0;text-align:left}
+.lg-score thead th{color:var(--color-fg-muted);font-size:13px;vertical-align:bottom}
+.lg-score .is-ours :is(th,td){font-weight:700}
+.lg details{border-top:1px solid var(--color-border-line);padding-top:12px}
+.lg summary{min-height:32px;font-weight:600;cursor:pointer}
+.lg details li{margin:6px 0;max-width:var(--measure);line-height:1.5}
+@media (prefers-reduced-motion:reduce){.lg-bar i{transition:none}}
+@media (max-width:860px){.lg-list{columns:1}.lg-try,.lg-two{grid-template-columns:minmax(0,1fr)}.lg-out{border-left:0;border-top:1px solid var(--color-border-line)}}
+@media (max-width:640px){
+  .lg{gap:36px}
+  .lg-now{grid-template-columns:minmax(0,1fr)}
+  .lg-odds{justify-content:space-between;gap:12px}.lg-odds div{min-width:0}
+  .lg-stars{grid-template-columns:minmax(0,1fr)}
+  .lg-in,.lg-out{padding:18px}
+  .lg-pick .lg-btn{flex:1 1 auto}
+}
+</style>
+<div class="lg" data-theme="editorial">
+  <header>
+    <p class="tc-kicker">The Long Game</p>
+    <h1>How every Test was won, lost or saved</h1>
+    <p class="tc-lead">The chance of a win, a draw and a defeat after every over of 904 Tests since 2001. Drag along the river to any moment.</p>
+  </header>
+
+  <section class="lg-sec" id="river" aria-label="One Test">
+    <div class="lg-pick">
+      <div class="lg-find"><label for="lg-q">Find a Test</label><input id="lg-q" type="search" placeholder="Side, ground or year" autocomplete="off"><ul class="lg-found" id="lg-found"></ul></div>
+      <button class="lg-btn" id="lg-any" type="button">Any Test</button>
+    </div>
+    <div><h2 class="lg-title" id="lg-title" tabindex="-1">Loading…</h2><p class="lg-sub" id="lg-sub"></p></div>
+    <div class="lg-now"><p id="lg-state"></p><dl class="lg-odds" id="lg-odds"></dl></div>
+    <div>
+      <div class="lg-chart" id="lg-chart"></div>
+      <input class="lg-scrub" id="lg-scrub" type="range" min="0" max="1" value="0" aria-label="Over of the match">
+    </div>
+    <ul class="lg-inns" id="lg-inns"></ul>
+    <h3 class="tc-vh">Who moved it most</h3>
+    <ul class="lg-stars" id="lg-stars"></ul>
+    <p class="lg-note">Points: how far a player’s own balls moved his side’s chances, with a win worth 100 and a draw 50. A tick under the river is a wicket.</p>
+  </section>
+
+  <section class="lg-sec" id="lists">
+    <h2>The greatest of them</h2>
+    <div class="lg-tabs" id="lg-tabs" role="group" aria-label="Which list"></div>
+    <p id="lg-about"></p>
+    <ol class="lg-list" id="lg-list"></ol>
+  </section>
+
+  <section class="lg-sec" id="try">
+    <h2>Try any position</h2>
+    <p>Two level sides, an ordinary pitch, and the weather that Tests usually get.</p>
+    <div class="lg-ready" id="lg-ready"></div>
+    <div class="lg-try">
+      <div class="lg-in">
+        <fieldset><legend>Innings of the match</legend><div class="lg-seg" id="lg-seg"></div></fieldset>
+        <div><label for="lg-lead"><span id="lg-lead-name"></span><output id="lg-lead-out"></output></label><input id="lg-lead" type="range" step="5"></div>
+        <div><label for="lg-w"><span>Wickets down</span><output id="lg-w-out"></output></label><input id="lg-w" type="range" min="0" max="9" step="1"></div>
+        <div><label for="lg-left"><span>Time left, at 90 overs a day</span><output id="lg-left-out"></output></label><input id="lg-left" type="range" min="0" max="450" step="5"></div>
+      </div>
+      <div class="lg-out"><p id="lg-said"></p><dl class="lg-odds" id="lg-try-odds"></dl><div class="lg-bar" id="lg-bar" aria-hidden="true"></div></div>
+    </div>
+  </section>
+
+  <section class="lg-sec" id="trust">
+    <h2>Can you trust it?</h2>
+    <p>We wrote down what it had to do before building it, then ran it once on the 390 Tests from 2017 to 2026. Each year was read by a model that had seen only earlier years. It passed every rule, draws included.</p>
+    <div class="lg-two">
+      <div class="lg-honest"><h3>When it gives a chance, does it happen that often?</h3><p class="lg-note">On the line is right. The bars are 95% ranges.</p><div id="lg-honest"></div></div>
+      <div><h3>Against simpler ways of guessing</h3><p class="lg-note">How far off the odds were. Lower is better.</p>
+        <table class="lg-score"><thead><tr><th scope="col"></th><th scope="col">Whole match</th><th scope="col">First two days</th><th scope="col">Later</th><th scope="col">Draws only</th></tr></thead><tbody><tr class=is-ours><th scope="row">The Long Game</th><td>0.657</td><td>0.764</td><td>0.496</td><td>0.316</td></tr><tr><th scope="row">Same score, wickets and day in the past</th><td>0.728</td><td>0.840</td><td>0.536</td><td>0.343</td></tr><tr><th scope="row">The sides’ past results alone</th><td>0.900</td><td>0.900</td><td>0.912</td><td>0.389</td></tr><tr><th scope="row">Innings and day alone</th><td>0.929</td><td>0.948</td><td>0.911</td><td>0.355</td></tr></tbody></table></div>
+    </div>
+    <p>Comebacks happen slightly more often than it thinks. In those Tests 406 sides fell to 5% or lower and 28 of them won, 7%.</p>
+    <details><summary>How it works, and what it can’t see</summary>
+      <ul>
+        <li><b>It works backwards.</b> From the last over of the fifth day it works out the odds for every lead, number of wickets and number of overs left, using how often overs like that bring runs, wickets and declarations.</li>
+        <li><b>It learns as the match goes on.</b> Runs and wickets so far say what the pitch is like. Before that it leans on the ground’s past. It also knows the two sides’ results, who is home, who is still to bat and whether the pair at the crease are set.</li>
+        <li><b>It can’t see the weather.</b> The files don’t say when it rained or what day it is. The odds allow for the time Tests in that country usually lose, no more. A forecast of rain, or a lost day, would move real odds a lot.</li>
+        <li><b>It doesn’t know</b> injuries, the state of the ball, or what a captain has in mind.</li>
+        <li><b>Older Tests.</b> Too few came before 2009 to learn from, so those are read by a model built on 2009 to 2016.</li>
+        <li><b>The draw was the hard part.</b> Before the first ball nobody here has managed to say which Tests will be drawn. From inside the match it can be done, and better than from the score and the day alone.</li>
+        <li><b>Left out:</b> the forfeited Oval Test of 2006, and Tests without ball-by-ball records.</li>
+        <li><b>It has been wrong before.</b> On the Tests used to build it, 2009 to 2016, it failed one of its own rules. Sides batting first won 45.6% of the later positions and it had said 39.4%. A shift like that could come again.</li>
+        <li><b>One rule was changed</b> before any model was built. The first version of the calibration rule was one that even a perfect model would often fail.</li>
+      </ul>
+      <p class="lg-note">The rules and the model are in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/long_game.py">long_game.py</a> and <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/long_model.py">long_model.py</a>. Every range is in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/long-game/check.json">check.json</a>. This explains matches; it isn’t betting advice.</p>
+    </details>
+  </section>
+  <p class="tc-vh" id="lg-live" aria-live="polite"></p>
+</div>
+<script src="../assets/long-game-core.js?v=d4b45940"></script>
+<script src="../assets/long-game.js?v=02473f10"></script>
+
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 27 November 2026.
+</footer>
+</main>
+</body>
+</html>

@@ -19,13 +19,14 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
 - **The Stat Machine** (`stat-machine/`): 50,000 statistics made up by a program, tested on every ball on file, and the 35 that survived, with a profile of every player on them, a map from skill to luck and a graveyard of famous sayings.
+- **The Long Game** (`long-game/`): the odds of a win, a draw and a defeat after every over of 904 Tests, the greatest turnarounds and escapes, the players who moved a match most, and odds for any position.
 - **Myth Lab** (`myths/`): 115 things cricket people say, tried on every ball on file in Tests, ODIs and T20s, each with a verdict, a size and the evidence. Guess first, or read the wall of verdicts.
 - **The Rain Rule** (`rain/`): a T20 rain calculator that keeps a chase as likely as it was, set beside Duckworth-Lewis-Stern, and the real matches where the target was most unfair.
 - **The Selectors** (`selectors/`): every international side since 1990 beside the men left out, with what each was likely to do next. Look up any player or match.
 - **Getting In** (`getting-in/`): how likely each T20 batter is to be out on every ball he faces, the runs he still has coming, and who the best bowler should aim at.
 - **For Nerds** (`nerds/`): the data ledger, the models' equations and priors, held-out checks, the statistical traps caught along the way and the known limits. Every figure on it is read from a script's documentation, a data file's `meta` or a count taken from `data/`.
 
-Data refreshes every Monday (below), except Match Winners, Greatest Sides and Myth Lab, which are rebuilt by hand; each page says how far it runs.
+Data refreshes every Monday (below), except Match Winners, Greatest Sides, The Long Game and Myth Lab, which are rebuilt by hand; each page says how far it runs.
 
 ## Local preview
 
@@ -97,6 +98,7 @@ Three things still need a person:
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
 | `perfect_data.py`, `perfect_trade.py`, `perfect_plan.py`, `perfect_usual.py`, `perfect_test.py`, `perfect_placebo.py` (+ `test_perfect.py`) | `data/forecasts/perfect_innings.json`, frozen: the Perfect Innings experiment (below) |
@@ -790,6 +792,53 @@ python scripts/heavy.py scripts/stat_machine.py held T20 bat --out WORK     # th
 python scripts/heavy.py scripts/stat_machine_pairs.py T20 --out WORK
 python scripts/stat_machine_page.py --out WORK
 python -m unittest discover -s scripts -p "test_stat_machine.py"
+```
+
+## The Long Game
+
+`/long-game/` gives the chance of a win, a draw and a defeat after every over of 904 Tests since 2001: every match as a river of odds, the greatest turnarounds and escapes, the 30 overs and the players that moved a Test most, and odds for any position a reader sets.
+
+**The model** (`scripts/long_model.py`) works backwards from the last over. For every innings, lead, number of wickets and number of overs left it knows how often such overs bring runs, wickets and declarations, so it can work out the chance of each result one over earlier, and so on back to the start. It does this for easy and hard pitches and for uneven sides, and mixes them by what the ground is usually like, both sides' results, who is at home and how the match has gone. Men still to bat and settled batters count as runs on the lead. A small regression corrects what is left.
+
+**The clock is the weak point.** Cricsheet doesn't record lost time or the day of the match. The model knows only how many overs have been bowled and how many Tests in that country usually get, and learns the second from draws (a win only says there were *at least* so many). The number of dates in a file would give rain away afterwards, so it is never used.
+
+**The test.** The rules were committed before any model, the design was frozen on Tests up to 2016, and 2017–2026 was then opened once: 390 Tests, 50 of them drawn, each year read by a model that knew only earlier years. It passed all four rules: ahead of every rival, ahead early and late, ahead on draws alone, and calibrated.
+
+| Log-loss, every Test counting once (lower is better) | Whole match | First 180 overs | Later | Draw or not | Lead over it (95% range) |
+|---|---|---|---|---|---|
+| **The Long Game** | 0.657 | 0.764 | 0.496 | 0.316 |  |
+| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.071 (0.037 to 0.104) |
+| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.244 (0.203 to 0.283) |
+| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.272 (0.226 to 0.315) |
+
+On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival had its bands, smoothing and memory picked on 2009–2016.
+
+| Calibration, 2017–2026 | Said | Happened | Miss, 99% range (points) | Slope, 99% range (1 is right) |
+|---|---|---|---|---|
+| Side batting first wins, first two days | 48.1% | 47.8% | -5.8 to +5.1 | 0.89 (0.66 to 1.19) |
+| Draw, first two days | 15.0% | 12.9% | -6.2 to +1.8 | 1.06 (0.64 to 1.64) |
+| Side batting second wins, first two days | 36.9% | 39.3% | -2.3 to +8.2 | 0.91 (0.72 to 1.18) |
+| Side batting first wins, later | 52.6% | 52.0% | -6.4 to +4.5 | 0.97 (0.76 to 1.36) |
+| Draw, later | 17.8% | 19.2% | -3.9 to +6.7 | 1.06 (0.76 to 1.49) |
+| Side batting second wins, later | 29.6% | 28.9% | -5.0 to +4.2 | 1.09 (0.85 to 1.47) |
+
+- **What a pass doesn't show.** With 50 draws the ranges on them are wide: a miss of 6 or 7 points could hide.
+- **On the building years it failed the calibration rule.** Sides batting first won 45.6% of late positions in 2009–2016 against 39.4% forecast. They had won 48% of decided Tests from December 2001 to 2008, then won 59% in 2009–2016, and nothing before said that was coming. The same could happen again.
+- **Comebacks come slightly more often than it says.** 406 sides fell to 5% or lower in 2017–2026 and 28 won (7%). So the order of the greatest turnarounds, all under 1%, is rough.
+- **One rule was changed, before any model was built.** The calibration rule first asked for twelve 95% ranges at once, which even a perfect model would often fail. It became 99% ranges with a miss of no more than 5 points. The change is logged in `long_game.py`.
+- **Dropped:** the elevens' batting and bowling averages (nothing beyond the ratings) and a longer memory.
+- **This isn't the Test engine's question.** That engine failed to say before a match which Tests would be drawn, and this doesn't change it.
+- **Tests before 2009** are read by a model built on 2009–2016, as too few came earlier. They are for looking at, and no part of the test.
+- **Credit** goes ball by ball to batter and bowler, with a win worth 100 points and a draw 50. Byes and run outs at the other end go to nobody, and neither do declarations.
+
+It is rebuilt by hand:
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/long_game.py states         # needs raw/every_ball
+python scripts/heavy.py --need 1.5 scripts/long_game.py raw 2005 2026 0 1    # about 20 seconds a year
+python scripts/heavy.py --need 1.5 scripts/long_game.py dev            # and final
+python scripts/heavy.py --need 2 scripts/long_page.py balls
+python scripts/heavy.py --need 1.5 scripts/long_page.py write
 ```
 
 ## Myth Lab
