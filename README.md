@@ -99,6 +99,7 @@ Three things still need a person:
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
 | `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
+| `deserved.py`, `deserved_data.py`, `deserved_lib.py` (+ `test_deserved.py`) | `data/deserved/check.json`: match results with the luck taken out, tried and failed (below). Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
 | `last_over.py`, `last_over_check.js`, `last_over_bowl_check.js`, `last_over_days.js` (+ `test_last_over.py`) | `data/last-over/`: the IPL chases that came down to the last over, and how hard the game is (below) |
@@ -946,6 +947,45 @@ The later careers are now used up for this question, so a better version has to 
 ```sh
 python scripts/heavy.py scripts/wins_data.py                # every man's match, about a minute
 python scripts/heavy.py --need 1 scripts/how_soon.py dev    # rehearsals on building careers; then ends, final, facts
+```
+
+## Deserved: cricket's run margin already does the job of expected goals
+
+In football, expected goals say more about a side's next match than its real goals do. `scripts/deserved.py` tried the same for cricket on 28 December 2026, with the rules committed before any deserved measure existed. It failed in every format, so there is no page and no replayed World Cups.
+
+**The idea.** Each ball is worth its runs, plus what it did to the runs still to come. A match is split into three parts: scoring, wickets to the bowlers, and chance (run-outs, good or bad timing, and the tail's runs). Each part counts by how well it carried into later matches, learnt from earlier seasons. Dropped catches, edges, ball speed and line aren't recorded, so they can't be taken out.
+
+**The test.** Forecast each later match from what a side deserved so far, and from three rivals run through the same machinery. The deserved record had to beat all three, clearly. The design was frozen on earlier seasons and the later ones were opened once.
+
+| Who wins next: log-loss, lower is better | Matches | Deserved | Run margins | Elo | Wins and defeats | Lead over run margins, thousandths (97.5% range) | |
+|---|---|---|---|---|---|---|---|
+| Tests, 2014–26 | 447 | 0.603 | 0.615 | 0.613 | 0.620 | +11 (-4 to +27) | failed |
+| ODIs, 2014–26 | 947 | 0.602 | 0.598 | 0.606 | 0.616 | -4 (-10 to +2) | failed |
+| T20Is, 2017–26 | 716 | 0.648 | 0.641 | 0.645 | 0.648 | -7 (-12 to -1) | failed |
+| IPL, 2017–26 | 650 | 0.704 | 0.702 | 0.699 | 0.699 | -2 (-8 to +3) | failed |
+| Ten T20 leagues, 2019–26 | 3,349 | 0.667 | 0.667 | 0.679 | 0.678 | +0 (-1 to +2) | failed |
+
+| By how much: squared miss, 1 is knowing nothing | Deserved | Run margins | Elo | Wins and defeats |
+|---|---|---|---|---|
+| Tests, 2014–26 | 0.872 | 0.896 | 0.896 | 0.905 |
+| ODIs, 2014–26 | 0.834 | 0.827 | 0.842 | 0.855 |
+| T20Is, 2017–26 | 0.885 | 0.869 | 0.882 | 0.892 |
+| IPL, 2017–26 | 1.014 | 1.007 | 1.007 | 1.006 |
+| Ten T20 leagues, 2019–26 | 0.924 | 0.925 | 0.962 | 0.960 |
+
+- **Why, most likely.** A football match has two or three goals, so luck decides a lot. A cricket margin is already the sum of hundreds of balls, and splitting it up seems to add more noise than it takes out.
+- **Tests came closest.** Deserved was ahead of all three rivals on both counts and clearly ahead of two of them, but not of Elo. The rules asked for all three. Its forecasts also leaned to being too sure (calibration slope 0.78, 99% range 0.56 to 1.04).
+- **In T20Is it was clearly worse than plain run margins.**
+- **In the IPL nothing worked.** All four forecasts did worse than calling every match 50:50 (0.693).
+- **The method can find luck.** On made-up sides whose wickets are nearly all chance, it learns to ignore the wickets and beats run margins (`test_deserved.py`).
+
+**Worked out after the verdict, so a hint and not a proof:** plain run margins beat the table of wins and defeats by +11 (+7 to +15) thousandths in the ten leagues and +18 (+6 to +30) in ODIs (95% ranges). To judge a side, look at how much it won by before how often it won.
+
+The rule on replays was never reached, as no format passed the first four. The later seasons are now used up for this question. Tests are the one place worth another try, on matches from 2027.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/deserved_data.py      # needs raw/every_ball, under a minute
+python scripts/heavy.py --need 1 scripts/deserved.py dev         # rehearsal; then final, after
 ```
 
 ## Sources

@@ -3,6 +3,7 @@
     python scripts/heavy.py --need 1.5 scripts/deserved_data.py      # first: a row a match
     python scripts/heavy.py --need 1 scripts/deserved.py dev         # earlier seasons only
     ... deserved.py final                                            # later seasons. Looked at ONCE
+    ... deserved.py after                                            # two numbers for the write-up, worked out afterwards
 
 THE RULES, written on 28 December 2026 before any deserved measure existed. Only the three rivals had been run, on the earlier seasons, to see how noisy results are.
 
@@ -47,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deserved_data import BUILD, KINDS, OUT  # noqa: E402
 from deserved_lib import boot, logistic, loss, matches, ratings, record  # noqa: E402
 
+DEST = Path(__file__).resolve().parent.parent / 'data' / 'deserved'
 START = {'TEST': 2008, 'ODI': 2007, 'T20I': 2011, 'IPL': 2011, 'LEAGUES': 2016}          # first season forecast in rehearsal
 T20 = ('T20I', 'IPL', 'LEAGUES')
 PARTS = {'scoring': 'dot one two four six extras'.split(), 'wickets': 'bowled caught stumped'.split(), 'chance': 'runout timing tail'.split()}
@@ -171,8 +173,26 @@ def final():
         r['passed'] = all(r['rules'])
         out[name] = r
         print(name, r['n'], 'PASS 1-4' if r['passed'] else 'fail', r['rules'], '\n  loss', r['loss'], 'miss', r['miss'], '\n  lead', r['lead'], '\n  slope', r['slope'], 'weights', list(r['weights'].values())[-1], pick, flush=True)
-    (OUT / 'final.json').write_text(json.dumps(out, indent=1))
+    DEST.mkdir(parents=True, exist_ok=True)
+    (DEST / 'check.json').write_text(json.dumps(dict(formats=out), indent=1) + '\n', encoding='utf-8', newline='\n')
+
+
+def after():
+    """Worked out after the verdict, so no proof of anything: run margins against the other two rivals, and everything against a coin with the ground known."""
+    d = json.loads((DEST / 'check.json').read_text(encoding='utf-8'))
+    d['after'] = {}
+    for name in BUILD:
+        y0 = int(BUILD[name])
+        m, x, f = frame(name)
+        m['f'] = f
+        R = run(name, m, x, int(m.year.max()) + 1, d['formats'][name]['pick'])
+        R['home'] = walk(name, m, int(m.year.max()) + 1, np.zeros((len(m), 1)), True)
+        ev = ((m.year >= y0) & (m.won != .5)).to_numpy()
+        L = {k: loss(v[0][ev], m.won.to_numpy()[ev]) for k, v in R.items()}
+        d['after'][name] = dict(home=round(float(L['home'].mean()), 4), margin_ahead={k: [round(v, 4) for v in boot(L[k] - L['margin'])] for k in ('record', 'elo', 'home')})
+        print(name, d['after'][name])
+    (DEST / 'check.json').write_text(json.dumps(d, indent=1) + '\n', encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':
-    {'dev': rehearse, 'final': final}[sys.argv[1]](*([sys.argv[2:]] if sys.argv[2:] else []))
+    {'dev': rehearse, 'final': final, 'after': after}[sys.argv[1]](*([sys.argv[2:]] if sys.argv[2:] else []))
