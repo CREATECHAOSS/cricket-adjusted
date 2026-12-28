@@ -1,15 +1,19 @@
 """Checks for refresh_all.py and verify_refresh.py: python -m unittest discover -s scripts -p test_refresh.py"""
 from email.message import Message
+import importlib.util
 import io
 import json
 from pathlib import Path
+import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
 import zipfile
 
 import refresh_all as ra
-from verify_refresh import PAGES, compare, strict
+from verify_refresh import PAGES, compare, in_time, strict
 
 
 def match(date='2026-12-20', teams=('India', 'Australia'), **info):
@@ -94,6 +98,34 @@ class Refresh(unittest.TestCase):
         self.assertEqual({f'{k}index.html' for k in PAGES}, pages)
         workflow = (ra.ROOT / '.github' / 'workflows' / 'refresh-data.yml').read_text(encoding='utf-8')
         self.assertIn("git add -- data ':(glob)*.html' ':(glob)*/index.html'", workflow)
+
+
+class Home(unittest.TestCase):
+    def test_every_card_is_closed_and_there_once(self):
+        """Two branches adding a card in the same place can merge into one card with two pictures."""
+        home = (ra.ROOT / 'index.html').read_text(encoding='utf-8')
+        cards = [c.split('</a>')[0] for c in home.split('<a class="card')[1:]]
+        for tag in ('a', 'div', 'h2', 'p'):
+            self.assertEqual(len(re.findall(rf'<{tag}[ >]', home)), home.count(f'</{tag}>'), tag)
+        self.assertTrue(all(len(re.findall('<h2[ >]', c)) <= 1 for c in cards))
+        where = [c.split('href="')[1].split('"')[0] for c in cards]
+        self.assertEqual(len(where), len(set(where)))
+
+
+class Browser(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('playwright'), 'Playwright is not installed')
+    def test_the_photographer_starts(self):
+        """A merge can keep a page in look.py's list and lose the steps for it."""
+        r = subprocess.run([sys.executable, str(ra.ROOT / 'scripts/look.py'), '--help'], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_a_page_that_freezes_is_stopped_and_named(self):
+        run = lambda code, limit: in_time([sys.executable, '-c', code], limit)
+        self.assertEqual(run('print("[[], 3]")', 20), ([], 3, 0))
+        errors, views, goes = run('import time; time.sleep(60)', .5)
+        self.assertEqual((views, goes), (0, 2))
+        self.assertIn('froze', errors[0])
+        self.assertIn('ValueError: no', run('raise ValueError("no")', 20)[0][0])
 
 
 if __name__ == '__main__':

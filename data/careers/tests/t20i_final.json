@@ -1,0 +1,239 @@
+{
+ "format": "t20i",
+ "cuts": [
+  2014,
+  2018
+ ],
+ "end": 2026,
+ "by_cut": [
+  {
+   "cut": 2014,
+   "what": "runs",
+   "men": 270,
+   "real": 86705,
+   "forecast": 69105,
+   "miss": {
+    "model": 248.6,
+    "usual": 264.3
+   },
+   "crps": {
+    "model": 183.65,
+    "usual": 214.81
+   }
+  },
+  {
+   "cut": 2014,
+   "what": "w",
+   "men": 270,
+   "real": 2630,
+   "forecast": 2034,
+   "miss": {
+    "model": 8.5,
+    "usual": 8.4
+   },
+   "crps": {
+    "model": 6.34,
+    "usual": 7.01
+   }
+  },
+  {
+   "cut": 2014,
+   "what": "m",
+   "real": 5344,
+   "forecast": 4021
+  },
+  {
+   "cut": 2014,
+   "what": "h",
+   "real": 32,
+   "forecast": 23
+  },
+  {
+   "cut": 2014,
+   "what": "f",
+   "real": 12,
+   "forecast": 12
+  },
+  {
+   "cut": 2018,
+   "what": "runs",
+   "men": 295,
+   "real": 103361,
+   "forecast": 70442,
+   "miss": {
+    "model": 269.0,
+    "usual": 298.5,
+    "share": 303.0,
+    "alike": 306.0
+   },
+   "crps": {
+    "model": 199.19,
+    "usual": 247.75,
+    "share": 224.69,
+    "alike": 227.05
+   }
+  },
+  {
+   "cut": 2018,
+   "what": "w",
+   "men": 295,
+   "real": 3851,
+   "forecast": 2297,
+   "miss": {
+    "model": 11.0,
+    "usual": 10.6,
+    "share": 10.8,
+    "alike": 11.3
+   },
+   "crps": {
+    "model": 8.36,
+    "usual": 8.62,
+    "share": 8.48,
+    "alike": 8.76
+   }
+  },
+  {
+   "cut": 2018,
+   "what": "m",
+   "real": 6965,
+   "forecast": 4369
+  },
+  {
+   "cut": 2018,
+   "what": "h",
+   "real": 32,
+   "forecast": 40
+  },
+  {
+   "cut": 2018,
+   "what": "f",
+   "real": 21,
+   "forecast": 20
+  }
+ ],
+ "also": {
+  "m": 0.754,
+  "h": 1.0,
+  "f": 0.875
+ },
+ "questions": {
+  "runs": {
+   "men": 565,
+   "crps": {
+    "model": 191.76,
+    "usual": 232.01
+   },
+   "miss": {
+    "model": 259.3,
+    "usual": 282.2
+   },
+   "lead": {
+    "usual": [
+     40.245,
+     27.989,
+     52.826
+    ]
+   },
+   "inside": 0.758,
+   "above": 0.206,
+   "brier": {
+    "model": 0.1426,
+    "usual": 0.1731
+   },
+   "marks": 638,
+   "odds": [
+    [
+     0.054,
+     0.118,
+     365
+    ],
+    [
+     0.298,
+     0.404,
+     104
+    ],
+    [
+     0.493,
+     0.581,
+     74
+    ],
+    [
+     0.687,
+     0.868,
+     53
+    ],
+    [
+     0.891,
+     0.905,
+     42
+    ]
+   ],
+   "rule": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "passed": true
+  },
+  "w": {
+   "men": 565,
+   "crps": {
+    "model": 7.39,
+    "usual": 7.85
+   },
+   "miss": {
+    "model": 9.8,
+    "usual": 9.6
+   },
+   "lead": {
+    "usual": [
+     0.458,
+     0.184,
+     0.749
+    ]
+   },
+   "inside": 0.795,
+   "above": 0.178,
+   "brier": {
+    "model": 0.1549,
+    "usual": 0.1559
+   },
+   "marks": 516,
+   "odds": [
+    [
+     0.057,
+     0.133,
+     346
+    ],
+    [
+     0.291,
+     0.488,
+     84
+    ],
+    [
+     0.501,
+     0.55,
+     40
+    ],
+    [
+     0.685,
+     0.71,
+     31
+    ],
+    [
+     0.883,
+     0.933,
+     15
+    ]
+   ],
+   "rule": [
+    true,
+    false,
+    true,
+    true
+   ],
+   "passed": false
+  }
+ }
+}

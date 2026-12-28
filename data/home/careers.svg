@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M60 470H900" stroke="#33446e" stroke-width="2"/>
+<path d="M60 131H760" stroke="#8fa6d8" stroke-width="2" stroke-dasharray="9 8"/>
+<text x="60" y="117" font-size="26" font-weight="400" fill="#8fa6d8" text-anchor="start">Tendulkar 15,921</text>
+<polygon points="560,163 593,136 627,115 660,99 693,87 727,80 760,78 760,154 727,154 693,154 660,154 627,156 593,160 560,163" fill="#ffb27a" opacity="0.28"/>
+<polygon points="560,163 593,142 627,127 660,115 693,107 727,104 760,103 760,143 727,143 693,143 660,144 627,148 593,155 560,163" fill="#ffb27a" opacity="0.4"/>
+<polyline points="560,163 593,149 627,138 660,130 693,126 727,125 760,125" fill="none" stroke="#ffb27a" stroke-width="5"/>
+<polyline points="60,470 93,468 127,450 160,433 193,404 227,372 260,352 293,332 327,313 360,304 393,267 427,244 460,227 493,194 527,177 560,163" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="560.0" cy="162.7" r="9" fill="#ffffff"/>
+<text x="774" y="136" font-size="34" font-weight="600" fill="#ffb27a" text-anchor="start">16,200</text>
+<text x="60" y="510" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="start">2012</text>
+<text x="560" y="510" font-size="24" font-weight="400" fill="#8fa6d8" text-anchor="middle">2026</text>
+<text x="550" y="239" font-size="34" font-weight="600" fill="#ffffff" text-anchor="start">Root</text>
+</svg>

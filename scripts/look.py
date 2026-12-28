@@ -390,6 +390,24 @@ def mystery(page, shot):
     shot('end', full_page=True)
 
 
+def selectors(page, shot):
+    page.locator('#sl-man circle').first.wait_for()
+    page.locator('.sl-sides li').first.wait_for()
+    shot('all', full_page=True)
+    page.get_by_role('button', name='ODIs', exact=True).click()
+    page.locator('#sl-find').fill('samson')
+    page.locator('#sl-hits button').first.wait_for()
+    page.locator('#sl-find').scroll_into_view_if_needed()
+    shot('search')
+    page.locator('#sl-hits button').first.click()
+    page.locator('#sl-man').get_by_text('SV Samson').wait_for()
+    page.get_by_role('button', name='Tests', exact=True).click()
+    page.locator('#sl-choose select').first.select_option('England')
+    page.locator('#sl-match h3').get_by_text('England v').wait_for()
+    page.locator('details.tc-card summary').click()
+    shot('tests', full_page=True)
+
+
 def wins(page, shot):
     page.locator('#wn-rows button').first.wait_for()
     shot('tests', full_page=True)
@@ -417,6 +435,19 @@ def grounds(page, shot):
     shot('tests', full_page=True)
 
 
+def sides(page, shot):
+    page.locator('#gs-best button').first.wait_for()
+    shot('odis', full_page=True)
+    page.get_by_role('button', name='Reigns').click()
+    page.get_by_role('button', name='Most surprising').click()
+    page.locator('#gs-chart svg').hover()
+    page.wait_for_timeout(400)
+    shot('hover')
+    press(page, 'T20 leagues')
+    page.wait_for_timeout(400)
+    shot('leagues', full_page=True)
+
+
 def rain(page, shot):
     page.locator('.rr-rules').wait_for()
     shot('top')
@@ -441,6 +472,31 @@ def getting_in(page, shot):
     press(page, '6 and 7')
     page.wait_for_timeout(300)
     shot('narine', full_page=True)
+
+
+def long_game(page, shot):
+    page.locator('.lg-stars li').first.wait_for()
+    page.locator('.lg-seg button').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    for name in ('Escapes', 'Biggest spells', 'Players', 'Wildest rides'):
+        press(page, name)
+        page.locator('#lists').scroll_into_view_if_needed()
+        shot(name.lower().replace(' ', '-'))
+    press(page, 'Escapes')
+    page.locator('.lg-list button').first.click()
+    page.wait_for_timeout(1200)
+    shot('escape')
+    page.locator('#lg-q').fill('india australia 2020')
+    page.wait_for_timeout(300)
+    shot('found')
+    page.locator('#lg-found button').first.click()
+    page.wait_for_timeout(1200)
+    shot('picked')
+    page.get_by_role('button', name='Bat out the last day').click()
+    page.locator('#try').scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    shot('try')
 
 
 def one_cricket(page, shot):
@@ -483,8 +539,45 @@ def myths(page, shot):
         press(page, 'Close')
 
 
+def careers(page, shot):
+    page.locator('#cf-extra').wait_for()
+    page.wait_for_timeout(1000)
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#cf-format button').nth(1).click()
+    page.wait_for_timeout(800)
+    page.locator('#cf-q').fill('gill')
+    page.keyboard.press('Enter')
+    page.locator('#cf-when button').nth(1).click()
+    page.wait_for_timeout(500)
+    shot('gill', full_page=True)
+
+
+def stat_machine(page, shot):
+    page.locator('.sm-row').first.wait_for()
+    page.locator('#sm-map canvas').wait_for()
+    shot('all', full_page=True)
+    page.get_by_role('button', name='Tests', exact=True).click()
+    page.locator('#sm-find').fill('pant')
+    page.locator('#sm-hits button').first.wait_for()
+    page.locator('#sm-find').scroll_into_view_if_needed()
+    shot('search')
+    page.locator('#sm-hits button').first.click()
+    page.locator('#sm-man').get_by_text('RR Pant').wait_for()
+    page.locator('#sm-h-man').scroll_into_view_if_needed()
+    shot('pant')
+    page.get_by_role('button', name='Bowlers', exact=True).click()
+    page.locator('#sm-man').get_by_text('Test bowlers', exact=False).wait_for()
+    page.locator('#sm-map canvas').scroll_into_view_if_needed()
+    box = page.locator('#sm-map canvas').bounding_box()
+    page.mouse.move(box['x'] + box['width'] * .45, box['y'] + box['height'] - 12)
+    shot('map')
+    page.locator('details.tc-card summary').click()
+    shot('bowlers', full_page=True)
+
+
 PAGES = {'home': ('', home), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'rain': ('rain/', rain), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'wins': ('wins/', wins), 'grounds': ('grounds/', grounds), 'sides': ('sides/', sides), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
