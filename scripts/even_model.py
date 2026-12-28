@@ -89,7 +89,24 @@ def results_only(S, T, rng, n=1500):
 
 
 def hope(t, home, n=200_000, seed=1):
-    """Best log-loss anyone could average who knew every side's strength exactly, and how often the better side wins."""
-    d = np.random.default_rng(seed).normal(0, np.sqrt(2) * t, n)
-    p = sig(d + home)
+    """home: the home edge of each match, in log-odds. Best log-loss anyone could average who knew every side's strength exactly, and how often the better side wins."""
+    rng = np.random.default_rng(seed)
+    d = rng.normal(0, np.sqrt(2) * t, n)
+    p = sig(d + rng.choice(home, n))
     return float(-(p * np.log(p) + (1 - p) * np.log(1 - p)).mean()), float(sig(np.abs(d)).mean())
+
+
+def title(S, w, h, s, rng, n=8000):
+    """The winner of the final, the chance that no side of that season was better, and the side likeliest to have been best."""
+    f = np.flatnonzero(S['stage'] == 'Final')
+    if not len(f) or S['won'][f[-1]] not in S['teams']:
+        return None
+    D, k = design(S), rng.choice(len(K), 200, p=w)
+    top = np.zeros(len(S['teams']))
+    for j in k:
+        t2, v = max(K[j] * s[j], 1e-6) ** 2, s[j] ** 2
+        C = np.linalg.inv(D.T @ D / v + np.eye(len(top)) / t2)
+        x = C @ D.T @ (S['y'] - h[j] * S['home']) / v + rng.standard_normal((n // 200, len(top))) @ np.linalg.cholesky(C).T
+        np.add.at(top, x.argmax(1), 1)
+    top /= top.sum()
+    return dict(won=S['won'][f[-1]], best=round(float(top[S['teams'].index(S['won'][f[-1]])]), 3), likeliest=S['teams'][top.argmax()], chance=round(float(top.max()), 3), sides=len(top))

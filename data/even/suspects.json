@@ -1,0 +1,693 @@
+{
+ "level": {
+  "BBL": {
+   "best_loss": [
+    0.674,
+    0.69,
+    0.647
+   ],
+   "better_side_wins": [
+    0.571,
+    0.505,
+    0.618
+   ],
+   "half_skill": [
+    61,
+    10000,
+    20
+   ]
+  },
+  "BPL": {
+   "best_loss": [
+    0.656,
+    0.685,
+    0.618
+   ],
+   "better_side_wins": [
+    0.602,
+    0.532,
+    0.652
+   ],
+   "half_skill": [
+    28,
+    308,
+    11
+   ]
+  },
+  "CPL": {
+   "best_loss": [
+    0.65,
+    0.683,
+    0.611
+   ],
+   "better_side_wins": [
+    0.612,
+    0.54,
+    0.66
+   ],
+   "half_skill": [
+    23,
+    197,
+    10
+   ]
+  },
+  "ILT": {
+   "best_loss": [
+    0.676,
+    0.693,
+    0.61
+   ],
+   "better_side_wins": [
+    0.573,
+    0.503,
+    0.664
+   ],
+   "half_skill": [
+    57,
+    10000,
+    9
+   ]
+  },
+  "IPL": {
+   "best_loss": [
+    0.681,
+    0.691,
+    0.664
+   ],
+   "better_side_wins": [
+    0.555,
+    0.503,
+    0.593
+   ],
+   "half_skill": [
+    101,
+    10000,
+    34
+   ]
+  },
+  "LPL": {
+   "best_loss": [
+    0.665,
+    0.691,
+    0.586
+   ],
+   "better_side_wins": [
+    0.593,
+    0.505,
+    0.686
+   ],
+   "half_skill": [
+    34,
+    10000,
+    7
+   ]
+  },
+  "MLC": {
+   "best_loss": [
+    0.599,
+    0.68,
+    0.489
+   ],
+   "better_side_wins": [
+    0.674,
+    0.558,
+    0.76
+   ],
+   "half_skill": [
+    8,
+    92,
+    3
+   ]
+  },
+  "NTB": {
+   "best_loss": [
+    0.662,
+    0.677,
+    0.643
+   ],
+   "better_side_wins": [
+    0.595,
+    0.563,
+    0.623
+   ],
+   "half_skill": [
+    32,
+    77,
+    18
+   ]
+  },
+  "PSL": {
+   "best_loss": [
+    0.659,
+    0.691,
+    0.616
+   ],
+   "better_side_wins": [
+    0.605,
+    0.527,
+    0.658
+   ],
+   "half_skill": [
+    26,
+    443,
+    10
+   ]
+  },
+  "SAT": {
+   "best_loss": [
+    0.662,
+    0.687,
+    0.582
+   ],
+   "better_side_wins": [
+    0.59,
+    0.505,
+    0.688
+   ],
+   "half_skill": [
+    36,
+    10000,
+    7
+   ]
+  },
+  "SMA": {
+   "best_loss": [
+    0.486,
+    0.52,
+    0.453
+   ],
+   "better_side_wins": [
+    0.763,
+    0.739,
+    0.784
+   ],
+   "half_skill": [
+    2,
+    3,
+    2
+   ]
+  }
+ },
+ "titles": {
+  "BBL": {
+   "n": 15,
+   "best": 0.256,
+   "by_lot": 0.125
+  },
+  "BPL": {
+   "n": 12,
+   "best": 0.313,
+   "by_lot": 0.151
+  },
+  "CPL": {
+   "n": 14,
+   "best": 0.357,
+   "by_lot": 0.165
+  },
+  "ILT": {
+   "n": 5,
+   "best": 0.344,
+   "by_lot": 0.167
+  },
+  "IPL": {
+   "n": 19,
+   "best": 0.233,
+   "by_lot": 0.116,
+   "seasons": {
+    "2008": {
+     "won": "Rajasthan Royals",
+     "best": 0.287,
+     "likeliest": "Rajasthan Royals",
+     "chance": 0.287,
+     "sides": 8
+    },
+    "2009": {
+     "won": "Deccan Chargers",
+     "best": 0.181,
+     "likeliest": "Delhi Capitals",
+     "chance": 0.227,
+     "sides": 8
+    },
+    "2010": {
+     "won": "Chennai Super Kings",
+     "best": 0.192,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.28,
+     "sides": 8
+    },
+    "2011": {
+     "won": "Chennai Super Kings",
+     "best": 0.214,
+     "likeliest": "Chennai Super Kings",
+     "chance": 0.214,
+     "sides": 10
+    },
+    "2012": {
+     "won": "Kolkata Knight Riders",
+     "best": 0.222,
+     "likeliest": "Kolkata Knight Riders",
+     "chance": 0.222,
+     "sides": 9
+    },
+    "2013": {
+     "won": "Mumbai Indians",
+     "best": 0.235,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.235,
+     "sides": 9
+    },
+    "2014": {
+     "won": "Kolkata Knight Riders",
+     "best": 0.219,
+     "likeliest": "Punjab Kings",
+     "chance": 0.282,
+     "sides": 8
+    },
+    "2015": {
+     "won": "Mumbai Indians",
+     "best": 0.15,
+     "likeliest": "Royal Challengers Bangalore",
+     "chance": 0.236,
+     "sides": 8
+    },
+    "2016": {
+     "won": "Sunrisers Hyderabad",
+     "best": 0.18,
+     "likeliest": "Royal Challengers Bangalore",
+     "chance": 0.251,
+     "sides": 8
+    },
+    "2017": {
+     "won": "Mumbai Indians",
+     "best": 0.222,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.222,
+     "sides": 8
+    },
+    "2018": {
+     "won": "Chennai Super Kings",
+     "best": 0.235,
+     "likeliest": "Chennai Super Kings",
+     "chance": 0.235,
+     "sides": 8
+    },
+    "2019": {
+     "won": "Mumbai Indians",
+     "best": 0.219,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.219,
+     "sides": 8
+    },
+    "2020": {
+     "won": "Mumbai Indians",
+     "best": 0.411,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.411,
+     "sides": 8
+    },
+    "2021": {
+     "won": "Chennai Super Kings",
+     "best": 0.26,
+     "likeliest": "Chennai Super Kings",
+     "chance": 0.26,
+     "sides": 8
+    },
+    "2022": {
+     "won": "Gujarat Titans",
+     "best": 0.193,
+     "likeliest": "Gujarat Titans",
+     "chance": 0.193,
+     "sides": 10
+    },
+    "2023": {
+     "won": "Chennai Super Kings",
+     "best": 0.238,
+     "likeliest": "Chennai Super Kings",
+     "chance": 0.238,
+     "sides": 10
+    },
+    "2024": {
+     "won": "Kolkata Knight Riders",
+     "best": 0.333,
+     "likeliest": "Kolkata Knight Riders",
+     "chance": 0.333,
+     "sides": 10
+    },
+    "2025": {
+     "won": "Royal Challengers Bangalore",
+     "best": 0.191,
+     "likeliest": "Mumbai Indians",
+     "chance": 0.204,
+     "sides": 10
+    },
+    "2026": {
+     "won": "Royal Challengers Bangalore",
+     "best": 0.246,
+     "likeliest": "Royal Challengers Bangalore",
+     "chance": 0.246,
+     "sides": 10
+    }
+   }
+  },
+  "LPL": {
+   "n": 6,
+   "best": 0.373,
+   "by_lot": 0.2
+  },
+  "MLC": {
+   "n": 4,
+   "best": 0.389,
+   "by_lot": 0.167
+  },
+  "NTB": {
+   "n": 13,
+   "best": 0.199,
+   "by_lot": 0.055
+  },
+  "PSL": {
+   "n": 10,
+   "best": 0.335,
+   "by_lot": 0.169
+  },
+  "SAT": {
+   "n": 4,
+   "best": 0.443,
+   "by_lot": 0.167
+  },
+  "SMA": {
+   "n": 9,
+   "best": 0.285,
+   "by_lot": 0.04
+  }
+ },
+ "size": {
+  "BBL": {
+   "n": 536,
+   "stretch": [
+    1.5,
+    0.81,
+    2.21
+   ]
+  },
+  "BPL": {
+   "n": 411,
+   "stretch": [
+    1.68,
+    1.06,
+    2.33
+   ]
+  },
+  "CPL": {
+   "n": 386,
+   "stretch": [
+    1.06,
+    0.39,
+    1.75
+   ]
+  },
+  "ILT": {
+   "n": 165,
+   "stretch": [
+    0.45,
+    -0.09,
+    1.02
+   ]
+  },
+  "IPL": {
+   "n": 347,
+   "stretch": [
+    1.03,
+    -0.22,
+    2.31
+   ]
+  },
+  "LPL": {
+   "n": 137,
+   "stretch": [
+    -0.01,
+    -0.75,
+    0.73
+   ]
+  },
+  "MLC": {
+   "n": 108,
+   "stretch": [
+    0.4,
+    -0.31,
+    1.13
+   ]
+  },
+  "NTB": {
+   "n": 1389,
+   "stretch": [
+    1.18,
+    0.81,
+    1.55
+   ]
+  },
+  "PSL": {
+   "n": 350,
+   "stretch": [
+    0.8,
+    -0.03,
+    1.65
+   ]
+  },
+  "SAT": {
+   "n": 122,
+   "stretch": [
+    -0.13,
+    -1.03,
+    0.77
+   ]
+  },
+  "SMA": {
+   "n": 819,
+   "stretch": [
+    1.33,
+    1.11,
+    1.57
+   ]
+  }
+ },
+ "home": {
+  "ipl": {
+   "n": 689,
+   "share": [
+    0.552,
+    0.514,
+    0.589
+   ]
+  }
+ },
+ "toss": {
+  "BBL": {
+   "n": 655,
+   "share": [
+    0.53,
+    0.492,
+    0.568
+   ]
+  },
+  "BPL": {
+   "n": 466,
+   "share": [
+    0.485,
+    0.44,
+    0.53
+   ]
+  },
+  "CPL": {
+   "n": 436,
+   "share": [
+    0.546,
+    0.499,
+    0.593
+   ]
+  },
+  "ILT": {
+   "n": 165,
+   "share": [
+    0.57,
+    0.494,
+    0.645
+   ]
+  },
+  "IPL": {
+   "n": 799,
+   "share": [
+    0.517,
+    0.482,
+    0.552
+   ]
+  },
+  "LPL": {
+   "n": 137,
+   "share": [
+    0.489,
+    0.405,
+    0.573
+   ]
+  },
+  "MLC": {
+   "n": 108,
+   "share": [
+    0.546,
+    0.452,
+    0.64
+   ]
+  },
+  "NTB": {
+   "n": 1506,
+   "share": [
+    0.495,
+    0.469,
+    0.52
+   ]
+  },
+  "PSL": {
+   "n": 350,
+   "share": [
+    0.586,
+    0.534,
+    0.637
+   ]
+  },
+  "SAT": {
+   "n": 122,
+   "share": [
+    0.516,
+    0.428,
+    0.605
+   ]
+  },
+  "SMA": {
+   "n": 819,
+   "share": [
+    0.514,
+    0.48,
+    0.548
+   ]
+  }
+ },
+ "carry": {
+  "cut": 0.36,
+  "few_changes": {
+   "n": 338,
+   "slope": [
+    0.188,
+    0.094,
+    0.283
+   ]
+  },
+  "many": {
+   "n": 305,
+   "slope": [
+    0.199,
+    0.091,
+    0.306
+   ]
+  },
+  "ipl": {
+   "n": 92,
+   "slope": [
+    0.226,
+    0.005,
+    0.448
+   ]
+  }
+ },
+ "men": {
+  "ipl_to_2020": {
+   "n": 415,
+   "overseas": [
+    0.705,
+    -0.587,
+    1.997
+   ],
+   "own": [
+    1.274,
+    0.088,
+    2.46
+   ],
+   "used": [
+    1.164,
+    0.193,
+    2.135
+   ],
+   "other": [
+    0.146,
+    -1.613,
+    1.904
+   ]
+  },
+  "others": {
+   "n": 3548,
+   "overseas": [
+    1.524,
+    0.941,
+    2.107
+   ],
+   "own": [
+    1.712,
+    1.37,
+    2.054
+   ],
+   "used": [
+    1.855,
+    1.475,
+    2.236
+   ],
+   "other": [
+    1.375,
+    0.907,
+    1.844
+   ]
+  }
+ },
+ "impact": {
+  "before": [
+   0.675,
+   0.565,
+   0.795
+  ],
+  "since": [
+   0.61,
+   0.42,
+   0.835
+  ]
+ },
+ "luck": {
+  "n": 419,
+  "seen": 0.7007,
+  "bold": 0.234,
+  "width_to_2020": 0.322,
+  "if_right": {
+   "usual": 0.6865,
+   "as_bad": 0.006,
+   "worse_than_even": 0.118
+  },
+  "link": {
+   "0": {
+    "usual": 0.7,
+    "as_bad": 0.451,
+    "worse_than_even": 0.882
+   },
+   "0.3": {
+    "usual": 0.6944,
+    "as_bad": 0.135,
+    "worse_than_even": 0.586
+   },
+   "0.6": {
+    "usual": 0.6889,
+    "as_bad": 0.018,
+    "worse_than_even": 0.224
+   },
+   "1.0": {
+    "usual": 0.6816,
+    "as_bad": 0.0,
+    "worse_than_even": 0.018
+   }
+  }
+ }
+}
