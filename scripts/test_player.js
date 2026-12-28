@@ -1,6 +1,6 @@
 // The Player File: every man's page can be written, and says what the other pages' own code says. Run by test_player.py.
 const assert = require('assert'), fs = require('fs'), path = require('path');
-const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8'));
+const read = (f) => require('../assets/unpack.js')(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8')));
 const F = require('../assets/find-man.js'), C = require('../assets/player-core.js'), W = require('../assets/wins-core.js'), S = require('../assets/selectors-core.js'), Settle = require('../assets/settle-engine.js'), {links} = require('../assets/more-on-him.js');
 const index = read('player/index'), all = new Map(), near = (a, b, d, why) => assert(Math.abs(a - b) <= d, `${why}: ${a} and ${b}`);
 for (let i = 0; i < 256; i++) { const k = i.toString(16).padStart(2, '0'); for (const [slug, f] of Object.entries(read(`player/${k}`))) { assert.strictEqual(C.shelf(slug), k, slug); all.set(slug, f); } }

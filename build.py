@@ -3,7 +3,7 @@ import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, ledger, lost_build, player_file, player_links
+import front, ledger, lost_build, packed, player_file, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -22,7 +22,7 @@ def facts():
     out = json.load(open('data/refresh.json', encoding='utf-8'))['facts']
     out['selectors'] = dict(last=json.load(open('data/selectors/page.json', encoding='utf-8'))['through'])
     out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
-    w = json.load(open('data/wins/players.json', encoding='utf-8'))          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
+    w = packed.load('data/wins/players.json')          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
@@ -95,6 +95,7 @@ def page(title, body, sources, which, repo):
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
+<script src="../assets/unpack.js?v={ver("assets/unpack.js")}"></script>
 <script src="../assets/dash.js?v={ver("assets/dash.js")}"></script>
 </head>
 <body>
@@ -280,7 +281,7 @@ def mystery_page(body, repo):
     """Mystery Cricketer: assets/mystery.js fetches the players and the order of answers (scripts/mystery.py)."""
     for asset in ('assets/theme.css', 'assets/mystery-core.js', 'assets/mystery.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/timeless/players.json'), ('answers', 'data/mystery/answers.json'))}
+    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/page/mystery.json'), ('answers', 'data/mystery/answers.json'))}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -594,9 +595,9 @@ def settle_page(body, repo):
 
 def wins_page(body, repo):
     """Match Winners: assets/wins.js fetches every player's wins, by format and by year, and the record of the checks."""
-    for asset in ('assets/theme.css', 'assets/wins-core.js', 'assets/wins.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/wins-core.js', 'assets/wins.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    files = {k: f'../data/wins/{k}.json?v={ver(f"data/wins/{k}.json")}' for k in ('players', 'years', 'check')}
+    files = {k: f'../{f}?v={ver(f)}' for k, f in dict(players='data/wins/players.json', years='data/wins/years.json', check='data/wins/check.json').items()}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -861,7 +862,7 @@ def greatest_matches_page(body, repo):
            'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
     body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
     v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
-    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../data/greatest-matches/{k}.json?v={ver(f"data/greatest-matches/{k}.json")}' for k in ('index', 'nerve')})
+    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../{p}?v={ver(p)}' for k, p in dict(index='data/greatest-matches/index.json', nerve='data/greatest-matches/nerve.json').items()})
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1321,6 +1322,7 @@ if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
     player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
+    packed.write_parts()                               # and the pages that need only part of a file
     known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()

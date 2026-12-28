@@ -12,6 +12,7 @@ All-Round table on the Tests page. A man who never bowled has a bowling figure o
 from collections import Counter
 import json
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parent.parent
 TESTS, OUT = ROOT / 'data' / 'tests', ROOT / 'data' / 'galaxy' / 'players.json'
@@ -47,7 +48,7 @@ def build(careers, box, in_lab):
 
 
 def main():
-    read = lambda name: json.loads((TESTS / name).read_text(encoding='utf-8'))
+    read = lambda name: packed.loads((TESTS / name).read_text(encoding='utf-8'))
     out = build(read('hist_tests_careers.json'), read('hist_tests_box.json'), set(read('tests_matchlevel.json')['players']))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     head = {k: v for k, v in out.items() if k != 'players'}

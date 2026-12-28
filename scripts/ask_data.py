@@ -22,7 +22,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
-from cricsheet_io import FULL_MEMBERS, matches  # noqa: E402
+from cricsheet_io import FULL_MEMBERS, link_by_name, matches  # noqa: E402
 from every_ball import FILES, LEAGUES, root  # noqa: E402
 from grounds_data import names as ground_names, place  # noqa: E402
 from tournaments import labeller  # noqa: E402
@@ -73,11 +73,25 @@ def every_match(path, supplemental=True):
 hist_odi.cricsheet_matches = hist_tests.cricsheet_matches = every_match
 
 
+def joined():
+    """{Cricsheet id: ours}, joined as hist_odi.py does. The Selectors' tables lack the men in every_match()'s Afghanistan matches."""
+    out = {}
+    for H, old, new in ((hist_tests, 'kaggle_tests.zip', 'tests_json.zip'), (hist_odi, 'kaggle_odis.zip', 'odis_json.zip')):
+        k, c = H.load_kaggle(ROOT / 'data/baselines' / old), H.load_cricsheet(root() / new)
+        pairs = H.pair_matches(k[0], c[0])
+        pairs = pairs[0] if isinstance(pairs, tuple) else pairs
+        link = H.link_ids(pairs, *k[1:3], *c[1:3])[0]
+        days = {key: day for x in (k[0], c[0]) for key, day in zip(x.key, x.date)}
+        out.update({**link, **link_by_name(link, k[1:3], c[1:3], *(x[4 if H is hist_tests else 3] for x in (k, c)), pairs, days)})
+    return {c.removeprefix('c:'): k for c, k in out.items()}
+
+
 class Who:
     """Everybody, by the site's own ids."""
     def __init__(self):
         P = pd.read_parquet(ROOT / '.refresh/selectors/people.parquet')
         self.tie = {c: p for c, p in zip(P.cs, P.pid) if isinstance(c, str)}
+        self.tie = {**joined(), **self.tie}
         self.name = dict(zip(P.pid, P.name))
         cs = dict(zip(P.pid, P.cs))
         S = pd.read_csv(ROOT / 'data/bowler_styles.csv')

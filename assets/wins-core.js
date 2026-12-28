@@ -10,7 +10,15 @@
   const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '');
   const slugOf = (s) => plain(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+  // The files (scripts/packed.py) have a row for each man and format; this puts them under the man again.
+  const unflat = (d) => {
+    if (!d.flat) return d;
+    const n = d.players.length || d.players, by = Array.from({length: n}, () => ({})), years = !d.players.length;
+    for (const [i, k, ...r] of d.flat) { const f = by[i], fmt = FORMATS[k]; if (years) (f[fmt] = f[fmt] || []).push(r); else f[fmt] = r; }
+    return {...d, flat: null, players: years ? by : d.players.map((m, i) => [...m, by[i]])};
+  };
   function load(d) {
+    d = unflat(d);
     const men = d.players.map(([id, name, teams, f], i) => {
       const by = {};
       for (const k of FORMATS) if (f[k]) by[k] = Object.fromEntries(d.cols.map((c, j) => [c, f[k][j]]));
@@ -25,6 +33,7 @@
     return {meta: d.meta, men, slugs, years: null};
   }
   function addYears(g, d) {
+    d = unflat(d);
     g.years = d.players.map((f) => Object.fromEntries(Object.entries(f).map(([k, rows]) => [k, rows.map((r) => Object.fromEntries(d.cols.map((c, j) => [c, r[j]])))])));
     return g;
   }

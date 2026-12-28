@@ -51,6 +51,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import link_by_name, matches as cricsheet_matches  # noqa: E402
+import packed  # noqa: E402
 
 LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, balls, outs, wickets) for every men\'s ODI since 1971. '
@@ -284,7 +285,7 @@ def calibrate(bat, bowl, link_rev_names, wbml_path):
     """Correlate box-score impact with Runs Added for the same player in the same ODI (2003-2026, full-member matches)."""
     if not Path(wbml_path).exists():
         return None
-    d = json.load(open(wbml_path, encoding='utf-8'))
+    d = packed.load(wbml_path)
     mdate = [m[1] for m in d['matches']]
     res = {}
     for kind, df, rows, cols in (('bat', bat, d['bat'], d['bat_cols']), ('bowl', bowl, d['bowl'], d['bowl_cols'])):

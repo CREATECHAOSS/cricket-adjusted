@@ -34,6 +34,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import packed  # noqa: E402
 ROOT = HERE.parent
 OUT = ROOT / 'data' / 'paper'
 LEAGUE = dict(IPL='IPL', BBL='Big Bash', PSL='Pakistan Super League', CPL='Caribbean Premier League', NTB='T20 Blast', SMA='Syed Mushtaq Ali Trophy', SAT='SA20', ILT='ILT20',
@@ -44,7 +45,7 @@ GAP, LATE = 5, 21                                          # days between issues
 MONTHS = 'January February March April May June July August September October November December'.split()
 day = datetime.date.fromisoformat
 plus = lambda d, n: str(day(d) + datetime.timedelta(n))
-read = lambda f: json.loads((ROOT / f).read_text(encoding='utf-8'))
+read = lambda f: packed.loads((ROOT / f).read_text(encoding='utf-8'))
 
 
 # ---------------------------------------------------------------- words

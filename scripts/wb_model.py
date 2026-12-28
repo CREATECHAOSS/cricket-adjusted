@@ -31,6 +31,7 @@ import pandas as pd, numpy as np, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import venues
+import packed
 from bowler_styles import SUBTYPES, load_subtypes
 # usage: python scripts/wb_model.py scratch [data/white-ball]
 # scratch holds wb_balls.parquet (parse_wb.py) and match_info.csv (match_info.py); the JSON goes to the second folder.
@@ -262,8 +263,7 @@ for fmt in ['IPL', 'T20I', 'ODI']:
                  round(r.v, 2), int(r.f4), int(r.f6), int(r.dot)] for r in ps.itertuples()]
     ml = dict(meta=meta, players=players, teams=teams, match_cols=match_cols, matches=match_rows,
               bat_cols=bat_cols, bat=bat_pm, bowl_cols=bowl_cols, bowl=bowl_pm)
-    with open(f'{out_dir}/wb_ml_{fmt}.json', 'w', encoding='utf-8', newline='\n') as dest:
-        json.dump(ml, dest, separators=(',', ':'), allow_nan=False)
+    packed.save(f'{out_dir}/wb_ml_{fmt}.json', ml)
     # Lazy companion: same player and match indexes as wb_ml_<fmt>.json, so the page's filters apply unchanged.
     with open(f'{out_dir}/wb_style_{fmt}.json', 'w', encoding='utf-8', newline='\n') as dest:
         json.dump(dict(meta=meta, subtypes=list(SUBTYPES), bat_cols=style_cols, bat=style_pm), dest, separators=(',', ':'), allow_nan=False)

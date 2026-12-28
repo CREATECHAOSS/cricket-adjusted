@@ -43,6 +43,7 @@ from scipy.optimize import lsq_linear, nnls
 from scipy.special import expit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import packed  # noqa: E402
 from cricsheet_io import FULL_MEMBERS, eligible, matches as read_matches  # noqa: F401
 
 ZIPS = {'IPL': 'ipl_json.zip', 'T20I': 't20s_json.zip', 'ODI': 'odis_json.zip'}
@@ -674,9 +675,8 @@ def add_wpa(doc, fmt, a, M, names, teams, t, gt):
 
 def export(folder, fmt, a, M, names, teams, t, gt):
     path = Path(folder) / f'wb_ml_{fmt}.json'
-    doc = add_wpa(json.loads(path.read_text(encoding='utf-8')), fmt, a, M, names, teams, t, gt)
-    with open(path, 'w', encoding='utf-8', newline='\n') as dest:
-        json.dump(doc, dest, separators=(',', ':'), allow_nan=False)
+    doc = add_wpa(packed.load(path), fmt, a, M, names, teams, t, gt)
+    packed.save(path, doc)
     known = [r[-2] for r in doc['bat'] + doc['bowl'] if r[-2] is not None]
     cut = sum(r[-1] != 0 for r in doc['bat'] + doc['bowl'])
     print(f'{fmt}: wrote wpa and v_gt to {path}: {len(known):,} rows, {len(doc["bat"]) + len(doc["bowl"]) - len(known):,} '

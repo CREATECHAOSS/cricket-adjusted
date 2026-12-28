@@ -12,13 +12,14 @@ import collections
 import csv
 import json
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parent.parent
 PROFILES = ROOT / 'data' / 'draft' / 'profiles.json'
 
 
 def read(path):
-    return json.loads((ROOT / 'data' / path).read_text(encoding='utf-8'))
+    return packed.loads((ROOT / 'data' / path).read_text(encoding='utf-8'))
 
 
 def births():

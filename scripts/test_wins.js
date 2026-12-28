@@ -1,6 +1,6 @@
 // node scripts/test_wins.js   (also run by test_wins.py)
 'use strict';
-const assert = require('assert'), path = require('path'), root = path.join(__dirname, '..'), read = (n) => require(path.join(root, 'data', 'wins', `${n}.json`));
+const assert = require('assert'), path = require('path'), root = path.join(__dirname, '..'), read = (n) => require('../assets/unpack.js')(require(path.join(root, 'data', 'wins', `${n}.json`)));
 const C = require(path.join(root, 'assets', 'wins-core.js')), g = C.addYears(C.load(read('players')), read('years'));
 const near = (a, b, tol = 1e-6) => assert(Math.abs(a - b) <= tol, `${a} is not ${b}`), man = (slug) => { const m = g.slugs.get(slug); assert(m, `${slug} is missing`); return m; };
 const VIEWS = [...C.FORMATS, 'ALL'];

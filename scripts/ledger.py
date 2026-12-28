@@ -30,6 +30,7 @@ import pandas as pd
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import ledger_model as M  # noqa: E402
+import packed  # noqa: E402
 
 ROOT = HERE.parent
 OUT, SIDES = ROOT / 'data' / 'ledger', ROOT / '.refresh' / 'sides'
@@ -41,7 +42,7 @@ day = datetime.date.fromisoformat
 
 
 def read(path):
-    return json.loads(Path(path).read_text(encoding='utf-8'))
+    return packed.loads(Path(path).read_text(encoding='utf-8'))
 
 
 def save(path, d, indent=None):

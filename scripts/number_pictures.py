@@ -19,6 +19,7 @@ from html import escape
 import json
 import math
 from pathlib import Path
+import packed
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT, W, H = ROOT / 'data/home', 960, 540
@@ -27,7 +28,7 @@ FONT = 'font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"'
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return packed.loads((ROOT / path).read_text(encoding='utf-8'))
 
 
 def text(x, y, s, size=26, fill=WHITE, anchor='start', weight=600):

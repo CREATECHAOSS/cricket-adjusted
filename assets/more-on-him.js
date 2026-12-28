@@ -1,5 +1,5 @@
 // "More on him": under a player's name, links to the same man on the other pages that know him. Who is who comes from
-// data/players/links.json (scripts/player_links.py), which leaves out anybody it can't place for certain. The row follows the page's own
+// data/players/links.json (scripts/player_links.py; some pages get only their own men, links() in scripts/packed.py), which leaves out anybody it can't place for certain. The row follows the page's own
 // player: it watches the box his name is drawn in, so the page's script doesn't have to know about it.
 (function (root) {
   'use strict';

@@ -121,6 +121,33 @@ The menu, the home page's cards, the question each page answers and the "next qu
 - Nobody has a better chance of a career runs record in The Record Book than in Career Forecasts.
 - No man is on file twice, and no two are mixed. `link_by_name()` in `cricsheet_io.py` joins the few men exact scorecard lines can't: nine were split in two, such as Gulbadin Naib. `namesakes()` keeps two men apart in tables kept by name: Shahadat Hossain, who bowled for Bangladesh from 2005, and Shahadat Hossain, who bats for them now.
 
+- The Road to the Final is held to the scorecards: every result in its table, and the points. A Test has nearly the same odds there as in The Ledger (within 3.5 points; it lets a side grow stronger as it wins).
+- A declaration has the same score, lead and result in The Captain's Call, The Long Game and on the scorecard. The odds differ on purpose, by up to 73 points in a Test that lost a lot of time, because The Captain's Call works out the time left and The Long Game doesn't. Its page says so.
+- What The Ledger froze equals what each page said, for as long as that page still shows the same forecast.
+- The Arms Race's runs an over sit a little above batting rates elsewhere, since they count extras.
+- Ask Cricket counts the same runs and wickets as the scorecards in every Test and ODI, and in every man's career. This found five Afghans, such as Rahmat Shah, split in two there; `ask_data.py` now joins them as the scorecards do.
+- Beat the Model gives the real result of every Test it asks about. Its odds before a Test and The Long Game's opening odds come from separate models, about 7 points apart on average, and the page says so.
+- The collapses on The Collapse are of matches on the scorecards, The Selection Room picks only from the auction's squads, and The Monday Paper's newest issue has The Road to the Final's odds of the same day.
+
+## What a page weighs
+
+`python scripts/weigh.py` adds up what each page downloads on a first visit, gzipped. Its list of what each page's script fetches first is kept by hand. `scripts/test_packed.py` fails if a page grows past its limit (1,400 KB for Tests, 1,000 KB for White-ball, 500 KB for the rest) or isn't in the list.
+
+**Packed tables.** The six biggest tables (`tests_matchlevel.json`, the three `wb_ml_*.json`, and Match Winners' `players.json` and `years.json`) are stored column by column, once, for pages and scripts alike. In Python read them with `packed.load()` and write them with `packed.save()` (`scripts/packed.py`); in the browser `assets/unpack.js` does the same. Nothing is rounded: a table that wouldn't come back equal is left as it was. `data/page/` holds the only copies: the men on each of five pages, and Mystery Cricketer's players, 0.2 MB gzipped. `packed.py` leaves a file alone when nothing in it changed.
+
+In git, a week of new matches adds about 0.1 MB for the four match tables, against 0.4 MB the old way.
+
+| Page | Before (KB) | After (KB) |
+|---|---|---|
+| Tests | 1,679 | 1,259 |
+| Ask Cricket | 1,823 | 405 |
+| White-ball | 1,206 | 889 |
+| Match Winners | 519 | 412 |
+| One Cricket | 319 | 269 |
+| Mystery Cricketer | 195 | 104 |
+
+Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB or more. Ask Cricket now opens with a question about the IPL, not one that needs every T20 on file; the bigger files still come when a question needs them. The Skyline, The Museum, The Globe and The Galaxy are mostly three.js (197 KB), which they can't do without.
+
 ## Checks on a pull request
 
 `.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request. Run by hand from the Actions tab, it runs `scripts/look.py` instead, which opens each page (or only those named) on a computer and a phone, uses it a little and keeps pictures for three days (the run's **Artifacts**). While the repo is private, checks stop at 250 a month, so that GitHub's free minutes last for the Monday refresh. In Cloudflare, keep preview builds off (Settings, Build, Branch control): each push to any branch would use some of the 3,000 free build minutes a month. 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
@@ -131,6 +158,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 
 | Script | Makes |
 |---|---|
+| `packed.py`, `weigh.py` | Reads and writes the packed tables, makes `data/page/*.json`; adds up what each page weighs |
 | `parse.py`, `innings.py` | ball and innings tables from Cricsheet Test JSON |
 | `alltime.py` | `data/tests/alltime_batting.json`, `era_par.json` |
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |
