@@ -39,12 +39,12 @@ a { color: var(--series-1); }
 .nav-more summary::-webkit-details-marker { display: none; }
 .nav-more summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 2px 3px 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .nav-more[data-on] summary { color: var(--color-fg); border-bottom-color: var(--series-1); }
-.nav-more > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; grid-template-columns: 1fr 1fr; min-width: 380px; max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); box-shadow: var(--cds-shadow-popover); }
-.nav-more > div a { padding: 11px 12px; border-radius: 6px; color: var(--color-fg); text-decoration: none; }
+.nav-more > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; width: 340px; max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); box-shadow: var(--cds-shadow-popover); }
+.nav-more > div a { padding: 8px 12px 9px; font-weight: 600; line-height: 1.35; border-radius: 6px; color: var(--color-fg); text-decoration: none; }
 .nav-more > div a:hover, .nav-more > div a[aria-current] { background: var(--color-bg); }
-.nav-more > div a[aria-current] { font-weight: 600; }
-@media (max-width: 640px) { .nav-more { position: static; } .nav-more > div { min-width: 0; left: 12px; right: 12px; top: calc(100% - 4px); } }
-/* On a phone: the name and For Nerds on one line, the four main links spread along the next. */
+.nav-more > div small { display: block; color: var(--color-fg-muted); font-size: 13px; font-weight: 400; }
+@media (max-width: 640px) { .nav-more { position: static; } .nav-more > div { width: auto; left: 12px; right: 12px; top: calc(100% - 4px); } }
+/* On a phone: the name and For Nerds on one line, the four menus spread along the next. */
 @media (max-width: 560px) {
   .site-nav { justify-content: space-between; gap: 2px 8px; padding-block: 10px 8px; }
   .site-nav::after { content: ""; order: 1; flex: 0 0 100%; }   /* the line break after For Nerds */
@@ -100,8 +100,6 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .card:hover { border-color: var(--series-1); }
 .card h2 { margin: 0 0 6px; font-size: var(--cds-font-size-heading); }
 .card p { margin: 0; color: var(--color-fg-muted); line-height: 1.55; }
-.card-pic { overflow: hidden; }
-.card-pic img { display: block; width: calc(100% + 40px); height: auto; margin: -20px -20px 16px; aspect-ratio: 16 / 9; object-fit: cover; background: #0b1430; }
 
 /* Cricket charts */
 .chart-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
@@ -215,10 +213,6 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
   .comparison-chart th:nth-child(2) { width: 29%; }
 }
 :root .hero .hero-do a[href] { color: #fff; }
-/* Five games: two wide, then three. Four things in 3D: two by two. */
-@media (min-width: 760px) { #deep-cards, #number-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1000px) { #play-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); } #play-cards > * { grid-column: span 2; } #play-cards > :nth-child(-n+2) { grid-column: span 3; } }
-@media (min-width: 640px) and (max-width: 999px) { #play-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } #play-cards > :first-child { grid-column: 1 / -1; } #play-cards > :first-child img { aspect-ratio: 5 / 2; } }
 @media (min-width: 760px) and (max-width: 1130px) { .daily .past { grid-column: 1 / -1; } }
 .daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 16px; }
 .home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
@@ -235,3 +229,27 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .home .today > span:last-child { flex: 1 1 230px; }
 .home .today span span, .home .past p { color: var(--color-fg-muted); line-height: 1.55; }
 .home .past b { color: var(--color-fg); }
+/* The front page: six results, then the pages in four groups, each by the question it answers */
+.results { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.result { display: flex; flex-direction: column; gap: 8px; }
+.result h2 { margin: 0; font: 400 21px/1.25 var(--font-anthropic-serif); }
+.home .result .result-big { color: var(--color-fg); line-height: 1.45; }
+.result-big b { display: block; margin-bottom: 2px; color: var(--series-1); font: 400 38px/1.1 var(--font-anthropic-serif); }
+.home .result .result-range { color: var(--color-fg); font-weight: 600; }
+.home .result p { font-size: 14.5px; line-height: 1.5; }
+.result-go { margin-top: auto; padding-top: 4px; color: var(--series-1); font-weight: 600; font-size: 14px; }
+.result-go::after { content: " \2192"; }
+.home-about { margin: -6px 0 14px; color: var(--color-fg-muted); }
+.home-h3 { margin: 26px 0 10px; font: 700 var(--cds-font-size-heading)/1.3 var(--font-anthropic-sans); }
+.group { margin-top: 44px; }
+.group-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.card-row { overflow: hidden; }
+.card-row img { display: block; width: calc(100% + 40px); height: auto; margin: -20px -20px 14px; aspect-ratio: 16 / 9; object-fit: cover; background: #0b1430; }
+.card-text small { display: block; margin-bottom: 3px; color: var(--color-fg-muted); font-size: 13px; }
+.card-text b { display: block; margin-bottom: 5px; font: 600 17px/1.3 var(--font-anthropic-sans); }
+.card-text span { color: var(--color-fg-muted); font-size: 14.5px; line-height: 1.5; }
+@media (max-width: 640px) {
+  .group-cards { gap: 10px; }
+  .card-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 12px; }
+  .card-row img { width: 96px; height: 100%; min-height: 72px; margin: 0; border-radius: 8px; aspect-ratio: auto; }
+}
