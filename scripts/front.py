@@ -23,6 +23,8 @@ PAGES = {
                 'data/home/careers.svg', 'Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record', 'careers'),
     'tests': ('Players', 'Test cricket', 'Who was the best in Tests, era for era?', 'Averages adjusted for the time a man played in, for everybody since 1877. Look anyone up.',
               'data/home/tests.svg', 'Dots for every Test batter by adjusted average, with Bradman far ahead', 'tests'),
+    'greatest': ('Players', 'The Greatest, Your Way', 'Who is the greatest, by what you value?', 'Move the sliders and the list reorders. Then see who comes first in 12,150 other mixes, and what you’d have to believe.',
+                 'data/home/greatest.svg', 'The eight men who are in the ten best under the most mixes of values, and how often each comes first', 'greatest_way'),
     'white-ball': ('Players', 'IPL, T20Is and ODIs', 'Who is worth the most in white-ball cricket?', 'What every ball was worth in runs, added up for each batter and bowler. Look anyone up.',
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
     'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
@@ -87,7 +89,7 @@ PAGES = {
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
-UNDER = {'echoes': 'greatest-matches'}          # on the home page but not in the menu, which is full at eight a group: the page it hangs from links to it
+UNDER = {'echoes': 'greatest-matches', 'greatest': 'wins'}          # on the home page but not in the menu, which is full at eight a group: the page it hangs from links to it
 FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
@@ -120,7 +122,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
-    'turning': ('greatest-matches', 'last-over'),
+    'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
