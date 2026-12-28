@@ -38,7 +38,7 @@
   }
 
   // ---- the answer ----
-  async function answer(focus) {
+  async function answer() {
     const mine = ++turn, sets = q.fmt ? [q.fmt] : C.used(q), out = $('out');
     history.replaceState(null, '', `#${R.link(q, who)}${text ? `&q=${encodeURIComponent(text)}` : ''}`);
     $('act').hidden = false; out.innerHTML = '';
@@ -60,13 +60,12 @@
     if (bare.length) out.insertAdjacentHTML('beforeend', `<section class="tc-card"><p class="ask-none">Nothing in ${esc(bare.join(' or '))}.</p></section>`);
     out.insertAdjacentHTML('beforeend', `<ul class="ask-since">${[...S.since(spans), ...extra].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`);
     say('Answered.');
-    if (focus) out.scrollIntoView({block: 'nearest'});
   }
   function refuse(r) {
     turn++; q = null; $('read').hidden = true; $('act').hidden = true;
     history.replaceState(null, '', `#q=${encodeURIComponent(text)}`);
-    const near = r.rest && r.rest.trim(), ok = near && near !== R.plain(text).trim() && !read(near).cant;
-    $('out').innerHTML = `<section class="tc-card ask-cant"><h2 class="tc-h2">I can’t answer that one</h2><p>${esc(r.why)}</p>${ok ? `<p>The nearest I can do:</p><button type="button" class="ask-try">${esc(near)}</button>` : ''}</section>`;
+    const near = r.rest && r.rest.trim(), got = near && near !== R.plain(text).trim() ? read(near) : null, ok = got && !got.cant;
+    $('out').innerHTML = `<section class="tc-card ask-cant"><h2 class="tc-h2">I can’t answer that one</h2><p>${esc(r.why)}</p>${ok ? `<p>The nearest I can do:</p><button type="button" class="ask-try" data-ask="${esc(near)}">${esc(got.q.fmt ? S.title(got.q, C.used(got.q), who, words) : near)}</button>` : ''}</section>`;
     say(`Can’t answer that. ${r.why}`);
   }
   function ask(t, focus) {
@@ -74,13 +73,14 @@
     $('q').value = text;
     const r = read(text); most = 10;
     if (r.cant) return refuse(r);
-    q = r.q; notes = r.said; choices(); answer(focus);
+    q = r.q; notes = r.said; choices(); answer();
+    if (focus) $('read').scrollIntoView({block: 'start'});
   }
 
   $('form').addEventListener('submit', (e) => { e.preventDefault(); if (read) ask($('q').value, true); });
   document.addEventListener('click', (e) => {
     const t = e.target.closest('.ask-try'), d = e.target.closest('[data-drop]');
-    if (t && read) ask(t.textContent, true);
+    if (t && read) ask(t.dataset.ask || t.textContent, true);
     if (d) { const n = +d.dataset.drop, k = (q.ids || []).length; if (n < k) q.ids.splice(n, 1); else { delete q.vsId; delete q.vs; } changed('man'); }
   });
   function changed(k, was) { tidy(k, was); notes = []; text = ''; $('q').value = ''; choices(); answer(); }

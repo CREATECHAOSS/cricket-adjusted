@@ -106,7 +106,7 @@
       const a = D.teams[s ? G.b[g] : G.a[g]], b = D.teams[s ? G.a[g] : G.b[g]], c = D.grounds[G.ground[g]][3];
       if (land && (land === 'Asia' ? !ASIA.has(c) : c !== land)) return false;
       if (team && a !== team || foe && b !== foe) return false;
-      if (q.sides === 'full' && !(FULL.has(a) && FULL.has(b))) return false;
+      if (q.sides === 'full' && NATIONAL.includes(comp) && !(FULL.has(a) && FULL.has(b))) return false;
       if (q.result && !(q.result === 'won' ? G.won[g] === s : q.result === 'lost' ? G.won[g] === 1 - s : G.won[g] === 2 || G.won[g] === 3)) return false;
       if (q.at && where(a, b, c) !== q.at) return false;
       return true;

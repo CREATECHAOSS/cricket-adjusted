@@ -361,6 +361,7 @@
       }
       if (!q.what && !order.length) return {cant: 'words', why: 'It couldn’t tell what to count. Try runs, wickets, average, strike rate, economy, sixes, totals or wins.', word: '', left: [], said, men: order, rest: null};
       if (!q.fmt && !q.event && !teamOnly(q)) said.push('No format was given, so Tests, ODIs and T20Is are shown apart.');
+      if (!order.length && !q.sides && !q.team && ['T20', 'T20I'].includes(q.fmt) && !q.event) said.push('T20Is between every national side count. To keep to the 12 full members, add “Sides”.');
       return {q, said, left: [], men: order};
     };
     function teamOnly() { return false; }
