@@ -1,0 +1,92 @@
+<!-- The Record Book: how freakish each record is and when it may fall. Drawn by assets/records.js from data/records/records.json.
+     The rules it was judged by are in scripts/records.py and the result in data/records/check.json. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.rb{display:flex;flex-direction:column;gap:44px}
+.rb .tc-kicker{margin:0;color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rb h1{margin:10px 0 12px;font:600 clamp(32px,4.6vw,46px)/1.1 var(--font-anthropic-serif);letter-spacing:-.015em}
+.rb h2{margin:0;font:600 clamp(24px,3vw,32px)/1.15 var(--font-anthropic-serif);letter-spacing:-.01em}
+.rb h3{margin:0;font-size:16px}
+.rb p{max-width:var(--measure);margin:0;line-height:1.55}
+.rb-sec{display:flex;flex-direction:column;gap:16px;min-width:0}
+.rb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rb-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.rb-tabs button,.rb-btn{min-height:44px;padding:0 16px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);color:var(--color-fg);font:500 14.5px var(--font-anthropic-sans);cursor:pointer}
+.rb-tabs button[aria-pressed="true"]{border-color:var(--color-fg);background:var(--color-fg);color:#fff}
+.rb-btn{align-self:flex-start;border-color:var(--color-fg);background:var(--color-fg);color:#fff;font-weight:600}
+.rb-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.rb-list li{border-bottom:1px solid var(--color-border-line)}
+.rb-list button{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 28px;align-items:center;width:100%;min-height:72px;padding:12px 10px;border:0;background:none;color:var(--color-fg);font:15px/1.35 var(--font-anthropic-sans);text-align:left;cursor:pointer}
+.rb-list button:hover .rb-name b{color:var(--accent)}
+.rb-list button[aria-pressed="true"]{background:var(--accent-soft)}
+.rb-list small{display:block;color:var(--color-fg-muted);font-size:13.5px}
+.rb-list b{font-weight:650;font-variant-numeric:tabular-nums}
+.rb-bar{display:block;height:8px;margin:5px 0 3px;border-radius:4px;background:var(--color-border-line);overflow:hidden}
+.rb-bar i{display:block;height:100%;background:var(--accent)}
+.rb-next{display:flex;gap:18px}
+.rb-next>span{flex:1 1 0;min-width:0}
+#one{scroll-margin-top:76px}
+#rb-say{display:flex;flex-direction:column;gap:10px}
+#rb-chart text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+#rb-chart svg{display:block;width:100%;overflow:visible}
+#rb-men{display:flex;flex-direction:column;gap:8px;max-width:var(--measure)}
+#rb-men ul{margin:0;padding:0;list-style:none}
+#rb-men li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--color-border-line)}
+.rb .rb-note{color:var(--color-fg-muted);font-size:14px}
+.rb-table{width:100%;border-collapse:collapse;font-size:15px}
+.rb-table th,.rb-table td{padding:10px 12px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-weight:400}
+.rb-table thead th{color:var(--color-fg-muted);font-size:13.5px}
+.rb-table small{display:block;color:var(--color-fg-muted);font-size:13px}
+.rb-table .is-more b{color:var(--accent)}
+.rb-table .is-ours{font-weight:650}
+.rb-table .is-ours th,.rb-table .is-ours td{font-weight:650}
+.rb ul.rb-plain{margin:0;padding-left:20px;max-width:var(--measure);line-height:1.55}
+.rb ul.rb-plain li{margin:6px 0}
+@media (max-width:640px){.rb-list button{grid-template-columns:minmax(0,1fr);gap:8px}.rb-list button{padding:14px 8px}}
+</style>
+<div class="rb" id="records-app">
+  <header>
+    <p class="tc-kicker">The Record Book</p>
+    <h1>Bound to happen, or a freak?</h1>
+    <p>We replayed all of men’s cricket {{RB_SIMS}} times, with made-up players and the real fixture list. If most replays throw up a record as big as the real one, it was bound to happen. If hardly any do, it was a freak. Then we played on from today to see which records may fall next.</p>
+  </header>
+
+  <section class="rb-sec" id="all" aria-label="Every record">
+    <div class="rb-tabs" id="rb-formats" role="group" aria-label="Format"></div>
+    <div class="rb-tabs" id="rb-order" role="group" aria-label="Order"></div>
+    <p>First, how many replays in 100 went as far. Then the chance the record falls. Press one for its story.</p>
+    <ul class="rb-list" id="rb-list"><li>Loading the records.</li></ul>
+  </section>
+
+  <section class="rb-sec" id="one" aria-live="polite">
+    <h2 id="rb-title">One record</h2>
+    <div id="rb-say"></div>
+    <div id="rb-chart"></div>
+    <p class="rb-note">The line is the record at each year’s end. The shaded part is where it stands in four futures out of five.</p>
+    <div id="rb-men"></div>
+  </section>
+
+  <section class="rb-sec" id="replay">
+    <h2>Replay history</h2>
+    <p>Each press opens the record book of another world. The players are made up, so you get a side and the year he got there.</p>
+    <button type="button" class="rb-btn" id="rb-again">Replay history</button>
+    <p id="rb-universe" class="rb-note" aria-live="polite"></p>
+    <table class="rb-table"><thead><tr><th scope="col">Record</th><th scope="col">Ours</th><th scope="col">Theirs</th></tr></thead><tbody id="rb-book"></tbody></table>
+  </section>
+
+  <section class="rb-sec" id="trust">
+    <h2>Can you trust it?</h2>
+    <p>We stood at the end of 1996, 2006 and 2016, used only what was known then, and asked which records would fall in the next ten years. The rules were set before we looked. Of {{RB_N}} records, it said about {{RB_SAID}} would fall, and {{RB_FELL}} did. Its ranges, meant to hold four times in five, held {{RB_INSIDE}} of the time.</p>
+    <table class="rb-table"><thead><tr><th scope="col">Way of forecasting</th><th scope="col">Will it fall? Lower is better</th><th scope="col">How far? Lower is better</th></tr></thead><tbody>{{RB_ROWS}}</tbody></table>
+    <ul class="rb-plain">
+      <li><b>It isn’t as much proof as it looks.</b> One great player holds several records, so {{RB_N}} questions are really eight tests, one for each format and date. T20Is and the IPL had one each.</li>
+      <li><b>It was worst lately.</b> After 2016 no Test record on this list fell at all, though it expected about {{RB_MISS}}. Simpler methods did better on Tests and ODIs that time.</li>
+      <li><b>2040 is further than we tested.</b> The test went ten years ahead.</li>
+      <li><b>Some records can’t be judged.</b> If the replays’ tenth-best man was unlike the real one, we don’t say how freakish the record is. That rules out Bradman’s average: the replays make high averages too easily.</li>
+      <li><b>We’d seen some of the answer.</b> While building the replays we compared them with today’s records. The forecasts weren’t looked at until the rules were set.</li>
+      <li><b>Whose records.</b> T20Is are matches between full members and World Cup matches, so some totals are below the official ones. The replays know nothing of injuries, retirements or who opens the batting.</li>
+    </ul>
+    <p>The method, and what we tried, is in the <a href="https://github.com/{{RB_REPO}}#the-record-book">write-up</a>.</p>
+  </section>
+</div>
+<script src="../assets/records.js"></script>

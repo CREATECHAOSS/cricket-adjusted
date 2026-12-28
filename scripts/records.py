@@ -27,6 +27,7 @@ If A fails there are no forecasts; if both fail there is no page. Anything chang
     python scripts/heavy.py --need 1.5 scripts/records.py final          # the verdict on A. Looked at ONCE
     python scripts/heavy.py --need 1.5 scripts/records.py history test   # B, one format
     python scripts/heavy.py --need 1.5 scripts/records.py now test       # today's forecast, one format
+    python scripts/heavy.py --need 1 scripts/records.py page             # data/records/records.json
 """
 import json
 import sys
@@ -229,7 +230,8 @@ def steps(d):
     out = {k: [] for k in KEYS}
     for y in range(d.y0 + 1, d.y1 + 1):
         for k, (v, p) in real(d, y).items():
-            if v > 0 and (not out[k] or v > out[k][-1][1] + 1e-9):
+            slips = k in ('average', 'nohundred')                                # these can come down while a man is still playing
+            if v > 0 and (not out[k] or v > out[k][-1][1] + 1e-9 or slips and round(v, 2) != out[k][-1][1]):
                 out[k].append([y, round(v, 2), p])
     return out
 
@@ -257,5 +259,37 @@ def now(fmt, sims=3000):
         print(fmt, k, [v[e]['p'] for e in v], v[2035]['range'], [(d.show[i], p) for i, p in v[2040]['men'][:3]], 'new', v[2040]['new'], flush=True)
 
 
+def page():
+    """data/records/records.json, all the page needs. Career run odds man by man are Career Forecasts' own."""
+    check = json.loads((DEST / 'check.json').read_text(encoding='utf-8'))
+    theirs = {r[0]: {m[0]: m[1] for m in r[6]} for r in json.loads((DEST.parent / 'careers' / 'records.json').read_text(encoding='utf-8'))['records'] if r[1] == 'World'}
+    t20 = data('t20i')
+    full = dict(zip(t20.names, t20.show))
+    out = dict(end=[2030, 2035, 2040], formats={})
+    for fmt in ('test', 'odi', 't20i', 'ipl'):
+        d = data(fmt)
+        name = (lambda i: full.get(d.names[i], d.names[i])) if fmt == 'ipl' else (lambda i: d.show[i])
+        h, fc = (json.loads((WORK / f'{x}-{fmt}.json').read_text()) for x in ('history', 'now'))
+        good = sum(v['ok'] for v in h['records'].values()) >= len(h['records']) / 2
+        rows, gone = [], steps(d)
+        for k, v in h['records'].items():
+            row = dict(key=k, value=round(v['value'], 2), who=name(real(d)[k][1]), steps=[[y, x, name(i)] for y, x, i in gone[k]])
+            if v['ok'] and good:
+                row.update(freak=v['freak'], range=v['range'])
+            else:
+                row['off'] = [v['tenth'], v['tenth_range'][1]]                   # the real tenth-best man, and the replays'
+            if k in fc and check['formats'][fmt]['shown']:
+                row['next'] = [dict(p=c['p'], range=c['range'], men=[[name(i), p] for i, p in c['men']], new=c['new']) for c in fc[k].values()]
+            if k == 'runs' and fmt in theirs:
+                row['theirs'] = theirs[fmt]
+            rows.append(row)
+        ok = [x['key'] for x in rows if 'freak' in x]
+        out['formats'][fmt] = dict(first=d.y0, matches=len(d.year), records=rows, books=[[b[k] for k in ok] for b in h['books']], booked=ok)
+    m = json.loads((DEST.parent / 'tests' / 'hist_tests_box.json').read_text(encoding='utf-8'))
+    out['last'] = max(str(r[0])[:10] for r in m['matches'])
+    (DEST / 'records.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    print({f: (len(v['records']), len(v['booked'])) for f, v in out['formats'].items()}, out['last'], theirs)
+
+
 if __name__ == '__main__':
-    dict(dev=dev, block=block, final=final, history=history, now=now)[sys.argv[1]](*sys.argv[2:])
+    dict(dev=dev, block=block, final=final, history=history, now=now, page=page)[sys.argv[1]](*sys.argv[2:])

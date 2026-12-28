@@ -9,6 +9,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
+- **The Record Book** (`records/`): cricket's history replayed 2,000 times to see which records were freaks, and the chance each falls by 2030, 2035 and 2040
 - **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
 - **The Draft** (`draft/`): a game. Take turns with a rival (three computer selectors, or a friend, on the same screen or on another device) to pick an XI from about 1,300 T20 players, then play the match ball by ball on their records. Or draft a squad of 15 against seven computer teams and play a season, then carry the club on through an auction, trades and as many seasons as you like.
 - **Change One Ball** (`replay/`): open any full IPL match since 2008, change how one ball ended, and see how the rest might have gone, on the Draft's engine.
@@ -119,6 +120,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
+| `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Run by hand |
 | `how_soon.py` (+ `test_how_soon.py`) | `data/how-soon/check.json`: what a career's start says about the rest, tried and failed (below). Run by hand |
 | `pairs.py` (+ `test_pairs.py`) | the six sayings about pairs in `data/myths/results.json` (below, Better Together) |
@@ -911,6 +913,38 @@ python scripts/heavy.py scripts/stat_machine.py held T20 bat --out WORK     # th
 python scripts/heavy.py scripts/stat_machine_pairs.py T20 --out WORK
 python scripts/stat_machine_page.py --out WORK
 python -m unittest discover -s scripts -p "test_stat_machine.py"
+```
+
+## The Record Book
+
+`records/` asks which cricket records were bound to happen, which were freaks, and which fall next. `scripts/records_gen.py` makes up a history of men's cricket and plays it again and again over the real fixture list.
+
+**The generator.** Made-up players arrive each year with a true level, an age and a kind (batter, all-rounder or bowler). Each year a man plays the share of matches that men of his age and record really did. An innings ends by a dismissal or because the side's innings closed. Everything is learnt from the scorecards. The same program, started from the men now playing, gives the forecasts.
+
+**The forecasts passed all five of their rules** (`data/records/check.json`). The rules were committed first; the ten years after 1996, 2006 and 2016 were opened once. 111 records were asked about. It said 53.9 would fall, and 56 did. The 80% ranges held 80% of the time.
+
+| | Will it fall? Log-loss | How far? Pinball loss | Tests | ODIs | T20Is | IPL | Lead (95% range) |
+|---|---|---|---|---|---|---|---|
+| The Record Book | 0.450 | 10.0 | 0.531 | 0.470 | 0.327 | 0.228 |  |
+| Matches to come over all matches | 0.692 | 20.7 | 0.728 | 0.665 | 0.654 | 0.690 | 0.242 (0.037 to 0.425) |
+| A curve through the best twenty men | 0.740 | 17.6 | 0.784 | 0.811 | 0.499 | 0.609 | 0.290 (0.064 to 0.493) |
+| Its own past rate of falling | 1.047 | 23.8 | 0.848 | 1.280 | 0.849 | 1.214 | 0.597 (0.092 to 1.121) |
+
+- **It's really eight tests, not 111.** One player holds many records, so the range on the lead redraws whole dates. T20Is and the IPL had one date each.
+- **The latest date was its worst.** From 2017 to 2026 no Test record on the list fell, though it expected about 4. The formula and the curve did better on Tests and ODIs that time.
+- **It wasn't wholly blind.** While it was being built its replays were compared with today's records. The rules say so.
+
+**Replays of all history** (2,000 a format). How freakish a record is gets shown only where the real tenth-best man looks like the replays' tenth best: 12 of 16 in Tests, 11 of 14 in ODIs, 11 of 13 in T20Is, 7 of 13 in IPL. **Bradman's average is one that failed.** The replays make high averages too easily, so they can't judge it.
+
+Of the ones that can be judged, 19 wickets in a match came up in 2 replays in 100, Kohli's ODI hundreds in 2, and a Test score of 400 in 89. By 2035 it gives the Test runs record a 61% chance of falling and the ODI hundreds record 83%.
+
+- **Career Forecasts comes first for a man's career runs.** The two agree on Root in Tests. They don't on Kohli in ODIs, where the replays are bolder, so the page shows Career Forecasts' odds and says so.
+- **T20Is** are full members and World Cup matches only. Yearly wickets there run high in the replays, and the page says to suspect them.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/records.py history test    # then odi, t20i, ipl
+python scripts/heavy.py --need 1.5 scripts/records.py now test        # then odi, t20i, ipl
+python scripts/heavy.py --need 1 scripts/records.py page
 ```
 
 ## The Long Game
