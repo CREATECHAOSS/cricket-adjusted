@@ -18,43 +18,58 @@
 <meta property="og:image:alt" content="Walk through Test cricket since 1877: A 3D museum with a room for every era.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A 3D museum of men's Test cricket with a room for each era: giant bats, towers of runs, a star for every player, and the records nobody has broken.">
-<link rel="stylesheet" href="../assets/site.css?v=99b7fc01">
+<link rel="stylesheet" href="../assets/site.css?v=ffc0cdce">
 <script>window.MUSEUM_DATA = {"museum": "../data/museum/museum.json?v=e775a462", "walls": "../data/museum/walls.json?v=35689fee", "three": "../assets/vendor/three.min.js?v=ac5c7564", "build": "../assets/museum-build.js?v=9c454416", "scene": "../assets/museum-scene.js?v=66276c08"};</script>
 </head>
 <body>
-<nav class="site-nav">
+<nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <a class="nav" href="../tests/">Tests</a>
-  <a class="nav" href="../white-ball/">White-Ball</a>
-  <a class="nav" href="../leagues/">T20 Leagues</a>
-  <details class="nav-more" data-on>
-    <summary>Play &amp; explore</summary>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
     <div>
-      <a href="../wins/">Match Winners</a>
-      <a href="../grounds/">The Ground Report</a>
-      <a href="../sides/">Greatest Sides</a>
-      <a href="../long-game/">The Long Game</a>
-      <a href="../one-cricket/">One Cricket</a>
-      <a href="../careers/">Career Forecasts</a>
-      <a href="../mystery/">Mystery Cricketer</a>
-      <a href="../last-over/">The Last Over</a>
-      <a href="../draft/">The Draft</a>
-      <a href="../replay/">Change One Ball</a>
-      <a href="../timeless/">The Timeless Test</a>
-      <a href="../skyline/">Skyline</a>
-      <a href="../galaxy/">The Galaxy</a>
-      <a href="../globe/">Test Grounds</a>
-      <a href="../museum/" aria-current="page">The Long Room</a>
-      <a href="../stat-machine/">The Stat Machine</a>
-      <a href="../myths/">Myth Lab</a>
-      <a href="../rain/">The Rain Rule</a>
-      <a href="../selectors/">The Selectors</a>
-      <a href="../getting-in/">Getting In</a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../careers/">Career Forecasts <small>Will Root pass Tendulkar?</small></a>
+      <a href="../tests/">Test cricket <small>Who was the best in Tests, era for era?</small></a>
+      <a href="../white-ball/">IPL, T20Is and ODIs <small>Who is worth the most in white-ball cricket?</small></a>
+      <a href="../one-cricket/">One Cricket <small>How would he bowl in a format he’s never played?</small></a>
+      <a href="../getting-in/">Getting In <small>Which T20 batters are hard to shift?</small></a>
+      <a href="../selectors/">The Selectors <small>Did they pick the right men?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../long-game/">The Long Game <small>When did that Test turn?</small></a>
+      <a href="../rain/">The Rain Rule <small>What is a fair target when it rains?</small></a>
+      <a href="../grounds/">The Ground Report <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myth Lab <small>Is what the commentators say true?</small></a>
+      <a href="../stat-machine/">The Stat Machine <small>Which cricket stats mean anything?</small></a>
+      <a href="../leagues/">T20 Leagues <small>How strong is each T20 league?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../museum/" aria-current="page">The Long Room <small>What do 150 years of Tests look like?</small></a>
+      <a href="../galaxy/">The Galaxy <small>Where does he stand among them all?</small></a>
+      <a href="../globe/">Test Grounds <small>Where are Test runs hard to get?</small></a>
+      <a href="../skyline/">Skyline <small>What did that IPL match look like?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../last-over/">The Last Over <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <a href="../replay/">Change One Ball <small>What if that ball had gone for six?</small></a>
     </div>
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>document.addEventListener('click', function (e) { var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', function (e) { var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) { m.open = false; m.firstElementChild.focus(); } });</script>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <main class="site-wrap">
 <!-- The Long Room: Test cricket since 1877 as a museum to walk through. assets/museum.js runs the page, museum-core.js has the floor plan, museum-build.js
      the shapes and museum-scene.js the drawing with three.js. Every word on a label comes from data/museum/museum.json (scripts/museum.py); build.py
@@ -336,6 +351,7 @@
 <script src="../assets/museum-core.js?v=a135e318"></script>
 <script src="../assets/museum.js?v=9af64621"></script>
 
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../tests/"><b>Who was the best in Tests, era for era?</b> <small>Test cricket</small></a><a href="../galaxy/"><b>Where does he stand among them all?</b> <small>The Galaxy</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
   Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in

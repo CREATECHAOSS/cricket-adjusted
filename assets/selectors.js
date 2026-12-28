@@ -47,7 +47,7 @@
     const f = format, p = byId.get(id);
     if (!p) return;
     const here = p[2].filter((w) => w[0].startsWith(f + '-')).sort((a, b) => b[1] - a[1]), at = here.find((w) => w[0] === country) || here[0], box = $('sl-man');
-    man[f] = id;
+    man[f] = id; box.dataset.man = id;
     if (!at) { box.replaceChildren(make('h3.tc-h3', {}, p[0]), make('p.tc-note', {}, `Never in the running in ${C.FORMATS[f][0]} on file. Try another format.`)); return; }
     const file = await load(at[0]);
     if (f !== format || man[f] !== id) return;

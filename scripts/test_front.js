@@ -1,0 +1,25 @@
+// "More on him": every link in data/players/links.json must open the right man on the page it leads to. Run by test_front.py.
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const read = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f + '.json'), 'utf8'));
+const {links} = require('../assets/more-on-him.js'), W = require('../assets/wins-core.js');
+const rows = read('players/links'), slugs = W.load(read('wins/players')).slugs, picks = new Map(read('selectors/players').map((p) => [p[1], p]));
+const names = (f, k) => new Set(read(f)[k].map((p) => (typeof p === 'string' ? p : p[0])));
+const careers = Object.fromEntries(['test', 'odi', 't20i'].map((f) => [f, names(`careers/${f}`, 'men')]));
+const known = {tests: names('tests/tests_matchlevel', 'players'), IPL: names('white-ball/wb_ml_IPL', 'players'), T20I: names('white-ball/wb_ml_T20I', 'players'), ODI: names('white-ball/wb_ml_ODI', 'players'),
+  'one-cricket': names('one-cricket/bowlers', 'players'), 'getting-in': names('settle/settle', 'players')};
+const there = {
+  wins: (u) => slugs.has(u.hash.slice(1)), selectors: (u) => { const [f, id] = u.hash.slice(1).split('/'); return picks.has(id) && picks.get(id)[2].some((w) => w[0].startsWith(f + '-')); },
+  careers: (u) => careers[u.searchParams.get('f')].has(u.searchParams.get('p')), tests: (u) => known.tests.has(u.searchParams.get('player')) && u.hash === '#player',
+  'white-ball': (u) => known[u.searchParams.get('format')].has(u.searchParams.get('player')) && u.hash === '#player',
+  'one-cricket': (u) => known['one-cricket'].has(u.searchParams.get('p')), 'getting-in': (u) => known['getting-in'].has(u.searchParams.get('p')),
+};
+let n = 0;
+for (const r of rows) {
+  const from = r[2] ? ['wins', r[2]] : r[3] ? ['selectors', r[3].split('/')[1]] : r[7] ? ['getting-in', r[1]] : r[6] ? ['one-cricket', r[1]] : r[5] ? ['white-ball', r[1]] : ['tests', r[1]];
+  const found = links(rows, ...from);
+  assert(found.length, `${r[0] || r[1]} has no links from ${from[0]}`);
+  for (const l of found) { n++; assert(there[l.page](new URL(l.href, 'https://x.test/a/')), `${r[0] || r[1]}: ${l.href}`); assert(l.page !== from[0]); }
+}
+assert.deepStrictEqual(links(rows, 'wins', 'nobody'), []);
+assert.deepStrictEqual(links(rows, 'tests', ''), []);
+console.log(`${n} links from ${rows.length} men all lead somewhere`);
