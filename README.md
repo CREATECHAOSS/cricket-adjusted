@@ -114,6 +114,32 @@ The menu, the home page's cards, the question each page answers and the "next qu
 - Nobody has a better chance of a career runs record in The Record Book than in Career Forecasts.
 - No man is on file twice, and no two are mixed. `link_by_name()` in `cricsheet_io.py` joins the few men exact scorecard lines can't: nine were split in two, such as Gulbadin Naib. `namesakes()` keeps two men apart in tables kept by name: Shahadat Hossain, who bowled for Bangladesh from 2005, and Shahadat Hossain, who bats for them now.
 
+- The Road to the Final is held to the scorecards: every result in its table, and the points. A Test has nearly the same odds there as in The Ledger (within 3.5 points; it lets a side grow stronger as it wins).
+- A declaration has the same score, lead and result in The Captain's Call, The Long Game and on the scorecard. The odds differ on purpose, by up to 73 points in a Test that lost a lot of time, because The Captain's Call works out the time left and The Long Game doesn't. Its page says so.
+- What The Ledger froze equals what each page said, for as long as that page still shows the same forecast.
+- The Arms Race's runs an over sit a little above batting rates elsewhere, since they count extras.
+
+## What a page weighs
+
+`python scripts/weigh.py` adds up what each page downloads on a first visit, gzipped as GitHub Pages sends it. Its list of what each page's script fetches first is kept by hand. `scripts/test_page_files.py` fails if a page grows past its limit (1,400 KB for Tests, 1,000 KB for White-ball, 500 KB for the rest).
+
+The big tables in `data/` keep one row per man per match. The pages download lighter copies from `data/page/`, sent column by column, and `assets/unpack.js` puts the rows back exactly; nothing is rounded. `scripts/page_files.py` makes them on every build. The copies are kept in the repo too, so each weekly refresh adds a few more megabytes to it.
+
+| Page | Before (KB) | After (KB) |
+|---|---|---|
+| Tests | 1,679 | 1,208 |
+| White-ball | 1,206 | 850 |
+| Match Winners | 519 | 382 |
+| The Skyline | 378 | 377 |
+| The Museum | 369 | 368 |
+| The Greatest Matches | 333 | 284 |
+| The Globe | 324 | 323 |
+| One Cricket | 319 | 235 |
+| The Galaxy | 297 | 296 |
+| The Selectors | 257 | 242 |
+
+The Skyline, The Museum, The Globe and The Galaxy are mostly three.js (197 KB), which they can't do without. Mystery Cricketer went from 195 KB to 89, and Career Forecasts, Cricket Twins, Getting In and The Lost Years each lost 60 KB or so.
+
 ## Checks on a pull request
 
 `.github/workflows/check-pages.yml` runs `verify_refresh.py` with its browser pass on every pull request, and `scripts/look.py`, which opens each page on a computer and a phone, uses it a little and keeps pictures for two weeks (the run's **Artifacts**). 3D is drawn there without a graphics card, so the pictures show how a page looks but not how fast it runs.
@@ -124,6 +150,7 @@ The menu, the home page's cards, the question each page answers and the "next qu
 
 | Script | Makes |
 |---|---|
+| `page_files.py`, `weigh.py` | `data/page/*.json`: lighter copies of the big tables for the pages to download, and what each page weighs |
 | `parse.py`, `innings.py` | ball and innings tables from Cricsheet Test JSON |
 | `alltime.py` | `data/tests/alltime_batting.json`, `era_par.json` |
 | `alltime_bowl2.py` (+ `parse_statsguru.py`) | `data/tests/alltime_bowling.json` |

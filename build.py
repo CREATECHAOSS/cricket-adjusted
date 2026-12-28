@@ -3,7 +3,7 @@ import collections, datetime, glob, html, json, os, re, sys, hashlib
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
-import front, ledger, lost_build, player_file, player_links
+import front, ledger, lost_build, page_files, player_file, player_links
 
 def ver(path):
     # Line endings normalised, so a Windows checkout (CRLF) builds the same version strings as the LF files served.
@@ -87,6 +87,7 @@ def page(title, body, sources, which, repo):
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
+<script src="../assets/unpack.js?v={ver("assets/unpack.js")}"></script>
 <script src="../assets/dash.js?v={ver("assets/dash.js")}"></script>
 </head>
 <body>
@@ -272,9 +273,9 @@ def timeless_page(body, repo):
 
 def mystery_page(body, repo):
     """Mystery Cricketer: assets/mystery.js fetches the players and the order of answers (scripts/mystery.py)."""
-    for asset in ('assets/theme.css', 'assets/mystery-core.js', 'assets/mystery.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/mystery-core.js', 'assets/mystery.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/timeless/players.json'), ('answers', 'data/mystery/answers.json'))}
+    data = {k: f'../{f}?v=' + ver(f) for k, f in (('players', 'data/page/mystery.json'), ('answers', 'data/mystery/answers.json'))}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -559,9 +560,9 @@ def settle_page(body, repo):
 
 def wins_page(body, repo):
     """Match Winners: assets/wins.js fetches every player's wins, by format and by year, and the record of the checks."""
-    for asset in ('assets/theme.css', 'assets/wins-core.js', 'assets/wins.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/wins-core.js', 'assets/wins.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    files = {k: f'../data/wins/{k}.json?v={ver(f"data/wins/{k}.json")}' for k in ('players', 'years', 'check')}
+    files = {k: f'../{f}?v={ver(f)}' for k, f in dict(players='data/page/wins_players.json', years='data/page/wins_years.json', check='data/wins/check.json').items()}
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -701,7 +702,7 @@ def ledger_page(body, repo):
 
 def greatest_matches_page(body, repo):
     """The Greatest Matches: assets/greatest-matches.js fetches the list, and a year of a format when one of its matches is opened (scripts/great_build.py)."""
-    for asset in ('assets/theme.css', 'assets/greatest-matches.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/greatest-matches.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     d, t, n = (json.load(open(f'data/greatest-matches/{k}.json', encoding='utf-8')) for k in ('index', 'test', 'nerve'))
     count = collections.Counter(r[0] for r in d['rows'])
@@ -727,7 +728,7 @@ def greatest_matches_page(body, repo):
            'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
     body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
     v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
-    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../data/greatest-matches/{k}.json?v={ver(f"data/greatest-matches/{k}.json")}' for k in ('index', 'nerve')})
+    files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../{p}?v={ver(p)}' for k, p in dict(index='data/page/great_index.json', nerve='data/greatest-matches/nerve.json').items()})
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1018,7 +1019,7 @@ def museum_page(body, repo):
 
 def one_cricket_page(body, repo):
     """One Cricket: assets/one-cricket.js fetches the bowlers. The page quotes the tests saved by scripts/one_cricket_backtest.py."""
-    for asset in ('assets/theme.css', 'assets/one-cricket-core.js', 'assets/one-cricket.js'):
+    for asset in ('assets/theme.css', 'assets/unpack.js', 'assets/one-cricket-core.js', 'assets/one-cricket.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     data, tests = 'data/one-cricket/bowlers.json', {k: json.load(open(f'data/one-cricket/tests/{k}-final.json', encoding='utf-8')) for k in ('bowl-comp', 'bowl-phase', 'bat-comp')}
     meta = json.load(open(data, encoding='utf-8'))['meta']
@@ -1038,7 +1039,7 @@ def one_cricket_page(body, repo):
 <title>One Cricket: how any bowler would go in any format</title>
 <meta name="description" content="How expensive would he be in a format he has never bowled in? One model of every ball in Tests, ODIs, T20Is and 11 T20 leagues.">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
-<script>window.ONE_CRICKET_DATA = "../{data}?v={ver(data)}";</script>
+<script>window.ONE_CRICKET_DATA = "../data/page/bowlers.json?v={ver("data/page/bowlers.json")}";</script>
 </head>
 <body>
 {nav_html('one-cricket')}
@@ -1161,13 +1162,15 @@ if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
     player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
+    page_files.write()                                 # the big tables as the pages download them
     known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
     w = open('src/white_ball_page_v2.html', encoding='utf-8').read()
     T = {'alltime': 'alltime_batting', 'era': 'era_par', 'xphases': 'x_phases', 'alltimebowl': 'alltime_bowling', 'ml': 'tests_matchlevel',
          'ridge': 'tests_ridge'}
-    W = {'exp': 'wb_exp_table', 'levels': 'wb_levels', 'ml_IPL': 'wb_ml_IPL'}
+    W = {'exp': 'wb_exp_table', 'levels': 'wb_levels'}
     T_SRC = {k: f'../data/tests/{v}.json?v={ver(f"data/tests/{v}.json")}' for k, v in T.items()}
+    T_SRC['ml'] = '../data/page/tests_matchlevel.json?v=' + ver('data/page/tests_matchlevel.json')
     # Ground names and 3rd/4th-innings splits (scripts/tests_meta.py) wait until a section that uses them is near.
     T_SRC['meta'] = {'url': '../data/tests/tests_meta.json?v=' + ver('data/tests/tests_meta.json'), 'lazy': True}
     # The All-Time Tests box-score layer (scripts/hist_tests.py), fetched by assets/tests-alltime.js: careers once the
@@ -1176,10 +1179,11 @@ if __name__ == '__main__':
         T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
     open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
+    packed = lambda f: {'url': f'../data/page/{f}.json?v=' + ver(f'data/page/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.
     W_SRC = dict({k: f'../data/white-ball/{v}.json?v={ver(f"data/white-ball/{v}.json")}' for k, v in W.items()},
-                 ml_T20I=lazy('wb_ml_T20I'), ml_ODI=lazy('wb_ml_ODI'),
+                 ml_IPL=packed('wb_ml_IPL')['url'], ml_T20I=packed('wb_ml_T20I'), ml_ODI=packed('wb_ml_ODI'),
                  **{f'style_{f}': lazy(f'wb_style_{f}') for f in ('IPL', 'T20I', 'ODI')},
                  **{f'ridge_{f}': lazy(f'wb_ridge_{f}') for f in ('IPL', 'T20I', 'ODI')},
                  # IPL franchise stints (scripts/wb_ipl_stints.py): fetched by Player Lab's Franchise Stints card only.

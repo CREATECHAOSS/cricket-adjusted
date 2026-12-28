@@ -167,7 +167,7 @@
   }
 
   const get = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
-  Promise.all([get(root.GREAT.index), get(root.GREAT.nerve)]).then(([d, t]) => {
+  Promise.all([get(root.GREAT.index).then(root.unpack), get(root.GREAT.nerve)]).then(([d, t]) => {
     D = d; nerve = t; rows = d.rows.map(row); N = new Map(rows.map((r) => [r.id, r]));
     const wanted = () => N.get(new URLSearchParams(location.search).get('m'));
     filters(); list(); balls(); trials('MS Dhoni'); $('gm-q').value = 'MS Dhoni';

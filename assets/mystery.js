@@ -91,6 +91,6 @@
   }
 
   const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
-  Promise.all([load(window.MYSTERY_DATA.players), load(window.MYSTERY_DATA.answers)]).then(([p, a]) => { M = MysteryCore.Mystery(p, a); today(); },
+  Promise.all([load(window.MYSTERY_DATA.players).then(unpack), load(window.MYSTERY_DATA.answers)]).then(([p, a]) => { M = MysteryCore.Mystery(p, a); today(); },
     (err) => { console.error(err); stage.replaceChildren(make('p.tc-note', null, 'The players couldn’t be loaded. '), button('Try again', () => location.reload())); });
 })();

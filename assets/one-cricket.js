@@ -84,5 +84,5 @@
     drawComp();
     $('oc-body').hidden = false; $('oc-wait').hidden = true;
   }
-  fetch(window.ONE_CRICKET_DATA).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(() => { $('oc-wait').textContent = 'The numbers didn’t load. Reload the page to try again.'; });
+  fetch(window.ONE_CRICKET_DATA).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(unpack).then(start).catch(() => { $('oc-wait').textContent = 'The numbers didn’t load. Reload the page to try again.'; });
 }());

@@ -116,7 +116,7 @@ def finish(page, ver):
     text = text.replace('<footer class="site-foot"', f'<nav class="next-q" aria-label="The next question"><span>Next question</span>{links}</nav>\n<footer class="site-foot"')
     if page in MEN:
         i = text.rindex('</body>')
-        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/players/links.json?v={ver("data/players/links.json")}"></script>\n{text[i:]}'
+        text = f'{text[:i]}<script src="../assets/more-on-him.js?v={ver("assets/more-on-him.js")}" data-page="{page}" data-links="../data/page/links-{page}.json?v={ver(f"data/page/links-{page}.json")}"></script>\n{text[i:]}'
     open(path, 'w', encoding='utf-8', newline='\n').write(text)
 
 
@@ -135,7 +135,7 @@ def arms_words(c, r, frozen):
         lead=f"A T20 innings from 2024 to 2026 brought {20 * p['all']['size']:.0f} more runs than one from 2015 to 2017. Nearly all of it came from the same men scoring faster, for no more wickets.",
         level=f"Does it level off? It may. In {level} of our {len(end)} forecasts for 2029, the figure for 2026 lies inside the range, so neither a further climb nor a halt can be ruled out.",
         why=f"The rise was {20 * p['all']['size']:.0f} runs an innings ({20 * p['all']['low']:.0f} to {20 * p['all']['high']:.0f}). The same men at the same grounds account for about {20 * p['same risk']['size']:.0f}; everything else nearly cancels out. We can’t find that they took more risk to do it, or that new bowlers slowed them down.",
-        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs. He used to score {sum(h['before'][:10]):.1f} off them, and now scores {sum(h['after'][:10]):.1f}.",
+        early=f"A batter’s first ten balls gave {h['faced']['His first 10 balls']:.0f} of the extra runs, counting every batter in the innings. One man used to score {sum(h['before'][:10]):.1f} off his first ten, and now scores {sum(h['after'][:10]):.1f}.",
         sixes=f"Sixes brought {h['kind']['Sixes']:.0f} more runs an innings and fours {h['kind']['Fours']:.0f} more. Runs between the wickets fell by {n(h['kind']['Run'], 0)}.",
         impact=f"IPL scoring jumped {n(i['jump'])} runs an over more than other leagues’ from 2023, when a twelfth man was allowed. Leagues have jumped by as much as {n(i['high'] - i['jump'])} with no change of rule, so we can’t pin it on the rule.",
         ideas=f"We followed {len(r['ideas'])} habits. {word('spread')} spread, {word('went away')} {'is' if word('went away') == 1 else 'are'} fading and {word('no clear change')} show no clear change. {'None died out.' if not word('died out') else str(word('died out')) + ' died out.'}",

@@ -1,5 +1,5 @@
 // "More on him": under a player's name, links to the same man on the other pages that know him. Who is who comes from
-// data/players/links.json (scripts/player_links.py), which leaves out anybody it can't place for certain. The row follows the page's own
+// data/players/links.json (scripts/player_links.py; each page gets only its own men, scripts/page_files.py), which leaves out anybody it can't place for certain. The row follows the page's own
 // player: it watches the box his name is drawn in, so the page's script doesn't have to know about it.
 (function (root) {
   'use strict';
@@ -62,7 +62,7 @@
     else if (spot.nextSibling !== row) spot.after(row);
   }
   fetch(doc.currentScript.dataset.links).then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((got) => {
-    rows = got; draw();
+    rows = got.map((r) => (r[FILE] === 1 ? [...r.slice(0, FILE), r[WINS]] : r)); draw();
     new MutationObserver(() => { if (!due) { due = true; requestAnimationFrame(draw); } }).observe(box, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-man', 'data-slug']});
   }).catch(() => { /* no row: the page is whole without it */ });
 }(this));

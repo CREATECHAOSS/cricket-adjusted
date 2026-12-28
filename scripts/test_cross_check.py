@@ -266,6 +266,105 @@ class PlayerFile(unittest.TestCase):
                     self.assertTrue({b[8], b[9]} & set(f['t']), (f['n'], b))
 
 
+class Tests(unittest.TestCase):
+    """The Road to the Final, The Captain's Call, The Long Game, Greatest Matches and The Ledger speak of the same Tests."""
+    @classmethod
+    def setUpClass(cls):
+        d = read(BOX['test'])
+        cls.box = defaultdict(list)                                         # {day: [(sides, result)]}
+        for m in d['matches']:
+            cls.box[str(m[0])[:10]].append(({d['teams'][m[2]], d['teams'][m[3]]}, m[8]))
+
+    def result(self, day, a, b):
+        got = [r for sides, r in self.box[day] if sides == {a, b}]
+        self.assertEqual(len(got), 1, (day, a, b))
+        return got[0]
+
+    def test_the_championship_table_is_made_of_real_results(self):
+        d = read('wtc/live.json')
+        s, points = d['C']['sides'], defaultdict(int)
+        for x, m in zip(d['C']['tests'], d['more']):
+            for i, n in x['docked']:
+                points[i] -= n
+            if x['res'] is None:
+                continue
+            r = self.result(m['played'], s[x['h']], s[x['a']])
+            self.assertEqual(x['res'], 1 if r.startswith(s[x['h']]) else 0 if r.startswith(s[x['a']]) else .5, (m, r))
+            home, away = {1: (12, 0), 0: (0, 12), .5: (6, 6) if 'tied' in r.lower() else (4, 4)}[x['res']]
+            points[x['h']] += home
+            points[x['a']] += away
+        self.assertEqual({t['i']: t['points'] for t in d['table']}, {i: points[i] for i in range(len(s))})
+
+    def test_a_test_has_the_same_odds_on_the_road_to_the_final_and_in_the_ledger(self):
+        """They start from the same strengths. The Road plays the Tests in order, so a side can be a little stronger or weaker by the later ones."""
+        import ledger_model as M
+        w, q = read('wtc/live.json'), read('ledger/frozen/2027Q1-matches.json')
+        if w['last'] != q['upto']:
+            return                                                          # the Road has moved on, as it should; the frozen quarter never does
+        F, s, n = q['groups']['TEST'], w['C']['sides'], 0
+        for t in w['tests']:
+            x = w['C']['tests'][t['k']]
+            z = M.leads('TEST', F, s[x['h']], s[x['a']], s[x['h']])
+            for ours, theirs in zip(t['p'], M.chance(F['scale'], z[0], z[2])):
+                self.assertLess(abs(ours - theirs), .035, (s[x['h']], s[x['a']], t['p']))
+            n += 1
+        self.assertGreater(n, 5)
+
+    def test_a_declaration_is_the_same_on_every_page(self):
+        d, great = read('captains-call/calls.json'), read('greatest-matches/index.json')
+        rows = {r[1]: r for r in great['rows']}
+        for r in (dict(zip(d['keys'], r)) for r in d['rows']):
+            i = read(f"long-game/{r['date'][:4]}.json")[r['id']]['inns']
+            lead = sum(x[2] * (1 if x[0] == i[2][0] else -1) for x in i[:3])
+            self.assertEqual((r['score'], r['down'], r['lead'], r['over']), (*i[2][2:4], lead, sum(x[1] for x in i[:3])), r['id'])
+            res = self.result(r['date'], r['side'], r['other'])
+            self.assertEqual(r['won'], 100 if res.startswith(r['side']) else 0 if res.startswith(r['other']) else 50, (r['id'], res))
+            self.assertEqual(rows[f"TEST-{r['id']}"][2], r['date'])
+        self.assertIn('So the two pages differ', (ROOT / 'src/captains_page.html').read_text(encoding='utf-8'))
+
+
+class Ledger(unittest.TestCase):
+    """What The Ledger froze is what the page said, for as long as the page still says it."""
+    def test_records(self):
+        said = {(f, r['key'], by): n['p'] for f, d in read('records/records.json')['formats'].items() for r in d['records'] for by, n in zip((2030, 2035, 2040), r.get('next', []))}
+        z = read('ledger/frozen/records-2026.json')
+        if read('records/records.json')['last'] == z['upto']:
+            self.assertEqual({tuple(r[:2]) + (r[4],): r[5] for r in z['rows']}, {k: said[k] for k in ((r[0], r[1], r[4]) for r in z['rows'])})
+
+    def test_careers(self):
+        z = read('ledger/frozen/careers-2026.json')
+        for fmt, men in z['men'].items():
+            d = read(f'careers/{fmt}.json')
+            if d['meta']['through'] == z['upto']:
+                now = {(m[0], m[1], m[5][-1]): [[q[0], q[2], q[4]] for q in m[6]] for m in d['men']}
+                for m in men:
+                    self.assertEqual(m[5], now[m[1], m[2], m[3]], m[1])
+
+    def test_the_cup(self):
+        z, d = read('ledger/frozen/world-cup-2027.json'), read('world-cup/cup.json')
+        if z['upto'] == d['upto']:
+            self.assertEqual({k: v[:2] for k, v in z['sides'].items()}, {k: [v[3], v[5]] for k, v in d['odds'].items()})
+
+    def test_the_road_to_the_final(self):
+        z, d = read('ledger/frozen/wtc-2027.json'), read('wtc/live.json')
+        if z['upto'] == d['last']:
+            self.assertEqual({k: v[:2] for k, v in z['sides'].items()}, {s: [d['say']['final'][i], d['say']['title'][i]] for i, s in enumerate(d['C']['sides'])})
+
+
+class T20(unittest.TestCase):
+    def test_the_arms_race_scores_like_the_ball_by_ball_pages(self):
+        """Runs an over count extras, over legal balls. Batting rates elsewhere are off the bat, so they are a little lower."""
+        d, r = read('white-ball/wb_ml_IPL.json'), {(m, y): v for m, c, y, v, _ in read('arms-race/seasons.json')['rows'] if c == 'IPL'}
+        year, cols, at = d['match_cols'].index('year'), d['bat_cols'], defaultdict(lambda: [0, 0, 0])
+        for x in d['bat']:
+            for i, k in enumerate(('runs', 'balls', 'f6')):
+                at[d['matches'][x[cols.index('m')]][year]][i] += x[cols.index(k)]
+        for y, (runs, balls, six) in at.items():
+            if ('rr', y) in r:
+                self.assertTrue(.2 < r['rr', y] - 6 * runs / balls < .8, (y, r['rr', y], 6 * runs / balls))
+                self.assertLess(abs(r['six', y] - 120 * six / balls), .06 * r['six', y], y)
+
+
 class Words(unittest.TestCase):
     def test_pages_say_rightly_whether_they_are_kept_up(self):
         from refresh_all import EXTRAS

@@ -12,7 +12,7 @@
   let g, check;
 
   const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); });
-  Promise.all([get(URLS.players), get(URLS.years), get(URLS.check)]).then(([p, y, c]) => { g = C.addYears(C.load(p), y); check = c; start(); }).catch((e) => {
+  Promise.all([get(URLS.players), get(URLS.years), get(URLS.check)]).then(([p, y, c]) => { g = C.addYears(C.load(unpack(p)), unpack(y)); check = c; start(); }).catch((e) => {
     console.error(e);
     document.querySelectorAll('.wn-wait').forEach((n) => { n.textContent = 'The figures could not be loaded. Reload the page to try again.'; });
   });
