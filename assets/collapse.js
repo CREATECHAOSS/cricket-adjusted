@@ -23,7 +23,7 @@
     const say = {TEST: ['Tests: no such thing', 'in the 30 balls after a wicket'], ODI: ['ODIs: no such thing', 'in the 18 balls after a wicket'], T20: ['T20s: the opposite', 'in the 6 balls after a wicket']};
     $('co-after').innerHTML = Object.keys(say).map((g) => {
       const [m, lo, hi] = F.after[g], x = (v) => 200 + v * 12;
-      return `<div><p><b>${say[g][0]}</b>${pct(m)} wickets ${say[g][1]}</p><svg viewBox="0 0 400 62" role="img" aria-label="${MANY[g]}: ${pct(m)}, range ${pct(lo)} to ${pct(hi)}"><line x1="${x(0)}" x2="${x(0)}" y1="4" y2="40" stroke="var(--color-fg-muted)"/><line x1="8" x2="392" y1="22" y2="22" stroke="var(--color-border-line)"/><rect x="${x(lo)}" y="16" width="${x(hi) - x(lo)}" height="12" rx="6" fill="var(--accent)" opacity=".3"/><circle cx="${x(m)}" cy="22" r="7" fill="var(--accent)"/><text x="${x(-15)}" y="57">fewer wickets</text><text x="${x(0)}" y="57" text-anchor="middle">as expected</text><text x="${x(15)}" y="57" text-anchor="end">more wickets</text></svg></div>`;
+      return `<div><p><b>${say[g][0]}</b>${pct(Math.abs(m)).slice(1)} ${m < 0 ? 'fewer' : 'more'} wickets than expected ${say[g][1]}</p><svg viewBox="0 0 400 62" role="img" aria-label="${MANY[g]}: ${pct(m)}, range ${pct(lo)} to ${pct(hi)}"><line x1="${x(0)}" x2="${x(0)}" y1="4" y2="40" stroke="var(--color-fg-muted)"/><line x1="8" x2="392" y1="22" y2="22" stroke="var(--color-border-line)"/><rect x="${x(lo)}" y="16" width="${x(hi) - x(lo)}" height="12" rx="6" fill="var(--accent)" opacity=".3"/><circle cx="${x(m)}" cy="22" r="7" fill="var(--accent)"/><text x="${x(-15)}" y="57">fewer wickets</text><text x="${x(0)}" y="57" text-anchor="middle">as expected</text><text x="${x(15)}" y="57" text-anchor="end">more wickets</text></svg></div>`;
     }).join('');
   }
 
@@ -46,7 +46,7 @@
   }
 
   function worst(page) {
-    $('co-worst').innerHTML = page.worst.map((r) => `<tr><th scope="row">${esc(r[1])}<small>v ${esc(r[2])}, ${day(r[0])}</small></th><td>${r[5]} wickets for ${r[6]} ${r[6] === 1 ? 'run' : 'runs'}<small>${r[7]} for ${r[8]} to ${r[9]} for ${r[10]}; ${r[4] === 10 ? 'all out' : 'finished on'} ${r[3]}</small></td><td class="is-n">${oneIn(r[11])}</td></tr>`).join('');
+    $('co-worst').innerHTML = page.worst.map((r) => `<tr><th scope="row">${esc(r[1])}<small>v ${esc(r[2])}, ${day(r[0])}</small></th><td>${r[5]} wickets for ${r[6]} ${r[6] === 1 ? 'run' : 'runs'}<small>${r[7]} for ${r[8] - 1} to ${r[9]} for ${r[10]}; ${r[4] === 10 ? 'all out' : 'finished on'} ${r[3]}</small></td><td class="is-n">${oneIn(r[11])}</td></tr>`).join('');
   }
 
   function watch(list) {
@@ -68,7 +68,7 @@
     const pick = () => {
       c = list[+sel.value];
       const a = c.falls[c.first], z = c.falls[c.first + c.n - 1];
-      $('co-say').innerHTML = `<b>${esc(c.side)} lost ${c.n} wickets for ${c.runs} ${c.runs === 1 ? 'run' : 'runs'} in ${c.balls} balls</b>, from ${a[1]} for ${c.first + 1} to ${z[1]} for ${c.first + c.n}. ${COMPS[c.comp] || FMT[c.fmt]}, ${esc(c.venue)}, ${day(c.date)}. The odds of one this steep from luck alone: <b>${oneIn(c.odds, 1 / 10001)}</b>.`;
+      $('co-say').innerHTML = `<b>${esc(c.side)} lost ${c.n} wickets for ${c.runs} ${c.runs === 1 ? 'run' : 'runs'} in ${c.balls} balls</b>, from ${a[1]} for ${c.first} to ${z[1]} for ${c.first + c.n}. ${COMPS[c.comp] || FMT[c.fmt]}, ${esc(c.venue)}, ${day(c.date)}. The odds of one this steep from luck alone: <b>${oneIn(c.odds, 1 / 10001)}</b>.`;
       ball.max = c.chance.length; ball.value = Math.min(c.chance.length, a[0]); draw();
     };
     sel.addEventListener('change', pick); ball.addEventListener('input', now); root.addEventListener('resize', draw); pick();
