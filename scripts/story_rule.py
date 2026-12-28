@@ -1,16 +1,20 @@
 """Career Stories: when may a story say a man rose, slumped or peaked? The rule, written before any result (scripts/story_test.py tests it).
 
-A strand is one man's batting, or bowling, in one format, match by match: how many runs better he was than the average man in the same match
-(the scorecard sum on the Tests and ODI pages, 'pni'; ball by ball for T20Is and the IPL, 'v'). Runs count by the scoring of the time.
+His matches, one after another: how many runs better he was than the average man in the same match (the scorecard sum on the Tests and ODI
+pages, 'pni'; ball by ball for T20Is and the IPL, 'v'). Runs count by the scoring of the time. Batting and bowling are judged apart. His
+formats are judged together, each against his own usual in it, because form crosses formats and one format alone has too few matches to say.
 
-1. Find the stretch of matches, of at least LEAST, that stands furthest from the rest of his career.
-2. Deal his matches again in random order, tour by tour so that a hard series stays together, and find the furthest stretch of that. A career
-   with no change in it is as likely to come in any order. His stretch is real only if the shuffled careers hardly ever hold one as far out.
+1. Find the stretch, of at least LEAST matches, that stands furthest from the rest of his career.
+2. Deal his matches again in random order, each format in its own places and tour by tour, so that a hard series stays together, and find the
+   furthest stretch of that. A career with no change in it is as likely to come in any order. His stretch is real only if the shuffled careers
+   hardly ever hold one as far out.
 3. If it is real, cut there, and look inside each piece in the same way.
 4. A cut stays only if the two chapters it parts differ by more than luck (EDGE).
 
-ONE_IN: a story may invent a chapter for one man in twenty, whatever he played, so a man with four strands gets a quarter of that for each.
-A chapter is a stretch of results, not a claim about why.
+ONE_IN: a story may invent a chapter for one man in twenty, so a man who bats and bowls gets half of that for each.
+
+The first version judged each format alone. It invented few chapters but found almost none of the planted ones either (data/stories/check.json,
+"first"), so a story never says a man was steady: only that no change was bigger than luck. A chapter is a stretch of results, not a claim about why.
 """
 import datetime
 import hashlib
@@ -25,22 +29,33 @@ import packed  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 ONE_IN, EDGE, DEALS, CUTS = .05, .02, 2000, 80
-LEAST = dict(TEST=8, ODI=15, T20I=12, IPL=14)          # matches in a chapter
-ENOUGH = dict(TEST=20, ODI=40, T20I=30, IPL=42)        # matches in a strand before it is looked at
+LEAST, ENOUGH, FEW = 12, 30, 10                        # matches in a chapter; in a career before it is looked at; in a format before it counts
 PART = .3                                              # a second trade counts if it was worth this much of his first, a wicket being 30 runs
 FILES = dict(TEST='tests/hist_tests_box', ODI='white-ball/hist_odi_box', T20I='white-ball/wb_ml_T20I', IPL='white-ball/wb_ml_IPL')
 
 
-def deals(tours, n, times, rng):
-    """`times` new orders of his matches, whole tours moved together."""
-    first = np.flatnonzero(np.r_[True, tours[1:] != tours[:-1]])
-    size = np.diff(np.r_[first, n])
-    out = np.empty((times, n), dtype=np.int32)
-    for k in range(times):
-        o = rng.permutation(len(first))
-        s = size[o]
-        out[k] = np.repeat(first[o] - np.r_[0, np.cumsum(s)[:-1]], s) + np.arange(n)
+def deals(tours, kind, times, rng):
+    """`times` new orders of his matches: whole tours moved together, each format (kind) staying in its own places."""
+    out = np.empty((times, len(tours)), dtype=np.int32)
+    for f in np.unique(kind):
+        at = np.flatnonzero(kind == f)
+        t = tours[at]
+        first = np.flatnonzero(np.r_[True, t[1:] != t[:-1]])
+        size = np.diff(np.r_[first, len(at)])
+        for k in range(times):
+            o = rng.permutation(len(first))
+            s = size[o]
+            out[k, at] = at[np.repeat(first[o] - np.r_[0, np.cumsum(s)[:-1]], s) + np.arange(len(at))]
     return out
+
+
+def even(x, kind):
+    """Each match against his own usual in that format, in units of its spread."""
+    x = np.array(x, float)
+    for f in np.unique(kind):
+        k = kind == f
+        x[k] = (x[k] - x[k].mean()) / (x[k].std() or 1)
+    return x
 
 
 def stretches(n, least):
@@ -63,25 +78,28 @@ def furthest(x, i, j):
     return z[np.arange(len(x)), k], k
 
 
-def split(x, tours, least, level, rng):
-    """[0, cuts..., n]"""
-    x, tours = np.asarray(x, float), np.asarray(tours)
+def split(x, tours, kind, level, rng, least=LEAST):
+    """([0, cuts..., n], how often a shuffled career holds a stretch as far out as his furthest, and that stretch)"""
+    tours, kind, seen = np.asarray(tours), np.asarray(kind), []
+    x = even(x, kind)
 
     def look(a, b):
         n = b - a
         if n < 2 * least:
             return []
         i, j = stretches(n, least)
-        y, t = x[a:b], tours[a:b]
+        y, t, f = x[a:b], tours[a:b], kind[a:b]
         if not len(i) or y.std() == 0:
             return []
         far, k = furthest(y[None], i, j)
         beat = done = 0
         for some in (200, DEALS - 200):                 # most careers are settled by the first 200
-            beat += int((furthest(y[deals(t, n, some, rng)], i, j)[0] >= far[0] - 1e-9).sum())
+            beat += int((furthest(y[deals(t, f, some, rng)], i, j)[0] >= far[0] - 1e-9).sum())
             done += some
             if beat / done > 5 * level:
-                return []
+                break
+        if not seen:
+            seen.extend(((beat + 1) / (done + 1), a + int(i[k[0]]), a + int(j[k[0]])))
         if (beat + 1) / (done + 1) > level:
             return []
         cut = [a + int(v) for v in (i[k[0]], j[k[0]]) if 0 < v < n]
@@ -95,7 +113,7 @@ def split(x, tours, least, level, rng):
         if p[worst] <= EDGE:
             break
         del cuts[worst + 1]
-    return cuts
+    return cuts, seen
 
 
 def apart(a, b):
@@ -141,11 +159,30 @@ def strands(fmt, who):
     return out, d
 
 
-def trades(got, pid):
-    """Which of his two jobs were real parts of his game, the bigger first."""
-    worth = {'bat': sum(r['runs'] for r in got.get((pid, 'bat'), ())) / 30, 'bowl': sum(r['wkts'] for r in got.get((pid, 'bowl'), ()))}
-    top = max(worth.values())
-    return [j for j in sorted(worth, key=lambda j: -worth[j]) if worth[j] and worth[j] >= PART * top]
+def everyone(men):
+    """{id: {job: [(format, match row), ...] in order}}: the jobs that were real parts of each man's game, the bigger first, and only formats with FEW matches or more"""
+    got, info = defaultdict(lambda: defaultdict(dict)), {}
+    for fmt in FILES:
+        s, info[fmt] = strands(fmt, {m['formats'][fmt]: k for k, m in men.items() if fmt in m.get('formats', {})})
+        for (pid, job), l in s.items():
+            got[pid][job][fmt] = l
+    out = {}
+    for pid, by in got.items():
+        worth = {job: sum(r['runs' if job == 'bat' else 'wkts'] / (30 if job == 'bat' else 1) for l in f.values() for r in l) for job, f in by.items()}
+        top = max(worth.values())
+        out[pid] = {job: sorted(((fmt, r) for fmt, l in by[job].items() if len(l) >= FEW for r in l), key=lambda v: (v[1]['date'], v[0]))
+                    for job in sorted(worth, key=lambda j: -worth[j]) if worth[job] and worth[job] >= PART * top}
+    return out, got, info
+
+
+def arrays(rows):
+    """His matches as split() wants them: score, tour, format."""
+    kind = np.array([list(FILES).index(f) for f, _ in rows])
+    x, t = np.array([r['x'] for _, r in rows], float), np.zeros(len(rows), int)
+    for f in np.unique(kind):
+        at = np.flatnonzero(kind == f)
+        t[at] = np.array(tours([rows[i][1] for i in at])) + 1000 * f
+    return x, t, kind
 
 
 def start(x, t, usual, sd):
