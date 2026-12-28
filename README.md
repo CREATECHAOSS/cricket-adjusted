@@ -381,6 +381,8 @@ The second command holds its odds to the WPA model, which is built quite differe
 - `python scripts/stadium_pictures.py` draws `assets/pics/*.webp` from the same scene, with a small renderer of its own that needs no graphics card. Run it by hand after changing the stadium.
 - `node scripts/test_stadium.mjs` checks 37,500 deliveries (fours cross the rope, sixes land in the seats, catches are inside it) and that no limb comes apart.
 
+**One frame at a time.** The stadium and the cup never send the graphics chip a frame before it has finished the last one (`pacer()` in `assets/stadium.mjs`). Until 28 December 2026 they did, the frames piled up on a slow chip, and a reload or a tap on a link waited for all of them: about 3 seconds on GitHub's machines, which draw without a chip, and up to 19 after a full-page picture on a phone screen. The picture check now does exactly that to The Draft and fails if the reload takes more than 10 seconds.
+
 ### The Galaxy
 
 `scripts/galaxy_data.py` copies each career of 10 or more Tests from `hist_tests_careers.json`. No new rating is made: a star's height is career batting PNI per Test, its place across is career bowling PNI per Test, and the two add up to the PNI per Test in the All-Round table of All-Time Tests. Its place along is the middle of the career, its area the number of Tests, its colour the team. PNI compares a player with the others in the same Tests, so the page says how far ahead of his own time someone was and nothing about whether the standard rose (next section).

@@ -85,18 +85,9 @@ def play_out(page):
 
 
 def reload(page):
-    """A reload now and then stalls on GitHub's machines: the page asks for itself and never hears back, and asking again in the same
-    place stalls too. So the second go leaves for a blank page first. A page that really hangs still fails."""
-    url, kept = page.url, page.evaluate('window.name')          # the Draft's steps keep a season in window.name
-    try:
-        page.reload(timeout=20_000)
-    except Exception as e:
-        if 'Timeout' not in str(e):
-            raise
-        print('    a reload stalled; trying once more', flush=True)
-        page.goto('about:blank')
-        page.goto(url)
-        page.evaluate('(n) => { window.name = n; }', kept)
+    """It takes a tenth of a second. When 3D sends its frames faster than they can be drawn, the reload waits for all of them (see pacer() in
+    assets/stadium.mjs). That is a fault in the page, so there is no second go."""
+    page.reload(timeout=10_000)
 
 
 def draft(page, shot):
@@ -134,6 +125,8 @@ def draft(page, shot):
     for i in range(4):                      # the lift, then the cup by itself. Without a graphics card it runs slowly
         page.wait_for_timeout(5000)
         shot(f'champions{i}')
+    shot('champions-page', full_page=True)  # a tall page with the cup still turning, and then a reload: this once took 19 seconds
+    reload(page)
     page.evaluate("localStorage.setItem('draft-season', window.name)")
     page.evaluate('''() => {
       const v = JSON.parse(localStorage.getItem('draft-season')), c = v.owner ? v : Object.values(v).find((x) => x && x.owner);
