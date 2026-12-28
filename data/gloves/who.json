@@ -1,30 +1,30 @@
 {
- "sure": 0.95,
+ "sure": 0.8,
  "formats": {
   "TEST": {
    "sheets": 1816,
-   "sure": 1273,
+   "sure": 1645,
    "known": 215,
    "right": 0.9488,
-   "sure_known": 141,
-   "sure_right": 0.9929
+   "sure_known": 187,
+   "sure_right": 0.9786
   },
   "ODI": {
    "sheets": 4174,
-   "sure": 2928,
+   "sure": 3741,
    "known": 363,
    "right": 0.9697,
-   "sure_known": 256,
-   "sure_right": 0.9922
+   "sure_known": 324,
+   "sure_right": 0.9877
   },
   "T20": {
    "sheets": 14566,
-   "sure": 7972,
+   "sure": 11361,
    "known": 1066,
    "right": 0.925,
-   "sure_known": 644,
-   "sure_right": 0.9891
+   "sure_known": 842,
+   "sure_right": 0.9762
   }
  },
- "dropped": 17
+ "dropped": 58
 }
