@@ -44,6 +44,9 @@
 .sl-chart circle.is-out{fill:var(--color-panel);stroke:var(--series-2);stroke-width:1.8}
 .sl-chart circle.is-gone{fill:var(--cds-chart-reference);opacity:.55}
 .sl-chart .tc-tip{white-space:normal;width:max-content;max-width:240px}
+.sl-cup{margin:0;font-weight:600;color:var(--accent)}
+.sl-copy{margin-top:16px;min-height:42px;padding:0 14px;border:1px solid var(--color-border-line);border-radius:10px;background:none;color:var(--color-fg);font:inherit;font-size:15px;cursor:pointer}
+.sl-copy:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .sl-choose{display:flex;flex-wrap:wrap;gap:12px}
 .sl-choose label{display:grid;gap:5px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--color-fg);min-width:0}
 .sl-choose select{height:42px;max-width:100%;padding:0 10px;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:16px;font-weight:400}
@@ -115,9 +118,10 @@
   <section aria-labelledby="sl-h-match">
     <div class="sl-head">
       <h2 class="tc-h2" id="sl-h-match">Any side since 1990</h2>
-      <p class="tc-p">Who was picked, and the shaded men the numbers put above somebody in the same role.</p>
+      <p class="tc-p">Who was picked, and the shaded men the numbers put above somebody in the same role. Choose a tournament to see a side’s World Cups, Champions Trophies and Asia Cups.</p>
     </div>
     <div class="sl-choose" id="sl-choose"></div>
+    <p class="tc-note" id="sl-missing"></p>
     <div class="tc-card" id="sl-match"><p class="tc-note">Loading the match…</p></div>
   </section>
 
@@ -154,7 +158,7 @@
         <li><b>Men left out did better in T20 leagues.</b> In the same league the next season, they beat the men picked ahead of them by {{SL_LEAGUE}} runs a match (95% range {{SL_LEAGUE_LO}} to {{SL_LEAGUE_HI}}). That covers men who never came back too, but only for T20 and only those who play leagues.</li>
         <li><b>Who never got the chance?</b> We can’t say. Only T20 leagues are on file, not county, Shield or Ranji cricket. We could compare {{SL_NEVER}} uncapped men with those picked ahead of them, in the same league a season later, and couldn’t tell them apart. They appear in the match view as “never capped”.</li>
         <li><b>The first run looked better.</b> It passed. Then we found that Afghanistan’s players, whose internationals aren’t in our main source, were being taken for uncapped Englishmen and Australians. With that mended and bowling on its simpler rule, the result missed the mark by a hair. Both runs are in <a href="https://github.com/{{SL_REPO}}/tree/main/data/selectors">the data</a>.</li>
-        <li><b>Gaps.</b> T20Is start in 2009. Afghanistan has none here, and no ODIs after March 2024. An uncapped man’s country is the home of the league he plays in most, which was right for 98 in 100 of the regulars who were capped later. A wicketkeeper is anybody with a stumping in the last four years.</li>
+        <li><b>Gaps.</b> T20Is start in 2009. Tournament names come from the match files, and for 1990 to 2002 from each tournament’s dates, checked against the scorecards. Afghanistan has none here, and no ODIs after March 2024. An uncapped man’s country is the home of the league he plays in most, which was right for 98 in 100 of the regulars who were capped later. A wicketkeeper is anybody with a stumping in the last four years.</li>
       </ul>
       <p>The rule, the code and the tests are in <a href="https://github.com/{{SL_REPO}}/blob/main/scripts/selectors_judge.py"><code>scripts/selectors_judge.py</code></a>.</p>
     </div>
