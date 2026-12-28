@@ -28,6 +28,8 @@ def facts():
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
     out['one_cricket'] = dict(last=json.load(open('data/one-cricket/bowlers.json', encoding='utf-8'))['meta']['last'])
     out['myths'] = dict(last=json.load(open('data/myths/results.json', encoding='utf-8'))['last'])
+    g = json.load(open('data/grounds/grounds.json', encoding='utf-8'))['meta']                                            # rebuilt by hand, not in the weekly refresh
+    out['grounds'] = dict(n=g['grounds'], matches=f"{g['matches']:,}", last=g['last'])
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
     out['long_game'] = dict(last=json.load(open('data/long-game/index.json', encoding='utf-8'))['last'])
     out['rain'] = dict(last=json.load(open('data/rain/rain.json', encoding='utf-8'))['last'])
@@ -54,6 +56,7 @@ NAV = """<nav class="site-nav">
     <summary>Play &amp; explore</summary>
     <div>
       <a href="{root}wins/"{v}>Match Winners</a>
+      <a href="{root}grounds/"{u}>The Ground Report</a>
       <a href="{root}sides/"{e}>Greatest Sides</a>
       <a href="{root}long-game/"{j}>The Long Game</a>
       <a href="{root}one-cricket/"{c}>One Cricket</a>
@@ -79,10 +82,10 @@ NAV = """<nav class="site-nav">
 <script>document.addEventListener('click', function (e) {{ var m = document.querySelector('.nav-more'); if (m && !m.contains(e.target)) m.open = false; }}); document.addEventListener('keydown', function (e) {{ var m = document.querySelector('.nav-more'); if (e.key === 'Escape' && m && m.open) {{ m.open = false; m.firstElementChild.focus(); }} }});</script>"""
 
 def nav_html(which, root='../'):
-    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabfzqij'}
-    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabfzqij') else '', **cur)
+    cur = {k: ' aria-current="page"' if which == k else '' for k in 'twldrmsxgnyohvecabufzqij'}
+    return NAV.format(root=root, on=' data-on' if which in tuple('drmsxgyohvecabufzqij') else '', **cur)
 
-PAGE_FACTS = {'j': 'long_game', 'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'rain', 'i': 'settle', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
+PAGE_FACTS = {'j': 'long_game', 'q': 'selectors', 'z': 'stat_machine', 'b': 'myths', 't': 'tests', 'w': 'white_ball', 'l': 'leagues', 'd': 'leagues', 'r': 'IPL', 'm': 'tests', 's': 'IPL', 'x': 'tests', 'g': 'tests', 'h': 'tests', 'v': 'wins', 'u': 'grounds', 'e': 'sides', 'y': 'tests', 'o': 'IPL', 'a': 'rain', 'i': 'settle', 'n': 'all', 'c': 'one_cricket', 'f': 'careers'}
 
 def page(title, body, sources, which, repo):
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
@@ -501,6 +504,31 @@ def wins_page(body, repo):
 </html>
 """
 
+def grounds_page(body, repo):
+    """The Ground Report: assets/grounds.js fetches every ground's character, the players' figures made fair, and the record of the checks."""
+    for asset in ('assets/theme.css', 'assets/grounds-core.js', 'assets/grounds.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/grounds/{k}.json?v={ver(f"data/grounds/{k}.json")}' for k in ('grounds', 'men', 'check')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ground Report: how every cricket ground really plays</title>
+<meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GROUNDS_DATA = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('u')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['u'])}
+</main>
+</body>
+</html>
+"""
+
 def sides_page(body, repo):
     """Greatest Sides: assets/sides.js fetches the strength of every ODI and league side, and the record of the checks."""
     for asset in ('assets/theme.css', 'assets/sides-core.js', 'assets/sides.js'):
@@ -860,6 +888,9 @@ if __name__ == '__main__':
     os.makedirs('wins', exist_ok=True)
     v = wins_page(open('src/wins_page.html', encoding='utf-8').read(), repo)
     open('wins/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(v, known))
+    os.makedirs('grounds', exist_ok=True)
+    u = grounds_page(open('src/grounds_page.html', encoding='utf-8').read(), repo)
+    open('grounds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(u, known))
     os.makedirs('sides', exist_ok=True)
     e = sides_page(open('src/sides_page.html', encoding='utf-8').read(), repo)
     open('sides/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(e, known))

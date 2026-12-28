@@ -6,6 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
+- **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **Greatest Sides** (`sides/`): how strong every ODI side since 1971 and every T20 league side has been, match by match, against its own time: peaks, reigns, upsets, series, home advantage and any two sides of the same moment against each other.
 - **One Cricket** (`one-cricket/`): one model of every ball in Tests, ODIs, T20Is and 11 T20 leagues that says how expensive any bowler would be in a competition or part of the innings he has never bowled in. Runs only: it could not forecast wickets, and its batting half failed its test.
 - **Career Forecasts** (`careers/`): every active player's career played forward 4,000 times: his likely final runs with a range, and which run records may fall. Tested from the end of 2010, 2014 and 2018. Runs passed; wickets and hundreds are left out.
@@ -57,7 +58,7 @@ python scripts/verify_refresh.py
 
   | Page | Every Monday |
   |---|---|
-  | Match Winners, Greatest Sides, One Cricket, The Selectors, Getting In | rebuilt |
+  | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | rebuilt |
   | Myth Lab, The Rain Rule, The Stat Machine | left alone: a verdict belongs to the matches it was tested on. The page shows the day they end |
   | The Long Game | left alone: it learns a model for every year. The page shows the day its Tests end |
   | Career Forecasts | left alone on purpose, so that its forecasts can be scored later |
@@ -102,6 +103,7 @@ Three things still need a person:
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
+| `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
@@ -116,6 +118,7 @@ Three things still need a person:
 | `rain_data.py`, `rain_dl.py`, `rain_rule.py`, `rain_test.py`, `rain_why.py`, `rain_real.py`, `rain_build.py` (+ `test_rain.py`, `test_rain.js`) | `data/rain/rain.json` and `data/home/rain.svg`, run by hand: The Rain Rule (below) |
 | `selectors_data.py`, `selectors_model.py`, `selectors_picks.py`, `selectors_judge.py`, `selectors_page.py` (+ `test_selectors.py`, `test_selectors.js`) | `data/selectors/` and `data/home/selectors.svg`, rebuilt weekly except `check.json`: The Selectors (below). `tournaments.py` names the tournament and knock-out round of each match; nothing a model reads |
 | `settle_data.py`, `settle_model.py`, `settle_fake.py`, `settle_test.py`, `settle_build.py` (+ `test_settle.py`, `test_settle.js`) | `data/settle/` and `data/home/settle.svg`, rebuilt weekly (`settle_test.py` and `settle_fake.py` are the tests, run by hand): Getting In (below) |
+| `attack_data.py`, `attack_elevens.py`, `attack_model.py`, `attack_plan.py`, `attack_test.py`, `attack_why.py` (+ `test_attack.py`) | Nothing: The Bowling Plan experiment, tried and not published (below) |
 | `hist_tests.py` (+ `test_hist_tests.py`) | `data/tests/hist_tests_box.json` and `hist_tests_careers.json`: the separate **Box-score · 1877–2026** Test layer (below) |
 
 Most JSON files are `{rows, meta}`; `meta` names or carries the script that made it.
@@ -419,6 +422,57 @@ python scripts/heavy.py scripts/wins_check.py      # the checks; --final, --seco
 python -m unittest discover -s scripts -p "test_wins.py"
 ```
 
+### The Ground Report
+
+How a ground plays once the players are taken out of it. `scripts/grounds.py` uses every ball on file: 905 Tests (December 2001 on), 2,084 ODIs (2002 on), and 7,280 T20Is and league matches (2005 on), at 218 grounds.
+
+- **Taking the players out.** Matches are gone through in date order. Before each one, the records of its batters and bowlers so far say what they would make of each other on an ordinary ground of that time, for each innings, stretch of the innings and kind of bowling. What happened, against that, is left to the ground, the day and luck.
+- **Finding the ground.** A Gaussian process splits what's left into the country, the ground, the ground's drift from year to year and one-off luck. A ground with few matches stays near its country's figure, and Tests, ODIs and T20s inform each other. Each match is forecast from earlier ones only.
+- **Ranges** hold 90% of the answers. In the forecasts 89% to 91% of matches from 2022 on fell inside theirs for scoring speed, and 90% to 91% for boundaries.
+
+**The check** (`python scripts/grounds.py check`; every figure is in `data/grounds/check.json`). Settings came from matches before 2022, and the rule was committed before later ones were looked at, once. A leaning is published in a format only if its forecasts beat four rivals, both on matches from 2022 on and on all from 2010 on: no ground at all, the country's average, the ground's average held back by the amount that suited it best, and the ground's plain average. The gain on no ground at all must also be clear of zero (95%) over the longer stretch. In the table, the share of match-to-match scatter explained from 2022 on:
+
+| | Tests | ODIs | T20s |
+|---|---|---|---|
+| Runs a ball | **6.6%** | **12.1%** | **9.0%** |
+| Boundaries a ball | **14.1%** | **21.7%** | **13.6%** |
+| Runs a wicket | −0.1%, failed | **2.5%** | **1.0%** |
+| Wickets a ball | −1.2%, failed | 1.2%, failed | 0.2%, failed |
+| Spin's wickets against pace's | **1.3%** | −1.1%, failed | 0.0%, failed |
+| Spin's runs a ball against pace's | 0.3%, failed | 0.3%, failed | **0.6%** |
+| New ball's runs against the old's | 4.2%, failed | 1.3%, failed | **1.3%** |
+| Runs a wicket late in the match against early | 1.3%, failed | – | – |
+| Second innings' runs a wicket against the first's | 0.0%, failed | 0.2%, failed | 0.1%, failed |
+| Batting first and winning | 0.0%, failed | 0.5%, failed | 0.1%, failed |
+| Winning at home | −2.1%, failed | −0.2%, failed | −0.1%, failed |
+
+Real totals were judged by the same rule. Average miss from 2022 on (runs in a full first innings; runs a wicket in Tests):
+
+| | This model | Ground's average, held back | Country's average | Players only | Ground's plain average | |
+|---|---|---|---|---|---|---|
+| T20s | **23.9** | 24.1 | 24.2 | 24.9 | 28.2 | passed |
+| ODIs | 50.01 | 50.30 | **49.99** | 50.43 | 60.52 | failed, by 0.03 of a run |
+| Tests | 7.24 | **6.97** | 7.05 | 7.08 | 8.07 | failed |
+
+So only T20s get a par total on the page.
+
+- **Bat-first grounds don't last.** The T20 grounds best for batting first in the older half of their matches (+15 wins in 100) were at +2 in the newer half. Sides' form is allowed for with a rating.
+- **Fortresses don't last.** Home sides do win more, but once their strength is taken out no ground can be shown to be worth more than another: the strongest T20 fortresses fell from +14 to −4 wins in 100.
+- **Failed isn't false.** Tests at one ground are few. Wear in particular leans the right way in Tests (halves agree by .31, with a range of −.12 to .61) and could pass with more matches.
+- **Many tries.** Forty-eight leanings were tested. The two smallest passes, spin's and the new ball's runs in T20s, explain little and are shown with their ranges.
+- **Career averages move little.** Only 20 of 193 ODI batters and 8 of 416 in T20s move by a run or more on ordinary grounds. Test averages aren't corrected, because runs a wicket failed there.
+- **Not in the files:** the time of day. Day and night, dew and the pink ball can't be separated.
+
+```sh
+python scripts/heavy.py --need 2 scripts/grounds_data.py       # every ball by ground, in .refresh/grounds (under a minute)
+python scripts/heavy.py --need 2 scripts/grounds.py read       # the players' records and what each match was expected to bring
+python scripts/heavy.py --need 2 scripts/grounds.py settings   # about 15 minutes; only if the model changes
+python scripts/heavy.py --need 2 scripts/grounds.py check      # data/grounds/check.json
+python scripts/wins_data.py tests odis                         # full names, if .refresh/wins is empty
+python scripts/heavy.py --need 2 scripts/grounds_build.py      # data/grounds/grounds.json and men.json
+python -m unittest discover -s scripts -p "test_grounds.py"
+```
+
 ### Greatest Sides
 
 `scripts/sides.py` gives every men's side a strength that moves after each match, in Tests, ODIs, T20Is and eleven T20 leagues. **ODIs and leagues passed the test and are on the page. Tests and T20Is failed and are not.**
@@ -671,6 +725,51 @@ python scripts/heavy.py --need 3 scripts/settle_fake.py WORK T20
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK check       # runs still to come
 python scripts/heavy.py --need 3 scripts/settle_build.py WORK
 python scripts/settle_build.py picture
+```
+
+### The Bowling Plan: who bowls matters, when hardly does
+
+What is the best way to spend 20 overs in a T20: who takes the powerplay, who is held back for the death, when to use the best bowler? `scripts/attack_plan.py` prices every man in every over from earlier years only, then finds the best order. **It failed all three of its tests, so there is no page, and no captain, side or bowler is called well used or wasted.** What it did show is how little there is to win.
+
+**The model.** `attack_model.py` splits the runs and wickets of 1.69 million balls (7,280 men's T20s, internationals and 11 leagues) between the state of the game, the batter, the ground, the day and the bowler. The state is the over, wickets down, the batter's place and balls faced, the rate a chase needs, the competition and the year. So a man isn't blamed for bowling to good batters at the death. Each bowler gets one number for overs 1–6, one for 7–15 and one for 16–20, for runs and for wickets, pulled towards the average by as much as the past says. A wicket is worth the runs it saves later: 13 in the first over, 7 in the eleventh, half a run in the last.
+
+**The tests.** The rule is in `attack_test.py`, committed (`b180dcf`) after practising on 2015–21 and before the one look at 2022–26. To be published, the plan had to pass all three. Brackets are 95% ranges.
+
+| | Practice, 2015–21 | **Judged, 2022–26** | Passes if the plan is exactly right | Passes if it is useless |
+|---|---|---|---|---|
+| Overs given to the man the plan wanted cost less than his usual (1 perfect, 0 useless) | 0.59 (0.16 to 1.07) | **0.37 (−0.13 to 0.90)** | 100 in 100 | 5 in 100 |
+| The third of sides furthest from the plan gave away more than the closest third, runs | −1.1 (−2.8 to 0.8) | **1.5 (−0.5 to 3.6)** | 39 in 100 | 2 in 100 |
+| First-innings totals called better for knowing when each man usually bowls, runs squared | −0.32 (−0.75 to 0.11) | **−0.08 (−0.53 to 0.36)** | 3 in 100 | 0 in 100 |
+| *Beside the rule:* how much of WHO bowls carries over (1 perfect) | 0.86 (0.75 to 0.97) | 1.06 (0.95 to 1.18) | – | – |
+
+The last two columns were worked out before the look, on made-up seasons. So failing the second or third test doesn't show the plan is wrong. It shows that timing is worth too little to be seen in a side's results. The first test could see it, and didn't clearly.
+
+**What it is worth.** All in runs an innings, 2022–26, as the plan itself sees it (`attack_why.py`):
+
+- **The order: 0.9.** The same men with the same overs each, in the best order. Captains already beat a random order by 0.4. Overs in 2022–26 paid only 0.37 of what the plan promised, which leaves about a third of a run.
+- **The shares: about 1 more.** Giving more overs to the better men. The best shares and order together make 1.95.
+- **The men: far more.** The best tenth of attacks save 10 runs against average bowlers; the worst tenth cost 2.
+
+It agrees with the earlier finding that a captain's choice of who bowls the next over costs a median of 0.08 runs: over a whole innings small gains add up to about a run, not to a match.
+
+**Why so little: hardly any specialists.** Good bowlers are good in every phase. Runs skill in the powerplay and at the death goes together by 0.91 to 0.97 (1 is the same skill), and what a man has shown in one phase beyond his general level carries over by 0.31 (−0.01 to 0.61). That isn't a blind spot. In made-up seasons where phases differed by only 4 in 100 the same sums gave 0.45 to 0.66, and the planted differences carried over plainly.
+
+**The questions, as far as they can be answered.** These are the model's leanings, not advice that passed a test.
+
+- *When to use the best bowler?* It hardly matters. A man 7% tighter and 10% likelier to take a wicket saves 0.7 to 0.9 runs in any over, a little more in the powerplay, where a wicket is worth most.
+- *When to go for wickets?* Early. Wickets are a third of what a good man saves in the powerplay and almost none of it in the last over.
+- *How much spin?* Spin has cost less than pace in every phase, by 0.4 runs an over in the middle and under 0.2 at either end. But captains choose spinners and moments that suit them, so this doesn't say more spin would keep costing less.
+
+**What can't be known.** How a man would do in a phase where he is never used. What the captain saw: a sore shoulder, the wind, a short boundary, a left-hander at the crease (batting hands aren't in the data). And a side's own choices are a poor test, because a weak bowler gets his full four overs mostly on days he is bowling well. That is why the first test judges each over from where it began, and the third uses only the men named at the toss.
+
+**One look back.** Put practice and judged seasons together and the first test reads 0.49 (0.16 to 0.82), so timing probably isn't worth nothing. That was worked out after the look and includes the seasons the model was tuned on, so it isn't a pass.
+
+```sh
+python scripts/heavy.py --need 2 scripts/attack_data.py WORK
+python scripts/heavy.py --need 1.5 scripts/attack_elevens.py WORK        # the men named for each match
+python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK practice power
+python scripts/heavy.py --need 2.5 scripts/attack_test.py WORK final
+python scripts/heavy.py --need 2.5 scripts/attack_why.py WORK
 ```
 
 ### Frozen T20 forecasts

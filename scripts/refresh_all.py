@@ -44,7 +44,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'grounds/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -65,6 +65,9 @@ EXTRAS = {   # steps in order; tests to pass; files they write; scratch they lea
     'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
                   writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
                   needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
+    'grounds': dict(steps=['scripts/grounds_data.py', 'scripts/grounds.py read', 'scripts/grounds_build.py'], tests='scripts/test_grounds.py', scratch='.refresh/grounds',
+                    writes=['data/grounds/grounds.json', 'data/grounds/men.json'], files=['scripts/wins_data.py', 'data/grounds/settings.json', 'data/grounds/check.json'],
+                    needs='wins'),                                       # takes the players' names from wins_data.py's scratch
     'one-cricket': dict(steps=['scripts/one_cricket.py cache', 'scripts/one_cricket_tables.py all', 'scripts/one_cricket_page.py'],
                         tests='scripts/test_one_cricket.py', scratch='.refresh/raw/one_cricket',
                         writes=['data/one-cricket/bowlers.json', 'data/home/one-cricket.svg'], files=['scripts/one_cricket_backtest.py']),
