@@ -463,6 +463,7 @@ def world_cup(page, shot):
 
 def player(page, shot):
     page.locator('.pf-fact').first.wait_for()
+    page.locator('#pf-story svg').wait_for()
     page.wait_for_timeout(400)
     shot('kohli', full_page=True)
     page.locator('#pf-q').fill('bradman')

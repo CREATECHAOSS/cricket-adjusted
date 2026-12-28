@@ -91,7 +91,7 @@ def main():
                     inside = np.zeros(n, bool); inside[a:b] = True
                     e = R.even(x, f)
                     level = np.concatenate([np.full(q - p, e[p:q].mean()) for p, q in zip(c, c[1:])])
-                    found += all(min(abs(v - u) for v in c[1:-1]) <= n / 5 for u in (a, b) if 0 < u < n) and sign * (level[inside].mean() - level[~inside].mean()) > 0
+                    found += int(all(min(abs(v - u) for v in c[1:-1]) <= n / 5 for u in (a, b) if 0 < u < n) and sign * (level[inside].mean() - level[~inside].mean()) > 0)
             out['planted'].append([lo, hi, lift, round(found / 400, 3), round(some / 400, 3)])
             print(*out['planted'][-1], flush=True)
             if lift >= .5:
@@ -102,7 +102,7 @@ def main():
     for (fmt, job), e in noise.items():
         for _ in range(1000):
             t = np.repeat(np.arange(10), 3)[:10]
-            wrong += R.start(rng.choice(e, 10) + rng.normal(0, .45 * e.std(), 4)[t], t, 0., float(e.std())) != 0
+            wrong += int(R.start(rng.choice(e, 10) + rng.normal(0, .45 * e.std(), 4)[t], t, 0., float(e.std())) != 0)
             tries += 1
     out['start'] = dict(n=tries, wrong=wrong, share=round(wrong / tries, 4), range=low(wrong, tries))
     out['start']['ok'] = out['start']['range'][0] <= .05

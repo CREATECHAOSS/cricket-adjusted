@@ -267,6 +267,57 @@ class PlayerFile(unittest.TestCase):
                     self.assertTrue({b[8], b[9]} & set(f['t']), (f['n'], b))
 
 
+class Stories(unittest.TestCase):
+    """Career Stories (data/stories/): every figure in a story, counted again here from the scorecards."""
+    @classmethod
+    def setUpClass(cls):
+        cls.said = {s: r for i in range(256) for s, r in read(f'stories/{i:02x}.json').items()}
+        cls.men = {s: f for i in range(256) for s, f in read(f'player/{i:02x}.json').items()}
+        cls.rows = {}
+        for fmt in ('TEST', 'ODI'):
+            d, day = read(BOX[fmt.lower()]), read('stories/through.json')[fmt]
+            for job, a, b in (('bat', 'runs', 'outs'), ('bowl', 'conc', 'wkts')):
+                c, his = d[f'{job}_cols'].index, defaultdict(list)
+                for r in d[job]:
+                    m = d['matches'][r[c('m')]]
+                    if m[0] <= day:
+                        his[d['player_ids'][r[c('p')]]].append((m[0], r[c('m')], r[c(a)], r[c(b)], r[c('pni')], d['teams'][r[c('o')]], r[c('sc' if job == 'bat' else 'fig')] if fmt == 'TEST' else None))
+                cls.rows[fmt, job] = {p: sorted(l) for p, l in his.items()}
+
+    def check(self, g, rows, why):
+        self.assertEqual(g[:3], [len(rows), sum(r[2] for r in rows), sum(r[3] for r in rows)], why)
+        self.assertAlmostEqual(g[4], sum(r[4] for r in rows) / len(rows), delta=.06, msg=why)
+
+    def test_every_figure_is_on_the_scorecards(self):
+        n = 0
+        for slug, s in self.said.items():
+            pid = self.men[slug]['id']
+            for job, by in s['t'].items():
+                for fmt, g in by.items():
+                    if fmt in ('TEST', 'ODI'):
+                        self.check(g, self.rows[fmt, job][pid], slug)
+            f, job = s['m']
+            if f in ('TEST', 'ODI'):
+                l = self.rows[f, job][pid]
+                if 's' in s:
+                    self.check(s['s'][0], l[:10], slug); self.check(s['e'], l[-10:], slug)
+                self.assertEqual([[y, k] for y, k, _ in s['y']], [[y, sum(int(r[0][:4]) == y for r in l)] for y in sorted({int(r[0][:4]) for r in l})], slug)
+            for job, both in s.get('c', {}).items():
+                for c in both:
+                    for fmt in ('TEST', 'ODI') if c else ():
+                        l = self.rows[fmt, job].get(pid, [])
+                        if len(l) >= 10:                                 # fewer don't count towards his form
+                            inside = [r for r in l if c[1] <= r[0] <= c[2]]
+                            for g, rows in ((c[4].get(fmt), inside), (c[5].get(fmt), [r for r in l if r not in inside])):
+                                self.assertEqual(bool(g), bool(rows), slug)
+                                if g:
+                                    self.check(g, rows, slug); n += 1
+            for job, (fmt, day, other, _, did, _) in s['d'].items():
+                if fmt == 'TEST':
+                    self.assertTrue(any((r[0], r[5], r[6]) == (day, other, did) and r[4] >= max(x[4] for x in self.rows[fmt, job][pid]) - 1e-9 for r in self.rows[fmt, job][pid]), slug)
+        self.assertGreater(n, 1500)
+
+
 class Tests(unittest.TestCase):
     """The Road to the Final, The Captain's Call, The Long Game, Greatest Matches and The Ledger speak of the same Tests."""
     @classmethod

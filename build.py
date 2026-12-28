@@ -1027,9 +1027,9 @@ def world_cup_page(body, repo):
 
 def player_page(body, repo):
     """The Player File: assets/player.js, with the words in player-core.js, from one small file in data/player/ for the man asked for."""
-    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/player-core.js', 'assets/player.js'):
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/player-core.js', 'assets/story-core.js', 'assets/player.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/player/*.json'))).encode()).hexdigest()[:8]
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/player/*.json') + glob.glob('data/stories/??.json'))).encode()).hexdigest()[:8]
     return f"""<!doctype html>
 <html lang="en">
 <head>
