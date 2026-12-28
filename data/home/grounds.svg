@@ -1,39 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
-<path d="M599 36V504" stroke="#33446e" stroke-width="2"/>
+<path d="M592 36V504" stroke="#33446e" stroke-width="2"/>
 <text x="330" y="71" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="end">Chinnaswamy</text>
-<path d="M623 62H820" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="717.7" cy="62.0" r="11" fill="#ffb27a"/>
-<text x="850" y="71" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">190</text>
+<path d="M633 62H820" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="722.9" cy="62.0" r="11" fill="#ffb27a"/>
+<text x="850" y="71" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">193</text>
 <text x="330" y="123" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Sawai Mansingh</text>
-<path d="M620 114H786" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="700.8" cy="114.0" r="11" fill="#8fa6d8"/>
+<path d="M612 114H773" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="690.0" cy="114.0" r="11" fill="#8fa6d8"/>
 <text x="850" y="123" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">188</text>
 <text x="330" y="175" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Wankhede</text>
-<path d="M583 166H699" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="640.0" cy="166.0" r="11" fill="#8fa6d8"/>
+<path d="M578 166H690" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="632.6" cy="166.0" r="11" fill="#8fa6d8"/>
 <text x="850" y="175" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">179</text>
 <text x="330" y="227" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Chepauk</text>
-<path d="M533 218H707" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="616.8" cy="218.0" r="11" fill="#8fa6d8"/>
+<path d="M528 218H696" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="609.0" cy="218.0" r="11" fill="#8fa6d8"/>
 <text x="850" y="227" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">176</text>
 <text x="330" y="279" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">The Oval</text>
-<path d="M522 270H668" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="592.8" cy="270.0" r="11" fill="#8fa6d8"/>
+<path d="M518 270H658" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="585.8" cy="270.0" r="11" fill="#8fa6d8"/>
 <text x="850" y="279" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">172</text>
-<text x="330" y="331" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Lord&#x27;s</text>
-<path d="M508 322H669" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="585.7" cy="322.0" r="11" fill="#8fa6d8"/>
-<text x="850" y="331" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">171</text>
-<text x="330" y="383" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Newlands</text>
-<path d="M512 374H661" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="584.5" cy="374.0" r="11" fill="#8fa6d8"/>
+<text x="330" y="331" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Newlands</text>
+<path d="M511 322H654" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="580.1" cy="322.0" r="11" fill="#8fa6d8"/>
+<text x="850" y="331" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">172</text>
+<text x="330" y="383" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Lord&#x27;s</text>
+<path d="M504 374H659" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="579.0" cy="374.0" r="11" fill="#8fa6d8"/>
 <text x="850" y="383" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">171</text>
 <text x="330" y="435" font-size="26" font-weight="600" fill="#ffffff" text-anchor="end">Melbourne Cricket Ground</text>
-<path d="M448 426H612" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="526.9" cy="426.0" r="11" fill="#8fa6d8"/>
-<text x="850" y="435" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">163</text>
+<path d="M443 426H599" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="518.1" cy="426.0" r="11" fill="#8fa6d8"/>
+<text x="850" y="435" font-size="26" font-weight="600" fill="#8fa6d8" text-anchor="start">162</text>
 <text x="330" y="487" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="end">Dubai</text>
-<path d="M400 478H500" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="449.0" cy="478.0" r="11" fill="#ffb27a"/>
-<text x="850" y="487" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">151</text>
+<path d="M400 478H497" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="447.2" cy="478.0" r="11" fill="#ffb27a"/>
+<text x="850" y="487" font-size="26" font-weight="600" fill="#ffb27a" text-anchor="start">152</text>
 </svg>
