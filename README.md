@@ -6,7 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
-- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. It works out nothing of its own.
+- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. At the top is his career told as a story, written by rules from the figures.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
@@ -188,6 +188,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
 | `player_file.py` (+ `test_player.py`, `test_player.js`) | `data/player/`: one small record per man for The Player File (below). At every build, about three seconds |
+| `stories.py`, `story_form.py`, `story_rule.py`, `story_test.py` (+ `test_stories.py`, `test_stories.js`) | `data/stories/`: what a man's story needs that his file doesn't have, rebuilt weekly; `form.json` (the rule's settings and its test) and `check.json` (the two rules that failed) by hand (below) |
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
@@ -863,6 +864,31 @@ Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `pla
 - **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
 - **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
 - **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
+
+### Career Stories: most peaks and slumps can't be told from luck
+
+The story at the top of each Player File (3,207 men) is written in the browser by `assets/story-core.js`, from his file and a small extra one in `data/stories/` (6 KB for the shelf a man is in). No sentence is picked at random: each is chosen by what is true of him, which makes about 2,900 differently shaped stories. Only cricket is told.
+
+**When may a story say "peak" or "slump"?** One Test swings by 57 runs a man either way, while the gap between a good batter and an average one is about 15. So a fine two years is often just luck. Three rules were tried, each written down and committed before its results:
+
+| Rule | Made-up men with no change who were given a chapter | What went wrong |
+|---|---|---|
+| 1. A sudden change, format by format | 4.7% | Found only 6 in 100 changes of 30 runs a match in 90 Tests. **Failed** its bar of 2 in 3 |
+| 2. The same, all formats together | 4.7% | Passed its bar, but named so few real men (123 of 1,342) that luck alone would explain about half of them, at any cut-off. **Not used** |
+| 3. How sure can we be he was better then than in the rest of his career? | **1.8%** (1.3 to 2.4) | **Passed, used.** 98 in 100 of the peaks and lows it named in made-up careers were real (95 to 99) |
+
+- **The third rule** (`story_form.py`) learns from half of all men how far form truly drifts, and how fast. The answer is "a little": about 15% of one match's spread. On the other half it forecast hidden tours better than a flat career average: a small gain, 0.3% for batting (0.03 to 0.6) and 0.5% for bowling (0.1 to 0.9), but more than luck.
+- **What it names.** A stretch of 12 matches or more, up to 60% of a career, only when we're 95% sure. That's 88 men, among them Imran Khan 1981–85, Waqar Younis 1990–91, Botham's slump from 1983, Warne's from 1997 and Kohli 2016–19. In made-up careers that drift as real ones do it named about as many, 7 in 100.
+- **What it misses.** Most real changes. So no story calls a man steady: the others get their best stretch as figures, with the warning that luck can do the same.
+- **His start is told as figures only.** 94 men's first ten matches were further from a newcomer's usual than chance allows for 1 in 20, but chance alone would give 75.
+- **His place in his time** is by runs better than the average man in the same match, among men with at least half as many matches in those years. His best match is by the same sum.
+
+```sh
+python scripts/heavy.py scripts/stories.py       # data/stories/, under a minute; weekly
+python scripts/heavy.py scripts/story_form.py    # the test, five minutes, by hand
+```
+
+`test_cross_check.py` counts every figure again from the scorecards, and `test_stories.js` tells all the stories and stops if one claims a peak the rule isn't sure of.
 
 ### The Rivalry Engine
 

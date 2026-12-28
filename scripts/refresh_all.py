@@ -110,6 +110,8 @@ EXTRAS = {
                       files=['scripts/sel_model.py', 'scripts/one_cricket_backtest.py', 'scripts/selection_best.js', 'assets/selection-core.js', 'data/selection/rating.json', 'data/draft/ipl_2027_squads.csv']),
     'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
                    writes=['data/ledger/**/*.json'], files=['data/arms-race/seasons.json', 'scripts/ledger_model.py', 'scripts/sides.py']),
+    'stories': dict(steps=['scripts/stories.py'], tests='scripts/test_stories.py', scratch='.refresh/stories', needs='wins', writes=['data/stories/??.json', 'data/stories/through.json'],      # the rule and its test: story_form.py, by hand
+                    files=['scripts/story_form.py', 'scripts/story_rule.py', 'scripts/player_file.py', 'scripts/player_links.py', 'data/stories/form.json', 'data/bowler_styles.csv', 'assets/story-core.js']),
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
     'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper',      # last: it quotes the pages above, old figures or new
