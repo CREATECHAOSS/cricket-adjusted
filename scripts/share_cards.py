@@ -24,6 +24,7 @@ CARDS = {
     'world-cup': ('world-cup/', 'Who will win the 2027 World Cup?', 'Every side’s chances, and how unsure they are.', '4 1 W • 6 2'),
     'collapse': ('collapse/', 'Does one wicket bring another?', 'Every Test collapse since 1877, against what luck alone would make.', 'W • W W • W'),
     'unlucky': ('unlucky/', 'Who was the right man in the wrong team?', 'Men who gave most and won least, and the best never to be champions.', '6 4 • • W •'),
+    'your-age': ('your-age/', 'What had they done at your age?', 'Type your birthday. See who had finished, and who hadn’t started.', '1 4 • 3 5 •'),
     'greatest': ('greatest/', 'Who is the greatest, by what you value?', 'Move the sliders, and see who comes first in 12,150 other mixes.', '1 • 4 • 6 W'),
     'today': ('today/', 'What happened on your birthday?', 'The best that cricket has from every date of the year, back to 1877.', '1 4 W • 6 1'),
     '150': ('150/', '150 years of Test cricket', 'What changed most, decade by decade, with one match, one man and one number from each.', '1 8 7 7 • W'),

@@ -115,7 +115,7 @@ class Findings(unittest.TestCase):
         m = [m for m in data('rain/rain')['matches'] if m['kind'] != 'stopped']
         worst = max(m, key=lambda m: abs(m['chance'] - m['before']))
         self.assertIn(worst['second'], self.r['rain']['what'])
-        self.assertEqual(self.r['rain']['big'], f"{100 * worst['before']:.0f}% to {100 * worst['chance']:.0f}%")
+        self.assertEqual(self.r['rain']['big'], f"{100 * abs(worst['chance'] - worst['before']):.0f} points")
 
 
 class FirstScreen(unittest.TestCase):

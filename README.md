@@ -24,6 +24,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
+- **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
@@ -243,6 +244,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
+| `your_age.py`, `your_age_check.py`, `your_age_try.js` (+ `test_your_age.py`) | `data/your-age/`: `men.json` (every man's birth, first and last match and bests) and `greats.json` (50 men, match by match). Weekly, after Match Winners; the second program counts it again |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
@@ -1678,6 +1680,20 @@ When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the c
 - **DLS is a rebuild.** Its current numbers aren't public. `rain_dl.py` works them back from 74 real T20 targets (and the ODI ones) since 2015; 37 of 47 stopped chases land within two runs.
 - **Where the gain comes from** (`rain_why.py`, looked at afterwards): D/L starts every chase level, ours starts a chase of 220 behind. In chases of 165 to 182 ours names the leader no better than DLS. Its shortened targets were fairer at every size.
 - **Wickets** look slightly cheaper than before 2015, but the ranges overlap.
+- **A side's chance is no longer shown** (29 December 2026). Checked ball by ball for The Second Screen, chasers won 1.7 to 4.7 points in 100 more often than this rule said, except with 12 to 4 balls left. The page and its card on the home page now give targets, runs, who is ahead and how far a target moved the chance.
+
+**Who else shows T20 chances, and are they affected?** Only what is worked out by `rain_rule.py` from earlier seasons reads low.
+
+| Page | Where its T20 chances come from | Affected? |
+|---|---|---|
+| The Rain Rule | this rule | **Yes: the chances are taken off.** Its own claims stand: who leads, how far a target moves things and first-innings totals were each tested directly. A fair target compares the rule with itself, so most of a steady lean cancels, but it hasn't been shown that all of it does |
+| The Second Screen | this rule | Already hidden where they failed |
+| The Greatest Matches | the same formula, refitted on other matches of the years around each one | No. On 2022–26 chasers won 0.2 points less often than said over every ball (−2.1 to 1.7) and 1.3 more in the last five overs (−0.2 to 2.7). It tells what happened and forecasts nothing |
+| Beat the Model (T20s part-way), The Turning Points, The Monday Paper's match of the week | The Greatest Matches | No, for the same reason. The Turning Points and the paper only rank moments and matches |
+| Change One Ball | The Draft's ball-by-ball engine | Not this fault, but it leans 2 points towards the side batting first, and its page says so |
+| The Draft, The Last Over, Defend It | the same engine, playing its own made-up balls | No. The game it gives odds on is its own |
+| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side's chance. Its lean in recent chases hasn't been checked |
+| Perfect Innings | never published | Nothing to change |
 
 ```sh
 python scripts/heavy.py scripts/rain_data.py WORK
@@ -2211,6 +2227,23 @@ Champions are listed by hand (`TITLES`, and `FINALS` in the second program): add
 python scripts/heavy.py --need 1 scripts/unlucky.py          # after wins_data.py; data/unlucky and the home picture
 python scripts/heavy.py --need 1 scripts/unlucky_check.py    # the second count
 python scripts/test_unlucky.py
+```
+
+## At Your Age
+
+`your-age/`: type a birthday and see what cricketers had done when they were exactly that many days old. The rules were committed before the page was made and are at the top of `scripts/your_age.py`. It counts; there is no model.
+
+- **Birth dates.** On 29 December 2026 we had a full date for 3,757 of the 4,088 men who have played a Test, ODI or T20I between full members. The other 331 are left out, and 214 of those first played in 2020 or later. The dates are Cricinfo's, from the two archives of scorecards, which agree on all 3,113 men in both, and 30 more are in `data/scout/ages.csv`. Our files don't mark a man whose birth year alone is known: he simply has no date. 1 January comes up no more often than it should, so years haven't been turned into dates.
+- **Doubtful dates.** Hasan Raza's and Shahid Afridi's have been publicly questioned. The page uses the official ones and marks them.
+- **Afghanistan.** Cricsheet withholds its matches: our tables have none of its T20Is, and lack most of its Tests and some ODIs since 2024. Its men are marked and never named as finished, and no T20I feat has a youngest or oldest. Before that was noticed, the page named the wrong man as youngest to make a T20I hundred.
+- **Privacy.** The sums are done in the reader's browser. The birthday isn't saved, sent or put in the address, and both data files are the same for everybody. The text to share gives only a rounded share, because an exact count of who had started would give the birthday away. `test_your_age.py` holds the page to this.
+- **Kindness.** Children may use it. It never says what a reader hasn't done, and men who died while still playing aren't named among those who had finished (`QUIET`).
+- **The second program**, `your_age_check.py`, shares no code with the first. It counts every man again, then puts 19 made-up readers aged 3 to 99 through the page's own sums and answers each question itself.
+
+```sh
+python scripts/heavy.py --need 1 scripts/your_age.py          # after wins_data.py and wins.py; data/your-age and the home picture
+python scripts/heavy.py --need 1 scripts/your_age_check.py    # the second count
+python scripts/test_your_age.py
 ```
 
 ## The Stat Machine
