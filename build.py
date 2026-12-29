@@ -660,7 +660,7 @@ def higher_page(body, repo):
     pools = sorted(glob.glob('data/higher/pool-*.json'))
     at = lambda p: f"../{p.replace(os.sep, '/')}?v={ver(p)}"
     d = datetime.date.fromisoformat(json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
-    say = dict(REPO=repo, THROUGH=f'{d.day} {d:%B %Y}', POOL=f"{json.load(open(pools[0], encoding='utf-8'))['n']:,}")
+    say = dict(THROUGH=f'{d.day} {d:%B %Y}', POOL=f"{json.load(open(pools[0], encoding='utf-8'))['n']:,}")
     body = re.sub(r'\{\{HL_(\w+)\}\}', lambda x: say[x[1]], body)
     return f"""<!doctype html>
 <html lang="en">
