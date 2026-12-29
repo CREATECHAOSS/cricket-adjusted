@@ -1,0 +1,80 @@
+<!-- The Fortress: records at every ground and the longest runs. Drawn by assets/fortress.js from data/fortress/ (scripts/fortress.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.ft{display:flex;flex-direction:column;gap:44px}
+.ft [hidden]{display:none!important}
+.ft-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ft-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.ft button{font:inherit;color:inherit;cursor:pointer}
+.ft-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ft-chips button,.ft-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.ft-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ft-more{align-self:flex-start}
+.ft-scroll{overflow-x:auto}
+.ft-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ft-scroll th,.ft-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.ft-scroll thead th,.ft-scroll tbody th{font-weight:600}
+.ft-scroll .is-n{text-align:right}
+.ft-pick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
+.ft-pick select{height:44px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.ft-chips button:disabled{opacity:.45;cursor:default}
+.ft-scroll :is(th,td) button{font-weight:inherit;margin:-8px 0;padding:8px 0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.ft-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.ft-scroll th,.ft-scroll td{padding-right:9px;font-size:13.5px}}
+.ft-scroll small{display:block;font-weight:400;color:var(--color-fg-muted);font-size:13px}
+.ft-pick select{max-width:100%}
+.ft-bar{display:grid;gap:10px}
+</style>
+<div class="ft tc" data-theme="editorial">
+  <section class="ft-sec">
+    <p class="tc-eyebrow">The Fortress</p>
+    <h1 class="tc-title">Where nobody wins</h1>
+    <p>Australia went 31 Tests without losing at the Gabba. Pakistan went 34 at Karachi. Here are the longest runs in men’s cricket, who ended each one, and which are still going.</p>
+    <div class="ft-chips" id="ft-formats" role="group" aria-label="Format"></div>
+  </section>
+
+  <section class="ft-sec">
+    <h2 class="tc-h2">The longest runs</h2>
+    <div class="ft-bar">
+      <div class="ft-chips" id="ft-places" role="group" aria-label="Where"></div>
+      <div class="ft-chips" id="ft-kinds" role="group" aria-label="Kind of run"></div>
+      <div class="ft-chips" id="ft-orders" role="group" aria-label="Order"></div>
+      <label class="ft-pick">Side<select id="ft-team"></select></label>
+    </div>
+    <div class="ft-scroll"><table><thead id="ft-run-head"></thead><tbody id="ft-runs"></tbody></table></div>
+    <button type="button" class="ft-more" id="ft-more" hidden>Show more</button>
+    <p class="tc-note" id="ft-note" hidden></p>
+    <p id="ft-why"></p>
+    <p id="ft-holds" hidden></p>
+  </section>
+
+  <section class="ft-sec">
+    <h2 class="tc-h2">Still going</h2>
+    <p id="ft-live-say" aria-live="polite"></p>
+    <div class="ft-scroll"><table><thead id="ft-live-head"></thead><tbody id="ft-live"></tbody></table></div>
+    <button type="button" class="ft-more" id="ft-live-more" hidden>Show them all</button>
+  </section>
+
+  <section class="ft-sec">
+    <h2 class="tc-h2">The hardest places to win</h2>
+    <p id="ft-hard-say"></p>
+    <div class="ft-scroll"><table><thead id="ft-hard-head"></thead><tbody id="ft-hard"></tbody></table></div>
+    <button type="button" class="ft-more" id="ft-hard-more" hidden>Show them all</button>
+    <p class="tc-note">This is what happened, not what the ground did. Strong sides make strong records, and <a href="../grounds/">The Ground Report</a> found that no ground can be shown to help its home side more than another once strength is taken out.</p>
+  </section>
+
+  <section class="ft-sec">
+    <h2 class="tc-h2">One side, every ground</h2>
+    <label class="ft-pick">Side<select id="ft-own"></select></label>
+    <p id="ft-own-say" aria-live="polite"></p>
+    <div class="ft-scroll"><table><thead><tr><th scope="col">Ground</th><th scope="col" class="is-n">Played</th><th scope="col" class="is-n">Won</th><th scope="col" class="is-n">Lost</th><th scope="col" class="is-n">Neither</th></tr></thead><tbody id="ft-own-rows"></tbody></table></div>
+    <button type="button" class="ft-more" id="ft-own-more" hidden>Show every ground</button>
+    <p class="tc-note">Best share of wins first, at grounds where they’ve finished three matches or more.</p>
+  </section>
+
+  <section class="ft-sec">
+    <h2 class="tc-h2">How we counted</h2>
+    <ul class="ft-facts" id="ft-facts"></ul>
+    <p class="tc-note">The odds come from <a href="../sides/">Greatest Sides</a>. For who holds cricket’s title, see <a href="../belt/">The Belt</a>.</p>
+  </section>
+</div>

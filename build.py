@@ -44,6 +44,7 @@ def facts():
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
+    out['fortress'] = dict(last=json.load(open('data/fortress/page.json', encoding='utf-8'))['last'])
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
     out['race'] = dict(last=str(datetime.date.fromordinal(max(json.load(open(f'data/race/{f}-bat.json', encoding='utf-8'))['last'] for f in ('TEST', 'ODI', 'T20I')) + datetime.date(1820, 1, 1).toordinal())))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
@@ -1172,6 +1173,31 @@ def pairs_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['pairs'])}
+</main>
+</body>
+</html>
+"""
+
+
+def fortress_page(body, repo):
+    """The Fortress: assets/fortress.js draws data/fortress/ (scripts/fortress.py)."""
+    for asset in ('assets/theme.css', 'assets/fortress.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fortress: the longest unbeaten and winning runs in cricket</title>
+<meta name="description" content="The hardest places to win and the longest runs in men’s Tests, ODIs, T20Is and leagues: at home, away and at every ground, who ended them, and which are still going.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.FORTRESS = {{{', '.join(f"{k}: '../data/fortress/{k}.json?v={ver(f'data/fortress/{k}.json')}'" for k in ('page', 'TEST', 'ODI', 'T20I', 'LEAGUES'))}}};</script>
+</head>
+<body>
+{nav_html('fortress')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['fortress'])}
 </main>
 </body>
 </html>
@@ -2342,6 +2368,9 @@ if __name__ == '__main__':
     os.makedirs('pairs', exist_ok=True)
     y = pairs_page(open('src/pairs_page.html', encoding='utf-8').read(), repo)
     open('pairs/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('fortress', exist_ok=True)
+    y = fortress_page(open('src/fortress_page.html', encoding='utf-8').read(), repo)
+    open('fortress/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unlucky', exist_ok=True)
     y = unlucky_page(open('src/unlucky_page.html', encoding='utf-8').read(), repo)
     open('unlucky/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
