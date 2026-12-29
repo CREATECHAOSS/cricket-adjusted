@@ -25,6 +25,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -119,7 +120,7 @@ EXTRAS = {
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
     'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper', last=True,      # it quotes the pages above, old figures or new
                   writes=['data/paper/*.json'], files=['scripts/player_links.py', 'scripts/records_gen.py', 'data/scout/scout.json', 'data/stat-machine/page.json', 'data/records/records.json'], page=True),
-    'higher': dict(steps=['scripts/higher.py'], tests='scripts/test_higher.py', scratch='.refresh/higher', writes=['data/higher/*.json'],      # after everything: its questions are the pages' own figures. Days that have begun stay as they were
+    'higher': dict(steps=['scripts/higher.py'], tests='scripts/test_higher.py', scratch='.refresh/higher', last=True, writes=['data/higher/*.json'],      # after everything: its questions are the pages' own figures. Days that have begun stay as they were
                    files=['scripts/higher_echoes.js', 'assets/echoes-core.js', 'assets/higher-core.js', 'scripts/player_links.py', 'data/myths/results.json', 'data/collapse/page.json', 'data/greatest/page.json'], page=True),
 }
 
@@ -160,14 +161,14 @@ def request(url, method='GET'):
     return urllib.request.Request(url, method=method, headers={'User-Agent': 'cricket-data-refresh/1.0'})
 
 
-def retry(work, what, tries=4):
+def retry(work, what, tries=6):          # seven minutes in all: Cricsheet now and then answers with a page instead of a file
     for k in range(tries):
         try:
             return work()
         except Exception as e:
             if k == tries - 1:
                 raise RuntimeError(f'{what}: {e}') from e
-            time.sleep(5 * 3 ** k)
+            time.sleep(min(5 * 3 ** k, 240))
 
 
 def size_and_date(headers):
@@ -199,7 +200,8 @@ def download(name, info, raw):
         if want and part.stat().st_size != want:
             raise IOError(f'got {part.stat().st_size:,} of {want:,} bytes')
         if not is_zipfile(part):       # a cut-off file fails here too: a ZIP's index is at its end
-            raise IOError(f'not a complete ZIP ({part.stat().st_size:,} bytes, {kind})')
+            page = re.search(rb'<title>(.*?)</title>', part.read_bytes()[:20000], re.S) if 'html' in str(kind) else None
+            raise IOError(f'not a complete ZIP ({part.stat().st_size:,} bytes, {kind})' + (f': {page[1].decode(errors="replace").strip()[:100]}' if page else ''))
         with ZipFile(part) as z:
             bad = z.testzip()          # reads every entry against its CRC
         if bad:
@@ -638,6 +640,7 @@ def main(argv=None):
     run = Runner(work, [a.repo], a.jobs)
     try:
         good, failed = rebuild(todo, raw, scratch, run, a.jobs, due)
+        (work / 'left.json').write_text(json.dumps([EXTRAS[x]['tests'] for x in due if x not in good]))      # verify_refresh.py passes these over
         now = published(read_disk)
         wrong = [f'{k}: {now[k][0]:,} exported, {s["n"]:,} in the archive' for k, s in stock.items() if now[k][0] != s['n']]
         if wrong:

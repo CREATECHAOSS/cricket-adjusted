@@ -76,7 +76,7 @@ python scripts/verify_refresh.py
 ```
 
 - **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
-- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday. A page made from another's files goes back with it. With `--jobs 2` two pages are made at a time, the site is built once, and then each page is tested; The Monday Paper comes after all of that.
+- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday. A page made from another's files goes back with it. With `--jobs 2` two pages are made at a time, the site is built once, and then each page is tested; The Monday Paper and Higher or Lower, which quote the others, come after all of that (`last`).
 - **Minutes.** A private repo's machine has two processors and 8 GB, and its minutes are counted. So the slow models work out only what is new: `long_page.py new` and `great_model.py ... new` read the years with a match the page hasn't got (or, in a Test, one Cricsheet has since corrected), and `ball_matches.py` takes the player model and the win probabilities that `draft_profiles.py` and `wb_wpa.py` have just made. A change to one of those models needs a full run by hand: `long_page.py balls` then `write`, `great_model.py T20 around` (and `ODI`) then `great_build.py`.
 
   | Page | How often | Why |
@@ -99,6 +99,8 @@ python scripts/verify_refresh.py
   | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
   | Echoes | with new matches, after The Greatest Matches | the matches it looks through and its picture. The test isn't run again |
   | The Monday Paper | every Monday, last of all, when a week or so of new matches has ended | one new issue. Old ones are never written again. If it can't be made, or one figure isn't found at its source, the last issue stays and every other page is still published |
+  | Higher or Lower | every Monday, last of all | its questions are the other pages' own figures. Days that have begun stay as they were |
+  | Unfinished Business, The Eternal Cup | by hand | finished sets of matches |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
