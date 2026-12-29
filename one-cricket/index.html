@@ -24,7 +24,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=b4aa9000"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=cc335459"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -35,7 +35,7 @@
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
       <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a></p>
       <a href="../twins/" data-in>How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
-      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/" aria-current="page">In other formats</a> <a href="../getting-in/">Getting in</a></p>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/" aria-current="page">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
       <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
       <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
@@ -93,7 +93,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="How he plays"><a href="../twins/">Cricket Twins</a><a href="../one-cricket/" aria-current="page">In other formats</a><a href="../getting-in/">Getting in</a></nav>
+<nav class="sisters" aria-label="How he plays"><a href="../twins/">Cricket Twins</a><a href="../one-cricket/" aria-current="page">In other formats</a><a href="../getting-in/">Getting in</a><a href="../away/">Away from home</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">

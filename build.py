@@ -43,6 +43,7 @@ def facts():
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
+    out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
@@ -1086,6 +1087,77 @@ def odds_page(body, repo):
 """
 
 
+def away_words(p, c):
+    """Away From Home's sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    K = p['kinds']
+    name = dict(TEST_bat='Test batting', TEST_bowl='Test bowling', ODI_bat='ODI batting', ODI_bowl='ODI bowling')
+    T, W, O, Q = (K[k] for k in name)
+    pc = lambda v: f"{'+' if round(v) > 0 else '−' if round(v) < 0 else ''}{abs(v):.0f}%"
+    could = lambda v: f"{pc(v[0])} to {pc(v[1])}"
+    assert all(v['pass'] and 'own' not in v['kept'] and 'tours' not in v['kept'] and 'country' in v['kept'] for v in c.values())
+    assert ['origin' in c[k]['kept'] for k in name] == [False, False, True, True]
+    assert set(sorted(T['now'], key=T['now'].get)[:2]) == {'Australia', 'South Africa'} and max(T['now'], key=T['now'].get) == 'Zimbabwe' and T['now']['India'] < -8
+    assert set(sorted(Q['now'], key=Q['now'].get)[-2:]) == {'India', 'South Africa'} and max(W['now'], key=W['now'].get) == 'Australia'
+    assert T['countries']['South Africa']['all']['sure'] and T['countries']['Australia']['all']['sure'] and not any(f['sure'] for f in (T['again'] + W['again']))
+    assert T['sent'][0][0] > 5 and T['sent'][1][0] < -5 and T['time']['sure'] and T['time']['slope'] < 0 and not O['time']['sure']
+    assert O['again'][0]['sure'] and O['again'][0]['x'] < -2
+    down = [x for x in ('New Zealand', 'India', 'Australia', 'South Africa') if T['timeby'][x]['sure'] and T['timeby'][x]['slope'] < 0]
+    assert len(down) == 4
+    tens = {t[0]: t[1:] for t in T['time']['tens']}
+    j = next(x for x in W['journeys'] if x['who'] == 'Sri Lanka' and x['to'] == 'India')
+    assert j['sure'] and not any(x['sure'] for x in T['journeys'])
+    named = [f"{x['who']} in {'the West Indies' if x['to'] == 'West Indies' else x['to']} ({name[k]}, {pc(x['x'])})" for k in name for x in K[k]['journeys'] if x['sure'] and x is not j]
+    lead = lambda v: f"{v['gain']:.1f} ({min(v['tours'][0], v['men'][0]):.1f} to {max(v['tours'][1], v['men'][1]):.1f})"
+    return {
+        'LEDE': f"A home average can flatter. We took every Test tour since 1950, and ODI tours since 1985, and asked what the next one should bring. Today, a batter going to Australia or South Africa should make about {abs((T['now']['Australia'] + T['now']['South Africa']) / 2):.0f}% fewer in Tests than on an ordinary tour.",
+        'HARD': f"In Tests, Australia and South Africa are hardest for batters, then India. Bowlers have their worst time in Australia. In ODIs it’s India and South Africa: a wicket there costs a visitor about {Q['now']['India']:.0f}% and {Q['now']['South Africa']:.0f}% more than on an ordinary tour.",
+        'AGAIN': f"In Tests, no. It looks that way, because second-timers average {T['raw'][1]:.1f} and first-timers {T['raw'][0]:.1f}. But only the good ones go back. Batters who’d be sent there again had beaten our forecast by {T['sent'][0][0]:.0f}% the first time, and the rest had missed it by {abs(T['sent'][1][0]):.0f}%. Set each man against his own record and nothing clear is left: {pc(T['again'][0]['x'])} on a first tour, {pc(T['again'][1]['x'])} on a second. In ODIs, batters fall about {abs(O['again'][0]['x']):.0f}% short on their first tour of a country, but knowing that didn’t help a forecast.",
+        'OWN': "Has he done well there before? That’s worth almost nothing. A few innings in Australia are mostly luck, and giving them extra weight made none of our four forecasts surely better. They tell you how good he is, but not that the place suits him.",
+        'TIME': f"Not for Test batters. In the 1950s visitors averaged {abs(tens[1950][0]):.0f}% less than the home side in the same matches, and in the 2010s {abs(tens[2010][0]):.0f}% less. The gap has grown by about {abs(T['time']['slope']):.0f} points every ten years (between {abs(T['time']['hi']):.1f} and {abs(T['time']['lo']):.1f}), and most clearly in New Zealand, India, Australia and South Africa. Some of that may simply be home sides getting better. In ODIs there’s no clear change.",
+        'TENS': ''.join(f'<tr><th scope="row">{y}s</th><td class="is-n">{pc(v[0])}</td><td class="is-n">{could(v[1:])}</td></tr>' for y, v in tens.items() if v[0] is not None),
+        'TOURS': f"{sum(v['tours'] for v in c.values()):,}",
+        'TEST': "We wrote the rule down first and settled our choices on tours that began in even years. Then we marked the odd years, once. Each forecast knew only what had happened before that tour. It had to beat the man’s own average, pulled toward the average player’s, and beat that again with a home and away gap added. It did, in all four.",
+        'ROWS': ''.join(f'<tr><th scope="row">{name[k]}</th><td class="is-n">{v["tours"]:,}</td><td class="is-n">{lead(v["beats"]["a"])}</td><td class="is-n">{lead(v["beats"]["b2"])}</td><td class="is-n">{100 * v["honest"]["inside"]:.0f} in 100</td></tr>' for k, v in c.items()),
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            '<b>What helped:</b> the country he goes to, in all four. Which side he plays for helped in ODIs, by very little in bowling, and failed in Tests.',
+            '<b>What didn’t:</b> his own past record there, and whether it was his first tour or a later one. Both are left out.',
+            '<b>The gain is small for one man.</b> A tour is a few innings, and luck swamps it. The forecast is a better guess, with a wide range.',
+            'We also looked at the plain typical miss, which wasn’t in our rule. There we’re clearly better only in Test batting. His own average does better with the ball, because it guesses low and most tours fall below an average that a few big ones lift.',
+            f"<b>Journeys.</b> Beyond the country itself, few pairs stand out, and none in Test batting. Sri Lanka’s bowlers in India do: wickets cost them {j['x']:.0f}% more than other visitors in Tests. The others: {'; '.join(named)}. More is worse for a bowler and better for a batter. About one in ten of such names will be luck.",
+            'The gap by decade is about runs. In Myth Lab, home sides’ edge in results hasn’t clearly grown or shrunk. Both can be true, as that one allows for how strong the sides were.',
+            'A tour here means playing the home side in its own country. Pakistan’s years in the Emirates count as home. Matches in a third country count in a man’s record, but not as tours.',
+            'Batters usually in the top seven, with 10 innings behind them. Bowlers with 1,000 balls. Leading men’s nations only, Tests from 1950 and ODIs from 1985.',
+            'We don’t know who he’ll face, the pitches, his fitness or his age.')),
+    }
+
+
+def away_page(body, repo):
+    """Away From Home: assets/away.js draws data/away/ (scripts/away_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/away.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = away_words(*(json.load(open(f'data/away/{k}.json', encoding='utf-8')) for k in ('page', 'check')))
+    body = re.sub(r'\{\{AW_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Away From Home: how players do on tour</title>
+<meta name="description" content="Pick a player and a country and see what to expect of him on his next tour, with a range. Which countries are hardest, and does a second tour go better?">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.AWAY = {{page: '../data/away/page.json?v={ver("data/away/page.json")}', men: '../data/away/men.json?v={ver("data/away/men.json")}'}};</script>
+</head>
+<body>
+{nav_html('away')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['away'])}
+</main>
+</body>
+</html>
+"""
+
+
 def collapse_page(body, repo):
     """The Collapse: assets/collapse.js draws data/collapse/ (scripts/collapse_page.py, by hand)."""
     for asset in ('assets/theme.css', 'assets/collapse.js'):
@@ -1991,6 +2063,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('away', exist_ok=True)
+    y = away_page(open('src/away_page.html', encoding='utf-8').read(), repo)
+    open('away/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('against-all-odds', exist_ok=True)
     y = odds_page(open('src/odds_page.html', encoding='utf-8').read(), repo)
     open('against-all-odds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
