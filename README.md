@@ -324,10 +324,10 @@ The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its
 
 | Chases | Matches | Miss, whole chase | Miss, first ball |
 |---|---|---|---|
-| T20 (IPL and T20Is), 2022–26 | 831 | −0.2 (−3.0 to 2.8) | −2.2 (−6.2 to 1.7) |
-| ODI, 2020–26 | 367 | +1.1 (−3.4 to 5.8) | −0.9 (−6.3 to 4.7) |
+| T20 (IPL and T20Is), 2022–26 | 847 | 0.0 (−3.0 to 3.0) | −2.1 (−5.8 to 1.7) |
+| ODI, 2020–26 | 383 | +1.5 (−3.2 to 6.1) | −0.2 (−5.6 to 5.3) |
 
-The three earlier periods of each format passed too, as did the drift over the years: +1.5 points for T20s (−3.2 to 6.4) and −1.1 for ODIs (−6.2 to 4.3). A model fitted only on matches before the last period missed by −0.2 and +1.3. The ranges are wide: a lean of about 3 points in recent T20 chases, or 6 in ODIs, could still be there unseen. All of it is in `data/white-ball/wpa_lean.json`.
+The three earlier periods of each format passed too, as did the drift over the years: +1.8 points for T20s (−3.2 to 6.5) and −0.6 for ODIs (−5.7 to 4.6). A model fitted only on matches before the last period missed by +0.1 and +1.9. The ranges are wide: a lean of about 3 points in recent T20 chases, or 6 in ODIs, could still be there unseen. A first run lacked 47 Afghanistan matches kept in `data/baselines/supplemental/`, and gave the same verdict. All of it is in `data/white-ball/wpa_lean.json`.
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
 

@@ -1,6 +1,6 @@
 """Do Wins Added's chances lean in recent chases, as The Rain Rule's T20 chances did (scripts/watch_check.py)?
 
-    python scripts/heavy.py --need 1.5 scripts/wpa_lean.py fit --raw raw --work .refresh/wpa     # held-out chances, slow
+    python scripts/heavy.py --need 1.5 scripts/wpa_lean.py fit --raw raw --work .refresh/wpa     # held-out chances, two minutes; raw/ needs supplemental/
     python scripts/wpa_lean.py look --work .refresh/wpa                                          # writes data/white-ball/wpa_lean.json
 
 The published model is fitted on every year together, so what could go wrong is an old average laid over a changed game.
@@ -39,6 +39,9 @@ def fit(raw, work, formats):
     import wb_wpa as W
     for fmt in formats:
         a, M, _, _ = W.read_format(Path(raw) / W.ZIPS[fmt], fmt)
+        want = json.loads(Path('data/refresh.json').read_text(encoding='utf-8'))['facts'][fmt]['n']
+        if len(M) != want:
+            raise SystemExit(f'{fmt}: {len(M)} matches here, {want} on the site. Is data/baselines/supplemental/ beside the ZIPs?')
         L, par = W.BALLS[fmt], W.match_par(M, fmt)
         ref, year = float(par.mean()), M.date.str[:4].astype(int).to_numpy()
         old = year < PERIODS[KIND[fmt]][-1][0]
