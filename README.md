@@ -803,10 +803,10 @@ python scripts/test_unfinished.py
 
 | | Tours | Country | His side, and the journey | His own past there | First or later tour | Beats (a) | (b1) | (b2) | In the 80% range | |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Test batting | 2,272 | 4.8 (2.4 to 7.2), in | -0.4 (-1.5 to 0.7), out | -0.0 (-0.2 to 0.1), out | 0.0 (-0.0 to 0.1), out | 5.0 (1.7 to 8.3) | 5.0 (1.8 to 8.1) | 4.8 (2.0 to 7.5) | 81% | **passed** |
-| Test bowling | 1,757 | 6.7 (3.6 to 9.8), in | 0.1 (-1.2 to 1.4), out | 0.2 (-0.0 to 0.5), out | -0.0 (-0.1 to 0.0), out | 8.9 (4.5 to 13.4) | 6.9 (3.1 to 10.9) | 6.7 (3.1 to 10.5) | 80% | **passed** |
-| ODI batting | 3,054 | 2.5 (0.4 to 4.7), in | 1.3 (0.1 to 2.5), in | -0.1 (-0.2 to 0.1), out | 0.0 (-0.0 to 0.1), out | 4.2 (1.5 to 6.9) | 4.2 (1.4 to 6.9) | 3.8 (1.1 to 6.6) | 78% | **passed** |
-| ODI bowling | 2,032 | 8.8 (4.1 to 13.7), in | 0.1 (0.0 to 0.2), in | 0.1 (-0.1 to 0.2), out | -0.0 (-0.1 to 0.0), out | 11.9 (5.6 to 18.6) | 8.4 (2.6 to 14.2) | 8.9 (3.2 to 14.6) | 81% | **passed** |
+| Test batting | 2,272 | 4.76 (2.40 to 7.18), in | −0.36 (−1.49 to 0.68), out | −0.02 (−0.18 to 0.13), out | 0.04 (−0.03 to 0.11), out | 5.0 (1.7 to 8.3) | 5.0 (1.8 to 8.1) | 4.8 (2.0 to 7.5) | 81% | **passed** |
+| Test bowling | 1,757 | 6.74 (3.57 to 9.85), in | 0.10 (−1.16 to 1.44), out | 0.21 (−0.02 to 0.45), out | −0.02 (−0.07 to 0.02), out | 8.9 (4.5 to 13.4) | 6.9 (3.1 to 10.9) | 6.7 (3.1 to 10.5) | 80% | **passed** |
+| ODI batting | 3,054 | 2.54 (0.40 to 4.71), in | 1.29 (0.10 to 2.47), in | −0.07 (−0.17 to 0.05), out | 0.03 (−0.01 to 0.08), out | 4.2 (1.5 to 6.9) | 4.2 (1.4 to 6.9) | 3.8 (1.1 to 6.6) | 78% | **passed** |
+| ODI bowling | 2,032 | 8.77 (4.08 to 13.66), in | 0.14 (0.03 to 0.25), in | 0.09 (−0.05 to 0.22), out | −0.04 (−0.12 to 0.03), out | 11.9 (5.6 to 18.6) | 8.4 (2.6 to 14.2) | 8.9 (3.2 to 14.6) | 81% | **passed** |
 
 - **His own record in a country adds nothing**, on even years or odd ones, in any of the four. Neither does tour experience. Both are left out.
 - **Second tours look better and aren't.** Test batters average 35.2 on a first tour of a country and 37.3 on a second, but those sent back had beaten our forecast by 7% the first time and the rest missed it by 6%. Against each man's own record: −1% (−4 to 2) and +2% (−2 to 5).
