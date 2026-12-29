@@ -2247,7 +2247,7 @@ python scripts/test_unlucky.py
 - **What counts.** A stand's runs include extras. Its average is runs for each time a wicket ended it. A man going off hurt ends a stand without a wicket.
 - **Together against apart.** 327 of 606 Test pairs with 20 stands averaged more together than either man did with everyone else (ODIs 347 of 657, T20Is 165 of 342 with 10). "Everyone else" includes the tail, so this says nothing about chemistry.
 - **Rescues:** four or more down for less than half the usual score at the fall of that wicket, over the ten years around the match.
-- **Same men, two numbers.** Twenty T20I men were tied by hand to their ODI scorecards (`SAME`). The two Imran Khans of Pakistan are kept apart.
+- **Same men, two numbers.** Twenty men no shared match ties together were tied by hand to their scorecards (`SAME`). The two Imran Khans of Pakistan are kept apart.
 
 **The second program**, `stands_check.py`, shares only the list of who is who. Weekly it counts every ball-by-ball stand again and works out every figure and list on the page; the refresh stops at any difference. For the old scorecards it builds the stands from the batting order and the fall of wickets, without the partnership card: 97.8% of 92,088 are the same. Most of the rest are innings where a man went off hurt; about 800 are not, mainly where the card lists the openers out of order. All 87,215 falls of wicket fit the stands we show. Where both sources have a match, 62,788 of 62,933 stands agree to the run; the ball-by-ball is used.
 
