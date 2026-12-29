@@ -23,6 +23,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Away From Home** (`away/`): pick a player and a country and see what to expect of him on his next tour, with a range. Where it's hardest to go, and whether a second tour goes better.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
+- **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
@@ -241,6 +242,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `away_data.py`, `away_model.py`, `away_page.py` (+ `test_away.py`, `test_away.js`) | `data/away/`: the choices (`choices.json`), the test (`check.json`, looked at once), the countries (`page.json`) and today's players with their past tours (`men.json`). By hand (below) |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
+| `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
@@ -2183,6 +2185,32 @@ python -m unittest discover -s scripts -p "test_order.py"
 python scripts/belt.py             # data/belt/page.json and the home picture; seconds
 python scripts/belt_check.py       # the second count
 python scripts/test_belt.py
+```
+
+## The Unluckiest Cricketers
+
+`unlucky/`: who gave the most to his side and won least for it? The ranking rule was committed (`4f0e6cc5`) before any name was looked at, and is at the top of `scripts/unlucky.py`. What a man gave is Match Winners' figure, per match. A line through all the regulars (40 Tests, 80 ODIs or 40 T20Is) says how often men who gave as much win, with draws and ties as half. His gap from the line has a 90% range, from dealing his own matches again 2,000 times.
+
+**On 29 December 2026.**
+
+| | Unluckiest | Won | Men who gave as much | Luckiest | Won | Men who gave as much |
+|---|---|---|---|---|---|---|
+| Tests | Andy Flower | 29% | 60% | Ray Illingworth | 68% | 48% |
+| ODIs | Rashid Khan | 48% | 72% | Larry Gomes | 77% | 42% |
+| T20Is | Blessing Muzarabani | 26% | 59% | Hasan Ali | 74% | 46% |
+
+- **Is it luck?** Less than it looks. In the quarter of men who gave most, 17 in Tests, 14 in ODIs and 9 in T20Is won at least 10 points less often than the line. If each result were a weighted coin toss, about 2, 1 and 3 would. The rest is more likely the sides they were in.
+- **Never a world champion:** Shaun Pollock gave most (24.6 wins), then AB de Villiers and Brian Lara. Counted are World Cups, T20 World Cups and the Test Championship, won or held while he played in that format.
+- **What it can't say.** Nobody's record in another side: Without Him failed, so the page never says what would have happened. A good man may also stand out more in a poor side. Captaincy, keeping and catching aren't in Match Winners, which undersells some of the "luckiest". The range covers a man's matches, not doubts about Match Winners' figures.
+
+**The second program**, `unlucky_check.py`, uses Match Winners' figure for each match and nothing of `unlucky.py`. It works out every count, line, list and range by another road, and chance's share exactly where the first simulates. The weekly refresh stops if they differ. `test_unlucky.js` makes every man's sentences and checks they hold together.
+
+Champions are listed by hand (`TITLES`, and `FINALS` in the second program): add each new one after its final. On a computer whose `raw/` lacks the stored Afghanistan matches, ODI counts come out seven matches short of Match Winners'; copy `data/baselines/supplemental` beside the ZIPs first.
+
+```sh
+python scripts/heavy.py --need 1 scripts/unlucky.py          # after wins_data.py; data/unlucky and the home picture
+python scripts/heavy.py --need 1 scripts/unlucky_check.py    # the second count
+python scripts/test_unlucky.py
 ```
 
 ## The Stat Machine

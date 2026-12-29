@@ -50,6 +50,7 @@ def facts():
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
@@ -1000,6 +1001,32 @@ def belt_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['belt'])}
+</main>
+</body>
+</html>
+"""
+
+
+def unlucky_page(body, repo):
+    """The Unluckiest Cricketers: assets/unlucky.js draws data/unlucky/page.json, and fetches men.json when somebody searches (scripts/unlucky.py)."""
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/unlucky.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    files = {k: f'../data/unlucky/{k}.json?v={ver(f"data/unlucky/{k}.json")}' for k in ('page', 'men')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unluckiest Cricketers: right man, wrong team</title>
+<meta name="description" content="Who gave the most to his side and won least for it? The unluckiest and luckiest men in Tests, ODIs and T20Is, and the best who were never world champions.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.UNLUCKY = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('unlucky')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['unlucky'])}
 </main>
 </body>
 </html>
@@ -2109,6 +2136,9 @@ if __name__ == '__main__':
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('unlucky', exist_ok=True)
+    y = unlucky_page(open('src/unlucky_page.html', encoding='utf-8').read(), repo)
+    open('unlucky/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
