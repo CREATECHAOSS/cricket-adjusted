@@ -17,7 +17,7 @@
   }
   const old = (b, age) => { const [y, d] = parts(b, age); return d ? `${plural(y, 'year')} and ${plural(d, 'day')}` : `${plural(y, 'year')} exactly`; };
   const his = (D, i, age) => old(D.born[i], age);
-  const mark = (D, i) => D.names[i] + (D.doubted.includes(i) ? '*' : '');
+  const mark = (D, i) => D.names[i] + (D.doubted.includes(i) ? '*' : D.thin.includes(i) ? '†' : '');
   const by = (key, down) => (a, b) => (down ? key(b) - key(a) : key(a) - key(b)) || a - b;
 
   /* Where every man was at this age: not started, playing, finished, or not this old yet. */
@@ -46,7 +46,7 @@
   const deed = (r) => [r[4] === null ? '' : plural(r[4], 'run'), r[5] === null ? '' : `${r[5]} for ${r[6]}`].filter(Boolean).join(' and ');
   /* The ages a thing was done at are kept as steps from one to the next. */
   function older(steps, age) { let a = 0, n = 0; for (const s of steps) { a += s; if (a > age) n += 1; } return n; }
-  const twins = (D, dob, n = 3) => D.names.map((_, i) => i).sort((a, b) => Math.abs(D.born[a] - dob) - Math.abs(D.born[b] - dob) || a - b).slice(0, n);
+  const twins = (D, dob, n = 3) => D.names.map((_, i) => i).sort((a, b) => Math.abs(D.born[a] - dob) - Math.abs(D.born[b] - dob) || a - b).slice(0, n).filter((i) => Math.abs(D.born[i] - dob) <= 31);
   const since = (D, dob) => D.names.filter((_, i) => D.born[i] + D.first[i] >= dob).length;
   /* The greatest day in each ten years of the reader's life. */
   function life(D, dob) {
@@ -121,11 +121,11 @@
     fill('late', latest(D).filter((i) => D.first[i] > age).map((i) => item(mark(D, i), `first match at ${his(D, i, D.first[i])}`, from(i))));
     fill('things', D.things.map(([what, y, o, steps]) => {
       const tr = el('tr'), c = (r) => { const td = el('td', mark(D, r[0])); td.append(el('small', his(D, r[0], r[1]))); return td; }, th = el('th', what[0].toUpperCase() + what.slice(1)); th.scope = 'row';
-      tr.append(th, c(y), c(o), el('td', steps ? `${num(older(steps, age))} of ${num(steps.length)}` : '–', 'is-n')); return tr;
+      tr.append(th, c(y), c(o), el('td', !steps ? '–' : older(steps, age) ? `${num(older(steps, age))} of ${num(steps.length)}` : 'none yet', 'is-n')); return tr;
     }));
     $('since').textContent = `${num(since(D, dob))} of these ${num(D.names.length)} men played their first match in your lifetime.`;
     fill('twins', twins(D, dob).map((i) => item(mark(D, i), D.born[i] === dob ? 'born on the same day as you' : `born ${plural(Math.abs(D.born[i] - dob), 'day')} ${D.born[i] < dob ? 'before' : 'after'} you`, from(i))));
-    fill('life', life(D, dob).map((r) => { const d = D.born[r[0]] + r[1]; return item(`You were ${parts(dob, d - dob)[0]}`, `${mark(D, r[0])}: ${deed(r)} against ${D.teams[r[3]]}, ${FORMATS[r[2]]}`, when(d)); }));
+    fill('life', life(D, dob).map((r) => { const d = D.born[r[0]] + r[1]; return item(`You were ${parts(dob, d - dob)[0] || 'a baby'}`, `${mark(D, r[0])}: ${deed(r)} against ${D.teams[r[3]]}, ${FORMATS[r[2]]}`, when(d)); }));
     $('life-h').hidden = !$('life').children.length;
     $('out').hidden = false; $('through').textContent = when(now);
     lives();

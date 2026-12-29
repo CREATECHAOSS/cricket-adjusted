@@ -13,6 +13,8 @@ Great things    the youngest and oldest to do each, and every age it was done at
 Greats     the 50 men worth most wins, match by match, so the page can say what each had done by any day.
 NOT NAMED  among those who had finished: men who died while still playing (QUIET). A child may be reading. They count in the totals.
 DOUBTED    birth dates that have been publicly questioned are marked on the page, not changed.
+THIN       our T20I files have none of Afghanistan's matches, and lack most of its Tests and some ODIs since 2024 (Cricsheet withholds them). Its men are marked, never named as finished, and
+           no T20I feat is listed as anybody's youngest or oldest. (Added after the first pictures: the page had named the wrong man as youngest to make a T20I hundred.)
 The reader's birthday is worked with on the page alone: it isn't saved, sent or put in the address. Nor is it in the text to share, which gives only a rounded share, because an exact count
 would give the birthday away. your_age_check.py counts it all again and tries the page's sums on made-up readers.
 """
@@ -39,7 +41,7 @@ OUT, DATA = ROOT / 'data' / 'your-age', ROOT / '.refresh' / 'wins'
 FMTS = {'TEST': 'TEST', 'ODI': 'ODI', 'T20': 'T20I'}
 ZERO, DAYS, GREATS = datetime.date(1820, 1, 1).toordinal(), 300, 50
 QUIET = ['Phillip Hughes', 'Ben Hollioake', 'Manjural Islam Rana', 'Manjurul Islam Rana', 'Collie Smith', 'Archie Jackson', 'Ken Wadsworth', 'Hedley Verity', 'Ken Farnes']
-DOUBTED = ['Hasan Raza', 'Shahid Afridi']
+THIN, DOUBTED = 'Afghanistan', ['Hasan Raza', 'Shahid Afridi']
 day = lambda s: datetime.date.fromisoformat(s).toordinal() - ZERO
 
 
@@ -101,7 +103,7 @@ def build():
     ten = w[w.f == 0].groupby(['mk', 'who']).agg(wkts=('wkts', 'sum'), age=('age', 'first')).reset_index()
     did = [('played a Test', x[x.f == 0]), ('made a Test hundred', b[(b.f == 0) & (b.runs >= 100)]), ('made a Test double hundred', b[(b.f == 0) & (b.runs >= 200)]),
            ('took five in a Test innings', w[(w.f == 0) & (w.wkts >= 5)]), ('took ten in a Test', ten[ten.wkts >= 10]), ('made an ODI hundred', b[(b.f == 1) & (b.runs >= 100)]),
-           ('took five in an ODI', w[(w.f == 1) & (w.wkts >= 5)]), ('made a T20I hundred', b[(b.f == 2) & (b.runs >= 100)])]
+           ('took five in an ODI', w[(w.f == 1) & (w.wkts >= 5)]), ]
     things = []
     for what, d in did:
         d = d.sort_values('age', kind='stable')
@@ -112,7 +114,7 @@ def build():
                bat=[[I[r.who], int(r.age), int(r.runs), int(r.outs == 0), int(r.f), T[r.foe]] for r in top.sort_values('age', kind='stable').itertuples()],
                bowl=[[I[r.who], int(r.age), int(r.wkts), int(r.conc), int(r.f), T[r.foe]] for r in fig.sort_values('age', kind='stable').itertuples()],
                day=[[I[r.who], int(r.age), int(r.f), T[r.foe], num(r.runs), num(r.wkts), num(r.conc), round(100 * r.wins)] for r in great.sort_values('age', kind='stable').itertuples()],
-               things=things, quiet=[i for i, n in enumerate(name) if n in QUIET], doubted=[i for i, n in enumerate(name) if n in DOUBTED])
+               things=things, thin=[i for i, t in enumerate(g.team) if t == THIN], quiet=[i for i, (n, t) in enumerate(zip(name, g.team)) if n in QUIET or t == THIN], doubted=[i for i, n in enumerate(name) if n in DOUBTED])
     lives = []
     for p in best[:GREATS]:
         d, was, s = x[x.who == p].sort_values(['age', 'f']), 0, []
@@ -124,7 +126,7 @@ def build():
     for k, v in (('men', out), ('greats', lives)):
         (OUT / f'{k}.json').write_text(json.dumps(v, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
         print(k, (OUT / f'{k}.json').stat().st_size // 1024, 'KB')
-    print(len(name), 'men of', everybody, '| no date:', out['left'], '| through', through, '| not named', [name[i] for i in out['quiet']], '| marked', [name[i] for i in out['doubted']])
+    print(len(name), 'men of', everybody, '| no date:', out['left'], '| through', through, '| not named', [name[i] for i in out['quiet'] if i not in out['thin']], '+', len(out['thin']), THIN, '| marked', [name[i] for i in out['doubted']])
     for what, a, z, ages in things:
         print('  ', what, name[a[0]], round(a[1] / 365.25, 2), name[z[0]], round(z[1] / 365.25, 2), ages and len(ages))
 

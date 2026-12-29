@@ -28,7 +28,7 @@
 .ya-scroll{overflow-x:auto}
 .ya-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
 .ya-scroll th,.ya-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
-.ya-scroll .is-n{text-align:right;white-space:nowrap}
+.ya-scroll .is-n{text-align:right}
 .ya-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
 #ya-more,#ya-share{justify-self:start;align-self:flex-start}
 @media (max-width:480px){.ya-panel{padding:20px 16px}.ya-scroll th,.ya-scroll td{padding-right:10px;font-size:13.5px}}
@@ -82,7 +82,7 @@
 
     <section class="ya-sec">
       <h2 class="tc-h2">The youngest and the oldest</h2>
-      <div class="ya-scroll"><table><thead><tr><th scope="col">Who</th><th scope="col">Youngest</th><th scope="col">Oldest</th><th scope="col" class="is-n">By men older than you</th></tr></thead><tbody id="ya-things"></tbody></table></div>
+      <div class="ya-scroll"><table><thead><tr><th scope="col">Who</th><th scope="col">Youngest</th><th scope="col">Oldest</th><th scope="col" class="is-n">By older men than you</th></tr></thead><tbody id="ya-things"></tbody></table></div>
     </section>
 
     <section class="ya-sec">
@@ -94,12 +94,13 @@
         <ul class="ya-list" id="ya-life"></ul>
       </div>
     </section>
-    <p class="tc-note">* His birth date has been publicly questioned. We use the official one. Matches to <span id="ya-through"></span>.</p>
+    <p class="tc-note">* His birth date has been publicly questioned. We use the official one.<br>† We have none of Afghanistan’s T20Is and few of its latest matches, so his ages here may be off.<br>Matches to <span id="ya-through"></span>.</p>
   </div>
 
   <details class="know"><summary><h2>How we know</h2><p>It’s counting, from the birth dates of {{YA_MEN}} men. {{YA_LEFT}} more are left out because we have no full date for them.</p></summary>
     <ul class="ya-facts">
       <li><b>Matches</b> are men’s Tests, ODIs and T20Is between the twelve full members, so “first match” means his first of those.</li>
+      <li><b>Afghanistan</b>’s T20Is, and most of its Tests and some of its ODIs since 2024, aren’t in our files. So we list no youngest or oldest for T20Is.</li>
       <li><b>Ages</b> are counted in days, to the day a match began. Your age is the number of days since you were born.</li>
       <li><b>Finished</b> means he hasn’t played for three years. Men still playing who are younger than you are counted apart.</li>
       <li><b>Missing men</b> are mostly recent: {{YA_NEW}} of the {{YA_LEFT}} first played in 2020 or later. One of them could be younger than a man listed here.</li>

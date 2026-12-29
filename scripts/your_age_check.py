@@ -102,6 +102,9 @@ def main():
     for i, w in enumerate(who):
         if w and sides[w][T[P['team'][i]]] != max(sides[w].values()):
             wrong.append(f'{N[i]}: not mostly {T[P["team"][i]]}')
+    same('Afghanistan’s men', P['thin'], [i for i in range(len(N)) if T[P['team'][i]] == 'Afghanistan'])
+    same('and never said to have finished', set(P['thin']) - set(P['quiet']), set())
+    same('things', len(P['things']), len(('Test', 'hundred', 'double', 'five', 'ten', 'ODI hundred', 'ODI five')))
     # career bests
     B = sorted((max(r[0] for r in v), here[w][:2]) for w, v in bats.items() if max(r[0] for r in v) >= 50)
     same('best scores', sorted((r[2], (day0 + timedelta(days=P['born'][r[0]]), P['first'][r[0]])) for r in P['bat']), B)
@@ -128,7 +131,7 @@ def main():
                 ten[w, q[5], q[2]] += q[0]
     ages = [[v[0] for m in men.values() for v in m.values() if v[3] == 0], *[[q[1] for v in bats.values() for q in v if q[3] == 0 and q[0] >= k] for k in (100, 200)],
             [q[2] for v in bowls.values() for q in v if q[3] == 0 and q[0] >= 5], [k[2] for k, n in ten.items() if n >= 10], [q[1] for v in bats.values() for q in v if q[3] == 1 and q[0] >= 100],
-            [q[2] for v in bowls.values() for q in v if q[3] == 1 and q[0] >= 5], [q[1] for v in bats.values() for q in v if q[3] == 2 and q[0] >= 100]]
+            [q[2] for v in bowls.values() for q in v if q[3] == 1 and q[0] >= 5]]
     for (what, a, z, steps), mine in zip(P['things'], ages):
         same(what, [a[1], z[1]], [min(mine), max(mine)])
         if steps:
@@ -165,7 +168,7 @@ def main():
         young = [v for v in rest if not gone(v) and v[0] + timedelta(days=age) > end]
         same(f'{b} groups', a['groups'], [len(before), len(rest) - len(done) - len(young), len(done), len(young)])
         same(f'{b} lifetime', a['since'], sum(v[0] + timedelta(days=v[1]) >= dob for v in H))
-        same(f'{b} twins', a['twins'], sorted(abs((v[0] - dob).days) for v in H)[:3])
+        same(f'{b} twins', a['twins'], [x for x in sorted(abs((v[0] - dob).days) for v in H)[:3] if x <= 31])
         same(f'{b} older', a['older'], [sum(x > age for x in mine) for mine in ages[1:]])
         off = sorted([abs(r[1] - age) for r in P['bat']] + [abs(r[1] - age) for r in P['bowl']])
         k = sum(x <= 3 for x in off)
