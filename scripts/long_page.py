@@ -3,6 +3,7 @@
     python scripts/heavy.py scripts/long_page.py people          # who was in at every ball
     python scripts/heavy.py scripts/long_page.py balls [0 2]     # odds before every ball of every Test -> .refresh/long/balls_<year>.parquet
     python scripts/heavy.py scripts/long_page.py write           # data/long-game/index.json, table.json and one file a year
+    python scripts/heavy.py scripts/long_page.py new             # instead of balls, every Monday: only the years with something new. write then keeps the rest as published
 
 The odds are one_clock.py's since 29 December 2026: long_model.py's, starting from The Ledger's and knowing what a declaration says about the time left.
 
@@ -108,6 +109,27 @@ def balls(o, m, d, who, y):
     return b[['mid', 'date', 'inn', 'over', 'n', 'side', 'striker_id', 'bowler_id', 'striker', 'bowler', 'runs', 'extras', 'byes', 'kind', 'out', 'last', 'over_match', 'end', 'wkts', 'lead', 'a', 'd', 'b']]
 
 
+def due(o, m):
+    """The years to read again: the last one published on, and any with a Test the page (or the two that read these files) hasn't got as it now stands on file."""
+    read = lambda f: json.loads((DEST.parent / f).read_text(encoding='utf-8'))
+    index = read('long-game/index.json')
+    year, first = m.set_index('mid').date.str[:4].astype(int), min(int(index['last'][:4]), int(read('captains-call/calls.json')['last'][:4]))
+    shown = {k: [i[:4] for i in v['inns']] for y in {t[1][:4] for t in index['tests']} for k, v in read(f'long-game/{y}.json').items()}
+    great = {r[1] for r in read('greatest-matches/index.json')['rows']}
+    now = {k: [] for k in year.index}
+    for (k, _), g in o.sort_values(['mid', 'inn', 'over']).groupby(['mid', 'inn']):
+        now[k].append([int(g.side.iloc[0]), len(g), int(g.r.sum()), int(g.k.sum())])
+    return sorted({int(y) for k, y in year.items() if y >= first or shown.get(k) != now[k] or f'TEST-{k}' not in great})
+
+
+def rest(o, d, years):
+    """Every ball of the other years, without odds: the race at the end of a chase is counted on all of them."""
+    b = d[~d.date.str[:4].astype(int).isin(years)].merge(o[['mid', 'inn', 'over', 'side', 'lead', 'wkts']], on=['mid', 'inn', 'over'])
+    b['n'] = b.groupby(['mid', 'inn', 'over']).cumcount()
+    b['wkts'] += b.kind.ne('').astype(int).groupby([b.mid, b.inn, b.over]).cumsum() - b.kind.ne('')
+    return b.assign(a=np.nan, d=np.nan, b=np.nan)
+
+
 def moves(b):
     """What each ball did to the batting side's chances, in points, and whose it was."""
     v = 100 * (b.a + b.d / 2)                          # the side that batted first
@@ -176,7 +198,13 @@ def write(o, m):
     m = m.set_index('mid')
     said = {(d, frozenset((a, b))): r for d, a, b, r in L.results()[['date', 't1', 't2', 'result']].itertuples(index=False)}
     rows, swings, spells, back, drawn, wild, years = [], [], [], [], [], [], {}
-    for y, b in finish(every_ball()).groupby('year'):                          # the end of a chase as a race: scripts/long_chase.py
+    every = every_ball()
+    fresh = every[every.a.notna()]
+    if len(fresh) < len(every):                                                 # after `new`: the other years stay as published
+        old = json.loads((DEST / 'index.json').read_text(encoding='utf-8'))
+        stay = {r[0] for r in old['tests'] if int(r[1][:4]) not in set(fresh.year) and r[0] in m.index}
+        rows, swings, spells, back, drawn, wild = ([r for r in old[k] if r[0] in stay] for k in ('tests', 'swings', 'spells', 'back', 'drawn', 'wild'))
+    for y, b in finish(fresh, balls=every).groupby('year'):                          # the end of a chase as a race: scripts/long_chase.py
         b = b.reset_index(drop=True)
         b['up'], b['bats'], b['bowls'] = moves(b)
         own = pd.concat([b[b.bats].assign(who=b.striker, u=b.up, bat=1), b[b.bowls].assign(who=b.bowler, u=-b.up, bat=0)])
@@ -216,6 +244,7 @@ def write(o, m):
             spells.append([x, j, int(round(100 * abs(jump[j]))), int(jump[j] < 0)])
     known = frozen()
     top = lambda l, key, n=12: sorted(l, key=key)[:n]
+    rows.sort(key=lambda r: (r[1], r[0]))
     index = dict(last=str(o.date.max()), old=OLD, stretch=STRETCH, tests=rows, fell=known['fell'], honest=known['honest'], back=top(back, lambda r: r[2]), drawn=top(drawn, lambda r: -r[2]), spells=top(spells, lambda r: -r[2]),
                  swings=top(swings, lambda r: -r[3], 20), wild=top(wild, lambda r: -r[1]))
     dump = lambda f, d: (DEST / f).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
@@ -235,6 +264,14 @@ if __name__ == '__main__':
         who = pd.read_parquet(L.OUT / 'who.parquet')
         d = deliveries()
         for y in years[i::n]:
+            balls(o, m, d, who, y).to_parquet(L.OUT / f'balls_{y}.parquet')
+            print(y, flush=True)
+    elif sys.argv[1] == 'new':
+        who, d, todo = pd.read_parquet(L.OUT / 'who.parquet'), deliveries(), due(o, m)
+        for f in L.OUT.glob('balls_*.parquet'):
+            f.unlink()
+        rest(o, d, todo).to_parquet(L.OUT / 'balls_rest.parquet')
+        for y in todo:
             balls(o, m, d, who, y).to_parquet(L.OUT / f'balls_{y}.parquet')
             print(y, flush=True)
     elif sys.argv[1] == 'freeze':

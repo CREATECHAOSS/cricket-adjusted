@@ -71,12 +71,13 @@ so they filter by team, era and minimums only.
 pip install -r requirements-refresh.txt
 python -m playwright install chromium   # once, for the browser check
 python scripts/refresh_all.py --dry-run # what is new? changes nothing in the repo
-python scripts/refresh_all.py           # about 40 minutes (50 every fourth week), 4 GB of memory
+python scripts/refresh_all.py           # about an hour, 4 GB of memory; with --jobs 2 (as GitHub runs it) under half that, 6 GB
 python scripts/verify_refresh.py
 ```
 
-- **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
-- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday.
+- **`refresh_all.py`** asks Cricsheet for its 14 ZIPs, one at a time with a pause, and is sent only those newer than the copies in `.refresh/` (git-ignored; the workflow keeps them from week to week), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
+- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday. A page made from another's files goes back with it. With `--jobs 2` two pages are made at a time, the site is built once, and then each page is tested; The Monday Paper and Higher or Lower, which quote the others, come after all of that (`last`).
+- **Minutes.** A private repo's machine has two processors and 8 GB, and its minutes are counted. So the slow models work out only what is new: `long_page.py new` and `great_model.py ... new` read the years with a match the page hasn't got (or, in a Test, one Cricsheet has since corrected), and `ball_matches.py` takes the player model and the win probabilities that `draft_profiles.py` and `wb_wpa.py` have just made. A change to one of those models needs a full run by hand: `long_page.py balls` then `write`, `great_model.py T20 around` (and `ODI`) then `great_build.py`.
 
   | Page | How often | Why |
   |---|---|---|
@@ -84,7 +85,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
   | Ask Cricket | every Monday | a minute, and a question about this month should have this month's matches |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
-  | The Long Game | every Monday there are new matches | adds the new Tests, each starting from The Ledger's odds. What the model learnt and what the tests found are read from `clock.json` and `frozen.json` |
+  | The Long Game | every Monday there are new matches | reads this year's Tests, and any other that is new or corrected, each starting from The Ledger's odds; finished years stay as published. What the model learnt and what the tests found are read from `clock.json` and `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
   | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
   | The Greatest Matches | every Monday there are new matches | adds the new matches only. The rest keep the chances they were published with, which would all move a hair each time: 12 MB of them. Build it whole by hand (`great_build.py`) when the model changes |
@@ -98,12 +99,25 @@ python scripts/verify_refresh.py
   | The Road to the Final | every Monday there are new matches | new results and odds. Fixtures and points docked are by hand, in `data/wtc/cycles.json` |
   | Echoes | with new matches, after The Greatest Matches | the matches it looks through and its picture. The test isn't run again |
   | The Monday Paper | every Monday, last of all, when a week or so of new matches has ended | one new issue. Old ones are never written again. If it can't be made, or one figure isn't found at its source, the last issue stays and every other page is still published |
+  | Higher or Lower | every Monday, last of all | its questions are the other pages' own figures. Days that have begun stay as they were |
+  | Unfinished Business, The Eternal Cup | by hand | finished sets of matches |
   | World Cup 2027, Career Forecasts | never | dated forecasts, frozen to be scored later |
   | Myth Lab, The Stat Machine | never | a verdict belongs to the matches it was tested on |
 
   Every page shows the day its own matches end. No Monday writes over a forecast or a published test result.
 
   To add a page, give it an entry in `EXTRAS` if it is cheap and says something about players (with `every`, a number of days, if it should come round less often), and in any case a date of its own in `facts()` in `build.py`. `test_refresh.py` fails if a page that isn't rebuilt borrows the site's date.
+- **If Cricsheet says no.** It sometimes answers with a page that checks for automated visitors. The refresh then stops at once, asks nothing more, changes nothing and says so; the workflow shows as failed and the site stays as it was. Don't try to get round it, and don't run it again and again: that is what sets it off. Wait for the next Monday, or do it by hand:
+  1. In your own browser, download from <https://cricsheet.org/downloads/> the JSON files for Tests, ODIs, T20 internationals and the IPL, and the men's files for the ten other leagues. Keep their names: `tests_json.zip`, `odis_json.zip`, `t20s_json.zip`, `ipl_json.zip`, and in a folder `leagues/` inside: `bbl`, `psl`, `cpl`, `sat`, `ilt`, `mlc`, `ntb`, `bpl`, `lpl` and `sma`, each with `_male_json.zip` after it. All fourteen must be there; one that has nothing new can be last week's.
+  2. On an up-to-date `main`, with 4 GB of memory free (about an hour):
+
+     ```sh
+     python scripts/refresh_all.py --local FOLDER
+     python scripts/verify_refresh.py
+     git add -- data ':(glob)*.html' ':(glob)*/index.html'
+     git commit --file .refresh/summary.md --cleanup=verbatim
+     git push
+     ```
 - **`verify_refresh.py`** refuses NaN or Infinity, match counts or latest dates below the last commit's, a failing unit test, and any console error, failed download or blank view in headless Chromium. If Cricsheet really withdraws a match, use `--allow-fewer` (a tick box in the workflow).
 - **`data/refresh.json`** records counts and dates; `build.py` fills the `{{tests.through}}`-style tokens in `src/` from it.
 - **`data/baselines/`** (2.5 MB) freezes what Cricsheet doesn't have: Kaggle scorecards for older Tests and ODIs, Statsguru career figures, the supplemental Afghanistan matches and IPL salaries. `scripts/freeze_baselines.py` made it once and records how; the refresh never needs `raw/`.

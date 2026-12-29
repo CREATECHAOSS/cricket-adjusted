@@ -33,6 +33,7 @@ Garbage time (`v_gt`, used only by the page's Balanced Match Impact)
 """
 import argparse
 import json
+import pickle
 import sys
 from array import array
 from pathlib import Path
@@ -790,10 +791,13 @@ def main(argv=None):
     ap.add_argument('--top', type=int, default=15)
     ap.add_argument('--no-check', action='store_true', help='skip the held-out calibration')
     ap.add_argument('--export', metavar='DIR', help='folder holding wb_ml_<fmt>.json to append wpa to')
+    ap.add_argument('--keep', type=Path, help="leave the IPL's win probabilities here, for ball_matches.py")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding='utf-8')
     for fmt in args.formats:
         result = run(args.raw, fmt, args.top, check=not args.no_check)
+        if args.keep and fmt == 'IPL':
+            args.keep.write_bytes(pickle.dumps((result[0]['m'], result[1], result[0]['wp_before'], result[0]['wp_after'])))
         if args.export:
             export(args.export, fmt, *result)
 

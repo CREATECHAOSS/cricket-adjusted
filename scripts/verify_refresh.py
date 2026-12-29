@@ -104,7 +104,9 @@ def check_stamps():
 
 
 def check_tests(jobs):
-    files = sorted((ROOT / 'scripts').glob('test_*.py'))
+    left = ROOT / '.refresh/left.json'                                    # a page refresh_all.py put back: its old figures may not match the new files they came from, and that mustn't stop the rest
+    left = {Path(f).name for f in json.loads(left.read_text())} if left.exists() else set()
+    files = [f for f in sorted((ROOT / 'scripts').glob('test_*.py')) if f.name not in left]
     env = dict(os.environ, PYTHONUTF8='1', PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='2')
 
     def one(f):
@@ -117,7 +119,7 @@ def check_tests(jobs):
         return n, int(skipped[1]) if skipped else 0, fail
     with ThreadPoolExecutor(jobs) as pool:
         out = list(pool.map(one, files))
-    return [x[2] for x in out if x[2]], f'{sum(x[0] for x in out)} tests in {len(files)} files, {sum(x[1] for x in out)} skipped'
+    return [x[2] for x in out if x[2]], f'{sum(x[0] for x in out)} tests in {len(files)} files, {sum(x[1] for x in out)} skipped' + (f'; left out, as those pages were not rebuilt: {", ".join(sorted(left))}' if left else '')
 
 
 # ---- browser --------------------------------------------------------------------------------------------------------

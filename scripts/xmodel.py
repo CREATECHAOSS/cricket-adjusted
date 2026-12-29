@@ -47,23 +47,25 @@ A = b.copy()                         # all deliveries, for bowlers' runs concede
 
 def ipf(df, target, k, iters=12, factors=('mid', 'bowler', 'batter')):
     """Fit target ~ base[state] * prod(factor levels). Returns frame of fitted factor columns."""
-    f = {c: pd.Series(1.0, index=df[c].unique()) for c in factors}
-    base = df.groupby('state')[target].mean()
+    at, level = {}, {}                                   # each level by its number: looking names up again every time took most of the run
+    for c in ('state', *factors):
+        at[c], level[c] = pd.factorize(df[c], sort=True)
+    f = {c: np.ones(len(level[c])) for c in factors}
+    y = df[target].values
+    total = {c: pd.Series(y).groupby(at[c]).sum().values for c in at}
     for _ in range(iters):
         mult = np.ones(len(df))
         for c in factors:
-            mult *= df[c].map(f[c]).values
+            mult *= f[c][at[c]]
         # base
-        tmp = df[['state']].assign(m=mult, y=df[target].values)
-        g = tmp.groupby('state').agg(y=('y', 'sum'), m=('m', 'sum'))
-        base = g.y / g.m
-        bvals = df.state.map(base).values
+        base = total['state'] / pd.Series(mult).groupby(at['state']).sum().values
+        bvals = base[at['state']]
         for c in factors:
-            exp_wo = bvals * mult / df[c].map(f[c]).values
-            g = pd.DataFrame({'c': df[c].values, 'y': df[target].values, 'e': exp_wo}).groupby('c').agg(y=('y', 'sum'), e=('e', 'sum'))
-            new = (g.y + k) / (g.e + k)
-            mult = exp_wo * df[c].map(new).values / bvals
+            exp_wo = bvals * mult / f[c][at[c]]
+            new = (total[c] + k) / (pd.Series(exp_wo).groupby(at[c]).sum().values + k)
+            mult = exp_wo * new[at[c]] / bvals
             f[c] = new
+    base, f = pd.Series(base, index=level['state']), {c: pd.Series(f[c], index=level[c]) for c in factors}
     return base, f
 
 

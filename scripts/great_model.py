@@ -12,6 +12,7 @@
 4. A small correction from other matches read the same way, which also knows the two sides' earlier results.
 Tests come from The Long Game as they stand.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -263,16 +264,23 @@ def before(g):
     print({y: b.round(2).tolist() for y, b in coef.items()})
 
 
-def around(g, tag='', until=2100, memory=3., folds=3):
-    """Each match read by a model that never saw it, but did see others from the same years: for telling what happened, not what will."""
+def fresh(m):
+    """The years with a match that isn't on the page yet."""
+    have = {r[1] for r in json.loads((HERE.parent / 'data/greatest-matches/index.json').read_text(encoding='utf-8'))['rows']}
+    return sorted({int(y) for c, k, y in zip(m.comp, m.mid, m.year) if f'{c}-{k}' not in have})
+
+
+def around(g, tag='', until=2100, memory=3., folds=3, new=False):
+    """Each match read by a model that never saw it, but did see others from the same years: for telling what happened, not what will.
+    new: only the years with a match the page hasn't got; the rest are left empty."""
     d, m = read(g, tag)
     d, full = d[d.year <= until].reset_index(drop=True), OVERS[g] * 6
     fold = np.random.default_rng(11).integers(0, folds, len(m))[d.m.to_numpy()]
     y, inn, left, edge, year = (d[c].to_numpy() for c in ('won2', 'inn', 'left', 'edge', 'year'))
     n = d.groupby('m').m.transform('size').to_numpy()
-    raw, p = np.empty(len(d)), np.empty(len(d))
+    raw, p = np.full(len(d), np.nan), np.full(len(d), np.nan)
     some = left % 6 == 0
-    for t in np.unique(year):
+    for t in fresh(m) if new else np.unique(year):
         near = np.abs(year - t) <= 4 * memory
         now = year == t
         one = [Model(g, d[(fold != f) & near], t, memory) for f in range(folds)]
@@ -307,6 +315,9 @@ if __name__ == '__main__':
             states(g, '_fresh')
     elif sys.argv[2] == 'before':
         before(sys.argv[1])
+    elif sys.argv[2] == 'new':                                             # what the refresh runs
+        _, p, raw = around(sys.argv[1], new=True)
+        pd.DataFrame(dict(raw=raw, p=p)).astype('float32').to_parquet(OUT / f'{sys.argv[1]}_p.parquet')
     else:
         _, p, raw = around(sys.argv[1], *sys.argv[3:4])
         pd.DataFrame(dict(raw=raw, p=p)).astype('float32').to_parquet(OUT / f"{sys.argv[1]}{''.join(sys.argv[3:4])}_p.parquet")

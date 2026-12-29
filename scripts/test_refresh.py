@@ -49,23 +49,50 @@ class Reply(io.BytesIO):
 
 
 class Download(unittest.TestCase):
-    def fetch(self, body, **headers):
-        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ra.time, 'sleep'), \
-                mock.patch.object(ra.urllib.request, 'urlopen', side_effect=lambda *a, **k: Reply(body, **headers)):
-            got = ra.download('Tests', ra.head('Tests'), Path(tmp))
-            return got, (Path(tmp) / 'tests_json.zip').read_bytes() == body
+    DATE = 'Tue, 22 Dec 2026 05:00:00 GMT'
 
-    def test_size_and_date_are_optional_but_the_zip_must_be_whole(self):
+    def fetch(self, *replies, have=None):
+        """Each reply is an error to raise or (body, headers). Returns what fetch() did, the file afterwards and the requests made."""
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(ra.time, 'sleep'), mock.patch.object(ra.urllib.request, 'urlopen') as ask:
+            ask.side_effect = [r if isinstance(r, Exception) else Reply(r[0], **r[1]) for r in replies]
+            file = Path(tmp) / 'tests_json.zip'
+            if have:
+                file.write_bytes(have)
+                stamp = ra.parsedate_to_datetime(self.DATE).timestamp()
+                ra.os.utime(file, (stamp, stamp))
+            try:
+                got = ra.fetch('Tests', Path(tmp))
+            except (SystemExit, RuntimeError) as e:
+                got = e
+            return got, file.read_bytes() if file.exists() else None, [c.args[0] for c in ask.call_args_list]
+
+    def setUp(self):
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, 'w') as z:
             z.writestr('1.json', '{}' * 500)
-        body = buffer.getvalue()
-        date = 'Tue, 22 Dec 2026 05:00:00 GMT'
-        self.assertEqual(self.fetch(body), (True, True))
-        self.assertEqual(self.fetch(body, Last_Modified=date, Content_Length=str(len(body))), (True, True))
-        for bad, headers in ((body[:600], {}), (b'<html>', {}), (body, dict(Content_Length='99'))):
-            with self.subTest(headers), self.assertRaises(RuntimeError):
-                self.fetch(bad, **headers)
+        self.body = buffer.getvalue()
+
+    def test_size_and_date_are_optional_but_the_zip_must_be_whole(self):
+        for headers in ({}, dict(Last_Modified=self.DATE, Content_Length=str(len(self.body)))):
+            self.assertEqual(self.fetch((self.body, headers))[:2], (True, self.body))
+        for bad, headers in ((self.body[:600], {}), (self.body, dict(Content_Length='99'))):
+            got, file, asked = self.fetch((bad, headers), (bad, headers))
+            self.assertTrue(isinstance(got, RuntimeError) and file is None and len(asked) == 2, headers)
+        self.assertEqual(self.fetch(TimeoutError('slow'), (self.body, {}))[:2], (True, self.body))
+
+    def test_only_a_newer_file_is_sent(self):
+        error = lambda code, kind='text/plain': ra.urllib.error.HTTPError('', code, '', {'Content-Type': kind}, None)
+        got, file, asked = self.fetch(error(304), have=self.body)
+        self.assertEqual((got, file, asked[0].get_header('If-modified-since')), (False, self.body, self.DATE))
+        self.assertIs(self.fetch((self.body, dict(Last_Modified=self.DATE, Content_Length=str(len(self.body)))), have=self.body)[0], False)      # a server that sends it anyway
+
+    def test_a_refusal_is_not_asked_again(self):
+        page = (b'<html><title>One moment, please...</title>', dict(Content_Type='text/html'))
+        for no in (page, *(ra.urllib.error.HTTPError('', code, '', {}, None) for code in (403, 429, 503))):
+            got, file, asked = self.fetch(no, have=self.body)
+            self.assertIsInstance(got, SystemExit)
+            self.assertIn('nothing changed', str(got))
+            self.assertEqual((file, len(asked)), (self.body, 1))
 
 
 class Refresh(unittest.TestCase):
@@ -125,9 +152,9 @@ class Extras(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def run_all(self):
+    def run_all(self, jobs=2):
         with mock.patch('builtins.print'):
-            return ra.Runner(self.root / '.refresh').extras(list(ra.EXTRAS), 'zips')
+            return ra.Runner(self.root / '.refresh', jobs=jobs).extras(list(ra.EXTRAS), 'zips')
 
     def test_a_page_that_fails_goes_back_and_the_rest_go_on(self):
         good, bad = self.run_all()
@@ -138,6 +165,35 @@ class Extras(unittest.TestCase):
         self.assertEqual({p.name: p.read_text() for p in (self.root / 'data').iterdir()},
                          {'good.json': 'new', 'good-more.json': 'new', 'breaks.json': 'old', 'fails.json': 'old'})
         self.assertEqual([p.name for p in (self.root / '.refresh').iterdir() if p.name != 'logs'], ['good'])
+
+    def test_a_step_that_hangs_is_stopped_and_an_unlisted_file_is_named(self):
+        (self.root / 'breaks.py').write_text('import time; time.sleep(60)')
+        ra.EXTRAS['good']['writes'] = ['data/good.json']
+        with mock.patch.object(ra, 'LONGEST', 3):
+            good, bad = self.run_all()
+        self.assertEqual(good, ['good'])
+        self.assertIn('breaks.py failed (exit stopped after 0 minutes)', self.logs(bad, 'breaks'))
+        self.assertIn('good-more.json', self.logs(bad, 'A page'))
+
+    @staticmethod
+    def logs(bad, name):
+        return next(b for b in bad if b.startswith(name))
+
+    def test_what_needs_a_failed_page_goes_back_with_it(self):
+        copy = lambda n: "from pathlib import Path; Path('data/{0}.json').write_text(Path('data/{1}.json').read_text())".format(*n)
+        for n in (('child', 'fails'), ('reader', 'good')):
+            (self.root / 'data' / f'{n[0]}.json').write_text('old')
+            (self.root / f'{n[0]}.py').write_text(copy(n))
+            (self.root / f'test_{n[0]}.py').write_text('')
+            ra.EXTRAS[n[0]] = dict(steps=[f'{n[0]}.py'], tests=f'test_{n[0]}.py', scratch=f'.refresh/{n[0]}', writes=[f'data/{n[0]}.json'], files=[])
+        ra.EXTRAS['child']['needs'], ra.EXTRAS['reader']['after'] = 'fails', ('good', 'breaks')
+        ra.EXTRAS['orphan'] = dict(ra.EXTRAS['child'], needs='breaks', last=True)
+        for jobs in (1, 2):
+            good, bad = self.run_all(jobs)
+            self.assertEqual(good, ['good', 'reader'])                                   # reader waits for breaks, but doesn't need it
+            self.assertEqual([b.split()[0] for b in bad], ['breaks', 'fails', 'child', 'orphan'])
+            self.assertIn('needs fails', self.logs(bad, 'child'))
+            self.assertEqual([(self.root / f'data/{n}.json').read_text() for n in ('child', 'reader')], ['old', 'new'])
 
     def test_without_the_balls_nothing_is_touched(self):
         (self.root / 'balls.py').write_text("raise SystemExit('a bad archive')")

@@ -57,7 +57,7 @@ def three(b, gain):
     return [[int(b['at'].iloc[i]), b.striker.iloc[i], b.bowler.iloc[i], int(b.runs.iloc[i]), int(b.extras.iloc[i]), b.kind.iloc[i], b.out.iloc[i], round(float(b.was.iloc[i]), 1), round(float(b.now.iloc[i]), 1)] for i in j if gain[i] > 0]
 
 
-def white(g, C, add, tops):
+def white(g, C, add, tops, kept=()):
     d, m = read(g)
     d['p'] = pd.read_parquet(OUT / f'{g}_p.parquet').p
     d['up'] = steps(d)
@@ -67,6 +67,8 @@ def white(g, C, add, tops):
     d['n'], e['n'] = d.groupby(k).cumcount(), e.groupby(k).cumcount()
     d = d.merge(e, on=[*k, 'n']).sort_values(['m', 'inn', 'n'], kind='stable').reset_index(drop=True)
     assert (d.tot == d.runs + d.extras).all() and len(d) == len(read(g)[0])
+    d = d[~d.m.isin(np.flatnonzero((m.comp + '-' + m.mid).isin(list(kept))))]              # those stay as published, and have no chances after great_model.py new
+    assert d.p.notna().all()
     d['at'] = d.groupby('m').cumcount()
     code = d.tot.clip(upper=15) | d.wkt * 16 | d.fair * 32
     base = d.up.abs().groupby(d.m).sum()
@@ -181,6 +183,7 @@ def main(only=''):
     for f in DEST.glob('*.json'):
         f.stem in ('nerve', 'test') or f.unlink()
     C, sets, rows, tops = cards(), {}, [], dict(bat=[], bowl=[])
+    seen |= {k for k in kept if tuple(k.split('-', 1)) in C}
     label = labeller([('T20I' if k[0] == 'T20I' else k[0], v['date'], *v['teams'], v['event'], v['stage']) for k, v in C.items() if k[0] in ('TEST', 'ODI', 'T20I')])
     names = was.get('names') or dict(team=[], ground=[], event=[], round=['', 'final', 'semi-final', 'quarter-final'])
     where = {k: {n: i for i, n in enumerate(v)} for k, v in names.items()}
@@ -205,7 +208,7 @@ def main(only=''):
 
     tests(C, add, tops)
     for g in ('ODI', 'T20') if only != 'tests' else ():
-        white(g, C, add, tops)
+        white(g, C, add, tops, kept)
         print(g, len(rows), flush=True)
     usual = {**{g: float(np.mean([r[10] for r in rows if r[0] == g])) for g in GROUPS if any(r[0] == g for r in rows)}, **{g: v for g, v in was.get('usual', {}).items() if only != 'tests' or g != 'TEST'}}
     print(len(rows), 'new matches,', len(seen), 'kept,', len(kept) - len(seen), 'gone from the files', flush=True)

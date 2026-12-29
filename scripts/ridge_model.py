@@ -224,6 +224,7 @@ class Design:
     bat_tail: np.ndarray    # per batter level
     bowl_part: np.ndarray   # per bowler level
     bowl_style: np.ndarray  # per bowler level
+    parts: dict = field(default_factory=dict, repr=False)      # block -> its columns of X, style -> its rows: filled when first asked for
 
 
 def batting_roles(data, batters):
@@ -527,15 +528,19 @@ def fmt_metrics(m):
 
 def contributions(fit, design):
     coef = fit.coef(design.era)
-    return {b: design.X[:, sl] @ coef[sl] for b, sl in design.blocks.items()}, coef
+    if 'match' not in design.parts:                      # cut once: the posterior draws ask 800 times
+        design.parts.update({b: design.X[:, sl] for b, sl in design.blocks.items()})
+    return {b: design.parts[b] @ coef[sl] for b, sl in design.blocks.items()}, coef
 
 
 def style_means(contrib, design, n):
     total = contrib['style_host'] + contrib['style_inn']
     out = {}
     for style in ('Pace', 'Spin'):
-        sel = design.row_style == style
-        out[style] = float(n[sel] @ total[sel] / n[sel].sum()) if sel.any() else 0.
+        if style not in design.parts:
+            design.parts[style] = np.flatnonzero(design.row_style == style)
+        sel = design.parts[style]
+        out[style] = float(n[sel] @ total[sel] / n[sel].sum()) if len(sel) else 0.
     out['Unknown'] = 0.
     return out
 
@@ -579,6 +584,7 @@ def neutral_rates(fit, design, n, role, cache=None):
 def ratings(fit_s, fit_h, design, n, nb_rate, caches=(None, None)):
     """Neutral ratings; the reference (100) is the ball-weighted mean neutral rate of the role."""
     out = {}
+    caches = tuple(c or contributions(f, design) for c, f in zip(caches, (fit_s, fit_h)))
     exposure = np.asarray(design.X.T @ n).ravel()
     for role in ('bat', 'bowl'):
         balls = exposure[design.blocks[role]]
