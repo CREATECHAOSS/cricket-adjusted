@@ -4,8 +4,9 @@
     python scripts/eternal_check.py --final    # the one look; writes data/eternal/check.json
 
 The engine is built from ODIs between full members from July 2015 (when today's fielding limits came in) to the end of 2020. The test is every
-ODI between full members from 2021 on that Greatest Sides gave odds for. Before each match the engine is told the two sides' rating (from
-earlier matches only) and the two elevens with their records up to then. It isn't told the ground, the toss, the pitch or the weather.
+ODI between full members from 2021 on that Greatest Sides gave odds for. Before each match the engine is told what Greatest Sides knew (one side's
+lead over the other from earlier matches only, home edge included) and the two elevens with their records up to then. For A it isn't told who
+bats first; for B to E it is. It is never told the pitch or the weather.
 Matches cut short by rain count for the winner and nowhere else.
 
 A. The winner. Greatest Sides' own odds passed their test (sides_check.py), so they are the mark to match: over the same matches the engine's
