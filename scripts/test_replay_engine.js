@@ -29,8 +29,8 @@ const tests = {
       const m = data.matches[Math.floor(rng() * data.matches.length)], g = game(m), n = Math.floor(rng() * g.balls.length), c = CHANGES[Math.floor(rng() * CHANGES.length)];
       const was = JSON.stringify(g.balls[n].before), live = R.after(g, n, c), r = R.rest(g, n, live, rng);
       assert.strictEqual(JSON.stringify(g.balls[n].before), was, 'the real match was altered');
-      r.innings.forEach((x) => {
-        assert(x.wickets <= 10 && x.balls <= 120, `${m.id} ${n} ${c}`);
+      r.innings.forEach((x, k) => {                          // a real innings can have had a seven-ball over
+        assert(x.wickets <= 10 && x.balls <= Math.max(120, m.totals[k][2]), `${m.id} ${n} ${c}`);
         assert.strictEqual(sum(x.made) + x.extras, x.runs, `${m.id} ${n} ${c}`);
       });
     }

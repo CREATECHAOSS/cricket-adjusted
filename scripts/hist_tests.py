@@ -57,6 +57,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import link_by_name, matches as cricsheet_matches, named  # noqa: E402
+from put_right import cards  # noqa: E402
 
 LAYER = 'Box-score · 1877–{}'                # the year of the latest Test goes in when the files are written
 BADGE = ('Box-score layer: built from scorecards (runs, outs, wickets, runs conceded) for every men\'s Test since 1877. '
@@ -122,6 +123,8 @@ def load_kaggle(path):
     bat = pd.DataFrame(dict(mk='k:' + B['Match ID'].astype(int).astype(str), pid='k:' + B.batsman.astype(int).astype(str),
                             team=B.team, inn=B.innings.astype(int), runs=B.runs.astype(int), balls=B.balls,
                             outs=out.astype(int)))
+    more = pd.DataFrame([dict(mk='k:' + r['match'], pid=r['id'], team=r['team'], inn=r['inn'], runs=r['runs'], balls=float(r['balls']), outs=r['out']) for r in cards('TEST')])
+    bat = pd.concat([bat, more], ignore_index=True)                      # the men who came in for somebody hurt
     bowl = pd.DataFrame(dict(mk='k:' + W['Match ID'].astype(int).astype(str), pid='k:' + W['bowler id'].astype(int).astype(str),
                              team=W.team, inn=W.innings.astype(int), balls=W.balls.astype(float),
                              conc=W.conceded.astype(int), wkts=W.wickets.astype(int)))

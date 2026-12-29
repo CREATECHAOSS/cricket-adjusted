@@ -19,12 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every third-innings declaration in men’s Tests since 2001, with what closing sooner or later was worth. Make the call yourself, then see the odds.">
 <link rel="stylesheet" href="../assets/site.css?v=8df997a0">
-<script>window.CAPTAINS = "../data/captains-call/calls.json?v=bc437752";</script>
+<script>window.CAPTAINS = "../data/captains-call/calls.json?v=d7a54189";</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=870dea72"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -34,9 +34,9 @@
       <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
       <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
-      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a></p>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
       <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
-      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a></p>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
       <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
       <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
@@ -60,8 +60,8 @@
     <div>
       <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
       <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
-      <a href="../captains-call/" aria-current="page">The captain’s call <small>Declare or bat on? Who’d have won the draws?</small></a>
-      <p class="nav-sub"><a href="../captains-call/" aria-current="page">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../watch/" data-in>While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/" aria-current="page">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
       <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
       <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
       <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
@@ -94,7 +94,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/" aria-current="page">Declarations</a><a href="../unfinished/">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
+<nav class="sisters" aria-label="While you watch"><a href="../watch/">The Second Screen</a><a href="../captains-call/" aria-current="page">Declarations</a><a href="../unfinished/">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
@@ -168,7 +168,7 @@
   <header>
     <p class="tc-kicker">The Captain’s Call</p>
     <h1>Declare now, or bat on?</h1>
-    <p class="tc-lead">By our odds, 77% of captains’ declarations cost next to nothing: less than 2 points, where a win is worth 100. That’s from 256 in the third innings of men’s Tests since 2001. Think you’d do better?</p>
+    <p class="tc-lead">By our odds, 77% of captains’ declarations cost next to nothing: less than 2 points, where a win is worth 100. That’s from 258 in the third innings of men’s Tests since 2001. Think you’d do better?</p>
   </header>
 
   <section class="cc-sec" id="play" aria-labelledby="cc-h-play">
@@ -245,7 +245,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 27 November 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 17 December 2026.
 </footer>
 </main>
 </body>

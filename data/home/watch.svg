@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M60 300H910" stroke="#8fa6d8" stroke-width="3" stroke-dasharray="10 10"/>
+<path d="M88 401 L154 362 L221 367 L287 344 L343 314 L409 272 L476 243 L542 293 L589 204 L655 108 L721 184 L787 264 L853 326" fill="none" stroke="#ffb27a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="853" cy="326" r="12" fill="#ffb27a"/>
+<text x="655" y="84" font-size="27" font-weight="600" fill="#ffffff" text-anchor="middle">23 runs ahead</text>
+<text x="60" y="336" font-size="24" font-weight="600" fill="#8fa6d8" text-anchor="start">Even</text>
+<text x="60" y="520" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">Over 5</text>
+<text x="910" y="520" font-size="22" font-weight="600" fill="#ffffff" text-anchor="end">Over 20</text>
+</svg>

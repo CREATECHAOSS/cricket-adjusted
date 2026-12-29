@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Away From Home: how players do on tour</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="How will he do on his next tour?">
+<meta property="og:description" content="Pick a player and a country. And where is it hardest to go?">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/away/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/away.png?v=8ee689da">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How will he do on his next tour: Pick a player and a country. And where is it hardest to go?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Pick a player and a country and see what to expect of him on his next tour, with a range. Which countries are hardest, and does a second tour go better?">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
+<script>window.AWAY = {page: '../data/away/page.json?v=79122894', men: '../data/away/men.json?v=7592f4d6'};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
+      <a href="../twins/" data-in>How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/" aria-current="page">Away from home</a></p>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="How he plays"><a href="../twins/">Cricket Twins</a><a href="../one-cricket/">In other formats</a><a href="../getting-in/">Getting in</a><a href="../away/" aria-current="page">Away from home</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- Away From Home: what a tour does to a player. Drawn by assets/away.js from data/away/ (scripts/away_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.aw{display:flex;flex-direction:column;gap:44px}
+.aw [hidden]{display:none!important}
+.aw-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.aw-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.aw button{font:inherit;color:inherit;cursor:pointer}
+.aw-find{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.aw .aw-find input,.aw .aw-find select{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.aw-chips{display:flex;flex-wrap:wrap;gap:8px}
+.aw-chips button{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.aw-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.aw-hits{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line);max-width:560px}
+.aw-hits button{display:flex;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:12px 4px;border:0;border-bottom:1px solid var(--color-border-line);background:none;text-align:left}
+.aw-hits button:hover{background:var(--accent-soft)}
+.aw-hits small{color:var(--color-fg-muted);font-size:13.5px}
+.aw-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.aw-panel p{margin:0;line-height:1.55;max-width:70ch}
+.aw-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.aw-big{font:600 34px/1.15 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;color:var(--accent)}
+.aw-was{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.aw-was li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 16px;padding:10px 4px;border-bottom:1px solid var(--color-border-line);font-size:15px;font-variant-numeric:tabular-nums}
+.aw-was small{color:var(--color-fg-muted);font-size:13.5px}
+.aw-bars{display:grid;margin:0;padding:0;list-style:none}
+.aw-bars li{display:grid;grid-template-columns:118px minmax(0,1fr) 58px;gap:12px;align-items:center;min-height:36px;font-size:15px}
+.aw-bars i{position:relative;display:block;height:16px;background:linear-gradient(var(--color-border-line),var(--color-border-line)) 50% 0/1px 100% no-repeat}
+.aw-bars i:before{content:'';position:absolute;top:0;bottom:0;left:var(--l);width:var(--w);background:var(--color-fg-muted);border-radius:0 4px 4px 0;opacity:.6}
+.aw-bars .is-hard i:before{background:var(--accent);opacity:1;border-radius:4px 0 0 4px}
+.aw-bars.is-ball .is-hard i:before{border-radius:0 4px 4px 0}
+.aw-bars.is-ball li:not(.is-hard) i:before{border-radius:4px 0 0 4px}
+.aw-bars b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.aw-scroll{overflow-x:auto}
+.aw-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.aw-scroll th,.aw-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.aw-scroll th{font-weight:600}
+.aw-scroll .is-n{text-align:right}
+.aw-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.aw-panel{padding:18px 16px 20px}.aw-big{font-size:28px}.aw-bars li{grid-template-columns:98px minmax(0,1fr) 48px;font-size:14px}.aw-scroll th,.aw-scroll td{padding-right:9px;font-size:13.5px}}
+</style>
+<div class="aw tc" data-theme="editorial">
+  <section class="aw-sec">
+    <p class="tc-eyebrow">Away From Home</p>
+    <h1 class="tc-title">How will he do on his next tour?</h1>
+    <p>A home average can flatter. We took every Test tour since 1950, and ODI tours since 1985, and asked what the next one should bring. Today, a batter going to Australia or South Africa should make about 16% fewer in Tests than on an ordinary tour.</p>
+    <label class="aw-find">Pick a player<input type="search" id="aw-q" autocomplete="off" placeholder="Joe Root"></label>
+    <ul class="aw-hits" id="aw-hits" hidden></ul>
+    <p class="tc-note" id="aw-count" aria-live="polite" hidden></p>
+    <div class="aw-chips" id="aw-kinds" role="group" aria-label="Format, and bat or ball"></div>
+    <div class="aw-chips" id="aw-lands" role="group" aria-label="Where he’s going"></div>
+    <div class="aw-panel" aria-live="polite">
+      <h3 id="aw-who"></h3>
+      <p class="aw-big" id="aw-avg"></p>
+      <p id="aw-range"></p>
+      <p id="aw-why"></p>
+      <ul class="aw-was" id="aw-was"></ul>
+      <p class="tc-note" id="aw-luck" hidden>His past tours there count only as part of his whole record. We tested giving them extra weight, and it didn’t help.</p>
+    </div>
+    <label class="aw-find">How much he plays on the tour<select id="aw-size"></select></label>
+    <p class="tc-note">Players from the leading nations who’ve played in the format in the last two years. It’s what to expect if he’s picked, whether or not a tour is planned.</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Where is it hardest to go?</h2>
+    <p id="aw-say">In Tests, Australia and South Africa are hardest for batters, then India. Bowlers have their worst time in Australia. In ODIs it’s India and South Africa: a wicket there costs a visitor about 28% and 25% more than on an ordinary tour.</p>
+    <div class="aw-chips" id="aw-jobs" role="group" aria-label="Format, and bat or ball"></div>
+    <p class="tc-note" id="aw-key"></p>
+    <ul class="aw-bars" id="aw-bars"></ul>
+    <p class="tc-note">For a visitor, the pitches and the home side can’t be told apart: this is both.</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Does he do better the second time?</h2>
+    <p>In Tests, no. It looks that way, because second-timers average 37.3 and first-timers 35.2. But only the good ones go back. Batters who’d be sent there again had beaten our forecast by 7% the first time, and the rest had missed it by 6%. Set each man against his own record and nothing clear is left: −1% on a first tour, +2% on a second. In ODIs, batters fall about 4% short on their first tour of a country, but knowing that didn’t help a forecast.</p>
+    <p>Has he done well there before? That’s worth almost nothing. A few innings in Australia are mostly luck, and giving them extra weight made none of our four forecasts surely better. They tell you how good he is, but not that the place suits him.</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Has touring got easier?</h2>
+    <p>Not for Test batters. In the 1950s visitors averaged 3% less than the home side in the same matches, and in the 2010s 16% less. The gap has grown by about 2 points every ten years (between 0.3 and 3.2), and most clearly in New Zealand, India, Australia and South Africa. Some of that may simply be home sides getting better. In ODIs there’s no clear change.</p>
+    <div class="aw-scroll"><table><thead><tr><th scope="col">Tests in the</th><th scope="col" class="is-n">Visiting batters, against the home side’s</th><th scope="col" class="is-n">Could be</th></tr></thead><tbody><tr><th scope="row">1950s</th><td class="is-n">−3%</td><td class="is-n">−15% to +10%</td></tr><tr><th scope="row">1960s</th><td class="is-n">−6%</td><td class="is-n">−14% to +2%</td></tr><tr><th scope="row">1970s</th><td class="is-n">−6%</td><td class="is-n">−14% to +4%</td></tr><tr><th scope="row">1980s</th><td class="is-n">−8%</td><td class="is-n">−16% to 0%</td></tr><tr><th scope="row">1990s</th><td class="is-n">−11%</td><td class="is-n">−16% to −5%</td></tr><tr><th scope="row">2000s</th><td class="is-n">−13%</td><td class="is-n">−18% to −7%</td></tr><tr><th scope="row">2010s</th><td class="is-n">−16%</td><td class="is-n">−21% to −10%</td></tr><tr><th scope="row">2020s</th><td class="is-n">−12%</td><td class="is-n">−18% to −4%</td></tr></tbody></table></div>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>We forecast 9,115 tours from what was known the day before, and beat the player’s own average in Tests and ODIs, with bat and ball.</p></summary>
+    <p>We wrote the rule down first and settled our choices on tours that began in even years. Then we marked the odd years, once. Each forecast knew only what had happened before that tour. It had to beat the man’s own average, pulled toward the average player’s, and beat that again with a home and away gap added. It did, in all four.</p>
+    <div class="aw-scroll"><table><thead><tr><th scope="col">Tours in the years kept back</th><th scope="col" class="is-n">Tours</th><th scope="col" class="is-n">Better than his average</th><th scope="col" class="is-n">Better than that with a home and away gap</th><th scope="col" class="is-n">Inside our 8 in 10 range</th></tr></thead><tbody><tr><th scope="row">Test batting</th><td class="is-n">2,272</td><td class="is-n">5.0 (1.7 to 8.3)</td><td class="is-n">4.8 (2.0 to 7.5)</td><td class="is-n">81 in 100</td></tr><tr><th scope="row">Test bowling</th><td class="is-n">1,757</td><td class="is-n">8.9 (4.5 to 13.4)</td><td class="is-n">6.7 (3.1 to 10.5)</td><td class="is-n">80 in 100</td></tr><tr><th scope="row">ODI batting</th><td class="is-n">3,054</td><td class="is-n">4.2 (1.5 to 6.9)</td><td class="is-n">3.8 (1.1 to 6.6)</td><td class="is-n">78 in 100</td></tr><tr><th scope="row">ODI bowling</th><td class="is-n">2,032</td><td class="is-n">11.9 (5.6 to 18.6)</td><td class="is-n">8.9 (3.2 to 14.6)</td><td class="is-n">81 in 100</td></tr></tbody></table></div>
+    <p class="tc-note">Better by: points of log score per 1,000 wickets, with a 95% range. Above 0 is better.</p>
+    <ul class="aw-facts"><li><b>What helped:</b> the country he goes to, in all four. Which side he plays for helped in ODIs, by very little in bowling, and failed in Tests.</li><li><b>What didn’t:</b> his own past record there, and whether it was his first tour or a later one. Both are left out.</li><li><b>The gain is small for one man.</b> A tour is a few innings, and luck swamps it. The forecast is a better guess, with a wide range.</li><li>We also looked at the plain typical miss, which wasn’t in our rule. There we’re clearly better only in Test batting. His own average does better with the ball, because it guesses low and most tours fall below an average that a few big ones lift.</li><li><b>Journeys.</b> Beyond the country itself, few pairs stand out, and none in Test batting. Sri Lanka’s bowlers in India do: wickets cost them 39% more than other visitors in Tests. The others: Australia in Pakistan (Test bowling, +17%); South Africa in England (ODI batting, −19%); South Africa in Australia (ODI bowling, −19%); Australia in the West Indies (ODI bowling, −18%); Sri Lanka in India (ODI bowling, +26%). More is worse for a bowler and better for a batter. About one in ten of such names will be luck.</li><li>The gap by decade is about runs. In Myth Lab, home sides’ edge in results hasn’t clearly grown or shrunk. Both can be true, as that one allows for how strong the sides were.</li><li>A tour here means playing the home side in its own country. Pakistan’s years in the Emirates count as home. Matches in a third country count in a man’s record, but not as tours.</li><li>Batters usually in the top seven, with 10 innings behind them. Bowlers with 1,000 balls. Leading men’s nations only, Tests from 1950 and ODIs from 1985.</li><li>We don’t know who he’ll face, the pitches, his fitness or his age.</li></ul>
+  </details>
+</div>
+<script src="../assets/away.js?v=b6fd6ec0" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../grounds/"><b>How does this ground really play?</b> <small>The Ground Report</small></a><a href="../one-cricket/"><b>How would he bowl in a format he’s never played?</b> <small>One Cricket</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
+</footer>
+</main>
+</body>
+</html>

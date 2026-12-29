@@ -1,0 +1,91 @@
+<!-- Away From Home: what a tour does to a player. Drawn by assets/away.js from data/away/ (scripts/away_page.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.aw{display:flex;flex-direction:column;gap:44px}
+.aw [hidden]{display:none!important}
+.aw-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.aw-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.aw button{font:inherit;color:inherit;cursor:pointer}
+.aw-find{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.aw .aw-find input,.aw .aw-find select{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.aw-chips{display:flex;flex-wrap:wrap;gap:8px}
+.aw-chips button{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.aw-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.aw-hits{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line);max-width:560px}
+.aw-hits button{display:flex;justify-content:space-between;gap:14px;width:100%;min-height:44px;padding:12px 4px;border:0;border-bottom:1px solid var(--color-border-line);background:none;text-align:left}
+.aw-hits button:hover{background:var(--accent-soft)}
+.aw-hits small{color:var(--color-fg-muted);font-size:13.5px}
+.aw-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.aw-panel p{margin:0;line-height:1.55;max-width:70ch}
+.aw-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.aw-big{font:600 34px/1.15 var(--font-anthropic-serif);font-variant-numeric:tabular-nums;color:var(--accent)}
+.aw-was{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.aw-was li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 16px;padding:10px 4px;border-bottom:1px solid var(--color-border-line);font-size:15px;font-variant-numeric:tabular-nums}
+.aw-was small{color:var(--color-fg-muted);font-size:13.5px}
+.aw-bars{display:grid;margin:0;padding:0;list-style:none}
+.aw-bars li{display:grid;grid-template-columns:118px minmax(0,1fr) 58px;gap:12px;align-items:center;min-height:36px;font-size:15px}
+.aw-bars i{position:relative;display:block;height:16px;background:linear-gradient(var(--color-border-line),var(--color-border-line)) 50% 0/1px 100% no-repeat}
+.aw-bars i:before{content:'';position:absolute;top:0;bottom:0;left:var(--l);width:var(--w);background:var(--color-fg-muted);border-radius:0 4px 4px 0;opacity:.6}
+.aw-bars .is-hard i:before{background:var(--accent);opacity:1;border-radius:4px 0 0 4px}
+.aw-bars.is-ball .is-hard i:before{border-radius:0 4px 4px 0}
+.aw-bars.is-ball li:not(.is-hard) i:before{border-radius:4px 0 0 4px}
+.aw-bars b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.aw-scroll{overflow-x:auto}
+.aw-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.aw-scroll th,.aw-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.aw-scroll th{font-weight:600}
+.aw-scroll .is-n{text-align:right}
+.aw-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.aw-panel{padding:18px 16px 20px}.aw-big{font-size:28px}.aw-bars li{grid-template-columns:98px minmax(0,1fr) 48px;font-size:14px}.aw-scroll th,.aw-scroll td{padding-right:9px;font-size:13.5px}}
+</style>
+<div class="aw tc" data-theme="editorial">
+  <section class="aw-sec">
+    <p class="tc-eyebrow">Away From Home</p>
+    <h1 class="tc-title">How will he do on his next tour?</h1>
+    <p>{{AW_LEDE}}</p>
+    <label class="aw-find">Pick a player<input type="search" id="aw-q" autocomplete="off" placeholder="Joe Root"></label>
+    <ul class="aw-hits" id="aw-hits" hidden></ul>
+    <p class="tc-note" id="aw-count" aria-live="polite" hidden></p>
+    <div class="aw-chips" id="aw-kinds" role="group" aria-label="Format, and bat or ball"></div>
+    <div class="aw-chips" id="aw-lands" role="group" aria-label="Where he’s going"></div>
+    <div class="aw-panel" aria-live="polite">
+      <h3 id="aw-who"></h3>
+      <p class="aw-big" id="aw-avg"></p>
+      <p id="aw-range"></p>
+      <p id="aw-why"></p>
+      <ul class="aw-was" id="aw-was"></ul>
+      <p class="tc-note" id="aw-luck" hidden>His past tours there count only as part of his whole record. We tested giving them extra weight, and it didn’t help.</p>
+    </div>
+    <label class="aw-find">How much he plays on the tour<select id="aw-size"></select></label>
+    <p class="tc-note">Players from the leading nations who’ve played in the format in the last two years. It’s what to expect if he’s picked, whether or not a tour is planned.</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Where is it hardest to go?</h2>
+    <p id="aw-say">{{AW_HARD}}</p>
+    <div class="aw-chips" id="aw-jobs" role="group" aria-label="Format, and bat or ball"></div>
+    <p class="tc-note" id="aw-key"></p>
+    <ul class="aw-bars" id="aw-bars"></ul>
+    <p class="tc-note">For a visitor, the pitches and the home side can’t be told apart: this is both.</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Does he do better the second time?</h2>
+    <p>{{AW_AGAIN}}</p>
+    <p>{{AW_OWN}}</p>
+  </section>
+
+  <section class="aw-sec">
+    <h2 class="tc-h2">Has touring got easier?</h2>
+    <p>{{AW_TIME}}</p>
+    <div class="aw-scroll"><table><thead><tr><th scope="col">Tests in the</th><th scope="col" class="is-n">Visiting batters, against the home side’s</th><th scope="col" class="is-n">Could be</th></tr></thead><tbody>{{AW_TENS}}</tbody></table></div>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>We forecast {{AW_TOURS}} tours from what was known the day before, and beat the player’s own average in Tests and ODIs, with bat and ball.</p></summary>
+    <p>{{AW_TEST}}</p>
+    <div class="aw-scroll"><table><thead><tr><th scope="col">Tours in the years kept back</th><th scope="col" class="is-n">Tours</th><th scope="col" class="is-n">Better than his average</th><th scope="col" class="is-n">Better than that with a home and away gap</th><th scope="col" class="is-n">Inside our 8 in 10 range</th></tr></thead><tbody>{{AW_ROWS}}</tbody></table></div>
+    <p class="tc-note">Better by: points of log score per 1,000 wickets, with a 95% range. Above 0 is better.</p>
+    <ul class="aw-facts">{{AW_FACTS}}</ul>
+  </details>
+</div>
+<script src="../assets/away.js" defer></script>

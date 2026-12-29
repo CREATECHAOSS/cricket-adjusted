@@ -16,6 +16,8 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from put_right import put_right
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 OUT = HERE.parent / '.refresh' / 'turning'
@@ -48,7 +50,7 @@ def files():
                 for n in z.namelist():
                     if not n.endswith('.json'):
                         continue
-                    d = json.loads(z.read(n))
+                    d = put_right(n, json.loads(z.read(n)))
                     i, e = d['info'], d['info'].get('event') or {}
                     if i.get('gender') != 'male' or c in ('ODI', 'T20I') and not cup_name(c, e.get('name'), i['dates'][0]):
                         continue

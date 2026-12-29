@@ -903,6 +903,18 @@ def odds(page, shot):
     shot('lists', full_page=True)
 
 
+def away(page, shot):
+    page.wait_for_function("document.getElementById('aw-avg').textContent")
+    shot('top')
+    page.locator('#aw-q').fill('bumrah')
+    page.locator('#aw-hits button').first.click()
+    page.wait_for_function("document.getElementById('aw-who').textContent.includes('Bumrah')")
+    page.locator('#aw-lands button', has_text='England').click()
+    shot('found')
+    page.locator('#aw-jobs button').last.click()
+    shot('all', full_page=True)
+
+
 def turning(page, shot):
     page.locator('#tp-bars li').first.wait_for()
     page.locator('#tp-list button').first.wait_for()
@@ -920,6 +932,18 @@ def turning(page, shot):
     page.locator('#tp-one').select_option(index=5)
     page.locator('#tp-one').scroll_into_view_if_needed()
     shot('one-cup')
+
+
+def unlucky(page, shot):
+    page.locator('#ul-never tr').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#ul-formats button').nth(1).click()
+    page.locator('#ul-q').fill('tendulkar')
+    page.locator('#ul-hits [data-i]').first.click()
+    page.wait_for_timeout(400)
+    page.locator('#ul-man').scroll_into_view_if_needed()
+    shot('tendulkar')
 
 
 def your_age(page, shot):
@@ -971,6 +995,42 @@ def paper(page, shot):
     page.locator('#pp-pick').select_option(index=3)        # a back issue, made afterwards
     page.locator('#pp-after').wait_for()
     shot('back', full_page=True)
+
+
+def watch(page, shot):
+    page.locator('#wa-form').wait_for()
+    shot('form', full_page=True)
+    page.locator('#wa-eg').click()
+    page.locator('#wa-echo-one a, #wa-echo-one b').first.wait_for()
+    shot('chase')
+    shot('chase-all', full_page=True)
+    for k in ('W', '1', '2', '1', '0'):
+        page.locator(f'#wa-keys [data-k="{k}"]').click()
+    assert page.locator('#wa-score').text_content() == '151/5', page.locator('#wa-score').text_content()
+    page.reload()
+    page.locator('#wa-echo-one b').first.wait_for()                     # it kept its place
+    assert page.locator('#wa-score').text_content() == '151/5'
+    page.once('dialog', lambda d: d.accept())
+    page.locator('#wa-new').click()
+    page.locator('#wa-f [data-v="TEST"]').click()
+    page.locator('#wa-a').fill('England')
+    page.locator('#wa-b').fill('Australia')
+    page.locator('#wa-inn [data-v="3"]').click()
+    for k, v in (('r', '180'), ('w', '5'), ('lead', '0'), ('gone', '12')):
+        page.locator(f'#wa-{k}').fill(v)
+    page.locator('#wa-day').select_option('4')
+    page.locator('#wa-go').click()
+    assert page.locator('#wa-err').is_visible()
+    shot('error')
+    page.locator('#wa-lead').fill('120')
+    page.locator('#wa-go').click()
+    page.locator('.wa-odds').wait_for()
+    for k in '0140W00412m':
+        page.locator(f'#wa-keys [data-k="{k}"]').click()
+    shot('test')
+    shot('test-all', full_page=True)
+    page.locator('.know summary').click()
+    shot('know', full_page=True)
 
 
 def echoes(page, shot):
@@ -1100,7 +1160,7 @@ def ask(page, shot):
 
 
 PAGES = {'home': ('', home), 'rivalry': ('rivalry/', rivalry), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'eternal': ('eternal/', eternal), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'unfinished': ('unfinished/', unfinished), '150': ('150/', one_fifty), 'today': ('today/', today), 'belt': ('belt/', belt), 'against-all-odds': ('against-all-odds/', odds), 'turning': ('turning/', turning), 'greatest': ('greatest/', greatest), 'your-age': ('your-age/', your_age), 'higher': ('higher/', higher), 'degrees': ('degrees/', degrees), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'unfinished': ('unfinished/', unfinished), '150': ('150/', one_fifty), 'today': ('today/', today), 'belt': ('belt/', belt), 'against-all-odds': ('against-all-odds/', odds), 'away': ('away/', away), 'turning': ('turning/', turning), 'greatest': ('greatest/', greatest), 'your-age': ('your-age/', your_age), 'unlucky': ('unlucky/', unlucky), 'higher': ('higher/', higher), 'degrees': ('degrees/', degrees), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'watch': ('watch/', watch), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def first(page, shot):

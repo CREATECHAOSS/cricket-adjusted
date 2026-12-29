@@ -24,7 +24,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=870dea72"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -34,9 +34,9 @@
       <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
       <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
-      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a></p>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
       <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
-      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a></p>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
       <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
       <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
@@ -60,8 +60,8 @@
     <div>
       <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
       <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
-      <a href="../captains-call/">The captain’s call <small>Declare or bat on? Who’d have won the draws?</small></a>
-      <p class="nav-sub"><a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
       <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
       <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
       <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
@@ -437,7 +437,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 80 files</td><td class="num"><b>628</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 84 files</td><td class="num"><b>654</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -544,7 +544,9 @@
       <tr><th scope="row"><a href="../echoes/">Echoes</a></th><td>Do the 50 matches most like this one say how it will end?</td><td>Not as well as a plain sum on runs, wickets and overs left. They do look alike in T20s and ODIs, so the page shows them and makes no forecast.</td></tr>
       <tr><th scope="row"><a href="../eternal/">The Eternal Cup</a></th><td>Can a one-day match be played out ball by ball, scorecard and all?</td><td>Nearly. On 377 ODIs it named winners about as well as our odds do, and its totals were right. But it bowled sides out too rarely and its wins by runs were too small. So the cup is played from the odds and shows no scorecards.</td></tr>
       <tr><th scope="row"><a href="../unfinished/">Unfinished Business</a></th><td>Who would have won a drawn Test with one more day?</td><td>Our odds beat plain strength and the usual shares on 203 Tests, but were too timid about who would win, so they broke our rule. With no clock at all they passed, and that is the page.</td></tr>
+      <tr><th scope="row"><a href="../away/">Away From Home</a></th><td>He made runs there last time. Will he again?</td><td>His own record in a country told us nothing that his whole record didn’t, in Tests or ODIs, with bat or ball. The country itself did help, so that’s what the page uses.</td></tr>
       <tr><th scope="row"><a href="../against-all-odds/">Against All Odds</a></th><td>How likely is a great T20 day with both bat and ball?</td><td>Days good with both came less often than we said, so our odds failed in T20 internationals and leagues. In Tests and ODIs they passed, and are on the page.</td></tr>
+      <tr><th scope="row"><a href="../watch/">The Second Screen</a></th><td>Can we give each side’s chance while a T20 is being played?</td><td>Only from 12 balls to 4 balls from the end of a chase. Earlier the side chasing won 2 to 5 points more often than our chances said, so the page says who is ahead in runs instead.</td></tr>
     </tbody>
   </table></div>
 </section>

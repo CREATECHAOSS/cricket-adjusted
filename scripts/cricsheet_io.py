@@ -1,18 +1,19 @@
 """Read Cricsheet match JSON from an extracted folder or straight from the downloaded ZIP archive.
 
-Three things every white-ball script shares live here so they cannot drift apart:
+Four things every white-ball script shares live here so they cannot drift apart:
 
 * `eligible(info, fmt)`: which men's matches the white-ball models use. IPL: all. T20Is and ODIs: both sides ICC full members,
   or any match of an ICC (men's) World Cup, whoever played.
 * `matches(src)`: for a ZIP it also reads the ZIP's twin in a `supplemental` folder beside it (written by
   `load_supplemental.py`: the Afghanistan internationals Cricsheet withholds), so every script sees the same matches.
-* `matches()` also gives each man his own ID where Cricsheet, or our Afghanistan file, has mixed two men (who_is_who.py).
+* `matches()` puts right the results and balls we know to be wrong (put_right.py), and gives each man his own ID where Cricsheet, or our Afghanistan file, has mixed two men (who_is_who.py).
 """
 import glob
 import json
 from pathlib import Path
 from zipfile import ZipFile
 
+from put_right import put_right
 from who_is_who import load as who_is_who, right_ids
 
 FULL_MEMBERS = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
@@ -39,7 +40,7 @@ def eligible(info, fmt):
 def _zip_matches(path):
     with ZipFile(path) as archive:
         for name in sorted(n for n in archive.namelist() if n.endswith('.json')):
-            yield Path(name).stem, right_ids(json.loads(archive.read(name)))
+            yield Path(name).stem, right_ids(put_right(name, json.loads(archive.read(name))))
 
 
 def matches(src, supplemental=True):
@@ -54,7 +55,7 @@ def matches(src, supplemental=True):
         return
     for path in sorted(glob.glob(src + '/*.json')):
         with open(path, encoding='utf-8') as source:
-            yield Path(path).stem, right_ids(json.load(source))
+            yield Path(path).stem, right_ids(put_right(path, json.load(source)))
 
 
 def named():

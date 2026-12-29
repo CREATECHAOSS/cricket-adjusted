@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Second Screen: who is ahead in the match you’re watching?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Watching a match?">
+<meta property="og:description" content="Tap each ball and see who is ahead, what could swing it, and the old match it looks like.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/watch/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/watch.png?v=da997d65">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Watching a match: Tap each ball and see who is ahead, what could swing it, and the old match it looks like.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Type in the score you see, tap each ball, and see who is ahead, what could swing the match next, and the old match it looks most like. Tests, ODIs and T20s.">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
+<script>window.WATCH = {"files": {"T20": "../data/echoes/T20.json?v=aa618c7c", "ODI": "../data/echoes/ODI.json?v=8b3d2773", "rain": "../data/rain/rain.json?v=35710064", "table": "../data/long-game/table.json?v=7d38752a", "check": "../data/watch/check.json?v=fa13f9ae"}, "wicket": {"T20": 0.7, "ODI": 1.0}, "example": "1~T20~T20I~India~South%20Africa~0.0.0.0.0...~144204440W0W00010220040011W401111111101011116011111600x10012211111x10111621101x0161xW1016101111011411110146241x11x0426W4x114W2WN00101401W40010W1014210010401411221041141004111066110W10006[1.1.79.3.58.177..]1111612110610014W0122011464xx06642", "id": "1415755"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/" aria-current="page">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/" aria-current="page">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="While you watch"><a href="../watch/" aria-current="page">The Second Screen</a><a href="../captains-call/">Declarations</a><a href="../unfinished/">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- The Second Screen: a match kept by the reader, ball by ball. assets/watch.js draws, assets/watch-core.js keeps the score and asks The Rain Rule, The Long Game and Echoes.
+     Which chances may be shown: scripts/watch_check.py. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.wa{display:flex;flex-direction:column;gap:28px}
+.wa [hidden]{display:none!important}
+.wa-top{display:grid;gap:10px}.wa-top>*{margin:0}
+.wa p{margin:0;line-height:1.55;max-width:66ch}
+.wa h2{margin:0;font:600 21px/1.25 var(--font-anthropic-serif)}
+.wa button{font-family:var(--font-anthropic-sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wa button:focus-visible,.wa a:focus-visible,.wa input:focus-visible,.wa select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wa-form{display:grid;gap:18px;padding:22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);max-width:660px;box-sizing:border-box;width:100%}
+.wa-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 14px;align-items:end}
+.wa-row label,.wa-form legend{display:block;margin-bottom:6px;font-size:14px;font-weight:600;line-height:1.3}
+.wa-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.wa .wa-form input[type=text],.wa .wa-form input[type=number],.wa .wa-form select{width:100%;height:50px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:9px;background:var(--color-bg);color:var(--color-fg);font:500 18px var(--font-anthropic-sans)}
+.wa .wa-form select{font-size:16px}
+.wa .wa-form [aria-invalid="true"]{border-color:var(--color-bad);border-width:2px}
+.wa-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.wa-seg button{min-height:48px;padding:0 8px;border:1px solid var(--color-border-line);border-radius:9px;background:none;color:var(--color-fg);font-size:15.5px;font-weight:500;overflow-wrap:anywhere}
+.wa-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:650}
+.wa-err{color:var(--color-bad);font-weight:600}
+.wa-acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.wa-main{min-height:52px;padding:0 24px;border:0;border-radius:10px;background:var(--accent);color:var(--color-bg);font-size:17px;font-weight:600}
+.wa-link{min-height:44px;padding:0;border:0;background:none;color:var(--color-fg);font-size:15px;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.wa-live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.wa-live>div{display:grid;gap:26px;min-width:0}
+.wa-board{display:grid;gap:4px}
+.wa-board .wa-who{font-size:16px;font-weight:600}
+.wa-board b{font:600 clamp(52px,9vw,76px)/1 var(--font-anthropic-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wa-board .wa-where{font-size:18px}
+.wa-over{color:var(--color-fg-muted);font-size:15px;font-variant-numeric:tabular-nums}
+.wa-say{display:grid;gap:10px;padding:18px 20px;border:1px solid var(--accent);border-radius:14px;background:var(--color-panel)}
+.wa-say .wa-big{font:600 clamp(25px,4.6vw,33px)/1.18 var(--font-anthropic-serif)}
+.wa-say p:not(.wa-big){font-size:16px}
+.wa-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:12px;margin:0}
+.wa-odds div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.wa-odds dt{font-size:14px;line-height:1.3;color:var(--color-fg-muted);overflow-wrap:anywhere}
+.wa-odds dd{margin:0;font:600 clamp(26px,5.6vw,38px)/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.wa-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.wa-bar i{min-width:0;background:var(--c)}
+.wa-note{font-size:14px!important;color:var(--color-fg-muted)}
+.wa-sec{display:grid;gap:10px}
+.wa-sec svg{display:block;width:100%;height:auto;overflow:visible}
+.wa-sec svg text{font:500 12.5px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.wa-sec .grid{stroke:var(--cds-chart-grid)}.wa-sec .zero{stroke:var(--color-fg-muted);stroke-dasharray:4 4}
+.wa-sec .band{fill:var(--accent-soft)}
+.wa-sec .ln{fill:none;stroke-width:2.75;stroke-linejoin:round;stroke-linecap:round}
+.wa-swing{list-style:none;margin:0;padding:0}
+.wa-swing li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:11px 0;border-top:1px solid var(--color-border-line);font-size:16px;line-height:1.35}
+.wa-swing b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.wa-pad{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--color-border-line);background:var(--color-bg);display:grid;gap:8px}
+.wa-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:560px;margin:0 auto}
+.wa-keys button,.wa-turn button{min-height:58px;padding:0 4px;border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);color:var(--color-fg);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.wa-keys .is-word{font-size:14.5px;line-height:1.15}
+.wa-keys .is-wicket{border-color:var(--accent);background:var(--accent);color:var(--color-bg);font-size:16px}
+.wa-keys .is-wide{grid-column:span 2}
+.wa-keys button:active{transform:scale(.96)}
+.wa-keys button:disabled{opacity:.4;cursor:default}
+.wa-turn{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:560px;margin:0 auto}
+.wa-turn button{flex:1 1 150px;font-size:16.5px;padding:0 12px}
+.wa-turn .wa-main{color:var(--color-bg);background:var(--accent);border-color:var(--accent)}
+.wa-how{display:grid;gap:8px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+.wa-wide{overflow-x:auto;margin-top:16px}
+.wa-wide table{border-collapse:collapse;font-size:14.5px;min-width:560px}
+.wa-wide th,.wa-wide td{padding:9px 14px 9px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+@media (max-width:860px){
+.wa{gap:22px}
+.wa-live{grid-template-columns:minmax(0,1fr);gap:22px}
+.wa-form{padding:18px 16px}
+.wa.is-on .wa-top .tc-title,.wa.is-on .wa-top .tc-lede{display:none}
+}
+@media (prefers-reduced-motion:reduce){.wa-keys button:active{transform:none}}
+</style>
+<div class="wa tc" data-theme="editorial" id="wa">
+  <header class="tc-masthead wa-top">
+    <p class="tc-eyebrow">The Second Screen</p>
+    <h1 class="tc-title">Watching a match? Keep this open</h1>
+    <p class="tc-lede">Type in the score you see, then tap each ball. We’ll tell you who is ahead, what could swing it next, and which old match it looks like.</p>
+  </header>
+  <noscript><p>This page needs JavaScript to keep your score.</p></noscript>
+
+  <form class="wa-form" id="wa-form" novalidate hidden>
+    <fieldset><legend>What are you watching?</legend><div class="wa-seg" id="wa-f"><button type="button" data-v="T20">T20</button><button type="button" data-v="ODI">ODI</button><button type="button" data-v="TEST">Test</button></div></fieldset>
+    <div class="wa-row" id="wa-comp"><div><label for="wa-c">Which T20?</label><select id="wa-c"></select></div></div>
+    <div class="wa-row"><div><label for="wa-a">One side</label><input id="wa-a" type="text" maxlength="24" autocomplete="off" placeholder="India"></div><div><label for="wa-b">The other side</label><input id="wa-b" type="text" maxlength="24" autocomplete="off" placeholder="Australia"></div></div>
+    <fieldset><legend>Who is batting?</legend><div class="wa-seg" id="wa-bat"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div></fieldset>
+    <fieldset><legend>Which innings of the match?</legend><div class="wa-seg" id="wa-inn"></div></fieldset>
+    <div class="wa-row">
+      <div><label for="wa-r">Runs</label><input id="wa-r" type="number" inputmode="numeric" min="0" autocomplete="off"></div>
+      <div><label for="wa-w">Wickets down</label><input id="wa-w" type="number" inputmode="numeric" min="0" max="10" autocomplete="off"></div>
+      <div id="wa-overs-box"><label for="wa-overs">Overs gone</label><input id="wa-overs" type="number" inputmode="decimal" step="0.1" min="0" autocomplete="off"></div>
+      <div id="wa-t-box"><label for="wa-t">Runs to win (the target)</label><input id="wa-t" type="number" inputmode="numeric" min="1" autocomplete="off"></div>
+    </div>
+    <div class="wa-row" id="wa-lead-box">
+      <div id="wa-way-box"><label for="wa-way">In the match they are</label><select id="wa-way"><option value="behind">Behind by</option><option value="ahead">Ahead by</option></select></div>
+      <div><label for="wa-lead" id="wa-lead-name">Runs</label><input id="wa-lead" type="number" inputmode="numeric" min="0" autocomplete="off"></div>
+    </div>
+    <div class="wa-row" id="wa-time">
+      <div><label for="wa-day">Day</label><select id="wa-day"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label for="wa-session">Session</label><select id="wa-session"><option value="1">Morning</option><option value="2">Afternoon</option><option value="3">Evening</option></select></div>
+      <div><label for="wa-gone">Overs this session</label><input id="wa-gone" type="number" inputmode="numeric" min="0" max="40" autocomplete="off" placeholder="0"></div>
+    </div>
+    <p class="wa-err" id="wa-err" role="alert" hidden></p>
+    <div class="wa-acts"><button class="wa-main" type="submit" id="wa-go">Start</button><button class="wa-link" type="button" id="wa-back" hidden>Keep the score as it was</button><button class="wa-link" type="button" id="wa-eg">Show me with a real match</button></div>
+    <p class="wa-note" id="wa-fix">Lost count, or missed an over? Type the score again here any time.</p>
+  </form>
+
+  <section class="wa-live" id="wa-live" hidden aria-label="The match">
+    <div>
+      <div class="wa-board"><span class="wa-who" id="wa-who"></span><b id="wa-score"></b><span class="wa-where" id="wa-where"></span><span class="wa-over" id="wa-last"></span></div>
+      <div class="wa-say" id="wa-say" role="status"></div>
+      <div class="wa-acts"><button class="wa-link" type="button" id="wa-edit">Correct the score</button><button class="wa-link" type="button" id="wa-share">Share this match</button><button class="wa-link" type="button" id="wa-new">New match</button></div>
+      <p class="wa-note" id="wa-told" role="status" hidden></p>
+    </div>
+    <div>
+      <section class="wa-sec" id="wa-line" hidden><h2 id="wa-line-name"></h2><div id="wa-svg"></div><p class="wa-note" id="wa-line-note"></p></section>
+      <section class="wa-sec" id="wa-swing" hidden><h2>What would swing it most?</h2><p class="wa-note" id="wa-swing-note"></p><ul class="wa-swing" id="wa-swings"></ul></section>
+      <section class="wa-sec" id="wa-echo" hidden><h2>The past match most like it</h2><p id="wa-echo-one"></p><p id="wa-echo-all"></p><p class="wa-note">Look-alikes show what has happened from here. They aren’t a forecast. <a id="wa-echo-link" href="../echoes/">See all 50</a></p></section>
+    </div>
+  </section>
+
+  <div class="wa-pad" id="wa-pad" hidden>
+    <div class="wa-keys" id="wa-keys" role="group" aria-label="Add a ball"></div>
+    <div class="wa-turn" id="wa-turn" hidden></div>
+  </div>
+
+  <details class="know"><summary><h2>How we know</h2><p>Only sums that passed a test on matches they had never seen. The page doesn’t know who is playing, the pitch or the weather.</p></summary>
+    <ul class="wa-how">
+      <li><b>Nothing here is live.</b> We have no feed of scores. You are the scorer, and your match stays on your phone unless you share it.</li>
+      <li><b>Tests.</b> The chances are <a href="../long-game/#try">The Long Game’s</a>, for two level sides on an ordinary pitch. Time is counted as 90 overs a day, less what weather usually takes. If rain has cost overs, correct the score and give the real day and session.</li>
+      <li><b>T20 first innings.</b> The likely total is <a href="../rain/">The Rain Rule’s</a>. The range held eight times in ten over 2,757 matches from 2022 to 2026. We start after five overs, where its test started.</li>
+      <li><b>T20 chases.</b> “Runs ahead” is measured from the point where the chase is an even match. In its test that called 85 of 100 winners rightly, against 79 for run rate.</li>
+      <li><b>Why a T20 chase has chances only in the last two overs.</b> We checked them ball by ball. Earlier in a chase the side batting second won 2 to 5 points more often than our chances said, so we don’t show them. For the last three balls they were wrong again (they gave a side wanting one run from one ball only 76%), so they stop there.</li>
+      <li><b>ODIs.</b> No live chance or total of ours has passed its test, so you get the look-alikes only.</li>
+      <li><b>Look-alikes</b> are <a href="../echoes/">Echoes’</a>: the same over, with the closest runs and wickets. Too few old Tests look alike, so there are none for Tests. There’s no likely total for a Test innings either: we have none that was tested.</li>
+      <li><b>Cut short by rain?</b> This page counts full matches only. <a href="../rain/">The Rain Rule</a> can work out a new T20 target.</li>
+    </ul>
+    <div class="wa-wide"><table><thead><tr><th scope="col">T20 chance, checked on 2022 to 2026</th><th scope="col">Chasers won more often than said by</th><th scope="col">Shown?</th></tr></thead><tbody><tr><th scope="row">First innings, from the 5th over</th><td>3.0 (0.8 to 5.0)</td><td>No</td></tr><tr><th scope="row">Chase, 61 to 120 balls left</th><td>4.7 (2.8 to 6.5)</td><td>No</td></tr><tr><th scope="row">Chase, 31 to 60 left</th><td>2.4 (0.8 to 3.8)</td><td>No</td></tr><tr><th scope="row">Chase, 13 to 30 left</th><td>1.7 (0.2 to 3.2)</td><td>No</td></tr><tr><th scope="row">Chase, 1 to 12 left</th><td>1.4 (−0.3 to 2.8)</td><td>Yes, but not the last three balls</td></tr></tbody></table></div>
+    <p class="wa-note" style="margin-top:10px">In points out of 100, with 99% ranges. The rule was written down before we looked.</p>
+  </details>
+</div>
+<script src="../assets/rain-engine.js?v=8baeed37"></script>
+<script src="../assets/long-game-core.js?v=d4b45940"></script>
+<script src="../assets/echoes-core.js?v=a002a790"></script>
+<script src="../assets/watch-core.js?v=d2eb8385"></script>
+<script src="../assets/watch.js?v=0904a747"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../echoes/"><b>When has this happened before?</b> <small>Echoes</small></a><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

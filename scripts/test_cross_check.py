@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from cricsheet_io import link_by_name, namesakes  # noqa: E402
 import packed  # noqa: E402
+import put_right  # noqa: E402
 import pandas as pd  # noqa: E402
 
 BOX = {'test': 'tests/hist_tests_box.json', 'odi': 'white-ball/hist_odi_box.json'}
@@ -61,6 +62,8 @@ class Totals(unittest.TestCase):
                 who[n].append(pid)
             for m in d['men']:
                 got = [(pid, *upto(fmt, pid, d['meta']['through'])) for pid in who[m[0]]]
+                if d['meta'].get('corrected', '') < '2026-12-29':          # frozen before the missing innings were put back
+                    got = [(g[0], g[1], g[2] - sum(r['runs'] for r in put_right.cards('TEST' if fmt == 'test' else 'ODI') if r['id'] == g[0]), g[3]) for g in got]
                 got = [g for g in got if g[2] == m[5][-1] and (g[1] <= m[10] <= caps()[g[0]] if fmt == 'test' else g[1] == m[10])]
                 self.assertTrue(got, (fmt, m[0], m[5][-1], m[10]))
 

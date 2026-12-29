@@ -17,14 +17,14 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Which match had the most drama: Both sides’ chances after every ball of 9,000 matches.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Both sides’ chances after every ball of 9,349 Tests, ODIs and T20s: the biggest swings, the greatest escapes, the balls that decided them, and who stands up when it matters.">
+<meta name="description" content="Both sides’ chances after every ball of 9,356 Tests, ODIs and T20s: the biggest swings, the greatest escapes, the balls that decided them, and who stands up when it matters.">
 <link rel="stylesheet" href="../assets/site.css?v=8df997a0">
-<script>window.GREAT = {"sets": "../data/greatest-matches/", "v": "76a0a5ae", "index": "../data/greatest-matches/index.json?v=9cf2ca3d", "nerve": "../data/greatest-matches/nerve.json?v=ecccc772"};</script>
+<script>window.GREAT = {"sets": "../data/greatest-matches/", "v": "1bd04436", "index": "../data/greatest-matches/index.json?v=1d4db16a", "nerve": "../data/greatest-matches/nerve.json?v=ecccc772"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=870dea72"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -34,9 +34,9 @@
       <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
       <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
-      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a></p>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
       <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
-      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a></p>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
       <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
       <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
@@ -60,8 +60,8 @@
     <div>
       <a href="../greatest-matches/" aria-current="page">Great matches <small>Which had the most drama, and what turned them?</small></a>
       <p class="nav-sub"><a href="../greatest-matches/" aria-current="page">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
-      <a href="../captains-call/">The captain’s call <small>Declare or bat on? Who’d have won the draws?</small></a>
-      <p class="nav-sub"><a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
       <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
       <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
       <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
@@ -171,7 +171,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Greatest Matches · Men’s Tests, ODIs and T20s</p>
     <h1 class="tc-title">Which match had the most drama?</h1>
-    <p class="tc-lede">Both sides’ chances after every ball of 9,349 matches since 2001. Pick one and drag through it. Watching a match now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
+    <p class="tc-lede">Both sides’ chances after every ball of 9,356 matches since 2001. Pick one and drag through it. Watching a match now? <a href="../watch/">Keep its score</a> and see who is ahead.</p>
   </header>
   <p class="tc-vh" id="gm-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="gm-wait">Loading the matches…</p>
@@ -250,7 +250,7 @@
         <li><b>Swing measures movement, not occasion.</b> A quiet league match counts like a World Cup final. Nothing here knows about crowds, rivalry or what was at stake.</li>
         <li><b>Swing</b> is every move of the chances added up, divided by the average match of that format. Tests are added up over by over.</li>
         <li><b>The chances know</b> the score, wickets, balls left, what the ground usually gives, and both sides’ earlier results. They don’t know who is batting, who is bowling, the weather or the dew.</li>
-        <li><b>Left out:</b> 914 T20s and ODIs cut by rain, abandoned or never finished. ODIs before 2002 aren’t here, nor is anything with Afghanistan, whose matches our source withholds. T20s are internationals between full members and 11 leagues.</li>
+        <li><b>Left out:</b> 916 T20s and ODIs cut by rain, abandoned or never finished. ODIs before 2002 aren’t here, nor is anything with Afghanistan, whose matches our source withholds. T20s are internationals between full members and 11 leagues.</li>
         <li><b>A Super Over</b> isn’t drawn. The match is told as the tie it was.</li>
         <li><b>A ball’s credit</b> goes to the batter and the bowler, even when a catch or a misfield did it.</li>
       </ul>

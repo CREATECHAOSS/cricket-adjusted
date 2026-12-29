@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M500 30V530" stroke="#8fa6d8" stroke-width="2" opacity=".6"/>
+<rect x="324" y="32" width="176" height="32" rx="5" fill="#ffb27a"/>
+<text x="516" y="58" font-size="27" font-weight="600" fill="#ffffff" text-anchor="start">Australia</text>
+<rect x="333" y="82" width="167" height="32" rx="5" fill="#ffb27a"/>
+<text x="516" y="108" font-size="27" font-weight="600" fill="#ffffff" text-anchor="start">South Africa</text>
+<rect x="373" y="132" width="127" height="32" rx="5" fill="#8fa6d8"/>
+<text x="516" y="158" font-size="27" font-weight="600" fill="#ffffff" text-anchor="start">India</text>
+<rect x="470" y="182" width="30" height="32" rx="5" fill="#8fa6d8"/>
+<text x="516" y="208" font-size="27" font-weight="600" fill="#ffffff" text-anchor="start">England</text>
+<rect x="479" y="232" width="21" height="32" rx="5" fill="#8fa6d8"/>
+<text x="516" y="258" font-size="27" font-weight="600" fill="#ffffff" text-anchor="start">West Indies</text>
+<rect x="500" y="282" width="11" height="32" rx="5" fill="#8fa6d8"/>
+<text x="484" y="308" font-size="27" font-weight="600" fill="#ffffff" text-anchor="end">New Zealand</text>
+<rect x="500" y="332" width="103" height="32" rx="5" fill="#8fa6d8"/>
+<text x="484" y="358" font-size="27" font-weight="600" fill="#ffffff" text-anchor="end">Sri Lanka</text>
+<rect x="500" y="382" width="112" height="32" rx="5" fill="#8fa6d8"/>
+<text x="484" y="408" font-size="27" font-weight="600" fill="#ffffff" text-anchor="end">Pakistan</text>
+<rect x="500" y="432" width="130" height="32" rx="5" fill="#8fa6d8"/>
+<text x="484" y="458" font-size="27" font-weight="600" fill="#ffffff" text-anchor="end">Bangladesh</text>
+<rect x="500" y="482" width="330" height="32" rx="5" fill="#8fa6d8"/>
+<text x="484" y="508" font-size="27" font-weight="600" fill="#ffffff" text-anchor="end">Zimbabwe</text>
+</svg>
