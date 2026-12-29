@@ -222,10 +222,10 @@ def main(DAYS=DAYS, to='page'):
                     i = bisect_left(A[j], now + 1)
                     if i < len(A[j]) and len(A[j]) - i <= TOP:
                         nxt = A[j][i]
-                        goals.append(['place', nxt + 1, len(A[j]) - bisect_left(A[j], nxt + 1) + 1, [name(q) for q in by_total[j][nxt]][:3]])
+                        goals.append(['place', nxt + 1, len(A[j]) - bisect_left(A[j], nxt + 1) + 1, some(name(q) for q in by_total[j][nxt])])
                     n, holders = best[t, j]
                     if p not in holders:
-                        goals.append(['side', now + n + 1 - own[j], n, [name(q) for q in holders]])
+                        goals.append(['side', now + n + 1 - own[j], n, some(name(q) for q in holders)])
                 out = []
                 for g in goals:
                     need = g[1] - now
@@ -269,6 +269,12 @@ def main(DAYS=DAYS, to='page'):
     return page
 
 
+def some(names):
+    """Three names at most, and how many others."""
+    n = sorted(names)
+    return n if len(n) < 4 else [*n[:2], f'{len(n) - 2} others']
+
+
 def year_before(day):
     return str(datetime.date.fromisoformat(day) - datetime.timedelta(365))
 
@@ -286,5 +292,23 @@ def pairs_on(fmt, who, cut):
     return out | {(d['info']['dates'][0], frozenset(d['info']['teams'])) for _, d in every_match(root() / FILES[fmt]) if d['info'].get('gender') == 'male'}
 
 
+def picture(page):
+    """The home page's picture: five men nearest to a round number of runs, each bar nearly at its line."""
+    near, seen = [], set()
+    for m in page['men']:
+        g = next((g for g in m[10] if g[0] == 'round'), None)
+        if g and m[4] == 'runs' and not m[9] and m[0] not in seen and len(near) < 5:
+            near.append((m[0], m[5], g[1]))
+            seen.add(m[0])
+    parts = [f'<path d="M800 50V470" stroke="{SOFT}" stroke-width="3" stroke-dasharray="8 8"/>']
+    for i, (n, now, at) in enumerate(near):
+        y = 60 + 84 * i
+        parts += [f'<rect x="60" y="{y + 32}" width="{740 * now / at:.0f}" height="26" rx="5" fill="{PEACH}"/>', text(60, y + 20, n, 26), text(815, y + 54, f'{at:,}', 26)]
+    return svg(parts)
+
+
 if __name__ == '__main__':
-    main(*([int(sys.argv[1]), sys.argv[2]] if len(sys.argv) > 2 else []))                       # days and a name: a trial with a longer "just happened"
+    trial = len(sys.argv) > 2                                                            # days and a name: a trial with a longer "just happened"
+    P = main(*([int(sys.argv[1]), sys.argv[2]] if trial else []))
+    if not trial:
+        (ROOT / 'data/home/reach.svg').write_text(picture(P), encoding='utf-8', newline='\n')

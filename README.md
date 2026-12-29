@@ -22,6 +22,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Away From Home** (`away/`): pick a player and a country and see what to expect of him on his next tour, with a range. Where it's hardest to go, and whether a second tour goes better.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
+- **Within Reach** (`reach/`): the round numbers, places and records that men now playing are closest to, in their own recent matches, by side; and what has just happened. Arithmetic, not a forecast.
 - **The Race** (`race/`): up to six men's careers climbing side by side, by date, age or innings, with a play button; and who led the world in Test and ODI runs, hundreds and wickets on any day.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
@@ -246,6 +247,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `away_data.py`, `away_model.py`, `away_page.py` (+ `test_away.py`, `test_away.js`) | `data/away/`: the choices (`choices.json`), the test (`check.json`, looked at once), the countries (`page.json`) and today's players with their past tours (`men.json`). By hand (below) |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
+| `reach.py`, `reach_check.py` (+ `test_reach.py`) | `data/reach/page.json`: the marks men now playing are closest to, and those just reached. Weekly, after Ask Cricket; the second program makes the whole page again |
 | `race.py`, `race_check.py` (+ `race_try.js`, `test_race.py`) | `data/race/`: every leading man's innings by format, each change of the world lead, and the closest races. Weekly, after Ask Cricket; the second program counts it again |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
@@ -2209,6 +2211,23 @@ On the practice years, 2019 to 2021, both failed: slopes 0.42 and −0.06.
 python scripts/heavy.py --need 1.8 scripts/order_fit.py 2016 2026      # every fall of a wicket, in .refresh/order
 python scripts/heavy.py scripts/order_check.py                         # the practice years; --final wrote data/order/check.json, --after wrote after.json
 python -m unittest discover -s scripts -p "test_order.py"
+```
+
+## Within Reach
+
+`reach/`: which milestones and records are men now playing closing in on? It adds up and divides once; nothing is forecast. The rules were set before any name was looked at and are at the top of `scripts/reach.py`. Career Forecasts gives odds for round numbers of runs; this page covers hundreds, wickets, catches, matches, places and side records too, and links there for the odds.
+
+- **How near** is what a man needs over what he made a match in his last 20 matches of the format. Marks up to 10 matches away are shown.
+- **Missing matches decide who is in.** `data/belt/added.json` lists every match our files lack, by official number. In Tests and ODIs a mark is shown only if it's further off than the matches the man may have played that we lack, and it's marked †. In T20Is any such match leaves him out, which on 30 December 2026 left out 270 men. Afghanistan's men are left out of everything.
+- **Keep `added.json` up to date.** Official numbers past its `checked` count that nobody has are counted against every side in Tests and ODIs, so marks drop out until somebody looks. For T20Is the page shows a warning.
+- **Retirements** aren't in our files. Men who haven't played the format for six months are listed apart.
+
+**Two programs.** `reach.py` starts from the box scores and the T20I archive, `reach_check.py` from Ask Cricket's tables and The Belt's list by number. Each makes the whole page and every row must agree. Elevens and catches have one source, which both read; `test_reach.py` holds a few known career totals against it.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/reach.py          # after ask_data.py; data/reach and the home picture
+python scripts/heavy.py --need 1.5 scripts/reach_check.py    # the second count
+python scripts/heavy.py --need 1.5 scripts/test_reach.py
 ```
 
 ## The Race

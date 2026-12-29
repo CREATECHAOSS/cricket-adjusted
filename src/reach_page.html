@@ -1,0 +1,68 @@
+<!-- Within Reach: what men now playing are closest to. Drawn by assets/reach.js from data/reach/page.json (scripts/reach.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.wr{display:flex;flex-direction:column;gap:44px}
+.wr [hidden]{display:none!important}
+.wr-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.wr-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.wr button{font:inherit;color:inherit;cursor:pointer}
+.wr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wr-chips button,.wr-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.wr-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wr-more{align-self:flex-start}
+.wr-pick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
+.wr-pick select{height:44px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.wr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.wr-list>li{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);min-width:0}
+.wr-list h3{margin:0;font:600 19px/1.3 var(--font-anthropic-serif)}
+.wr-list h3 a{display:inline-block;padding:4px 0}
+.wr-list h3 span{font:400 13.5px var(--font-anthropic-sans);color:var(--color-fg-muted)}
+.wr-goals{display:grid;gap:5px;margin:0;padding:0;list-style:none;line-height:1.45;font-size:15.5px}
+.wr-list p{margin:0;font-size:13.5px;line-height:1.5;color:var(--color-fg-muted)}
+.wr-news{display:grid;gap:0;margin:0;padding:0;list-style:none;max-width:76ch}
+.wr-news li{padding:10px 0;border-bottom:1px solid var(--color-border-line);line-height:1.5}
+.wr-when{display:block;font-size:13px;color:var(--color-fg-muted)}
+.wr-box summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.wr-box p{max-width:68ch;line-height:1.55}
+.wr-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+</style>
+<div class="wr tc" data-theme="editorial">
+  <section class="wr-sec">
+    <p class="tc-eyebrow">Within Reach</p>
+    <h1 class="tc-title">Who’s about to reach what?</h1>
+    <p>The round numbers, places and records that men now playing are closest to, counted in their own recent matches.</p>
+    <p><b>This is simple arithmetic, not a forecast.</b> It takes what a man has made a match lately and asks how many more he’d need. It doesn’t know if he’ll be picked, or how he’ll play. For real odds on career runs, see <a href="../careers/">Career Forecasts</a>.</p>
+    <p class="tc-note" id="wr-last"></p>
+    <p class="tc-note" id="wr-warn" hidden></p>
+    <label class="wr-pick">Side<select id="wr-side"><option value="">Every side</option></select></label>
+    <div class="wr-chips" id="wr-formats" role="group" aria-label="Format"></div>
+    <div class="wr-chips" id="wr-kinds" role="group" aria-label="What to count"></div>
+    <p class="tc-note" id="wr-count" role="status">Loading…</p>
+    <ul class="wr-list" id="wr-list"></ul>
+    <button type="button" class="wr-more" id="wr-more" hidden>Show more</button>
+    <p class="tc-note">† Our files lack a few of his side’s matches that he may have played in, so he may be a little nearer. If he could already be there, we leave the mark out.</p>
+    <details class="wr-box" id="wr-quiet-box" hidden><summary id="wr-quiet-n">Not seen lately</summary><p>These men haven’t played the format for {{WR_QUIET}} months. Some may have retired, which our files don’t say.</p><ul class="wr-list" id="wr-quiet"></ul></details>
+  </section>
+
+  <section class="wr-sec">
+    <h2 class="tc-h2">Just happened</h2>
+    <p id="wr-news-say"></p>
+    <ul class="wr-news" id="wr-news"></ul>
+    <p class="tc-note" id="wr-none" hidden>Nothing here with these choices.</p>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>It’s counting and one division. Two separate programs make the whole page and agree on every line.</p></summary>
+    <ul class="wr-facts">
+      <li>Men’s Tests, ODIs and T20Is, for anyone who has played the format in the last {{WR_MONTHS}} months for a full member side.</li>
+      <li>The round numbers are every 1,000 runs, 5 hundreds, 50 wickets, 50 catches and 50 matches. Places are in the world’s first {{WR_TOP}}. A side’s record counts only what a man did for that side.</li>
+      <li>His usual rate is what he made a match in his last {{WR_RECENT}} matches of that format, or in all of them if he has played fewer. Under {{WR_FEWEST}} matches, he isn’t listed. Matches he was picked for but didn’t bat or bowl in count too.</li>
+      <li>A mark is shown if it’s up to {{WR_FAR}} matches away at that rate.</li>
+      <li><b>Afghanistan’s men aren’t here.</b> Cricsheet doesn’t publish their matches, and we have only some of them, so their totals would be wrong.</li>
+      <li><b>Few T20I marks are here.</b> A man is left out if his side has played any T20I we lack in his time, most often against Afghanistan. That rules out most men, whole sides among them. We give no T20I places or records either.</li>
+      <li>Every official match has a number, so we know which ones we lack.</li>
+      <li>A wicketkeeper’s stumpings aren’t catches, and aren’t counted.</li>
+      <li>See also: <a href="../records/">The Record Book</a> for the chance that a record falls, and <a href="../race/">The Race</a> to watch two careers climb.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/reach.js" defer></script>
