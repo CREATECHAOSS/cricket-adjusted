@@ -673,7 +673,7 @@
           <div hidden><select class="dash-select" data-draw="ps_pick" aria-label="Batter for the bowling-type breakdown"></select></div>
           <div class="tc-chart tc-short dash-skeleton" id="ps-strip" data-draw="ps_strip"></div>
         </div>
-        <p class="tc-note hub-miss" data-hub-role="bowl" hidden>The pace and spin split covers batting only: the data has no batter handedness to split a bowler's record by. Switch the bar above to Batting, or see the bowler's phases and seasons on this tab.</p>
+        <p class="tc-note hub-miss" data-hub-role="bowl" hidden>The pace and spin split is for batters only. Switch the bar above to Batting, or see the bowler's phases and seasons on this tab.</p>
       </section>
     </div>
 
@@ -940,7 +940,7 @@
       <li><b>Data.</b> Cricsheet ball-by-ball: every IPL match from 2008 to {{IPL.through}}, and men's T20Is (from 2005) and ODIs (from 2002) between ICC full members and in men's World Cups, to {{white_ball.through}}. Cricsheet withholds Afghanistan's internationals, so 47 of them (2016–2025 World Cups and Champions Trophy, and three 2024 series) come from two public ball-by-ball sets. ODI careers that started before 2002 are only partly here.</li>
       <li><b>Run expectancy.</b> Fitted per format from completed first innings: for each number of wickets down, a smooth curve of runs still to come against balls left (the same shape as Duckworth-Lewis-Stern resources).</li>
       <li><b>Match conditions.</b> Each match gets a factor from how many runs both sides actually made against what the curves expected, leaving out the player being rated and pulled toward average, so a road and a minefield are judged fairly.</li>
-      <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. It doesn't yet reward how much a shot moved the chance of winning; that would need a win-probability model.</li>
+      <li><b>Chases.</b> Second-innings balls are valued on the same runs scale, so finishing a chase early simply stops the count. Runs Added doesn't count how much a shot moved the chance of winning. Wins Added (WPA) does.</li>
       <li><b>Run outs.</b> The cost goes to the batter who is out, and the bowler gets nothing for it. Wides and no-balls count against the bowler.</li>
       <li><b>Bowling types.</b> Each bowler's listed style (from ESPNcricinfo, matched to Cricsheet by player ID) puts every ball into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) or left-arm orthodox. A bowler listed with two styles of the same kind goes by the first; one listed as both pace and spin, or with no listed style, is Unknown. That leaves about 1% of balls in the IPL and less in T20Is and ODIs. It is the bowler's usual style, not a tag on each ball.</li>
       <li><b>Setting and chasing.</b> Rain-shortened chases count as chases. The split by bowling type leaves out a non-striker's run out, which no bowler caused, so the types add up to slightly less than a batter's total.</li>

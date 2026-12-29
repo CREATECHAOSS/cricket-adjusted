@@ -18,6 +18,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import FULL_MEMBERS  # noqa: E402
+from who_is_who import right_ids  # noqa: E402
 from every_ball import FILES, GROUPS, root  # noqa: E402
 
 OUT = Path(__file__).resolve().parent.parent / '.refresh' / 'gloves'
@@ -32,7 +33,7 @@ def read(fmt):
     for comp in GROUPS[fmt]:
         with zipfile.ZipFile(root() / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip')) as z:
             for n in sorted(x for x in z.namelist() if x.endswith('.json')):
-                g = json.loads(z.read(n))
+                g = right_ids(json.loads(z.read(n)))
                 i = g['info']
                 t = i['teams']
                 if i.get('gender') != 'male' or len(t) != 2 or fmt == 'TEST' and i.get('match_type') != 'Test':

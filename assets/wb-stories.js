@@ -477,7 +477,7 @@
       box.append(el('p', 'tc-note', `Luck check: the same matches in a random order give a stretch this bad ${pct < 1 ? 'less than 1' : pct}% of the time, so ${
         pct <= 20 ? 'it is unlikely to be luck alone' : pct <= 50 ? 'luck may have played some part' : 'luck could easily explain much of it'}.`));
     }
-    if (role === 'bowl') box.append(el('p', 'tc-note', 'The pace and spin split covers batting only: the data has no batter handedness for bowlers.'));
+    if (role === 'bowl') box.append(el('p', 'tc-note', 'The pace and spin split is for batters only.'));
     return box;
   }
 

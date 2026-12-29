@@ -46,13 +46,6 @@ class Tests(unittest.TestCase):
     def test_small_enough(self):
         self.assertLess((DATA / 'web.bin').stat().st_size, 300_000)
 
-    def test_two_men_under_one_number(self):
-        two = degrees_data.two_men
-        self.assertTrue(two([['Italy', '2019-05-25', '2019-06-20'], ['Singapore', '2019-07-22', '2020-03-04']]))          # two associates within months
-        self.assertTrue(two([['Guernsey', '2015-01-01', '2015-01-01'], ['England', '2019-01-01', '2019-01-01'], ['Guernsey', '2023-01-01', '2023-01-01']]))          # and back again
-        self.assertFalse(two([['Ireland', '2009-04-01', '2009-04-01'], ['England', '2009-05-24', '2022-06-19']]))          # Eoin Morgan: to a full member it can be quick
-        self.assertFalse(two([['New Zealand', '2012-10-21', '2018-11-05'], ['United States of America', '2024-04-07', '2024-06-23']]))
-
     def test_second_program(self):
         """The distances worked out another way, on a web small enough to do by hand."""
         rows = [['ODI', 'x', '2000-01-01', 1, '', 'A', 'B', ['1', '2'], ['3', '4']], ['ODI', 'y', '2000-01-02', 2, '', 'A', 'C', ['2', '5'], ['6']]]
