@@ -72,7 +72,7 @@ PAGES = {
     'turning': ('Matches', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
                 'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'against-all-odds': ('History', 'Against All Odds', 'What’s the least likely thing anyone has done?', 'The least likely innings, spells and matches, and any player’s own most unlikely day.',
-                         'data/home/against-all-odds.svg', 'A thousand dots, and one of them lit: a 1 in 1,000 day', 'against-all-odds'),
+                         'data/home/against-all-odds.svg', 'A thousand dots, and one of them lit: a 1 in 1,000 day', 'odds'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
     'today': ('History', 'On This Day', 'What happened in cricket on your birthday?', 'The best that cricket has from every date of the year, back to 1877.',

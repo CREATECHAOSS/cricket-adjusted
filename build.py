@@ -42,7 +42,7 @@ def facts():
     out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
-    out['against-all-odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
+    out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])

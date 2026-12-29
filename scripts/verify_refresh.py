@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import packed  # noqa: E402
 from refresh_all import ROOT, published, read_disk  # noqa: E402
 
-PAGES = {'': 'all', 'rivalry/': 'rivalry', 'ask/': 'ask', 'turning/': 'turning', 'unfinished/': 'unfinished', '150/': 'one_fifty', 'today/': 'today', 'against-all-odds/': 'against-all-odds', 'greatest/': 'greatest_way', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'eternal/': 'eternal', 'mystery/': 'tests', 'higher/': 'higher', 'degrees/': 'degrees', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'collapse/': 'collapse', 'arms-race/': 'arms', 'selection/': 'selection', 'captains-call/': 'captains', 'ledger/': 'ledger', 'beat/': 'beat', 'wtc/': 'wtc', 'paper/': 'paper', 'records/': 'records', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'twins/': 'twins', 'scout/': 'scout', 'player/': 'player', 'lost-years/': 'lost_years', 'greatest-matches/': 'greatest_matches', 'grounds/': 'grounds', 'world-cup/': 'world_cup', 'getting-in/': 'settle', 'one-cricket/': 'one_cricket', 'echoes/': 'echoes', 'careers/': 'careers', 'rain/': 'rain', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
+PAGES = {'': 'all', 'rivalry/': 'rivalry', 'ask/': 'ask', 'turning/': 'turning', 'unfinished/': 'unfinished', '150/': 'one_fifty', 'today/': 'today', 'against-all-odds/': 'odds', 'greatest/': 'greatest_way', 'tests/': 'tests', 'white-ball/': 'white_ball', 'leagues/': 'leagues', 'draft/': 'leagues', 'replay/': 'IPL', 'timeless/': 'tests', 'eternal/': 'eternal', 'mystery/': 'tests', 'higher/': 'higher', 'degrees/': 'degrees', 'last-over/': 'IPL', 'skyline/': 'IPL', 'galaxy/': 'tests', 'globe/': 'tests', 'museum/': 'tests', 'long-game/': 'long_game', 'collapse/': 'collapse', 'arms-race/': 'arms', 'selection/': 'selection', 'captains-call/': 'captains', 'ledger/': 'ledger', 'beat/': 'beat', 'wtc/': 'wtc', 'paper/': 'paper', 'records/': 'records', 'myths/': 'myths', 'wins/': 'wins', 'sides/': 'sides', 'twins/': 'twins', 'scout/': 'scout', 'player/': 'player', 'lost-years/': 'lost_years', 'greatest-matches/': 'greatest_matches', 'grounds/': 'grounds', 'world-cup/': 'world_cup', 'getting-in/': 'settle', 'one-cricket/': 'one_cricket', 'echoes/': 'echoes', 'careers/': 'careers', 'rain/': 'rain', 'stat-machine/': 'stat_machine', 'selectors/': 'selectors', 'nerds/': 'all'}   # page -> its date in facts
 
 
 def strict(text):
@@ -97,7 +97,7 @@ def check_stamps():
         want = f'Data through {known[key]["through"]}'
         if want not in html:
             bad.append(f'{page or "home"}: "{want}" not found; run build.py')
-        left = re.findall(r'\{\{\w+\.\w+\}\}', html)
+        left = re.findall(r'\{\{[\w.-]+\}\}', html)
         if left:
             bad.append(f'{page or "home"}: unfilled {", ".join(sorted(set(left)))}')
     return bad, f'through {known["all"]["through"]}'
