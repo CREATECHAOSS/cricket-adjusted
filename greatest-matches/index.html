@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Which ball decided it: Both sides’ chances after every ball of 9,000 matches.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Both sides’ chances after every ball of 9,349 Tests, ODIs and T20s: the biggest swings, the greatest escapes, the balls that decided them, and who stands up when it matters.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.GREAT = {"sets": "../data/greatest-matches/", "v": "76a0a5ae", "index": "../data/greatest-matches/index.json?v=9cf2ca3d", "nerve": "../data/greatest-matches/nerve.json?v=ecccc772"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Great matches"><a href="../greatest-matches/" aria-current="page">Greatest Matches</a><a href="../long-game/">Tests, over by over</a><a href="../turning/">Turning points</a><a href="../echoes/">Echoes</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Greatest Matches: the chances after every ball, drawn by assets/greatest-matches.js from data/greatest-matches/ (scripts/great_build.py).
@@ -153,7 +153,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Greatest Matches · Men’s Tests, ODIs and T20s</p>
     <h1 class="tc-title">Which match swung the most, and which ball decided it?</h1>
-    <p class="tc-lede">Both sides’ chances after every ball of 9,349 matches since 2001. Pick any one and drag through it. We also looked for the men who <b>stand up when it matters most</b>. Nobody can be shown to. Watching one now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
+    <p class="tc-lede">Both sides’ chances after every ball of 9,349 matches since 2001. Pick one and drag through it. Watching a match now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
   </header>
   <p class="tc-vh" id="gm-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="gm-wait">Loading the matches…</p>
@@ -236,7 +236,7 @@
         <li><b>A Super Over</b> isn’t drawn. The match is told as the tie it was.</li>
         <li><b>A ball’s credit</b> goes to the batter and the bowler, even when a catch or a misfield did it.</li>
       </ul>
-      <p class="tc-note">The rules, in full and dated: <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/great_test.py">great_test.py</a> and <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/great_nerve.py">great_nerve.py</a>. This explains matches already played; it isn’t betting advice.</p>
+      <p class="tc-note">The rules were written before the matches were scored. Every figure is in <a href="../data/greatest-matches/test.json">the results file</a>. This explains matches already played; it isn’t betting advice.</p>
     </details>
     </details>
   </section>
@@ -246,8 +246,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../last-over/"><b>Six balls left. Can you finish it?</b> <small>The Last Over</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

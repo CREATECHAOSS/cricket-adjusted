@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Ask a cricket question: In plain English, counted from every ball on record.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Ask a cricket question in plain English. It's counted in your browser from every ball on record, with the sample, the range and how the question was read.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.ASK_DATA = {v: 'c74ec189'};</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Ask Cricket: a question in plain English, read by assets/ask-read.js, counted by ask-core.js from data/ask/ (scripts/ask_data.py), worded by ask-say.js. -->
@@ -150,7 +150,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Ask Cricket · Matches to 21 December 2026</p>
     <h1 class="tc-title">Ask a cricket question</h1>
-    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from 5.4 million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+    <p class="tc-lede">Type it in plain English and get a count, from 5.4 million balls and every Test and ODI scorecard. Under the answer you’ll see how the question was read, and can put it right.</p>
   </header>
   <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
 
@@ -169,6 +169,7 @@
     </div>
   </section>
 
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
   <section class="tc-card" id="ask-read" hidden>
     <h2 class="tc-h2">How I read it</h2>
     <div id="ask-picks"></div>
@@ -178,7 +179,6 @@
       <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
     </div>
   </section>
-  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
 
   <section class="tc-card">
     <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Your words are read by fixed rules, and the page does the counting. The rules can misread you, so it always shows how it read the question.</p></summary>
@@ -203,8 +203,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

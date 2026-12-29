@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Who will play for the Test Championship: Every side’s chance of the 2027 final. Set the results and see it change.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every side’s chance of reaching the 2027 World Test Championship final, how much each Test left matters, and a what-if: set the results and see the table and the chances change.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.WTC_DATA = '../data/wtc/live.json?v=090907bc';</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Who will win?"><a href="../world-cup/">World Cup 2027</a><a href="../wtc/" aria-current="page">Test Championship</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Road to the Final: the World Test Championship played out, drawn by assets/wtc.js from data/wtc/ (scripts/wtc.py). The rule is in scripts/wtc_model.py. -->
@@ -214,8 +214,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ledger/"><b>Are our forecasts any good?</b> <small>The Ledger</small></a><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 17 December 2026.
 </footer>
 </main>
 </body>

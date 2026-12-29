@@ -115,6 +115,26 @@ class Findings(unittest.TestCase):
         self.assertEqual(self.r['rain']['big'], f"{100 * worst['before']:.0f}% to {100 * worst['chance']:.0f}%")
 
 
+class FirstScreen(unittest.TestCase):
+    """What somebody sees who was sent a link: the card, then the page's first words (docs/front-door.md)."""
+    def test_every_link_has_a_title_a_line_and_a_picture(self):
+        for k in ['', *sorted(BUILT)]:
+            t = page(f'{k}/index.html' if k else 'index.html')
+            for tag in ('property="og:title"', 'property="og:description"', 'property="og:image"', 'name="description"'):
+                got = re.findall(rf'<meta {re.escape(tag)} content="([^"]+)"', t)
+                self.assertEqual(len(got), 1, (k, tag))
+                self.assertTrue(8 <= len(got[0]) <= 260, (k, tag, got[0]))
+
+    def test_the_opening_is_short_and_the_method_is_folded(self):
+        for k in sorted(BUILT - {'nerds', 'paper'}):
+            t = page(f'{k}/index.html').split('</h1>', 1)[1]
+            first = words(re.search(r'<p[^>]*>(.*?)</p>', t, re.S)[1])
+            self.assertLessEqual(len(first.split()), 62, f'{k}: say it in fewer words: {first}')
+            for fold in re.findall(r'<details class="know"><summary>(.*?)</summary>', t, re.S):
+                self.assertRegex(fold, r'<h2[^>]*>How we know</h2><p>.{30,200}</p>', k)          # the verdict stays in view
+            self.assertEqual(re.findall(r'<h2[^>]*>(?:Can you trust|Does it hold up|Did it pass)', t), [], f'{k}: fold it under How we know')
+
+
 class Links(unittest.TestCase):
     def setUp(self):
         self.rows = data('players/links')

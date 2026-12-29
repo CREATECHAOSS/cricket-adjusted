@@ -9,16 +9,16 @@
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cricket, adjusted">
-<meta property="og:title" content="How many has he got left?">
+<meta property="og:title" content="How many runs has he got left?">
 <meta property="og:description" content="Every active player’s career, played forward 4,000 times.">
 <meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/careers/">
-<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/careers.png?v=4ce76f45">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/careers.png?v=2ea0e03a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How many has he got left: Every active player’s career, played forward 4,000 times.">
+<meta property="og:image:alt" content="How many runs has he got left: Every active player’s career, played forward 4,000 times.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every active Test, ODI and T20I player's career played forward 4,000 times: likely final runs, the range, and which run records may fall.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.CAREERS_DATA = {"test": "../data/careers/test.json?v=0a265fdb", "odi": "../data/careers/odi.json?v=aec11385", "t20i": "../data/careers/t20i.json?v=3e1a1c58", "records": "../data/careers/records.json?v=22bc63e8", "past": "../data/careers/past.json?v=51e3953e"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Careers"><a href="../careers/" aria-current="page">Career Forecasts</a><a href="../scout/">Newcomers</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Career Forecasts: how many more runs every active man is likely to make. Drawn by assets/careers.js from data/careers/*.json
@@ -180,8 +180,8 @@
 <div class="tc cf" data-theme="editorial" id="cf">
   <header class="tc-masthead">
     <p class="tc-eyebrow">Career Forecasts · Matches to 21 December 2026</p>
-    <h1 class="tc-title">How many has he got left?</h1>
-    <p class="tc-lede">Every man who has played a Test, ODI or T20I in the last two years, played forward to the end of his career 4,000 times. <b>Joe Root passes Tendulkar’s 15,921 Test runs in 58% of them.</b> These are forecasts with ranges, not promises. Runs only: the wicket forecasts failed their test.</p>
+    <h1 class="tc-title">How many runs has he got left?</h1>
+    <p class="tc-lede"><b>Joe Root passes Tendulkar’s 15,921 Test runs in 58% of our tries.</b> We played out the rest of every active man’s career 4,000 times. These are ranges, not promises. Runs only: the wicket forecasts failed their test.</p>
   </header>
   <p class="tc-vh" id="cf-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="cf-wait">Loading 283 Test players…</p>
@@ -257,8 +257,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../scout/"><b>Which newcomers will last?</b> <small>The Scout</small></a><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="careers" data-links="../data/page/links-careers.json?v=0f59dbdd"></script>

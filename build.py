@@ -11,8 +11,7 @@ def ver(path):
 
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/{repo}">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through {{{{{page}.through}}}}.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through {{{{{page}.through}}}}.
 </footer>"""
 
 def facts():
@@ -24,6 +23,8 @@ def facts():
     out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
     w = packed.load('data/wins/players.json')          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
+    star = max((x for x in w['players'] if 'TEST' in x[3]), key=lambda x: x[3]['TEST'][5] + x[3]['TEST'][6])                               # most Tests won for his side
+    out['wins'].update(star=star[1], star_side=w['teams'][star[2][0]], star_wins=str(round(star[3]['TEST'][5] + star[3]['TEST'][6])))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
@@ -52,9 +53,13 @@ def facts():
     out['selection'] = dict(last=json.load(open('data/selection/men.json', encoding='utf-8'))['last'])
     out['rivalry'] = dict(last=json.load(open('data/rivalry/made.json', encoding='utf-8'))['last'])                           # rebuilt by hand
     out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
-    out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
+    b = json.load(open('data/records/records.json', encoding='utf-8'))
+    k = next(x for x in b['formats']['test']['records'] if x['key'] == 'mwickets')
+    assert (k['value'], k['who']) == (19, 'Jim Laker') and k['freak'] < .05, 'the opening of The Record Book is no longer true'
+    out['records'] = dict(last=b['last'], freak=str(round(100 * k['freak'])))                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
-    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
+    x = max((m for m in r['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], before=f"{100 * x['before']:.0f}", after=f"{100 * x['chance']:.0f}")
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
     a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
     end = max(s[1] for s in a['span']['balls'].values())
@@ -86,9 +91,9 @@ def page(title, body, sources, which, repo):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
-                        'Both scripts and their inputs are in the GitHub repo (scripts/ and data/).')
+                        'Both scripts are our own.')
     body = body.replace('The model script and its inputs are in Sources beside the page.',
-                        'The model script and its inputs are in the GitHub repo (scripts/ and data/).')
+                        'The model script is our own.')
     nav = nav_html(which)
     return f"""<!doctype html>
 <html lang="en">
@@ -96,6 +101,7 @@ def page(title, body, sources, which, repo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="description" content="{CARDS[which][2]}">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
@@ -127,7 +133,7 @@ def home_page(text):
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
-    body = body.replace('{{TRIED}}', front.tried(repo))
+    body = body.replace('{{TRIED}}', front.tried())
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     return f"""<!doctype html>
 <html lang="en">
@@ -1534,7 +1540,7 @@ if __name__ == '__main__':
     # group is near, the match-by-match file only when an era or team filter needs it.
     for k, f in (('hist_careers', 'hist_tests_careers'), ('hist_box', 'hist_tests_box')):
         T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Who are the best Test players ever? Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.
@@ -1548,14 +1554,14 @@ if __name__ == '__main__':
                  hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'),
                  # IPL Auction Value (scripts/ipl_value.py --json): fetched only in IPL mode, by assets/wb-auction.js.
                  ipl_value=lazy('wb_ipl_value'))
-    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('White-ball cricket, adjusted', w, W_SRC, 'white-ball', repo), known))
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Who are the best one-day and T20 players? White-ball cricket, adjusted', w, W_SRC, 'white-ball', repo), known))
     # T20 Leagues (scripts/t20_global_ridge.py --export): the ladder and global ratings load with the page, each
     # league's file only when its pill is clicked.
     L = ('BBL', 'PSL', 'CPL', 'SA20', 'ILT20', 'MLC', 'BLAST', 'BPL', 'LPL', 'SMAT')
     lg_url = lambda f: f'../data/leagues/{f}.json?v=' + ver(f'data/leagues/{f}.json')
     L_SRC = {'global': lg_url('t20_global'), **{f'lg_{c}': {'url': lg_url(f'lg_{c}'), 'lazy': True} for c in L}}
     os.makedirs('leagues', exist_ok=True)
-    lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'leagues', repo)
+    lg = page('How strong is each T20 league? T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'leagues', repo)
     open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(lg, known))
     os.makedirs('draft', exist_ok=True)
     d = draft_page(open('src/draft_page.html', encoding='utf-8').read(), repo)

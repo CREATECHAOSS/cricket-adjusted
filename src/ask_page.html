@@ -69,7 +69,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Ask Cricket · Matches to {{ask.through}}</p>
     <h1 class="tc-title">Ask a cricket question</h1>
-    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from {{ask.balls}} million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+    <p class="tc-lede">Type it in plain English and get a count, from {{ask.balls}} million balls and every Test and ODI scorecard. Under the answer you’ll see how the question was read, and can put it right.</p>
   </header>
   <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
 
@@ -88,6 +88,7 @@
     </div>
   </section>
 
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
   <section class="tc-card" id="ask-read" hidden>
     <h2 class="tc-h2">How I read it</h2>
     <div id="ask-picks"></div>
@@ -97,7 +98,6 @@
       <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
     </div>
   </section>
-  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
 
   <section class="tc-card">
     <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Your words are read by fixed rules, and the page does the counting. The rules can misread you, so it always shows how it read the question.</p></summary>

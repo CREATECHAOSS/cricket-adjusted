@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="How fast is T20 changing: What made it faster, who came early, and the next three years.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every season of twelve T20 competitions: what made scoring faster, the batters who were years ahead, and a dated forecast to 2029.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.ARMS = {"seasons": "../data/arms-race/seasons.json?v=5b70b91d", "race": "../data/arms-race/race.json?v=dd8493b4", "check": "../data/arms-race/check.json?v=18a1d8a6", "frozen": "../data/ledger/frozen/t20-pace-2026.json?v=0c2b7bd3"};</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Arms Race: how fast T20 is changing, why, who came early, and where the next three seasons go. Drawn by assets/arms.js, data from
@@ -216,7 +216,7 @@
         <li><b>First ten balls.</b> We also looked for men who were early in attacking from ball one. How a man did in his odd matches said too little about his even ones, so we name nobody.</li>
         <li><b>250 and 300.</b> These are too rare to test, so we give no odds.</li>
       </ul>
-      <p class="ar-note">The rule is in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_test.py">arms_test.py</a>, the models in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_model.py">arms_model.py</a> and <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/arms_why.py">arms_why.py</a>, the results in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/arms-race/check.json">check.json</a>.</p>
+      <p class="ar-note">The rule was written before the results. Every figure and range is in <a href="../data/arms-race/check.json">the results file</a>.</p>
     </details>
     </details>
   </section>
@@ -226,8 +226,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../ledger/"><b>Are our forecasts any good?</b> <small>The Ledger</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

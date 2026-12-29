@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Which side was the greatest: Every ODI and T20 league side, rated match by match against its own time.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every ODI side since 1971 and every T20 league side, rated match by match: the greatest peaks, longest reigns, biggest upsets and any two sides of the same time against each other.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.SIDES_DATA = {"odi": "../data/sides/odi.json?v=4da68d5b", "leagues": "../data/sides/leagues.json?v=65e35348", "check": "../data/sides/check.json?v=95da64c2"};</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Greatest Sides: how strong each ODI side and T20 league side has been. assets/sides.js runs the page and assets/sides-core.js does the sums,
@@ -161,7 +161,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Greatest Sides · Matches to 21 December 2026</p>
     <h1 class="tc-title">Which side was the greatest?</h1>
-    <p class="tc-lede">Every side here carries a rating that moves after each match, by how much it won or lost, where, and who was playing. It covers <b>4,821 ODIs</b> since 1971 and 6,047 matches in eleven T20 leagues. Each side is measured against the sides of its own time. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
+    <p class="tc-lede">In ODIs, probably <b>the West Indies of 1986</b>. Each side is measured against the sides of its own time, over 4,821 ODIs since 1971 and 6,047 matches in eleven T20 leagues. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
   </header>
   <p class="tc-vh" id="gs-live" role="status" aria-live="polite"></p>
 
@@ -172,16 +172,6 @@
 
   <p class="gs-warn" data-only="LEAGUES" hidden>League sides are hard to tell apart. This rating beat the older Elo method mostly because of the Syed Mushtaq Ali Trophy, where the sides are very unequal. In the other ten leagues it was no better than Elo, so read small gaps as ties.</p>
 
-  <section class="tc-card" id="lines">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Rise and fall</h2>
-      <p class="tc-note" id="gs-lines-note"></p>
-    </div></div>
-    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
-    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
-    <p class="tc-note" id="gs-range"></p>
-  </section>
-
   <section class="tc-card" id="best">
     <div class="tc-card-head"><div>
       <h2 class="tc-h2" id="gs-best-title">The greatest peaks</h2>
@@ -190,6 +180,16 @@
       <div class="tc-seg" id="gs-list" role="group" aria-label="Which list" data-only="ODI"><button type="button" data-l="peaks" aria-pressed="true">Peaks</button><button type="button" data-l="reigns" aria-pressed="false">Reigns</button></div>
     </div>
     <div class="tc-wrap" id="gs-best-wrap" tabindex="0" role="region" aria-label="Greatest sides, table"><table class="tc-table"><thead><tr id="gs-best-head"></tr></thead><tbody id="gs-best"><tr><td class="gs-wait">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="lines">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Rise and fall</h2>
+      <p class="tc-note" id="gs-lines-note"></p>
+    </div></div>
+    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
+    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
+    <p class="tc-note" id="gs-range"></p>
   </section>
 
   <section class="tc-card" id="meet">
@@ -263,8 +263,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

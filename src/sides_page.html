@@ -80,7 +80,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Greatest Sides · Matches to {{sides.through}}</p>
     <h1 class="tc-title">Which side was the greatest?</h1>
-    <p class="tc-lede">Every side here carries a rating that moves after each match, by how much it won or lost, where, and who was playing. It covers <b>{{sides.odis}} ODIs</b> since 1971 and {{sides.t20s}} matches in eleven T20 leagues. Each side is measured against the sides of its own time. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
+    <p class="tc-lede">In ODIs, probably <b>the West Indies of 1986</b>. Each side is measured against the sides of its own time, over {{sides.odis}} ODIs since 1971 and {{sides.t20s}} matches in eleven T20 leagues. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
   </header>
   <p class="tc-vh" id="gs-live" role="status" aria-live="polite"></p>
 
@@ -91,16 +91,6 @@
 
   <p class="gs-warn" data-only="LEAGUES" hidden>League sides are hard to tell apart. This rating beat the older Elo method mostly because of the Syed Mushtaq Ali Trophy, where the sides are very unequal. In the other ten leagues it was no better than Elo, so read small gaps as ties.</p>
 
-  <section class="tc-card" id="lines">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Rise and fall</h2>
-      <p class="tc-note" id="gs-lines-note"></p>
-    </div></div>
-    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
-    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
-    <p class="tc-note" id="gs-range"></p>
-  </section>
-
   <section class="tc-card" id="best">
     <div class="tc-card-head"><div>
       <h2 class="tc-h2" id="gs-best-title">The greatest peaks</h2>
@@ -109,6 +99,16 @@
       <div class="tc-seg" id="gs-list" role="group" aria-label="Which list" data-only="ODI"><button type="button" data-l="peaks" aria-pressed="true">Peaks</button><button type="button" data-l="reigns" aria-pressed="false">Reigns</button></div>
     </div>
     <div class="tc-wrap" id="gs-best-wrap" tabindex="0" role="region" aria-label="Greatest sides, table"><table class="tc-table"><thead><tr id="gs-best-head"></tr></thead><tbody id="gs-best"><tr><td class="gs-wait">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="lines">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Rise and fall</h2>
+      <p class="tc-note" id="gs-lines-note"></p>
+    </div></div>
+    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
+    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
+    <p class="tc-note" id="gs-range"></p>
   </section>
 
   <section class="tc-card" id="meet">

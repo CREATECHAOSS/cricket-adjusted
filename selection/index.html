@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Who would you pick: Name the side, and see how little most choices move it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Pick an IPL or Syed Mushtaq Ali side and see how much each man moves its chance of winning. Most choices are toss-ups.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.SELECTION = {"file": "../data/selection/men.json?v=10f9ed03", "warn": {"IPL": "Don’t lean on it: IPL clubs are so level that these odds have done no better than 50–50 since 2021, and they’re probably too bold.", "SMA": "In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues."}};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Picking the side"><a href="../selectors/">The Selectors</a><a href="../selection/" aria-current="page">Pick a side</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Selection Room: pick a T20 side and see what each name does to its chance. Drawn by assets/selection.js, sums in assets/selection-core.js,
@@ -173,7 +173,7 @@
         <li><b>The squads.</b> IPL squads are for 2027, after the auction. Syed Mushtaq Ali squads are the men named in the 2026 tournament.</li>
         <li><b>Clubs’ own strength</b> was last worked out on matches to 21 December 2026. The men’s figures move every week.</li>
       </ul>
-      <p class="sr-note">The rule and the tests are in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_test.py">sel_test.py</a>, the sums in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_model.py">sel_model.py</a>, the result in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/selection/check.json">check.json</a>.</p>
+      <p class="sr-note">The rule was written before the results. Every figure is in <a href="../data/selection/check.json">the results file</a>.</p>
     </details>
     </details>
   </section>
@@ -185,8 +185,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a><a href="../draft/"><b>Can you build a better side?</b> <small>The Draft</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

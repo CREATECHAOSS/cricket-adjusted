@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>T20 leagues, adjusted</title>
+<title>How strong is each T20 league? T20 leagues, adjusted</title>
 <link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
@@ -17,7 +17,8 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="How strong is each T20 league: Eleven leagues and their players on one scale.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<meta name="description" content="Eleven leagues and their players on one scale.">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"global": "../data/leagues/t20_global.json?v=3398c40b", "lg_BBL": {"url": "../data/leagues/lg_BBL.json?v=5f7fcd56", "lazy": true}, "lg_PSL": {"url": "../data/leagues/lg_PSL.json?v=d69aa282", "lazy": true}, "lg_CPL": {"url": "../data/leagues/lg_CPL.json?v=ab9f11a4", "lazy": true}, "lg_SA20": {"url": "../data/leagues/lg_SA20.json?v=8e267780", "lazy": true}, "lg_ILT20": {"url": "../data/leagues/lg_ILT20.json?v=3d9446f2", "lazy": true}, "lg_MLC": {"url": "../data/leagues/lg_MLC.json?v=799af3e5", "lazy": true}, "lg_BLAST": {"url": "../data/leagues/lg_BLAST.json?v=0ef7597e", "lazy": true}, "lg_BPL": {"url": "../data/leagues/lg_BPL.json?v=9d237ebe", "lazy": true}, "lg_LPL": {"url": "../data/leagues/lg_LPL.json?v=b281e059", "lazy": true}, "lg_SMAT": {"url": "../data/leagues/lg_SMAT.json?v=228de218", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/unpack.js?v=1080fd27"></script>
@@ -79,7 +80,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Player ratings"><a href="../tests/">Tests</a><a href="../white-ball/">IPL, T20Is and ODIs</a><a href="../leagues/" aria-current="page">T20 leagues</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <div class="dashboard-notice" id="dashboard-notice" role="status" hidden>
@@ -191,8 +192,8 @@
 <div class="tc lg" data-theme="editorial">
   <header class="tc-masthead">
     <p class="tc-eyebrow">T20 Leagues · Data through 21 December 2026</p>
-    <h1 class="tc-title">Eleven leagues, one scale</h1>
-    <p class="tc-lede">The IPL and ten other men’s T20 leagues, 6,132 matches ball by ball. Players who move between leagues tie them together, so a run in the Big Bash and a run in the IPL can be <b>compared fairly</b>.</p>
+    <h1 class="tc-title">How strong is each T20 league?</h1>
+    <p class="tc-lede"><b>The IPL is the strongest.</b> Men who play in more than one league tie them together, so a run in the Big Bash can be set beside a run in the IPL. That’s eleven men’s leagues and 6,132 matches, ball by ball.</p>
   </header>
 
   <section class="tc-group" id="ladder" aria-labelledby="ladder-h">
@@ -285,8 +286,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../one-cricket/"><b>How would he bowl in a format he’s never played?</b> <small>One Cricket</small></a><a href="../draft/"><b>Can you build a better side?</b> <small>The Draft</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="How many matches did he win: Every Test, ODI and T20I player, counted in the matches he won for his side.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How many more matches his side won because it had him and not a stand-in: every men's Test, ODI and T20I player in one table, with a range on every number.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.WINS_DATA = {"players": "../data/wins/players.json?v=86cd9dd2", "years": "../data/wins/years.json?v=b0795599", "check": "../data/wins/check.json?v=dedb8c92"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Match Winners"><a href="../wins/" aria-current="page">Match Winners</a><a href="../greatest/">Your way</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Match Winners: how many matches each player won for his side. assets/wins.js runs the page and assets/wins-core.js does the sums,
@@ -181,7 +181,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Match Winners · Matches to 19 December 2026</p>
     <h1 class="tc-title">How many matches did he win?</h1>
-    <p class="tc-lede">Take a player out of every match he played and put an ordinary stand-in in his place. How many fewer would his side have won? This page has the answer for 2,104 men, from the first Test in 1877 to 2026, so batters, bowlers and all-rounders can go in <b>one table</b>. Do you value Tests, or his best years, or wins away from home? <a href="../greatest/">Weigh them your way</a>.</p>
+    <p class="tc-lede">Put an ordinary stand-in in Muthiah Muralidaran’s place, and Sri Lanka would have won <b>about 10 fewer Tests</b>. Here is the same sum for 2,104 men since 1877, batters and bowlers in one table. Care more about his best years, or wins away? <a href="../greatest/">Weigh them your way</a>.</p>
   </header>
   <p class="tc-vh" id="wn-live" role="status" aria-live="polite"></p>
 
@@ -285,8 +285,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="wins" data-links="../data/players/links.json?v=b0087517"></script>

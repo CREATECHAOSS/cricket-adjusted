@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Every star is a Test cricketer: Fly through 150 years of batting and bowling in 3D.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Fly through 150 years of Test cricket in 3D. Every player with 10 or more Tests is a star, placed by batting, bowling and time.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.GALAXY_DATA = {"players": "../data/galaxy/players.json?v=714f6a2b", "three": "../assets/vendor/three.min.js?v=ac5c7564"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Walk through it in 3D"><a href="../museum/">The Long Room</a><a href="../galaxy/" aria-current="page">The Galaxy</a><a href="../skyline/">Skyline</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="gx-main">
 <!-- The player galaxy: every man with 10 or more Tests as a star. Page code in assets/galaxy.js, drawing in assets/galaxy-scene.js,
@@ -213,7 +213,7 @@
       <div><dt>Length is time</dt><dd>A star sits at the middle of a career. The streak through it runs from the year of the first Test to the year of the last.</dd></div>
       <div><dt>Size is Tests, colour is team</dt><dd>Twice the area means twice as many Tests. Pick a team to light it up: the line joins its best player of each decade, batting and bowling together.</dd></div>
     </dl>
-    <p class="tc-p"><b>What it can’t tell you.</b> Everyone is measured against their own matches, so a higher star was further ahead of cricket at the time. It doesn’t show whether cricket itself got better or worse, and it can’t say how anyone would have done in another era. We tried to measure that, and <a href="https://github.com/CREATECHAOSS/cricket-adjusted#era-ladder-why-there-is-no-all-time-standard">the records can’t settle it</a>.</p>
+    <p class="tc-p"><b>What it can’t tell you.</b> Everyone is measured against their own matches, so a higher star was further ahead of cricket at the time. It doesn’t show whether cricket itself got better or worse, and it can’t say how anyone would have done in another era. We tried to measure that, and the records can’t settle it.</p>
     <p class="tc-p" id="gx-help">Drag to look round. Click the sky, then scroll to zoom; on a phone, pinch. Click a star to open it. On a keyboard: arrows turn, + and − zoom, comma and full stop go to the previous and next star, Escape closes.</p>
     <p class="tc-note">Players with 10 or more Tests, from the scorecards of all 2,645 men’s Tests (data through 21 December 2026). The figures are the batting and bowling Impact per Test from <a href="../tests/#alltime-tests">All-Time Tests</a>, on a pitch where a wicket costs 31 runs. Playing weaker sides helps; it isn’t corrected for.</p>
   </section>
@@ -236,8 +236,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../twins/"><b>Who does he play like?</b> <small>Cricket Twins</small></a><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </div>
 </main>

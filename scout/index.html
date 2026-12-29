@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Which newcomers will last: Every new Test and ODI player’s chance of a long career, with a range.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The chance that each new Test and ODI player has a long career, with a range, and the same forecast in past years beside what happened.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.SCOUT_DATA = '../data/scout/scout.json?v=c184eb16';</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Careers"><a href="../careers/">Career Forecasts</a><a href="../scout/" aria-current="page">Newcomers</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Scout: which newcomers to international cricket will last. assets/scout.js runs the page from data/scout/scout.json
@@ -136,7 +136,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Scout · Matches to 21 December 2026</p>
     <h1 class="tc-title">Which newcomers will last?</h1>
-    <p class="tc-lede">Every man capped in Tests or ODIs in the last three years, and his chance of playing 30 more internationals in the next five. The same forecast is shown as it would have stood each January since 1995, beside what happened.</p>
+    <p class="tc-lede">How likely is each new Test and ODI man to play <b>30 more internationals in the next five years</b>? Look up anyone capped since 1992 and see what we’d have said about him then, beside what happened.</p>
   </header>
   <p class="tc-vh" id="sc-live" role="status" aria-live="polite"></p>
 
@@ -154,7 +154,6 @@
     <div class="tc-card-head"><div>
       <h2 class="tc-h2">Today’s newcomers</h2>
       <p class="tc-note" id="sc-today-note"></p>
-      <p class="tc-note"><b>Redone on 28 December 2026.</b> The first list was made while our match files were missing some of this year’s games. 23 men were one to three internationals short, and three newcomers weren’t here at all. The biggest moves: D Ferreira went from 23% to 38%, R Mondol from 46% to 55%, and T van Vuuren, whose age isn’t on file, from 20% to 38% if he’s 25.</p>
     </div>
       <div class="tc-controls">
         <div class="tc-seg" id="sc-group" role="group" aria-label="Which men"><button type="button" data-g="young" aria-pressed="true">Under 24</button><button type="button" data-g="late" aria-pressed="false">24 and over</button><button type="button" data-g="blank" aria-pressed="false">Age not on file</button></div>
@@ -201,6 +200,7 @@
 
   <details class="tc-card">
     <summary class="tc-h3">How it works</summary>
+    <p class="tc-p"><b>Redone on 28 December 2026.</b> The first list was made while our match files were missing some of this year’s games. 23 men were one to three internationals short, and three newcomers weren’t here at all. The biggest moves: D Ferreira went from 23% to 38%, R Mondol from 46% to 55%, and T van Vuuren, whose age isn’t on file, from 20% to 38% if he’s 25.</p>
     <p class="tc-p"><b>What it reads.</b> His age, how often he has played and lately, his share of his side’s matches, how many matches his side plays, the formats he’s been capped in, and what his batting and bowling were worth against others in the same matches, leagues included. A short record is pulled towards the ordinary.</p>
     <p class="tc-p"><b>Lasting</b> means 30 or more internationals for a full member in five years, all formats together. T20Is count only when both sides are full members. <b>A star</b> has lasted and was among the world’s 20 best batters or 20 best bowlers in a format over those five years, by runs added. Star chances are shown for men of 24 and over only, because that’s where they passed.</p>
     <p class="tc-p"><b>No looking ahead.</b> Each January’s chances come from careers whose five years had already ended. The years before 2013 were used to build it, so its record there flatters it. After the test we found it had also counted matches for associate countries, against our own rule, and scored it again. No result changed from pass to fail or back.</p>
@@ -215,8 +215,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="scout" data-links="../data/players/links.json?v=b0087517"></script>

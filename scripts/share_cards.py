@@ -12,8 +12,8 @@ OUT = Path(__file__).resolve().parent.parent / 'assets' / 'cards'
 # page: (folder, headline, line under it, the over drawn along the bottom)
 CARDS = {
     'home': ('', 'Cricket, adjusted', 'Players compared fairly across eras, pitches and match situations.', '1 4 • 6 W 2'),
-    'tests': ('tests/', 'Test cricket, adjusted', 'Every Test batter and bowler since 1877, measured against their own time.', '• • 4 • 1 W'),
-    'white-ball': ('white-ball/', 'White-ball cricket, adjusted', 'What every ball was worth in the IPL, T20Is and ODIs.', '4 1 6 • 2 4'),
+    'tests': ('tests/', 'Who are the best Test players ever?', 'Every Test batter and bowler since 1877, measured against their own time.', '• • 4 • 1 W'),
+    'white-ball': ('white-ball/', 'Who are the best one-day and T20 players?', 'Every ball of the IPL, T20Is and ODIs, with the situation evened out.', '4 1 6 • 2 4'),
     'leagues': ('leagues/', 'How strong is each T20 league?', 'Eleven leagues and their players on one scale.', '6 1 4 W 1 6'),
     'wins': ('wins/', 'How many matches did he win?', 'Every Test, ODI and T20I player, counted in the matches he won for his side.', '4 W 1 6 W 4'),
     'ask': ('ask/', 'Ask a cricket question', 'In plain English, counted from every ball on record.', '4 • 1 6 W 2'),
@@ -44,7 +44,7 @@ CARDS = {
     'globe': ('globe/', 'Where are Test runs hard to get?', "Every men's Test ground since 1877, on a globe.", '1 • W 4 • 6'),
     'museum': ('museum/', 'Walk through Test cricket since 1877', 'A 3D museum with a room for every era.', '• 1 4 W 6 •'),
     'myths': ('myths/', 'Is anything they say about cricket true?', 'More than a hundred old sayings, tried on every ball on file.', '4 W • 6 • W'),
-    'careers': ('careers/', 'How many has he got left?', 'Every active player’s career, played forward 4,000 times.', '1 4 2 • 6 4'),
+    'careers': ('careers/', 'How many runs has he got left?', 'Every active player’s career, played forward 4,000 times.', '1 4 2 • 6 4'),
     'one-cricket': ('one-cricket/', 'How would he go where he’s never bowled?', 'One model of every ball, from Tests to eleven T20 leagues.', '• 1 • 4 • 2'),
     'selectors': ('selectors/', 'Would the numbers pick a better side?', 'Every international side since 1990 beside the men left out.', '• 1 W • 2 1'),
     'stat-machine': ('stat-machine/', 'Which cricket stats are real?', '50,000 made up by a program, every one tested on 4.5 million balls.', '• • 1 • 4 •'),

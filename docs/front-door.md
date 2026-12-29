@@ -17,6 +17,15 @@ On every page, once. It offers, in this order: a man whose name was typed in ful
 
 A finding goes on the home page only if it surprises somebody who likes cricket, can be said in one sentence, and passed its test. `front.results()` reads the number from the page's own file and stops the build if the sentence is no longer true; `test_front.py` checks it against the page's words. Six at most: a new one takes an old one's place.
 
+## The first screen of a page
+Most people arrive from a link a friend sent, on a phone. So the first screen has to do three things:
+
+1. **Say what the page is**, in the title or the first sentence.
+2. **Show something surprising at once**: a real name and a real number, before how it was worked out. The figure is filled in by `build.py`, so it stays right.
+3. **Say what to do**: a box to type in or a button, with an example already open under it.
+
+The opening is 62 words at most. The answer goes above the settings. Method and tests go at the end, folded under **How we know**, with the verdict in one plain line that can be read without opening it. A caveat that changes what the number means is never folded away. `test_front.py` checks all of this that a program can, and `python scripts/look.py --only first` (on GitHub: Check pages, `first`) takes a picture of every page's first screens in about three minutes.
+
 ---
 
 The rest of this file is the plan the front door was first built from, kept for the record. Its menu and its list of results are out of date.

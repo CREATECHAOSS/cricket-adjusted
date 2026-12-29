@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="How does the ground really play: Every ground with the players taken out, and its myths on trial.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.GROUNDS_DATA = {"grounds": "../data/grounds/grounds.json?v=08ff5ce4", "men": "../data/grounds/men.json?v=a8fa7c95", "check": "../data/grounds/check.json?v=145d05a5"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Grounds"><a href="../grounds/" aria-current="page">The Ground Report</a><a href="../globe/">Test grounds, in 3D</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Ground Report: how every ground plays with the players taken out. assets/grounds.js runs the page and assets/grounds-core.js does the sums,
@@ -192,7 +192,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Ground Report · Matches to 21 December 2026</p>
     <h1 class="tc-title">How does the ground really play?</h1>
-    <p class="tc-lede">A high-scoring ground may just have had good batters on it. This page takes the players out of 10,278 matches and leaves the pitch: what the same men would make at 169 grounds. Then it puts the famous ideas on trial, from <b>fortresses</b> to <b>grounds where you must bat first</b>.</p>
+    <p class="tc-lede">A high-scoring ground may just have had good batters on it. So we took the players out of 10,278 matches, and <b>what’s left is the ground</b>. Pick any of 169, then see which famous ideas about grounds are only luck.</p>
   </header>
   <p class="tc-vh" id="gr-live" role="status" aria-live="polite"></p>
 
@@ -294,8 +294,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../globe/"><b>Where are Test runs hard to get?</b> <small>Test Grounds</small></a><a href="../leagues/"><b>How strong is each T20 league?</b> <small>T20 Leagues</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

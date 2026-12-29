@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Bound to happen, or a freak: Cricket’s history replayed 2,000 times, and the records likely to fall next.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Men’s cricket replayed 2,000 times to see which records were bound to happen and which were freaks, and the chance each one falls by 2030, 2035 and 2040.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.RECORDS = '../data/records/records.json?v=953a84ee';</script>
 </head>
 <body>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Record Book: how freakish each record is and when it may fall. Drawn by assets/records.js from data/records/records.json.
@@ -129,7 +129,7 @@
   <header>
     <p class="tc-kicker">The Record Book</p>
     <h1>Bound to happen, or a freak?</h1>
-    <p>We replayed all of men’s cricket 2,000 times, with made-up players and the real fixture list. If most replays throw up a record as big as the real one, it was bound to happen. If hardly any do, it was a freak. Then we played on from today to see which records may fall next.</p>
+    <p>We replayed all of men’s cricket 2,000 times, with made-up players and the real fixtures. <b>Only 2 replays in 100 had anybody take 19 wickets in a Test, as Jim Laker did.</b> That’s a freak. Records that most replays match were bound to happen. Then we played on, to see which may fall next.</p>
   </header>
 
   <section class="rb-sec" id="all" aria-label="Every record">
@@ -167,7 +167,7 @@
       <li><b>We’d seen some of the answer.</b> While building the replays we compared them with today’s records. The forecasts weren’t looked at until the rules were set.</li>
       <li><b>Whose records.</b> T20Is are matches between full members and World Cup matches, so some totals are below the official ones. The replays know nothing of injuries, retirements or who opens the batting.</li>
     </ul>
-    <p>The method, and what we tried, is in the <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-record-book">write-up</a>.</p>
+    <p>Every figure from the test is in <a href="../data/records/check.json">the results file</a>.</p>
     </details>
   </section>
 </div>
@@ -176,8 +176,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a><a href="../sides/"><b>Which side was the greatest?</b> <small>Greatest Sides</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 17 December 2026.
 </footer>
 </main>
 </body>

@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Who is the greatest, by what you value: Move the sliders, and see who comes first in 12,150 other mixes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Peak or long career, Tests or white ball, batting or bowling? Say what you value and see who comes first, then how often each man does in 12,150 other mixes.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.GREATEST = {"men": "../data/greatest/men.json?v=05fb145d", "page": "../data/greatest/page.json?v=5e0344dc", "year": 2026};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Match Winners"><a href="../wins/">Match Winners</a><a href="../greatest/" aria-current="page">Your way</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Greatest, Your Way: Match Winners' figures, weighed as the reader likes. Drawn by assets/greatest.js from data/greatest/ (scripts/greatest_data.py, greatest_mixes.js). -->
@@ -183,7 +183,6 @@
     <h3 class="tc-h3">Does the scale matter?</h3>
     <p>A win in a Test, a win in a T20I and a good five years aren’t the same thing, so something has to put them on one scale. Ours sets the ten best men at each to 100. We ran every mix again on three other scales.</p>
     <div class="gy-scroll"><table><thead><tr><th scope="col">Another scale</th><th scope="col" class="is-n">Same man first</th><th scope="col" class="is-n">Same men in the top ten</th></tr></thead><tbody><tr><th scope="row">By how far men differ</th><td class="is-n">96%</td><td class="is-n">9.7 of 10</td></tr><tr><th scope="row">A win is a win, in any format</th><td class="is-n">80%</td><td class="is-n">8.9 of 10</td></tr><tr><th scope="row">Points for places, 1st to 100th</th><td class="is-n">75%</td><td class="is-n">8.8 of 10</td></tr></tbody></table></div>
-    <p class="tc-note"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-greatest-your-way">How it is worked out</a>.</p>
     </details>
   </section>
 </div>
@@ -193,8 +192,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
 </footer>
 </main>
 </body>

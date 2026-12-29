@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Does one wicket bring another: Every Test collapse since 1877, against what luck alone would make.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Are batting collapses panic, or just what luck looks like? The chance of a wicket on every ball, famous collapses beside a hundred luck-only copies, and the unlikeliest Test collapses since 1877.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.COLLAPSE = {"page": "../data/collapse/page.json?v=a3f2b101", "innings": "../data/collapse/innings.json?v=693aa21a", "after": {"TEST": [-0.63, -5.76, 4.85], "ODI": [-0.53, -6.4, 5.55], "T20": [-5.74, -8.21, -2.99]}};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Myths and luck"><a href="../myths/">Myth Lab</a><a href="../collapse/" aria-current="page">Collapses</a><a href="../stat-machine/">The Stat Machine</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Collapse: does one wicket bring another? Drawn by assets/collapse.js from data/collapse/ (scripts/collapse.py, collapse_cards.py, collapse_page.py). -->
@@ -182,7 +182,7 @@
       <li>Wickets fell 5% faster in Tests and 6% faster in ODIs of 2022 to 2026 than the model expected from earlier years. The white-ball counts of collapses above allow for that. We added this step after seeing the results: without it, ODIs had 76 against 61, more than luck gives.</li>
       <li>In T20s a wicket makes the next one less likely for a few balls. Batters probably take fewer risks while they rebuild, but these files can’t show why.</li>
       <li>A hard spell of bowling can look like panic. That would push the numbers up, and they didn’t go up.</li>
-      <li>The rules for all of this were fixed before we looked at 2022 to 2026. <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-collapse">Read the full test</a>.</li>
+      <li>The rules for all of this were fixed before we looked at 2022 to 2026.</li>
     </ul>
     </details>
   </section>
@@ -192,8 +192,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 17 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 17 December 2026.
 </footer>
 </main>
 </body>

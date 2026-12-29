@@ -86,21 +86,8 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Selectors · Data through {{selectors.through}}</p>
     <h1 class="tc-title">Would the numbers pick a better side?</h1>
-    <p class="tc-lede">For each of the {{SL_SIDES}} sides picked in men’s Tests, ODIs and T20Is since 1990, we worked out what everyone in the running was likely to do next, using only the matches before it. Then we set the men picked beside the men left out. <b>Where the numbers and the selectors disagreed, the numbers’ man did a little better, but not by enough to rule out luck.</b></p>
+    <p class="tc-lede"><b>Not clearly.</b> We looked at {{SL_SIDES}} international sides since 1990, using only what was known on the day. Where the numbers and the selectors disagreed, the numbers’ man did a little better, but not by enough to rule out luck. Look up anyone who was left out.</p>
   </header>
-
-  <section aria-labelledby="sl-h-right">
-    <div class="sl-head">
-      <h2 class="tc-h2" id="sl-h-right">The selectors hold their own</h2>
-      <p class="tc-p">Since 2015, {{SL_DROPS}} times a man who’d just played was left out for a long spell: five Tests, or ten one-dayers or T20s. About half the time the numbers rated him above somebody picked in his role. This is how much better they said he was, and how much better he turned out when he came back, over each man’s next ten matches.</p>
-    </div>
-    <div class="tc-card">
-      <p class="sl-key"><span><i class="is-claim"></i>What the numbers claimed</span><span><i class="is-in"></i>What happened, with its 95% range</span></p>
-      <div class="sl-duels" id="sl-right"></div>
-      <p class="tc-note">Runs a match, batting and bowling together. The thin line is no difference. Each format is drawn to its own scale, because a Test swings more than a T20.</p>
-    </div>
-    <p class="tc-p">Our rule, written before we looked, was that we’d only call selectors wrong if the three formats together were clearly on the numbers’ side. They just missed. The numbers aren’t useless: in ODIs and T20Is, the bigger the gap they saw, the bigger the difference on the field. But whatever selectors know that isn’t in the scorecard, such as fitness, form in the nets and county cricket, seems to be worth about as much.</p>
-  </section>
 
   <div class="sl-chosen">
   <div class="sl-bar" id="sl-bar"></div>
@@ -123,6 +110,19 @@
     <div class="sl-choose" id="sl-choose"></div>
     <p class="tc-note" id="sl-missing"></p>
     <div class="tc-card" id="sl-match"><p class="tc-note">Loading the match…</p></div>
+  </section>
+
+  <section aria-labelledby="sl-h-right">
+    <div class="sl-head">
+      <h2 class="tc-h2" id="sl-h-right">The selectors hold their own</h2>
+      <p class="tc-p">Since 2015, {{SL_DROPS}} times a man who’d just played was left out for a long spell: five Tests, or ten one-dayers or T20s. About half the time the numbers rated him above somebody picked in his role. This is how much better they said he was, and how much better he turned out when he came back, over each man’s next ten matches.</p>
+    </div>
+    <div class="tc-card">
+      <p class="sl-key"><span><i class="is-claim"></i>What the numbers claimed</span><span><i class="is-in"></i>What happened, with its 95% range</span></p>
+      <div class="sl-duels" id="sl-right"></div>
+      <p class="tc-note">Runs a match, batting and bowling together. The thin line is no difference. Each format is drawn to its own scale, because a Test swings more than a T20.</p>
+    </div>
+    <p class="tc-p">Our rule, written before we looked, was that we’d only call selectors wrong if the three formats together were clearly on the numbers’ side. They just missed. The numbers aren’t useless: in ODIs and T20Is, the bigger the gap they saw, the bigger the difference on the field. But whatever selectors know that isn’t in the scorecard, such as fitness, form in the nets and county cricket, seems to be worth about as much.</p>
   </section>
 
   <section aria-labelledby="sl-h-follow">
@@ -157,10 +157,9 @@
         <li><b>The men who never came back.</b> {{SL_GONE}} of the {{SL_DROPS}} men left out didn’t play that format again. Nobody can say what they’d have done, so they’re counted and never scored. The men who did come back are the ones selectors still believed in.</li>
         <li><b>Men left out did better in T20 leagues.</b> In the same league the next season, they beat the men picked ahead of them by {{SL_LEAGUE}} runs a match (95% range {{SL_LEAGUE_LO}} to {{SL_LEAGUE_HI}}). That covers men who never came back too, but only for T20 and only those who play leagues.</li>
         <li><b>Who never got the chance?</b> We can’t say. Only T20 leagues are on file, not county, Shield or Ranji cricket. We could compare {{SL_NEVER}} uncapped men with those picked ahead of them, in the same league a season later, and couldn’t tell them apart. They appear in the match view as “never capped”.</li>
-        <li><b>The first run looked better.</b> It passed. Then we found that Afghanistan’s players, whose internationals aren’t in our main source, were being taken for uncapped Englishmen and Australians. With that mended and bowling on its simpler rule, the result missed the mark by a hair. Both runs are in <a href="https://github.com/{{SL_REPO}}/tree/main/data/selectors">the data</a>.</li>
+        <li><b>The first run looked better.</b> It passed. Then we found that Afghanistan’s players, whose internationals aren’t in our main source, were being taken for uncapped Englishmen and Australians. With that mended and bowling on its simpler rule, the result missed the mark by a hair.</li>
         <li><b>Gaps.</b> T20Is start in 2009. Tournament names come from the match files, and for 1990 to 2002 from each tournament’s dates, checked against the scorecards. Afghanistan has none here, and no ODIs after March 2024. An uncapped man’s country is the home of the league he plays in most, which was right for 98 in 100 of the regulars who were capped later. A wicketkeeper is anybody with a stumping in the last four years.</li>
       </ul>
-      <p>The rule, the code and the tests are in <a href="https://github.com/{{SL_REPO}}/blob/main/scripts/selectors_judge.py"><code>scripts/selectors_judge.py</code></a>.</p>
     </div>
   </details>
 </div>

@@ -82,6 +82,7 @@ nav.sisters a:any-link[aria-current] { color: var(--color-fg); font-weight: 600;
   .site-nav:has(.site-find input:focus) :is(.brand, .nav-nerds) { display: none; }          /* room to type */
   .site-find input { font-size: 16px; }          /* smaller, and an iPhone zooms in */
   .nav-more summary::after { margin-left: 5px; }
+  .site-find + .nav-more { margin-left: 0; }
 }
 /* The quiet tab at the far right: smaller and fainter than the two main pages */
 .site-nav a.nav.nav-nerds { font-size: 13px; letter-spacing: .02em; opacity: .8; }
@@ -302,6 +303,7 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .next-q + .site-foot { margin-top: 28px; }
 .more-him { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; margin: 8px 0 12px; font-size: 14px; line-height: 1.4; }
 .more-him b { font-weight: 600; } .more-him a { padding: 5px 0; }
+@media (max-width: 640px) { .more-him { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } }          /* one line to push along, so the answer stays on the first screen */
 
 /* "How we know": the method and the tests, folded, with the verdict left in view */
 .know > summary { position: relative; padding-right: 32px; cursor: pointer; list-style: none; }

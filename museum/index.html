@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Walk through Test cricket since 1877: A 3D museum with a room for every era.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A 3D museum of men's Test cricket with a room for each era: giant bats, towers of runs, a star for every player, and the records nobody has broken.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.MUSEUM_DATA = {"museum": "../data/museum/museum.json?v=4f130f37", "walls": "../data/museum/walls.json?v=33822d33", "three": "../assets/vendor/three.min.js?v=ac5c7564", "build": "../assets/museum-build.js?v=9c454416", "scene": "../assets/museum-scene.js?v=66276c08"};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Walk through it in 3D"><a href="../museum/" aria-current="page">The Long Room</a><a href="../galaxy/">The Galaxy</a><a href="../skyline/">Skyline</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Long Room: Test cricket since 1877 as a museum to walk through. assets/museum.js runs the page, museum-core.js has the floor plan, museum-build.js
@@ -363,8 +363,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../lost-years/"><b>What did the war cost Bradman?</b> <small>The Lost Years</small></a><a href="../galaxy/"><b>Where does he stand among them all?</b> <small>The Galaxy</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

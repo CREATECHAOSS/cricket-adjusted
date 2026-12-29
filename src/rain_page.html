@@ -65,7 +65,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Rain Rule · Men’s T20s to {{rain.through}}</p>
     <h1 class="tc-title">Rain shouldn’t change who’s winning</h1>
-    <p class="tc-lede">When overs are lost, our rule sets the target that leaves the chase <b>exactly as likely as it was</b>. Put in any T20 and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
+    <p class="tc-lede">In {{rain.when}} a new target took {{rain.side}}’s chance of winning <b>from {{rain.before}}% to {{rain.after}}%</b> while nobody was playing. Our rule keeps the chase exactly as likely as it was. Try any T20, and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
   </header>
 
   <section class="rr-calc" aria-label="Rain calculator">
@@ -168,7 +168,7 @@
       <li><b>Our target depends on the chase so far.</b> A side well ahead gets a gentler one than a side behind. DLS ignores that.</li>
       <li><b>Both sides are taken as average.</b> The rule doesn’t know who’s batting next or how the pitch has changed.</li>
       <li><b>A first innings that stopped and restarted isn’t covered</b>, because we haven’t tested it.</li>
-      <li>Fitted on {{rain.chases}} full T20s: internationals between full members and 11 leagues, 2005 to {{rain.year}}.</li>
+      <li>Fitted on {{rain.chases}} full T20s: internationals between full members and 11 leagues, 2005 to {{rain.when}}.</li>
     </ul>
   </details>
 </div>

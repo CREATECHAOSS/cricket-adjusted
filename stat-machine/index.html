@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Which cricket stats are real: 50,000 made up by a program, every one tested on 4.5 million balls.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A program made up 49,949 cricket statistics and tried every one on 4.5 million balls. See which are about the player, which are luck, and where anyone stands on the 35 that survived.">
-<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
+<link rel="stylesheet" href="../assets/site.css?v=5605d68f">
 <script>window.STAT_MACHINE_DATA = {"page": "../data/stat-machine/page.json?v=c78db64a", "map": "../data/stat-machine/map.json?v=fa2391d3", "men": {"TEST-bat": "../data/stat-machine/men-TEST-bat.json?v=4ebba147", "TEST-bowl": "../data/stat-machine/men-TEST-bowl.json?v=e0c36950", "ODI-bat": "../data/stat-machine/men-ODI-bat.json?v=478c9c67", "ODI-bowl": "../data/stat-machine/men-ODI-bowl.json?v=2447281a", "T20-bat": "../data/stat-machine/men-T20-bat.json?v=b27e35f2", "T20-bowl": "../data/stat-machine/men-T20-bowl.json?v=2e3f7921"}};</script>
 </head>
 <body>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Myths and luck"><a href="../myths/">Myth Lab</a><a href="../collapse/">Collapses</a><a href="../stat-machine/" aria-current="page">The Stat Machine</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Stat Machine: 50,000 made-up statistics and the ones that turned out to be about the player. Drawn by assets/stat-machine.js from
@@ -274,7 +274,7 @@
       </ul>
       <p><b>The first try failed.</b> It asked whether a stat was new to everything this site already shows, and picked 23. The test was broken: it called “twos” new even though they can be worked out exactly from runs, ones, fours and sixes. That was found after the kept-back men had been looked at once. The list was then built again, one stat at a time, with a check that sums like that come out as nothing, and written down before those men were used for it. So they were clean for this list, but not untouched. One rule was also tightened after seeing the results. It could only strike stats off.</p>
       <p><b>What it can’t say.</b> “Nothing seen” is never “nothing there”. A stat here is about differences between players, so something that affects everyone equally won’t show. Leagues of different strength are set against their own usual. And 35 is a count of what this machine could build, not of everything there is to know about a cricketer.</p>
-      <p>The results, the first try’s included, are in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/tree/main/data/stat-machine">data/stat-machine</a>, and the code is <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/stat_machine.py">scripts/stat_machine.py</a>. For the equations, see the <a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-stat-machine">README</a>.</p>
+      <p>The results are in files too: <a href="../data/stat-machine/page.json">the final list</a> and <a href="../data/stat-machine/first-attempt.json">the first try</a>.</p>
     </div>
   </details>
 </div>
@@ -284,8 +284,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>
