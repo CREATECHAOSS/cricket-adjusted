@@ -971,6 +971,12 @@ PAGES = {'home': ('', home), 'rivalry': ('rivalry/', rivalry), 'ask': ('ask/', a
          'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'turning': ('turning/', turning), 'greatest': ('greatest/', greatest), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
+def first(page, shot):
+    """What somebody sees who was sent the link: the first screen, and the one below it."""
+    page.wait_for_timeout(2500)
+    shot('first', full_page=True, clip=dict(x=0, y=0, width=page.viewport_size['width'], height=2 * page.viewport_size['height']))
+
+
 def main():
     from playwright.sync_api import sync_playwright
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -978,6 +984,9 @@ def main():
     ap.add_argument('--device', choices=DEVICES, action='append')
     ap.add_argument('--only', default=','.join(PAGES))
     a = ap.parse_args()
+    if a.only == 'first':                                   # every page's first two screens, and nothing else: about three minutes
+        PAGES.update({k: (f'{k}/' if k else '', first) for k in ['', *sorted(d.parent.name for d in ROOT.glob('*/index.html'))]})
+        a.only = ','.join(k for k, (_, steps) in PAGES.items() if steps is first)
     a.out.mkdir(parents=True, exist_ok=True)
     ThreadingHTTPServer.request_queue_size = 128            # Python's own 5 is less than one page asks for at once
     server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(ROOT)))
@@ -1002,7 +1011,7 @@ def main():
                         page.goto(f'http://127.0.0.1:{server.server_port}/{folder}', wait_until='load')
 
                         def shot(what, **more):
-                            tall = page.evaluate('document.documentElement.scrollHeight') if more.get('full_page') else 0
+                            tall = page.evaluate('document.documentElement.scrollHeight') if more.get('full_page') and 'clip' not in more else 0
                             for n, y in enumerate(range(0, max(tall, 1), TALL)):
                                 part = dict(more, clip=dict(x=0, y=y, width=DEVICES[device]['viewport']['width'], height=min(TALL, tall - y))) if tall > TALL else more
                                 page.screenshot(path=a.out / f'{name}-{what}{f"-{n + 1}" if n else ""}-{device}.jpg', type='jpeg', quality=80, scale='css', **part)
