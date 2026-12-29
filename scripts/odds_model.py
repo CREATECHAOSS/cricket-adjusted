@@ -16,7 +16,8 @@ day: his place in the order that innings. Without it nobody could say what a man
 around him and everything later are never used.
 How. (1) An expected score, from a Poisson regression on those facts. (2) The whole spread around it: the chance an innings stops at each score, given
 that it got there, fitted to counts, by score, expected score, place, and whether he is new. Spells likewise, wicket by wicket, and the runs given up for
-that many wickets. Every year is read by a model fitted on earlier years only. A format starts once 2,000 innings are behind it; earlier days get no odds.
+that many wickets. (3) Below 1 in 20, one more turn, by place: how fast rare days really thinned out in earlier years, beside what (2) had said of them.
+(Step 3 was added after the even years showed 1 in 1,000 batting days coming about 1.4 times too often. The odd years hadn't been looked at.) Every year is read by a model fitted on earlier years only. A format starts once 2,000 innings are behind it; earlier days get no odds.
 
 The test. Options are settled on even years. The odd years are marked once. Each of these stands or falls alone: batting and bowling in Tests, ODIs,
 T20 internationals and T20 leagues; and the match with bat and ball in each.
@@ -48,8 +49,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / '.refresh' / 'odds'
 START = 2000
 STEPS = [100, 200, 500, 1000, 2000, 5000]
-# settled on even years: half-lives in years (what a place makes, a man lately, the other side), innings mixed in, ridge
-OPT = dict(place=4., late=2., side=3., k=12., ks=150., ridge=3.)
+# settled on even years: half-lives in years (what a place makes, a man lately, the other side), innings mixed in, ridge, how fast old years count for less
+OPT = dict(place=4., late=2., side=3., k=12., ks=150., ridge=1., mem=12.)
 RUNS = [0, 1, 2, 3, 5, 10, 15, 20, 30, 40, 50, 60, 75, 100, 125, 150, 200, 1000]
 WKTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 100]
 PLACES = {'bat': [0, 3, 5, 8, 99], 'bowl': [0, 2, 4, 99]}
@@ -115,14 +116,14 @@ def design(F, inn):
     return np.column_stack(c).astype(float)
 
 
-def poisson(X, y, w0=None, ridge=1., rounds=12):
+def poisson(X, y, wt, ridge=1., rounds=12):
     b = np.zeros(X.shape[1])
-    b[0] = np.log(y.mean() + 1e-9)
+    b[0] = np.log(np.average(y, weights=wt) + 1e-9)
     R = np.eye(len(b)) * ridge
     R[0, 0] = 0
     for _ in range(rounds):
         m = np.exp(np.clip(X @ b, -8, 6))
-        step = np.linalg.solve(X.T @ (X * m[:, None]) + R, X.T @ (y - m) - R @ b)
+        step = np.linalg.solve(X.T @ (X * (wt * m)[:, None]) + R, X.T @ (wt * (y - m)) - R @ b)
         b += np.clip(step, -1.5, 1.5)
         if np.abs(step).max() < 1e-6:
             break
@@ -147,17 +148,17 @@ class Spread:
         z[i, 2 * K + 4 + 4 * self.G + c] = new
         return z
 
-    def fit(self, v, mu, g, new):
+    def fit(self, v, mu, g, new, wt):
         K = len(self.e) - 1
         q = np.unique(np.quantile(mu, np.linspace(0, 1, 26)[1:-1]))
         cell = np.searchsorted(q, mu) * 100 + g * 2 + new
         u, inv = np.unique(cell, return_inverse=True)
-        lm = np.bincount(inv, np.log(mu / self.unit)) / np.bincount(inv)
+        lm = np.bincount(inv, wt * np.log(mu / self.unit)) / np.bincount(inv, wt)
         rows = []
         for j in range(K):
             lo, hi = self.e[j], self.e[j + 1]
-            here = np.bincount(inv, np.clip(v - lo + 1, 0, hi - lo), len(u))
-            stop = np.bincount(inv, (v >= lo) & (v < hi), len(u))
+            here = np.bincount(inv, wt * np.clip(v - lo + 1, 0, hi - lo), len(u))
+            stop = np.bincount(inv, wt * ((v >= lo) & (v < hi)), len(u))
             rows.append((np.full(len(u), j), lm, u % 100 // 2, u % 2, here, stop))
         j, lm, g, new, here, stop = (np.concatenate(x) for x in zip(*rows))
         ok = here > 0
@@ -218,6 +219,30 @@ class Conceded:
         return out
 
 
+class Tail:
+    """How much faster or slower the rare days really thin out than the spread says, from its own calls on earlier years. Below 1 in 20 only."""
+    KNEE = .05
+
+    def __init__(self, G):
+        self.sum, self.n, self.G = np.zeros(G), np.zeros(G), G
+
+    def add(self, S, w, g, rng):
+        i = np.arange(len(w))
+        hi, lo = S[i, w], np.where(w + 1 < S.shape[1], S[i, np.minimum(w + 1, S.shape[1] - 1)], 0)
+        u = lo + (hi - lo) * rng.random(len(w))                      # a whole number of runs covers a stretch of chance: any point in it
+        ok = u < self.KNEE
+        self.sum += np.bincount(g[ok], np.log(self.KNEE / np.maximum(u[ok], 1e-12)), self.G)
+        self.n += np.bincount(g[ok], minlength=self.G)
+
+    def slope(self):
+        every = (self.sum.sum() + 100) / (self.n.sum() + 100)
+        return 1 / ((self.sum + 150 * every) / (self.n + 150))
+
+    def bend(self, S, g):
+        c = self.slope()[g][:, None]
+        return np.where(S < self.KNEE, self.KNEE * (np.maximum(S, 1e-30) / self.KNEE) ** c, S)
+
+
 def attain(S, N):
     """The rarest-is-allowed chance: the most likely 'r or more' that is still 1 in N or rarer."""
     return np.where(S <= 1 / N, S, 0).max(1)
@@ -231,21 +256,25 @@ def read(d, role, fmt, o, keep=False):
     X, g = design(F, d.inn.to_numpy()), np.searchsorted(PLACES[role], F.slot.to_numpy()) - 1
     new, par = F.new.to_numpy().astype(int), F.par.to_numpy()
     edges, unit, most = (RUNS, 20., 420 if fmt == 'TEST' else 280 if fmt == 'ODI' else 190) if role == 'bat' else (WKTS, 1., 10)
-    out, spreads = [], {}
+    out, spreads, tail, rng = [], {}, Tail(len(PLACES[role]) - 1), np.random.default_rng(5)
     for y in np.unique(year):
         tr, te = np.flatnonzero(year < y), np.flatnonzero(year == y)
         if len(tr) < START:
             continue
-        b = poisson(X[tr], v[tr].astype(float))
+        wt = .5 ** ((y - year[tr]) / o['mem'])
+        b = poisson(X[tr], v[tr].astype(float), wt)
         mu = np.exp(np.clip(X @ b, -5, 5))
-        base = v[tr].mean()
+        base = np.average(v[tr], weights=wt)
         own = ((F.tot + 10 * base) / (F.n + 10)).to_numpy()
-        sp = Spread(edges, len(PLACES[role]) - 1, unit, o['ridge']).fit(v[tr], mu[tr], g[tr], new[tr])
-        rv = Spread(edges, len(PLACES[role]) - 1, unit, o['ridge']).fit(v[tr], own[tr], g[tr] * 0, new[tr] * 0)
+        sp = Spread(edges, len(PLACES[role]) - 1, unit, o['ridge']).fit(v[tr], mu[tr], g[tr], new[tr], wt)
+        rv = Spread(edges, len(PLACES[role]) - 1, unit, o['ridge']).fit(v[tr], own[tr], g[tr] * 0, new[tr] * 0, wt)
         p, q = sp.pmf(mu[te], g[te], new[te], most), rv.pmf(own[te], g[te] * 0, new[te] * 0, most)
         i, w = np.arange(len(te)), np.minimum(v[te], most)
-        S = below(p)
-        r = pd.DataFrame(dict(row=te, year=y, mu=mu[te], g=g[te], own=own[te], ll=np.log(p[i, w]), shape=np.log(q[i, w])))
+        raw = below(p)
+        S = tail.bend(raw, g[te])
+        tail.add(raw, w, g[te], rng)
+        p = S - np.column_stack([S[:, 1:], np.zeros(len(S))])
+        r = pd.DataFrame(dict(row=te, year=y, mu=mu[te], g=g[te], own=own[te], ll=np.log(np.maximum(p[i, w], 1e-12)), shape=np.log(q[i, w])))
         if role == 'bat':
             r['plain'] = w * np.log(own[te] / (1 + own[te])) - np.log(1 + own[te])
             r['p'] = S[i, w]
