@@ -198,7 +198,7 @@ def main():
     facts = [[s, f'played for {s}', s, 'side'] for s in SIDES] + [['at ' + c, f"played for {CLUB_WORDS.get(c, c)} in the IPL", {'Delhi': 'Delhi (IPL)', 'Punjab': 'Punjab (IPL)'}.get(c, c), 'club'] for c in IN_GRIDS]
     facts += [[*f, 'deed'] for f in FACTS] + [[*f[:3], 'time'] for f in TIMES]
     men = {p for f in facts for p in has[f[0]]} | {p for p in played if played[p][3]}
-    who, _ = player_links.people()
+    who = player_links.by_id()
     for p, n in full_names(games, short).items():
         full = who.get(one(p), {}).get('full')
         names[one(p)] = full or n

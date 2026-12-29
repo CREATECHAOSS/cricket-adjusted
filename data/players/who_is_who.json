@@ -506,6 +506,22 @@
  },
  "moved": [
   {
+   "id": "xb16ab3d",
+   "name": "PM Liyanagamage",
+   "side": "Sri Lanka",
+   "mixed": "ours",
+   "is": "3ee0050f",
+   "why": "Pramod Madushan Liyanagamage. Our Afghanistan file writes him Pramod Madushan, in one T20I of November 2022."
+  },
+  {
+   "id": "xd8eeba8",
+   "name": "S Sesazi",
+   "side": "Uganda",
+   "mixed": "ours",
+   "is": "c2c975f9",
+   "why": "Simon Ssesazi, Uganda's opener. Our Afghanistan file spells him with two s's, in one T20I of June 2024; the source has him in the side's other matches that month."
+  },
+  {
    "id": "0a4736eb",
    "name": "Asif Ali",
    "side": "Bahrain",
@@ -752,6 +768,17 @@
   "c16d4035": "Sam Billings: called up in the middle of a Test when a man fell ill, then played for Kent two days later"
  },
  "scorecards": {
+  "62175638": "k:79163",
+  "9f77963a": "k:57022",
+  "75b8e198": "k:106332",
+  "9ca68676": "k:112855",
+  "x778038e": "k:110065",
+  "xa932e05": "k:67750",
+  "093ae70b": "k:53326",
+  "8d5d991e": "k:84117",
+  "fccebff9": "k:53755",
+  "7e678d00": "k:70961",
+  "e3829b2a": "k:74913",
   "35f4cf7e": "k:70577",
   "xd89ada6": "k:95035",
   "637b6fbd": "k:10404",
@@ -763,7 +790,6 @@
   "5ea51c25": "k:79157",
   "61646132": "k:53605",
   "x0f7b46f": "k:53809",
-  "xb16ab3d": "k:80773",
   "ba4d600a": "k:57628",
   "d6dcb0c9": "k:60436",
   "dca1ac2e": "k:59773",
@@ -771,7 +797,16 @@
   "c8a7b014": "k:60204",
   "7545a91a": "k:53417"
  },
+ "alone": {
+  "x8e10dd7": "Saleem Safi: one T20I for Afghanistan, which only we hold",
+  "x62a9557": "Mohammad Ishaq: one T20I for Afghanistan, which only we hold",
+  "x313351c": "Rahmat Shah: joined to his scorecards by his figures",
+  "x9be9014": "Hashmatullah Shahidi: joined by his figures",
+  "x1ecad0a": "Ikram Alikhil: joined by his figures"
+ },
  "names": {
+  "xb16ab3d": "PM Liyanagamage",
+  "xd8eeba8": "S Sesazi",
   "e237b28c": "Mohammad Yousuf",
   "3086f7a4": "Mohammad Nawaz",
   "21d4e29b": "Navdeep Saini",

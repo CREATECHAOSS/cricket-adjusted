@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import packed  # noqa: E402
+import player_links
 
 ROOT = Path(__file__).resolve().parents[1]
 ONE_IN, EDGE, DEALS, CUTS = .05, .02, 2000, 80
@@ -161,11 +162,11 @@ def strands(fmt, who):
 
 def everyone(men):
     """{id: {job: [(format, match row), ...] in order}}: the jobs that were real parts of each man's game, the bigger first, and only formats with FEW matches or more"""
-    got, info = defaultdict(lambda: defaultdict(dict)), {}
+    got, info, tied = defaultdict(lambda: defaultdict(dict)), {}, player_links.ties(men)          # the few whose Tests and ODIs have them under another ID
     for fmt in FILES:
         s, info[fmt] = strands(fmt, {m['formats'][fmt]: k for k, m in men.items() if fmt in m.get('formats', {})})
         for (pid, job), l in s.items():
-            got[pid][job][fmt] = l
+            got[tied.get(pid, pid)][job][fmt] = l
     out = {}
     for pid, by in got.items():
         worth = {job: sum(r['runs' if job == 'bat' else 'wkts'] / (30 if job == 'bat' else 1) for l in f.values() for r in l) for job, f in by.items()}

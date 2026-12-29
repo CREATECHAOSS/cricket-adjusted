@@ -130,7 +130,7 @@ def more_days(rows, kept, today):
 def main():
     d = json.loads(TABLE.read_text(encoding='utf-8'))
     rows, names = d['rows'], d['names']
-    who, _ = player_links.people()
+    who = player_links.by_id()
     pages = {p: who[p]['file'] for p in names if p in who and who[p].get('full')}
     names.update({p: who[p]['full'] for p in pages})
     f = OUT / 'days.json'
