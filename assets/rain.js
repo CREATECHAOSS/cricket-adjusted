@@ -5,7 +5,6 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const overs = (b) => Math.floor(b / 6) + (b % 6 ? '.' + b % 6 : '');
   const whose = (n) => esc(n) + (/s$/.test(n) ? '’' : '’s');
-  const pct = (p) => p <= 0 ? '0%' : p < .01 ? 'under 1%' : p > .99 && p < 1 ? 'over 99%' : Math.round(100 * p) + '%';
   const RULES = [['ours', 'Ours'], ['dls', 'DLS, our rebuild'], ['table', 'D/L published table'], ['rate', 'Plain run rate']];
   const NAMES = { NTB: 'England’s T20 Blast', SMA: 'Syed Mushtaq Ali Trophy', T20I: 'T20 international', SAT: 'SA20', ILT: 'ILT20' };
   const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -49,6 +48,10 @@
     return m;
   }
 
+  // Runs and moves, never a side's chance itself: those read low for the chasers (scripts/watch_check.py).
+  const than = (d) => (d === 0 ? 'the same' : `${Math.abs(d)} run${Math.abs(d) === 1 ? '' : 's'} ${d > 0 ? 'harder' : 'easier'}`);
+  const points = (r) => Math.round(100 * Math.abs(r.chance - r.before));
+
   function lines(t, chance, head) {
     return `<table class="rr-rules"><thead><tr><th scope="col">Rule</th><th scope="col">${head[0]}</th><th scope="col">${head[1]}</th></tr></thead><tbody>` +
       RULES.map(([k, name]) => `<tr${k === 'ours' ? ' class="is-ours"' : ''}><th scope="row">${name}</th><td>${t[k]}</td><td>${chance(t[k], k)}</td></tr>`).join('') + '</tbody></table>';
@@ -80,12 +83,12 @@
       const t = R.stop(m, at), says = (n) => at.score >= n ? 'Chasers' : at.score === n - 1 ? 'Tie' : 'First side';
       const who = before > .5 ? 'the chasers win' : 'the first side wins';
       box.innerHTML = `<div class="rr-big"><b>${t.ours}</b><span>to be ahead after ${overs(at.bowled)} overs, ${at.down} down</span></div>${heading}` +
-        `<p>The chasers have ${at.score}. With no rain, an average side wins from here <b>${pct(before)}</b> of the time, so on our rule ${who}.</p>` + lines(t, says, ['Runs to win', 'Winner']);
+        `<p>The chasers have ${at.score}. That is <b>${before > .5 ? 'ahead of' : 'behind'}</b> where an even match would be, so on our rule ${who}.</p>` + lines(t, says, ['Runs to win', 'Winner']);
     } else {
       after = R.lose(m, at);
-      const t = R.targets(after), now = after.due - at.bowled, c = (n) => R.chance(now, at.down, n - at.score, m.day);
+      const t = R.targets(after);
       box.innerHTML = `<div class="rr-big"><b>${t.ours}</b><span>to win in ${overs(after.due)} overs</span></div>${heading}` +
-        `<p>Before the rain, an average side won this chase <b>${pct(before)}</b> of the time. Ours keeps it as close to that as whole runs allow. DLS’s target makes it <b>${pct(c(t.dls))}</b>.</p>` + lines(t, (n) => pct(c(n)), ['Target', 'Chance of winning']);
+        `<p>Ours leaves the chase as likely as it was before the rain, as near as whole runs allow. DLS’s target is <b>${than(t.dls - t.ours)}</b>.</p>` + lines(t, (n, k) => (k === 'ours' ? '–' : than(n - t.ours)), ['Target', 'Against ours']);
     }
     $('rr-more').disabled = false;
     return { at, m };
@@ -189,10 +192,10 @@
     const list = D.matches.filter((r) => r.kind !== 'stopped').sort((a, b) => Math.abs(b.chance - b.before) - Math.abs(a.chance - a.before)).slice(0, 10);
     $('rr-new').innerHTML = list.map((r) => {
       const helped = r.chance > r.before ? r.second : r.first;
-      return `<li><h3>${esc(r.second)} chasing ${whose(r.first)} ${r.s1}${r.kind === 'first cut' ? ` in ${overs(r.b1)} overs` : ''}</h3><p>${esc(about(r))}. The new target in ${r.target_overs} overs helped ${esc(helped)}: the chasers’ chance went from ${pct(r.before)} to ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Real target', 'Ours')}</li>`;
+      return `<li><h3>${esc(r.second)} chasing ${whose(r.first)} ${r.s1}${r.kind === 'first cut' ? ` in ${overs(r.b1)} overs` : ''}</h3><p>${esc(about(r))}. The new target in ${r.target_overs} overs helped ${esc(helped)}: it moved the match by ${points(r)} points in 100. ${won(r)}</p>${pair(r, 'Real target', 'Ours')}</li>`;
     }).join('');
     const wrong = D.matches.filter((r) => r.kind === 'stopped' && (r.chance > .5) !== (r.winner === r.second)).sort((a, b) => Math.abs(b.chance - .5) - Math.abs(a.chance - .5));
-    $('rr-stopped').innerHTML = wrong.map((r) => `<li><h3>${esc(r.second)} ${r.s2}/${r.w2} after ${r.target_overs} overs, chasing ${whose(r.first)} ${r.s1}</h3><p>${esc(about(r))}. We gave the chasers ${pct(r.chance)}. ${won(r)}</p>${pair(r, 'Needed on DLS', 'Ours')}</li>`).join('');
+    $('rr-stopped').innerHTML = wrong.map((r) => `<li><h3>${esc(r.second)} ${r.s2}/${r.w2} after ${r.target_overs} overs, chasing ${whose(r.first)} ${r.s1}</h3><p>${esc(about(r))}. We had ${r.chance > .5 ? 'the chasers' : 'the first side'} ahead. ${won(r)}</p>${pair(r, 'Needed on DLS', 'Ours')}</li>`).join('');
     const stopped = D.matches.filter((r) => r.kind === 'stopped').length, fresh = D.matches.length - stopped;
     $('rr-real-note').innerHTML = `Judged with our rule as it stood that season, so it can differ from the calculator’s. We could place ${D.matches.length} of ${D.seen.hits} rain-hit T20s since 2010: ${fresh} with a new target and ${stopped} stopped for good. For the rest, the scorecard doesn’t show when it rained. A few of these may have lost their overs just after the chase began.`;
   }

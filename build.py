@@ -52,6 +52,7 @@ def facts():
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
+    out['your_age'] = dict(last=json.load(open('data/your-age/men.json', encoding='utf-8'))['through'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
@@ -71,7 +72,7 @@ def facts():
     out['records'] = dict(last=b['last'], freak=str(round(100 * k['freak'])))                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     x = max((m for m in r['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
-    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], before=f"{100 * x['before']:.0f}", after=f"{100 * x['chance']:.0f}")
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], way='up' if x['chance'] > x['before'] else 'down', points=f"{100 * abs(x['chance'] - x['before']):.0f}")
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
     a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
     end = max(s[1] for s in a['span']['balls'].values())
@@ -1058,6 +1059,35 @@ def unlucky_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['unlucky'])}
+</main>
+</body>
+</html>
+"""
+
+
+def your_age_page(body, repo):
+    """At Your Age: assets/your-age.js does the sums in the reader's browser from data/your-age/ (scripts/your_age.py). The birthday never leaves the page."""
+    for asset in ('assets/theme.css', 'assets/your-age.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d = json.load(open('data/your-age/men.json', encoding='utf-8'))
+    for k, v in dict(MEN=len(d['names']), LEFT=d['left'][0], NEW=d['left'][1]).items():
+        body = body.replace('{{YA_' + k + '}}', f'{v:,}')
+    files = {k: f'../data/your-age/{k}.json?v={ver(f"data/your-age/{k}.json")}' for k in ('men', 'greats')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Age: what had cricketers done when they were as old as you?</title>
+<meta name="description" content="Type your birthday and see who had finished, who hadn’t started and what the greats had done at exactly your age. Your birthday stays on your device.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.YOURAGE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('your-age')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['your-age'])}
 </main>
 </body>
 </html>
@@ -2173,6 +2203,9 @@ if __name__ == '__main__':
     os.makedirs('unlucky', exist_ok=True)
     y = unlucky_page(open('src/unlucky_page.html', encoding='utf-8').read(), repo)
     open('unlucky/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('your-age', exist_ok=True)
+    y = your_age_page(open('src/your_age_page.html', encoding='utf-8').read(), repo)
+    open('your-age/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

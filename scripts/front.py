@@ -47,6 +47,8 @@ PAGES = {
                  'data/home/collapse.svg', 'The number of Test collapses luck gives, as a hump of bars, with the real count in the middle', 'collapse'),
     'unlucky': ('Players', 'The Unluckiest Cricketers', 'Who was the right man in the wrong team?', 'Men who gave most and won least, the luckiest, and the best who were never world champions.',
                 'data/home/unlucky.svg', 'Every Test regular as a dot, by what he gave and how often he won, with the three unluckiest named', 'unlucky'),
+    'your-age': ('Players', 'At Your Age', 'What had they done at your age?', 'Type your birthday and see who had finished, who hadn’t started, and how much time you still have.',
+                 'data/home/your-age.svg', 'How many cricketers had started and how many had finished at each age, from 14 to 53', 'your_age'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
     'arms-race': ('Next', 'The Arms Race', 'How fast is T20 changing?', 'Every season of twelve competitions, what made them faster, who came early, and the next three years.',
@@ -114,7 +116,7 @@ PAGES = {
 # The menu's doors: (group, name, the question under it, its pages in order). A page is behind one door; pages that share one are joined by a row of tabs at the
 # top of each (their second word here). A new page goes behind a door that is there already if it answers the same kind of question: docs/front-door.md has the rule.
 DOORS = [
-    ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'),)),
+    ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'), ('your-age', 'At your age'),)),
     ('Players', 'Ask Cricket', 'Got a question about cricket?', (('ask', 'Ask Cricket'),)),
     ('Players', 'Player ratings', 'Who is the best, era for era?', (('tests', 'Tests'), ('white-ball', 'IPL, T20Is and ODIs'), ('leagues', 'T20 leagues'))),
     ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'), ('greatest', 'Your way'), ('unlucky', 'The unluckiest'))),
@@ -147,6 +149,7 @@ TOPICS = {
     'belt': 'belt, title, champions, holders, unofficial champions, boxing, reigns, crown, number one side',
     'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game, games',
     'unlucky': 'unlucky, unluckiest, luckiest, luck, right man wrong team, best never to win a world cup, best performances in defeat, losing side',
+    'your-age': 'age, birthday, date of birth, how old, youngest, oldest, my age, born',
     'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
     'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent, batsman, rankings, player rankings, player ratings', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent, rankings, salary, salaries, prices',
     'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders, allrounder, all rounder', 'twins': 'twins, similar players, plays like, style',
@@ -221,7 +224,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'away': ('grounds', 'one-cricket'), 'belt': ('sides', 'wtc'), 'race': ('records', 'careers'), 'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'watch': ('echoes', 'long-game'), 'echoes': ('watch', 'greatest-matches'),
-    '150': ('timeless', 'unfinished'), 'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'), 'unlucky': ('wins', 'lost-years'),
+    '150': ('timeless', 'unfinished'), 'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'), 'your-age': ('today', 'careers'), 'unlucky': ('wins', 'lost-years'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'against-all-odds': ('records', 'greatest'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
@@ -357,7 +360,7 @@ def results():
     out.append(dict(page='careers', say=f'{name} {verb} pass {world[2]}.', big=pc(odds), what=f'is his chance of going past {world[3]:,} Test runs. He has {runs:,}.', sure=f'Four times in five he finishes on {near(end[0])} to {near(end[4])}.'))
     # The Rain Rule
     r = max((m for m in read('rain/rain')['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
-    out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{pc(r["before"])} to {pc(r["chance"])}', what=f'was how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
+    out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{100 * abs(r["chance"] - r["before"]):.0f} points', what=f'in 100 is how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
     first = ['careers', 'turning', 'rain', 'rivalry', 'selection', 'collapse']      # a name everybody knows goes first: on a phone it's the one that shows without scrolling
     return sorted(out, key=lambda r: first.index(r['page']))
 
