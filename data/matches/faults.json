@@ -1,0 +1,327 @@
+{
+ "about": "Things in the match files that can’t be true, or look so, that a person has looked at and left (scripts/faults.py). What is proven is put right in put_right.json instead.",
+ "known": [
+  {
+   "comp": "ODIs",
+   "match": "sup_ODI_2024-12-19_AFG_ZIM",
+   "kind": "result",
+   "what": "Afghanistan won by 232 runs, but it is Afghanistan 284/6, Zimbabwe 54/10",
+   "left": "The result is put right; two runs are missing from the balls."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1267304",
+   "kind": "quota",
+   "what": "innings 2, Romania 159/7: Asrar Ahmed bowls 30 balls",
+   "left": "Five overs in a match of four each. The file gives two bowlers’ overs to one man; nothing we hold says whose the fifth was."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1298152",
+   "kind": "long over",
+   "what": "innings 1, Zimbabwe 79/5, over 9: 7 balls",
+   "left": "Seven balls, not marked as an umpire’s miscount. It may have been one."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1452625",
+   "kind": "squad",
+   "what": "Serbia: 10 men",
+   "left": "Ten men named. They may have played with ten."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1457218",
+   "kind": "target",
+   "what": "innings 2, Bhutan 103/8: set 169, but the innings before it make it 167",
+   "left": "The target says two runs more than the balls add up to. One of the two is wrong."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1481295",
+   "kind": "squad",
+   "what": "Costa Rica: 10 men",
+   "left": "Ten men named. They may have played with ten."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1481297",
+   "kind": "squad",
+   "what": "Costa Rica: 10 men",
+   "left": "Ten men named. They may have played with ten."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1481299",
+   "kind": "squad",
+   "what": "Costa Rica: 10 men",
+   "left": "Ten men named. They may have played with ten."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1481301",
+   "kind": "squad",
+   "what": "Costa Rica: 10 men",
+   "left": "Ten men named. They may have played with ten."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1490882",
+   "kind": "quota",
+   "what": "innings 2, Malta 106/4: Dawood Ahmadzai bowls 30 balls",
+   "left": "Five overs in a match of four each. The file gives two bowlers’ overs to one man; nothing we hold says whose the fifth was."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1563762",
+   "kind": "out twice",
+   "what": "innings 1, Gambia 129/8: Abubacarr Kuyateh bats on after he was out",
+   "left": "Named at the far end for one ball after he was out. No figure of his is touched."
+  },
+  {
+   "comp": "T20Is",
+   "match": "sup_T20I_2024-01-14_AFG_IND",
+   "kind": "out twice",
+   "what": "innings 1, Afghanistan 171/10: Naveen-ul-Haq bats on after he was out",
+   "left": "The last three balls are muddled: Naveen-ul-Haq is stumped off a wide, then scores one while Fazalhaq Farooqi is run out. One of the two wickets is the wrong man’s."
+  },
+  {
+   "comp": "T20Is",
+   "match": "sup_T20I_2024-01-14_AFG_IND",
+   "kind": "batter",
+   "what": "innings 1, Afghanistan 171/10: Fazalhaq Farooqi out (run out) without being in",
+   "left": "The last three balls are muddled: Naveen-ul-Haq is stumped off a wide, then scores one while Fazalhaq Farooqi is run out. One of the two wickets is the wrong man’s."
+  },
+  {
+   "comp": "T20Is",
+   "match": "sup_T20I_2024-06-20_AFG_IND",
+   "kind": "result",
+   "what": "India won by 47 runs, but it is India 181/8, Afghanistan 133/10",
+   "left": "The result is put right; one run is missing from the balls."
+  },
+  {
+   "comp": "T20Is",
+   "match": "sup_T20I_2024-12-11_AFG_ZIM",
+   "kind": "result",
+   "what": "Zimbabwe won by 4 wickets, but it is Afghanistan 143/6, Zimbabwe 142/6",
+   "left": "The result is put right; one run is missing from Afghanistan’s innings and three from Zimbabwe’s."
+  },
+  {
+   "comp": "T20Is",
+   "match": "sup_T20I_2024-12-14_AFG_ZIM",
+   "kind": "result",
+   "what": "Afghanistan won by 3 wickets, but it is Zimbabwe 127/10, Afghanistan 127/7",
+   "left": "The result is put right; the winning run is missing from the balls."
+  },
+  {
+   "comp": "SMAT",
+   "match": "1133414",
+   "kind": "quota",
+   "what": "innings 1, Karnataka 201/4: Vikash Singh bowls 30 balls",
+   "left": "Five overs in a match of four each. The file gives two bowlers’ overs to one man; nothing we hold says whose the fifth was."
+  },
+  {
+   "comp": "Tests",
+   "match": "914237",
+   "kind": "outside the series",
+   "what": "Trans-Tasman Trophy: 2016-02-12, the one before 2015-11-27",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "ODIs",
+   "match": "1302617",
+   "kind": "outside the series",
+   "what": "ICC Men's Cricket World Cup League 2: 2022-03-06, the one before 2021-11-26",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "ODIs",
+   "match": "1322038",
+   "kind": "outside the series",
+   "what": "ICC Men's Cricket World Cup League 2: 2022-08-13, the one before 2022-05-29",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1433367",
+   "kind": "outside the series",
+   "what": "South Africa tour of West Indies: 2024-08-23, the one before 2024-05-26",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "IPL",
+   "match": "1254104",
+   "kind": "outside the series",
+   "what": "Indian Premier League: 2021-09-19, the one before 2021-05-02",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "PSL",
+   "match": "1247011",
+   "kind": "outside the series",
+   "what": "Pakistan Super League: 2021-02-20, the one before 2020-11-17",
+   "left": "Right: the series really stopped and went on later."
+  },
+  {
+   "comp": "ODIs",
+   "match": "936131/1030227",
+   "kind": "number",
+   "what": "No. 3780 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "ODIs",
+   "match": "1387601/1388211",
+   "kind": "number",
+   "what": "No. 4714 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "ODIs",
+   "match": "1550715/1558231",
+   "kind": "number",
+   "what": "No. 5042 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "ODIs",
+   "match": "1030227",
+   "kind": "number",
+   "what": "No. 3780 on 2016-10-29, its neighbours 2016-09-08 to 2016-09-30",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "895821/953105",
+   "kind": "number",
+   "what": "No. 489 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1199504/1199505",
+   "kind": "number",
+   "what": "No. 941 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1199535/1201670",
+   "kind": "number",
+   "what": "No. 975 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1383076/1383077",
+   "kind": "number",
+   "what": "No. 2160 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1399161/1400980",
+   "kind": "number",
+   "what": "No. 2305 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1426480/1436478",
+   "kind": "number",
+   "what": "No. 2663 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1431086/1450768",
+   "kind": "number",
+   "what": "No. 2870 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1482829/1482819",
+   "kind": "number",
+   "what": "No. 3175 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1479327/1483788",
+   "kind": "number",
+   "what": "No. 3193 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1488343/1488344",
+   "kind": "number",
+   "what": "No. 3237 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1490478/1496828",
+   "kind": "number",
+   "what": "No. 3292 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1490877/1496829",
+   "kind": "number",
+   "what": "No. 3294 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1489970/1502753",
+   "kind": "number",
+   "what": "No. 3488 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1547097/1545668",
+   "kind": "number",
+   "what": "No. 4080 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1525669/1565673",
+   "kind": "number",
+   "what": "No. 4258 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1563764/1565662",
+   "kind": "number",
+   "what": "No. 4261 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1563765/1565664",
+   "kind": "number",
+   "what": "No. 4264 on 2 matches",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1426480",
+   "kind": "number",
+   "what": "No. 2663 on 2024-04-14, its neighbours 2024-06-10 to 2024-06-11",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  },
+  {
+   "comp": "T20Is",
+   "match": "1479327",
+   "kind": "number",
+   "what": "No. 3193 on 2025-04-13, its neighbours 2025-05-28 to 2025-05-30",
+   "left": "Two matches with one official number, or a number out of place. Nothing on the site is worked out from it but The Belt’s count of missing matches."
+  }
+ ]
+}

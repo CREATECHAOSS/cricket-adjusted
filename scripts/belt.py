@@ -30,6 +30,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from every_ball import root  # noqa: E402
 from number_pictures import PEACH, SOFT, svg, text  # noqa: E402
+from put_right import put_right  # noqa: E402
 
 ROOT = HERE.parent
 OUT, BASE = ROOT / 'data' / 'belt', ROOT / 'data' / 'baselines'
@@ -78,7 +79,7 @@ def cricsheet(path):
         for n in z.namelist():
             if not n.endswith('.json'):
                 continue
-            i = json.loads(z.read(n))['info']
+            i = put_right(n, json.loads(z.read(n)))['info']
             if i['gender'] != 'male' or i['match_type'] not in ('Test', 'ODI', 'T20') or i.get('team_type', 'international') != 'international':
                 continue
             o = i['outcome']
