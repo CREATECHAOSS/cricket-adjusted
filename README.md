@@ -17,6 +17,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -198,6 +199,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
@@ -721,6 +723,36 @@ So those sliders say what a man did there, never that he rose to it. Best years 
 ```sh
 python scripts/heavy.py --need 1.5 scripts/greatest_data.py       # after wins_data.py and wins.py; runs greatest_mixes.js too, about two minutes
 python scripts/test_greatest.py
+```
+
+### Unfinished Business
+
+`unfinished/`: who would have won each of the 799 drawn men's Tests since 1877, had play gone on from the last ball until somebody won. The rule was committed (`def664cf`) before any forecast, the design next (`ad09b912`), and the one look at the even years after that.
+
+**What can be tested.** Nobody knows how a draw would have ended. So Tests that did finish are stopped at falls of wickets and starts of innings, weighted until those stops look like the ends of draws by innings, wickets down and lead, and the winner is forecast from there. Everything was learnt on odd years and marked on even ones. Ranges come from drawing whole Tests again.
+
+| Even years, log loss of the winner | Tests | Ours | First-innings leader | Strength (Greatest Sides) | 50–50 | Slope (95% range) | |
+|---|---|---|---|---|---|---|---|
+| Known from scorecards only, 1880–2024 | 597 | **0.399** | 0.614 | 0.624 | 0.693 | 0.89 (0.75 to 1.07) | **passed** |
+| With ball data, 2002–2026 | 384 | **0.351** | 0.609 | 0.626 | 0.693 | 1.07 (0.92 to 1.29) | **passed** |
+
+It also had to be right in each fifth of its forecasts, and was. Its leads over the nearest rival are 0.215 (0.163 to 0.267) and 0.258 (0.208 to 0.309). Many stops are late in a match, where the state of play says a lot, and that is why the gaps are so big.
+
+**One more day failed.** The same question with 90 more overs was put to One Clock's model on 203 real Tests, draws too, at the first over where about a day was left. Log loss was 0.676 against 1.005 for strength and 1.086 for the plain shares, and draws came out about right (slope 0.74, 0.50 to 1.12). But it was too timid about who wins: slope 1.66 (1.12 to 3.27), which doesn't take in 1. So the page has no odds for one more day. The next try needs Tests from 2027.
+
+- **The model.** Runs from each wicket to the next, by wickets down, innings and the scoring of the twenty years before. The match so far says what the pitch is like and which side is doing better than the other; Elo with home edge says who was stronger. The match is then played on 256 ways with no declarations, with a small chance of anything at all for freak last stands. Seven or so numbers, learnt from both groups together.
+- **Why not the site's other engines.** One Clock's model asked with five days left did worse on the odd years (0.468, or 0.436 put right, against 0.391): it learnt from Tests that had a clock. The timeless-Test engine plays elevens from the first ball, not from the middle of a match, so it wasn't tried.
+- **Ranges** on the page are 90%: how far off such chances were on the finished Tests, group by group. They say how good the odds are on Tests like this one, not what a hurt batter or a wearing pitch did to this one.
+- **The sums on the page.** Series: only the drawn Tests change. The Test Championship: win 12, draw 4, with points docked as they were. A Test counts as "as good as won" from 90% and "level" to 60%.
+- **Left out.** Ties, the forfeited Test of 2006, and one draw of December 2026 with no scorecard on file yet.
+- **Not wholly unseen.** The long-game model had been built on 2009–2026 for another question. The scorecard model that passed doesn't use it.
+
+```sh
+python scripts/heavy.py scripts/unfinished.py stops      # raw/historical and .refresh/long -> .refresh/unfinished
+python scripts/heavy.py --need 1.5 scripts/unfinished.py grid      # the long-game model without its clock, ten minutes
+python scripts/heavy.py scripts/unfinished.py practice   # odd years. `final` has been run: don't tune on it
+python scripts/heavy.py scripts/unfinished.py write      # data/unfinished/, by hand. New draws: run stops, then write
+python scripts/test_unfinished.py
 ```
 
 ### The Turning Points
