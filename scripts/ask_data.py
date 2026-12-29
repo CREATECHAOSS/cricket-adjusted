@@ -22,7 +22,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
-from cricsheet_io import FULL_MEMBERS, link_by_name, matches  # noqa: E402
+from cricsheet_io import FULL_MEMBERS, link_by_name, matches, who_is_who  # noqa: E402
 from every_ball import FILES, LEAGUES, root  # noqa: E402
 from grounds_data import names as ground_names, place  # noqa: E402
 from tournaments import labeller  # noqa: E402
@@ -91,18 +91,23 @@ class Who:
     def __init__(self):
         P = pd.read_parquet(ROOT / '.refresh/selectors/people.parquet')
         self.tie = {c: p for c, p in zip(P.cs, P.pid) if isinstance(c, str)}
-        self.tie = {**joined(), **self.tie}
+        self.tie = {**joined(), **self.tie, **who_is_who()['scorecards']}
         self.name = dict(zip(P.pid, P.name))
         cs = dict(zip(P.pid, P.cs))
+        P = P.set_index('pid')
         S = pd.read_csv(ROOT / 'data/bowler_styles.csv')
         style = dict(zip(S.cricsheet_id, S.source_style))
         self.kind = {p: kind_of(style.get(c)) for p, c in cs.items()}
-        self.style = style
+        for c, p in who_is_who()['scorecards'].items():                  # joined by hand, so The Selectors has no style for them
+            self.kind[p] = self.kind.get(p) or kind_of(style.get(c)) or kind_of(P.bowls.get(p))
+        self.style, self.also = style, {}
         self.at, self.n, self.side, self.balls = {}, Counter(), defaultdict(Counter), defaultdict(lambda: [0, 0])      # balls: faced, bowled
 
     def of(self, cid, name):
         """Our id for a Cricsheet man."""
         p = self.tie.get(cid, 'c:' + cid)
+        if cid in who_is_who()['scorecards']:
+            self.also[p] = name
         if p not in self.name or not isinstance(self.name[p], str):
             self.name[p] = name
         if p not in self.kind:
@@ -367,11 +372,13 @@ def everyone(who):
     for f in (ROOT / 'data/player').glob('??.json'):
         for slug, r in json.loads(f.read_text(encoding='utf-8')).items():
             files[r['id']] = (r['n'], slug)
+    files = {**{k: files[f'c:{c}'] for c, k in who_is_who()['scorecards'].items() if f'c:{c}' in files}, **files}
     rows = []
     for p in sorted(who.at, key=who.at.get):
-        short = who.name[p]
-        full, slug = files.get(p, (short, 0))
         side = next((s for s, _ in who.side[p].most_common() if s), '')
+        short = who.name[p].removesuffix(f' ({side})')
+        full, slug = files.get(p, (short, 0))
+        short = who.also.get(p, short) if short == full else short
         a, b = who.balls[who.at[p]]
         rows.append([full, short if short != full else 0, slug, side, who.kind.get(p, 0), who.n[p], 3 if min(a, b) > .5 * max(a, b) else 1 if a > b else 2])
     return rows

@@ -160,7 +160,7 @@ class Resolver:
 
     def pick_id(self, name, team=None):
         c = self.ids[name]
-        if len(c) == 1:
+        if len(c) == 1:                     # it may still be another country's man: scripts/who_is_who.py puts those right as the file is read
             return next(iter(c))
         # the same spelling can belong to different people: prefer the id of the one who played for this team
         return max(c, key=lambda k: c[k])

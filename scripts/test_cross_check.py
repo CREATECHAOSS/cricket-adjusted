@@ -245,9 +245,11 @@ class PlayerFile(unittest.TestCase):
             if g['id'] in self.men and ('R' in g or 'W' in g):
                 self.assertTrue(any(x['a'] == g['from'] and all(x.get(k) == g[k]['v'] for k in 'RW' if k in g) for x in self.men[g['id']]['l']), g['n'])
         s = read('scout/scout.json')['men']
+        import player_links
+        tied = {ours: theirs for theirs, ours in player_links.ties(self.men).items()}
         for pid, f in self.men.items():
             if 's' in f:
-                self.assertEqual([r[:6] for r in f['s']['rows']], [r[:6] for r in s[pid][2]])
+                self.assertEqual([r[:6] for r in f['s']['rows']], [r[:6] for r in s[tied.get(pid, pid)][2]])
             if 'tw' in f:
                 d = read(f"twins/{f['tw'][0]}.json")
                 i = next(i for i, m in enumerate(d['men']) if m[0] == pid)

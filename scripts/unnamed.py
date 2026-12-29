@@ -4,7 +4,7 @@
 
 Kaggle's list of players leaves some men out, though their innings and spells are there. For each of their matches this reads the public
 scorecard and looks for the man on that side whose every innings and every bowling line are the same as ours. He is named only if exactly
-one man fits in every match we hold for him, and his name is then checked against his career line on Wikipedia. data/players/named.json keeps the answers with the page each came from; hist_tests.py and
+one man fits in every match we hold for him, and his name is then checked against his career line on Wikipedia. data/players/who_is_who.json keeps the answers with the page each came from; hist_tests.py and
 hist_odi.py read it. The names there are spelled out by hand, from the source given beside them.
 """
 import json
@@ -14,6 +14,8 @@ import time
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
+
+import who_is_who
 
 ROOT = Path(__file__).resolve().parent.parent
 KEEP = ROOT / '.refresh' / 'unnamed'
@@ -148,7 +150,7 @@ def card(url):
 def ours(fmt):
     """The unnamed men: {id: [(match, side, innings, spells)]}"""
     d = json.loads((ROOT / {'test': 'data/tests/hist_tests_box.json', 'odi': 'data/white-ball/hist_odi_box.json'}[fmt]).read_text(encoding='utf-8'))
-    known = json.loads((ROOT / 'data/players/named.json').read_text(encoding='utf-8')) if (ROOT / 'data/players/named.json').exists() else {}
+    known = who_is_who.load()['named']
     out = defaultdict(lambda: defaultdict(lambda: ['', [], []]))
     for i, (pid, name) in enumerate(zip(d['player_ids'], d['players'])):
         if 'Unnamed' in name or str(pid).split(':')[-1] in known:
@@ -188,7 +190,7 @@ def main():
             x = named.setdefault(pid, dict(name=name, side=ms[0][1], printed=printed, wikipedia='https://en.wikipedia.org/wiki/' + wiki, cards=[]))
             x['cards'] += [u for u in cards if u not in x['cards']]
     out = {p: named[p] for p in sorted(named, key=int) if p not in wrong}
-    (ROOT / 'data/players/named.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    who_is_who.FILE.write_text(json.dumps({**who_is_who.load(), 'named': out}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(len(out), 'named,', len(wrong), 'left unnamed', wrong)
 
 
