@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Who would you pick: Name the side, and see how little most choices move it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Pick an IPL or Syed Mushtaq Ali side and see how much each man moves its chance of winning. Most choices are toss-ups.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
 <script>window.SELECTION = {"file": "../data/selection/men.json?v=10f9ed03", "warn": {"IPL": "Don’t lean on it: IPL clubs are so level that these odds have done no better than 50–50 since 2021, and they’re probably too bold.", "SMA": "In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues."}};</script>
 </head>
 <body>
@@ -154,7 +154,7 @@
   </section>
 
   <section class="sr-sec" id="trust" aria-labelledby="sr-h-trust">
-    <h2 id="sr-h-trust">Can you trust it?</h2>
+    <details class="know"><summary><h2 id="sr-h-trust">How we know</h2><p>Our odds beat simpler ones. Changing the men does change the result, but only just.</p></summary>
     <div class="sr-two">
       <div><h3>The odds beat simpler ones</h3><p>On 2,964 matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than those of a rating from past results alone. On the 2,552 where <a href="../ledger/">The Ledger</a> had odds, they were closer than those too: The Ledger doesn’t know who’s playing. The winner was the side we favoured 59% of the time.</p></div>
       <div><h3>Changing the men changes the result, just</h3><p>In 1,738 of those matches a side changed two men or more. When the new men raised our chance, results got better, by 0.86 for every 1 we said. The range is 0.02 to 1.70, so it’s only just clear of 0, which would mean no effect.</p></div>
@@ -174,6 +174,7 @@
         <li><b>Clubs’ own strength</b> was last worked out on matches to 21 December 2026. The men’s figures move every week.</li>
       </ul>
       <p class="sr-note">The rule and the tests are in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_test.py">sel_test.py</a>, the sums in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_model.py">sel_model.py</a>, the result in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/selection/check.json">check.json</a>.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="sr-live" role="status"></p>

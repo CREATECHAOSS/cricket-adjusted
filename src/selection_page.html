@@ -72,7 +72,7 @@
   </section>
 
   <section class="sr-sec" id="trust" aria-labelledby="sr-h-trust">
-    <h2 id="sr-h-trust">Can you trust it?</h2>
+    <details class="know"><summary><h2 id="sr-h-trust">How we know</h2><p>Our odds beat simpler ones. Changing the men does change the result, but only just.</p></summary>
     <div class="sr-two">
       <div><h3>The odds beat simpler ones</h3><p>{{SR_ODDS}}</p></div>
       <div><h3>Changing the men changes the result, just</h3><p>{{SR_MOVES}}</p></div>
@@ -92,6 +92,7 @@
         <li><b>Clubs’ own strength</b> was last worked out on matches to {{SR_UPTO}}. The men’s figures move every week.</li>
       </ul>
       <p class="sr-note">The rule and the tests are in <a href="https://github.com/{{SR_REPO}}/blob/main/scripts/sel_test.py">sel_test.py</a>, the sums in <a href="https://github.com/{{SR_REPO}}/blob/main/scripts/sel_model.py">sel_model.py</a>, the result in <a href="https://github.com/{{SR_REPO}}/blob/main/data/selection/check.json">check.json</a>.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="sr-live" role="status"></p>

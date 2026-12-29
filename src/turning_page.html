@@ -116,7 +116,7 @@
   </section>
 
   <section class="tp-sec">
-    <h2 class="tc-h2">Can these chances be trusted?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>World Cups, Champions Trophies and T20 World Cups passed. T20 leagues didn’t, so no IPL ball is on the list.</p></summary>
     <p>{{TP_TEST}}</p>
     <div class="tp-scroll"><table><thead><tr><th scope="col">Rewound to</th><th scope="col" class="is-n">Tournaments</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Equal chances</th><th scope="col">Verdict</th></tr></thead><tbody>{{TP_ROWS}}</tbody></table></div>
     <p class="tc-note">The miss is log loss on the side that won: lower is better, and 0 would be knowing the winner.</p>
@@ -124,6 +124,7 @@
       {{TP_FACTS}}
       <li>The rule was fixed before any title odds were marked. <a href="https://github.com/{{TP_REPO}}#the-turning-points">Read the full test</a>.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/turning-core.js" defer></script>

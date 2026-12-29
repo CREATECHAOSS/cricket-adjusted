@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="This has happened before: Type any score and see the 50 real matches that looked most like it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Type any T20 or ODI score and see the 50 real matches that looked most like it, and how each one ended.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=afdcf175">
 <script>window.ECHOES = {"files": {"T20": "../data/echoes/T20.json?v=343551cc", "ODI": "../data/echoes/ODI.json?v=1c1c5fb3"}, "wicket": {"T20": 0.7, "ODI": 1.0}};</script>
 </head>
 <body>
@@ -180,7 +180,7 @@
   </section>
 
   <section class="ec-sec">
-    <h2 class="tc-h2">How a match is picked</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Matches are picked on the over, the wickets and the runs. The page doesn’t know who is playing, the pitch or the ground.</p></summary>
     <ul class="ec-facts">
       <li><b>The same over</b> of the same innings, then the closest on wickets and on runs. In a chase it’s the runs still needed.</li>
       <li><b>Runs count by the scoring of the time.</b> 150 in 2008 was worth more than 150 now, so each score is set against the three years before it in that competition. “Worth” gives it in today’s runs.</li>
@@ -188,6 +188,7 @@
       <li><b>In the file:</b> 6,745 T20s (internationals and 11 leagues) and 1,739 ODIs between full members. Matches cut short by rain, ties and no results are left out. So are Afghanistan’s matches, which our ball-by-ball source holds back: Glenn Maxwell’s 201 from 91/7 isn’t here.</li>
       <li><b>Why there are no Tests.</b> We tried 241 Tests since 2021 against all those before them, back to 2001. In only half of all positions were even ten earlier Tests close on both runs and wickets, so what we’d show you wouldn’t look alike. <a href="../long-game/">The Long Game</a> has the odds for any Test position.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/echoes-core.js?v=a002a790"></script>
