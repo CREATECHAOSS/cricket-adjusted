@@ -94,6 +94,8 @@ class OneFifty(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.page = json.loads((D / 'one-fifty/page.json').read_text(encoding='utf-8'))
+        if not (raw() / 'tests_json.zip').exists():
+            raise unittest.SkipTest("needs Cricsheet's Tests: run here and in the weekly refresh, not on a pull request")
         cls.M, cls.S, cls.bat, cls.bowl, cls.faced = cards()
         for x in (cls.bat, cls.bowl):
             x['who'] = x.who.map(nice)
