@@ -270,5 +270,37 @@ class Browser(unittest.TestCase):
         self.assertIn('ValueError: no', run('raise ValueError("no")', 20)[0][0])
 
 
+class Order(unittest.TestCase):
+    """On paper: no page is made before the pages whose files it reads."""
+    KNOWN = {('long-game', 'captains-call'), ('long-game', 'greatest'),      # it asks only how far their last edition got, and they are made from it
+             ('arms-race', 'ledger'), ('long-game', 'ledger'),                 # forecasts frozen before the matches, which never change
+             ('belt', 'wtc')}                                               # cycles.json, kept by hand
+    HELPERS = ('player_links', 'player_file')                               # they read other pages' lists for whoever imports them
+
+    def test_every_page_comes_after_what_it_reads(self):
+        writer = {}
+        for name, x in ra.EXTRAS.items():
+            for w in x['writes']:
+                if not w.startswith('data/home/'):
+                    writer.setdefault(w.split('/')[1], set()).add(name)
+
+        def before(name):
+            up = set(ra.wants(name)) | set(ra.wants(name, 'after'))
+            return up.union(*(before(n) for n in up))
+        wrong = []
+        for name, x in ra.EXTRAS.items():
+            todo = [ra.ROOT / s for s in ra.scripts_of(x)]
+            for f in todo:
+                text = f.read_text(encoding='utf-8')
+                todo += [p for h in self.HELPERS if re.search(rf'^\s*(?:import|from) {h}\b', text, re.M) and (p := ra.ROOT / f'scripts/{h}.py') not in todo]
+                for folder in set(re.findall(r"""(?:read|load|loads)\([^'"\n]*['"](?:data/)?([\w-]+)/""", text)) | set(re.findall(r"""'data' / '([\w-]+)' /""", text)):
+                    for w in writer.get(folder, set()) - {name} - before(name):
+                        if (name, w) not in self.KNOWN and not (x.get('last') and not ra.EXTRAS[w].get('last')):
+                            wrong.append(f'{name} reads data/{folder} ({f.name}), which {w} writes')
+        self.assertEqual(sorted(wrong), [])
+        for name, x in ra.EXTRAS.items():
+            self.assertFalse(not x.get('last') and any(ra.EXTRAS[n].get('last') for n in before(name)), f'{name} waits for a page of the last stage')
+
+
 if __name__ == '__main__':
     unittest.main()
