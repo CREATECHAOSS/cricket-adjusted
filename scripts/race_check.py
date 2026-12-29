@@ -156,7 +156,7 @@ def main():
                 print(fmt, k, len(L), 'spells at the top')
     slug_at = {q: {m[1]: i for i, m in enumerate(D['men'])} for q, D in files.items()}
     kind_of = lambda l: (l.split('-')[0], 'bowl' if l.endswith('wickets') else 'bat')
-    for l, (a, b), n in page['races']:
+    for l, (a, b), n, _ in page['races']:
         G, ids = grids[l]
         if not {ids[slug_at[kind_of(l)][s]] for s in (a, b)} <= set(G.columns):
             differ('race', l, a, b, 'not in the other files')
@@ -171,7 +171,7 @@ def main():
         most = max(most, *(changes(G[a].to_numpy(), G[b].to_numpy()) for i, a in enumerate(best) for b in best[:i]))
     if most != page['races'][0][2]:
         differ('the closest race of all has', most, 'changes')
-    for l, pair, n in page['fights']:
+    for l, pair, n, _ in page['fights']:
         S, ids = spells(grids[l][0]), {grids[l][1][slug_at[kind_of(l)][s]] for s in pair}
         if sum(len(x[1]) == len(y[1]) == 1 and x[1] | y[1] == ids for x, y in zip(S, S[1:])) != n:
             differ('fight', l, pair, n)

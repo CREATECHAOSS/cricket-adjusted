@@ -165,13 +165,13 @@ def build():
                 if fmt != 'T20I':
                     files[f'{fmt}-{kind}']['leads'][k] = [[d, [at[m] for m in ms], x] for d, ms, x in L[k][0]]
                     pairs = Counter(tuple(sorted((a[1][0], b[1][0]))) for a, b in zip(L[k][0], L[k][0][1:]) if len(a[1]) == len(b[1]) == 1)
-                    fights += [[f'{fmt}-{k}', [who[m][2] for m in sorted(p, key=at.get)], n] for p, n in pairs.items() if n > 1]
+                    fights += [[f'{fmt}-{k}', [who[m][2] for m in sorted(p, key=at.get)], n, [who[m][0] for m in sorted(p, key=at.get)]] for p, n in pairs.items() if n > 1]
                 best = sorted(men, key=lambda m: (-L[k][1][m], at[m]))[:DEEP]
                 S = {m: [(g, int(x >= 100) if k == 'hundreds' else x) for g, x in mine[m]] for m in best}
                 for n, near, a, b in sorted(((*close(days, S[a], S[b]), a, b) for a, b in combinations(best, 2)), key=lambda p: (-p[0], -p[1])):
                     if n > 2 and not busy & {a, b}:
                         busy |= {a, b}
-                        races.append([f'{fmt}-{k}', [who[a][2], who[b][2]], n])
+                        races.append([f'{fmt}-{k}', [who[a][2], who[b][2]], n, [who[a][0], who[b][0]]])
                         break
     print('no address in The Player File:', sorted({m[0] for d in files.values() for m in d['men'] if not m[1]}))
     assert all(r[1].count(0) == 0 for r in races + fights)
