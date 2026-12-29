@@ -25,6 +25,7 @@ CARDS = {
     'collapse': ('collapse/', 'Does one wicket bring another?', 'Every Test collapse since 1877, against what luck alone would make.', 'W • W W • W'),
     'greatest': ('greatest/', 'Who is the greatest, by what you value?', 'Move the sliders, and see who comes first in 12,150 other mixes.', '1 • 4 • 6 W'),
     'unfinished': ('unfinished/', 'Who would have won the drawn Tests?', 'Every drawn Test since 1877, played on until somebody wins.', '• • • W • •'),
+    'against-all-odds': ('against-all-odds/', 'What’s the least likely thing anyone has done?', 'The freak innings and spells, and any player’s own most unlikely day.', '• • • • 1 •'),
     'turning': ('turning/', 'Which ball changed cricket most?', 'The balls that moved a title most, and what if they’d gone another way.', 'W 6 • 6 W W'),
     'wtc': ('wtc/', 'Who will play for the Test Championship?', 'Every side’s chance of the 2027 final. Set the results and see it change.', '• 4 • W 1 •'),
     'paper': ('paper/', 'The week in cricket, by the numbers', 'The match of the week, the upsets, and our forecasts marked right or wrong.', '1 • 4 W 6 •'),

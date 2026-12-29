@@ -17,6 +17,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -213,6 +214,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
@@ -767,6 +769,42 @@ python scripts/heavy.py --need 1.5 scripts/unfinished.py grid      # the long-ga
 python scripts/heavy.py scripts/unfinished.py practice   # odd years. `final` has been run: don't tune on it
 python scripts/heavy.py scripts/unfinished.py write      # data/unfinished/, by hand. New draws: run stops, then write
 python scripts/test_unfinished.py
+```
+
+### Against All Odds
+
+`against-all-odds/`: how likely each innings, spell and match with bat and ball was for the man who had it, and so the least likely ever. The rule was committed (`4eb2c32c`) before any result, the options settled on even years next (`33a13636`), and the one look at the odd years came after that. The whole rule is at the top of `scripts/odds_model.py`.
+
+**The odds.** An expected score from his record so far (all of it and lately, against what men in his place made at the time), his usual place and that day's, how new he is, the other side's record and the innings of the match. Then the chance of stopping at each score, given that he got there. Then one turn for the far tail, learnt from how earlier years' rare days came out. Every year is read by a model of the years before it. His place that day is the one thing taken from the match itself.
+
+| Odd years, marked once | Days | Ahead of his own average (log score) | Ahead of our spread round that average | 1 in 10: came / due | 1 in 100 | 1 in 1,000 | Checked to | |
+|---|---|---|---|---|---|---|---|---|
+| TEST bat | 45,208 | 0.112 (0.106 to 0.117) | 0.039 (0.036 to 0.042) | 4446 / 4421 | 452 / 442 | 51 / 44 | 1 in 5,000 | **passed** |
+| TEST bowl | 24,330 | 0.105 (0.098 to 0.113) | 0.033 (0.029 to 0.037) | 2397 / 2433 | 210 / 243 | 16 / 24 | 1 in 2,000 | **passed** |
+| TEST both | 14,012 | – | – | 358 / 399 | 132 / 142 | 10 / 15 | 1 in 2,000 | **passed** |
+| ODI bat | 44,320 | 0.088 (0.084 to 0.092) | 0.045 (0.042 to 0.048) | 4423 / 4296 | 518 / 426 | 62 / 42 | 1 in 1,000 | **passed** |
+| ODI bowl | 29,381 | 0.024 (0.022 to 0.027) | 0.012 (0.010 to 0.014) | 2854 / 2938 | 297 / 294 | 32 / 29 | 1 in 5,000 | **passed** |
+| ODI both | 20,458 | – | – | 423 / 478 | 182 / 195 | 28 / 21 | 1 in 5,000 | **passed** |
+| T20I bat | 6,839 | 0.077 (0.067 to 0.087) | 0.040 (0.032 to 0.047) | 617 / 658 | 61 / 65 | 9 / 6 | 1 in 1,000 | **passed** |
+| LEAGUE bat | 47,563 | 0.090 (0.086 to 0.094) | 0.053 (0.050 to 0.056) | 4538 / 4578 | 449 / 454 | 46 / 45 | 1 in 5,000 | **passed** |
+| T20I bowl | 4,918 | 0.009 (0.005 to 0.013) | 0.008 (0.004 to 0.011) | 510 / 492 | 51 / 49 | 5 / 5 | 1 in 500 | **passed** |
+| LEAGUE bowl | 35,898 | 0.010 (0.009 to 0.012) | 0.006 (0.005 to 0.007) | 3609 / 3590 | 361 / 359 | 35 / 36 | 1 in 5,000 | **passed** |
+| T20I both | 2,776 | – | – | 40 / 55 | 22 / 26 | 1 / 2 | – | **failed** |
+| LEAGUE both | 19,560 | – | – | 322 / 403 | 136 / 193 | 14 / 19 | – | **failed** |
+
+All eight batting and bowling parts also held by place in the order and by era, as the rule asked. **Bat and ball in the same match failed in both kinds of T20**: such days came less often than we said (0.70 to 0.86 of what was due at 1 in 10 and 1 in 100), so the page has none.
+
+- **The cap.** The furthest step (100, 200, 500, 1,000, 2,000, 5,000) at which five days were due on the odd years and between half and twice as many came. Nothing rarer is printed. Beyond it the lists run in the model's own order, which nobody has checked, and the page says so.
+- **Where it is weakest.** ODI batting: days called 1 in 100 came 1.22 times as often as they should, just inside the rule, and 1 in 1,000 days 1.46 times. In Test bowling 1 in 1,000 days came 0.66 times as often. So the long odds are right to within a factor of two, no better.
+- **What it doesn't know.** Pitch, toss, weather, the size of the ground, how fast he scored, or who won. Bowling is ranked as figures always are: wickets, then runs.
+- **Bat and ball.** Runs and wickets in the match, over the innings he had. Both must be 1 in 5 days or rarer; the two are taken as unrelated.
+- **Coverage.** Odds start once 2,000 innings are behind a format: Tests in 1898, ODIs in 1982, T20s in 2010. T20 internationals are those between full members. The leagues are the IPL and ten others, and share a man's T20 record.
+
+```sh
+python scripts/heavy.py --need 2 scripts/odds_data.py           # raw/ -> .refresh/odds
+python scripts/heavy.py --need 2 scripts/odds_model.py TEST judge      # and ODI, T20. The odd years have been looked at: don't tune on them
+python scripts/heavy.py scripts/odds_page.py                    # data/odds/, by hand; then build.py
+python scripts/test_odds.py
 ```
 
 ### The Turning Points
