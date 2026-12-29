@@ -96,7 +96,7 @@
     $('next').hidden = !F.next;
     $('long').replaceChildren(...top.map((r) => row([r.side, go(r.from), r.until ? when(r.until) : 'now', r.days, r.kept])));
     $('long-say').textContent = k === 'TEST' ? 'South Africa took the belt in January 1967, then were banned from 1970. Nobody could play them for it until they came back in 1992, so they had it for 25 years.' : `${top[0].side} had the longest: ${plural(top[0].days, 'day')} from ${when(top[0].from)}.`;
-    $('days').replaceChildren(...F.sides.map((s) => row([name(s[0]), s[2], `${(100 * s[2] / (b - a)).toFixed(s[2] / (b - a) < .01 ? 1 : 0)}%`, s[1], s[3]])));
+    $('days').replaceChildren(...F.sides.map((s) => row([name(s[0]), s[2], s[2] / (b - a) < .005 ? 'under 1%' : `${Math.round(100 * s[2] / (b - a))}%`, s[1], s[3]])));
     $('tales').replaceChildren(...tales(R, one).map(([h, t]) => { const li = el('li', ''); li.append(el('b', h), t); return li; }));
     $('champ-say').textContent = champions(F, one);
     $('champ').replaceChildren(...F.champions.map((c) => row([when(c[0]), name(c[1]), c[1] === c[3] ? 'The champions' : name(c[3])])));
