@@ -343,12 +343,11 @@ def home_results():
                      f'      <span class="result-go">{esc(PAGES[r["page"]][1])}</span>\n    </a>' for r in results())
 
 
-def tried(repo):
+def tried():
     """What we tried that didn't work, from data/tried.json: first the ideas that failed whole, then the parts missing from pages that passed."""
     d, out = read('tried'), []
-    slug = lambda h: re.sub(r'[^\w\- ]', '', h.lower()).replace(' ', '-')          # as GitHub names a heading's link
     for key, title in (('ideas', 'Ideas with no page'), ('parts', 'Parts left off a page')):
-        rows = ''.join(f'      <tr><th scope="row"><a href="https://github.com/{repo}#{slug(r["readme"])}">{esc(r["name"])}</a></th><td>{esc(r["asked"])}</td><td>{esc(r["found"])}</td></tr>\n' for r in d[key])
+        rows = ''.join(f'      <tr><th scope="row">{f"""<a href="../{r['page']}/">{esc(r['name'])}</a>""" if r.get("page") else esc(r["name"])}</th><td>{esc(r["asked"])}</td><td>{esc(r["found"])}</td></tr>\n' for r in d[key])
         out.append(f'  <h3 class="n-tried">{title}</h3>\n  <div class="n-table-wrap"><table class="n-table is-wordy">\n    <thead><tr><th scope="col">What</th><th scope="col">The question</th><th scope="col">What happened</th></tr></thead>\n    <tbody>\n{rows}    </tbody>\n  </table></div>')
     return '\n'.join(out)
 
