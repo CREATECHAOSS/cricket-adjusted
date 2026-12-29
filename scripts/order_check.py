@@ -31,3 +31,82 @@ SLOPE = (.5, 1.5)
 def judge(r):
     ok = lambda s: SLOPE[0] <= s <= SLOPE[1]
     return dict(A=r['gain']['lo'] > 0 and ok(r['size']['est']), B=ok(r['change']['est']) and r['change']['lo'] > 0)
+
+import json  # noqa: E402
+from pathlib import Path  # noqa: E402
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+WORK, OUT = ROOT / '.refresh' / 'order', ROOT / 'data' / 'order'
+
+
+def values(y):
+    f, v = WORK / f'{y}.json', WORK / f'{y}.val.json'
+    if not v.exists() or v.stat().st_mtime < f.stat().st_mtime:
+        subprocess.run(['node', str(ROOT / 'scripts' / 'order_value.js'), str(f), str(v)], check=True)
+    return json.loads(v.read_text(encoding='utf-8'))
+
+
+def table(years):
+    rows = [(y, r) for y in years for r in values(y)]
+    v = [r['v'] for _, r in rows]
+    came = np.array([r['came'] for _, r in rows])
+    T = dict(year=np.array([y for y, _ in rows]), g=np.unique([r['c'] + r['g'] for _, r in rows], return_inverse=True)[1], down=np.array([r['down'] for _, r in rows]), balls=np.array([r['balls'] for _, r in rows]),
+             came=came, y=np.array([r['actual'] for _, r in rows], float), told=np.array([a[c] for a, c in zip(v, came)]), blind=np.array([np.mean(a) for a in v]), usual=np.array([a[0] for a in v]), best=np.array([max(a) for a in v]))
+    return T
+
+
+def level(T, name, years):
+    """The forecast set level, each year by the three before it."""
+    out = np.full(len(T['y']), np.nan)
+    X = np.c_[(T['down'][:, None] == np.arange(1, 9)).astype(float), T[name]]
+    for y in years:
+        a = (T['year'] < y) & (T['year'] >= y - LEVEL_YEARS)
+        c = np.linalg.lstsq(X[a], T['y'][a], rcond=None)[0]
+        out[T['year'] == y] = X[T['year'] == y] @ c
+    return out
+
+
+def sizes(num, den, g, qs, times=4000, seed=1):
+    """A ratio of sums, and its middle range over resamples of matches."""
+    a, b = np.bincount(g, num), np.bincount(g, den)
+    k = np.flatnonzero(np.bincount(g))
+    a, b = a[k], b[k]
+    w = np.random.default_rng(seed).poisson(1, (times, len(k)))
+    q = np.quantile((w @ a) / (w @ b), qs)
+    return dict(est=round(float(a.sum() / b.sum()), 4), lo=round(float(q[0]), 4), hi=round(float(q[1]), 4))
+
+
+def mark(T, years):
+    F = {k: level(T, k, years) for k in ('told', 'blind', 'usual')}
+    on = np.isin(T['year'], years)
+    y, g = T['y'][on], np.unique(T['g'][on], return_inverse=True)[1]
+    t, b, u = (F[k][on] for k in ('told', 'blind', 'usual'))
+    d1, d2, ch = (T['told'] - T['blind'])[on], (T['told'] - T['usual'])[on], T['came'][on] != 0
+    r = dict(falls=int(on.sum()), innings=int(len(set(g))), changed=int(ch.sum()), years=[int(min(years)), int(max(years))],
+             rmse={k: round(float(np.sqrt(np.mean((y - v) ** 2))), 4) for k, v in (('told', t), ('blind', b), ('usual', u))},
+             gain=sizes((y - b) ** 2 - (y - t) ** 2, np.ones(len(y)), g, (.025, .975)), size=sizes(d1 * (y - b), d1 * d1, g, (.025, .975)),
+             change=sizes((d2 * (y - u))[ch], (d2 * d2)[ch], g[ch], (.05, .95)),
+             spread=dict(blind=round(float(d1.std()), 3), usual=round(float(d2[ch].std()), 3), changed_mean=round(float(d2[ch].mean()), 3), lost=round(float((T['best'] - T['told'])[on].mean()), 3)))
+    r['passed'] = {k: bool(v) for k, v in judge(r).items()}
+    return r
+
+
+def main():
+    final = '--final' in sys.argv
+    f = OUT / 'check.json'
+    if final and f.exists():
+        sys.exit('The one look has been taken: data/order/check.json')
+    a, b = TEST if final else PRACTICE
+    r = mark(table(range(a - LEVEL_YEARS, b + 1)), list(range(a, b + 1)))
+    print(json.dumps(r, indent=1))
+    if final:
+        OUT.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(r, indent=1) + '\n', encoding='utf-8', newline='\n')
+
+
+if __name__ == '__main__':
+    main()
