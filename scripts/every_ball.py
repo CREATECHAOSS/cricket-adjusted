@@ -22,6 +22,7 @@ from cricsheet_io import FULL_MEMBERS
 from put_right import put_right
 from who_is_who import right_ids
 
+OURS = Path(__file__).resolve().parent.parent / 'data' / 'baselines' / 'supplemental' / 't20s_json.zip'
 LEAGUES = 'BBL PSL CPL NTB SMA SAT ILT MLC BPL LPL'.split()
 GROUPS = {'TEST': ['TEST'], 'ODI': ['ODI'], 'T20': ['T20I', 'IPL'] + LEAGUES}
 FILES = {'TEST': 'tests_json.zip', 'ODI': 'odis_json.zip', 'T20I': 't20s_json.zip', 'IPL': 'ipl_json.zip'}
@@ -39,9 +40,16 @@ def root():
 
 def build(comp, everyone=False, more=(), out=None):
     """everyone: every national side, not only full members. more: further archives to read. out: another folder for the table."""
-    path = root() / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip')
+    d = table(comp, [root() / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip'), *more], everyone)
+    out = Path(out or root() / 'every_ball')
+    out.mkdir(exist_ok=True)
+    d.to_parquet(out / f'{comp}.parquet')
+    return f'{comp} {d.mid.nunique()} matches {len(d)} balls'
+
+
+def table(comp, paths, everyone=False):
     rows = []
-    for path in (path, *more):
+    for path in paths:
       with zipfile.ZipFile(path) as z:
         for name in sorted(n for n in z.namelist() if n.endswith('.json')):
             d = right_ids(put_right(name, json.loads(z.read(name))))
@@ -67,15 +75,29 @@ def build(comp, everyone=False, more=(), out=None):
                                      w[0]['player_out'] if w else '', i.get('outcome', {}).get('winner') or '',
                                      i.get('toss', {}).get('winner') == bat, tgt.get('runs'), tgt.get('overs'), i.get('overs')))
                         legal += not ('wides' in e or 'noballs' in e)
-    d = pd.DataFrame(rows, columns=COLS)
-    out = Path(out or root() / 'every_ball')
-    out.mkdir(exist_ok=True)
-    d.to_parquet(out / f'{comp}.parquet')
-    return f'{comp} {d.mid.nunique()} matches {len(d)} balls'
+    return pd.DataFrame(rows, columns=COLS)
 
 
-def load(group, columns=None):
-    return pd.concat([pd.read_parquet(root() / 'every_ball' / f'{c}.parquet', columns=columns) for c in GROUPS[group]], ignore_index=True)
+def afghans(have):
+    """Afghanistan's T20Is against full members, which Cricsheet withholds: the 23 we hold of about 117, less any it has since let out (a day's slip allowed).
+    have: [(date, sides)] of its T20Is. Good for who batted, bowled and won. Not for ball-by-ball models: the source had no targets, tosses, fielders or man at
+    the other end (load_supplemental.py worked him out, 97.6% right), and a few runs are missing."""
+    d = table('T20I', [OURS])
+    day, seen = lambda s: pd.Timestamp(s).toordinal(), {}
+    for date, sides in have:
+        seen.setdefault(frozenset(sides), set()).add(day(date))
+    gone = [m for m, date, a, b in d[['mid', 'date', 'bat', 'bowl']].drop_duplicates('mid').itertuples(index=False)
+            if {day(date) + k for k in (-1, 0, 1)} & seen.get(frozenset((a, b)), set())]
+    return d[~d.mid.isin(gone)].reset_index(drop=True)
+
+
+def load(group, columns=None, ours=False):
+    """ours: with the Afghanistan T20Is of our own file."""
+    parts = [pd.read_parquet(root() / 'every_ball' / f'{c}.parquet', columns=columns) for c in GROUPS[group]]
+    if ours and group == 'T20':
+        have = pd.read_parquet(root() / 'every_ball' / 'T20I.parquet', columns=['mid', 'date', 'bat', 'bowl']).drop_duplicates('mid')
+        parts.append(afghans([(r.date, (r.bat, r.bowl)) for r in have.itertuples()])[columns or COLS])
+    return pd.concat(parts, ignore_index=True)
 
 
 def expected(d, seed=1, prior=300):

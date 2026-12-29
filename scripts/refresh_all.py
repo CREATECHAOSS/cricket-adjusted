@@ -69,7 +69,7 @@ LONGEST = 1500                     # seconds a step may take
 # after: another page whose published file it reads. last: once all the others are done and tested. every: days that must pass before it's rebuilt again, for a page that is big or slow and hardly moves.
 EXTRAS = {
     'wins': dict(steps=['scripts/wins_data.py', 'scripts/wins.py'], tests='scripts/test_wins.py', scratch='.refresh/wins',
-                 writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip']),
+                 writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip', 'data/baselines/supplemental/t20s_json.zip']),
     'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
                   writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
                   needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
@@ -124,7 +124,7 @@ EXTRAS = {
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
     'today': dict(steps=['scripts/today.py'], tests='scripts/test_today.py', scratch='.refresh/today', last=True, page=True, writes=['data/today/*.json'],      # after The Greatest Matches and Match Winners: it quotes them. The home page's card too
-                  files=['assets/today.js', 'data/collapse/page.json', 'data/collapse/innings.json', 'data/turning/page.json', 'data/turning/balls.json', 'data/baselines/wins_field.zip', 'data/baselines/kaggle_tests.zip', 'data/baselines/kaggle_odis.zip']),
+                  files=['assets/today.js', 'data/collapse/page.json', 'data/collapse/innings.json', 'data/turning/page.json', 'data/turning/balls.json', 'data/baselines/wins_field.zip', 'data/baselines/supplemental/odis_json.zip', 'data/baselines/supplemental/t20s_json.zip', 'data/baselines/kaggle_tests.zip', 'data/baselines/kaggle_odis.zip']),
     '150': dict(steps=['scripts/one_fifty.py'], tests='scripts/test_one_fifty.py', scratch='.refresh/one-fifty', last=True, page=True, writes=['data/one-fifty/page.json'],      # it quotes Match Winners, The Greatest Matches and The Long Room
                 files=['assets/one-fifty.js', 'data/records/records.json', 'data/records/check.json', 'data/baselines/kaggle_tests.zip']),
     'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper', last=True,      # it quotes the pages above, old figures or new

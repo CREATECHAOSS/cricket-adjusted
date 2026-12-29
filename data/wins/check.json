@@ -103,54 +103,54 @@
  },
  "T20I": {
   "adds": {
-   "sides": 111,
-   "r": 0.796,
+   "sides": 113,
+   "r": 0.802,
    "off": 1.57,
-   "coin": 2.77,
-   "matches": 13.9
+   "coin": 2.8,
+   "matches": 14.0
   },
   "adds_last": {
-   "sides": 32,
-   "r": 0.867,
-   "off": 1.76,
-   "coin": 3.23,
-   "matches": 16.9
+   "sides": 33,
+   "r": 0.87,
+   "off": 1.78,
+   "coin": 3.33,
+   "matches": 17.2
   },
   "forecast": {
-   "matches": 509,
-   "coin": 695.4,
-   "results": 685.5,
-   "averages": 669.1,
-   "wins": 667.1,
-   "elo": 656.5,
-   "over_results": "-18.4 (-36.0 to -1.4)",
-   "over_averages": "-2.0 (-14.8 to +10.7)"
+   "matches": 520,
+   "coin": 695.3,
+   "results": 683.8,
+   "averages": 666.7,
+   "wins": 666.6,
+   "elo": 654.1,
+   "over_results": "-17.2 (-33.8 to -0.3)",
+   "over_averages": "-0.1 (-11.9 to +12.6)"
   },
   "last": {
-   "matches": 273,
-   "coin": 691.6,
-   "results": 665.5,
+   "matches": 286,
+   "coin": 691.2,
+   "results": 666.1,
    "averages": 644.8,
-   "wins": 620.3,
-   "elo": 614.5,
-   "over_results": "-45.2 (-65.7 to -24.7)",
-   "over_averages": "-24.6 (-36.4 to -12.7)"
+   "wins": 621.0,
+   "elo": 613.4,
+   "over_results": "-45.1 (-64.5 to -25.3)",
+   "over_averages": "-23.8 (-35.3 to -12.0)"
   },
   "missing": {
-   "absences": 3008,
-   "matches": 976,
-   "steady": 23.5,
-   "promised": 0.0068,
-   "drop": 1.56,
-   "lo": 0.6,
-   "hi": 2.52
+   "absences": 3068,
+   "matches": 995,
+   "steady": 23.6,
+   "promised": 0.0069,
+   "drop": 1.65,
+   "lo": 0.68,
+   "hi": 2.62
   },
   "passed": true
  },
  "leagues": {
   "adds": {
    "sides": 886,
-   "r": 0.775,
+   "r": 0.774,
    "off": 1.2,
    "coin": 1.88,
    "matches": 10.8
@@ -169,7 +169,7 @@
    "averages": 691.0,
    "wins": 689.3,
    "elo": 680.8,
-   "over_results": "-2.4 (-5.4 to +0.5)",
+   "over_results": "-2.4 (-5.4 to +0.6)",
    "over_averages": "-1.7 (-4.2 to +0.8)"
   },
   "last": {
@@ -179,13 +179,13 @@
    "averages": 693.2,
    "wins": 693.6,
    "elo": 683.7,
-   "over_results": "+0.2 (-4.2 to +4.6)",
+   "over_results": "+0.2 (-4.1 to +4.6)",
    "over_averages": "+0.4 (-2.6 to +3.5)"
   },
   "missing": {
-   "absences": 9340,
-   "matches": 4371,
-   "steady": 23.5,
+   "absences": 9337,
+   "matches": 4369,
+   "steady": 23.6,
    "promised": 0.0036,
    "drop": 0.48,
    "lo": -0.13,

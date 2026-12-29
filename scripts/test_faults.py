@@ -90,6 +90,14 @@ class Faults(unittest.TestCase):
 
 
 class PutRight(unittest.TestCase):
+    def test_afghans_join_the_t20_tables_once(self):
+        """every_ball.afghans: 23 matches, less any Cricsheet has let out, a day's slip allowed; nothing else is dropped."""
+        from every_ball import afghans
+        d = afghans([])
+        self.assertEqual((d.mid.nunique(), d.inn.max()), (23, 1))
+        self.assertTrue(((d.bat == 'Afghanistan') | (d.bowl == 'Afghanistan')).all())
+        self.assertEqual(afghans([('2016-03-13', ('Zimbabwe', 'Afghanistan')), ('2016-03-20', ('South Africa', 'England'))]).mid.nunique(), 22)
+
     def test_our_afghanistan_files(self):
         """The one source we hold in full: nothing in it that isn't put right or listed."""
         S = F.Sweep()

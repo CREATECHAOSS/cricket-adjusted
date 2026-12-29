@@ -26,6 +26,7 @@ Writes data/today/01.json to 12.json: {"days": {"29": [[year, kind, headline, se
 """
 from collections import defaultdict
 import csv
+from datetime import date as Date
 import io
 import json
 from pathlib import Path
@@ -35,7 +36,8 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import packed  # noqa: E402
-from every_ball import FILES, FULL_MEMBERS, root  # noqa: E402
+from cricsheet_io import matches as read_matches  # noqa: E402
+from every_ball import FILES, FULL_MEMBERS, OURS, root  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 D, OUT = ROOT / 'data', ROOT / 'data' / 'today'
@@ -76,6 +78,10 @@ def heads(comp):
                 i = json.loads(t[:t.index(b'"innings"')].rstrip().rstrip(b',') + b'}')['info']
                 if i.get('gender') == 'male':
                     out[n[:-5]] = i
+    if comp in ('ODI', 'T20I'):                                # and the Afghanistan matches it withholds, from our own file
+        key = lambda i, slip=0: (Date.fromisoformat(i['dates'][0]).toordinal() + slip, *sorted(i['teams']))
+        seen = {key(i, k) for i in out.values() for k in (-1, 0, 1)}
+        out.update({n: d['info'] for n, d in read_matches(OURS.with_name(FILES[comp]), supplemental=False) if key(d['info']) not in seen})
     return out
 
 
