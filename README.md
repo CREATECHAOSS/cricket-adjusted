@@ -2236,7 +2236,7 @@ python -m unittest discover -s scripts -p "test_order.py"
 
 ## Within Reach
 
-`reach/`: which milestones and records are men now playing closing in on? It adds up and divides once; nothing is forecast. The rules were set before any name was looked at and are at the top of `scripts/reach.py`. Career Forecasts gives odds for round numbers of runs; this page covers hundreds, wickets, catches, matches, places and side records too, and links there for the odds.
+`reach/`: which milestones and records are men now playing closing in on? It adds up and divides once; nothing is forecast. The rules are at the top of `scripts/reach.py`. Two were added after the first list was seen: listing apart men who haven't played lately, and counting matches missing from the year before a man's first on file. Career Forecasts gives odds for round numbers of runs; this page covers hundreds, wickets, catches, matches, places and side records too, and links there for the odds.
 
 - **How near** is what a man needs over what he made a match in his last 20 matches of the format. Marks up to 10 matches away are shown.
 - **Missing matches decide who is in.** `data/belt/added.json` lists every match our files lack, by official number. In Tests and ODIs a mark is shown only if it's further off than the matches the man may have played that we lack, and it's marked †. In T20Is any such match leaves him out, which on 30 December 2026 left out 270 men. Afghanistan's men are left out of everything.

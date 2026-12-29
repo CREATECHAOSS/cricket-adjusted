@@ -2,7 +2,8 @@
 
     python scripts/heavy.py --need 1.5 scripts/reach.py       # the box scores and Cricsheet's archives -> data/reach/page.json
 
-THE RULES, set on 29 December 2026 before any name was looked at. It is arithmetic; nothing is forecast.
+THE RULES. It is arithmetic; nothing is forecast. Written on 29 December 2026 before the first list, but for two added after seeing it: Quiet (a man who had stopped came top), and the
+year before a man's first match on file under Missing.
 Matches    every official men's Test, ODI and T20I on file, whoever played. Runs, hundreds and wickets come from the box scores behind the Tests and White-ball pages and from the T20I archive;
            elevens and catches from the full scorecards (data/baselines/wins_field.zip) and from Cricsheet since. A match counts from the day it began. A stumping isn't a catch.
 Who        men of the full members who have played that format in the last MONTHS months. Matches means matches he was picked for.
