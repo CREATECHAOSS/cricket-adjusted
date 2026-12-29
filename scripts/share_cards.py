@@ -23,6 +23,7 @@ CARDS = {
     'grounds': ('grounds/', 'How does the ground really play?', 'Every ground with the players taken out, and its myths on trial.', '4 • 1 6 W •'),
     'world-cup': ('world-cup/', 'Who will win the 2027 World Cup?', 'Every side’s chances, and how unsure they are.', '4 1 W • 6 2'),
     'collapse': ('collapse/', 'Does one wicket bring another?', 'Every Test collapse since 1877, against what luck alone would make.', 'W • W W • W'),
+    'pairs': ('pairs/', 'Who batted best together?', 'Any two men, every stand they shared, and the great rescues.', '1 2 4 • 1 1'),
     'unlucky': ('unlucky/', 'Who was the right man in the wrong team?', 'Men who gave most and won least, and the best never to be champions.', '6 4 • • W •'),
     'your-age': ('your-age/', 'What had they done at your age?', 'Type your birthday. See who had finished, and who hadn’t started.', '1 4 • 3 5 •'),
     'greatest': ('greatest/', 'Who is the greatest, by what you value?', 'Move the sliders, and see who comes first in 12,150 other mixes.', '1 • 4 • 6 W'),

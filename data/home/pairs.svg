@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<text x="66" y="43" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">1</text>
+<rect x="84" y="18" width="320" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="418" y="43" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">415 McKenzie and Smith</text>
+<text x="66" y="90" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">2</text>
+<rect x="84" y="65" width="444" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="542" y="90" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">576 Mahanama and Jayasuriya</text>
+<text x="66" y="137" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">3</text>
+<rect x="84" y="112" width="481" height="34" rx="4" fill="#ffb27a" opacity="1"/>
+<text x="579" y="137" font-size="22" font-weight="600" fill="#ffb27a" text-anchor="start">624 Jayawardene and Sangakkara</text>
+<text x="66" y="184" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">4</text>
+<rect x="84" y="159" width="350" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="448" y="184" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">454 Root and Brook</text>
+<text x="66" y="231" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">5</text>
+<rect x="84" y="206" width="312" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="410" y="231" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">405 Bradman and Barnes</text>
+<text x="66" y="278" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">6</text>
+<rect x="84" y="253" width="309" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="407" y="278" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">401 Chase and Jangoo</text>
+<text x="66" y="325" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">7</text>
+<rect x="84" y="300" width="268" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="366" y="325" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">347 Atkinson and Depeiaza</text>
+<text x="66" y="372" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">8</text>
+<rect x="84" y="347" width="256" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="354" y="372" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">332 Broad and Trott</text>
+<text x="66" y="419" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">9</text>
+<rect x="84" y="394" width="150" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="248" y="419" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">195 Symcox and Boucher</text>
+<text x="66" y="466" font-size="24" font-weight="600" fill="#ffffff" text-anchor="end">10</text>
+<rect x="84" y="441" width="153" height="34" rx="4" fill="#8fa6d8" opacity="0.5"/>
+<text x="251" y="466" font-size="22" font-weight="600" fill="#ffffff" text-anchor="start">198 Anderson and Root</text>
+<text x="84" y="516" font-size="24" font-weight="600" fill="#ffffff" text-anchor="start">biggest Test stand for each wicket</text>
+</svg>

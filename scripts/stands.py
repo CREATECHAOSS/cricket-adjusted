@@ -32,6 +32,7 @@ import hist_odi  # noqa: E402
 import player_links  # noqa: E402
 import who_is_who  # noqa: E402
 import wins_data  # noqa: E402
+from number_pictures import PEACH, SOFT, svg, text  # noqa: E402
 from cricsheet_io import eligible, matches  # noqa: E402
 from every_ball import root  # noqa: E402
 
@@ -324,7 +325,8 @@ def write(d, g, names, nameless):
     for f, name in enumerate(FORMATS):
         x, m = d[d.f == f], g[g.fmt == name]
         top = max(int(m.no.max()), 0) if name != 'T20I' else 0
-        page['formats'].append(dict(first=m.date.min(), last=m.date.max(), matches=len(m), cards=int((m.src == 'cards').sum()), empty=int((~m.seen).sum()), missing=top - len(m) if top else None,
+        af = m[(m.t1 == 'Afghanistan') | (m.t2 == 'Afghanistan')]
+        page['formats'].append(dict(afghan=[len(af), af.date.max()], first=m.date.min(), last=m.date.max(), matches=len(m), cards=int((m.src == 'cards').sum()), empty=int((~m.seen).sum()), missing=top - len(m) if top else None,
                                     stands=len(x), pairs=int(x.groupby(['p', 'q']).ngroups), best=best(x), rescues=rescues(x)))
     used = {str(i) for F in page['formats'] for L in ([v for b in F['best'].values() for v in (b['avg'], b['runs'], b['high'])] + [F['rescues']['runs'], F['rescues']['times']]) for r in L for i in r[:2]}
     page['names'] = {i: men[int(i)][:2] for i in sorted(used, key=int)}
@@ -338,12 +340,25 @@ def write(d, g, names, nameless):
     for k, v in text.items():
         if not (OUT / k).exists() or (OUT / k).read_text(encoding='utf-8') != v:
             (OUT / k).write_text(v, encoding='utf-8', newline='\n')
+    (ROOT / 'data/home/pairs.svg').write_text(picture(page), encoding='utf-8', newline='\n')
     size = sorted(len(v.encode()) for k, v in text.items() if len(k) == 7)
     print(f'{len(d):,} stands, {len(men):,} men; page {len(text["page.json"]) // 1024} KB, men {len(text["men.json"].encode()) // 1024} KB, shelves {sum(size) / 1e6:.1f} MB, biggest {size[-1] // 1024} KB; {beat}')
 
 
+def picture(page):
+    """The home page's picture: the biggest Test stand for each wicket, first to last."""
+    parts = []
+    for w in range(1, 11):
+        p, q, runs, out = page['formats'][0]['best'][w]['high'][0][:4]
+        y, wide, lit = 14 + 47 * (w - 1), 540 * runs / 700, w == 3
+        names = ' and '.join(page['names'][str(i)][0].split()[-1] for i in (p, q))
+        parts += [text(66, y + 29, str(w), 24, anchor='end'), f'<rect x="84" y="{y + 4}" width="{wide:.0f}" height="34" rx="4" fill="{PEACH if lit else SOFT}" opacity="{1 if lit else .5}"/>',
+                  text(84 + wide + 14, y + 29, f'{runs}{"" if out else "*"} {names}', 22, *([PEACH] if lit else []))]
+    return svg(parts + [text(84, 516, 'biggest Test stand for each wicket', 24)])
+
+
 def shelf(slug):
-    """The file a man is in; assets/pairs-core.js has the same sum, and so has The Player File."""
+    """The file a man is in; assets/pairs.js has the same sum, and so has The Player File."""
     h = 0
     for c in slug:
         h = (h * 33 + ord(c)) % 65521

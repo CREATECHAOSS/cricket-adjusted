@@ -134,11 +134,14 @@ def gather():
     for r in csv.DictReader(io.TextIOWrapper(zipfile.ZipFile(ROOT / 'data/baselines/stands.zip').open('stands.csv'), 'utf-8')):
         old_rows[r['fmt'], 'k:' + r['mk']].append((int(r['inn']), r['team'], (f"k:{r['a']}", f"k:{r['b']}"), int(r['wkt']), int(r['start']), int(r['runs']), int(r['out'])))
     every, games = [], Counter()
+    global afghan
+    afghan = defaultdict(list)
     for f, fmt in enumerate(FMT):
         have = set()
         for mk, day, teams, city, rows in by_ball(fmt, root()):
             have.add(mk)
             games[f] += 1
+            afghan[f] += [day] * ('Afghanistan' in teams)
             every += [(f, day, mk, n, tuple(link.get('c:' + p, 'c:' + p) for p in two), side, teams[teams[0] == side], city, w, s, r, o) for n, side, two, w, s, r, o in rows]
         if fmt == 'T20I':
             continue
@@ -147,6 +150,7 @@ def gather():
         for m in stands.towns(stands.card_matches(fmt), fmt).itertuples():
             if m.mk not in covered:
                 games[f] += 1
+                afghan[f] += [m.date] * ('Afghanistan' in (m.t1, m.t2))
                 every += [(f, m.date, m.mk, n, two, side, m.t2 if m.t1 == side else m.t1, m.city, w, s, r, o) for n, side, two, w, s, r, o in old_rows[fmt, m.mk]]
     return every, games
 
@@ -227,6 +231,7 @@ def main():
     for f, F in enumerate(P['formats']):
         mark, here = {0: (20, 10, 5), 1: (20, 10, 5), 2: (10, 5, 3)}[f], [s for s in every if s[0] == f]
         same(f'{FMT[f]} matches and stands', [F['matches'], F['stands'], F['pairs']], [games[f], len(here), sum(k[0] == f for k in mine)])
+        same(f'{FMT[f]} Afghanistan', F['afghan'], [len(afghan[f]), max(afghan[f])])
         for w in range(11):
             B, least = F['best'][str(w)], mark[0 if not w else 1 if w <= 6 else 2]
             got = {k[2:]: figure(g) for k, g in pw.items() if k[0] == f and k[1] == w}
