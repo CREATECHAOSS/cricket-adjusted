@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfinished Business: who would have won the drawn Tests?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who would have won the drawn Tests?">
+<meta property="og:description" content="Every drawn Test since 1877, played on until somebody wins.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/unfinished/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/unfinished.png?v=18df5c2e">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who would have won the drawn Tests: Every drawn Test since 1877, played on until somebody wins.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Every drawn men’s Test since 1877, played on until somebody wins. Find any draw and see who was going to win it.">
+<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<script>window.UNFINISHED = '../data/unfinished/page.json?v=e8bae128';</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d5fd7107"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which ball decided it?</small></a>
+      <a href="../captains-call/" data-in>The captain’s call <small>Declare or bat on? What if it rains?</small></a>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/">Declarations</a><a href="../unfinished/" aria-current="page">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- Unfinished Business: every drawn Test since 1877, played to a finish. Drawn by assets/unfinished.js from data/unfinished/page.json (scripts/unfinished.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ub{display:flex;flex-direction:column;gap:44px}
+.ub [hidden]{display:none!important}
+.ub-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ub-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.ub button{font:inherit;color:inherit;cursor:pointer}
+.ub-find{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.ub .ub-find input{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.ub-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ub-chips button,.ub-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.ub-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ub-more{align-self:flex-start}
+.ub-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.ub-panel p{margin:0;line-height:1.55;max-width:70ch}
+.ub-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.ub-where{font-size:14px;color:var(--color-fg-muted)}
+.ub-ends{display:flex;justify-content:space-between;gap:14px;font-size:15px}
+.ub-ends span:last-child{text-align:right}
+.ub-ends b{display:block;font:600 30px/1.15 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.ub-bar{position:relative;height:22px;border-radius:6px;background:var(--cds-chart-muted)}
+.ub-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px 0 0 6px;background:var(--accent)}
+.ub-bar u{position:absolute;top:-5px;bottom:-5px;border:2px solid var(--color-fg);border-radius:4px;box-sizing:border-box;min-width:4px}
+.ub-list{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.ub-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;width:100%;min-height:44px;padding:12px 4px;border:0;border-bottom:1px solid var(--color-border-line);background:none;text-align:left;align-items:baseline}
+.ub-list button:hover{background:var(--accent-soft)}
+.ub-list b{font-weight:600;font-size:16px}
+.ub-list small{color:var(--color-fg-muted);font-size:13.5px;line-height:1.45;grid-column:1}
+.ub-list em{font:600 17px var(--font-anthropic-serif);font-variant-numeric:tabular-nums;color:var(--accent)}
+.ub-eras{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.ub-eras li{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.ub-eras span:last-child{color:var(--color-fg-muted);text-align:right}
+.ub-eras div{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.ub-eras i,.ub-key i{background:var(--accent)}
+.ub-eras i:nth-child(2),.ub-key span:nth-child(2) i{opacity:.66}
+.ub-eras i:nth-child(3),.ub-key span:nth-child(3) i{opacity:.36}
+.ub-eras i:nth-child(4),.ub-key span:nth-child(4) i{background:var(--cds-chart-muted)}
+.ub-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--color-fg-muted)}
+.ub-key i{display:inline-block;width:18px;height:10px;margin-right:6px;border-radius:3px}
+.ub-scroll{overflow-x:auto}
+.ub-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ub-scroll th,.ub-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.ub-scroll thead th,.ub-scroll tbody th{font-weight:600}
+.ub-scroll .is-n{text-align:right}
+.ub-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.ub-panel{padding:18px 16px 20px}.ub-ends b{font-size:26px}.ub-scroll th,.ub-scroll td{padding-right:9px;font-size:13.5px}}
+</style>
+<div class="ub">
+  <section class="ub-sec">
+    <h1 class="tc-h1">Unfinished Business</h1>
+    <p>Old Trafford, 2005: Australia’s last pair held on, 52 runs short. With no clock England win that 97 times in 100. We played all 799 drawn men’s Tests since 1877 on from where they stopped, until somebody won.</p>
+    <label class="ub-find">Find a drawn Test: sides, ground or year<input type="search" id="ub-q" autocomplete="off" placeholder="England Australia 2005"></label>
+    <div class="ub-chips" id="ub-famous" role="group" aria-label="Famous draws"></div>
+    <ul class="ub-list" id="ub-hits" hidden></ul>
+    <p class="tc-note" id="ub-count" aria-live="polite" hidden></p>
+    <div class="ub-panel" id="ub-panel" aria-live="polite">
+      <p class="ub-where" id="ub-where"></p>
+      <h3 id="ub-what"></h3>
+      <p id="ub-score"></p>
+      <div class="ub-ends" id="ub-ends"></div>
+      <div class="ub-bar" id="ub-bar" role="img"></div>
+      <p id="ub-say"></p>
+      <p class="tc-note" id="ub-series"></p>
+    </div>
+    <p class="tc-note">These are the chances with no clock at all, from the last ball bowled: not what would have happened. The box on the bar is the range: how far out chances like this could be, nine times in ten.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">The wins that got away</h2>
+    <p>In 257 of the 799, one side had at least a nine in ten chance of winning when time or rain ended it. In 20 of those the last pair was batting to save it. We can’t rank the most certain ones: beyond 99% the sums have no more to say, so those are newest first.</p>
+    <div class="ub-chips" id="ub-kinds" role="group" aria-label="Kind of escape"></div>
+    <ul class="ub-list" id="ub-stolen"></ul>
+    <button type="button" class="ub-more" id="ub-more">Show them all</button>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">How many draws were really level?</h2>
+    <p>Only 125, about one in 6: neither side had more than a 60% chance. Sydney 2021 was one. Nearly a third were as good as won, and that has hardly moved in any decade since the 1950s.</p>
+    <ul class="ub-eras" id="ub-eras"></ul>
+    <p class="ub-key"><span><i></i>As good as won (90% or more)</span><span><i></i>Well on top (75–90%)</span><span><i></i>Ahead (60–75%)</span><span><i></i>Level</span></p>
+    <p class="tc-note">Drawn Tests by decade, with how many there were.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">Who was saved most often?</h2>
+    <p>New Zealand. In 74 of their 173 draws the other side was well on top, and playing them all out would have cost them about 18 more defeats than wins. England were denied most: about 22 more wins than defeats.</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n">Draws</th><th scope="col" class="is-n">Saved</th><th scope="col" class="is-n">Denied</th><th scope="col" class="is-n">Wins less defeats</th></tr></thead><tbody><tr><th scope="row">Bangladesh</th><td class="is-n">20</td><td class="is-n">10</td><td class="is-n">2</td><td class="is-n">−4</td></tr><tr><th scope="row">New Zealand</th><td class="is-n">173</td><td class="is-n">74</td><td class="is-n">31</td><td class="is-n">−18</td></tr><tr><th scope="row">Sri Lanka</th><td class="is-n">96</td><td class="is-n">32</td><td class="is-n">26</td><td class="is-n">−3</td></tr><tr><th scope="row">Pakistan</th><td class="is-n">167</td><td class="is-n">54</td><td class="is-n">42</td><td class="is-n">−6</td></tr><tr><th scope="row">Zimbabwe</th><td class="is-n">29</td><td class="is-n">9</td><td class="is-n">7</td><td class="is-n">−1</td></tr><tr><th scope="row">West Indies</th><td class="is-n">185</td><td class="is-n">56</td><td class="is-n">50</td><td class="is-n">−4</td></tr><tr><th scope="row">Australia</th><td class="is-n">219</td><td class="is-n">60</td><td class="is-n">76</td><td class="is-n">+7</td></tr><tr><th scope="row">India</th><td class="is-n">227</td><td class="is-n">62</td><td class="is-n">63</td><td class="is-n">+2</td></tr><tr><th scope="row">South Africa</th><td class="is-n">126</td><td class="is-n">29</td><td class="is-n">44</td><td class="is-n">+6</td></tr><tr><th scope="row">England</th><td class="is-n">356</td><td class="is-n">79</td><td class="is-n">124</td><td class="is-n">+22</td></tr></tbody></table></div>
+    <p class="tc-note">Saved: the other side would have won at least three times in four. Denied: this side would have. The last column is what playing every draw out would probably have added. Sides with 20 draws or more.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">Series that would have changed</h2>
+    <p>Of 356 series that somebody won with a draw along the way, 44 would more likely than not have ended differently. The Ashes of 2009 is one: England won it 2–1, but with Cardiff and Edgbaston played out Australia win the series 86 times in 100.</p>
+    <ul class="ub-list" id="ub-flips"></ul>
+    <button type="button" class="ub-more" id="ub-flips-more">Show them all</button>
+    <p class="tc-note">The other Tests of a series are left as they were. In truth a different result in one might have changed how the next was played.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">The first world Test champions</h2>
+    <p>New Zealand won the first World Test Championship in 2021, and had no draws of their own on the way to the final. But 8 other Tests were drawn. With those played out New Zealand reach the final only about 16 times in 100, because England usually gain a lot and climb past them. The finalists of 2023 and 2025 stay the same.</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">2019–21</th><th scope="col" class="is-n">Real points</th><th scope="col" class="is-n">Draws played out</th><th scope="col" class="is-n">In the final</th></tr></thead><tbody><tr><th scope="row">India</th><td class="is-n">72.2%</td><td class="is-n">73.0%</td><td class="is-n">70%</td></tr><tr><th scope="row">New Zealand</th><td class="is-n">70.0%</td><td class="is-n">70.0%</td><td class="is-n">16%</td></tr><tr><th scope="row">Australia</th><td class="is-n">69.2%</td><td class="is-n">68.8%</td><td class="is-n">52%</td></tr><tr><th scope="row">England</th><td class="is-n">61.5%</td><td class="is-n">69.0%</td><td class="is-n">62%</td></tr></tbody></table></div>
+    <p class="tc-note">Points are the share won of those played for, which is how that table was ranked. Points docked for slow overs are taken off as they were.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">Can these chances be trusted?</h2>
+    <p>Nobody can know how a drawn Test would have ended. So we took Tests that did finish, stopped them where draws usually end, and called the winner. The odds were built on odd years only and marked once on even ones. They beat every simple rule by a long way, and sides given 70% won about 70% of the time.</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">Tests we kept back</th><th scope="col" class="is-n">Tests</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Whoever led</th><th scope="col" class="is-n">The stronger side</th><th scope="col" class="is-n">50–50</th></tr></thead><tbody><tr><th scope="row">Known from scorecards, 1880 to the early 2000s</th><td class="is-n">597</td><td class="is-n">0.40</td><td class="is-n">0.61</td><td class="is-n">0.62</td><td class="is-n">0.69</td></tr><tr><th scope="row">With ball-by-ball data, 2002 on</th><td class="is-n">384</td><td class="is-n">0.35</td><td class="is-n">0.61</td><td class="is-n">0.63</td><td class="is-n">0.69</td></tr></tbody></table></div>
+    <p class="tc-note">The miss is log loss on the winner: lower is better, and 0 would be knowing him.</p>
+    <ul class="ub-facts"><li><b>One more day failed.</b> We also tried giving each Test just 90 more overs. Those odds beat the simple rules too, but were too timid about who would win, so they broke our rule and aren’t here.</li><li>The odds know the score, the wickets left, how the match has gone for both sides, the scoring of the time, and how strong the sides were. They don’t know who was batting, who was hurt or how the pitch was wearing. At Sydney in 2021 two of India’s men were injured.</li><li>A side playing for a draw bats differently from one that can win. With no clock both would have played on differently from the first day. We only play on from the end.</li><li>In 79 of these Tests hardly half the match was played. There the chances lean on who was stronger.</li><li>Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them 91% to have won.</li></ul>
+  </section>
+</div>
+<script src="../assets/unfinished.js?v=04e7da36" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 17 December 2026.
+</footer>
+</main>
+</body>
+</html>

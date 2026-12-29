@@ -44,6 +44,7 @@ import long_game as L
 import long_model as Q
 
 OUT = L.HERE.parent / '.refresh' / 'unfinished'
+DEST = L.HERE.parent / 'data' / 'unfinished'
 ODDS = ['a', 'd', 'b']
 DAY, EVER = 90., 455.                                       # overs of one more day; the most the long-game model can be asked for, about five days
 logit = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 1e-4)))
@@ -504,6 +505,169 @@ def final():
     print(json.dumps(out))
 
 
+# ---------------------------------------------------------------- the drawn Tests
+def published():
+    """The design as it passed, learnt again from every finished Test, and kept: data/unfinished/model.json. Written once."""
+    f = DEST / 'model.json'
+    if f.exists():
+        v, wk, inns, b, lines = (json.loads(f.read_text(encoding='utf-8'))[k] for k in ('model', 'wickets', 'innings', 'last', 'range'))
+        return (v, np.array(wk), np.array(inns), np.array(b)), {k: np.array(x) for k, x in lines.items()}
+    c = json.loads((OUT / 'final.json').read_text())
+    assert all(all(c[g]['rules'].values()) for g in 'AB')
+    d = read()
+    # how sure: each half of the years forecast from the other. Then, group by group and for every chance said, how far off such stops were: the wider at each end
+    # of a line through them all and of those nearby alone, 90% ranges from drawing whole Tests again
+    X = {'A': [], 'B': []}
+    for k in (0, 1):
+        on, at = (lambda y: y % 2 != k), (lambda y: y % 2 == k)
+        h = fitted(d, on)
+        for g, (x, w, p, _, _) in answers(d, lambda x: say(h, x), on, at).items():
+            X[g].append((x.test.to_numpy(), logit(p), x.won.to_numpy(), w))
+    lines, r, P = {}, np.random.default_rng(5), np.r_[.005, np.arange(.01, 1, .01), .995]
+    for g, v in X.items():
+        test, x, y, w = (np.concatenate([a[i] for a in v]) for i in range(4))
+        code, u = pd.factorize(test)
+        w = w / w.sum() * len(u)
+        near = np.exp(-.5 * ((logit(P)[:, None] - x) / .35) ** 2)
+        a, b = [], []
+        for n in r.multinomial(len(u), np.ones(len(u)) / len(u), 400):
+            z = w * n[code]
+            k = straighten(x, y, z)
+            a.append(expit(k[0] + k[1] * logit(P)))
+            b.append((near @ (z * (y - expit(x))) + 0.) / (near @ z))
+        a, b = np.array(a) - np.mean(a, 0), np.array(b) - np.mean(b, 0)
+        lo, hi = (f(np.percentile(a, q, axis=0), np.percentile(b, q, axis=0)) for f, q in ((np.minimum, 5), (np.maximum, 95)))
+        lines[g] = np.stack([P, np.clip(P + lo, .001, .999), np.clip(P + hi, .001, .999)], 1).round(4).tolist()
+    fit = fitted(d, lambda y: y > 0)
+    f.parent.mkdir(exist_ok=True)
+    save('model.json', dict(note='Written once by unfinished.py write: the scorecard model learnt from every finished Test, and, for scorecard and ball-data Tests, each chance said with its 90% range.',
+                            learnt=str(d.date.max()), model={k: round(float(v), 4) for k, v in fit[0].items()}, wickets=fit[1].round(4).tolist(), innings=fit[2].round(4).tolist(), last=fit[3].round(4).tolist(), range=lines))
+    save('check.json', c, indent=1)
+    return published()
+
+
+def save(f, x, **k):
+    (DEST / f).write_text(json.dumps(x, ensure_ascii=False, **(k or dict(separators=(',', ':')))) + '\n', encoding='utf-8', newline='\n')
+
+
+def draws():
+    """Every drawn Test with the chance the side batting first would have won it, from where play stopped."""
+    d = read()
+    fit, lines = published()
+    e = d[d.now].reset_index(drop=True)
+    p = say(fit, e)
+    raw = logit(play(fit[0], e, fit[1], fit[2], noise(4096)))
+    g = np.where(e.mid == '', 'A', 'B')
+    lo, hi = (np.where(g == 'A', *(np.interp(p, lines[k][:, 0], lines[k][:, c]) for k in 'AB')) for c in (1, 2))
+    f = lambda x: np.where(e.side == 0, x, 1 - x)
+    e['p'], e['raw'] = f(p), np.where(e.side == 0, raw, -raw)
+    e['lo'], e['hi'] = np.minimum(np.where(e.side == 0, lo, 1 - hi), e.p), np.maximum(np.where(e.side == 0, hi, 1 - lo), e.p)
+    h = L.results()
+    for c in ('ground', 'city', 'country', 'test_no'):
+        e[c] = h[c].to_numpy()[e.test]
+    return e
+
+
+def series(h):
+    """A number for each run of Tests between two sides in one country, no two more than 50 days apart."""
+    out, last = np.zeros(len(h), int), {}
+    for i, (d, a, b, c) in enumerate(zip(pd.to_datetime(h.date), h.t1, h.t2, h.country)):
+        k = frozenset((a, b)), c
+        n, was = last.get(k, (None, None))
+        out[i] = n if n is not None and (d - was).days <= 50 else out.max() + 1
+        last[k] = out[i], d
+    return out
+
+
+def reckon(h, e):
+    """Each series with a drawn Test: how it ended, and the chances of each result had the drawn ones been played out from where they stopped."""
+    h = h.assign(series=series(h))
+    first = dict(zip(e.test, np.where(e['first'] == h.t1.to_numpy()[e.test], e.p, 1 - e.p)))      # chance of h.t1
+    out = []
+    for n, g in h[h.series.isin(h.series[e.test])].groupby('series'):
+        a, b = g.t1.iloc[0], g.t2.iloc[0]
+        won = [int((g.winner == t).sum()) for t in (a, b)]
+        q = np.zeros(2 * len(g) + 1)                         # the margin for a, from -len to len
+        q[len(g) + won[0] - won[1]] = 1
+        for i, t1 in zip(g.index[g.index.isin(e.test)], g.t1[g.index.isin(e.test)]):
+            x = first[i] if t1 == a else 1 - first[i]
+            q = x * np.r_[0, q[:-1]] + (1 - x) * np.r_[q[1:], 0]
+        P = [float(q[len(g) + 1:].sum()), float(q[len(g)]), float(q[:len(g)].sum())]
+        now = 0 if won[0] > won[1] else 2 if won[0] < won[1] else 1
+        out.append(dict(tests=g.index.tolist(), a=a, b=b, start=g.date.iloc[0], end=g.date.iloc[-1], country=g.country.iloc[0], won=won, now=now, P=P, drawn=int(g.index.isin(e.test).sum())))
+    return out
+
+
+def championship(h, e, n=100000):
+    """The three finished World Test Championships: who would have been in the top two had every drawn Test been played out?"""
+    import wtc_model as W
+    m = W.scorecards()
+    chance = {(d, a): p for d, a, p in zip(e.date, e['first'], e.p)} | {(d, a): 1 - p for d, a, p in zip(e.date, e.other, e.p)}
+    r, out = np.random.default_rng(2), []
+    C = W.cycles()
+    for name in ('2019-21', '2021-23', '2023-25'):
+        T = W.joined(name, C[name], m)
+        sides = sorted({t[k] for t in T for k in ('home', 'away')})
+        at = {s: i for i, s in enumerate(sides)}
+        got, had, left = np.zeros((n, len(sides))), np.zeros(len(sides)), np.zeros(len(sides))
+        k = 0
+        for t in T:
+            a, b, w = at[t['home']], at[t['away']], t['worth']
+            for x in (a, b):
+                left[x] += w
+            for s, v in t['docked']:
+                got[:, at[s]] -= v
+                had[at[s]] -= v
+            if t['res'] == .5 and (t['played'], t['home']) in chance:
+                k += 1
+                x = r.random(n) < chance[t['played'], t['home']]
+                got[:, a] += w * x
+                got[:, b] += w * ~x
+                for y in (a, b):
+                    had[y] += w / 3
+            else:
+                for y, z in ((a, t['res']), (b, 1 - t['res'])):
+                    v = w * (1 if z == 1 else 0 if z == 0 else 1 / 3)
+                    got[:, y] += v
+                    had[y] += v
+        real, new = had / left, got / left
+        top = np.argsort(-new, 1)[:, :2]
+        through = np.array([(top == i).any(1).mean() for i in range(len(sides))])
+        out.append(dict(name=name, drawn=k, rows=[[sides[i], round(100 * real[i], 1), round(100 * float(new[:, i].mean()), 1), round(float(through[i]), 3)] for i in np.argsort(-real)]))
+    return out
+
+
+FAMOUS = [('2005-08-11', 'England', 'Old Trafford 2005'), ('2009-07-08', 'England', 'Cardiff 2009'), ('2021-01-07', 'Australia', 'Sydney 2021'), ('2023-07-19', 'Australia', 'Old Trafford 2023'),
+          ('1963-06-20', 'West Indies', 'Lord’s 1963'), ('1995-11-30', 'South Africa', 'Johannesburg 1995'), ('1939-03-03', 'South Africa', 'Durban 1939'), ('2011-11-22', 'West Indies', 'Mumbai 2011')]
+
+
+def write():
+    """data/unfinished/page.json: everything the page shows."""
+    e = draws()
+    e.to_parquet(OUT / 'draws.parquet')
+    h = L.results()
+    h['date'] = h.date.astype(str).str[:10]
+    where = {(d, frozenset((a, b))): c for d, a, b, c in zip(*(L.read()[1][k] for k in ('date', 'first', 'other', 'country')))}      # the newest Tests' countries are blank in the box scores
+    h['country'] = [c or where.get((d, frozenset((a, b))), '') for d, a, b, c in zip(h.date, h.t1, h.t2, h.country)]
+    e['country'] = h.country.to_numpy()[e.test]
+    S = reckon(h, e)
+    teams = sorted(set(e['first']) | set(e.other))
+    at = {x: i for i, x in enumerate(teams)}
+    of = {i: n for n, x in enumerate(S) for i in x['tests']}
+    pc = lambda v: round(100 * float(v), 1)
+    rows = [[r.date, at[r.first_], at[r.other], r.ground, r.country or '', int(r.test_no), int(r.inn), int(r.side), int(r.lead), int(r.wkts), pc(r.p), pc(r.lo), pc(r.hi), int(r.mid != ''), of[r.test]]
+            for r in e.rename(columns={'first': 'first_'}).itertuples()]
+    ser = [[x['start'][:4] if x['start'][:4] == x['end'][:4] else f"{x['start'][:4]}–{x['end'][2:4]}", at[x['a']], at[x['b']], x['country'] or '', *x['won'], x['drawn'], *[pc(v) for v in x['P']]] for x in S]
+    q = pd.concat([pd.DataFrame(dict(s=e['first'], p=e.p)), pd.DataFrame(dict(s=e.other, p=1 - e.p))]).groupby('s').p
+    sides_ = [[at[k], len(v), int((v < .25).sum()), int((v > .75).sum()), round(float((v - .5).sum()), 1)] for k, v in q]
+    top = np.maximum(e.p, 1 - e.p)
+    dec = e.year // 10 * 10
+    eras = [[int(k), len(v), *[int(((v >= a) & (v < b)).sum()) for a, b in ((.9, 2), (.75, .9), (.6, .75), (0, .6))]] for k, v in top.groupby(dec)]
+    fam = [[n, int(e.index[(e.date == d) & (e['first'] == a)][0])] for d, a, n in FAMOUS]
+    all_ = h[~h.tie]
+    save('page.json', dict(last=str(h.date.max()), counted=str(e.date.max()), tests=len(all_), missing=int(((all_.winner == '') & all_.result.str.contains('drawn', case=False)).sum() - len(e)), teams=teams, rows=rows, series=ser, sides=sides_, eras=eras, famous=fam, wtc=championship(h, e)))
+
+
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == 'stops':
@@ -517,3 +681,5 @@ if __name__ == '__main__':
         practice()
     elif sys.argv[1] == 'final':
         final()
+    elif sys.argv[1] == 'write':
+        write()

@@ -24,7 +24,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d5fd7107"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -419,7 +419,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 69 files</td><td class="num"><b>547</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 70 files</td><td class="num"><b>554</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -522,6 +522,7 @@
       <tr><th scope="row"><a href="../rivalry/">The Rivalry Engine</a></th><td>Are bunnies real? Does a bowler’s hold over a batter last?</td><td>We found no sign of it. Past meetings failed all six trials as a forecast. In Tests, bowlers who had got a man out 2.6 times as often as expected got him just as often as expected the year after.</td></tr>
       <tr><th scope="row"><a href="../turning/">The Turning Points</a></th><td>Can we say who’d win an IPL or T20 league season, part-way through?</td><td>Not well enough. On 67 league seasons our odds beat equal chances, but they should have been bolder, and coin tosses that know only the table did as well. So the page lists no league balls.</td></tr>
       <tr><th scope="row"><a href="../echoes/">Echoes</a></th><td>Do the 50 matches most like this one say how it will end?</td><td>Not as well as a plain sum on runs, wickets and overs left. They do look alike in T20s and ODIs, so the page shows them and makes no forecast.</td></tr>
+      <tr><th scope="row"><a href="../unfinished/">Unfinished Business</a></th><td>Who would have won a drawn Test with one more day?</td><td>Our odds beat plain strength and the usual shares on 203 Tests, but were too timid about who would win, so they broke our rule. With no clock at all they passed, and that is the page.</td></tr>
     </tbody>
   </table></div>
 </section>

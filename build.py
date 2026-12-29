@@ -36,6 +36,7 @@ def facts():
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
+    out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -749,6 +750,77 @@ def turning_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['turning'])}
+</main>
+</body>
+</html>
+"""
+
+
+def unfinished_words(p, c):
+    """Unfinished Business' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    R, T, n = p['rows'], p['teams'], len(p['rows'])
+    top = [max(r[10], 100 - r[10]) for r in R]
+    sure, level = sum(t >= 90 for t in top), sum(t <= 60 for t in top)
+    last = [r for r, t in zip(R, top) if r[6] == 3 and r[9] == 9 and t >= 90 and (r[10] >= 50) == (r[7] == 1)]
+    sides = sorted((s for s in p['sides'] if s[1] >= 20), key=lambda s: -s[2] / s[1])
+    nz, eng = (next(s for s in p['sides'] if T[s[0]] == x) for x in ('New Zealand', 'England'))
+    assert nz[2] / nz[1] > .4 and nz[4] == min(s[4] for s in sides) and eng[4] == max(s[4] for s in sides)
+    famous = {k: R[i] for k, i in p['famous']}
+    ot, cardiff, durban, sydney = (famous[k] for k in ('Old Trafford 2005', 'Cardiff 2009', 'Durban 1939', 'Sydney 2021'))
+    assert ot[10] > 95 and cardiff[10] < 1 and 5 < durban[10] < 15 and 40 < sydney[10] < 60
+    won = [s for s in p['series'] if s[4] != s[5]]
+    flips = [s for s in won if (s[7] if s[4] > s[5] else s[9]) < 50]
+    ashes = next(s for s in p['series'] if s[0] == '2009' and {T[s[1]], T[s[2]]} == {'England', 'Australia'})
+    assert ashes[4] != ashes[5] and max(ashes[7:]) == ashes[9] and T[ashes[1]] == 'England'
+    w = p['wtc'][0]['rows']
+    kiwi = next(r for r in w if r[0] == 'New Zealand')
+    eng_ = next(r for r in w if r[0] == 'England')
+    assert eng_[2] - eng_[1] > 5 and eng_[3] > .5 and kiwi[1] == kiwi[2] and kiwi[3] < .25 and {r[0] for r in w[:2]} == {'India', 'New Zealand'} and all(r[3] > .95 for x in p['wtc'][1:] for r in x['rows'][:2])
+    eras = [100 * e[2] / e[1] for e in p['eras'] if e[1] >= 50]
+    assert all(all(c[g]['rules'].values()) for g in 'AB') and not all(c['day']['rules'].values()) and max(eras) - min(eras) < 10
+    pc = lambda v: f'{v:.0f}%'
+    return {
+        'LEDE': f"Old Trafford, 2005: Australia’s last pair held on, 52 runs short. With no clock England win that {ot[10]:.0f} times in 100. We played all {n} drawn men’s Tests since 1877 on from where they stopped, until somebody won.",
+        'STOLEN': f"In {sure} of the {n}, one side had at least a nine in ten chance of winning when time or rain ended it. In {len(last)} of those the last pair was batting to save it. We can’t rank the most certain ones: beyond 99% the sums have no more to say, so those are newest first.",
+        'LEVEL': f"Only {level}, about one in {n / level:.0f}: neither side had more than a 60% chance. Sydney 2021 was one. Nearly a third were as good as won, and that has hardly moved in any decade since the 1950s.",
+        'SAVED': f"New Zealand. In {nz[2]} of their {nz[1]} draws the other side was well on top, and playing them all out would have cost them about {-nz[4]:.0f} more defeats than wins. England were denied most: about {eng[4]:.0f} more wins than defeats.",
+        'SIDES': ''.join(f'<tr><th scope="row">{T[s[0]]}</th><td class="is-n">{s[1]}</td><td class="is-n">{s[2]}</td><td class="is-n">{s[3]}</td><td class="is-n">{"+" if s[4] > 0 else "−"}{abs(s[4]):.0f}</td></tr>' for s in sides),
+        'SERIES': f"Of {len(won)} series that somebody won with a draw along the way, {len(flips)} would more likely than not have ended differently. The Ashes of 2009 is one: England won it 2–1, but with Cardiff and Edgbaston played out Australia win the series {ashes[9]:.0f} times in 100.",
+        'WTC': f"New Zealand won the first World Test Championship in 2021, and had no draws of their own on the way to the final. But {p['wtc'][0]['drawn']} other Tests were drawn. With those played out New Zealand reach the final only about {100 * kiwi[3]:.0f} times in 100, because England usually gain a lot and climb past them. The finalists of 2023 and 2025 stay the same.",
+        'WTC_ROWS': ''.join(f'<tr><th scope="row">{a}</th><td class="is-n">{b:.1f}%</td><td class="is-n">{x:.1f}%</td><td class="is-n">{pc(100 * q) if q >= .005 else "–"}</td></tr>' for a, b, x, q in w[:4]),
+        'TEST': f"Nobody can know how a drawn Test would have ended. So we took Tests that did finish, stopped them where draws usually end, and called the winner. The odds were built on odd years only and marked once on even ones. They beat every simple rule by a long way, and sides given 70% won about 70% of the time.",
+        'ROWS': ''.join(f'<tr><th scope="row">{name}</th><td class="is-n">{c[g]["tests"]}</td><td class="is-n">{c[g]["loss"]:.2f}</td><td class="is-n">{c[g]["rivals"]["leader"]:.2f}</td><td class="is-n">{c[g]["rivals"][c[g]["strength"]]:.2f}</td><td class="is-n">0.69</td></tr>'
+                        for g, name in (('A', 'Known from scorecards, 1880 to the early 2000s'), ('B', 'With ball-by-ball data, 2002 on'))),
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            f"<b>One more day failed.</b> We also tried giving each Test just 90 more overs. Those odds beat the simple rules too, but were too timid about who would win, so they broke our rule and aren’t here.",
+            'The odds know the score, the wickets left, how the match has gone for both sides, the scoring of the time, and how strong the sides were. They don’t know who was batting, who was hurt or how the pitch was wearing. At Sydney in 2021 two of India’s men were injured.',
+            'A side playing for a draw bats differently from one that can win. With no clock both would have played on differently from the first day. We only play on from the end.',
+            f"In {sum(r[6] < 2 for r in R)} of these Tests hardly half the match was played. There the chances lean on who was stronger.",
+            f"Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them {100 - durban[10]:.0f}% to have won.")),
+    }
+
+
+def unfinished_page(body, repo):
+    """Unfinished Business: assets/unfinished.js draws data/unfinished/page.json (scripts/unfinished.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/unfinished.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = unfinished_words(*(json.load(open(f'data/unfinished/{k}.json', encoding='utf-8')) for k in ('page', 'check')))
+    body = re.sub(r'\{\{UB_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfinished Business: who would have won the drawn Tests?</title>
+<meta name="description" content="Every drawn men’s Test since 1877, played on until somebody wins. Find any draw and see who was going to win it.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.UNFINISHED = '../data/unfinished/page.json?v={ver("data/unfinished/page.json")}';</script>
+</head>
+<body>
+{nav_html('unfinished')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['unfinished'])}
 </main>
 </body>
 </html>
@@ -1639,6 +1711,9 @@ if __name__ == '__main__':
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('unfinished', exist_ok=True)
+    y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
+    open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
