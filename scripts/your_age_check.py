@@ -174,6 +174,9 @@ def main():
         same(f'{b} soon', a['soon'], sorted((v[3] for v in H if age < v[1] <= age + 365), reverse=True)[:4])
         for (i, s), words in zip(L, a['greats']):
             w = who[i]
+            if w is None:
+                wrong.append(f'{N[i]} can’t be found in the tables')
+                continue
             m = [v for v in men[w].values() if v[0] < age]
             v = here[w]
             if v[1] > age:

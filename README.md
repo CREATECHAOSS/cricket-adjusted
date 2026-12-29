@@ -21,6 +21,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
+- **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
@@ -224,6 +225,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
+| `your_age.py`, `your_age_check.py`, `your_age_try.js` (+ `test_your_age.py`) | `data/your-age/`: `men.json` (every man's birth, first and last match and bests) and `greats.json` (50 men, match by match). Weekly, after Match Winners; the second program counts it again |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
@@ -2097,6 +2099,22 @@ python -m unittest discover -s scripts -p "test_order.py"
 python scripts/belt.py             # data/belt/page.json and the home picture; seconds
 python scripts/belt_check.py       # the second count
 python scripts/test_belt.py
+```
+
+## At Your Age
+
+`your-age/`: type a birthday and see what cricketers had done when they were exactly that many days old. The rules were committed before the page was made and are at the top of `scripts/your_age.py`. It counts; there is no model.
+
+- **Birth dates.** On 29 December 2026 we had a full date for 3,757 of the 4,088 men who have played a Test, ODI or T20I between full members. The other 331 are left out, and 214 of those first played in 2020 or later. The dates are Cricinfo's, from the two archives of scorecards, which agree on all 3,113 men in both, and 30 more are in `data/scout/ages.csv`. Our files don't mark a man whose birth year alone is known: he simply has no date. 1 January comes up no more often than it should, so years haven't been turned into dates.
+- **Doubtful dates.** Hasan Raza's and Shahid Afridi's have been publicly questioned. The page uses the official ones and marks them.
+- **Privacy.** The sums are done in the reader's browser. The birthday isn't saved, sent or put in the address, and both data files are the same for everybody. The text to share gives only a rounded share, because an exact count of who had started would give the birthday away. `test_your_age.py` holds the page to this.
+- **Kindness.** Children may use it. It never says what a reader hasn't done, and men who died while still playing aren't named among those who had finished (`QUIET`).
+- **The second program**, `your_age_check.py`, shares no code with the first. It counts every man again, then puts 19 made-up readers aged 3 to 99 through the page's own sums and answers each question itself.
+
+```sh
+python scripts/heavy.py --need 1 scripts/your_age.py          # after wins_data.py and wins.py; data/your-age and the home picture
+python scripts/heavy.py --need 1 scripts/your_age_check.py    # the second count
+python scripts/test_your_age.py
 ```
 
 ## The Stat Machine

@@ -1027,7 +1027,7 @@ def your_age_page(body, repo):
 {nav_html('your-age')}
 <main class="site-wrap">
 {body}
-{FOOT.format(repo=repo, page=PAGE_FACTS['your_age'])}
+{FOOT.format(repo=repo, page=PAGE_FACTS['your-age'])}
 </main>
 </body>
 </html>
