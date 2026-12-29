@@ -19,6 +19,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
+- **Away From Home** (`away/`): pick a player and a country and see what to expect of him on his next tour, with a range. Where it's hardest to go, and whether a second tour goes better.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
@@ -236,6 +237,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `who_is_who.py` (+ `test_who_is_who.py`) | Nothing: it reads `data/players/who_is_who.json`, the list of who is who, kept by hand |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `away_data.py`, `away_model.py`, `away_page.py` (+ `test_away.py`, `test_away.js`) | `data/away/`: the choices (`choices.json`), the test (`check.json`, looked at once), the countries (`page.json`) and today's players with their past tours (`men.json`). By hand (below) |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
@@ -803,6 +805,36 @@ python scripts/heavy.py --need 1.5 scripts/unfinished.py grid      # the long-ga
 python scripts/heavy.py scripts/unfinished.py practice   # odd years. `final` has been run: don't tune on it
 python scripts/heavy.py scripts/unfinished.py write      # data/unfinished/, by hand. New draws: run stops, then write
 python scripts/test_unfinished.py
+```
+
+### Away From Home
+
+`away/`: what to expect of a man on his next tour of a country, and where it is hardest to go. The rule and every choice were committed (`bc824013`) before any tour of an odd year was scored; those were marked once. The whole rule is at the top of `scripts/away_model.py`.
+
+**The forecast.** A man's average so far against men of his time in his place in the order, each innings set against what was made at home, away or on neutral ground, the latest counting most, and pulled toward the average. Then the country: how visitors have done there lately. In ODIs also his side, there and everywhere. Tests from 1950 and ODIs from 1985, between full members; batters usually in the top seven with 10 innings, bowlers with 1,000 balls.
+
+**The test.** Gain in log score per 1,000 wickets on tours that began in odd years. Parts have a 90% range and the three rivals a 95% one, the wider of drawing whole team tours or whole men again. (a) is his overall average pulled toward the mean, (b1) that with one home and away gap, (b2) every innings set right for where it was played.
+
+| | Tours | Country | His side, and the journey | His own past there | First or later tour | Beats (a) | (b1) | (b2) | In the 80% range | |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Test batting | 2,272 | 4.76 (2.40 to 7.18), in | −0.36 (−1.49 to 0.68), out | −0.02 (−0.18 to 0.13), out | 0.04 (−0.03 to 0.11), out | 5.0 (1.7 to 8.3) | 5.0 (1.8 to 8.1) | 4.8 (2.0 to 7.5) | 81% | **passed** |
+| Test bowling | 1,757 | 6.74 (3.57 to 9.85), in | 0.10 (−1.16 to 1.44), out | 0.21 (−0.02 to 0.45), out | −0.02 (−0.07 to 0.02), out | 8.9 (4.5 to 13.4) | 6.9 (3.1 to 10.9) | 6.7 (3.1 to 10.5) | 80% | **passed** |
+| ODI batting | 3,054 | 2.54 (0.40 to 4.71), in | 1.29 (0.10 to 2.47), in | −0.07 (−0.17 to 0.05), out | 0.03 (−0.01 to 0.08), out | 4.2 (1.5 to 6.9) | 4.2 (1.4 to 6.9) | 3.8 (1.1 to 6.6) | 78% | **passed** |
+| ODI bowling | 2,032 | 8.77 (4.08 to 13.66), in | 0.14 (0.03 to 0.25), in | 0.09 (−0.05 to 0.22), out | −0.04 (−0.12 to 0.03), out | 11.9 (5.6 to 18.6) | 8.4 (2.6 to 14.2) | 8.9 (3.2 to 14.6) | 81% | **passed** |
+
+- **His own record in a country adds nothing**, on even years or odd ones, in any of the four. Neither does tour experience. Both are left out.
+- **Second tours look better and aren't.** Test batters average 35.2 on a first tour of a country and 37.3 on a second, but those sent back had beaten our forecast by 7% the first time and the rest missed it by 6%. Against each man's own record: −1% (−4 to 2) and +2% (−2 to 5).
+- **Findings** are printed only if the 95% range leaves out no difference and even and odd years agree. Journeys, about 40 for each format and role, allow for one false name in ten.
+- **Touring has got harder for Test batters**, by about 2 points every ten years (0.3 to 3.2) against the home side in the same matches. Myth Lab's home edge in results, which allows for the sides' strength, shows no clear trend. They measure different things.
+- **Not in the rule, and against us:** by plain typical miss (absolute log error) (a) does better for bowlers and level in ODI batting, though it guesses 7% to 10% low for bowlers. A tour's average is usually below what it should be on average, because a few are huge, so that measure rewards guessing low. With each forecast's level set to suit it, ours is ahead in all four, though barely in ODI batting.
+- A country's pitches and its side can't be told apart here. Age, fitness and who he'll face aren't known.
+
+```sh
+python scripts/heavy.py --need 2 scripts/odds_data.py            # the innings and spells, shared with Against All Odds
+python scripts/heavy.py scripts/away_data.py
+python scripts/heavy.py scripts/away_model.py judge              # used up: needs tours from 2027 to test anything new
+python scripts/heavy.py scripts/away_page.py                     # data/away/, by hand; then build.py
+python scripts/test_away.py
 ```
 
 ### Against All Odds

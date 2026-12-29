@@ -280,9 +280,21 @@ def against_all_odds():
     return svg([f'<path d="{dull}" stroke="{SOFT}" stroke-width="7" stroke-linecap="round" opacity=".45"/>', dot(*lit, 17, PEACH)])
 
 
+def away():
+    """What a Test batter should make in each country against an ordinary tour, hardest first."""
+    now = sorted(read('data/away/page.json')['kinds']['TEST_bat']['now'].items(), key=lambda x: x[1])
+    most = max(abs(v) for _, v in now)
+    parts = [f'<path d="M500 30V530" stroke="{SOFT}" stroke-width="2" opacity=".6"/>']
+    for i, (c, v) in enumerate(now):
+        w, y = 330 * abs(v) / most, 32 + 50 * i
+        parts.append(f'<rect x="{500 - w if v < 0 else 500:.0f}" y="{y}" width="{max(w, 3):.0f}" height="32" rx="5" fill="{PEACH if i < 2 else SOFT}"/>')
+        parts.append(text(516 if v < 0 else 484, y + 26, c, 27, '#ffffff' if i < 2 else WHITE, 'start' if v < 0 else 'end'))
+    return svg(parts)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('150', one_fifty), ('today', today), ('against-all-odds', against_all_odds)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('150', one_fifty), ('today', today), ('against-all-odds', against_all_odds), ('away', away)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
