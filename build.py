@@ -52,6 +52,7 @@ def facts():
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['grid'] = dict(last=json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
@@ -750,6 +751,37 @@ def degrees_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['degrees'])}
+</main>
+</body>
+</html>
+"""
+
+
+def grid_page(body, repo):
+    """The Grid: assets/grid.js plays it, from data/grid/ (scripts/grid.py, grid_days.js)."""
+    for asset in ('assets/theme.css', 'assets/grid-core.js', 'assets/grid.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    core = open('assets/grid-core.js', encoding='utf-8').read()
+    c, last = json.load(open('data/grid/twice.json', encoding='utf-8')), datetime.date.fromisoformat(json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
+    fewest, known = re.search(r'FEWEST = (\d+), KNOWN = (\d+)', core).groups()
+    say = {'THROUGH': f'{last.day} {last:%B %Y}', 'MEN': f"{c['men']:,}", 'MARKS': f"{c['marks']:,}", 'FEWEST': fewest, 'KNOWN': known, **{k: f"{n:,}" for k, n in c['missing'].items()}}
+    body = re.sub(r'\{\{GR_(\w+)\}\}', lambda x: say[x[1]], body)
+    data = [f'../data/grid/{f}.json?v=' + ver(f'data/grid/{f}.json') for f in ('men', 'days')]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grid: a daily cricket puzzle</title>
+<meta name="description" content="Nine squares, nine guesses. Name a cricketer who fits each row and column. The same grid for everyone, new every day, and as many more as you like.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GRID = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('grid')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['grid'])}
 </main>
 </body>
 </html>
@@ -2142,6 +2174,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('grid', exist_ok=True)
+    y = grid_page(open('src/grid_page.html', encoding='utf-8').read(), repo)
+    open('grid/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('away', exist_ok=True)
     y = away_page(open('src/away_page.html', encoding='utf-8').read(), repo)
     open('away/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

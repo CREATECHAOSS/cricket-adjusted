@@ -1,6 +1,6 @@
 """The Grid's facts counted again, by a program that shares no counting with scripts/grid.py.
 
-    python scripts/heavy.py scripts/grid_check.py [RAW]      # after grid.py; writes data/grid/check.json, and stops if a single man is in one list and not the other
+    python scripts/heavy.py scripts/grid_check.py [RAW]      # after grid.py; stops if a man is in one list and not the other, else draws new days (grid_days.js)
 
 grid.py reads the site's own tables. This goes back to the sources: the scorecard CSVs up to March 2024, then every ball of Cricsheet's files. Only who is who
 is shared (degrees_data.py's join of the two sources' numbers), and for that the surname on the source is held against the name we print.
@@ -9,6 +9,7 @@ import ast
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 import unicodedata
 import zipfile
@@ -97,7 +98,7 @@ def main():
     ours = {r[1] for r in T['rows']}
     for f, kind, name in (('t', 'test', 'tests'), ('o', 'odi', 'odis')):
         B, W, xi, last, said = cards(kind, link)
-        b, w, x, _, names = balls([raw / f'{name}_json.zip', raw / 'supplemental' / f'{name}_json.zip'], link, last, {m[2:] for m in ours if m[0] == 'c'})
+        b, w, x, ends, names = balls([raw / f'{name}_json.zip', raw / 'supplemental' / f'{name}_json.zip'], link, last, {m[2:] for m in ours if m[0] == 'c'})
         seen.update(names)
         B, W, xi = pd.concat([B, b]), pd.concat([W, w]), xi + x
         B['p'], W['p'] = B.p.map(lambda p: link.get(p, p)), W.p.map(lambda p: link.get(p, p))
@@ -109,6 +110,8 @@ def main():
         if f == 'o':
             mine['o150'] = set(B.p[B.runs >= 150])
             odi_cards, result = B, said
+            new = [d for _, d, e, _ in ends if re.fullmatch(r"(ICC )?(Men's )?(Cricket )?World Cup", e)]
+            assert not new, f'a World Cup final to add by hand to CUPS in grid.py, finals.json and here: {new}'
             continue
         mine['t200'], mine['t99'], mine['t10000'], mine['t300w'] = set(B.p[B.runs >= 200]), set(B.p[B.runs == 99]), men(runs >= 10000), men(wk >= 300)
         duck = B[(B.runs == 0) & B.out].groupby(['m', 'p']).size()
@@ -147,6 +150,7 @@ def main():
                 played.setdefault((r[0], t), {}).setdefault(p, []).append(r[2])
     t20 = balls([raw / 't20s_json.zip', raw / 'supplemental' / 't20s_json.zip'], link)
     seen.update(t20[4])
+    seen = {p: re.sub(r' \(\d+\)$', '', n) for p, n in seen.items()}
     F = [(m, d, t, p) for m, d, t, p in t20[2]]
     for s in [k for k in G['has'] if not k.startswith('at ') and k[0].isupper()]:
         his = set(test_xi.p[test_xi.side == s]) | {p for p in played.get(('ODI', s), ())} | {p for _, _, t, p in F if t == s}
@@ -183,8 +187,10 @@ def main():
     name = dict(zip(G['ids'], G['names']))
     other = sorted((name[p], n) for p, n in seen.items() if p in name and plain(n.split()[-1]) != plain(name[p].split()[-1]))
     out = dict(men=len(keep), facts=len(G['has']), marks=sum(map(len, G['has'].values())), disagree=len(bad), other_surname=other, missing=G['missing'])
-    (ROOT / 'data/grid/check.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
+    (ROOT / 'data/grid/twice.json').write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(json.dumps(out, ensure_ascii=False)[:3000])
+    if not bad:
+        print(subprocess.run(['node', str(ROOT / 'scripts/grid_days.js')], check=True, capture_output=True, text=True).stdout)          # new days, from facts that agree
     if bad:
         raise SystemExit(json.dumps({k: {a: [(p, name.get(p)) for p in x] for a, x in v.items()} for k, v in bad.items()}, ensure_ascii=False)[:5000])
 
