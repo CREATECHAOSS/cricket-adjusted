@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Match: a daily cricket puzzle</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Can you name the match from its line?">
+<meta property="og:description" content="How the chances rose and fell in one famous match. A new one each day.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/name-match/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/name-match.png?v=bde35ac7">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Can you name the match from its line: How the chances rose and fell in one famous match. A new one each day.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="One famous match, shown only as each side’s chance of winning. Name the sides and the year. Each wrong guess brings a clue, and there is a new match every day.">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
+<script>window.NAME_MATCH = ["../data/name-match/matches.json?v=64ed917a", "?v=1bd04436"];</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=374f003e"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
+      <a href="../rivalry/">Rivals and pairs <small>Could Bradman have handled Warne? Who batted best together?</small></a>
+      <p class="nav-sub"><a href="../rivalry/">The Rivalry Engine</a> <a href="../pairs/">The Pairs</a></p>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../race/">The Race</a> <a href="../scout/">Newcomers</a></p>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Games</summary>
+    <div>
+      <a href="../grid/" data-in>New every day <small>Five quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/">The Grid</a> <a href="../name-match/" aria-current="page">Name That Match</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="New every day"><a href="../grid/">The Grid</a><a href="../name-match/" aria-current="page">Name That Match</a><a href="../mystery/">Mystery Cricketer</a><a href="../higher/">Higher or Lower</a><a href="../degrees/">Six Degrees</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- Name That Match: a famous match by its line alone. The page is assets/name-match.js, the rules assets/name-match-core.js, the clues data/name-match/matches.json (scripts/name_match.py, looked up again by name_match_check.py), the lines The Greatest Matches' own. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.nm{--no:#A3382C;display:flex;flex-direction:column;gap:26px}
+.nm [hidden]{display:none!important}
+.nm-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.nm-tabs button{min-height:44px;padding:6px 18px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:600 15px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.nm-tabs button[aria-pressed=true]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+#nm-stage{display:flex;flex-direction:column;gap:18px;min-height:620px}
+.nm-fig{margin:0;display:grid;gap:10px}.nm-fig svg{display:block;width:100%;height:auto}.nm-fig text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.nm-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;line-height:1.4;color:var(--color-fg)}
+.nm-key{display:inline-flex;gap:7px;align-items:center}.nm-key i{width:14px;height:14px;flex:none;border-radius:3px;background:var(--accent)}.nm-key.is-b i{background:var(--series-2)}
+.nm-fig summary{min-height:32px;cursor:pointer;font-size:14.5px;color:var(--color-fg)}.nm-fig details p{margin:4px 0 0;max-width:70ch;line-height:1.55}
+.nm-clues{margin:8px 0 0;padding:0 0 0 24px;font-size:17px;line-height:1.5}.nm-clues li{padding:4px 0}
+.nm-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+.nm-form label{display:grid;gap:5px;font-size:14px;color:var(--color-fg-muted)}
+.nm-form select{width:100%;box-sizing:border-box;min-height:48px;padding:8px 10px;border:2px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:600 16px/1.2 var(--font-anthropic-sans)}
+.nm-form select:focus{border-color:var(--accent);outline:0}
+.nm-form .tc-btn{justify-self:start;min-height:46px}
+.nm-bad{margin:0;color:var(--no);font-size:16px;line-height:1.45}.nm-form .nm-bad{grid-column:1/-1}.nm-form .nm-bad:empty{display:none}
+.nm-end{display:grid;gap:12px;padding:24px;border-radius:14px;background:#0d1a2b;color:#fff;outline:0}
+.nm-end p{margin:0;max-width:70ch;color:#c9d4e3;line-height:1.5}.nm-end p b{color:#fff}#nm-stage .nm-end a{color:#ffd27a}.nm-end h2{margin:0;font:600 clamp(28px,6vw,46px)/1.08 var(--font-anthropic-serif);letter-spacing:-.02em;text-wrap:balance}
+#nm-stage+noscript+section .tc-h2{margin:0 0 8px}#nm-stage+noscript+section ul{margin-top:8px;margin-bottom:8px}
+.nm-end textarea{width:100%;box-sizing:border-box;font:inherit}
+@media (max-width:560px){.nm-form{grid-template-columns:minmax(0,1fr)}.nm-form .tc-btn{justify-self:stretch}}
+</style>
+
+<div class="tc nm" data-theme="editorial" id="nm">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Name That Match · 205 matches, 2003 to 2026</p>
+    <h1 class="tc-title">Can you name the match from its line?</h1>
+    <p class="tc-lede">This is how each side’s chance of winning rose and fell in one famous match. Name the sides and the year. Each wrong guess brings a clue, and everyone gets the same match each day.</p>
+  </header>
+  <div class="nm-row nm-tabs" role="group" aria-label="Which match"><button type="button" id="nm-today" aria-pressed="true">Today’s match</button><button type="button" id="nm-endless" aria-pressed="false">Endless play</button></div>
+  <p class="tc-vh" id="nm-live" role="status" aria-live="polite"></p>
+  <div id="nm-stage"><p class="tc-note">Drawing the line…</p></div>
+  <noscript><p class="tc-p">Name That Match needs JavaScript.</p></noscript>
+  <section>
+    <h2 class="tc-h2">How the matches are chosen</h2>
+    <p class="tc-p">By a rule, not by us. It takes every match on <a href="../greatest-matches/">The Greatest Matches</a> page that is one of these:</p>
+    <ul class="tc-p">
+      <li>a men’s World Cup, T20 World Cup, Champions Trophy, Asia Cup, World Test Championship or IPL final, or an earlier knockout in the first three: 96</li>
+      <li>another World Cup or T20 World Cup match where the losers had a 30% chance before the last ball, or the winners had been down to 2%: 17</li>
+      <li>a Test between two of the eight oldest sides won by 30 runs or fewer, by one or two wickets, by three after a lot of swing, or from a 3% chance: 50</li>
+      <li>a one-day or T20 international between two of the eight that was tied or won by one run or one wicket, after a lot of swing: 37</li>
+      <li>an IPL match won from a 1% chance, with the losers still in it at the last ball: 5</li>
+    </ul>
+    <p class="tc-p">If the two sides met more than once that year, naming them is enough. The chances are our own forecast after every ball, or every over in a Test. Every clue was looked up again by a second program, from a different file.</p>
+  </section>
+</div>
+<script src="../assets/name-match-core.js?v=8bfc5f38" defer></script>
+<script src="../assets/name-match.js?v=b2fcd994" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../greatest-matches/"><b>Which match had the most drama?</b> <small>The Greatest Matches</small></a><a href="../grid/"><b>Nine squares, nine guesses. Who fits?</b> <small>The Grid</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

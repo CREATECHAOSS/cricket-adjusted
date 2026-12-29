@@ -57,6 +57,8 @@ assert(pair('virat-kohli', 'donald-bradman').notes[0].startsWith('They never pla
 assert.deepStrictEqual(pair('virat-kohli', 'donald-bradman').parts.map((p) => p.fmt), ['Tests']);
 const low = C.compare({n: 'A', t: [], c: {TEST: [9, 2010, 2015, 0]}, r: [['TEST', 'bowl', 20, 18, 22, 5000]]}, {n: 'B', t: [], c: {TEST: [9, 2010, 2015, 0]}, r: [['TEST', 'bowl', 30, 28, 32, 5000]]});
 assert.strictEqual(low.parts[0].rows.find((r) => /Bowling/.test(r.what)).who, 1);                     // fewer runs a wicket is better
+// Afghanistan's men say what we lack of them, alone and side by side; nobody else does
+assert(/a fifth of Afghanistan’s T20Is/.test(C.lacks(all.get('rashid-khan'))) && !C.lacks(all.get('virat-kohli')) && pair('rashid-khan', 'virat-kohli').notes.some((t) => /T20I figures here/.test(t)));
 // The search box and addresses
 const first = (q) => (F.search(index, q)[0] || [])[1];
 assert.deepStrictEqual(['kohli', 'virat koh', 'V Kohli', 'jacob bethell', 'de villiers', 'zzz', ''].map(first), ['virat-kohli', 'virat-kohli', 'virat-kohli', 'jg-bethell', 'ab-de-villiers', undefined, undefined]);

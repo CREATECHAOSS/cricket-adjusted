@@ -25,7 +25,9 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Race** (`race/`): up to six men's careers climbing side by side, by date, age or innings, with a play button; and who led the world in Test and ODI runs, hundreds and wickets on any day.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
+- **The Pairs** (`pairs/`): every batting partnership on file. Any two men and every stand they shared, together against with everyone else, the best pairs for each wicket, and the great rescues.
 - **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
+- **Name That Match** (`name-match/`): a famous match shown only as the line of both sides' chances. Name the sides and the year in five guesses, with a clue after each wrong one. The same match for everyone each day, and endless play.
 - **The Grid** (`grid/`): nine squares, nine guesses. Name a man who fits each row and column, such as "played for India" and "Test five-for". The same grid for everyone each day, endless play too, and how rare each answer was by matches played.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
@@ -237,6 +239,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `name_match.py`, `name_match_check.py` (+ `test_name_match.py`, `test_name_match.js`, `test_name_match_page.js`) | `data/name-match/`: `matches.json` (205 matches, their clues and the running order, 101 KB) and `checked.json` (every clue looked up again). By hand (below) |
 | `grid.py`, `grid_check.py`, `grid_days.js` (+ `test_grid.py`, `test_grid.js`) | `data/grid/`: `men.json` (who has done what, 240 KB), `twice.json` (the same counted again), `days.json` (a grid a day, 400 days ahead) and `finals.json` (World Cup winners, by hand) |
 | `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `faults.py` (+ `test_faults.py`) | Nothing: it looks for things that can't be true in the match files. Its list of those already looked at, `data/matches/faults.json`, is kept by hand |
@@ -249,6 +252,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `race.py`, `race_check.py` (+ `race_try.js`, `test_race.py`) | `data/race/`: every leading man's innings by format, each change of the world lead, and the closest races. Weekly, after Ask Cricket; the second program counts it again |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
+| `stands.py`, `stands_check.py` (+ `test_stands.py`, `test_stands.js`) | `data/stands/`: `page.json` (the lists), `men.json` (every man, for the search), 256 small files of each man's partners and stands, and `old.json` (the check of the old scorecards). Weekly, after Match Winners; the second program counts it again |
 | `your_age.py`, `your_age_check.py`, `your_age_try.js` (+ `test_your_age.py`) | `data/your-age/`: `men.json` (every man's birth, first and last match and bests) and `greats.json` (50 men, match by match). Weekly, after Match Winners; the second program counts it again |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
@@ -776,6 +780,22 @@ python scripts/test_paper.py
 - **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,122 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
 - **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
 - **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,122 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
+
+### Name That Match
+
+`name-match/` shows one match as nothing but the line of both sides' chances, which is The Greatest Matches' own, from the same files. No new forecast.
+
+- **The rule.** Written from that page's figures; no match is put in or left out by hand. Finals of the World Cup, T20 World Cup, Champions Trophy, Asia Cup, World Test Championship and IPL, and knockouts of the first three (96); other World Cup matches alive at the last ball or won from 2% (17); Tests between the eight oldest sides won by 30 runs, by one or two wickets, by three after much swing, or from 3% (50); their ODIs and T20Is tied or won by one, after much swing (37); IPL matches won from 1% and alive at the end (5). It is `why` in `name_match.py`. Other leagues' finals are out: few would know them. This year's Tests wait a year, as their chances can still move.
+- **The clues.** Format and decade; the ground; one side, and whether it batted first or second; that side's best innings or spell. Five guesses in all. Both sides, with the year right or one out, is the match; if they met more than once that year, naming them is enough.
+- **The check.** `name_match_check.py` reads the table of every ball, not the match files, and adds everything up again: sides, dates, grounds, results, every innings and spell quoted, and the chances off the line. No clue may name the other side, the year or the occasion. None was wrong. For the middle match, 475 of the page's matches fit the first clue, 9 the second too, and 2 the third.
+- **In words.** `words` in `name-match-core.js` tells the line's turns for anyone who can't see it, and gives away nothing the picture doesn't.
+- **The days** follow `order`, which is only ever added to. After 205 days it goes round again. Endless play keeps off the next 30 days' matches.
+- **Not weekly.** To add new matches, run the two programs, then `build.py`.
+
+```
+python scripts/heavy.py scripts/name_match.py; python scripts/heavy.py scripts/name_match_check.py
+python scripts/test_name_match.py
+```
 
 ### The Grid
 
@@ -2060,6 +2080,7 @@ Cricsheet withholds every Afghanistan international. `scripts/load_supplemental.
 
 - **In already:** the White Ball page, The Record Book, Career Forecasts, Greatest Sides (so The Ledger, Beat the Model and World Cup 2027), Ask Cricket, Six Degrees, The Belt, Turning Points.
 - **In since 29 December 2026**, because they count innings and results: Match Winners, and Your Way, The Unluckiest Cricketers and At Your Age, which are made from it, through `every_ball.load(..., ours=True)`; and On This Day.
+- **Where the gap could mislead**, since 29 December 2026: Ask Cricket says so over any answer about Afghanistan or its men, and under every other T20I answer. The Player File says so under its men's names, and Career Forecasts beside their forecasts. The Record Book leaves out the five T20I records we could give to the wrong man (`UNSURE` in `scripts/records.py`). Higher or Lower asks about its men in the IPL only. The Grid charges no guess when one of its men might fit through a match we lack.
 - **Left out, with a line on the page:** everything fitted on `raw/every_ball` (One Cricket, The Selectors, The Greatest Matches, Echoes, The Ground Report, The Rain Rule, Getting In, The Arms Race and the rest). Those need the balls themselves to be right.
 
 ### Bowling styles
@@ -2282,6 +2303,36 @@ python scripts/heavy.py --need 1 scripts/unlucky.py          # after wins_data.p
 python scripts/heavy.py --need 1 scripts/unlucky_check.py    # the second count
 python scripts/test_unlucky.py
 ```
+
+## The Pairs
+
+`pairs/`: every batting partnership in men's Tests, ODIs and T20Is. The rules were committed (`56af3d59`) before any list was looked at, and are at the top of `scripts/stands.py`. It is counting, not a model. Better Together (below) found no sign of chemistry, so the page says plainly that it can't show one man lifted another.
+
+**On 29 December 2026:** 182,290 stands, 36,550 pairs, 4,894 men.
+
+| | Matches | From | Ball by ball | Old scorecards | Missing by the official count |
+|---|---|---|---|---|---|
+| Tests | 2,645 | March 1877 | 909 | 1,736 | 7 |
+| ODIs | 5,081 | January 1971 | 2,678 | 2,403 | 20 |
+| T20Is | 1,293 | February 2005 | 1,293 | none | not counted: only the matches White-Ball rates |
+
+- **Afghanistan:** no Tests since 28 February 2024, 175 ODIs and 29 T20Is. Five ODIs on file have no stand listed. Seven stands are left out because Afghanistan's file doesn't name one of the men.
+- **What counts.** A stand's runs include extras. Its average is runs for each time a wicket ended it. A man going off hurt ends a stand without a wicket.
+- **Together against apart.** 327 of 606 Test pairs with 20 stands averaged more together than either man did with everyone else (ODIs 347 of 657, T20Is 165 of 342 with 10). "Everyone else" includes the tail, so this says nothing about chemistry.
+- **Rescues:** four or more down for less than half the usual score at the fall of that wicket, over the ten years around the match.
+- **Same men, two numbers.** Twenty men no shared match ties together were tied by hand to their scorecards (`SAME`). The two Imran Khans of Pakistan are kept apart.
+
+**The second program**, `stands_check.py`, shares only the list of who is who. Weekly it counts every ball-by-ball stand again and works out every figure and list on the page; the refresh stops at any difference. For the old scorecards it builds the stands from the batting order and the fall of wickets, without the partnership card: 97.8% of 92,088 are the same. Most of the rest are innings where a man went off hurt; about 800 are not, mainly where the card lists the openers out of order. All 87,215 falls of wicket fit the stands we show. Where both sources have a match, 62,788 of 62,933 stands agree to the run; the ball-by-ball is used.
+
+```sh
+python scripts/heavy.py --need 1 scripts/stands.py                    # after wins_data.py; data/stands and the home picture
+python scripts/heavy.py --need 1 scripts/stands_check.py              # the second count
+python scripts/test_stands.py
+python scripts/stands.py cards ARCHIVES                               # by hand, only if the scorecard archives change: data/baselines/stands.zip
+python scripts/stands_check.py old ARCHIVES                           # and its check
+```
+
+`raw/` must hold the stored Afghanistan matches (copy `data/baselines/supplemental` beside the ZIPs).
 
 ## At Your Age
 

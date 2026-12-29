@@ -95,6 +95,8 @@ class Published(unittest.TestCase):
                 p = [n['p'] for n in r.get('next', [])]
                 self.assertEqual(p, sorted(p), (f, r['key']))
             self.assertTrue(all(len(b) == len(v['booked']) for b in v['books']))
+        for f, gone in Q.UNSURE.items():                                    # what our files can't settle isn't shown
+            self.assertFalse(set(gone) & ({r['key'] for r in PAGE['formats'][f]['records']} | set(PAGE['formats'][f]['booked'])))
         test = {r['key']: r for r in PAGE['formats']['test']['records']}
         self.assertNotIn('freak', test['average'])                                # Bradman: the replays can't judge it
         self.assertNotIn('next', test['spell'])

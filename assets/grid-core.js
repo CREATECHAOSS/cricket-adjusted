@@ -136,12 +136,16 @@
     const all = fits(w, a, b), less = all.filter((q) => w.count[q] < w.count[p]).length, more = all.filter((q) => w.count[q] > w.count[p]).length;
     return {fit: all.length, less, more, score: all.length > 1 ? Math.round(100 * more / (all.length - 1)) : 100};
   }
+  /* We lack 15 of Afghanistan's ODIs since September 2024 and its seven Tests since March 2024, so its men may have done these there: no guess is charged. */
+  const LACK = new Set(['o100', 'o150', 'o5w', 'o200w', 't100', 't200', 't99', 'tpair', 'tdebut', 't5w', 't10w', 't8w', 'tboth', 'd2020']);
+  const unsure = (w, f, p) => !has(w, f, p) && w.sides[w.side[p]] === 'Afghanistan' && w.last[p] >= 2024 && LACK.has(w.facts[f][0]);
   /* One guess. G: {grid, got: [man or null, nine], left}. */
   function guess(w, G, cell, p) {
     if (G.left <= 0 || G.got[cell] != null) return 'shut';
     if (G.got.includes(p)) return 'used';
-    G.left -= 1;
     const [a, b] = cells(w, G.grid)[cell];
+    if (unsure(w, a, p) || unsure(w, b, p)) return 'unsure';
+    G.left -= 1;
     if (!has(w, a, p) || !has(w, b, p)) return 'no';
     G.got[cell] = p;
     return 'yes';

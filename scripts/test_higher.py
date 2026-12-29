@@ -23,6 +23,16 @@ date = datetime.date.fromisoformat
 number = lambda s: float(re.search(r'\d[\d,]*\.?\d*', s)[0].replace(',', ''))
 
 
+class Lacking(unittest.TestCase):
+    def test_no_afghan_internationals(self):
+        """Our files lack many of Afghanistan's matches, so its men are asked about in the IPL only."""
+        men = {m['name'] for m in higher.men().values() if 'Afghanistan' in m['sides']}
+        self.assertTrue(men)
+        for q in everything():
+            if q[1] == 'men' and 'IPL' not in q[0]:
+                self.assertFalse(men & {q[6], q[9]}, q)
+
+
 def everything():
     """Every question drawn from today's files: the endless ones, and the days nobody could have started when they were drawn."""
     out = [q for f in FILES for q in higher.unpack(load(f)['q'])]

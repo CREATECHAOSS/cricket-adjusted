@@ -65,7 +65,7 @@
   function man(f) {
     story(f);
     const told = C.facts(f), rec = C.record(f), av = (v) => (v == null ? '–' : v.toFixed(2)), n = (v) => (v ? C.num(v) : '–');
-    $('top').innerHTML = `<h2 class="pf-name" id="pf-name" tabindex="-1">${esc(f.n)}</h2><p class="pf-about">${esc(C.line(f))}</p>` +
+    $('top').innerHTML = `<h2 class="pf-name" id="pf-name" tabindex="-1">${esc(f.n)}</h2><p class="pf-about">${esc(C.line(f))}</p>${C.lacks(f) ? `<p class="pf-small">${esc(C.lacks(f))}</p>` : ''}` +
       (rec.length ? `<table class="pf-rec"><thead><tr><th scope="col"><span class="tc-vh">Format</span></th><th scope="col">Matches</th><th scope="col">Runs</th><th scope="col">Average</th><th scope="col">Wickets</th><th scope="col">Average</th></tr></thead><tbody>${rec.map((r) => `<tr><th scope="row">${r[0]}</th><td>${C.num(r[1])}</td><td>${n(r[2])}</td><td>${av(r[3])}</td><td>${n(r[4])}</td><td>${r[4] ? av(r[5]) : '–'}</td></tr>`).join('')}</tbody></table>${rec.some((r) => r[0] === 'ODIs') ? '<p class="pf-small">ODI matches are those he batted or bowled in.</p>' : ''}` : '');
     const extra = C.more(f);
     $('facts').innerHTML = told.map((x) => `<section class="tc-card pf-fact" data-key="${x.key}"><h3 class="tc-h2">${esc(x.title)}</h3>${x.key === 'ratings' ? picture(x, f) : ''}${x.lines.map((l) => `<p>${esc(l)}</p>`).join('')}${x.key === 'ratings' ? '' : picture(x, f)}<p class="pf-go"><a href="${esc(x.href)}">${esc(x.link)}</a></p></section>`).join('') +
