@@ -112,15 +112,15 @@ DOORS = [
     ('Next', 'Who will win?', 'The 2027 World Cup and the Test Championship', (('world-cup', 'World Cup 2027'), ('wtc', 'Test Championship'))),
     ('Next', 'The Arms Race', 'How fast is T20 changing?', (('arms-race', 'The Arms Race'),)),
     ('Next', 'Our forecasts, marked', 'Are they any good? Can you beat them?', (('ledger', 'The Ledger'), ('beat', 'Beat the Model'))),
-    ('Matches', 'Great matches', 'Which ball decided it?', (('greatest-matches', 'Greatest Matches'), ('long-game', 'Tests, over by over'), ('turning', 'Turning points'), ('echoes', 'Echoes'))),
-    ('Matches', 'The captain’s call', 'Declare or bat on? What if it rains?', (('captains-call', 'Declarations'), ('unfinished', 'Drawn Tests'), ('rain', 'Rain targets'))),
+    ('Matches', 'Great matches', 'Which had the most drama, and what turned them?', (('greatest-matches', 'Greatest Matches'), ('long-game', 'Tests, over by over'), ('turning', 'Turning points'), ('echoes', 'Echoes'))),
+    ('Matches', 'The captain’s call', 'Declare or bat on? Who’d have won the draws?', (('captains-call', 'Declarations'), ('unfinished', 'Drawn Tests'), ('rain', 'Rain targets'))),
     ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
     ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
     ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'),)),
-    ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'), ('today', 'On This Day'))),
+    ('History', 'Records and dates', 'Which records are freaks? What happened on your birthday?', (('records', 'The Record Book'), ('today', 'On This Day'))),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
-    ('Games', 'New every day', 'Who is today’s cricketer? Which is higher?', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
+    ('Games', 'New every day', 'Three quick puzzles, new at midnight', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
     ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
     ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
     ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'), ('eternal', 'The Eternal Cup'))),
@@ -128,19 +128,19 @@ DOORS = [
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
-    'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game',
+    'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game, games',
     'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
-    'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent',
-    'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders', 'twins': 'twins, similar players, plays like, style',
-    'one-cricket': 'one cricket, translate, other formats', 'getting-in': 'getting in, set batters, new batters, start of an innings', 'rivalry': 'rivalry, bunnies, bunny, head to head, match-ups, batter against bowler',
-    'selectors': 'selectors, selection, dropped, left out, squads', 'selection': 'selection room, pick a side, best eleven, best xi, playing xi, impact player', 'paper': 'monday paper, news, this week, latest', 'careers': 'career forecasts, retirement, how many more runs, root, tendulkar record',
+    'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent, batsman, rankings, player rankings, player ratings', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent, rankings, salary, salaries, prices',
+    'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders, allrounder, all rounder', 'twins': 'twins, similar players, plays like, style',
+    'one-cricket': 'one cricket, translate, other formats', 'getting-in': 'getting in, set batters, new batters, start of an innings', 'rivalry': 'rivalry, bunnies, bunny, head to head, match-ups, batter against bowler, matchup, matchups',
+    'selectors': 'selectors, selection, dropped, left out, squads', 'selection': 'selection room, pick a side, best eleven, best xi, playing xi, impact player', 'paper': 'monday paper, news, this week, latest, newspaper', 'careers': 'career forecasts, retirement, how many more runs, root, tendulkar record',
     'scout': 'scout, newcomers, young players, debut, prospects', 'world-cup': 'world cup, world cup 2027, 2027', 'wtc': 'test championship, wtc, wtc final, world test championship', 'arms-race': 'arms race, sixes, scoring rate, 300, run rates, impact player rule',
     'ledger': 'ledger, forecasts, predictions, accuracy', 'beat': 'beat the model, prediction game, guess the winner', 'greatest-matches': 'greatest matches, best matches, closest matches, comebacks, super overs, 2019 final',
-    'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'unfinished': 'unfinished business, draws, drawn tests, draw, escapes, last pair, old trafford 2005, cardiff 2009, timeless', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
-    'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
+    'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings, tests over by over, over by over, test match odds, win probability', 'unfinished': 'unfinished business, draws, drawn tests, draw, escapes, last pair, old trafford 2005, cardiff 2009, timeless', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
+    'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather, rain targets, target', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
     'myths': 'myths, myth lab, sayings, commentators, clichés, toss, momentum', 'collapse': 'collapses, momentum, luck, panic', 'stat-machine': 'stat machine, luck, new stats', 'sides': 'greatest sides, best teams, best sides, great teams, invincibles, west indies 1980s',
-    'today': 'on this day, today in cricket, birthday, anniversary, this day, the day i was born', 'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'degrees': 'six degrees, bradman number, teammates, played with, connection, chain, daily game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
-    'last-over': 'last over, over of the day, batting game, game, 3d', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game', 'timeless': 'timeless test, simulate, play a test, game', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed',
+    'today': 'on this day, today in cricket, birthday, anniversary, this day, the day i was born', 'records': 'records, record book, highest score, most hundreds, 400, century, centuries, hundreds', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game, games, puzzle', 'degrees': 'six degrees, bradman number, teammates, played with, connection, chain, daily game, 6 degrees, games, puzzle', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game, games',
+    'last-over': 'last over, over of the day, batting game, 3d, games, play', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game, games, play, fantasy', 'timeless': 'timeless test, simulate, play a test, game, simulator, simulation, games', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed, umpires, batting order',
 }
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
@@ -175,9 +175,10 @@ def menu(which, root='../'):
     """The search box, five short menus of doors and For Nerds, and under them the tabs of the door this page is behind. `which` is the page's folder, or '' for the home page, which has its own larger box."""
     assert which in FACTS or not which, which
     here = DOOR.get(which)
+    behind = lambda d: '      <p class="nav-sub">' + ' '.join(f'<a href="{root}{k}/"{now(k == which)}>{esc(n)}</a>' for k, n in d[3]) + '</p>\n' if len(d[3]) > 1 else ''      # so every page is two taps away
     out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>'] + ([f'  {search_box(root)}'] if which else [])
     for g in GROUPS:
-        links = ''.join(f'      <a href="{root}{d[3][0][0]}/"{now(d[3][0][0] == which) or (" data-in" if d is here else "")}>{esc(d[1])} <small>{esc(d[2])}</small></a>\n' for d in DOORS if d[0] == g)
+        links = ''.join(f'      <a href="{root}{d[3][0][0]}/"{now(d[3][0][0] == which) or (" data-in" if d is here else "")}>{esc(d[1])} <small>{esc(d[2])}</small></a>\n{behind(d)}' for d in DOORS if d[0] == g)
         out.append(f'  <details class="nav-more" name="menu"{" data-on" if here and here[0] == g else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
     out.append(f'  <a class="nav nav-nerds" href="{root}nerds/"{now(which == "nerds")}>For Nerds</a>\n</nav>')
     if here and len(here[3]) > 1:
@@ -337,7 +338,8 @@ def results():
     # The Rain Rule
     r = max((m for m in read('rain/rain')['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
     out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{pc(r["before"])} to {pc(r["chance"])}', what=f'was how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
-    return out
+    first = ['careers', 'turning', 'rain', 'rivalry', 'selection', 'collapse']      # a name everybody knows goes first: on a phone it's the one that shows without scrolling
+    return sorted(out, key=lambda r: first.index(r['page']))
 
 
 def home_week():

@@ -32,7 +32,7 @@ CARDS = {
     'ledger': ('ledger/', 'Are our forecasts any good?', 'Every one frozen before the matches, and marked as they’re played.', '1 • 4 W 6 1'),
     'eternal': ('eternal/', 'Who wins a World Cup of every era?', 'The 32 greatest one-day sides in one knockout. Play it.', '4 6 • W 1 4'),
     'echoes': ('echoes/', 'This has happened before', 'Type any score and see the 50 real matches that looked most like it.', '1 • W 4 • 6'),
-    'greatest-matches': ('greatest-matches/', 'Which ball decided it?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
+    'greatest-matches': ('greatest-matches/', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches.', '6 W • 4 1 W'),
     'lost-years': ('lost-years/', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs and bans took, with a range.', '4 4 1 • • •'),
     'rivalry': ('rivalry/', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era.', '4 • W 1 4 •'),
     'sides': ('sides/', 'Which side was the greatest?', 'Every ODI and T20 league side, rated match by match against its own time.', '4 6 W 1 4 W'),
