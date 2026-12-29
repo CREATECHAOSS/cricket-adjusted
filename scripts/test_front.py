@@ -61,6 +61,13 @@ class Menu(unittest.TestCase):
             form = re.search(r'<form class="[\w-]+ find-man"[^>]*data-root[^>]*>', t)[0]
             self.assertEqual({(ROOT / k / f).resolve().exists() for f in re.findall(r'data-(?:finder|men|pages)="([^"?]+)', form)}, {True}, k)
 
+    def test_every_page_loads_its_own_script(self):
+        for js in sorted((ROOT / 'assets').glob('*.js')):
+            page = ROOT / js.stem / 'index.html'
+            if page.exists():
+                with self.subTest(js.stem):
+                    self.assertRegex(page.read_text(encoding='utf-8'), rf'<script[^>]* src="\.\./assets/{re.escape(js.name)}["?]')
+
     def test_every_page_is_on_the_home_page(self):
         doors = page('index.html').split('class="doors"')[1]
         self.assertEqual(set(re.findall(r'href="([\w-]+)/"', doors.split('home-small')[0])), BUILT - {'nerds'})
