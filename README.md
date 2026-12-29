@@ -33,6 +33,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
 - **Mystery Cricketer** (`mystery/`): a Test player to guess every day, in eight goes, from six clues.
+- **The Eternal Cup** (`eternal/`): the 32 greatest one-day sides in one knockout. Follow a side or predict every match, play it, and see who should win.
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
@@ -210,6 +211,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
+| `eternal.py`, `eternal_cups.js`, `eternal_fit.py`, `eternal_check.py`, `eternal_play.js`, `eternal_engine.js` (+ `test_eternal.py`, `test_eternal.js`) | `data/eternal/`: the 32 sides and their chances (`cup.json`); the ball-by-ball engine that failed (`engine.json`) and its test (`check.json`). By hand |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
@@ -1871,6 +1873,33 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## The Eternal Cup
+
+`eternal/`: the 32 greatest men's one-day sides, by Greatest Sides' own ratings, in one knockout. The reader follows a side or predicts every match, then plays it a round at a time. A five-letter code gives everybody the same draw and the same results.
+
+- **Who is in it** (`scripts/eternal.py`). Every side after every ODI, strongest first, unless its country already has four in, or has one within five years of it, or it shares more than five of its usual eleven with one of them. That came out as four each from seven countries, three from Sri Lanka and Bangladesh of 2022.
+- **It's a fixed edition.** A code must go on giving the same cup, so `data/eternal/cup.json` is built by hand and the weekly refresh leaves it alone. A new edition needs `EDITION` raised.
+- **Each side is measured against its own time.** No scorecard says how the game has moved (see Era Ladder above), so the main answer doesn't guess. Two what-ifs do: the later of two sides ten years apart, equally far above their times, wins about 52.5 or 55 times in 100.
+- **The chances.** 20,000 cups, each with a new draw and with every side a little better or worse than its rating, by the rating's own doubt. The range on a chance is where it falls eight times in ten if all 32 true strengths were known: 1,000 guesses at those, each worked out exactly over 20 draws. The page and the build run the same `assets/eternal-core.js`.
+
+**The scorecards that failed.** We built a ball-by-ball ODI engine (`eternal_fit.py`, `eternal_engine.js`) from all 377 full-length ODIs between full members from July 2015, when today's fielding limits came in, to 2020. The rule in `eternal_check.py` was committed before the engine existed. One correction went in then too: the engine gets the home edge, as Greatest Sides' odds do. Then one look at the ODIs of 2021 to 2026, 377 of them, 328 at full length:
+
+| | Real | Engine | |
+|---|---|---|---|
+| A. Winner: log loss | Greatest Sides' odds .6235 | .6242 | **passed** (within .002; stretch 0.92) |
+| B. First-innings total | 266 | 266 | **passed** (74.1% of totals inside the 80% range, needing 74%: barely) |
+| C. Wickets lost; bowled out | 8.4; 44% | 7.8; 36% | **failed** |
+| D. Win by runs; wickets in hand; balls left | 87; 5.6; 62 | 72; 6.0; 56 | **failed** on runs |
+| E. Highest score; hundreds; best bowler's wickets | 83; 32%; 3.0 | 88; 33%; 2.7 | **failed** on wickets |
+
+On its own years it had passed all five. Sides of 2021 to 2026 were bowled out more often than those of 2015 to 2020 (44% against 30%), which an engine built on the earlier years can't know. By the rule, the cup is played from Greatest Sides' odds and shows no scorecard, no margin and no man of the match. Next try: an engine that follows the last few years, judged on ODIs from 2027 on.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/eternal.py          # the sides and the 20,000 cups; after sides_data.py
+python scripts/heavy.py --need 1.5 scripts/eternal_fit.py      # the engine's tables; then eternal_check.py --tune
+python -m unittest discover -s scripts -p "test_eternal.py"
 ```
 
 ## The Stat Machine

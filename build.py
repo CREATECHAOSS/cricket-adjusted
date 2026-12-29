@@ -37,6 +37,7 @@ def facts():
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
+    out['eternal'] = dict(last=json.load(open('data/eternal/cup.json', encoding='utf-8'))['through'])                         # a fixed edition: scripts/eternal.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
@@ -281,6 +282,41 @@ def timeless_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['timeless'])}
+</main>
+</body>
+</html>
+"""
+
+def eternal_page(body, repo):
+    """The Eternal Cup: assets/eternal.js plays it in the browser from data/eternal/cup.json (scripts/eternal.py, by hand); the engine's failed test is quoted."""
+    for asset in ('assets/theme.css', 'assets/eternal-core.js', 'assets/eternal.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/eternal/{k}.json', encoding='utf-8')) for k in ('cup', 'check'))
+    q, p = d['chances']['0'], c['passed']
+    assert p['A'] and p['B'] and not p['C'] and not p['D'] and not p['E'] and d['times'] == 20000                      # the words on the page say so
+    top = max(range(len(d['sides'])), key=lambda i: q['win'][i])
+    words = dict(THROUGH=front.day(d['through']), TOP=f"{d['sides'][top]['team']} {d['sides'][top]['year']}", TOPWIN=f"{100 * q['win'][top]:.0f}",
+                 WI=f"{100 * sum(w for w, s in zip(q['win'], d['sides']) if s['team'] == 'West Indies'):.0f}", FAV=f"{100 * q['favourites']:.0f}", UPSETS=f"{q['upsets']:.0f}",
+                 GAMES=c['matches'], ENGINE=f"{c['loss']['engine']:.3f}", SIDES=f"{c['loss']['sides']:.3f}", EQUAL=f"{c['loss']['equal']:.3f}",
+                 OUTE=f"{100 * c['engine']['all_out']:.0f}", OUTR=f"{100 * c['real']['all_out']:.0f}")
+    for k, v in words.items():
+        assert '{{%s}}' % k in body, k
+        body = body.replace('{{%s}}' % k, str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eternal Cup: a World Cup of the greatest one-day sides</title>
+<meta name="description" content="The 32 greatest men's one-day sides of every era in one knockout. Follow a side or predict every match, play it, and see who really should win.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ETERNAL_DATA = "../data/eternal/cup.json?v={ver("data/eternal/cup.json")}";</script>
+</head>
+<body>
+{nav_html('eternal')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['eternal'])}
 </main>
 </body>
 </html>
@@ -1603,6 +1639,9 @@ if __name__ == '__main__':
     os.makedirs('timeless', exist_ok=True)
     m = timeless_page(open('src/timeless_page.html', encoding='utf-8').read(), repo)
     open('timeless/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(m, known))
+    os.makedirs('eternal', exist_ok=True)
+    y = eternal_page(open('src/eternal_page.html', encoding='utf-8').read(), repo)
+    open('eternal/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
