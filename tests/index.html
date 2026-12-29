@@ -751,7 +751,7 @@
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
       <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
       <li><b>Team, Role and Style; Career and Ground Stories.</b> No model is refitted for these. <code>scripts/tests_meta.py</code> reads the Cricsheet Tests archive again for each player's batting position and 3rd/4th-innings figures and each Test's ground, adds teams, batting role and bowling style (from <code>data/bowler_styles.csv</code>) to the True Talent file, and writes <code>data/tests/tests_meta.json</code>. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
-      <li>Both scripts and their inputs are in the GitHub repo (scripts/ and data/).</li>
+      <li>Both scripts are our own.</li>
     </ul>
   </details>
 </div>
@@ -1965,8 +1965,7 @@ dash.draw('phase_chart', (el) => {
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="tests" data-links="../data/players/links.json?v=b0087517"></script>
