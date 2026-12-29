@@ -62,7 +62,7 @@
           make('tbody', null, some.map((q) => make(`tr${trips[q.id] ? '.is-you' : ''}`, null, make('td.df-who', null, make('b', null, q.name), make('small', null, [`${L.age(s, q.id)}`, q.role, q.style].filter(Boolean).join(' · '))),
             make('td.tc-num.df-level', null, level(q)), make('td.tc-num.df-hide', null, signed(q.worth, 1)), num(cash(C.price(s, q.id))), make('td.tc-num', null, look(q))))))),
         l.length > 10 && make('div.df-row', null, btn(v.allYoung ? 'Show the dearest ten' : `Show all ${l.length}`, () => { v.allYoung = !v.allYoung; keepPage(); }, '', {'data-key': 'all-young'})),
-        make('p.tc-note', null, 'Who retires and how anybody ages is a rule of the game, not news and not a forecast. ', make('a', {href: 'https://github.com/CREATECHAOSS/cricket-adjusted#living-talent-moving-ratings-dont-predict-better'}, 'We tried to measure ageing from real matches'), ' and could not. Birth dates are known only for some who have played Tests; everybody else is counted as 23 in his first year in the data.'));
+        make('p.tc-note', null, 'Who retires and how anybody ages is a rule of the game, not news and not a forecast. We tried to measure ageing from real matches and could not. Birth dates are known only for some who have played Tests; everybody else is counted as 23 in his first year in the data.'));
     }
     // How this season's youngsters did, for the season's last page.
     function classCard() {

@@ -11,8 +11,7 @@ def ver(path):
 
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/{repo}">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through {{{{{page}.through}}}}.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through {{{{{page}.through}}}}.
 </footer>"""
 
 def facts():
@@ -86,9 +85,9 @@ def page(title, body, sources, which, repo):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
-                        'Both scripts and their inputs are in the GitHub repo (scripts/ and data/).')
+                        'Both scripts are our own.')
     body = body.replace('The model script and its inputs are in Sources beside the page.',
-                        'The model script and its inputs are in the GitHub repo (scripts/ and data/).')
+                        'The model script is our own.')
     nav = nav_html(which)
     return f"""<!doctype html>
 <html lang="en">
@@ -127,7 +126,7 @@ def home_page(text):
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
-    body = body.replace('{{TRIED}}', front.tried(repo))
+    body = body.replace('{{TRIED}}', front.tried())
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     return f"""<!doctype html>
 <html lang="en">
