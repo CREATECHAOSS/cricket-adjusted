@@ -1,4 +1,4 @@
-"""Checks on the men the scorecards left unnamed (unnamed.py, data/players/named.json)."""
+"""Checks on the men the scorecards left unnamed (unnamed.py, data/players/who_is_who.json)."""
 import json
 import sys
 import unittest
@@ -17,7 +17,7 @@ class Named(unittest.TestCase):
             self.assertNotIn('Unnamed (', (ROOT / 'data' / f'{f}.json').read_text(encoding='utf-8'), f)
 
     def test_each_has_his_sources(self):
-        for i, m in read('players/named').items():
+        for i, m in read('players/who_is_who')['named'].items():
             self.assertTrue(m['cards'] and all(u.startswith('https://') for u in m['cards']), i)
             self.assertTrue(m['wikipedia'].startswith('https://en.wikipedia.org/wiki/'), i)
             self.assertEqual(m['name'].removesuffix(' senior').split()[-1], m['printed'].split()[-1], i)
@@ -25,7 +25,7 @@ class Named(unittest.TestCase):
     def test_shown_under_his_name_and_once(self):
         """The scorecards show each man by the name found, and no second man of that name and side is about unless the pages know the two are one."""
         from selectors_data import SAME
-        named, seen, sides = read('players/named'), defaultdict(set), defaultdict(set)
+        named, seen, sides = read('players/who_is_who')['named'], defaultdict(set), defaultdict(set)
         for f in BOXES:
             d = read(f)
             for k in ('bat', 'bowl'):
@@ -41,7 +41,7 @@ class Named(unittest.TestCase):
         who = [(w[0], w[3]) for w in read('ask/who')]
         self.assertFalse([n for n, _ in who if n.startswith(('k:', 'c:'))])
         self.assertFalse({n for n, _ in who} & {'AG Puttick', 'GR Breese', 'P Dharmani'})          # the league files' names for three of them
-        for m in read('players/named').values():
+        for m in read('players/who_is_who')['named'].values():
             self.assertEqual(sum(n == m['name'] and s in (m['side'], '') for n, s in who), 1, m['name'])
 
 

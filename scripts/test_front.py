@@ -37,7 +37,10 @@ class Menu(unittest.TestCase):
             t = page(f'{k}/index.html' if k else 'index.html')
             nav = re.search(r'<nav class="site-nav".*?</nav>', t, re.S)[0]
             up, here = '../' if k else './', front.DOOR.get(k)
-            links = re.findall(rf'<a [^>]*href="{re.escape(up)}([\w-]+)/"([^>]*)>', nav)
+            tabs = re.findall(rf'<a href="{re.escape(up)}([\w-]+)/"([^>]*)>', ''.join(re.findall(r'<p class="nav-sub">.*?</p>', nav)))
+            self.assertEqual([x for x, _ in tabs], [x for d in front.DOORS if len(d[3]) > 1 for x, _ in d[3]], k)         # every page is two taps away
+            self.assertEqual([x for x, how in tabs if 'aria-current' in how], [k] if here and len(here[3]) > 1 else [], k)
+            links = re.findall(rf'<a [^>]*href="{re.escape(up)}([\w-]+)/"([^>]*)>', re.sub(r'<p class="nav-sub">.*?</p>', '', nav))
             self.assertEqual((len(links), {x for x, _ in links}), (len(doors), doors), k)
             self.assertEqual([x for x, how in links if 'aria-current' in how], [k] if k in doors else [], k)
             self.assertEqual([x for x, how in links if 'data-in' in how], [here[3][0][0]] if here and k not in doors else [], k)

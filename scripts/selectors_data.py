@@ -25,6 +25,7 @@ import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
 from cricsheet_io import FULL_MEMBERS  # noqa: E402
 from every_ball import FILES, GROUPS, load, root  # noqa: E402
+import who_is_who  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT, FROZEN = ROOT / '.refresh/selectors', ROOT / 'data/baselines/selectors_people.zip'
@@ -56,7 +57,7 @@ def frozen(name):
 # one man the scorecards can't join: Kamran Ghulam's only ODI before they end was one in which he neither batted nor bowled
 # Abdul Malik's Tests are the scorecards' and his one-day matches, from September 2024, the frozen Afghanistan file's (scripts/unnamed.py)
 # Andrew Puttick's one match is on both files (out for 0, so his innings wasn't his alone); Gareth Breese's and Pankaj Dharmani's caps came before Cricsheet starts and their league matches after
-SAME = {'35f4cf7e': 'k:70577', 'xd89ada6': 'k:95035', '637b6fbd': 'k:10404', 'fa92fc48': 'k:10464', 'eaa90ab4': 'k:4175'}
+SAME = who_is_who.load()['scorecards']
 
 
 def links():
@@ -162,7 +163,7 @@ def elevens(link):
             for n in z.namelist():
                 if not n.endswith('.json'):
                     continue
-                i = json.loads(z.read(n))['info']
+                i = who_is_who.right_ids(json.loads(z.read(n)))['info']
                 t, date = i['teams'], i['dates'][0]
                 if i.get('gender') == 'male' and fmt != 'LEAGUE' and len(t) == 2:
                     e = i.get('event') or {}
@@ -190,7 +191,7 @@ def stumpings(link):
             for n in z.namelist():
                 raw = z.read(n)
                 if n.endswith('.json') and b'stumped' in raw:
-                    d = json.loads(raw)
+                    d = who_is_who.right_ids(json.loads(raw))
                     who = d['info'].get('registry', {}).get('people', {})
                     rows += [(link.get(who.get(f['name']), 'c:' + who.get(f['name'], '')), d['info']['dates'][0]) for i in d['innings'] for o in i.get('overs', []) for b in o['deliveries']
                              for w in b.get('wickets', []) if w['kind'] == 'stumped' for f in w.get('fielders', []) if 'name' in f]

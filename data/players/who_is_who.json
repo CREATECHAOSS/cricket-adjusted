@@ -1,0 +1,774 @@
+{
+ "about": "Who is who: see scripts/who_is_who.py, which every script reads this through.",
+ "named": {
+  "174": {
+   "name": "Leslie Gay",
+   "side": "England",
+   "printed": "LH Gay",
+   "wikipedia": "https://en.wikipedia.org/wiki/Leslie_Gay",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1890S/1894-95/ENG_IN_AUS/ENG_AUS_T1_14-20DEC1894.html"
+   ]
+  },
+  "186": {
+   "name": "Frederick Cook",
+   "side": "South Africa",
+   "printed": "FJ Cook",
+   "wikipedia": "https://en.wikipedia.org/wiki/Frederick_Cook_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1890S/1895-96/ENG_IN_RSA/ENG_RSA_T1_13-14FEB1896.html"
+   ]
+  },
+  "188": {
+   "name": "Robert Gleeson",
+   "side": "South Africa",
+   "printed": "RA Gleeson",
+   "wikipedia": "https://en.wikipedia.org/wiki/Robert_Gleeson",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1890S/1895-96/ENG_IN_RSA/ENG_RSA_T1_13-14FEB1896.html"
+   ]
+  },
+  "192": {
+   "name": "Charles Hime",
+   "side": "South Africa",
+   "printed": "CFW Hime",
+   "wikipedia": "https://en.wikipedia.org/wiki/Charles_Hime",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1890S/1895-96/ENG_IN_RSA/ENG_RSA_T1_13-14FEB1896.html"
+   ]
+  },
+  "305": {
+   "name": "Dick Young",
+   "side": "England",
+   "printed": "RA Young",
+   "wikipedia": "https://en.wikipedia.org/wiki/Dick_Young_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1900S/1907-08/ENG_IN_AUS/ENG_AUS_T1_13-19DEC1907.html",
+    "https://i.imgci.com/db/ARCHIVE/1900S/1907-08/ENG_IN_AUS/ENG_AUS_T5_21-27FEB1908.html"
+   ]
+  },
+  "344": {
+   "name": "John McLaren",
+   "side": "Australia",
+   "printed": "JW McLaren",
+   "wikipedia": "https://en.wikipedia.org/wiki/John_McLaren_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1910S/1911-12/ENG_IN_AUS/ENG_AUS_T5_23FEB-01MAR1912.html"
+   ]
+  },
+  "366": {
+   "name": "Cecil Dixon",
+   "side": "South Africa",
+   "printed": "CD Dixon",
+   "wikipedia": "https://en.wikipedia.org/wiki/Cec_Dixon",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1910S/1913-14/ENG_IN_RSA/ENG_RSA_T3_01-05JAN1914.html"
+   ]
+  },
+  "367": {
+   "name": "Len Tuckett",
+   "side": "South Africa",
+   "printed": "LR Tuckett",
+   "wikipedia": "https://en.wikipedia.org/wiki/Len_Tuckett",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1910S/1913-14/ENG_IN_RSA/ENG_RSA_T3_01-05JAN1914.html"
+   ]
+  },
+  "414": {
+   "name": "Norman Reid",
+   "side": "South Africa",
+   "printed": "N Reid",
+   "wikipedia": "https://en.wikipedia.org/wiki/Norman_Reid_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1920S/1921-22/AUS_IN_RSA/AUS_RSA_T3_26-29NOV1921.html"
+   ]
+  },
+  "572": {
+   "name": "Johnny Arnold",
+   "side": "England",
+   "printed": "J Arnold",
+   "wikipedia": "https://en.wikipedia.org/wiki/Johnny_Arnold",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1931/NZ_IN_ENG/NZ_ENG_T1_27-30JUN1931.html"
+   ]
+  },
+  "609": {
+   "name": "Harry Alexander",
+   "side": "Australia",
+   "printed": "HH Alexander",
+   "wikipedia": "https://en.wikipedia.org/wiki/Harry_Alexander_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1932-33/ENG_IN_AUS/ENG_AUS_T5_23-28FEB1933.html"
+   ]
+  },
+  "631": {
+   "name": "MJ Gopalan",
+   "side": "India",
+   "printed": "MJ Gopalan",
+   "wikipedia": "https://en.wikipedia.org/wiki/M._J._Gopalan",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1933-34/ENG_IN_IND/ENG_IND_T2_05-08JAN1934.html"
+   ]
+  },
+  "635": {
+   "name": "Yuvraj of Patiala",
+   "side": "India",
+   "printed": "Yuvraj of Patiala",
+   "wikipedia": "https://en.wikipedia.org/wiki/Yadavindra_Singh",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1933-34/ENG_IN_IND/ENG_IND_T3_10-13FEB1934.html"
+   ]
+  },
+  "641": {
+   "name": "Hans Ebeling",
+   "side": "Australia",
+   "printed": "HI Ebeling",
+   "wikipedia": "https://en.wikipedia.org/wiki/Hans_Ebeling",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1934/AUS_IN_ENG/AUS_ENG_T5_18-22AUG1934.html"
+   ]
+  },
+  "696": {
+   "name": "Jim Parks senior",
+   "side": "England",
+   "printed": "JH Parks",
+   "wikipedia": "https://en.wikipedia.org/wiki/Jim_Parks_(cricketer,_born_1903)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1937/NZ_IN_ENG/NZ_ENG_T1_26-29JUN1937.html"
+   ]
+  },
+  "713": {
+   "name": "Gerald Bond",
+   "side": "South Africa",
+   "printed": "GE Bond",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gerald_Bond",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1930S/1938-39/ENG_IN_RSA/ENG_RSA_T1_24-28DEC1938.html"
+   ]
+  },
+  "786": {
+   "name": "Jack Plimsoll",
+   "side": "South Africa",
+   "printed": "JB Plimsoll",
+   "wikipedia": "https://en.wikipedia.org/wiki/Jack_Plimsoll",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1940S/1947/RSA_IN_ENG/RSA_ENG_T3_05-09JUL1947.html"
+   ]
+  },
+  "829": {
+   "name": "George Emmett",
+   "side": "England",
+   "printed": "GM Emmett",
+   "wikipedia": "https://en.wikipedia.org/wiki/George_Emmett",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1940S/1948/AUS_IN_ENG/AUS_ENG_T3_08-13JUL1948.html"
+   ]
+  },
+  "847": {
+   "name": "Martin Hanley",
+   "side": "South Africa",
+   "printed": "MA Hanley",
+   "wikipedia": "https://en.wikipedia.org/wiki/Martin_Hanley",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1940S/1948-49/ENG_IN_RSA/ENG_RSA_T3_01-05JAN1949.html"
+   ]
+  },
+  "849": {
+   "name": "Madhusudan Rege",
+   "side": "India",
+   "printed": "MR Rege",
+   "wikipedia": "https://en.wikipedia.org/wiki/Madhusudan_Rege",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1940S/1948-49/WI_IN_IND/WI_IND_T4_27-31JAN1949.html"
+   ]
+  },
+  "969": {
+   "name": "Alfred Scott",
+   "side": "West Indies",
+   "printed": "AHP Scott",
+   "wikipedia": "https://en.wikipedia.org/wiki/Alfred_Scott_(West_Indian_cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1950S/1952-53/IND_IN_WI/IND_WI_T5_28MAR-04APR1953.html"
+   ]
+  },
+  "1031": {
+   "name": "Narain Swamy",
+   "side": "India",
+   "printed": "Swamy",
+   "wikipedia": "https://en.wikipedia.org/wiki/Narain_Swamy",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1950S/1955-56/NZ_IN_IND/NZ_IND_T1_19-24NOV1955.html"
+   ]
+  },
+  "1041": {
+   "name": "Alphonso Roberts",
+   "side": "West Indies",
+   "printed": "AT Roberts",
+   "wikipedia": "https://en.wikipedia.org/wiki/Alphonso_Theodore_Roberts",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1950S/1955-56/WI_IN_NZ/WI_NZ_T4_09-13MAR1956.html"
+   ]
+  },
+  "1048": {
+   "name": "Alistair Taylor",
+   "side": "South Africa",
+   "printed": "AI Taylor",
+   "wikipedia": "https://en.wikipedia.org/wiki/Scotch_Taylor",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1950S/1956-57/ENG_IN_RSA/ENG_RSA_T1_24-29DEC1956.html"
+   ]
+  },
+  "1093": {
+   "name": "Keith Slater",
+   "side": "Australia",
+   "printed": "KN Slater",
+   "wikipedia": "https://en.wikipedia.org/wiki/Keith_Slater",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1950S/1958-59/ENG_IN_AUS/ENG_AUS_T3_09-15JAN1959.html"
+   ]
+  },
+  "1191": {
+   "name": "Javed Akhtar",
+   "side": "Pakistan",
+   "printed": "Javed Akhtar",
+   "wikipedia": "https://en.wikipedia.org/wiki/Javed_Akhtar_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1960S/1962/PAK_IN_ENG/PAK_ENG_T3_05-07JUL1962.html"
+   ]
+  },
+  "1256": {
+   "name": "Ken Palmer",
+   "side": "England",
+   "printed": "KE Palmer",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ken_Palmer",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1960S/1964-65/ENG_IN_RSA/ENG_RSA_T5_12-17FEB1965.html"
+   ]
+  },
+  "1276": {
+   "name": "Peter Allan",
+   "side": "Australia",
+   "printed": "Allan",
+   "wikipedia": "https://en.wikipedia.org/wiki/Peter_Allan_(Australian_cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1960S/1965-66/ENG_IN_AUS/ENG_AUS_T1_10-15DEC1965.html"
+   ]
+  },
+  "1371": {
+   "name": "Ken Eastwood",
+   "side": "Australia",
+   "printed": "KH Eastwood",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ken_Eastwood",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1970-71/ENG_IN_AUS/ENG_AUS_T7_12-17FEB1971.html"
+   ]
+  },
+  "1373": {
+   "name": "Kenia Jayantilal",
+   "side": "India",
+   "printed": "HK Jayantilal",
+   "wikipedia": "https://en.wikipedia.org/wiki/Kenia_Jayantilal",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1970-71/IND_IN_WI/IND_WI_T1_18-23FEB1971.html"
+   ]
+  },
+  "1388": {
+   "name": "Tony Howard",
+   "side": "West Indies",
+   "printed": "Howard",
+   "wikipedia": "https://en.wikipedia.org/wiki/Tony_Howard",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1971-72/NZ_IN_WI/NZ_WI_T4_06-11APR1972.html"
+   ]
+  },
+  "1458": {
+   "name": "Gopal Bose",
+   "side": "India",
+   "printed": "GK Bose",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gopal_Bose",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1974/IND_IN_ENG/IND_ENG_PRT_ODI2_15-16JUL1974.html"
+   ]
+  },
+  "1486": {
+   "name": "Arshad Pervez",
+   "side": "Pakistan",
+   "printed": "Arshad Pervez",
+   "wikipedia": "https://en.wikipedia.org/wiki/Arshad_Pervez",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1977-78/ENG_IN_PAK/ENG_PAK_ODI3_13JAN1978.html",
+    "https://i.imgci.com/db/ARCHIVE/1970S/1978/PAK_IN_ENG/PAK_ENG_PRT_ODI2_26MAY1978.html"
+   ]
+  },
+  "1493": {
+   "name": "Imtiaz Ali",
+   "side": "West Indies",
+   "printed": "Imtiaz Ali",
+   "wikipedia": "https://en.wikipedia.org/wiki/Imtiaz_Ali_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1970S/1975-76/IND_IN_WI/IND_WI_T3_07-12APR1976.html"
+   ]
+  },
+  "1705": {
+   "name": "Mithra Wettimuny",
+   "side": "Sri Lanka",
+   "printed": "MD Wettimuny",
+   "wikipedia": "https://en.wikipedia.org/wiki/Mithra_Wettimuny",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1980S/1982-83/SL_IN_NZ/SL_NZ_T1_04-06MAR1983.html",
+    "https://i.imgci.com/db/ARCHIVE/1980S/1982-83/SL_IN_NZ/SL_NZ_T2_11-15MAR1983.html",
+    "https://i.imgci.com/db/ARCHIVE/1980S/1982-83/SL_IN_NZ/SL_NZ_ODI1_02MAR1983.html"
+   ]
+  },
+  "1707": {
+   "name": "Roshan Guneratne",
+   "side": "Sri Lanka",
+   "printed": "RPW Guneratne",
+   "wikipedia": "https://en.wikipedia.org/wiki/Roshan_Guneratne",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1980S/1982-83/AUS_IN_SL/AUS_SL_T_22-26APR1983.html"
+   ]
+  },
+  "1787": {
+   "name": "Sanjeewa Weerasinghe",
+   "side": "Sri Lanka",
+   "printed": "CDUS Weerasinghe",
+   "wikipedia": "https://en.wikipedia.org/wiki/Sanjeewa_Weerasinghe",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1980S/1985-86/IND_IN_SL/IND_SL_T2_06-11SEP1985.html"
+   ]
+  },
+  "1823": {
+   "name": "Gamini Perera",
+   "side": "Sri Lanka",
+   "printed": "Perera",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gamini_Perera",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1980S/1985-86/PAK_IN_SL/PAK_SL_ODI1_02MAR1986.html"
+   ]
+  },
+  "1958": {
+   "name": "Lalithamana Fernando",
+   "side": "Sri Lanka",
+   "printed": "TL Fernando",
+   "wikipedia": "https://en.wikipedia.org/wiki/Lalithamana_Fernando",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1980S/1989-90/OD_TOURNEYS/NEHRU/AUS_SL_NEHRU_ODI11_25OCT1989.html"
+   ]
+  },
+  "1992": {
+   "name": "Ian Allen",
+   "side": "West Indies",
+   "printed": "IBA Allen",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ian_Allen_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1991/WI_IN_ENG/WI_ENG_T2_20-24JUN1991.html",
+    "https://i.imgci.com/db/ARCHIVE/1991/WI_IN_ENG/WI_ENG_T3_04-09JUL1991.html"
+   ]
+  },
+  "2135": {
+   "name": "Aruna Gunawardene",
+   "side": "Sri Lanka",
+   "printed": "AAW Gunawardene",
+   "wikipedia": "https://en.wikipedia.org/wiki/Aruna_Gunawardene",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1993-94/SL_IN_IND/SL_IND_ODI2_18FEB1994.html"
+   ]
+  },
+  "2193": {
+   "name": "Roydon Hayes",
+   "side": "New Zealand",
+   "printed": "RL Hayes",
+   "wikipedia": "https://en.wikipedia.org/wiki/Roydon_Hayes",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1994-95/WI_IN_NZ/WI_NZ_ODI3_28JAN1995.html"
+   ]
+  },
+  "4175": {
+   "name": "Pankaj Dharmani",
+   "side": "India",
+   "printed": "P Dharmani",
+   "wikipedia": "https://en.wikipedia.org/wiki/Pankaj_Dharmani",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1996-97/OD_TOURNEYS/TITAN/TITAN-MATCHES/IND_RSA_TITAN_ODI4_23OCT1996.html"
+   ]
+  },
+  "5668": {
+   "name": "Matthew Nicholson",
+   "side": "Australia",
+   "printed": "MJ Nicholson",
+   "wikipedia": "https://en.wikipedia.org/wiki/Matthew_Nicholson_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1998-99/ENG_IN_AUS/SCORECARDS/ENG_AUS_T4_26-30DEC1998.html"
+   ]
+  },
+  "7381": {
+   "name": "Gyanendra Pandey",
+   "side": "India",
+   "printed": "GK Pandey",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gyanendra_Pandey_(cricketer)",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/1998-99/OD_TOURNEYS/PC-IND/SCORECARDS/IND_PAK_PC-IND_ODI3_24MAR1999.html",
+    "https://i.imgci.com/db/ARCHIVE/1998-99/OD_TOURNEYS/PC-IND/SCORECARDS/IND_PAK_PC-IND_ODI6_01APR1999.html"
+   ]
+  },
+  "7862": {
+   "name": "Abhijit Kale",
+   "side": "India",
+   "printed": "AV Kale",
+   "wikipedia": "https://en.wikipedia.org/wiki/Abhijit_Kale",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/2003/OD_TOURNEYS/TVS/SCORECARDS/BDESH_IND_TVS_ODI4_16APR2003.html"
+   ]
+  },
+  "10404": {
+   "name": "Andrew Puttick",
+   "side": "South Africa",
+   "printed": "AG Puttick",
+   "wikipedia": "https://en.wikipedia.org/wiki/Andrew_Puttick",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/2005-06/NZ_IN_RSA/SCORECARDS/NZ_RSA_ODI2_28OCT2005.html"
+   ]
+  },
+  "10464": {
+   "name": "Gareth Breese",
+   "side": "West Indies",
+   "printed": "GR Breese",
+   "wikipedia": "https://en.wikipedia.org/wiki/Gareth_Breese",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/2002-03/WI_IN_IND/SCORECARDS/WI_IND_T2_17-21OCT2002.html"
+   ]
+  },
+  "24731": {
+   "name": "Ramveer Rai",
+   "side": "United Arab Emirates",
+   "printed": "Ramveer Rai",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ramveer_Rai",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/2004/OD_TOURNEYS/ASIA/SCORECARDS/SL_UAE_ASIA_ODI4_17JUL2004.html"
+   ]
+  },
+  "26635": {
+   "name": "Ranjan Gunatilleke",
+   "side": "Sri Lanka",
+   "printed": "FRMD Gunatilleke",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ranjan_Gunatilleke",
+   "cards": [
+    "https://www.mykhel.com/cricket/sri-lanka-vs-india-scorecard-world-cup-s9993-39295/"
+   ]
+  },
+  "47953": {
+   "name": "Sameer Zia",
+   "side": "United Arab Emirates",
+   "printed": "Sameer Zia",
+   "wikipedia": "https://en.wikipedia.org/wiki/Sameer_Zia",
+   "cards": [
+    "https://i.imgci.com/db/ARCHIVE/2004/OD_TOURNEYS/ASIA/SCORECARDS/SL_UAE_ASIA_ODI4_17JUL2004.html"
+   ]
+  },
+  "70970": {
+   "name": "Munir Ahmad",
+   "side": "Afghanistan",
+   "printed": "Munir Ahmad",
+   "wikipedia": "https://en.wikipedia.org/wiki/List_of_Afghanistan_Test_cricketers",
+   "cards": [
+    "https://www.mykhel.com/cricket/afghanistan-vs-zimbabwe-2021-1st-test-scorecard-50752/"
+   ]
+  },
+  "74663": {
+   "name": "Lalit Bhandari",
+   "side": "Nepal",
+   "printed": "Lalit Bhandari",
+   "wikipedia": "https://en.wikipedia.org/wiki/Lalit_Bhandari",
+   "cards": [
+    "https://www.mykhel.com/cricket/netherlands-vs-nepal-2018-2nd-odi-scorecard-43722/"
+   ]
+  },
+  "90229": {
+   "name": "Abdul Wasi",
+   "side": "Afghanistan",
+   "printed": "Abdul Wasi",
+   "wikipedia": "https://en.wikipedia.org/wiki/Abdul_Wasi",
+   "cards": [
+    "https://www.mykhel.com/cricket/afghanistan-vs-zimbabwe-2021-1st-test-scorecard-50752/"
+   ]
+  },
+  "95035": {
+   "name": "Abdul Malik",
+   "side": "Afghanistan",
+   "printed": "Abdul Malik",
+   "wikipedia": "https://en.wikipedia.org/wiki/Abdul_Malik_(cricketer)",
+   "cards": [
+    "https://www.mykhel.com/cricket/afghanistan-vs-zimbabwe-2021-1st-test-scorecard-50752/",
+    "https://www.mykhel.com/cricket/bangladesh-vs-afghanistan-2023-only-test-scorecard-57532/"
+   ]
+  }
+ },
+ "moved": [
+  {
+   "id": "0a4736eb",
+   "name": "Asif Ali",
+   "side": "Bahrain",
+   "mixed": "source, internationals",
+   "is": "0a4736eb-b",
+   "why": "Pakistan's Asif Ali bats sixth and bowled in 2 of 225 matches, and was still playing in the PSL and BPL that way in 2025 and 2026. Bahrain's opens and bowled in 44 of 70, from October 2024."
+  },
+  {
+   "id": "efcb778e",
+   "name": "J Butler",
+   "side": "Isle of Man",
+   "mixed": "source, internationals",
+   "is": "efcb778e-b",
+   "why": "Both played in Guernsey v Isle of Man on 21 August 2020, one on each side."
+  },
+  {
+   "id": "e9d6a2ce",
+   "name": "Manpreet Singh",
+   "side": "Italy",
+   "mixed": "source, internationals",
+   "is": "e9d6a2ce-b",
+   "why": "On 15 July 2022 one played for Italy in Finland and the other for Singapore in Zimbabwe."
+  },
+  {
+   "id": "4bf76da2",
+   "name": "L Solomone",
+   "side": "Mozambique",
+   "mixed": "source, internationals",
+   "is": "a7b67d5d",
+   "why": "A misprint for LI Salomone, who plays in all of Mozambique's other matches of that week, one of them on the day Lesotho's L Solomone played."
+  },
+  {
+   "id": "6f13ff1c",
+   "name": "Salim Patel",
+   "side": "Panama",
+   "mixed": "source, internationals",
+   "is": "6f13ff1c-b",
+   "why": "Panama in the South American championships on 6 August 2026, Malawi in Africa on the 11th."
+  },
+  {
+   "id": "cedf2c91",
+   "name": "Chamalka Fernando",
+   "side": "Romania",
+   "mixed": "source, internationals",
+   "is": "cedf2c91-b",
+   "why": "Romania until 10 May 2026, Singapore in an Asian Games qualifier on 1 June. The ICC asks for three years between countries."
+  },
+  {
+   "id": "12f53be7",
+   "name": "Abdul Rahman",
+   "side": "France",
+   "mixed": "source, internationals",
+   "is": "12f53be7-b",
+   "why": "France in a World Cup qualifier in July 2022, Singapore five months later. The ICC asks for three years between countries."
+  },
+  {
+   "id": "e93b6c95",
+   "name": "G Singh",
+   "side": "Suriname",
+   "mixed": "source, internationals",
+   "is": "e93b6c95-b",
+   "why": "The United States' bats and bowled in 5 of 55 matches; Suriname's bowled in 12 of 13, starting eight months after the other's last match."
+  },
+  {
+   "id": "4c7df2c8",
+   "name": "Mohammad Shahzad",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "d6dcb0c9",
+   "why": "The frozen Afghanistan file had given him the ID of the United Arab Emirates' Mohammad Shahzad, a bowler. Cricsheet has the Afghan keeper's own ID in the Bangladesh league."
+  },
+  {
+   "id": "c78316ab",
+   "name": "Amir Hamza",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "dca1ac2e",
+   "why": "The frozen Afghanistan file had given him the ID of Spain's Amir Hamza. Cricsheet has the Afghan spinner's own ID in the Bangladesh league."
+  },
+  {
+   "id": "119678fd",
+   "name": "KV Sharma",
+   "side": "Railways",
+   "mixed": "source, leagues",
+   "is": "119678fd-b",
+   "from": "2018-01-01",
+   "to": "2018-01-31",
+   "why": "Karn Sharma played for Vidarbha that January, once against this man, an opening batter for Railways."
+  },
+  {
+   "id": "1c17e270",
+   "name": "RV Uthappa",
+   "side": "Arunachal Pradesh",
+   "mixed": "source, leagues",
+   "is": "1c17e270-b",
+   "why": "Robin Uthappa played for Saurashtra on two of the same days, in another city."
+  },
+  {
+   "id": "eade4650",
+   "name": "DJ Mitchell",
+   "side": "Worcestershire",
+   "mixed": "source, leagues",
+   "is": "8108e2d2",
+   "from": "2021-07-02",
+   "to": "2021-07-02",
+   "why": "A misprint for DKH Mitchell of Worcestershire: the New Zealander played for Middlesex that day."
+  },
+  {
+   "id": "xb5edf3a",
+   "name": "Ibrahim Zadran",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "d4550956",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "xbc9ad2e",
+   "name": "Najibullah Zadran",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "1212cbec",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "xca67b26",
+   "name": "Qais Ahmad",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "8d5d991e",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x044ecd1",
+   "name": "Darwish Rasooli",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "3b2114a5",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x06b9a0b",
+   "name": "Hamid Hassan",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "093ae70b",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "xa17b6cd",
+   "name": "Nangeyalia Kharote",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "75b8e198",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x7b90958",
+   "name": "Samiullah Shenwari",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "61646132",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x3cfee7b",
+   "name": "Shafiqullah",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "ba4d600a",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x81661ad",
+   "name": "Shapoor Zadran",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "fccebff9",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "xa59f42e",
+   "name": "Sharafuddin Ashraf",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "7e678d00",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x269c573",
+   "name": "Usman Ghani",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "e3829b2a",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x75a14f4",
+   "name": "Zubaid Akbari",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "a18d14c7",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "xa301a13",
+   "name": "Bilal Sami",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "4fef092b",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  },
+  {
+   "id": "x8f7ec26",
+   "name": "Hazratullah Zazai",
+   "side": "Afghanistan",
+   "mixed": "ours",
+   "is": "5ea51c25",
+   "why": "The frozen Afghanistan file had made up an ID for him. This is his own, from the leagues."
+  }
+ ],
+ "unsettled": {
+  "c160db98": {
+   "name": "C Smith",
+   "sides": [
+    "Isle of Man",
+    "Malaysia"
+   ],
+   "why": "Four matches for the Isle of Man in October 2021 and two for Malaysia in September 2023, batting fifth and sixth and bowling a little in both. Too soon by the ICC rule, but nothing else tells them apart."
+  },
+  "8f3c6b8a": {
+   "name": "Muhammad Farooq",
+   "sides": [
+    "Cyprus",
+    "United Arab Emirates"
+   ],
+   "why": "One match for Cyprus in July 2022, then the United Arab Emirates from April 2024. Too soon by the ICC rule, but a bowler who bats ninth in both."
+  }
+ },
+ "one_man": {
+  "k:17": "Billy Midwinter: Australia, England and Australia again",
+  "k:4334": "Gavin Hamilton: Scotland, England and Scotland again",
+  "k:47056": "Boyd Rankin: Ireland, England and Ireland again",
+  "18e6906e": "Boyd Rankin: the same man on Cricsheet",
+  "c16d4035": "Sam Billings: called up in the middle of a Test when a man fell ill, then played for Kent two days later"
+ },
+ "scorecards": {
+  "35f4cf7e": "k:70577",
+  "xd89ada6": "k:95035",
+  "637b6fbd": "k:10404",
+  "fa92fc48": "k:10464",
+  "eaa90ab4": "k:4175",
+  "xd083f01": "k:53767",
+  "xc5af4e0": "k:53606",
+  "xf6a8949": "k:65399",
+  "5ea51c25": "k:79157",
+  "61646132": "k:53605",
+  "x0f7b46f": "k:53809",
+  "xb16ab3d": "k:80773",
+  "ba4d600a": "k:57628",
+  "d6dcb0c9": "k:60436",
+  "dca1ac2e": "k:59773",
+  "8160713d": "k:58080",
+  "c8a7b014": "k:60204",
+  "7545a91a": "k:53417"
+ }
+}

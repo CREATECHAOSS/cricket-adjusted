@@ -42,6 +42,8 @@ a { color: var(--series-1); }
 .nav-more > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; display: grid; width: 340px; max-height: calc(100vh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--color-border-line); border-radius: 10px; background: var(--color-panel); box-shadow: var(--cds-shadow-popover); }
 .nav-more > div a { padding: 8px 12px 9px; font-weight: 600; line-height: 1.35; border-radius: 6px; color: var(--color-fg); text-decoration: none; }
 .nav-more > div a:hover, .nav-more > div a[aria-current], .nav-more > div a[data-in] { background: var(--color-bg); }
+.nav-more > div .nav-sub { display: flex; flex-wrap: wrap; gap: 0 4px; margin: -8px 0 2px; padding: 0 6px; }
+.nav-more > div .nav-sub a { padding: 5px 6px; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .nav-more > div small { display: block; color: var(--color-fg-muted); font-size: 13px; font-weight: 400; }
 .find-man { position: relative; }
 .find-man input { width: 100%; height: 44px; box-sizing: border-box; font-size: 16px; }
@@ -108,6 +110,7 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 62% 74% at 20% 26%, rgb(7 12 34 / .8), rgb(7 12 34 / .66) 55%, rgb(7 12 34 / 0)), linear-gradient(180deg, rgb(7 12 34 / .5), rgb(7 12 34 / .2) 48%, rgb(7 12 34 / 0) 72%); }
 @media (max-width: 700px) { .hero::after { background: linear-gradient(180deg, rgb(7 12 34 / .74), rgb(7 12 34 / .7) 36%, rgb(7 12 34 / .25) 56%, rgb(7 12 34 / 0) 74%); } }
+@media (max-width: 700px) { .hero { height: clamp(460px, 61vh, 640px); } }      /* so the first finding and its number show without scrolling */
 .hero-text { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 6vh, 64px) 20px 0; }
 .hero h1 { margin: 0 0 12px; font: 400 clamp(40px, 7vw, 82px)/1 var(--font-anthropic-serif); letter-spacing: -.02em; }
 .hero p { margin: 0; max-width: 33em; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.5; text-wrap: pretty; text-shadow: 0 1px 3px rgb(7 12 34 / .8), 0 0 14px rgb(7 12 34 / .8); }
@@ -259,10 +262,9 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
   .comparison-chart th:nth-child(2) { width: 29%; }
 }
 :root .hero .hero-do a[href] { color: #fff; }
-@media (min-width: 760px) and (max-width: 1130px) { .daily .past { grid-column: 1 / -1; } }
 .daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 16px; }
 .home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
-@media (min-width: 900px) { .home .daily .past { grid-column: 1 / -1; } }
+@media (min-width: 760px) { .home .daily { grid-template-columns: repeat(2, minmax(0, 1fr)); } .home .daily .past { grid-column: 1 / -1; } }
 .home .past[hidden] { display: none; }
 .home .past p { margin: 0; }
 .home .past .past-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }

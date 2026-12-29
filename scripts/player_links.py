@@ -10,6 +10,7 @@ import json, re, unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 import packed
+import who_is_who
 
 ROOT = Path(__file__).resolve().parents[1]
 read = lambda f: packed.loads((ROOT / 'data' / f'{f}.json').read_text(encoding='utf-8'))
@@ -38,6 +39,11 @@ def lab(file):
     return out
 
 
+def ties(men):
+    """{his ID on The Selectors and The Scout: his ID on Match Winners}, for the few joined by hand (who_is_who.py) whom Match Winners had already under the other"""
+    return {k: f'c:{c}' for c, k in who_is_who.load()['scorecards'].items() if k not in men and f'c:{c}' in men}
+
+
 def people():
     """Everyone the pages know, joined where that is certain: ({ID: man}, find). scripts/player_file.py starts from the same men."""
     wins, picks = read('wins/players'), read('selectors/players')
@@ -48,8 +54,9 @@ def people():
         slug = f'{slug}-{first}' if slug in slugs else slug
         slugs.add(slug)
         men[p[0]] = dict(id=p[0], full=p[1], sides={wins['teams'][t] for t in p[2]}, last=max(f[2] for f in p[3].values()), wins=slug)
+    tied = ties(men)
     for short, i, runs in picks:
-        m = men.setdefault(i, dict(id=i, sides=set(), last=0))
+        m = men.setdefault(tied.get(i, i), dict(id=tied.get(i, i), sides=set(), last=0))
         m['short'] = short
         m['sides'] |= {r[0].split('-', 1)[1].replace('-', ' ') for r in runs}
         m['last'] = max([m['last']] + [r[3] for r in runs])
@@ -106,8 +113,8 @@ def people():
             men[g['id']]['lost'] = g['id']
     s = read('scout/scout')                                                     # the same IDs again
     for k in [*s['men'], *(r[0] for r in s['unknown'])]:
-        if k in men:
-            men[k]['scout'] = k
+        if tied.get(k, k) in men:
+            men[tied.get(k, k)]['scout'] = k
     taken = set()                                                              # his address in The Player File: the one on Match Winners if he's there
     for k in sorted(men, key=lambda k: ('wins' not in men[k], k)):
         m = men[k]

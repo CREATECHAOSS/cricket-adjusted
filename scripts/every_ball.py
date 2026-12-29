@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from cricsheet_io import FULL_MEMBERS
+from who_is_who import right_ids
 
 LEAGUES = 'BBL PSL CPL NTB SMA SAT ILT MLC BPL LPL'.split()
 GROUPS = {'TEST': ['TEST'], 'ODI': ['ODI'], 'T20': ['T20I', 'IPL'] + LEAGUES}
@@ -42,7 +43,7 @@ def build(comp, everyone=False, more=(), out=None):
     for path in (path, *more):
       with zipfile.ZipFile(path) as z:
         for name in sorted(n for n in z.namelist() if n.endswith('.json')):
-            d = json.loads(z.read(name))
+            d = right_ids(json.loads(z.read(name)))
             i = d['info']
             t = i['teams']
             if i.get('gender') != 'male' or len(t) != 2:

@@ -41,6 +41,9 @@ def facts():
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
+    out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
+    out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
+    out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -890,6 +893,48 @@ def turning_page(body, repo):
 """
 
 
+def one_fifty_page(body, repo):
+    """One Hundred and Fifty: every word from data/one-fifty/page.json (scripts/one_fifty.py); assets/one-fifty.js draws its chart."""
+    for asset in ('assets/theme.css', 'assets/one-fifty.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    p, e = json.load(open('data/one-fifty/page.json', encoding='utf-8')), html.escape
+    card = lambda what, c, n='': f'<div><dt>{what}</dt><dd><h3{n}>{e(c["head"])}</h3><p>{e(c["say"])}</p><a href="../{e(c["link"][0])}">{e(c["link"][1])}</a></dd></div>'
+    chapters = '\n'.join(
+        f'<article class="of-ch" id="d{c["d"]}"><p class="of-when">{e(c["name"])}</p><h2>{e(c["head"])}</h2><p>{e(c["say"])}</p>'
+        f'<p class="of-small">{c["tests"]} Tests between {c["sides"]} sides. {e(c["ruled"])}</p>'
+        f'<dl class="of-three">{card("The match", c["match"])}{card("The man", c["man"])}{card("The number", c["number"], chr(32) + "class=" + chr(34) + "of-n" + chr(34))}</dl></article>' for c in p['chapters'])
+    n, M = p['next'], p['measures']
+    ahead = '' if not n else (
+        f'  <section class="of-next" aria-labelledby="of-next"><h2 class="tc-h2" id="of-next">What might fall next?</h2><p>{e(n["who"])}’s {n["value"]:,} is the most Test runs anyone has made. {e(n["man"])} has {n["now"]:,}. '
+        f'Our forecast gives the record a {n["p"]}% chance of falling by the end of {n["by"]}, most likely to {e(n["man"])}.</p><p>That kind of forecast passed its test: of {n["asked"]} old records, it said {n["said"]} would fall and {n["fell"]} did. '
+        f'It can still be wrong. In the last ten years of the test it expected {n["late"][0]} Test records to fall, and {n["late"][1] or "none"} did.</p><p><a href="../records/">The Record Book</a></p></section>')
+    cell = lambda m, v: f'{v:.{m["dp"]}f}' + ('%' if m['unit'] == '%' else '')
+    table = ('<table><thead><tr><th scope="col">Decade</th><th scope="col">Tests</th>' + ''.join(f'<th scope="col">{e(m["name"])}{"" if m["unit"] in ("%", "runs", "sides") else f" ({m["unit"]})"}</th>' for m in M.values()) + '</tr></thead><tbody>'
+             + ''.join(f'<tr><th scope="row">{e(c["name"])}</th><td>{c["tests"]}</td>' + ''.join(f'<td>{cell(m, m["decades"][i])}</td>' for m in M.values()) + '</tr>' for i, c in enumerate(p['chapters'])) + '</tbody></table>')
+    say = dict(LEDE=f'The first Test began on 15 March 1877. There have been {p["tests"]:,} men’s Tests in all. Scroll through them decade by decade, and see what changed most in each.',
+               CHAPTERS=chapters, NEXT=ahead, TABLE=table,
+               THIN=f'Old scorecards say less. They give the balls a batter faced for {p["faced"][0]}% of innings before 1950, against {p["faced"][1]}% since 2000, and our files have no minutes at all. So nothing here rests on either. The balls bowled are there for every Test.')
+    body = re.sub(r'\{\{OF_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>150 years of Test cricket: what changed, decade by decade</title>
+<meta name="description" content="Test cricket turns 150 on 15 March 2027. One scroll through every decade: what changed most, and one match, one man and one number from each.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ONE_FIFTY = '../data/one-fifty/page.json?v={ver("data/one-fifty/page.json")}';</script>
+</head>
+<body>
+{nav_html('150')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['150'])}
+</main>
+</body>
+</html>
+"""
+
 def unfinished_words(p, c):
     """Unfinished Business' sentences that carry figures. The checks stop the build if the words would no longer be true."""
     R, T, n = p['rows'], p['teams'], len(p['rows'])
@@ -934,6 +979,31 @@ def unfinished_words(p, c):
     }
 
 
+def belt_page(body, repo):
+    """The Belt: assets/belt.js draws data/belt/page.json (scripts/belt.py)."""
+    for asset in ('assets/theme.css', 'assets/belt.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Belt: who holds cricket’s title, passed on by every defeat?</title>
+<meta name="description" content="Beat the holder and the belt is yours. Follow it through every men’s Test, ODI and T20I since 1877, and see who has it now.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.BELT = '../data/belt/page.json?v={ver("data/belt/page.json")}';</script>
+</head>
+<body>
+{nav_html('belt')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['belt'])}
+</main>
+</body>
+</html>
+"""
+
+
 def unfinished_page(body, repo):
     """Unfinished Business: assets/unfinished.js draws data/unfinished/page.json (scripts/unfinished.py, by hand)."""
     for asset in ('assets/theme.css', 'assets/unfinished.js'):
@@ -955,6 +1025,61 @@ def unfinished_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['unfinished'])}
+</main>
+</body>
+</html>
+"""
+
+
+def odds_words(p, c):
+    """Against All Odds' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    L, F, R = p['lists'], p['facts'], c['res']
+    form = dict(TEST='Tests', ODI='ODIs', T20I='T20 internationals', LEAGUE='T20 leagues')
+    job = dict(bat='innings', bowl='spells', both='bat and ball')
+    name = lambda k: f"{form[k.split('_')[0]]}, {job[k.split('_')[1]]}"
+    come = lambda x: f"{x['came']:,} ({x['due']:,.0f})"
+    assert sorted(c['out']) == ['LEAGUE both', 'T20I both'] and L['TEST_bat']['came'] > 1.4 * L['TEST_bat']['due'] and L['ODI_bat']['came'] > 1.2 * L['ODI_bat']['due']
+    assert F['rarer'] < 20 and p['lists']['TEST_bat']['rows'][0][0] == 'Tip Foster' and 1.15 < R['ODI bat']['honest']['100']['ratio'] < 1.25
+    many = sum(L[k]['days'] for k in L if not k.endswith('both'))
+    return {
+        'LEDE': f"Trent Bridge, 2013. Ashton Agar, 19 and on debut, comes in last and makes 98. Men in his place usually made about 5. We asked how likely a day like that was for the man who had it, and did the same for {many:,} innings and spells.",
+        'LISTS': f"A last man’s 98 can beat a great’s 200. Of the {F['doubles']} double hundreds in these Tests, our model puts only {F['rarer']} ahead of Agar’s day. Half of all hundreds were 1 in {F['hundreds']} days or likelier for the man who made them, and half of all double hundreds 1 in {F['usual']} or likelier.",
+        'LUCK': f"So much cricket is played that freak days have to happen, and most lists hold about as many as they should. In Test batting, luck alone should give about {L['TEST_bat']['due']:.0f} innings rarer than 1 in {L['TEST_bat']['cap']:,}, and there were {L['TEST_bat']['came']}. Batters in Tests and ODIs have beaten the odds a bit more often than they should, so our longest odds there are a little too long.",
+        'LUCK_ROWS': ''.join(f'<tr><th scope="row">{name(k)}</th><td>1 in {v["cap"]:,}</td><td class="is-n">{v["days"]:,}</td><td class="is-n">{v["due"]:.0f}</td><td class="is-n">{v["came"]}</td></tr>' for k, v in L.items()),
+        'TEST': "We wrote the test down first. Each year was read by a model that knew only the years before it. We settled the method on even years, then marked the odd years once. Rare days came about as often as we said, by place in the order and by era, and our odds beat a plain spread around each man’s own average in all four formats, for batting and for bowling.",
+        'ROWS': ''.join(f'<tr><th scope="row">{name(k.replace(" ", "_"))}</th>' + ''.join(f'<td class="is-n">{come(m["honest"][n])}</td>' for n in ('10', '100', '1000')) + '</tr>' for k, m in R.items() if k not in c['out']),
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            '<b>Bat and ball in T20s failed.</b> Days good with both came less often than we said, so those formats have none.',
+            '<b>We stop where the test stops.</b> “Rarer than 1 in 5,000” means just that. Our model has a longer number for Tip Foster’s 287 on debut in 1903, but nobody could check it.',
+            'The odds know a man’s record so far, lately and in all, his usual place in the order, the other side’s record, and what men in that place were making. They don’t know the pitch, the weather or the size of the ground.',
+            'His place that day is the one thing we take from the match itself. Without it we couldn’t say what a man on debut was picked for.',
+            'An innings is judged by its runs and a spell by its wickets, then by the runs it cost. How fast he scored, or who won, doesn’t count.',
+            'For a day with bat and ball, both halves had to be 1 in 5 days or rarer for him.',
+            f"There has to be a past to learn from, so Test innings start in {L['TEST_bat']['first']}, ODIs in {L['ODI_bat']['first']} and T20s in {L['T20I_bat']['first']}. T20 internationals are those between the leading nations, and the leagues are the IPL and ten others.")),
+    }
+
+
+def odds_page(body, repo):
+    """Against All Odds: assets/odds.js draws data/odds/ (scripts/odds_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/odds.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = odds_words(*(json.load(open(f'data/odds/{k}.json', encoding='utf-8')) for k in ('page', 'check')))
+    body = re.sub(r'\{\{AO_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Against All Odds: the least likely days in cricket</title>
+<meta name="description" content="How likely was that innings, for the man who played it? The least likely innings, spells and matches in men’s cricket, and any player’s own.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ODDS = {{page: '../data/odds/page.json?v={ver("data/odds/page.json")}', men: '../data/odds/men.json?v={ver("data/odds/men.json")}', shards: '../data/odds/men/'}};</script>
+</head>
+<body>
+{nav_html('against-all-odds')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['against-all-odds'])}
 </main>
 </body>
 </html>
@@ -1857,9 +1982,18 @@ if __name__ == '__main__':
     os.makedirs('today', exist_ok=True)
     y = today_page(open('src/today_page.html', encoding='utf-8').read(), repo)
     open('today/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('150', exist_ok=True)
+    y = one_fifty_page(open('src/one_fifty_page.html', encoding='utf-8').read(), repo)
+    open('150/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('belt', exist_ok=True)
+    y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
+    open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('against-all-odds', exist_ok=True)
+    y = odds_page(open('src/odds_page.html', encoding='utf-8').read(), repo)
+    open('against-all-odds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

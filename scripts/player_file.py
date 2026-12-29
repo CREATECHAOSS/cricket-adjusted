@@ -53,7 +53,7 @@ def getting_in(d):
 
 def chosen(men):
     """What the selectors did with him, counted as career() and summary() in assets/selectors-core.js do: {ID: {'ODI-India': [picked, expected, did, free, over, unseen]}}"""
-    out = defaultdict(dict)
+    out, tied = defaultdict(dict), player_links.ties(men)
     for path in sorted((ROOT / 'data/selectors').glob('*-*.json')):
         d, got = json.loads(path.read_text(encoding='utf-8')), defaultdict(lambda: [0, 0, 0, 0, 0, 0])
         for x in d['matches']:
@@ -70,7 +70,7 @@ def chosen(men):
                 else:
                     g[3] += 1; g[4] += n[k + 2] > low.get(n[k + 1] % 5, 1e9)
         for i, (k, e, did, free, over, unseen) in got.items():
-            pid = d['men'][i][1]
+            pid = tied.get(d['men'][i][1], d['men'][i][1])
             if pid in men:
                 out[pid][path.stem] = [k, round(e / k / 10, 2) if k else 0, round(did / k / 10, 2) if k else 0, free, over, unseen]
     return out
@@ -262,7 +262,9 @@ def build():
             less = lambda x: round(math.exp(x) - 1, 3)
             file[k]['g'] = [place, inns, less(level), less(level - 1.96 * sd), less(level + 1.96 * sd), round(ahead(place, level, speed), 1), round(ahead(place, 0, d['meta']['speed']), 1)]
     s = read('scout/scout')
+    tied = player_links.ties(men)
     for k, m in s['men'].items():
+        k = tied.get(k, k)
         if k in men: file[k]['s'] = dict(marked=s['marked'], rows=[r[:6] + r[7:9] for r in m[2]])
     for group, rows in read('grounds/men').items():
         fmt, job = group.split('.')
