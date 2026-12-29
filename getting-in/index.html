@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="In a T20, staying in doesn’t make you safer: How hard each batter is to shift, and what his wicket is worth.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How likely a T20 batter is to be out on each ball he faces, how many runs he still has coming, and who your best bowler should aim at.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.SETTLE_DATA = "../data/settle/settle.json?v=76a1c429";</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="How he plays"><a href="../twins/">Cricket Twins</a><a href="../one-cricket/">In other formats</a><a href="../getting-in/" aria-current="page">Getting in</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Getting In: how likely a T20 batter is to be out on each ball. Drawn by assets/settle.js, arithmetic in assets/settle-engine.js,
@@ -142,7 +142,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Getting In · Men’s T20s to 21 December 2026</p>
     <h1 class="tc-title">In a T20, staying in doesn’t make you safer</h1>
-    <p class="tc-lede">With the match situation held still, a top-order batter is about <b>60% likelier to be out</b> on his 11th ball than on his first, and the danger never drops back. What he gains is speed. Here is how hard <b id="gi-count">every regular</b> is to shift, and what his wicket is worth.</p>
+    <p class="tc-lede">With the match in the same state, a top-order batter is about <b>60% likelier to be out</b> on his 11th ball than on his first, and the danger never drops back. What he gains is speed. Here is how hard <b id="gi-count">every regular</b> is to shift, and what his wicket is worth.</p>
   </header>
   <p class="tc-vh" id="gi-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="gi-wait">Loading the numbers…</p>
@@ -208,7 +208,7 @@
   </section>
 
   <section class="gi-sec">
-    <h2 class="tc-h2">Did it pass?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Only T20s passed, so only T20s are here. Nobody’s own way of settling in showed up again, so we name no slow starters.</p></summary>
     <p class="tc-p">We wrote the rule first, then called every innings from 2022 to 2026 once, using only earlier years.</p>
     <table class="gi-test">
       <thead><tr><th scope="col">Question</th><th scope="col">T20s</th><th scope="col">ODIs</th><th scope="col">Tests</th></tr></thead>
@@ -219,6 +219,7 @@
       </tbody>
     </table>
     <p class="tc-p">Only T20s passed, so only T20s are here. And because nobody’s own way of settling showed up again in later years, we name no “worst starters”. Every batter here has the same shape of curve, moved up or down.</p>
+    </details>
   </section>
 
   <details class="tc-details">

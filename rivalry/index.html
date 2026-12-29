@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Could Bradman have handled Warne: Any batter against any bowler, from any era.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Pick any batter and any bowler from any era and see how it would probably go, with a range. And are bunnies real? We tested it.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.RIVALRY_DATA = {v: '055e927f'};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Rivalry Engine: any batter against any bowler. assets/rivalry-core.js does the sums on data/rivalry/ (scripts/rivalry_model.py, rivalry_page.py). -->
@@ -93,6 +93,7 @@
 .rv-eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .rv-eg a{padding:8px 14px;border:1px solid var(--color-border-line);border-radius:19px;color:var(--color-fg);font:500 14px/1.3 var(--font-anthropic-sans);text-decoration:none}
 .rv-eg a:hover{border-color:var(--accent)}
+@media (max-width:640px){.rv-eg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rv-eg a{flex:none}}
 .rv-out{display:grid;gap:20px;min-width:0}
 .rv .tc-card a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:3px}
 .rv .tc-card p{max-width:68ch;margin:10px 0 0;font-size:16px;line-height:1.55}
@@ -143,7 +144,7 @@
   <header>
     <p class="tc-eyebrow">The Rivalry Engine</p>
     <h1 class="tc-title">Any batter against any bowler</h1>
-    <p class="tc-lede">Pick two men from any era. You’ll see how it would probably go, how sure we are, and what happened if they really met. We also checked whether bunnies are real. <strong>We found no sign of it: past meetings didn’t help forecast the next one.</strong></p>
+    <p class="tc-lede">Pick any two men and see how it would probably go, and how sure we are. And bunnies? <strong>We found no sign they’re real: past meetings didn’t help forecast the next one.</strong></p>
   </header>
   <section class="tc-card">
     <div class="rv-pick">
@@ -182,7 +183,7 @@
     <p>A few of these may be real. But nothing in a head-to-head record tells you which, so when we look ahead we treat all the extra ones as luck.</p>
   </section>
   <section class="tc-card">
-    <h2 class="tc-h2">How it works</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Using both men beat using either alone, except for ODI dismissals. It can’t know form, fitness or the pitch.</p></summary>
     <ul class="rv-how">
       <li><b>Each man is measured against his own time.</b> His wickets and runs are set against what an ordinary player would have managed in the same matches. Then both men are placed in the year you pick. We can’t know whether ordinary players got better over the years, so this doesn’t say they did.</li>
       <li><b>The test.</b> We fixed the rules first, then forecast every meeting from 2019 to 2026 using only what had happened before. That was 1.8 million balls. Using both men beat using either man alone for runs in every format, and for dismissals in Tests and T20s. In ODIs the bowler’s record didn’t clearly help with dismissals, so there we go by the batter.</li>
@@ -190,6 +191,7 @@
       <li><b>Past meetings.</b> What two men had done to each other before didn’t clearly help in any of the six trials.</li>
       <li><b>What it can’t know.</b> Form, fitness, the pitch, the field, or a bowler’s plan for one man. T20 figures mix internationals and 11 leagues.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/find-man.js?v=ddf258f8"></script>

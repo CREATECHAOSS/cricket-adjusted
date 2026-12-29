@@ -80,7 +80,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Greatest Sides · Matches to {{sides.through}}</p>
     <h1 class="tc-title">Which side was the greatest?</h1>
-    <p class="tc-lede">Every side here carries a rating that moves after each match, by how much it won or lost, where, and who was playing. It covers <b>{{sides.odis}} ODIs</b> since 1971 and {{sides.t20s}} matches in eleven T20 leagues. Each side is measured against the sides of its own time. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
+    <p class="tc-lede">In ODIs, probably <b>the West Indies of 1986</b>. Each side is measured against the sides of its own time, over {{sides.odis}} ODIs since 1971 and {{sides.t20s}} matches in eleven T20 leagues. Tests and T20Is aren’t here, because the rating <a href="#proof">failed its test</a> for them.</p>
   </header>
   <p class="tc-vh" id="gs-live" role="status" aria-live="polite"></p>
 
@@ -91,16 +91,6 @@
 
   <p class="gs-warn" data-only="LEAGUES" hidden>League sides are hard to tell apart. This rating beat the older Elo method mostly because of the Syed Mushtaq Ali Trophy, where the sides are very unequal. In the other ten leagues it was no better than Elo, so read small gaps as ties.</p>
 
-  <section class="tc-card" id="lines">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Rise and fall</h2>
-      <p class="tc-note" id="gs-lines-note"></p>
-    </div></div>
-    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
-    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
-    <p class="tc-note" id="gs-range"></p>
-  </section>
-
   <section class="tc-card" id="best">
     <div class="tc-card-head"><div>
       <h2 class="tc-h2" id="gs-best-title">The greatest peaks</h2>
@@ -109,6 +99,16 @@
       <div class="tc-seg" id="gs-list" role="group" aria-label="Which list" data-only="ODI"><button type="button" data-l="peaks" aria-pressed="true">Peaks</button><button type="button" data-l="reigns" aria-pressed="false">Reigns</button></div>
     </div>
     <div class="tc-wrap" id="gs-best-wrap" tabindex="0" role="region" aria-label="Greatest sides, table"><table class="tc-table"><thead><tr id="gs-best-head"></tr></thead><tbody id="gs-best"><tr><td class="gs-wait">Loading…</td></tr></tbody></table></div>
+  </section>
+
+  <section class="tc-card" id="lines">
+    <div class="tc-card-head"><div>
+      <h2 class="tc-h2">Rise and fall</h2>
+      <p class="tc-note" id="gs-lines-note"></p>
+    </div></div>
+    <div class="gs-pick" id="gs-pick"><select class="dash-select" id="gs-add" aria-label="Add a side"></select></div>
+    <div class="gs-chart" id="gs-chart"><p class="gs-wait">Loading…</p></div>
+    <p class="tc-note" id="gs-range"></p>
   </section>
 
   <section class="tc-card" id="meet">
@@ -153,16 +153,15 @@
   </section>
 
   <section class="tc-card" id="proof">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Does it hold up?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>It passed on matches it had never seen, but read small gaps between league sides as ties.</p></summary>
       <p class="tc-note">The settings were chosen on older matches and the rule for passing was written down. Only then was it tried, once, on the newest ones.</p>
-    </div></div>
     <p class="tc-p">Three ways to give the odds of every match from earlier matches only. The number is how wrong they were, times 1,000: lower is better. Elo is the well-known chess rating, tuned on the same older matches. Tests can be drawn, so their numbers run higher.</p>
     <div class="tc-wrap"><table class="tc-table gs-plain" id="gs-proof"></table></div>
     <p class="tc-p"><b>ODIs passed.</b> The rating beat Elo on the newest matches and on the older ones. The newest alone are too few to be sure of the gap over Elo, but all {{sides.odi_tested}} matches together leave little doubt.</p>
     <p class="tc-p"><b>T20 leagues passed, narrowly.</b> Most of the gain came from India’s Syed Mushtaq Ali Trophy, where the sides are very unequal. In the other ten leagues it was level with Elo, and only a little better than backing the home side. It called {{sides.league_right}}% of those matches right.</p>
     <p class="tc-p"><b>Tests failed.</b> The rating was well ahead of Elo on the Tests from 1901 to 2020, but slightly behind on the {{sides.test_last}} since. The rule said it had to win both, so it isn’t shown.</p>
     <p class="tc-p"><b>T20Is failed.</b> It beat Elo easily, but its odds were too cautious: big favourites won even more often than it said. The odds had to be honest too, so it isn’t shown.</p>
+    </details>
   </section>
 
   <details class="tc-card">

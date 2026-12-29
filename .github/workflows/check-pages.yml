@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Pages to photograph, such as home,globe (all of them if left empty)
+        description: Pages to photograph, such as home,globe; or first, for the first screen of every page (all of everything if left empty)
         default: ''
 
 permissions:

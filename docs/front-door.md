@@ -13,9 +13,18 @@ About 45 pages were too many doors for a newcomer. Nothing was deleted and every
 On every page, once. It offers, in this order: a man whose name was typed in full; a page whose topic was typed exactly; then longer lists of both. Two names joined by "v", "and" or a comma offer The Rivalry Engine (each way it can be rated) and the two side by side. Anything can go to Ask Cricket, and a question goes there first. `assets/site-search.js`; the lists are loaded when the box is first used (about 75 KB sent).
 
 ## The home page
-1. The search box, on the picture. 2. **What we found**: six plain sentences, each with its number, how sure we are, and its page (`front.results()`). 3. This week, from The Monday Paper. 4. The two daily games and the last balls in 3D. 5. Everything here: every page as a list, by door.
+1. The search box, on the picture. 2. **What we found**: six plain sentences, each with its number, how sure we are, and its page (`front.results()`). 3. This week, from The Monday Paper. 4. The daily games (Mystery Cricketer, Over of the day, Higher or Lower) and the last balls in 3D. 5. Everything here: every page as a list, by door.
 
 A finding goes on the home page only if it surprises somebody who likes cricket, can be said in one sentence, and passed its test. `front.results()` reads the number from the page's own file and stops the build if the sentence is no longer true; `test_front.py` checks it against the page's words. Six at most: a new one takes an old one's place.
+
+## The first screen of a page
+Most people arrive from a link a friend sent, on a phone. So the first screen has to do three things:
+
+1. **Say what the page is**, in the title or the first sentence.
+2. **Show something surprising at once**: a real name and a real number, before how it was worked out. The figure is filled in by `build.py`, so it stays right.
+3. **Say what to do**: a box to type in or a button, with an example already open under it.
+
+The opening is 62 words at most. The answer goes above the settings. Method and tests go at the end, folded under **How we know**, with the verdict in one plain line that can be read without opening it. A caveat that changes what the number means is never folded away. `test_front.py` checks all of this that a program can, and `python scripts/look.py --only first` (on GitHub: Check pages, `first`) takes a picture of every page's first screens in about three minutes.
 
 ---
 

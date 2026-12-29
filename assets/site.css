@@ -82,6 +82,7 @@ nav.sisters a:any-link[aria-current] { color: var(--color-fg); font-weight: 600;
   .site-nav:has(.site-find input:focus) :is(.brand, .nav-nerds) { display: none; }          /* room to type */
   .site-find input { font-size: 16px; }          /* smaller, and an iPhone zooms in */
   .nav-more summary::after { margin-left: 5px; }
+  .site-find + .nav-more { margin-left: 0; }
 }
 /* The quiet tab at the far right: smaller and fainter than the two main pages */
 .site-nav a.nav.nav-nerds { font-size: 13px; letter-spacing: .02em; opacity: .8; }
@@ -261,6 +262,7 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 @media (min-width: 760px) and (max-width: 1130px) { .daily .past { grid-column: 1 / -1; } }
 .daily { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 16px; }
 .home .today { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+@media (min-width: 900px) { .home .daily .past { grid-column: 1 / -1; } }
 .home .past[hidden] { display: none; }
 .home .past p { margin: 0; }
 .home .past .past-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 6px; }
@@ -302,3 +304,13 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .next-q + .site-foot { margin-top: 28px; }
 .more-him { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: baseline; margin: 8px 0 12px; font-size: 14px; line-height: 1.4; }
 .more-him b { font-weight: 600; } .more-him a { padding: 5px 0; }
+@media (max-width: 640px) { .more-him { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; white-space: nowrap; } }          /* one line to push along, so the answer stays on the first screen */
+
+/* "How we know": the method and the tests, folded, with the verdict left in view */
+.know > summary { position: relative; padding-right: 32px; cursor: pointer; list-style: none; }
+.know > summary::-webkit-details-marker { display: none; }
+.know > summary::after { content: ""; position: absolute; right: 8px; top: 12px; width: 9px; height: 9px; border: solid var(--series-1); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.know[open] > summary::after { top: 17px; transform: rotate(225deg); }
+.know > summary h2 { margin: 0; }
+.know > summary p { margin: 6px 0 0; max-width: 40em; color: var(--color-fg); font-size: 16px; line-height: 1.5; }
+.know[open] > summary { margin-bottom: 18px; }

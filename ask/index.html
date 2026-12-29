@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Ask a cricket question: In plain English, counted from every ball on record.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Ask a cricket question in plain English. It's counted in your browser from every ball on record, with the sample, the range and how the question was read.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.ASK_DATA = {v: 'c74ec189'};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Ask Cricket: a question in plain English, read by assets/ask-read.js, counted by ask-core.js from data/ask/ (scripts/ask_data.py), worded by ask-say.js. -->
@@ -150,7 +150,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Ask Cricket · Matches to 21 December 2026</p>
     <h1 class="tc-title">Ask a cricket question</h1>
-    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from 5.4 million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+    <p class="tc-lede">Type it in plain English and get a count, from 5.4 million balls and every Test and ODI scorecard. Under the answer you’ll see how the question was read, and can put it right.</p>
   </header>
   <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
 
@@ -169,6 +169,7 @@
     </div>
   </section>
 
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
   <section class="tc-card" id="ask-read" hidden>
     <h2 class="tc-h2">How I read it</h2>
     <div id="ask-picks"></div>
@@ -178,10 +179,9 @@
       <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
     </div>
   </section>
-  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
 
   <section class="tc-card">
-    <h2 class="tc-h2">How it works</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Your words are read by fixed rules, and the page does the counting. The rules can misread you, so it always shows how it read the question.</p></summary>
     <ul class="tc-notes">
       <li>There’s no AI in it and nothing you type leaves your device. A list of rules turns the words into the choices you see, and the page counts.</li>
       <li>We wrote 184 questions before the rules, and kept half unseen until the rules were finished. It read 88 of the 91 unseen ones rightly, and it showed how it read the rest. We wrote the questions too, so yours may trip it more often.</li>
@@ -191,6 +191,7 @@
       <li>It doesn’t know about catches, captains, tosses, ages, which hand a man bats with, how fast a ball was, or day-night matches. The kind of bowling isn’t on file for some lesser-known men.</li>
       <li>A better figure doesn’t prove a better player. Nothing here allows for the opposition or the times. <a href="../wins/">Match Winners</a> and <a href="../tests/">Test cricket</a> do.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/find-man.js?v=ddf258f8"></script>

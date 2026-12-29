@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="How does the ground really play: Every ground with the players taken out, and its myths on trial.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How every cricket ground plays once the players are taken out, how it has changed, and which famous ideas about grounds are only luck: Tests, ODIs and T20s, with ranges.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.GROUNDS_DATA = {"grounds": "../data/grounds/grounds.json?v=08ff5ce4", "men": "../data/grounds/men.json?v=a8fa7c95", "check": "../data/grounds/check.json?v=145d05a5"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Grounds"><a href="../grounds/" aria-current="page">The Ground Report</a><a href="../globe/">Test grounds, in 3D</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Ground Report: how every ground plays with the players taken out. assets/grounds.js runs the page and assets/grounds-core.js does the sums,
@@ -192,7 +192,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Ground Report · Matches to 21 December 2026</p>
     <h1 class="tc-title">How does the ground really play?</h1>
-    <p class="tc-lede">A high-scoring ground may just have had good batters on it. This page takes the players out of 10,278 matches and leaves the pitch: what the same men would make at 169 grounds. Then it puts the famous ideas on trial, from <b>fortresses</b> to <b>grounds where you must bat first</b>.</p>
+    <p class="tc-lede">A high-scoring ground may just have had good batters on it. So we took the players out of 10,278 matches, and <b>what’s left is the ground</b>. Pick any of 169, then see which famous ideas about grounds are only luck.</p>
   </header>
   <p class="tc-vh" id="gr-live" role="status" aria-live="polite"></p>
 
@@ -266,16 +266,15 @@
   </section>
 
   <section class="tc-card" id="proof">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Does it hold up?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Each forecast used earlier matches only. What failed is marked, and most of what decides one match is still luck.</p></summary>
       <p class="tc-note">Each match was forecast from earlier matches only. The settings came from matches before 2022, and the rule for passing was written down before anyone looked at a match from 2022 on.</p>
-    </div></div>
     <h3 class="tc-h3">Guessing a T20 total</h3>
     <p class="tc-p" id="gr-total-says"></p>
     <div class="tc-wrap"><table class="tc-table gr-plain" id="gr-totals"></table></div>
     <h3 class="tc-h3">What passed and what didn’t</h3>
     <p class="tc-p">To pass, the forecasts had to beat four others on the matches since 2022 and on all of them since 2010: ignoring the ground, its country’s average, the ground’s own average held back sensibly, and its plain average. The figure is the share of match-to-match ups and downs explained since 2022. Most of what’s left is luck, so small figures are normal.</p>
     <div class="tc-wrap"><table class="tc-table gr-plain" id="gr-verdicts"></table></div>
+    </details>
   </section>
 
   <details class="tc-card">

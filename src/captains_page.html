@@ -68,7 +68,7 @@
   <header>
     <p class="tc-kicker">The Captain’s Call</p>
     <h1>Declare now, or bat on?</h1>
-    <p class="tc-lead">Every third-innings declaration in men’s Tests since 2001, {{CC_N}} of them, with the odds of closing sooner or later. {{CC_CLOSE}}</p>
+    <p class="tc-lead">{{CC_CLOSE}} That’s from {{CC_N}} in the third innings of men’s Tests since 2001. Think you’d do better?</p>
   </header>
 
   <section class="cc-sec" id="play" aria-labelledby="cc-h-play">
@@ -117,7 +117,7 @@
   </section>
 
   <section class="cc-sec" id="trust" aria-labelledby="cc-h-trust">
-    <h2 id="cc-h-trust">Can you trust it?</h2>
+    <details class="know"><summary><h2 id="cc-h-trust">How we know</h2><p>The odds passed their test, but could be several points out. A cost here is a cost on the odds, not proof of a mistake.</p></summary>
     <p>{{CC_RIGHT}}</p>
     <p>A captain also knew things we don’t: the forecast, who was injured, how the pitch was playing, and what a draw was worth to him in that series. A cost here is a cost on the odds, not proof of a mistake.</p>
     <details><summary>How it works, and what we threw out</summary>
@@ -134,6 +134,7 @@
         <li><b>Captains’ names</b> are on file up to March 2024. After that we name the side.</li>
       </ul>
       <p class="cc-note">Every figure and range is in <a href="../data/captains-call/check.json">the results file</a>. This explains matches; it isn’t betting advice.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="cc-live" role="status"></p>

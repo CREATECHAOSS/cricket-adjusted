@@ -15,7 +15,9 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -32,6 +34,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Skyline** (`skyline/`): any full IPL match as a 3D city at night, one building per ball, built in match order.
 - **The Galaxy** (`galaxy/`): every player with 10 or more Tests as a star in 3D, placed by batting, bowling and time. Search for a player, fly through the years, or light up one team.
 - **Mystery Cricketer** (`mystery/`): a Test player to guess every day, in eight goes, from six clues.
+- **The Eternal Cup** (`eternal/`): the 32 greatest one-day sides in one knockout. Follow a side or predict every match, play it, and see who should win.
 - **The Timeless Test** (`timeless/`): any two Test elevens since 1877, real or made up, played with no time limit on the Test engine until somebody wins.
 - **Test Grounds** (`globe/`): every men's Test ground since 1877 on a 3D globe, with pillars for how hard runs are to get, home wins or number of Tests, a year slider and tours.
 - **The Long Room** (`museum/`): Test cricket since 1877 as a 3D museum to walk through, with a room for each era, eleven exhibits in each, and a hall of records nobody has broken. Everything in it is also listed on the page.
@@ -118,6 +121,7 @@ Everything comes from `scripts/front.py`: the menu, the tabs, the search box's p
 - **Doors.** The menu shows 24 doors in five groups, not all 45 pages. Pages that answer the same kind of question share one door and are joined by tabs at the top of each. A test keeps it to 25 doors and four pages behind each. No address changed.
 - **One search box**, at the top of every page and larger on the home page (`assets/site-search.js`). It takes a man, two men, a page or topic, or a question, which goes to Ask Cricket. Its lists (`data/player/index.json` and `data/page/search.json`, written by `build.py`) load when it is first used. `scripts/test_search.js` holds what it must offer.
 - **What we found.** Six plain sentences on the home page, each read from its page's data every time `build.py` runs, with how sure we are. The build stops if a sentence is no longer true, and `scripts/test_front.py` checks each number against its page. `src/home_page.html` holds the rest; `index.html` is written from it, so don't edit that by hand.
+- **The first screen.** Each page opens with what it is, a finding with a real name in it, and something to press, in 62 words at most. Method and tests are folded at the end under "How we know", with the verdict left in view. The rule is in [docs/front-door.md](docs/front-door.md), a test holds to it, and `look.py --only first` pictures every page's first screens in one short run.
 - **More on him.** Under a player's name on ten pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
 - **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
 
@@ -193,7 +197,9 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
@@ -207,6 +213,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
 | `museum.py` (+ `test_museum.py`, `test_museum.js`) | `data/museum/museum.json` and `walls.json`: the museum's rooms, exhibits and labels, and a row for every Test and player on its walls (below) |
+| `eternal.py`, `eternal_cups.js`, `eternal_fit.py`, `eternal_check.py`, `eternal_play.js`, `eternal_engine.js` (+ `test_eternal.py`, `test_eternal.js`) | `data/eternal/`: the 32 sides and their chances (`cup.json`); the ball-by-ball engine that failed (`engine.json`) and its test (`check.json`). By hand |
 | `timeless.py`, `timeless_check.py` (+ `test_timeless.py`, `data/baselines/test_people.csv`, `test_idle.csv`) | `data/timeless/`: every Test player against his own time, and the eleven of every Test (below) |
 | `stat_machine.py`, `stat_machine_pairs.py`, `stat_machine_page.py` (+ `test_stat_machine.py`, `test_stat_machine.js`) | `data/stat-machine/` and `data/home/stat-machine.svg`: which made-up statistics say something about a player (below). Not part of the weekly refresh |
 | `myth_claims.py`, `myth_data.py`, `myths.py`, `myth_words.py`, `myth_verdicts.py` (+ `test_myths.py`, `test_myths_words.py`, `test_myths.js`) | `data/myths/results.json` and `data/home/myths.svg`: the sayings, their trials and the verdicts (below). Not part of the weekly refresh |
@@ -660,7 +667,29 @@ python scripts/heavy.py scripts/paper_check.py all     # every issue: true on th
 python scripts/test_paper.py
 ```
 
-### The Greatest, Your Way
+### Higher or Lower
+
+`higher/` puts two facts side by side and asks which is higher. The figures come only from files the other pages already publish, through one generator, `scripts/higher.py`. It finds about 80,000 fair questions; 2,500 of them, spread over the kinds, go into endless play, and each day has ten of its own.
+
+**What makes a question fair**
+- One measure, counted one way, for both sides. A counted figure must differ by 6% or more. A measured one (wins added, a ground's speed, how often a score wins, how often a side collapsed) carries a 90% range, and the two ranges mustn't touch.
+- Men are known by how much they played, and have to be among the 320 best known. Those who finished before 1970 must be in the ten best under some mix of The Greatest, Your Way. Easier men come first in a run.
+- We left out T20 international totals, because our files hold only matches between the leading sides and a reader's own count would differ. Scoring speeds there say so in the question. "Who got him out more often" is asked only of batters whose every Test run is in our balls, because many Tests of the early 2000s are missing from them.
+- The records that may fall leave out any whose holder can still add to it.
+
+**How often a sensible guess is wrong.** For each pair we take the clues people go by (runs, averages, wickets, how much a man played, the scoring rate, the wickets left) and see how strongly each points to the wrong side. The average, from 0 to 1, sorts the questions. It is our own reckoning; nobody was asked. Anything below 0.125 is dull and goes, as do pairs where one figure is more than two and a half times the other, men who never shared fifteen years unless both are famous, and pairs of little-known men. We read about 300 questions and changed the rules, never single questions. About four in ten daily questions have a guess that is usually wrong (0.55 or more), and the first two of a day don't.
+
+**The days.** They are drawn 35 ahead. The weekly refresh redraws them from the new figures, except the days that have begun somewhere: today and tomorrow keep what they had, figures and all. No two subjects meet again within 60 days. If no refresh comes for five weeks, the page draws the day from the endless questions by its date. The files are packed, so the answers don't show at a glance; anyone who tries can still unpack them.
+
+```
+python scripts/higher.py                 # after everything it quotes; ten seconds
+python scripts/higher.py --read 200      # some to read; writes nothing
+python scripts/test_higher.py
+```
+
+If a page's figures are rebuilt by hand, run it again: the test compares every figure with its source.
+
+## The Greatest, Your Way
 
 A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's, tested man by man. (The first build was made by hand from a copy of the balls that lacks seven of the site's 4,071 ODIs, mostly Afghanistan's, so 52 men are one to seven matches short, and no more than half a win out, until the next weekly refresh.) The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
 
@@ -694,6 +723,36 @@ So those sliders say what a man did there, never that he rose to it. Best years 
 ```sh
 python scripts/heavy.py --need 1.5 scripts/greatest_data.py       # after wins_data.py and wins.py; runs greatest_mixes.js too, about two minutes
 python scripts/test_greatest.py
+```
+
+### Unfinished Business
+
+`unfinished/`: who would have won each of the 799 drawn men's Tests since 1877, had play gone on from the last ball until somebody won. The rule was committed (`def664cf`) before any forecast, the design next (`ad09b912`), and the one look at the even years after that.
+
+**What can be tested.** Nobody knows how a draw would have ended. So Tests that did finish are stopped at falls of wickets and starts of innings, weighted until those stops look like the ends of draws by innings, wickets down and lead, and the winner is forecast from there. Everything was learnt on odd years and marked on even ones. Ranges come from drawing whole Tests again.
+
+| Even years, log loss of the winner | Tests | Ours | First-innings leader | Strength (Greatest Sides) | 50–50 | Slope (95% range) | |
+|---|---|---|---|---|---|---|---|
+| Known from scorecards only, 1880–2024 | 597 | **0.399** | 0.614 | 0.624 | 0.693 | 0.89 (0.75 to 1.07) | **passed** |
+| With ball data, 2002–2026 | 384 | **0.351** | 0.609 | 0.626 | 0.693 | 1.07 (0.92 to 1.29) | **passed** |
+
+It also had to be right in each fifth of its forecasts, and was. Its leads over the nearest rival are 0.215 (0.163 to 0.267) and 0.258 (0.208 to 0.309). Many stops are late in a match, where the state of play says a lot, and that is why the gaps are so big.
+
+**One more day failed.** The same question with 90 more overs was put to One Clock's model on 203 real Tests, draws too, at the first over where about a day was left. Log loss was 0.676 against 1.005 for strength and 1.086 for the plain shares, and draws came out about right (slope 0.74, 0.50 to 1.12). But it was too timid about who wins: slope 1.66 (1.12 to 3.27), which doesn't take in 1. So the page has no odds for one more day. The next try needs Tests from 2027.
+
+- **The model.** Runs from each wicket to the next, by wickets down, innings and the scoring of the twenty years before. The match so far says what the pitch is like and which side is doing better than the other; Elo with home edge says who was stronger. The match is then played on 256 ways with no declarations, with a small chance of anything at all for freak last stands. Seven or so numbers, learnt from both groups together.
+- **Why not the site's other engines.** One Clock's model asked with five days left did worse on the odd years (0.468, or 0.436 put right, against 0.391): it learnt from Tests that had a clock. The timeless-Test engine plays elevens from the first ball, not from the middle of a match, so it wasn't tried.
+- **Ranges** on the page are 90%: how far off such chances were on the finished Tests, group by group. They say how good the odds are on Tests like this one, not what a hurt batter or a wearing pitch did to this one.
+- **The sums on the page.** Series: only the drawn Tests change. The Test Championship: win 12, draw 4, with points docked as they were. A Test counts as "as good as won" from 90% and "level" to 60%.
+- **Left out.** Ties, the forfeited Test of 2006, and one draw of December 2026 with no scorecard on file yet.
+- **Not wholly unseen.** The long-game model had been built on 2009–2026 for another question. The scorecard model that passed doesn't use it.
+
+```sh
+python scripts/heavy.py scripts/unfinished.py stops      # raw/historical and .refresh/long -> .refresh/unfinished
+python scripts/heavy.py --need 1.5 scripts/unfinished.py grid      # the long-game model without its clock, ten minutes
+python scripts/heavy.py scripts/unfinished.py practice   # odd years. `final` has been run: don't tune on it
+python scripts/heavy.py scripts/unfinished.py write      # data/unfinished/, by hand. New draws: run stops, then write
+python scripts/test_unfinished.py
 ```
 
 ### The Turning Points
@@ -1846,6 +1905,33 @@ The pictures on the home page's three numbers cards are charts of the real figur
 python scripts/timeless.py                                         # after hist_tests.py and ridge_model.py; refresh_all.py runs it too
 python scripts/timeless_check.py --jobs 4 --write                  # about a minute; after changing the ratings, the engine or LEVEL
 python -m unittest discover -s scripts -p "test_timeless.py"
+```
+
+## The Eternal Cup
+
+`eternal/`: the 32 greatest men's one-day sides, by Greatest Sides' own ratings, in one knockout. The reader follows a side or predicts every match, then plays it a round at a time. A five-letter code gives everybody the same draw and the same results.
+
+- **Who is in it** (`scripts/eternal.py`). Every side after every ODI, strongest first, unless its country already has four in, or has one within five years of it, or it shares more than five of its usual eleven with one of them. That came out as four each from seven countries, three from Sri Lanka and Bangladesh of 2022.
+- **It's a fixed edition.** A code must go on giving the same cup, so `data/eternal/cup.json` is built by hand and the weekly refresh leaves it alone. A new edition needs `EDITION` raised.
+- **Each side is measured against its own time.** No scorecard says how the game has moved (see Era Ladder above), so the main answer doesn't guess. Two what-ifs do: the later of two sides ten years apart, equally far above their times, wins about 52.5 or 55 times in 100.
+- **The chances.** 20,000 cups, each with a new draw and with every side a little better or worse than its rating, by the rating's own doubt. The range on a chance is where it falls eight times in ten if all 32 true strengths were known: 1,000 guesses at those, each worked out exactly over 20 draws. The page and the build run the same `assets/eternal-core.js`.
+
+**The scorecards that failed.** We built a ball-by-ball ODI engine (`eternal_fit.py`, `eternal_engine.js`) from all 377 full-length ODIs between full members from July 2015, when today's fielding limits came in, to 2020. The rule in `eternal_check.py` was committed before the engine existed. One correction went in then too: the engine gets the home edge, as Greatest Sides' odds do. Then one look at the ODIs of 2021 to 2026, 377 of them, 328 at full length:
+
+| | Real | Engine | |
+|---|---|---|---|
+| A. Winner: log loss | Greatest Sides' odds .6235 | .6242 | **passed** (within .002; stretch 0.92) |
+| B. First-innings total | 266 | 266 | **passed** (74.1% of totals inside the 80% range, needing 74%: barely) |
+| C. Wickets lost; bowled out | 8.4; 44% | 7.8; 36% | **failed** |
+| D. Win by runs; wickets in hand; balls left | 87; 5.6; 62 | 72; 6.0; 56 | **failed** on runs |
+| E. Highest score; hundreds; best bowler's wickets | 83; 32%; 3.0 | 88; 33%; 2.7 | **failed** on wickets |
+
+On its own years it had passed all five. Sides of 2021 to 2026 were bowled out more often than those of 2015 to 2020 (44% against 30%), which an engine built on the earlier years can't know. By the rule, the cup is played from Greatest Sides' odds and shows no scorecard, no margin and no man of the match. Next try: an engine that follows the last few years, judged on ODIs from 2027 on.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/eternal.py          # the sides and the 20,000 cups; after sides_data.py
+python scripts/heavy.py --need 1.5 scripts/eternal_fit.py      # the engine's tables; then eternal_check.py --tune
+python -m unittest discover -s scripts -p "test_eternal.py"
 ```
 
 ## The Stat Machine

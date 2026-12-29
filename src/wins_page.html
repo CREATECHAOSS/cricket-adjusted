@@ -99,7 +99,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Match Winners · Matches to {{wins.through}}</p>
     <h1 class="tc-title">How many matches did he win?</h1>
-    <p class="tc-lede">Take a player out of every match he played and put an ordinary stand-in in his place. How many fewer would his side have won? This page has the answer for {{wins.men}} men, from the first Test in 1877 to {{wins.year}}, so batters, bowlers and all-rounders can go in <b>one table</b>. Do you value Tests, or his best years, or wins away from home? <a href="../greatest/">Weigh them your way</a>.</p>
+    <p class="tc-lede">Put an ordinary stand-in in {{wins.star}}’s place, and {{wins.star_side}} would have won <b>about {{wins.star_wins}} fewer Tests</b>. Here is the same sum for {{wins.men}} men since 1877, batters and bowlers in one table. Care more about his best years, or wins away? <a href="../greatest/">Weigh them your way</a>.</p>
   </header>
   <p class="tc-vh" id="wn-live" role="status" aria-live="polite"></p>
 
@@ -173,15 +173,14 @@
   </section>
 
   <section class="tc-card" id="proof">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Does it hold up?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>It passed for Tests, ODIs and T20Is, and failed for T20 leagues, so they aren’t here. Tests and ODIs may be a little generous to stars.</p></summary>
       <p class="tc-note">Three checks, with the rule for passing written down first. A format that failed isn’t on this page.</p>
-    </div></div>
     <div class="wn-proof" id="wn-proof"></div>
     <h3 class="tc-h3">Who wins next year?</h3>
     <p class="tc-p">Each guess below uses only what was known the year before. The number is how wrong it was, times 1,000: lower is better, and knowing nothing scores 693. The small figures are matches: all from 2024 to 2026, except the second look, which adds the Tests of 1905 to 1984.</p>
     <div class="tc-wrap"><table class="tc-table wn-plain" id="wn-guess"></table></div>
     <p class="tc-p" id="wn-guess-says"></p>
+    </details>
   </section>
 
   <details class="tc-card">

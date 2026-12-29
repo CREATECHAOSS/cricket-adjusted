@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Declare now, or bat on: Every third-innings declaration since 2001, and what it was worth.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every third-innings declaration in men’s Tests since 2001, with what closing sooner or later was worth. Make the call yourself, then see the odds.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.CAPTAINS = "../data/captains-call/calls.json?v=bc437752";</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -76,8 +76,8 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/" aria-current="page">Declarations</a><a href="../rain/">Rain targets</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/" aria-current="page">Declarations</a><a href="../unfinished/">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Captain's Call: what each third-innings declaration was worth, and a game of making them. Drawn by assets/captains.js, sums and words in
@@ -150,7 +150,7 @@
   <header>
     <p class="tc-kicker">The Captain’s Call</p>
     <h1>Declare now, or bat on?</h1>
-    <p class="tc-lead">Every third-innings declaration in men’s Tests since 2001, 256 of them, with the odds of closing sooner or later. On the odds, 77% gave up less than 2 points, where a win is worth 100.</p>
+    <p class="tc-lead">By our odds, 77% of captains’ declarations cost next to nothing: less than 2 points, where a win is worth 100. That’s from 256 in the third innings of men’s Tests since 2001. Think you’d do better?</p>
   </header>
 
   <section class="cc-sec" id="play" aria-labelledby="cc-h-play">
@@ -199,7 +199,7 @@
   </section>
 
   <section class="cc-sec" id="trust" aria-labelledby="cc-h-trust">
-    <h2 id="cc-h-trust">Can you trust it?</h2>
+    <details class="know"><summary><h2 id="cc-h-trust">How we know</h2><p>The odds passed their test, but could be several points out. A cost here is a cost on the odds, not proof of a mistake.</p></summary>
     <p>The rule was written before we looked. On declarations from 2017 to 2026, each read from earlier years only, the odds gave the declaring side 78% wins, 21% draws and 2% defeats. What happened was 72%, 26% and 2%. That passes, but 94 Tests can’t rule out a miss of several points.</p>
     <p>A captain also knew things we don’t: the forecast, who was injured, how the pitch was playing, and what a draw was worth to him in that series. A cost here is a cost on the odds, not proof of a mistake.</p>
     <details><summary>How it works, and what we threw out</summary>
@@ -216,6 +216,7 @@
         <li><b>Captains’ names</b> are on file up to March 2024. After that we name the side.</li>
       </ul>
       <p class="cc-note">Every figure and range is in <a href="../data/captains-call/check.json">the results file</a>. This explains matches; it isn’t betting advice.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="cc-live" role="status"></p>

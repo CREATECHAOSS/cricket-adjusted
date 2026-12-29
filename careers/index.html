@@ -9,22 +9,22 @@
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cricket, adjusted">
-<meta property="og:title" content="How many has he got left?">
+<meta property="og:title" content="How many runs has he got left?">
 <meta property="og:description" content="Every active player’s career, played forward 4,000 times.">
 <meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/careers/">
-<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/careers.png?v=4ce76f45">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/careers.png?v=2ea0e03a">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="How many has he got left: Every active player’s career, played forward 4,000 times.">
+<meta property="og:image:alt" content="How many runs has he got left: Every active player’s career, played forward 4,000 times.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every active Test, ODI and T20I player's career played forward 4,000 times: likely final runs, the range, and which run records may fall.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.CAREERS_DATA = {"test": "../data/careers/test.json?v=0a265fdb", "odi": "../data/careers/odi.json?v=aec11385", "t20i": "../data/careers/t20i.json?v=3e1a1c58", "records": "../data/careers/records.json?v=22bc63e8", "past": "../data/careers/past.json?v=51e3953e"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Careers"><a href="../careers/" aria-current="page">Career Forecasts</a><a href="../scout/">Newcomers</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Career Forecasts: how many more runs every active man is likely to make. Drawn by assets/careers.js from data/careers/*.json
@@ -180,8 +180,8 @@
 <div class="tc cf" data-theme="editorial" id="cf">
   <header class="tc-masthead">
     <p class="tc-eyebrow">Career Forecasts · Matches to 21 December 2026</p>
-    <h1 class="tc-title">How many has he got left?</h1>
-    <p class="tc-lede">Every man who has played a Test, ODI or T20I in the last two years, played forward to the end of his career 4,000 times. <b>Joe Root passes Tendulkar’s 15,921 Test runs in 58% of them.</b> These are forecasts with ranges, not promises. Runs only: the wicket forecasts failed their test.</p>
+    <h1 class="tc-title">How many runs has he got left?</h1>
+    <p class="tc-lede"><b>Joe Root passes Tendulkar’s 15,921 Test runs in 58% of our tries.</b> We played out the rest of every active man’s career 4,000 times. These are ranges, not promises. Runs only: the wicket forecasts failed their test.</p>
   </header>
   <p class="tc-vh" id="cf-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="cf-wait">Loading 283 Test players…</p>
@@ -231,7 +231,7 @@
     </section>
   </div>
   <section class="tc-card">
-    <h2 class="tc-h3">Can you trust it?</h2>
+    <details class="know"><summary><h2 class="tc-h3">How we know</h2><p>For runs, yes, within the ranges. The wicket forecasts failed, so they aren’t here. It can’t know who is injured or has retired.</p></summary>
     <p class="tc-p">For runs, yes, within its ranges. We stood at the end of 2010, 2014 and 2018, showed the model nothing later, and compared what it said with what every man had added by today. It was up against simple guesses: his recent runs a year times the usual years left at his age, and his recent runs a year times what men of that age went on to add.</p>
     <div class="cf-scores" tabindex="0" role="region" aria-label="Test results"><table>
       <thead><tr><th scope="col">Typical miss, lower is better</th><th scope="col">Usual years left</th><th scope="col">Men of that age</th><th scope="col">This model</th><th scope="col">Range held</th><th scope="col"></th></tr></thead>
@@ -248,6 +248,7 @@
     <p class="tc-p"><b>Hundreds.</b> Left out too. Over the three looks the model expected 1,765 Test hundreds, and 1,269 were made. Nothing in the years before 2010 showed that fault, so we could only have mended it on the years we were testing on.</p>
     <p class="tc-p"><b>Corrected on 28 December 2026.</b> Four men had been on file as two each: Gulbadin Naib (whose ODI runs went from 67 to 1,298), Wessly Madhevere, Barry McCarthy and Craig Young. Their forecasts were made again from their whole records. Everybody else’s stand as first published.</p>
     <p class="tc-p"><b>What it can’t know.</b> Nobody has told it who has retired, who is injured or who has fallen out with the selectors. It sees only that he has stopped playing. So if a man has announced he’s finished in a format, believe him. Every forecast starts at the end of 2026, from matches to 21 December 2026, and each man’s page gives the date of his last one. Birth dates are missing for 99 of the 283 Test players, mostly newcomers. For them the model draws an age from what is usual at a debut. T20Is are those between full members and at World Cups, so totals there run a little under the official ones.</p>
+    </details>
   </section>
 </div>
 <script src="../assets/careers-core.js?v=b7f5656c"></script>

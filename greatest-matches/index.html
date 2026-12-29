@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Which ball decided it: Both sides’ chances after every ball of 9,000 matches.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Both sides’ chances after every ball of 9,349 Tests, ODIs and T20s: the biggest swings, the greatest escapes, the balls that decided them, and who stands up when it matters.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.GREAT = {"sets": "../data/greatest-matches/", "v": "76a0a5ae", "index": "../data/greatest-matches/index.json?v=9cf2ca3d", "nerve": "../data/greatest-matches/nerve.json?v=ecccc772"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Great matches"><a href="../greatest-matches/" aria-current="page">Greatest Matches</a><a href="../long-game/">Tests, over by over</a><a href="../turning/">Turning points</a><a href="../echoes/">Echoes</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Greatest Matches: the chances after every ball, drawn by assets/greatest-matches.js from data/greatest-matches/ (scripts/great_build.py).
@@ -153,7 +153,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Greatest Matches · Men’s Tests, ODIs and T20s</p>
     <h1 class="tc-title">Which match swung the most, and which ball decided it?</h1>
-    <p class="tc-lede">Both sides’ chances after every ball of 9,349 matches since 2001. Pick any one and drag through it. We also looked for the men who <b>stand up when it matters most</b>. Nobody can be shown to. Watching one now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
+    <p class="tc-lede">Both sides’ chances after every ball of 9,349 matches since 2001. Pick one and drag through it. Watching a match now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
   </header>
   <p class="tc-vh" id="gm-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="gm-wait">Loading the matches…</p>
@@ -218,7 +218,7 @@
   </section>
 
   <section class="gm-sec" id="gm-trust">
-    <h2 class="tc-h2">Can you trust the chances?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>When we give a side about a 25% chance, it wins about 25% of the time. Tight ODI finishes are the weak spot.</p></summary>
     <p>Each T20 and ODI was read by a model that never saw it, only others from the years around it. Here is how often the chasing side won when we said it would win this often.</p>
     <div class="gm-scroll"><table><thead><tr><th scope="col"></th><th scope="col">We said about 25%</th><th scope="col">We said about 45%</th><th scope="col">We said about 65%</th><th scope="col">We said about 85%</th></tr></thead><tbody><tr><th scope="row">T20s, every ball <small>· 6,737 matches</small></th><td>25% <small>(24% to 27%)</small></td><td>43% <small>(42% to 45%)</small></td><td>64% <small>(63% to 66%)</small></td><td>85% <small>(83% to 86%)</small></td></tr><tr><th scope="row">T20s, last 5 overs <small>· 6,092 matches</small></th><td>26% <small>(24% to 29%)</small></td><td>45% <small>(42% to 48%)</small></td><td>67% <small>(64% to 70%)</small></td><td>85% <small>(82% to 87%)</small></td></tr><tr><th scope="row">T20s, last 2 overs, still tight <small>· 1,599 matches</small></th><td>28% <small>(25% to 32%)</small></td><td>45% <small>(41% to 49%)</small></td><td>66% <small>(61% to 69%)</small></td><td>–</td></tr><tr><th scope="row">ODIs, every ball <small>· 1,708 matches</small></th><td>24% <small>(21% to 27%)</small></td><td>42% <small>(38% to 46%)</small></td><td>67% <small>(63% to 70%)</small></td><td>85% <small>(82% to 88%)</small></td></tr><tr><th scope="row">ODIs, last 10 overs <small>· 1,206 matches</small></th><td>30% <small>(23% to 37%)</small></td><td>45% <small>(38% to 53%)</small></td><td>74% <small>(68% to 80%)</small></td><td>87% <small>(83% to 92%)</small></td></tr><tr><th scope="row">ODIs, last 5 overs, still tight <small>· 300 matches</small></th><td>37% <small>(29% to 46%)</small></td><td>41% <small>(33% to 51%)</small></td><td>72% <small>(64% to 80%)</small></td><td>–</td></tr></tbody></table></div>
     <ul class="gm-facts">
@@ -237,6 +237,7 @@
         <li><b>A ball’s credit</b> goes to the batter and the bowler, even when a catch or a misfield did it.</li>
       </ul>
       <p class="tc-note">The rules were written before the matches were scored. Every figure is in <a href="../data/greatest-matches/test.json">the results file</a>. This explains matches already played; it isn’t betting advice.</p>
+    </details>
     </details>
   </section>
 </div>
