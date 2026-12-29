@@ -49,6 +49,7 @@ def facts():
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['your_age'] = dict(last=json.load(open('data/your-age/men.json', encoding='utf-8'))['through'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
@@ -998,6 +999,35 @@ def belt_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['belt'])}
+</main>
+</body>
+</html>
+"""
+
+
+def your_age_page(body, repo):
+    """At Your Age: assets/your-age.js does the sums in the reader's browser from data/your-age/ (scripts/your_age.py). The birthday never leaves the page."""
+    for asset in ('assets/theme.css', 'assets/your-age.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d = json.load(open('data/your-age/men.json', encoding='utf-8'))
+    for k, v in dict(MEN=len(d['names']), LEFT=d['left'][0], NEW=d['left'][1]).items():
+        body = body.replace('{{YA_' + k + '}}', f'{v:,}')
+    files = {k: f'../data/your-age/{k}.json?v={ver(f"data/your-age/{k}.json")}' for k in ('men', 'greats')}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Age: what had cricketers done when they were as old as you?</title>
+<meta name="description" content="Type your birthday and see who had finished, who hadn’t started and what the greats had done at exactly your age. Your birthday stays on your device.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.YOURAGE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('your-age')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['your_age'])}
 </main>
 </body>
 </html>
@@ -1988,6 +2018,9 @@ if __name__ == '__main__':
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('your-age', exist_ok=True)
+    y = your_age_page(open('src/your_age_page.html', encoding='utf-8').read(), repo)
+    open('your-age/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

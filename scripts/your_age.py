@@ -31,13 +31,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import packed  # noqa: E402
 import wins  # noqa: E402
+from number_pictures import PEACH, SOFT, svg, text  # noqa: E402
 from wins_data import linked, names  # noqa: E402
 
 ROOT = HERE.parent
 OUT, DATA = ROOT / 'data' / 'your-age', ROOT / '.refresh' / 'wins'
 FMTS = {'TEST': 'TEST', 'ODI': 'ODI', 'T20': 'T20I'}
 ZERO, DAYS, GREATS = datetime.date(1820, 1, 1).toordinal(), 300, 50
-QUIET = ['Phillip Hughes', 'Phil Hughes', 'Ben Hollioake', 'Manjural Islam Rana', 'Collie Smith', 'Archie Jackson', 'Ken Wadsworth', 'Hedley Verity', 'Ken Farnes']
+QUIET = ['Phillip Hughes', 'Ben Hollioake', 'Manjural Islam Rana', 'Manjurul Islam Rana', 'Collie Smith', 'Archie Jackson', 'Ken Wadsworth', 'Hedley Verity', 'Ken Farnes']
 DOUBTED = ['Hasan Raza', 'Shahid Afridi']
 day = lambda s: datetime.date.fromisoformat(s).toordinal() - ZERO
 
@@ -78,7 +79,7 @@ def build():
     born = births(link)
     x, b, w = tables(link)
     through = str(x.date.max())
-    everybody = x.who.nunique()
+    everybody, undated = x.who.nunique(), x[~x.who.isin(born)].groupby('who').date.min()
     x, b, w = (d[d.who.isin(born)].copy() for d in (x, b, w))
     for d in (x, b, w):
         d['day'] = d.date.map(day)
@@ -106,7 +107,7 @@ def build():
         d = d.sort_values('age', kind='stable')
         ages = [int(a) for a in d.age]
         things.append([what, [I[d.who.iloc[0]], ages[0]], [I[d.who.iloc[-1]], ages[-1]], None if what == 'played a Test' else [a - c for a, c in zip(ages, [0] + ages)]])
-    out = dict(through=through, all=int(everybody), teams=teams, names=name, team=[T[t] for t in g.team], born=[day(born[p]) for p in g.index], first=[int(v) for v in g['first']],
+    out = dict(through=through, left=[len(undated), int((undated >= '2020').sum())], teams=teams, names=name, team=[T[t] for t in g.team], born=[day(born[p]) for p in g.index], first=[int(v) for v in g['first']],
                last=[int(v) for v in g['last']], n=[int(v) for v in g.n],
                bat=[[I[r.who], int(r.age), int(r.runs), int(r.outs == 0), int(r.f), T[r.foe]] for r in top.sort_values('age', kind='stable').itertuples()],
                bowl=[[I[r.who], int(r.age), int(r.wkts), int(r.conc), int(r.f), T[r.foe]] for r in fig.sort_values('age', kind='stable').itertuples()],
@@ -123,10 +124,25 @@ def build():
     for k, v in (('men', out), ('greats', lives)):
         (OUT / f'{k}.json').write_text(json.dumps(v, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
         print(k, (OUT / f'{k}.json').stat().st_size // 1024, 'KB')
-    print(len(name), 'men of', everybody, '| through', through, '| not named', [name[i] for i in out['quiet']], '| marked', [name[i] for i in out['doubted']])
+    print(len(name), 'men of', everybody, '| no date:', out['left'], '| through', through, '| not named', [name[i] for i in out['quiet']], '| marked', [name[i] for i in out['doubted']])
     for what, a, z, ages in things:
         print('  ', what, name[a[0]], round(a[1] / 365.25, 2), name[z[0]], round(z[1] / 365.25, 2), ages and len(ages))
 
+    return out
+
+
+def picture(D):
+    """The home page's picture: of all the men, how many had started and how many had stopped by each age."""
+    a, z = np.sort(D['first']), np.sort(D['last'])
+    X, Y = lambda y: 60 + 840 * (y - 14) / 39, lambda k: 460 - 380 * k / len(a)
+    ages = np.arange(14, 53.01, .25)
+    up, down = ([(X(y), Y(np.searchsorted(v, y * 365.25))) for y in ages] for v in (a, z))
+    path = lambda P: 'L'.join(f'{x:.0f} {y:.0f}' for x, y in P)
+    parts = [f'<path d="M{path(up)}L{path(down[::-1])}Z" fill="{PEACH}"/>', f'<path d="M{path(down)}L{X(53):.0f} 460L60 460Z" fill="{SOFT}" opacity=".45"/>']
+    parts += [text(X(y), 505, y, 25, anchor='middle') for y in (15, 25, 35, 45)]
+    parts += [text(90, 150, 'yet to start', 28), text(X(28.2), Y(.52 * len(a)), 'playing', 28, '#0a1024', 'middle'), text(X(42), Y(.4 * len(a)), 'finished', 28, anchor='middle')]
+    return svg(parts)
+
 
 if __name__ == '__main__':
-    build()
+    (ROOT / 'data' / 'home' / 'your-age.svg').write_text(picture(build()), encoding='utf-8', newline='\n')
