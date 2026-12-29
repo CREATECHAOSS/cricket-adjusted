@@ -1,6 +1,6 @@
 """City (or venue) -> country, for home / away / neutral. 'West Indies' covers the Caribbean host nations.
 IPL franchises -> home city, for IPL home / away."""
-WI = ['Antigua', 'Barbados', 'Basseterre', 'Bridgetown', 'Dominica', 'Grenada', 'Gros Islet', 'Guyana', 'Jamaica', 'Kingston',
+WI = ['Antigua', 'Barbados', 'Basseterre', 'Bridgetown', 'Coolidge', 'Dominica', 'Grenada', 'Gros Islet', 'Guyana', 'Jamaica', 'Kingston',
       'Kingstown', 'North Sound', 'Port of Spain', 'Providence', 'Roseau', "St George's", "St John's", 'St Kitts', 'St Lucia',
       'St Vincent', 'Tarouba', 'Trinidad']
 C = {
@@ -28,7 +28,7 @@ C = {
     'Ireland': ['Belfast', 'Bready', 'Derry', 'Dublin', 'Londonderry'],
     'Scotland': ['Aberdeen', 'Ayr', 'Dundee', 'Edinburgh', 'Glasgow'],
     'UAE': ['Abu Dhabi', 'Dubai', 'Dubai International Cricket Stadium', 'Sharjah', 'Sharjah Cricket Stadium'],
-    'USA': ['Coolidge', 'Dallas', 'Houston', 'Lauderhill', 'New York', 'Pearland'],
+    'USA': ['Dallas', 'Houston', 'Lauderhill', 'New York', 'Pearland'],
     'Canada': ['King City', 'Toronto'],
     'Netherlands': ['Amstelveen', 'Deventer', 'Rotterdam', 'The Hague', 'Utrecht'],
     'Afghanistan': [], 'Oman': ['Al Amarat'], 'Kenya': ['Nairobi', 'Mombasa Sports Club Ground'], 'Malaysia': ['Bangi', 'Kuala Lumpur'],
