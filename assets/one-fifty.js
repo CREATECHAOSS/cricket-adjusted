@@ -21,6 +21,7 @@
     for (let v = 0; v <= top + 1e-9; v += step) out.push(v);
     return out;
   }
+  const FEWEST = 5;                                            // a year of one Test says nothing
   const T = {span, say, born, ticks};
   if (typeof module !== 'undefined') { module.exports = T; return; }
 
@@ -30,12 +31,12 @@
 
   const measure = () => ($('of-pick').value || D.chapters[at].about);
   function levels(key) {                                       // each point as a share of the height, so one measure can slide into another
-    const m = D.measures[key], top = Math.max(...m.decades, ...m.years.map((r) => r[1])) * 1.04, by = new Map(m.years);
+    const m = D.measures[key], n = new Map(D.years), by = new Map(m.years.filter((r) => n.get(r[0]) >= FEWEST)), top = Math.max(...m.decades, ...by.values()) * 1.04;
     return {key, top, dec: m.decades.map((v) => v / top), years: D.years.map(([y]) => (by.has(y) ? by.get(y) / top : null))};
   }
 
   function draw(L, mix) {
-    const W = Math.max(280, svg.clientWidth), small = root.matchMedia('(max-width: 860px)').matches, H = small ? 168 : 330, left = 34, right = W - 8, top = 18, base = H - 24;
+    const W = Math.max(280, svg.clientWidth), small = root.matchMedia('(max-width: 860px)').matches, H = small ? 168 : Math.max(300, Math.min(440, root.innerHeight - 260)), left = 34, right = W - 8, top = 18, base = H - 24;
     const last = D.years[D.years.length - 1][0], X = (y) => left + (right - left) * (y - 1876.5) / (last + 1 - 1876.5), Y = (v) => base - (base - top) * v;
     const m = D.measures[L.key], [a, b] = span(D.chapters[at].d, last), xs = D.chapters.map((c) => { const s = span(c.d, last); return (X(s[0] - .5) + X(s[1] + .5)) / 2; });
     const pts = L.dec.map((v, i) => `${xs[i].toFixed(1)},${Y(v).toFixed(1)}`);
@@ -53,6 +54,7 @@
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('height', H);
     svg.innerHTML = s;
+    $('of-dots').style.visibility = m.years.length ? '' : 'hidden';
     const c = D.chapters[at], who = m.who[at];
     svg.setAttribute('aria-label', `${m.name}, decade by decade. ${c.name}: ${say(m.decades[at], m)}${m.unit === '%' ? '' : ` ${m.unit}`}.`);
     $('of-name').textContent = m.name;

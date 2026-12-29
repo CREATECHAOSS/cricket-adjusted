@@ -110,7 +110,7 @@ def tests():
 
 MEASURES = {                                # name, unit under it, figures after the point
     'price': ('Runs for each wicket', 'runs', 1), 'speed': ('Runs for every six balls', 'runs', 1), 'draw': ('Tests drawn', '%', 0), 'length': ('Length of a Test', 'overs', 0),
-    'bowled': ('Wickets that were bowled', '%', 0), 'nations': ('Sides playing Tests', 'sides', 0), 'rule': ('Tests won by the best side', '%', 0), 'peak': ('Best batter against the average one', 'times', 1)}
+    'bowled': ('Wickets that were bowled', '%', 0), 'nations': ('Sides playing Tests', 'sides', 0), 'rule': ('Tests won by the best side', '%', 0), 'peak': ('Best batter against average', 'times', 1)}
 FEW = 'no one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen'.split()
 MONTHS = 'January February March April May June July August September October November December'.split()
 WORLD = 'ICC World XI'
