@@ -155,7 +155,7 @@ def main():
     odd.update({p: f'{b} and {c} on {a}' for p, (a, b, c) in who_is_who.clashes([(days_of[r[1]], days_of[r[1]], r[t], r[i]) for r in rows for t, i in ((5, 7), (6, 8))] + leagues(raw, link)).items()})
     report['NEW'] = [f'{p} {names.get(p) or cnames.get(p, "")}: {v}' for p, v in odd.items() if p not in ok]
     report.update(men=len(men), nameless=sum(not n for n in names.values()), check=dict(split))
-    (OUT / 'table.json').write_text(json.dumps(dict(report=report, names=names, rows=rows), ensure_ascii=False), encoding='utf-8')
+    (OUT / 'table.json').write_text(json.dumps(dict(report=report, names=names, rows=rows, link=link), ensure_ascii=False), encoding='utf-8')
     print(json.dumps(report, ensure_ascii=False)[:9000])
 
 
