@@ -133,6 +133,12 @@ def people():
     return men, find
 
 
+def by_id():
+    """{every ID he may go by: man}: people(), and the few joined by hand under their other ID too. For looking a man up, not for going through them."""
+    men, _ = people()
+    return {**men, **{k: men[c] for k, c in ties(men).items()}}
+
+
 def build():
     men, _ = people()
     pages = lambda m: sum(k in m for k in ('scout', 'twin', 'lost', 'wins', 'picks', 'tests', 'lab', 'bowls', 'bats', 'careers'))

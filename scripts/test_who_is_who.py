@@ -3,9 +3,11 @@ import json
 from pathlib import Path
 import sys
 import unittest
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import player_links  # noqa: E402
 import who_is_who as W  # noqa: E402
 
 LIST = W.load()
@@ -70,8 +72,37 @@ class WhoIsWho(unittest.TestCase):
         for m in LIST['moved']:
             if m['mixed'] == 'ours':
                 name = {'Samiullah Shenwari': 'Samiullah Shinwari'}.get(m['name'], m['name'])                  # as the scorecards spell him
-                self.assertEqual(sides(name).count('Afghanistan'), 1, name)
+                name = {'PM Liyanagamage': 'Pramod Madushan'}.get(name, name)
+                self.assertEqual(sides(name).count(m['side']), 1, name)
                 self.assertNotIn('', sides(name), name)          # his league matches are with the rest
+
+    def test_our_afghanistan_files_split_nobody(self):
+        """Every made-up ID in them has been looked at. A new one: is he on Cricsheet or the scorecards under another ID or spelling? Then `moved` or `scorecards`; if not, `alone`."""
+        made, where = {}, {}
+        for f in ('odis', 't20s'):
+            with zipfile.ZipFile(ROOT / f'data/baselines/supplemental/{f}_json.zip') as z:
+                for n in z.namelist():
+                    if n.endswith('.json'):
+                        i = W.right_ids(json.loads(z.read(n)))['info']
+                        for side, squad in i['players'].items():
+                            for m in squad:
+                                p = i['registry']['people'][m]
+                                where.setdefault(p, set()).add(side)
+                                if p[0] == 'x':
+                                    made[p] = m
+        self.assertEqual({p: m for p, m in made.items() if p not in LIST['scorecards'] and p not in LIST['alone']}, {})
+        self.assertFalse(set(LIST['alone']) & set(LIST['scorecards']))
+        self.assertEqual({p for p, s in where.items() if len(s) > 1}, {'7fa12533', 'aa8d28ae'})               # Mark Chapman and David Wiese did play for two
+
+    def test_nobody_is_on_the_pages_twice(self):
+        """A man under the source's ID and a man under the scorecards', with one name and side, are one man until somebody says they aren't."""
+        men, seen = player_links.people()[0], {}
+        for m in men.values():
+            for name in {m.get('full'), m.get('short')} - {None}:
+                for side in m['sides']:
+                    seen.setdefault((name, side), set()).add(m['id'])
+        two = {k for k, v in seen.items() if {'c', 'k'} <= {i[0] for i in v}}
+        self.assertEqual(two - {('Imran Khan', 'Pakistan'), ('Azam Khan', 'Pakistan'), ('Aminul Islam', 'Bangladesh')}, set())      # these are two men each
 
     def test_one_list(self):
         """No script keeps a list of its own, and whoever reads the archives' IDs reads them through this one."""

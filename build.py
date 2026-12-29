@@ -44,7 +44,9 @@ def facts():
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
+    out['fortress'] = dict(last=json.load(open('data/fortress/page.json', encoding='utf-8'))['last'])
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
+    out['reach'] = dict(last=json.load(open('data/reach/page.json', encoding='utf-8'))['last'])
     out['race'] = dict(last=str(datetime.date.fromordinal(max(json.load(open(f'data/race/{f}-bat.json', encoding='utf-8'))['last'] for f in ('TEST', 'ODI', 'T20I')) + datetime.date(1820, 1, 1).toordinal())))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
@@ -1083,6 +1085,35 @@ def race_page(body, repo):
 """
 
 
+def reach_page(body, repo):
+    """Within Reach: assets/reach.js draws data/reach/page.json (scripts/reach.py)."""
+    for asset in ('assets/theme.css', 'assets/reach.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    P = json.load(open('data/reach/page.json', encoding='utf-8'))
+    from reach import FEWEST
+    for k, v in (('QUIET', {6: 'six'}.get(P['quiet'], P['quiet'])), ('MONTHS', P['months']), ('TOP', P['top']), ('RECENT', P['recent']), ('FAR', P['far']), ('FEWEST', {5: 'five'}.get(FEWEST, FEWEST))):
+        body = body.replace(f'{{{{WR_{k}}}}}', str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Within Reach: the milestones and records cricketers are closing in on</title>
+<meta name="description" content="Who is about to reach a round number, pass a great or take a record, in Tests, ODIs and T20Is. Simple arithmetic, new every week.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.REACH = '../data/reach/page.json?v={ver("data/reach/page.json")}';</script>
+</head>
+<body>
+{nav_html('reach')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['reach'])}
+</main>
+</body>
+</html>
+"""
+
+
 def belt_page(body, repo):
     """The Belt: assets/belt.js draws data/belt/page.json (scripts/belt.py)."""
     for asset in ('assets/theme.css', 'assets/belt.js'):
@@ -1172,6 +1203,31 @@ def pairs_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['pairs'])}
+</main>
+</body>
+</html>
+"""
+
+
+def fortress_page(body, repo):
+    """The Fortress: assets/fortress.js draws data/fortress/ (scripts/fortress.py)."""
+    for asset in ('assets/theme.css', 'assets/fortress.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fortress: the longest unbeaten and winning runs in cricket</title>
+<meta name="description" content="The hardest places to win and the longest runs in men’s Tests, ODIs, T20Is and leagues: at home, away and at every ground, who ended them, and which are still going.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.FORTRESS = {{{', '.join(f"{k}: '../data/fortress/{k}.json?v={ver(f'data/fortress/{k}.json')}'" for k in ('page', 'TEST', 'ODI', 'T20I', 'LEAGUES'))}}};</script>
+</head>
+<body>
+{nav_html('fortress')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['fortress'])}
 </main>
 </body>
 </html>
@@ -2336,12 +2392,18 @@ if __name__ == '__main__':
     os.makedirs('race', exist_ok=True)
     y = race_page(open('src/race_page.html', encoding='utf-8').read(), repo)
     open('race/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('reach', exist_ok=True)
+    y = reach_page(open('src/reach_page.html', encoding='utf-8').read(), repo)
+    open('reach/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('pairs', exist_ok=True)
     y = pairs_page(open('src/pairs_page.html', encoding='utf-8').read(), repo)
     open('pairs/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('fortress', exist_ok=True)
+    y = fortress_page(open('src/fortress_page.html', encoding='utf-8').read(), repo)
+    open('fortress/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unlucky', exist_ok=True)
     y = unlucky_page(open('src/unlucky_page.html', encoding='utf-8').read(), repo)
     open('unlucky/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

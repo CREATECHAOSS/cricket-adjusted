@@ -22,8 +22,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Away From Home** (`away/`): pick a player and a country and see what to expect of him on his next tour, with a range. Where it's hardest to go, and whether a second tour goes better.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
+- **Within Reach** (`reach/`): the round numbers, places and records that men now playing are closest to, in their own recent matches, by side; and what has just happened. Arithmetic, not a forecast.
 - **The Race** (`race/`): up to six men's careers climbing side by side, by date, age or innings, with a play button; and who led the world in Test and ODI runs, hundreds and wickets on any day.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
+- **The Fortress** (`fortress/`): the hardest places to win and the longest runs ever, at home, away and at every ground, who ended them and which are still going. For ODIs and leagues, how likely each run was.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
 - **The Pairs** (`pairs/`): every batting partnership on file. Any two men and every stand they shared, together against with everyone else, the best pairs for each wicket, and the great rescues.
 - **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
@@ -175,6 +177,7 @@ Everything comes from `scripts/front.py`: the menu, the tabs, the search box's p
 `scripts/faults.py` goes through every men's match we hold for things that can't be true: a winner who scored fewer, a result that doesn't fit the runs or wickets, innings that don't equal their balls plus extras, an eleventh wicket, a man out twice or batting without being in, too many balls for a bowler, a date outside its series, one match on file twice. It knows the proper exceptions: rain, super overs, awarded matches, substitutes, retirements and miscounted overs. It runs inside the weekly refresh, which prints anything new and carries on.
 
 - **What is proven is put right as it is read**, never in the source: `data/matches/put_right.json`, through `scripts/put_right.py`, with what the file said and how we know. Any script that opens the archives itself and looks at results must call it too.
+- **Coolidge is in Antigua (30 December 2026).** `venues.py` had it in the USA, so three T20Is there, West Indies v Sri Lanka in March 2021, weren't home matches for West Indies. Tested again with the same rules, before and after: no Myth Lab verdict changed, the T20I ratings still fail in Greatest Sides and still pass (on trial) in The Ledger, and no True Talent rating in T20Is moved by more than 0.09 runs per 100 balls. Myth Lab and Beat the Model, whose past matches aren't made again each week, were put right by hand; the weekly refresh makes the rest.
 - **Results (8).** Our Afghanistan source drops a run here and there, and our loader took the winner from the totals. It had Afghanistan beating Zimbabwe by a run on 11 December 2024; Zimbabwe won by four wickets off the last ball. Three days later it had no result; Afghanistan won by three wickets. Six margins are corrected as well, two of them Cricsheet's.
 - **One match had every ball twice**: Afghanistan against South Africa, the World Cup semi-final of 26 June 2024.
 - **Missing innings (97: 32 in Tests, 65 in ODIs).** The scorecards list eleven men a side, so a man who came in for somebody hurt, or an ODI supersub of 2005 and 2006, was left out with his runs. 80 are taken from the ball-by-ball. The other 17 are worked out: he bowled, ten others batted, and his runs are what the total has left over. For those we don't know his fours and sixes, and his balls are rough.
@@ -249,8 +252,10 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `away_data.py`, `away_model.py`, `away_page.py` (+ `test_away.py`, `test_away.js`) | `data/away/`: the choices (`choices.json`), the test (`check.json`, looked at once), the countries (`page.json`) and today's players with their past tours (`men.json`). By hand (below) |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
+| `reach.py`, `reach_check.py` (+ `test_reach.py`) | `data/reach/page.json`: the marks men now playing are closest to, and those just reached. Weekly, after Ask Cricket; the second program makes the whole page again |
 | `race.py`, `race_check.py` (+ `race_try.js`, `test_race.py`) | `data/race/`: every leading man's innings by format, each change of the world lead, and the closest races. Weekly, after Ask Cricket; the second program counts it again |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
+| `fortress.py`, `fortress_check.py` (+ `test_fortress.py`, `test_fortress.js`) | `data/fortress/`: every side's runs and ground records, weekly; `fortress_check.py` counts them again another way. `places.json`: where the matches our files lack were played, by hand |
 | `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
 | `stands.py`, `stands_check.py` (+ `test_stands.py`, `test_stands.js`) | `data/stands/`: `page.json` (the lists), `men.json` (every man, for the search), 256 small files of each man's partners and stands, and `old.json` (the check of the old scorecards). Weekly, after Match Winners; the second program counts it again |
 | `your_age.py`, `your_age_check.py`, `your_age_try.js` (+ `test_your_age.py`) | `data/your-age/`: `men.json` (every man's birth, first and last match and bests) and `greats.json` (50 men, match by match). Weekly, after Match Winners; the second program counts it again |
@@ -2081,6 +2086,7 @@ Cricsheet withholds every Afghanistan international. `scripts/load_supplemental.
 - **In already:** the White Ball page, The Record Book, Career Forecasts, Greatest Sides (so The Ledger, Beat the Model and World Cup 2027), Ask Cricket, Six Degrees, The Belt, Turning Points.
 - **In since 29 December 2026**, because they count innings and results: Match Winners, and Your Way, The Unluckiest Cricketers and At Your Age, which are made from it, through `every_ball.load(..., ours=True)`; and On This Day.
 - **Where the gap could mislead**, since 29 December 2026: Ask Cricket says so over any answer about Afghanistan or its men, and under every other T20I answer. The Player File says so under its men's names, and Career Forecasts beside their forecasts. The Record Book leaves out the five T20I records we could give to the wrong man (`UNSURE` in `scripts/records.py`). Higher or Lower asks about its men in the IPL only. The Grid charges no guess when one of its men might fit through a match we lack.
+- **Who is who.** Every man in the file was checked on 30 December 2026. The archives and scorecards had 13 of them under a second ID, or joined by name alone, so all are now in `data/players/who_is_who.json`. `test_who_is_who.py` fails if a made-up ID nobody has looked at comes in, if a man is on the pages twice, or if the weekly run (`degrees_data.py`) finds one joined by his name alone.
 - **Left out, with a line on the page:** everything fitted on `raw/every_ball` (One Cricket, The Selectors, The Greatest Matches, Echoes, The Ground Report, The Rain Rule, Getting In, The Arms Race and the rest). Those need the balls themselves to be right.
 
 ### Bowling styles
@@ -2232,6 +2238,23 @@ python scripts/heavy.py scripts/order_check.py                         # the pra
 python -m unittest discover -s scripts -p "test_order.py"
 ```
 
+## Within Reach
+
+`reach/`: which milestones and records are men now playing closing in on? It adds up and divides once; nothing is forecast. The rules are at the top of `scripts/reach.py`. Two were added after the first list was seen: listing apart men who haven't played lately, and counting matches missing from the year before a man's first on file. Career Forecasts gives odds for round numbers of runs; this page covers hundreds, wickets, catches, matches, places and side records too, and links there for the odds.
+
+- **How near** is what a man needs over what he made a match in his last 20 matches of the format. Marks up to 10 matches away are shown.
+- **Missing matches decide who is in.** `data/belt/added.json` lists every match our files lack, by official number. In Tests and ODIs a mark is shown only if it's further off than the matches the man may have played that we lack, and it's marked †. In T20Is any such match leaves him out, which on 30 December 2026 left out 270 men. Afghanistan's men are left out of everything.
+- **Keep `added.json` up to date.** Official numbers past its `checked` count that nobody has are counted against every side in Tests and ODIs, so marks drop out until somebody looks. For T20Is the page shows a warning.
+- **Retirements** aren't in our files. Men who haven't played the format for six months are listed apart.
+
+**Two programs.** `reach.py` starts from the box scores and the T20I archive, `reach_check.py` from Ask Cricket's tables and The Belt's list by number. Each makes the whole page and every row must agree. Elevens and catches have one source, which both read; `test_reach.py` holds a few known career totals against it.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/reach.py          # after ask_data.py; data/reach and the home picture
+python scripts/heavy.py --need 1.5 scripts/reach_check.py    # the second count
+python scripts/heavy.py --need 1.5 scripts/test_reach.py
+```
+
 ## The Race
 
 `race/`: careers run against each other. It counts and forecasts nothing. The rules are at the top of `scripts/race.py`: a match counts from the day it began, drawing level isn't enough to take the lead, and changes between two men count once both were a third of the way to the lower total.
@@ -2246,6 +2269,26 @@ python -m unittest discover -s scripts -p "test_order.py"
 python scripts/heavy.py --need 1 scripts/race.py           # after ask_data.py; data/race and the home picture
 python scripts/heavy.py --need 1.5 scripts/race_check.py   # the second count
 python scripts/heavy.py --need 1.5 scripts/test_race.py
+```
+
+## The Fortress: the longest runs, and every side's record at every ground
+
+`fortress/`: unbeaten and winning runs at home, away, anywhere and at one ground, who ended each, and which are still going. Tests, ODIs, T20Is (full members) and ten T20 leagues. The rules are at the top of `scripts/fortress.py`.
+
+- **Known records come out right:** 16 Test wins in a row (Australia, twice), 27 Tests unbeaten (West Indies, 1982 to 1984), 34 at Karachi (Pakistan), 31 at the Gabba (Australia), 21 ODI wins (Australia, 2003).
+- **How likely was it?** Only for ODIs and leagues, where Greatest Sides' odds passed their test. A run's chance is its matches' odds multiplied together. Australia's 21 ODI wins were a 1 in 280 run. South Africa's 17 in 2005 were 1 in 2,500, the least likely of all. Tests and T20Is failed that test, so they have counts alone, and the page says why.
+- **The odds hold inside a run.** After five ODI wins in a row they gave the side 65.4 in 100 and it won 65.3 (631 matches). In leagues it was 54.1 and 51.1 (317), within luck. So there's no sign of momentum.
+- **Long runs are bound to happen.** We replayed every ODI since 1980 by the odds 2,000 times. The longest run was 21 or more in 18 of 100 replays, and usually 17.
+- **It isn't what the ground did.** The Ground Report's finding stands: once strength is taken out, no ground can be shown to be worth more than another. The page says so beside its list of hardest grounds.
+
+**What is missing.** Every Test and ODI is counted. 387 T20Is have no result here, nearly all between smaller nations. The Syed Mushtaq Ali Trophy is left out, and the BPL before 2015: whole seasons aren't in our files, and Mumbai's "15 wins in a row" there was only that. Without that trophy the league odds are level with a plain Elo. `data/belt/added.json` has 219 matches as a result only. Where each was played was looked up one by one, and `data/fortress/places.json` has the web page beside every one. For 59 ODIs and 16 T20Is our files don't say which ground it was, so a run at one ground could be missing one.
+
+**Two programs.** `fortress_check.py` writes each side's matches as a word (`WWDL…`) and finds the runs by pattern. It agrees on all runs and ground records, and the weekly refresh stops if it doesn't. It takes the grounds' names from `fortress.py`, so those are checked by eye only.
+
+```sh
+python scripts/heavy.py --need 2 scripts/fortress.py         # after sides_data.py; about a minute
+python scripts/heavy.py scripts/fortress_check.py            # data/fortress/twice.json
+python scripts/test_fortress.py
 ```
 
 ## The Belt
