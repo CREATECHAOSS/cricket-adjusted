@@ -82,7 +82,7 @@
   <div class="hero-text">
     <h1>Cricket, adjusted</h1>
     <p>Who was really the best, who’s next, and what should they have done? Straight answers from every ball on record, and games to play with them.</p>
-    <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=e266d53c" data-pages="./data/page/search.json?v=d7262a3b"><label for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+    <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=32dd305d" data-pages="./data/page/search.json?v=afb42f0f"><label for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
     <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
   </div>
 </section>
@@ -154,8 +154,9 @@
     <span><b>Six Degrees of Bradman</b> <span>Join two men by the teammates between them, in as few steps as you can. A new pair a day.</span></span>
   </a>
   <section class="card past" id="past" aria-labelledby="past-day" hidden>
-    <p class="past-top"><b id="past-day"></b> <button type="button" id="past-more">Another</button></p>
-    <p id="past-text" role="status"></p>
+    <p class="past-top"><b id="past-day"></b></p>
+    <p id="past-text"></p>
+    <p><a href="today/">On This Day: more stories, and any date</a></p>
   </section>
   </div>
   <h3 class="home-h3">Famous last balls, in 3D</h3>
@@ -185,7 +186,7 @@
   </section>
   <section id="history" aria-labelledby="h-history">
     <h3 id="h-history">History</h3>
-    <ul><li><a href="sides/"><b>Greatest Sides</b></a> <span>Which side was the greatest?</span></li><li><a href="records/"><b>The Record Book</b></a> <span>Which records are freaks, and which fall next?</span></li><li><a href="lost-years/"><b>The Lost Years</b></a> <span>What did the war cost Bradman?</span></li><li><a href="museum/"><b>Walk through it in 3D</b></a> <span>A museum, a sky of players and a city of runs</span><small><a href="museum/">The Long Room</a> <a href="galaxy/">The Galaxy</a> <a href="skyline/">Skyline</a></small></li></ul>
+    <ul><li><a href="sides/"><b>Greatest Sides</b></a> <span>Which side was the greatest?</span></li><li><a href="records/"><b>The Record Book</b></a> <span>Which records are freaks, and which fall next?</span><small><a href="records/">The Record Book</a> <a href="today/">On This Day</a></small></li><li><a href="lost-years/"><b>The Lost Years</b></a> <span>What did the war cost Bradman?</span></li><li><a href="museum/"><b>Walk through it in 3D</b></a> <span>A museum, a sky of players and a city of runs</span><small><a href="museum/">The Long Room</a> <a href="galaxy/">The Galaxy</a> <a href="skyline/">Skyline</a></small></li></ul>
   </section>
   <section id="games" aria-labelledby="h-games">
     <h3 id="h-games">Games to play</h3>
@@ -197,8 +198,8 @@
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
   </footer>
 </main>
-<script>window.STADIUM = {"module": "assets/stadium.mjs?v=2c67852d", "trophy": "assets/trophy.mjs?v=b9230cc9", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/onthisday/{month}.json?v=6dc88725";</script>
+<script>window.STADIUM = {"module": "assets/stadium.mjs?v=2c67852d", "trophy": "assets/trophy.mjs?v=b9230cc9", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/today/{month}.json?v=00740835";</script>
 <script src="assets/stadium-panel.js?v=54472272"></script>
-<script src="assets/home.js?v=2614dc12"></script>
+<script src="assets/home.js?v=5fc36255"></script>
 </body>
 </html>

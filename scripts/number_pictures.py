@@ -247,9 +247,21 @@ def unfinished():
     return svg(parts)
 
 
+def today():
+    """Every date of the year as a square, brighter the more stories it has: a row a month."""
+    parts = []
+    for m in range(12):
+        d = read(f'data/today/{m + 1:02d}.json')
+        parts.append(text(40, 60 + m * 39, 'JFMAMJJASOND'[m], 22, SOFT))
+        for k in sorted(d['n']):
+            n = len(d['days'].get(k, []))
+            parts.append(f'<rect x="{80 + (int(k) - 1) * 27}" y="{40 + m * 39}" width="22" height="26" rx="4" fill="{PEACH if n else LINE}" opacity="{(1, .3, .45, .6, .8, 1)[n]}"/>')
+    return svg(parts)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('today', today)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
