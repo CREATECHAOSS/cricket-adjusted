@@ -23,6 +23,7 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 import json
+import pickle
 from pathlib import Path
 import sys
 import time
@@ -423,6 +424,7 @@ def main(argv=None):
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--backtest', type=int, metavar='SEASON')
     ap.add_argument('--out', type=Path, default=wb.ROOT / 'data' / 'draft' / 'profiles.json')
+    ap.add_argument('--model', type=Path, help='also leave the model here, for ball_matches.py')
     args = ap.parse_args(argv)
     if args.backtest and args.out == ap.get_default('out'):
         ap.error('--backtest needs its own --out')
@@ -436,6 +438,8 @@ def main(argv=None):
     season = args.backtest or int(year.max()) + 1
     train = year < season
     M = build(B, byes, train, season)
+    if args.model:
+        args.model.write_bytes(pickle.dumps(M))
     T = situation_tables(M)
     print(f'  a wicket costs {M["cost"]:.2f} runs; {time.perf_counter() - t0:.0f}s', flush=True)
 

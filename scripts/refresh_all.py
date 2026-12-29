@@ -18,7 +18,7 @@ its old date, and everything else is still published. Pages that report a finish
 not rebuilt at all: their verdicts belong to the matches they were tested on, and each shows the day its data ends.
 """
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import datetime
 from email.utils import parsedate_to_datetime
 import hashlib
@@ -28,6 +28,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from zipfile import ZIP_DEFLATED, ZipFile, is_zipfile
@@ -62,7 +63,8 @@ GROUPS = {   # what each group is made from; any change here rebuilds it
 BALLS = ['scripts/every_ball.py']
 LONGEST = 1500                     # seconds a step may take
 # Steps in order (a list is run side by side); tests to pass; files they write; scratch they leave; anything they are made from besides the groups.
-# page: its tests read the built page, so that is made first. needs: another page whose scratch it reads. every: days that must pass before it's rebuilt again, for a page that is big or slow and hardly moves.
+# Pages are made `--jobs` at a time, then the site once, then each page's tests. page: its tests read the built page. needs: another page whose scratch it reads; if that one fails, so does this.
+# after: another page whose published file it reads. last: once all the others are done and tested. every: days that must pass before it's rebuilt again, for a page that is big or slow and hardly moves.
 EXTRAS = {
     'wins': dict(steps=['scripts/wins_data.py', 'scripts/wins.py'], tests='scripts/test_wins.py', scratch='.refresh/wins',
                  writes=['data/wins/players.json', 'data/wins/years.json'], files=['data/baselines/wins_field.zip']),
@@ -90,13 +92,13 @@ EXTRAS = {
     'rain': dict(steps=['scripts/rain_data.py .refresh/rain', 'scripts/rain_real.py .refresh/rain .refresh/rain/real.json', 'scripts/rain_build.py .refresh/rain'],
                  tests='scripts/test_rain.py', scratch='.refresh/rain', writes=['data/rain/rain.json', 'data/home/rain.svg'],
                  files=['scripts/rain_rule.py', 'scripts/rain_dl.py', 'scripts/rain_test.py']),
-    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/one_clock.py start', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
+    'long-game': dict(steps=['scripts/long_game.py states', ['scripts/one_clock.py start', 'scripts/long_page.py people'], 'scripts/long_page.py new', 'scripts/long_page.py write'],      # new: only the years with something new, unless a Test was corrected
                       tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/start.json'], needs='sides',      # starts from The Ledger's odds
                       files=['scripts/long_model.py', 'scripts/one_clock.py', 'scripts/captain_model.py', 'scripts/ledger_model.py', 'data/long-game/clock.json', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
     'captains-call': dict(steps=['scripts/captain_page.py new'], tests='scripts/test_captains.py', scratch='.refresh/captain', needs='long-game',      # only the years since the last Test it has: the rest keep
                           writes=['data/captains-call/calls.json', 'data/home/captains-call.svg'],
                           files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/one_clock.py', 'data/long-game/clock.json', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
-    'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 around', 'scripts/great_model.py ODI around'], 'scripts/great_tests.py', 'scripts/great_build.py new'],
+    'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 new', 'scripts/great_model.py ODI new'], 'scripts/great_tests.py', 'scripts/great_build.py new'],
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game',                    # only new matches: every other chance would move a hair each week, 12 MB of them
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],
                      files=['scripts/rain_rule.py', 'scripts/great_nerve.py', 'scripts/tournaments.py']),
@@ -109,13 +111,13 @@ EXTRAS = {
     'selection': dict(steps=['scripts/sel_page.py weekly'], tests='scripts/test_selection.py', scratch='.refresh/selection', needs=('one-cricket', 'sides'),      # every man's figures; what they're worth: sel_page.py rating, by hand
                       writes=['data/selection/men.json', 'data/home/selection.svg'], page=True,
                       files=['scripts/sel_model.py', 'scripts/one_cricket_backtest.py', 'scripts/selection_best.js', 'assets/selection-core.js', 'data/selection/rating.json', 'data/draft/ipl_2027_squads.csv']),
-    'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
+    'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides', after='arms-race',      # freezes the next quarter when it's time, and marks what has settled
                    writes=['data/ledger/**/*.json'], files=['data/arms-race/seasons.json', 'scripts/ledger_model.py', 'scripts/sides.py']),
     'stories': dict(steps=['scripts/stories.py'], tests='scripts/test_stories.py', scratch='.refresh/stories', needs='wins', writes=['data/stories/??.json', 'data/stories/through.json'],      # the rule and its test: story_form.py, by hand
                     files=['scripts/story_form.py', 'scripts/story_rule.py', 'scripts/player_file.py', 'scripts/player_links.py', 'data/stories/form.json', 'data/bowler_styles.csv', 'assets/story-core.js']),
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
-    'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper',      # last: it quotes the pages above, old figures or new
+    'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper', last=True,      # it quotes the pages above, old figures or new
                   writes=['data/paper/*.json'], files=['scripts/player_links.py', 'scripts/records_gen.py', 'data/scout/scout.json', 'data/stat-machine/page.json', 'data/records/records.json'], page=True),
 }
 
@@ -302,6 +304,11 @@ def extra_hash(name, groups):
     return digest([f'{g}={groups[g]}' for g in sorted(groups)], BALLS + scripts_of(x) + [x['tests']] + x['files'])
 
 
+def wants(name, key='needs'):
+    n = EXTRAS[name].get(key) or ()                                            # one name, or several
+    return (n,) if isinstance(n, str) else tuple(n)
+
+
 def scripts_of(x):
     return list(dict.fromkeys(s.split()[0] for step in x['steps'] for s in ([step] if isinstance(step, str) else step)))
 
@@ -313,10 +320,10 @@ def due_extras(hashes, was, when, today, force=False):
         return not last or (today - datetime.date.fromisoformat(last)).days >= EXTRAS[x].get('every', 0)
     due = {x for x in EXTRAS if force or hashes[x] != was.get(x) and ready(x)}
     ask = list(due)
-    while ask:                                                                 # needs: one name, or several
-        n = EXTRAS[ask.pop()].get('needs') or ()
-        ask += (n,) if isinstance(n, str) else n
-        due.update((n,) if isinstance(n, str) else n)
+    while ask:
+        n = wants(ask.pop())
+        ask += n
+        due.update(n)
     return [x for x in EXTRAS if x in due]
 
 
@@ -342,13 +349,13 @@ def last_line(error):
 
 
 class Runner:
-    def __init__(self, work, repo=()):
-        self.repo, self.logs = repo, work / 'logs'
+    def __init__(self, work, repo=(), jobs=1):
+        self.repo, self.logs, self.jobs, self.free = repo, work / 'logs', jobs, threading.Semaphore(jobs)      # never more than `jobs` steps at once
         self.logs.mkdir(parents=True, exist_ok=True)
         self.times = []
         # Fixed thread and hash settings, so the same matches always give the same files.
         self.env = dict(os.environ, PYTHONUTF8='1', PYTHONHASHSEED='0', PYTHONDONTWRITEBYTECODE='1',
-                        OPENBLAS_NUM_THREADS='4', OMP_NUM_THREADS='4', MKL_NUM_THREADS='4')
+                        OPENBLAS_NUM_THREADS='2', OMP_NUM_THREADS='2', MKL_NUM_THREADS='2')
 
     def together(self, steps):
         """Steps that don't wait for each other, side by side."""
@@ -358,14 +365,15 @@ class Runner:
 
     def __call__(self, script, *args, name=None):
         name = name or Path(script).stem
-        t, log = time.perf_counter(), self.logs / f'{name}.log'
-        with open(log, 'w', encoding='utf-8') as out:
+        log = self.logs / f'{name}.log'
+        with self.free, open(log, 'w', encoding='utf-8') as out:
+            t = time.perf_counter()
             try:
                 code = subprocess.run([sys.executable, str(ROOT / script), *map(str, args)], cwd=ROOT, env=self.env, stdout=out,
                                       stderr=subprocess.STDOUT, timeout=LONGEST).returncode
             except subprocess.TimeoutExpired:                             # a step that hangs mustn't use up the month's minutes
                 code = f'stopped after {LONGEST // 60} minutes'
-        took = time.perf_counter() - t
+            took = time.perf_counter() - t
         self.times.append((name, took))
         print(f'  {name:18} {took:6.0f}s' + ('' if code == 0 else f'   FAILED (exit {code})'), flush=True)
         if code:
@@ -374,37 +382,82 @@ class Runner:
 
     def extras(self, todo, raw):
         """Rebuild the pages made from every ball, each on its own. Returns the ones that worked and a line for each that didn't."""
-        good, bad = [], []
         self.env['CRICKET_RAW'] = str(raw)
         if todo:
             try:
                 self(*BALLS)
             except RuntimeError as e:
                 return [], [f'{", ".join(todo)} not rebuilt, so still on the old matches: {last_line(e)}']
-        for name in todo:
+        why, notes = {}, []
+        for last in (False, True):
+            stage = [x for x in todo if bool(EXTRAS[x].get('last')) == last]
+            if stage:
+                self.stage(stage, why, notes)
+        return [x for x in todo if x not in why], [f'{x} not rebuilt, so still on the old matches: {why[x]}' for x in todo if x in why] + notes
+
+    def stage(self, names, why, notes):
+        """Every page's steps, `jobs` pages at a time, longest chain first; then the site once; then each page's tests. why: {page: what went wrong}, filled here."""
+        old, before = {}, look()
+
+        def back(name, error):
+            x, why[name] = EXTRAS[name], last_line(error)
+            for p in {q for w in x['writes'] for q in ROOT.glob(w)} - set(old.get(name, {})):
+                p.unlink()
+            for p, body in old.get(name, {}).items():
+                p.write_bytes(body)
+            shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # some tests look here, and would set new tables against the old files
+
+        def steps(name):
             x = EXTRAS[name]
-            files = [p for w in x['writes'] for p in sorted(ROOT.glob(w))]
-            old, before = {p: p.read_bytes() for p in files}, look()
             shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)         # nothing left over from another day's matches
             (ROOT / x['scratch']).mkdir(parents=True)
+            for step in x['steps']:
+                self(*step.split()) if isinstance(step, str) else self.together(step)
+
+        def lost(name):
+            return next((f'it needs {n}, which was not rebuilt' for n in wants(name) if n in why), None)
+
+        def behind(name):                                                  # how many pages wait in line for this one
+            return max((1 + behind(n) for n in names if name in wants(n) + wants(n, 'after')), default=0)
+
+        waiting, running, done = sorted(names, key=lambda n: -behind(n)), {}, set()
+        with ThreadPoolExecutor(self.jobs) as pool:
+            while waiting or running:
+                for name in list(waiting):
+                    if any(n in names and n not in done for n in wants(name) + wants(name, 'after')) or not lost(name) and len(running) >= self.jobs:
+                        continue
+                    waiting.remove(name)
+                    old[name] = {p: p.read_bytes() for w in EXTRAS[name]['writes'] for p in sorted(ROOT.glob(w))}
+                    if lost(name):
+                        back(name, lost(name))
+                        done.add(name)
+                    else:
+                        running[pool.submit(steps, name)] = name
+                for job in wait(running, return_when=FIRST_COMPLETED).done if running else ():
+                    name = running.pop(job)
+                    done.add(name)
+                    if isinstance(job.exception(), RuntimeError):
+                        back(name, job.exception())
+                    else:
+                        job.result()
+        stray = {p for p, v in look().items() if before.get(p) != v} - {p for n in names for w in EXTRAS[n]['writes'] for p in ROOT.glob(w)}
+        if stray:                                                          # it would not go back if its page failed
+            notes.append(f'A page\'s steps also wrote what EXTRAS doesn\'t list: {", ".join(sorted(p.name for p in stray))}')
+        site = None
+        if any(EXTRAS[n].get('page') and n not in why for n in names):
             try:
-                for step in x['steps']:
-                    self(*step.split()) if isinstance(step, str) else self.together(step)
-                stray = {p for p, v in look().items() if before.get(p) != v} - {p for w in x['writes'] for p in ROOT.glob(w)}
-                if x.get('page'):
-                    self('build.py', *self.repo)
-                self(x['tests'])
-                good.append(name)
-                if stray:                                                  # it would not go back if this page failed
-                    bad.append(f'{name} was rebuilt, but also wrote what EXTRAS doesn’t list: {", ".join(sorted(p.name for p in stray))}')
+                self('build.py', *self.repo)
             except RuntimeError as e:
-                for p in {q for w in x['writes'] for q in ROOT.glob(w)} - set(old):
-                    p.unlink()
-                for p, body in old.items():
-                    p.write_bytes(body)
-                shutil.rmtree(ROOT / x['scratch'], ignore_errors=True)     # some tests look here, and would set new tables against the old files
-                bad.append(f'{name} not rebuilt, so still on the old matches: {last_line(e)}')
-        return good, bad
+                site = e
+        for name in names:
+            if name in why:
+                continue
+            try:
+                if lost(name) or site and EXTRAS[name].get('page'):
+                    raise RuntimeError(lost(name) or site)
+                self(EXTRAS[name]['tests'])
+            except RuntimeError as e:
+                back(name, e)
 
     def notes(self):
         return [line.strip() for name, _ in self.times for line in
@@ -443,8 +496,8 @@ def rebuild(todo, raw, scratch, run, jobs, extras=()):
 
     def do_leagues():
         run('scripts/t20_global_ridge.py', '--raw-dir', raw, '--workers', 2, '--export')   # checked against wb_ml_IPL.json
-        run('scripts/draft_profiles.py', '--raw-dir', raw)                             # checked against t20_global.json
-        run('scripts/ball_matches.py', '--raw-dir', raw)
+        run('scripts/draft_profiles.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle')      # checked against t20_global.json
+        run('scripts/ball_matches.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle')
         run('scripts/last_over.py')                                                    # ball_matches' matches
 
     def white_then_leagues():
@@ -527,7 +580,7 @@ def main(argv=None):
     ap.add_argument('--local', type=Path, metavar='DIR', help='use the ZIPs in DIR instead of downloading')
     ap.add_argument('--force', action='store_true', help='rebuild every group even if nothing changed')
     ap.add_argument('--allow-fewer', action='store_true', help='go on when an archive holds fewer matches than are published')
-    ap.add_argument('--jobs', type=int, default=1, choices=(1, 2), help='2 = Tests beside white-ball (needs about 6 GB free)')
+    ap.add_argument('--jobs', type=int, default=1, choices=(1, 2), help='steps at once. 2 needs about 6 GB free')
     ap.add_argument('--workdir', type=Path, default=ROOT / '.refresh')
     ap.add_argument('--repo', default=os.environ.get('GITHUB_REPOSITORY', 'CREATECHAOSS/cricket-adjusted'), help='owner/name for page links')
     a = ap.parse_args(argv)
@@ -578,7 +631,7 @@ def main(argv=None):
     for p in keep:
         (backup / p.relative_to(ROOT)).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, backup / p.relative_to(ROOT))
-    run = Runner(work, [a.repo])
+    run = Runner(work, [a.repo], a.jobs)
     try:
         good, failed = rebuild(todo, raw, scratch, run, a.jobs, due)
         now = published(read_disk)

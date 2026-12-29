@@ -16,6 +16,7 @@ before it. A | starts a new over, because umpires now and then allow five balls 
 """
 import argparse
 import json
+import pickle
 import time
 from collections import defaultdict
 from pathlib import Path
@@ -75,6 +76,7 @@ def main(argv=None):
     ap.add_argument('--cache-dir', type=Path, default=None)
     ap.add_argument('--workers', type=int, default=2)
     ap.add_argument('--wp', type=Path, help="also write the WPA model's win probabilities here, for replay_check.js")
+    ap.add_argument('--model', type=Path, help='the same model as draft_profiles.py --model left it a moment ago, instead of building it again')
     args = ap.parse_args(argv)
     t0 = time.perf_counter()
     source = args.raw_dir / wpa.ZIPS['IPL']
@@ -91,7 +93,7 @@ def main(argv=None):
     B = tg.load_all(args.raw_dir, args.cache_dir, args.workers)
     byes, stumped, _ = dp.extras_and_keepers(args.raw_dir)
     last = int(max(m['year'] for m in B.matches))
-    M = dp.build(B, byes, np.ones(len(B.matches), bool), last + 1)
+    M = pickle.loads(args.model.read_bytes()) if args.model else dp.build(B, byes, np.ones(len(B.matches), bool), last + 1)
     ipl = {m['id']: m for m in B.matches if m['league'] == 0}
     print(f'Players rated: {time.perf_counter() - t0:.0f}s', flush=True)
 

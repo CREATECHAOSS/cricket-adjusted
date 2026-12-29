@@ -68,12 +68,13 @@ so they filter by team, era and minimums only.
 pip install -r requirements-refresh.txt
 python -m playwright install chromium   # once, for the browser check
 python scripts/refresh_all.py --dry-run # what is new? changes nothing in the repo
-python scripts/refresh_all.py           # about 40 minutes (50 every fourth week), 4 GB of memory
+python scripts/refresh_all.py           # about an hour, 4 GB of memory; with --jobs 2 (as GitHub runs it) under half that, 6 GB
 python scripts/verify_refresh.py
 ```
 
 - **`refresh_all.py`** downloads Cricsheet's 14 ZIPs into `.refresh/` (git-ignored), rebuilds the groups whose matches, scripts or baselines changed (Tests, white-ball, leagues), runs `build.py`, and prints the matches added and any new bowler without a bowling style. It stops before touching anything if an archive holds fewer matches than are published, and puts every file back if a script fails. `--local DIR` uses ZIPs you already have.
-- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday.
+- **The player pages** made from every ball come after the groups: `EXTRAS` in `refresh_all.py` lists each page's steps, tests and files. Weekly runs use the settings chosen when the page was built and never write its published test results (`check.json` and the like). Each page stands alone: if a step or its tests fail, its old files go back, it keeps its old date, the other pages are still published, and the commit message says which one was left behind and why. It is tried again the next Monday. A page made from another's files goes back with it. With `--jobs 2` two pages are made at a time, the site is built once, and then each page is tested; The Monday Paper comes after all of that.
+- **Minutes.** A private repo's machine has two processors and 8 GB, and its minutes are counted. So the slow models work out only what is new: `long_page.py new` and `great_model.py ... new` read the years with a match the page hasn't got (or, in a Test, one Cricsheet has since corrected), and `ball_matches.py` takes the player model `draft_profiles.py` has just made. A change to one of those models needs a full run by hand: `long_page.py balls` then `write`, `great_model.py T20 around` (and `ODI`) then `great_build.py`.
 
   | Page | How often | Why |
   |---|---|---|
@@ -81,7 +82,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
   | Ask Cricket | every Monday | a minute, and a question about this month should have this month's matches |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
-  | The Long Game | every Monday there are new matches | adds the new Tests, each starting from The Ledger's odds. What the model learnt and what the tests found are read from `clock.json` and `frozen.json` |
+  | The Long Game | every Monday there are new matches | reads this year's Tests, and any other that is new or corrected, each starting from The Ledger's odds; finished years stay as published. What the model learnt and what the tests found are read from `clock.json` and `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
   | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
   | The Greatest Matches | every Monday there are new matches | adds the new matches only. The rest keep the chances they were published with, which would all move a hair each time: 12 MB of them. Build it whole by hand (`great_build.py`) when the model changes |

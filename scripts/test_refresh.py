@@ -125,9 +125,9 @@ class Extras(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
 
-    def run_all(self):
+    def run_all(self, jobs=2):
         with mock.patch('builtins.print'):
-            return ra.Runner(self.root / '.refresh').extras(list(ra.EXTRAS), 'zips')
+            return ra.Runner(self.root / '.refresh', jobs=jobs).extras(list(ra.EXTRAS), 'zips')
 
     def test_a_page_that_fails_goes_back_and_the_rest_go_on(self):
         good, bad = self.run_all()
@@ -146,11 +146,27 @@ class Extras(unittest.TestCase):
             good, bad = self.run_all()
         self.assertEqual(good, ['good'])
         self.assertIn('breaks.py failed (exit stopped after 0 minutes)', self.logs(bad, 'breaks'))
-        self.assertIn('good-more.json', self.logs(bad, 'good '))
+        self.assertIn('good-more.json', self.logs(bad, 'A page'))
 
     @staticmethod
     def logs(bad, name):
         return next(b for b in bad if b.startswith(name))
+
+    def test_what_needs_a_failed_page_goes_back_with_it(self):
+        copy = lambda n: "from pathlib import Path; Path('data/{0}.json').write_text(Path('data/{1}.json').read_text())".format(*n)
+        for n in (('child', 'fails'), ('reader', 'good')):
+            (self.root / 'data' / f'{n[0]}.json').write_text('old')
+            (self.root / f'{n[0]}.py').write_text(copy(n))
+            (self.root / f'test_{n[0]}.py').write_text('')
+            ra.EXTRAS[n[0]] = dict(steps=[f'{n[0]}.py'], tests=f'test_{n[0]}.py', scratch=f'.refresh/{n[0]}', writes=[f'data/{n[0]}.json'], files=[])
+        ra.EXTRAS['child']['needs'], ra.EXTRAS['reader']['after'] = 'fails', ('good', 'breaks')
+        ra.EXTRAS['orphan'] = dict(ra.EXTRAS['child'], needs='breaks', last=True)
+        for jobs in (1, 2):
+            good, bad = self.run_all(jobs)
+            self.assertEqual(good, ['good', 'reader'])                                   # reader waits for breaks, but doesn't need it
+            self.assertEqual([b.split()[0] for b in bad], ['breaks', 'fails', 'child', 'orphan'])
+            self.assertIn('needs fails', self.logs(bad, 'child'))
+            self.assertEqual([(self.root / f'data/{n}.json').read_text() for n in ('child', 'reader')], ['old', 'new'])
 
     def test_without_the_balls_nothing_is_touched(self):
         (self.root / 'balls.py').write_text("raise SystemExit('a bad archive')")

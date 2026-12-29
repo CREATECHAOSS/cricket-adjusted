@@ -59,6 +59,7 @@ def finish(d, mix=1., balls=None):
 
 
 if __name__ == '__main__':
-    d = finish(read())
+    b = read()
+    d = finish(b[b.a.notna()], balls=b)                      # after long_page.py new, only the years with something new have odds
     d.to_parquet(OUT / 'TEST_p.parquet')
     print(d.mid.nunique(), 'Tests,', len(d), 'balls')

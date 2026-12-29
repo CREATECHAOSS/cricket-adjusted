@@ -28,7 +28,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 75    # about 35 on a private repo's two processors; one that hangs mustn't use up the month
     env:
       PYTHONUTF8: '1'
       FORCE: ${{ inputs.force && '--force' || '' }}
