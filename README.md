@@ -15,6 +15,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **Six Degrees of Bradman** (`degrees/`): any two men who played international cricket, joined by the shortest chain of teammates, with the match for every link; opponents too at a switch. The real centre of cricket, the longest chain, and a new pair to join every day.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
@@ -211,6 +212,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
@@ -680,6 +682,16 @@ python scripts/heavy.py scripts/paper.py weekly        # one new issue, if there
 python scripts/heavy.py scripts/paper_check.py all     # every issue: true on the day they were made, before the pages moved on
 python scripts/test_paper.py
 ```
+
+### Six Degrees of Bradman
+
+`degrees/` joins any two men by the shortest chain of men who shared a side in a Test, ODI or T20 international. It is counting, not a forecast.
+
+- **The teams.** Scorecards to March 2024 for Tests and ODIs, Cricsheet since, and Cricsheet for T20 internationals, with the Afghanistan matches it withholds. By the official match numbers 7 Tests, 21 ODIs and 557 T20 internationals are missing, mostly between smaller sides. A team is the eleven named, and a substitute who batted or bowled.
+- **One ID per man.** Scorecard and Cricsheet IDs are joined by figures, then by name; seven men are joined by hand. A wrong join is a false bridge between countries, so a man of two countries is split if he goes back to the first, or turns up for a smaller side within two and a half years. Twelve IDs were. Three men who really went back are kept whole.
+- **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,125 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
+- **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
+- **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,125 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
 
 ### Higher or Lower
 
