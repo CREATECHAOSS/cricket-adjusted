@@ -108,7 +108,7 @@
 
   // ---------------------------------------------------------------- the match
   const name = (i) => M.names[i], runs = (n) => C.many(Math.abs(Math.round(n)), 'run');
-  const odds = (rows) => `<dl class="wa-odds">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${C.pct(v)}</dd></div>`).join('')}</dl><div class="wa-bar" aria-hidden="true">${rows.map(([, v, c]) => `<i style="--c:${c};flex:${Math.max(.0001, v)} 1 0"></i>`).join('')}</div>`;
+  const odds = (rows) => `<dl class="wa-odds">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${C.pct(v).replace('under ', '&lt;').replace('over ', '&gt;')}</dd></div>`).join('')}</dl><div class="wa-bar" aria-hidden="true">${rows.map(([, v, c]) => `<i style="--c:${c};flex:${Math.max(.0001, v)} 1 0"></i>`).join('')}</div>`;
   const HUE = ['var(--accent)', 'var(--series-2)', 'var(--cds-chart-muted)'];
   const three = (p, s) => (s.bat ? [p.bowl, p.bat] : [p.bat, p.bowl]);
 
@@ -213,7 +213,7 @@
   }
 
   const WORD = { W: 'W', x: '+1', m: 'maiden', 0: '•' };
-  const KEYS = [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['6', '6'], ['x', 'Wide or no-ball', 'is-word'], ['m', 'Maiden over', 'is-word'], ['W', 'Wicket', 'is-wicket'], ['u', 'Undo', 'is-word']];
+  const KEYS = [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['6', '6'], ['x', 'Wide or no‑ball', 'is-word'], ['m', 'Maiden over', 'is-word'], ['W', 'Wicket', 'is-wicket'], ['u', 'Undo', 'is-word']];
   function pad(s, end) {
     const test = s.f === 'TEST', turn = $('wa-turn');
     $('wa-pad').hidden = false;

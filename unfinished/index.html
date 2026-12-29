@@ -58,9 +58,9 @@
     <summary>Matches</summary>
     <div>
       <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
-      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../watch/">Watching a match now?</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
-      <a href="../captains-call/" data-in>The captain’s call <small>Declare or bat on? Who’d have won the draws?</small></a>
-      <p class="nav-sub"><a href="../captains-call/">Declarations</a> <a href="../unfinished/" aria-current="page">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/" data-in>While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/" aria-current="page">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
       <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
       <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
       <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
@@ -93,7 +93,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/">Declarations</a><a href="../unfinished/" aria-current="page">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
+<nav class="sisters" aria-label="While you watch"><a href="../watch/">The Second Screen</a><a href="../captains-call/">Declarations</a><a href="../unfinished/" aria-current="page">Drawn Tests</a><a href="../rain/">Rain targets</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
