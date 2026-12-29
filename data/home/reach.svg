@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#16234a"/><stop offset="1" stop-color="#0a1024"/></linearGradient></defs><rect width="960" height="540" fill="url(#g)"/>
+<path d="M800 50V470" stroke="#8fa6d8" stroke-width="3" stroke-dasharray="8 8"/>
+<rect x="60" y="92" width="729" height="26" rx="5" fill="#ffb27a"/>
+<text x="60" y="80" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">Tony de Zorzi</text>
+<text x="815" y="114" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">1,000</text>
+<rect x="60" y="176" width="728" height="26" rx="5" fill="#ffb27a"/>
+<text x="60" y="164" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">DG Bedingham</text>
+<text x="815" y="198" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">1,000</text>
+<rect x="60" y="260" width="722" height="26" rx="5" fill="#ffb27a"/>
+<text x="60" y="248" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">Shan Masood</text>
+<text x="815" y="282" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">3,000</text>
+<rect x="60" y="344" width="680" height="26" rx="5" fill="#ffb27a"/>
+<text x="60" y="332" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">Washington Sundar</text>
+<text x="815" y="366" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">1,000</text>
+<rect x="60" y="428" width="714" height="26" rx="5" fill="#ffb27a"/>
+<text x="60" y="416" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">Daryl Mitchell</text>
+<text x="815" y="450" font-size="26" font-weight="600" fill="#ffffff" text-anchor="start">3,000</text>
+</svg>
