@@ -27,6 +27,7 @@ CARDS = {
     'today': ('today/', 'What happened on your birthday?', 'The best that cricket has from every date of the year, back to 1877.', '1 4 W • 6 1'),
     '150': ('150/', '150 years of Test cricket', 'What changed most, decade by decade, with one match, one man and one number from each.', '1 8 7 7 • W'),
     'unfinished': ('unfinished/', 'Who would have won the drawn Tests?', 'Every drawn Test since 1877, played on until somebody wins.', '• • • W • •'),
+    'against-all-odds': ('against-all-odds/', 'What’s the least likely thing anyone has done?', 'The freak innings and spells, and any player’s own most unlikely day.', '• • • • 1 •'),
     'turning': ('turning/', 'Which ball changed cricket most?', 'The balls that moved a title most, and what if they’d gone another way.', 'W 6 • 6 W W'),
     'wtc': ('wtc/', 'Who will play for the Test Championship?', 'Every side’s chance of the 2027 final. Set the results and see it change.', '• 4 • W 1 •'),
     'paper': ('paper/', 'The week in cricket, by the numbers', 'The match of the week, the upsets, and our forecasts marked right or wrong.', '1 • 4 W 6 •'),

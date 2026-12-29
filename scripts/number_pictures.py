@@ -272,9 +272,17 @@ def one_fifty():
     return svg(parts + [text(x(t), 520, t, 22, anchor='middle') for t in (1900, 1950, 2000)])
 
 
+def against_all_odds():
+    """A thousand days, and the one that shouldn't have been."""
+    at = [(70 + 21 * i, 25 + 21 * j) for j in range(24) for i in range(42)][:1000]
+    lit = at[16 * 42 + 27]
+    dull = ''.join(f'M{x} {y}h0' for x, y in at if (x, y) != lit)
+    return svg([f'<path d="{dull}" stroke="{SOFT}" stroke-width="7" stroke-linecap="round" opacity=".45"/>', dot(*lit, 17, PEACH)])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('150', one_fifty), ('today', today)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('150', one_fifty), ('today', today), ('against-all-odds', against_all_odds)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

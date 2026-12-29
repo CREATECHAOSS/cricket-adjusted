@@ -42,6 +42,7 @@ def facts():
     out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
+    out['against-all-odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -1004,6 +1005,61 @@ def unfinished_page(body, repo):
 """
 
 
+def odds_words(p, c):
+    """Against All Odds' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    L, F, R = p['lists'], p['facts'], c['res']
+    form = dict(TEST='Tests', ODI='ODIs', T20I='T20 internationals', LEAGUE='T20 leagues')
+    job = dict(bat='innings', bowl='spells', both='bat and ball')
+    name = lambda k: f"{form[k.split('_')[0]]}, {job[k.split('_')[1]]}"
+    come = lambda x: f"{x['came']:,} ({x['due']:,.0f})"
+    assert sorted(c['out']) == ['LEAGUE both', 'T20I both'] and L['TEST_bat']['came'] > 1.4 * L['TEST_bat']['due'] and L['ODI_bat']['came'] > 1.2 * L['ODI_bat']['due']
+    assert F['rarer'] < 20 and p['lists']['TEST_bat']['rows'][0][0] == 'Tip Foster' and 1.15 < R['ODI bat']['honest']['100']['ratio'] < 1.25
+    many = sum(L[k]['days'] for k in L if not k.endswith('both'))
+    return {
+        'LEDE': f"Trent Bridge, 2013. Ashton Agar, 19 and on debut, comes in last and makes 98. Men in his place usually made about 5. We asked how likely a day like that was for the man who had it, and did the same for {many:,} innings and spells.",
+        'LISTS': f"A last man’s 98 can beat a great’s 200. Of the {F['doubles']} double hundreds in these Tests, our model puts only {F['rarer']} ahead of Agar’s day. Half of all hundreds were 1 in {F['hundreds']} days or likelier for the man who made them, and half of all double hundreds 1 in {F['usual']} or likelier.",
+        'LUCK': f"So much cricket is played that freak days have to happen, and most lists hold about as many as they should. In Test batting, luck alone should give about {L['TEST_bat']['due']:.0f} innings rarer than 1 in {L['TEST_bat']['cap']:,}, and there were {L['TEST_bat']['came']}. Batters in Tests and ODIs have beaten the odds a bit more often than they should, so our longest odds there are a little too long.",
+        'LUCK_ROWS': ''.join(f'<tr><th scope="row">{name(k)}</th><td>1 in {v["cap"]:,}</td><td class="is-n">{v["days"]:,}</td><td class="is-n">{v["due"]:.0f}</td><td class="is-n">{v["came"]}</td></tr>' for k, v in L.items()),
+        'TEST': "We wrote the test down first. Each year was read by a model that knew only the years before it. We settled the method on even years, then marked the odd years once. Rare days came about as often as we said, by place in the order and by era, and our odds beat a plain spread around each man’s own average in all four formats, for batting and for bowling.",
+        'ROWS': ''.join(f'<tr><th scope="row">{name(k.replace(" ", "_"))}</th>' + ''.join(f'<td class="is-n">{come(m["honest"][n])}</td>' for n in ('10', '100', '1000')) + '</tr>' for k, m in R.items() if k not in c['out']),
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            '<b>Bat and ball in T20s failed.</b> Days good with both came less often than we said, so those formats have none.',
+            '<b>We stop where the test stops.</b> “Rarer than 1 in 5,000” means just that. Our model has a longer number for Tip Foster’s 287 on debut in 1903, but nobody could check it.',
+            'The odds know a man’s record so far, lately and in all, his usual place in the order, the other side’s record, and what men in that place were making. They don’t know the pitch, the weather or the size of the ground.',
+            'His place that day is the one thing we take from the match itself. Without it we couldn’t say what a man on debut was picked for.',
+            'An innings is judged by its runs and a spell by its wickets, then by the runs it cost. How fast he scored, or who won, doesn’t count.',
+            'For a day with bat and ball, both halves had to be 1 in 5 days or rarer for him.',
+            f"There has to be a past to learn from, so Test innings start in {L['TEST_bat']['first']}, ODIs in {L['ODI_bat']['first']} and T20s in {L['T20I_bat']['first']}. T20 internationals are those between the leading nations, and the leagues are the IPL and ten others.")),
+    }
+
+
+def odds_page(body, repo):
+    """Against All Odds: assets/odds.js draws data/odds/ (scripts/odds_page.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/odds.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = odds_words(*(json.load(open(f'data/odds/{k}.json', encoding='utf-8')) for k in ('page', 'check')))
+    body = re.sub(r'\{\{AO_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Against All Odds: the least likely days in cricket</title>
+<meta name="description" content="How likely was that innings, for the man who played it? The least likely innings, spells and matches in men’s cricket, and any player’s own.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ODDS = {{page: '../data/odds/page.json?v={ver("data/odds/page.json")}', men: '../data/odds/men.json?v={ver("data/odds/men.json")}', shards: '../data/odds/men/'}};</script>
+</head>
+<body>
+{nav_html('against-all-odds')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['against-all-odds'])}
+</main>
+</body>
+</html>
+"""
+
+
 def collapse_page(body, repo):
     """The Collapse: assets/collapse.js draws data/collapse/ (scripts/collapse_page.py, by hand)."""
     for asset in ('assets/theme.css', 'assets/collapse.js'):
@@ -1906,6 +1962,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('against-all-odds', exist_ok=True)
+    y = odds_page(open('src/odds_page.html', encoding='utf-8').read(), repo)
+    open('against-all-odds/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
