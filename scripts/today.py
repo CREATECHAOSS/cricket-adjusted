@@ -108,7 +108,7 @@ class Files:
         self.test, self.odi = load('tests/hist_tests_box.json'), load('white-ball/hist_odi_box.json')
         self.great = load('greatest-matches/index.json')
         self.head = {c: heads(c) for c in ('ODI', 'T20I', 'IPL')}
-        self.oneday = {(i['dates'][0], *sorted(i['teams'])) for i in self.head['ODI'].values() if len(i['dates']) == 1}
+        self.oneday = {(i['dates'][0], *sorted(i['teams'])) for n, i in self.head['ODI'].items() if len(i['dates']) == 1 and n[:4] != 'sup_'}      # our own file gives a first day only
         self.odi_end = {(r['Match Date'], *sorted((r['Team1 Name'], r['Team2 Name']))): tidy(r['Match Result Text']) for r in table('kaggle_odis', 'odi_Matches_Data.csv')}
         for i in self.head['ODI'].values():
             self.odi_end.setdefault((i['dates'][0], *sorted(i['teams'])), ended(i))
