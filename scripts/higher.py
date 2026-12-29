@@ -324,7 +324,7 @@ def collapses():
 def myths():
     claims, out = {c['id']: c for c in read('myths/results')['claims']}, {}
     where = {'TEST': 'in Tests', 'ODI': 'in ODIs', 'T20': 'in T20s'}
-    for key, ask, words, unit, more, less in (('wicket', 'When is a wicket likelier, for the men and the match?', WICKET, 'wkt', '{:.0f}% likelier than expected', '{:.0f}% less likely than expected'),
+    for key, ask, words, unit, more, less in (('wicket', 'When does a wicket come more often than the two men’s records suggest?', WICKET, 'wkt', '{:.0f}% likelier than expected', '{:.0f}% less likely than expected'),
                                               ('edge', 'Which lifts a side’s chance of winning more?', CHANCE, 'win', '{:.1f} points better', '{:.1f} points worse')):
         facts = []
         for i, (name, said) in words.items():
