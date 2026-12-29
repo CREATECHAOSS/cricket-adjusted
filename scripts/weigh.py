@@ -25,7 +25,7 @@ FIRST = {                                               # page: what its scripts
     'leagues': ['data/leagues/t20_global.json'], 'ledger': ['data/ledger/ledger.json', 'data/ledger/frozen/2027Q1-matches.json', 'data/ledger/frozen/2027Q1-men.json'],
     'long-game': ['data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/2019.json'], 'lost-years': ['data/lost-years/lost.json', 'data/lost-years/top.json'],
     'museum': ['data/museum/museum.json', 'data/museum/walls.json', THREE, 'assets/museum-build.js', 'assets/museum-scene.js'],
-    'higher': ['data/higher/days.json'], 'mystery': ['data/page/mystery.json', 'data/mystery/answers.json'], 'myths': ['data/myths/results.json'], 'one-cricket': ['data/one-cricket/bowlers.json'],
+    'degrees': ['data/degrees/web.bin'], 'higher': ['data/higher/days.json'], 'mystery': ['data/page/mystery.json', 'data/mystery/answers.json'], 'myths': ['data/myths/results.json'], 'one-cricket': ['data/one-cricket/bowlers.json'],
     'echoes': ['data/echoes/T20.json'], 'rivalry': ['data/rivalry/TEST.json', 'data/rivalry/met-TEST.json'], 'greatest': ['data/greatest/men.json', 'data/greatest/page.json'], 'unfinished': ['data/unfinished/page.json'], 'turning': ['data/turning/page.json', 'data/turning/balls.json'],
     'rain': ['data/rain/rain.json'], 'records': ['data/records/records.json'], 'replay': ['data/replay/matches.json'], 'scout': ['data/scout/scout.json'],
     'selectors': ['data/selectors/page.json', 'data/selectors/players.json', 'data/selectors/ODI-India.json'], 'sides': ['data/sides/odi.json', 'data/sides/leagues.json', 'data/sides/check.json'],

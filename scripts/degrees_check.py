@@ -1,6 +1,6 @@
 """A second look at Six Degrees, by a program that shares no code with the page.
 
-    python scripts/heavy.py --need 2 scripts/degrees_check.py RAW          # after degrees_find.js; writes data/degrees/check.json, and stops if anything differs
+    python scripts/heavy.py --need 2 scripts/degrees_check.py [RAW]        # after degrees_find.js; writes data/degrees/check.json, and stops if anything differs
 
 1. Distances. The page walks from man to man; this multiplies tables of who played with whom. Every man's average, his furthest and how many he reaches must agree, both ways
    of counting and without the World, Asia and Africa XIs.
@@ -19,6 +19,9 @@ import zipfile
 
 import numpy as np
 import scipy.sparse as sp
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import every_ball  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = ROOT / '.refresh' / 'degrees'
@@ -103,7 +106,7 @@ def named(name, team):
 
 
 def main():
-    raw = Path(sys.argv[1])
+    raw = Path(sys.argv[1]) if len(sys.argv) > 1 else every_ball.root()
     rows = json.loads((WORK / 'table.json').read_text(encoding='utf-8'))['rows']
     order = {p: i for i, p in enumerate(dict.fromkeys(p for r in rows for p in r[7] + r[8]))}
     theirs, out = json.loads((WORK / 'far.json').read_text(encoding='utf-8')), {'men': len(order)}

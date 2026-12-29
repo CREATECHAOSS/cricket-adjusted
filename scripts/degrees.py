@@ -1,6 +1,7 @@
 """Packs the table for the page: every team in every men's international, in one small file the browser unpacks and searches by itself.
 
-    python scripts/degrees.py          # .refresh/degrees/table.json -> data/degrees/web.bin, and new days for the daily puzzle in data/degrees/days.json
+    python scripts/degrees.py          # .refresh/degrees/table.json -> data/degrees/web.bin, new days for the daily puzzle in data/degrees/days.json,
+                                       # and, through degrees_find.js, the findings in data/degrees/page.json
 
 web.bin is gzipped: four bytes giving the length of a JSON head, the head, then two streams of bytes. assets/degrees-core.js unpacks it.
   head     names (men in the order they first appear), page (the address of a man's own page, 1 if it's his name in plain letters, 0 if he has none), sides,
@@ -16,6 +17,7 @@ from datetime import date, timedelta
 from pathlib import Path
 import random
 import re
+import subprocess
 import sys
 import unicodedata
 
@@ -139,6 +141,7 @@ def main():
     out = gzip.compress(raw, 9, mtime=0)
     (OUT / 'web.bin').write_bytes(out)
     print(len(names), 'men', len(rows), 'matches', len(raw) // 1024, 'KB', len(out) // 1024, 'KB packed', len(days['pairs']), 'days')
+    subprocess.run(['node', str(ROOT / 'scripts/degrees_find.js')], check=True, stdout=subprocess.DEVNULL)          # and what it says
 
 
 if __name__ == '__main__':

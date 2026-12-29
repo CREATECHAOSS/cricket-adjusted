@@ -1,6 +1,6 @@
 """Who played with whom: every team in every men's Test, ODI and T20 international on file, one ID per man. For Six Degrees of Bradman.
 
-    python scripts/heavy.py scripts/degrees_data.py RAW          # RAW: the folder with Cricsheet's zips (and supplemental/). Writes .refresh/degrees/table.json
+    python scripts/heavy.py scripts/degrees_data.py [RAW]        # RAW: the folder with Cricsheet's zips and supplemental/ (or CRICKET_RAW). Writes .refresh/degrees/table.json
 
 Tests from 1877 and ODIs from 1971 come from the scorecards in data/baselines (complete to March 2024), and Cricsheet's files since. T20 internationals are all
 Cricsheet's, with the Afghanistan matches it withholds. A man's Cricsheet ID and his scorecard ID are joined by his figures and then by his name, as on the
@@ -20,6 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import FULL_MEMBERS, link_by_name, matches, named  # noqa: E402
+import every_ball  # noqa: E402
 import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
 
@@ -80,7 +81,7 @@ def two_men(runs):
 
 
 def main():
-    raw = Path(sys.argv[1])
+    raw = Path(sys.argv[1]) if len(sys.argv) > 1 else every_ball.root()
     OUT.mkdir(parents=True, exist_ok=True)
     cards = pd.read_csv(ROOT / 'data/baselines/wins_field.zip', usecols=['fmt', 'match', 'side', 'player'])
     rows, link, knames, cnames, K, C, pairs_all, days, report = [], {}, {}, {}, [], [], {}, {}, {}
