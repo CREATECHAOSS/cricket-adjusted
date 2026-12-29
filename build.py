@@ -45,6 +45,7 @@ def facts():
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
+    out['race'] = dict(last=str(datetime.date.fromordinal(max(json.load(open(f'data/race/{f}-bat.json', encoding='utf-8'))['last'] for f in ('TEST', 'ODI', 'T20I')) + datetime.date(1820, 1, 1).toordinal())))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -53,6 +54,7 @@ def facts():
     out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
     out['your_age'] = dict(last=json.load(open('data/your-age/men.json', encoding='utf-8'))['through'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['grid'] = dict(last=json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
@@ -757,6 +759,37 @@ def degrees_page(body, repo):
 """
 
 
+def grid_page(body, repo):
+    """The Grid: assets/grid.js plays it, from data/grid/ (scripts/grid.py, grid_days.js)."""
+    for asset in ('assets/theme.css', 'assets/grid-core.js', 'assets/grid.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    core = open('assets/grid-core.js', encoding='utf-8').read()
+    c, last = json.load(open('data/grid/twice.json', encoding='utf-8')), datetime.date.fromisoformat(json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
+    fewest, known = re.search(r'FEWEST = (\d+), KNOWN = (\d+)', core).groups()
+    say = {'THROUGH': f'{last.day} {last:%B %Y}', 'MEN': f"{c['men']:,}", 'MARKS': f"{c['marks']:,}", 'FEWEST': fewest, 'KNOWN': known, **{k: f"{n:,}" for k, n in c['missing'].items()}}
+    body = re.sub(r'\{\{GR_(\w+)\}\}', lambda x: say[x[1]], body)
+    data = [f'../data/grid/{f}.json?v=' + ver(f'data/grid/{f}.json') for f in ('men', 'days')]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grid: a daily cricket puzzle</title>
+<meta name="description" content="Nine squares, nine guesses. Name a cricketer who fits each row and column. The same grid for everyone, new every day, and as many more as you like.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GRID = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('grid')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['grid'])}
+</main>
+</body>
+</html>
+"""
+
+
 def higher_page(body, repo):
     """Higher or Lower: assets/higher.js unpacks the questions scripts/higher.py drew."""
     for asset in ('assets/theme.css', 'assets/higher-core.js', 'assets/higher.js'):
@@ -981,6 +1014,36 @@ def unfinished_words(p, c):
             f"In {sum(r[6] < 2 for r in R)} of these Tests hardly half the match was played. There the chances lean on who was stronger.",
             f"Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them {100 - durban[10]:.0f}% to have won.")),
     }
+
+
+def race_page(body, repo):
+    """The Race: assets/race.js draws data/race/*.json (scripts/race.py)."""
+    for asset in ('assets/theme.css', 'assets/race.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    from race import ENOUGH
+    said = [f'{ENOUGH[f, "bat"]:,} runs or {ENOUGH[f, "bowl"]} wickets in {n}' for f, n in (('TEST', 'Tests'), ('T20I', 'T20Is'))]
+    assert ENOUGH['TEST', 'bat'] == ENOUGH['ODI', 'bat'] and ENOUGH['TEST', 'bowl'] == ENOUGH['ODI', 'bowl']
+    body = body.replace('{{RC_ENOUGH}}', f'{said[0]} or ODIs, or {said[1]}')
+    files = {k: f'../data/race/{k}.json?v={ver(f"data/race/{k}.json")}' for k in ('page', *(f'{f}-{k}' for f in ('TEST', 'ODI', 'T20I') for k in ('bat', 'bowl')))}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Race: cricket careers run against each other, and who led the world</title>
+<meta name="description" content="Pick up to six men and watch their runs, hundreds or wickets climb. And see who led the world at any moment since 1877.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RACE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('race')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['race'])}
+</main>
+</body>
+</html>
+"""
 
 
 def belt_page(body, repo):
@@ -2163,6 +2226,9 @@ if __name__ == '__main__':
     os.makedirs('150', exist_ok=True)
     y = one_fifty_page(open('src/one_fifty_page.html', encoding='utf-8').read(), repo)
     open('150/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('race', exist_ok=True)
+    y = race_page(open('src/race_page.html', encoding='utf-8').read(), repo)
+    open('race/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
@@ -2175,6 +2241,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('grid', exist_ok=True)
+    y = grid_page(open('src/grid_page.html', encoding='utf-8').read(), repo)
+    open('grid/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('away', exist_ok=True)
     y = away_page(open('src/away_page.html', encoding='utf-8').read(), repo)
     open('away/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

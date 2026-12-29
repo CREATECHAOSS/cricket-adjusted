@@ -5,7 +5,7 @@
     python scripts/wins_data.py --freeze raw                     # once: data/baselines/wins_field.zip, from the full Kaggle scorecards
 
 Tests (1877 on) and ODIs (1971 on) between full members come from the scorecards that hist_tests.py and hist_odi.py read, T20Is and the
-11 leagues from the balls. Tables, one file each per format (TEST, ODI, T20):
+11 leagues from the balls. Afghanistan's 23 T20Is on file (every_ball.afghans) are in, with no catches. Tables, one file each per format (TEST, ODI, T20):
 
     match   mk comp date season venue country t0 t1 res        res: 1 side 0 won, 0 side 1 won, .5 drawn or tied, NaN no result
     xi      mk side pid ct st ro                               the eleven (and any substitute who batted or bowled); catches, stumpings, run outs
@@ -19,6 +19,7 @@ ODIs have it from 2002 in a separate pair of files, ODIB_bat and ODIB_bowl.
 import argparse
 import ast
 from collections import Counter
+from functools import partial
 import json
 from pathlib import Path
 import sys
@@ -29,7 +30,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import FULL_MEMBERS, link_by_name, matches as read_matches  # noqa: E402
-from every_ball import BOWLERS, FILES, GROUPS, load, root  # noqa: E402
+import every_ball  # noqa: E402
+from every_ball import BOWLERS, FILES, GROUPS, OURS, root  # noqa: E402
 import hist_odi  # noqa: E402
 import hist_tests  # noqa: E402
 from venues import CITY_COUNTRY  # noqa: E402
@@ -37,6 +39,7 @@ from venues import CITY_COUNTRY  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 OUT, FIELD = ROOT / '.refresh' / 'wins', ROOT / 'data' / 'baselines' / 'wins_field.zip'
 KEEPERS = 'ct st ro'.split()
+load = partial(every_ball.load, ours=True)             # with the Afghanistan T20Is we hold ourselves. sides_data.py puts its own in
 
 
 def freeze(raw):
@@ -275,6 +278,8 @@ def t20():
         a, b = from_json(raw / FILES.get(comp, f'leagues/{comp.lower()}_male_json.zip'), None if comp != 'T20I' else set(bat.mk.str[2:]), names)
         a['comp'] = comp
         if comp == 'T20I':
+            more = from_json(OURS, set(bat.mk.str[2:]), names)                           # raw/ may lack its twin of Afghanistan matches
+            a, b = pd.concat([a, more[0]]).drop_duplicates('mk'), pd.concat([b, more[1]]).drop_duplicates(['mk', 'pid'])
             a = a[a.t0.isin(FULL_MEMBERS) & a.t1.isin(FULL_MEMBERS)]
             a['season'] = a.date.str[:4]
         ms.append(a)

@@ -19,12 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Peak or long career, Tests or white ball, batting or bowling? Say what you value and see who comes first, then how often each man does in 12,150 other mixes.">
 <link rel="stylesheet" href="../assets/site.css?v=8df997a0">
-<script>window.GREATEST = {"men": "../data/greatest/men.json?v=1cbb85d4", "page": "../data/greatest/page.json?v=4a236ca5", "year": 2026};</script>
+<script>window.GREATEST = {"men": "../data/greatest/men.json?v=6e7d0bd1", "page": "../data/greatest/page.json?v=b199dd20", "year": 2026};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=f6d3ceba"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -47,7 +47,7 @@
     <div>
       <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
-      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../race/">The Race</a> <a href="../scout/">Newcomers</a></p>
       <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
       <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
       <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
@@ -83,8 +83,8 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
-      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../grid/">New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/">The Grid</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
@@ -178,7 +178,7 @@
 
   <section class="gy-sec">
     <h2 class="tc-h2">Great however you look at it</h2>
-    <p>We tried 12,150 reasonable mixes. Muthiah Muralidaran comes first most often, in 30% of them. Shaun Pollock is in the top ten most often, in 81%. 25 men come first in at least one, and nobody in half. Every mix here counts both batting and bowling, one of them perhaps for half, which helps the men who did both.</p>
+    <p>We tried 12,150 reasonable mixes. Muthiah Muralidaran comes first most often, in 29% of them. Shaun Pollock is in the top ten most often, in 81%. 24 men come first in at least one, and nobody in half. Every mix here counts both batting and bowling, one of them perhaps for half, which helps the men who did both.</p>
     <div class="gy-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col" class="is-n">First</th><th scope="col" class="is-n">Top five</th><th scope="col" class="is-n">Top ten</th><th scope="col" class="is-n">First, or level with him</th></tr></thead><tbody id="gy-many"></tbody></table></div>
     <button type="button" class="gy-more" id="gy-all">Show more</button>
     <p class="tc-note">Share of the 12,150 mixes. This isn’t the chance that he is the greatest: another person would try other mixes and get other shares.</p>
@@ -186,7 +186,7 @@
 
   <section class="gy-sec">
     <h2 class="tc-h2">What you’d have to believe</h2>
-    <p>For each man we looked for the mix nearest the middle that puts him first, over the whole of every slider. 46 of the 2,104 men have one. For the rest we found none in 44,051 tries, though a rare one could have slipped past.</p>
+    <p>For each man we looked for the mix nearest the middle that puts him first, over the whole of every slider. 46 of the 2,106 men have one. For the rest we found none in 44,051 tries, though a rare one could have slipped past.</p>
     <div class="gy-chips" id="gy-names" role="group" aria-label="Players"></div>
     <label class="gy-who">Or anyone who comes near the top of some mix<select id="gy-man"></select></label>
     <div class="gy-panel" id="gy-need" aria-live="polite"></div>
@@ -195,9 +195,10 @@
   <section class="gy-sec">
     <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>The scores come from matches won for his side. A man’s best years are mostly luck, and fielding, keeping and captaincy aren’t counted.</p></summary>
     <p>This is a choice, not a forecast, so there is nothing for it to get right or wrong. What it weighs is another matter, and we checked that.</p>
-    <ul class="gy-facts"><li>Every slider weighs one figure, from <a href="../wins/">Match Winners</a>: how many more matches his side won because it had him and not a stand-in. It is set against his own time, and counts men’s Tests, ODIs and T20Is between the full members.</li><li><b>Best years</b> are the five in a row that lift him most. They are mostly luck. In Tests, men’s best five years stood 0.022 wins a match above their usual in half of the matches, and only 0.002 in the other half. Some rises are real, so we count them, but pulled well back towards his usual.</li><li><b>Away</b> and <b>strong opponents</b> count what he did there. They don’t say he rose to it: being better there than elsewhere hardly shows up again in his other matches.</li><li><b>Big matches</b> are World Cups, Champions Trophies, T20 World Cups, Test Championship finals and the last Test of a series that could still be won: 331 of 2,643 Tests, 491 of 4,071 ODIs and 218 of 1,113 T20Is. They are few, so the ranges are wide.</li><li><b>Eras with few sides</b> marks a year down by how few sides were playing, against today. Whether old cricket was weaker is your call; our figures can’t tell.</li></ul>
+    <ul class="gy-facts"><li>Every slider weighs one figure, from <a href="../wins/">Match Winners</a>: how many more matches his side won because it had him and not a stand-in. It is set against his own time, and counts men’s Tests, ODIs and T20Is between the full members.</li><li><b>Best years</b> are the five in a row that lift him most. They are mostly luck. In Tests, men’s best five years stood 0.022 wins a match above their usual in half of the matches, and only 0.002 in the other half. Some rises are real, so we count them, but pulled well back towards his usual.</li><li><b>Away</b> and <b>strong opponents</b> count what he did there. They don’t say he rose to it: being better there than elsewhere hardly shows up again in his other matches.</li><li><b>Big matches</b> are World Cups, Champions Trophies, T20 World Cups, Test Championship finals and the last Test of a series that could still be won: 331 of 2,643 Tests, 491 of 4,071 ODIs and 235 of 1,136 T20Is. They are few, so the ranges are wide.</li><li><b>Eras with few sides</b> marks a year down by how few sides were playing, against today. Whether old cricket was weaker is your call; our figures can’t tell.</li></ul>
     <h3 class="tc-h3">Sliders you won’t find</h3>
     <ul class="gy-facts"><li><b>Nerve.</b> We tried six ways to find men who are better when it matters most, and none passed. So “big matches” means results in them, never nerve.</li><li><b>Fielding, keeping and captaincy.</b> The records don’t say enough about them to put them in wins. That is hard on Gilchrist, Sobers and Brearley.</li><li><b>The IPL and other T20 leagues.</b> Match Winners’ figures failed their test there.</li><li><b>How good the cricket was.</b> We couldn’t show that men of one era would beat men of another, so there is no slider that pretends to.</li></ul>
+    <p>Most of Afghanistan’s T20 internationals and some of its latest Tests and ODIs are missing, because our main source leaves them out. <a href="../wins/">Match Winners</a> says how many.</p>
     <h3 class="tc-h3">Does the scale matter?</h3>
     <p>A win in a Test, a win in a T20I and a good five years aren’t the same thing, so something has to put them on one scale. Ours sets the ten best men at each to 100. We ran every mix again on three other scales.</p>
     <div class="gy-scroll"><table><thead><tr><th scope="col">Another scale</th><th scope="col" class="is-n">Same man first</th><th scope="col" class="is-n">Same men in the top ten</th></tr></thead><tbody><tr><th scope="row">By how far men differ</th><td class="is-n">96%</td><td class="is-n">9.7 of 10</td></tr><tr><th scope="row">A win is a win, in any format</th><td class="is-n">81%</td><td class="is-n">8.9 of 10</td></tr><tr><th scope="row">Points for places, 1st to 100th</th><td class="is-n">74%</td><td class="is-n">8.8 of 10</td></tr></tbody></table></div>

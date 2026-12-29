@@ -22,9 +22,11 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Away From Home** (`away/`): pick a player and a country and see what to expect of him on his next tour, with a range. Where it's hardest to go, and whether a second tour goes better.
 - **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
+- **The Race** (`race/`): up to six men's careers climbing side by side, by date, age or innings, with a play button; and who led the world in Test and ODI runs, hundreds and wickets on any day.
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
 - **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
+- **The Grid** (`grid/`): nine squares, nine guesses. Name a man who fits each row and column, such as "played for India" and "Test five-for". The same grid for everyone each day, endless play too, and how rare each answer was by matches played.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
@@ -223,6 +225,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
 | `galaxy_data.py` (+ `test_galaxy.py`), `galaxy_card.py` | `data/galaxy/players.json`, from `hist_tests_careers.json`; the galaxy's preview picture |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
+| `wpa_lean.py` | `data/white-ball/wpa_lean.json`: whether those win chances lean in chases, by period (by hand) |
 | `t20_global_ridge.py` | `data/leagues/t20_global.json` and `lg_<CODE>.json` with `--export`: the 11-league joint ridge and each new league's leaderboards (below); without it, prints the audit |
 | `match_info.py`, `venues.py` | match details, host countries, home/away and series type for the filters |
 | `fiveday_read.py`, `fiveday_profiles.py`, `fiveday_play.js`, `fiveday_backtest.py` (+ `test_fiveday_engine.py`) | nothing in `data/`: the Test engine experiment (below) |
@@ -234,6 +237,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `grid.py`, `grid_check.py`, `grid_days.js` (+ `test_grid.py`, `test_grid.js`) | `data/grid/`: `men.json` (who has done what, 240 KB), `twice.json` (the same counted again), `days.json` (a grid a day, 400 days ahead) and `finals.json` (World Cup winners, by hand) |
 | `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `faults.py` (+ `test_faults.py`) | Nothing: it looks for things that can't be true in the match files. Its list of those already looked at, `data/matches/faults.json`, is kept by hand |
 | `put_right.py` | Nothing: it reads `data/matches/put_right.json`, the corrections, kept by hand |
@@ -242,6 +246,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `away_data.py`, `away_model.py`, `away_page.py` (+ `test_away.py`, `test_away.js`) | `data/away/`: the choices (`choices.json`), the test (`check.json`, looked at once), the countries (`page.json`) and today's players with their past tours (`men.json`). By hand (below) |
 | `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
+| `race.py`, `race_check.py` (+ `race_try.js`, `test_race.py`) | `data/race/`: every leading man's innings by format, each change of the world lead, and the closest races. Weekly, after Ask Cricket; the second program counts it again |
 | `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
 | `your_age.py`, `your_age_check.py`, `your_age_try.js` (+ `test_your_age.py`) | `data/your-age/`: `men.json` (every man's birth, first and last match and bests) and `greats.json` (50 men, match by match). Weekly, after Match Winners; the second program counts it again |
@@ -320,6 +325,15 @@ python build.py OWNER/REPO
 The Single-Match Impact section (`assets/wb-match.js`) needs no data file of its own: for each player and match it adds the batting and bowling values in the `wb_ml_<fmt>.json` rows, in any of three measures. **Greatest Matches (Balanced)**, the default, is Runs Added scaled by a capped pressure multiplier, `runs_added * (1 + 0.6 * clamp(wpa / 100, -0.5, 1))` (with `-wpa` when `runs_added` is negative, so bad performances in lost matches rank worst), computed per side (batting, bowling) and summed, so a ranking needs both volume and a match that was on the line. Balanced uses live Runs Added, `v - v_gt`: `wb_wpa.py` rebuilds Runs Added ball by ball (checked against `v`) and weights a chasing ball 0.2x when it is confirmed garbage time, WP before under 2% and never again 10% or more, or over 98% and never again 90% or less; **Runs Added** is the `v` column and **Thrillers (WPA)** the `wpa` column. Every row shows Runs Added and WPA together. The main Batting and Bowling tables sum the same `wpa` column per player as **Wins Added** (sum / 100, so +1.0 is one match swung) and **WPA / Inns** (sum / innings with a result, in points), batting on the Batting table and bowling on the Bowling table; like every table figure they follow the filters, Setting / Chasing and a franchise picked in Team included.
 
 `wb_model.py` rewrites those files without `wpa`, so run `wb_wpa.py --export` after it, from the same ZIPs; it stops if a match or row doesn't line up. It reads the ZIPs from `raw/` (`--raw` to change), fits one win probability model per format, and prints held-out calibration and the top single matches (`--no-check` skips the calibration). The chase is a logistic model in monotone terms of runs needed (scaled by the match's par), balls left and wickets in hand; the first innings averages that model over the totals still reachable. Held-out chasing deciles are mostly within 3 points of outcomes, and the last over or two can be off by about 10. Matches without a result get `null`.
+
+**Do its chances lean in recent chases? No lean found** (29 December 2026). The Rain Rule's T20 chances read low for chasing sides, so `wpa_lean.py` put these to the same question, with the rule committed first: 2 points or more with a 99% range clear of nought. Each match was judged after every over by a model that hadn't seen it. Miss is how much more often the chasers won than they were given, in points out of 100. Nothing broke the rule, so no figure was changed.
+
+| Chases | Matches | Miss, whole chase | Miss, first ball |
+|---|---|---|---|
+| T20 (IPL and T20Is), 2022–26 | 847 | 0.0 (−3.0 to 3.0) | −2.1 (−5.8 to 1.7) |
+| ODI, 2020–26 | 383 | +1.5 (−3.2 to 6.1) | −0.2 (−5.6 to 5.3) |
+
+The three earlier periods of each format passed too, as did the drift over the years: +1.8 points for T20s (−3.2 to 6.5) and −0.6 for ODIs (−5.7 to 4.6). A model fitted only on matches before the last period missed by +0.1 and +1.9. The ranges are wide: a lean of about 3 points in recent T20 chases, or 6 in ODIs, could still be there unseen. A first run lacked 47 Afghanistan matches kept in `data/baselines/supplemental/`, and gave the same verdict. All of it is in `data/white-ball/wpa_lean.json`.
 
 The Career story section (`assets/wb-stories.js`) also builds on the `wb_ml_<fmt>.json` rows, plus `wb_style_<fmt>.json` for pace and spin. It marks a peak, a slump or dip and a comeback for one player; the thresholds are at the top of the script, and a slump is dropped when random reorderings of the same matches produce one as deep more than 80% of the time.
 
@@ -574,11 +588,12 @@ Cricket's version of baseball's Wins Above Replacement: the matches a side won b
 |---|---|---|---|---|
 | Tests | .91 | 688 / 665 / 668 / **675** / 623 | 0.68 (0.23 to 1.12) | second look, below |
 | ODIs | .75 | 667 / 707 / 726 / **684** / 651 | 0.71 (0.36 to 1.06) | passed |
-| T20Is | .87 | 692 / 666 / 645 / **620** / 615 | 1.56 (0.60 to 2.52) | passed |
+| T20Is | .87 | 691 / 666 / 645 / **621** / 613 | 1.65 (0.68 to 2.62) | passed |
 | T20 leagues | .76 | 693 / 693 / 693 / **694** / 684 | 0.48 (−0.13 to 1.09) | **failed** |
 
 - **T20 leagues: tried, not published.** Players' wins add up to what a side did, but say nothing about what it will do next year, and nor does anything else that uses one year alone. Squads change too much. The drop when a man is missing can't be told from zero either.
 - **Tests failed the first look** on 122 matches, by a margin with a range of −30 to +53: too few to tell. One second look was planned and committed before it was run, on 1,047 Tests (1905 to 1984, which nothing here had touched, and 2024 to 2026 again), with the model unchanged. Player wins scored 676 against 682 for results (90% range of the gap: −15 to +3) and 685 for averages (−17 to −2), so Tests are published. The lead over results is small and could be luck.
+- **Afghanistan's T20Is** went in on 29 December 2026: the 23 against full members in our own file, of about 117. The T20I checks were run again under the same rule and passed, but one part only just: on the years used for tuning, player wins score 666.6 against 666.7 for averages (667.1 against 669.1 on the same day without the 23). On 2024 to 2026 it is 621 against 645. The leagues still fail.
 - **Elo wins everywhere.** A rating that remembers every past result forecasts better than one year of player wins in every format. This is a way to share out credit, not the best way to pick a winner. In the 172 newest ODIs even backing the home side did better.
 - **Check (c) was tried three ways** on the years used for tuning. Against stand-ins from every side, ODIs fell short (0.53). A side's own stand-ins gave 0.93, but some had played in the matches being judged. The version kept uses only a side's earlier stand-ins.
 - **Old ODIs.** Scorecards don't show when runs were scored. Worked out ball by ball for 2003 to 2023, careers correlate .98 with the bat and .96 with the ball, and forecasts are no better (624.0 against 624.1), so every ODI uses its scorecard.
@@ -761,6 +776,23 @@ python scripts/test_paper.py
 - **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,122 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
 - **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
 - **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,122 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
+
+### The Grid
+
+`grid/` is a daily puzzle: three rows, three columns, nine guesses, no man twice. It is counting, not a forecast.
+
+- **The facts.** 61 of them for 4,583 men: 12 countries, the ten IPL clubs of today, 32 deeds and 7 periods of Test cricket. All are things a man can't lose ("a Test hundred", "100 Tests"), so a square's answers only grow. T20 internationals count for having played for a side and for World Cup finals only, because 557 are missing from our files.
+- **The check.** `grid_check.py` starts again from the scorecard CSVs and every ball, sharing only who is who and the match list. All 15,512 marks agree; one that didn't would stop the refresh, and new days are drawn only after it.
+- **A fair grid.** Each square has at least 8 answers, 3 of them men with 150 matches or 50 Tests; nine different such men can fill it; and no fact may nearly contain another.
+- **The days** are written 400 ahead and never change once begun. A later day is drawn again only if a correction leaves it short.
+- **Rarity** is where a man stands among all who fit the square, by matches played: most is 0, fewest is 100. We don't collect what others chose, so it is never said.
+- **Names.** Misspellings, initials, short forms and old names are found; men who share a name show their side and years. The answers shown afterwards leave out Mystery Cricketer's man of the day.
+- **By hand:** a new 50-over World Cup final goes into `CUPS` (`grid.py`), `finals.json` and `grid_check.py`; a T20 one into the two programs. The refresh stops this page until it is done.
+
+```
+python scripts/heavy.py scripts/degrees_data.py; python scripts/heavy.py scripts/grid.py; python scripts/heavy.py scripts/grid_check.py
+python scripts/test_grid.py
+```
 
 ### Higher or Lower
 
@@ -1692,7 +1724,7 @@ When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the c
 | Beat the Model (T20s part-way), The Turning Points, The Monday Paper's match of the week | The Greatest Matches | No, for the same reason. The Turning Points and the paper only rank moments and matches |
 | Change One Ball | The Draft's ball-by-ball engine | Not this fault, but it leans 2 points towards the side batting first, and its page says so |
 | The Draft, The Last Over, Defend It | the same engine, playing its own made-up balls | No. The game it gives odds on is its own |
-| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side's chance. Its lean in recent chases hasn't been checked |
+| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side’s chance. Checked: no lean found (see White-ball) |
 | Perfect Innings | never published | Nothing to change |
 
 ```sh
@@ -2024,6 +2056,12 @@ python -m unittest discover -s scripts -p "test_hist_tests.py"
 
 Cricsheet withholds every Afghanistan international. `scripts/load_supplemental.py` fills the gap from two public ball-by-ball CSV sets: [ICC-Cricket-World-Cup-2023-Data-Analysis-Project](https://github.com/Shivanshu2407/ICC-Cricket-World-Cup-2023-Data-Analysis-Project) (the 2023 World Cup, with Cricsheet-style names) and [Cricket-Ball-by-Ball-Dataset](https://github.com/Harry19s/Cricket-Ball-by-Ball-Dataset) (T20 World Cups, the 2025 Champions Trophy and some 2024 series). It keeps only matches whose `(date, sorted teams, format)` Cricsheet lacks (a one-day date slip against a Cricsheet match also counts as a duplicate), takes the format from the innings length (two files hold matches of the other format), and writes Cricsheet-format ZIPs to `raw/supplemental/`. `cricsheet_io.matches()` reads a ZIP's twin from there, so every white-ball script sees the extra matches. The second set has surnames only, no non-striker, no result and no target: names are matched to Cricsheet ids through team squads and a short alias list (unknown players get a stable id starting with `x`, and no bowling style), the non-striker is rebuilt from who faces and who is out, and the winner comes from the totals and any super over (it was wrong for one match and missing for another in December 2024: see What the match files got wrong). A chase cut short, or an innings with balls missing, is recorded with no result. `manifest.csv` and `name_map.csv` beside the ZIPs list every match and name decision. Checked against the 302 matches of the second set that Cricsheet also holds, the rebuilt non-striker agrees on 97.6% of balls and never named the wrong winner: its 27 disagreements were rain-hit or truncated games it called a no result, a tie or a super-over result Cricsheet records differently.
 
+**Who uses them.** Checked page by page on 29 December 2026. Against full members the file has 23 of Afghanistan's 117 or so T20Is, and nine of its 24 ODIs since September 2024; the scorecards have the ODIs before that. Its seven Tests since March 2024 are on file nowhere (`data/belt/added.json` has the results). Every innings has its runs, balls, wickets and result, but not the target, the toss, the fielders or who was really at the other end, and a few balls lack a run.
+
+- **In already:** the White Ball page, The Record Book, Career Forecasts, Greatest Sides (so The Ledger, Beat the Model and World Cup 2027), Ask Cricket, Six Degrees, The Belt, Turning Points.
+- **In since 29 December 2026**, because they count innings and results: Match Winners, and Your Way, The Unluckiest Cricketers and At Your Age, which are made from it, through `every_ball.load(..., ours=True)`; and On This Day.
+- **Left out, with a line on the page:** everything fitted on `raw/every_ball` (One Cricket, The Selectors, The Greatest Matches, Echoes, The Ground Report, The Rain Rule, Getting In, The Arms Race and the rest). Those need the balls themselves to be right.
+
 ### Bowling styles
 
 `data/bowler_styles.csv` covers bowlers in the men's matches in the local Test, IPL, ODI and T20I archives. Both ball parsers carry `bowler_id` from the match registry. The white-ball model splits styles further into right-arm pace, left-arm pace, off-spin, leg-spin / wrist spin (left-arm wrist spin included) and left-arm orthodox: a bowler listed with two styles of one family goes by the first, and a pace-and-spin profile stays `Unknown`. Bowling type is known for 98.9% of balls faced in the IPL, 99.1% in T20Is and 99.3% in ODIs. The Test model uses that ID to load the lookup, group its existing ball-level expectations and report coverage over balls faced (wides excluded, no-balls included). A mixed pace/spin profile, an ambiguous style or a missing profile is `Unknown`. The profile describes a bowler's documented style. Cricsheet delivers no style tag for individual balls.
@@ -2173,6 +2211,22 @@ python scripts/heavy.py scripts/order_check.py                         # the pra
 python -m unittest discover -s scripts -p "test_order.py"
 ```
 
+## The Race
+
+`race/`: careers run against each other. It counts and forecasts nothing. The rules are at the top of `scripts/race.py`: a match counts from the day it began, drawing level isn't enough to take the lead, and changes between two men count once both were a third of the way to the lower total.
+
+- **Closest race:** Jayasuriya and Ganguly passed each other 24 times in ODI runs, the most of any two men in the first 25 of any list. The page opens on it.
+- **World lead since the start:** 16 changes in Test runs, 12 in Test hundreds, 28 in Test wickets, 20 in ODI runs, 5 in ODI hundreds, 10 in ODI wickets.
+- **No world leader in T20Is.** Our files hold 29 of Afghanistan's T20Is, so Rashid Khan has 48 of his wickets here. A first count gave leads that never happened. T20I races now leave out every match against Afghanistan, for everybody, and its players.
+
+**Two programs.** `race.py` reads Ask Cricket's tables. `race_check.py` reads the box scores behind the Tests and White-ball pages and the raw T20I archive, shares no counting code, and checks every man's total after every match, every lead, the closest races, and 162 random races run through the page's own sums. The two sets of Test and ODI tables come from the same scorecards, so a mistake in those would pass both.
+
+```sh
+python scripts/heavy.py --need 1 scripts/race.py           # after ask_data.py; data/race and the home picture
+python scripts/heavy.py --need 1.5 scripts/race_check.py   # the second count
+python scripts/heavy.py --need 1.5 scripts/test_race.py
+```
+
 ## The Belt
 
 `belt/`: whoever won the first match took the belt, and it changes hands when the holder loses. The rule was committed (`883a474e`) before the count and is at the top of `scripts/belt.py`: a draw, a tie or no result keeps the belt, even if a Super Over followed; a match counts on the day it ends; World XIs are out. It's counting, so there is no model and no forecast.
@@ -2235,7 +2289,7 @@ python scripts/test_unlucky.py
 
 - **Birth dates.** On 29 December 2026 we had a full date for 3,757 of the 4,088 men who have played a Test, ODI or T20I between full members. The other 331 are left out, and 214 of those first played in 2020 or later. The dates are Cricinfo's, from the two archives of scorecards, which agree on all 3,113 men in both, and 30 more are in `data/scout/ages.csv`. Our files don't mark a man whose birth year alone is known: he simply has no date. 1 January comes up no more often than it should, so years haven't been turned into dates.
 - **Doubtful dates.** Hasan Raza's and Shahid Afridi's have been publicly questioned. The page uses the official ones and marks them.
-- **Afghanistan.** Cricsheet withholds its matches: our tables have none of its T20Is, and lack most of its Tests and some ODIs since 2024. Its men are marked and never named as finished, and no T20I feat has a youngest or oldest. Before that was noticed, the page named the wrong man as youngest to make a T20I hundred.
+- **Afghanistan.** Cricsheet withholds its matches: our tables have only 23 of its 117 or so T20Is, and lack most of its Tests and some ODIs since 2024. Its men are marked and never named as finished, and no T20I feat has a youngest or oldest. Before that was noticed, the page named the wrong man as youngest to make a T20I hundred.
 - **Privacy.** The sums are done in the reader's browser. The birthday isn't saved, sent or put in the address, and both data files are the same for everybody. The text to share gives only a rounded share, because an exact count of who had started would give the birthday away. `test_your_age.py` holds the page to this.
 - **Kindness.** Children may use it. It never says what a reader hasn't done, and men who died while still playing aren't named among those who had finished (`QUIET`).
 - **The second program**, `your_age_check.py`, shares no code with the first. It counts every man again, then puts 19 made-up readers aged 3 to 99 through the page's own sums and answers each question itself.

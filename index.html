@@ -46,7 +46,7 @@
     <div>
       <a href="./paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="./careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
-      <p class="nav-sub"><a href="./careers/">Career Forecasts</a> <a href="./scout/">Newcomers</a></p>
+      <p class="nav-sub"><a href="./careers/">Career Forecasts</a> <a href="./race/">The Race</a> <a href="./scout/">Newcomers</a></p>
       <a href="./world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
       <p class="nav-sub"><a href="./world-cup/">World Cup 2027</a> <a href="./wtc/">Test Championship</a></p>
       <a href="./arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
@@ -82,8 +82,8 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="./mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
-      <p class="nav-sub"><a href="./mystery/">Mystery Cricketer</a> <a href="./higher/">Higher or Lower</a> <a href="./degrees/">Six Degrees</a></p>
+      <a href="./grid/">New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="./grid/">The Grid</a> <a href="./mystery/">Mystery Cricketer</a> <a href="./higher/">Higher or Lower</a> <a href="./degrees/">Six Degrees</a></p>
       <a href="./last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <p class="nav-sub"><a href="./last-over/">The Last Over</a> <a href="./replay/">Change One Ball</a></p>
       <a href="./draft/">The Draft <small>Can you build a better side?</small></a>
@@ -100,7 +100,7 @@
   <div class="hero-text">
     <h1>Cricket, adjusted</h1>
     <p>Who was really the best, who’s next, and what should they have done? Straight answers from every ball on record, and games to play with them.</p>
-    <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=0ef1e047" data-pages="./data/page/search.json?v=17e82753"><label for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+    <form class="home-find find-man" action="./ask/" role="search" data-root="./" data-finder="./assets/find-man.js?v=5572cda7" data-men="./data/player/index.json?v=de166315" data-pages="./data/page/search.json?v=f6d3ceba"><label for="site-q">Look anything up</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="A player, a topic or a question" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
     <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
   </div>
 </section>
@@ -196,7 +196,7 @@
   </section>
   <section id="next" aria-labelledby="h-next">
     <h3 id="h-next">What’s next</h3>
-    <ul><li><a href="paper/"><b>The Monday Paper</b></a> <span>What happened in cricket this week?</span></li><li><a href="careers/"><b>Careers</b></a> <span>Will Root pass Tendulkar? Who will last?</span><small><a href="careers/">Career Forecasts</a> <a href="scout/">Newcomers</a></small></li><li><a href="world-cup/"><b>Who will win?</b></a> <span>The 2027 World Cup and the Test Championship</span><small><a href="world-cup/">World Cup 2027</a> <a href="wtc/">Test Championship</a></small></li><li><a href="arms-race/"><b>The Arms Race</b></a> <span>How fast is T20 changing?</span></li><li><a href="ledger/"><b>Our forecasts, marked</b></a> <span>Are they any good? Can you beat them?</span><small><a href="ledger/">The Ledger</a> <a href="beat/">Beat the Model</a></small></li></ul>
+    <ul><li><a href="paper/"><b>The Monday Paper</b></a> <span>What happened in cricket this week?</span></li><li><a href="careers/"><b>Careers</b></a> <span>Will Root pass Tendulkar? Who will last?</span><small><a href="careers/">Career Forecasts</a> <a href="race/">The Race</a> <a href="scout/">Newcomers</a></small></li><li><a href="world-cup/"><b>Who will win?</b></a> <span>The 2027 World Cup and the Test Championship</span><small><a href="world-cup/">World Cup 2027</a> <a href="wtc/">Test Championship</a></small></li><li><a href="arms-race/"><b>The Arms Race</b></a> <span>How fast is T20 changing?</span></li><li><a href="ledger/"><b>Our forecasts, marked</b></a> <span>Are they any good? Can you beat them?</span><small><a href="ledger/">The Ledger</a> <a href="beat/">Beat the Model</a></small></li></ul>
   </section>
   <section id="matches" aria-labelledby="h-matches">
     <h3 id="h-matches">Matches and tactics</h3>
@@ -208,7 +208,7 @@
   </section>
   <section id="games" aria-labelledby="h-games">
     <h3 id="h-games">Games to play</h3>
-    <ul><li><a href="mystery/"><b>New every day</b></a> <span>Three quick puzzles, new at midnight</span><small><a href="mystery/">Mystery Cricketer</a> <a href="higher/">Higher or Lower</a> <a href="degrees/">Six Degrees</a></small></li><li><a href="last-over/"><b>IPL matches, replayed</b></a> <span>Six balls left. Can you finish it?</span><small><a href="last-over/">The Last Over</a> <a href="replay/">Change One Ball</a></small></li><li><a href="draft/"><b>The Draft</b></a> <span>Can you build a better side?</span></li><li><a href="timeless/"><b>The Timeless Test</b></a> <span>Could the Invincibles beat Viv’s West Indies?</span><small><a href="timeless/">The Timeless Test</a> <a href="eternal/">The Eternal Cup</a></small></li></ul>
+    <ul><li><a href="grid/"><b>New every day</b></a> <span>Four quick puzzles, new at midnight</span><small><a href="grid/">The Grid</a> <a href="mystery/">Mystery Cricketer</a> <a href="higher/">Higher or Lower</a> <a href="degrees/">Six Degrees</a></small></li><li><a href="last-over/"><b>IPL matches, replayed</b></a> <span>Six balls left. Can you finish it?</span><small><a href="last-over/">The Last Over</a> <a href="replay/">Change One Ball</a></small></li><li><a href="draft/"><b>The Draft</b></a> <span>Can you build a better side?</span></li><li><a href="timeless/"><b>The Timeless Test</b></a> <span>Could the Invincibles beat Viv’s West Indies?</span><small><a href="timeless/">The Timeless Test</a> <a href="eternal/">The Eternal Cup</a></small></li></ul>
   </section>
   </div>
   <p class="home-small">Built from free ball-by-ball data and official career figures. Every model here had to beat a simple guess on matches it had never seen. <a href="nerds/#tried">What we tried that didn’t work</a>. <span id="data-through">Data through 21 December 2026.</span></p>
@@ -216,7 +216,7 @@
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
   </footer>
 </main>
-<script>window.STADIUM = {"module": "assets/stadium.mjs?v=2c67852d", "trophy": "assets/trophy.mjs?v=b9230cc9", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/today/{month}.json?v=9a8f6ac4";</script>
+<script>window.STADIUM = {"module": "assets/stadium.mjs?v=2c67852d", "trophy": "assets/trophy.mjs?v=b9230cc9", "three": "assets/vendor/three.min.js?v=ac5c7564", "spinners": "data/draft/spinners.json?v=01c7d048", "famous": "data/replay/famous.json?v=1f612f32"}; window.ON_THIS_DAY = "data/today/{month}.json?v=85bdf736";</script>
 <script src="assets/stadium-panel.js?v=54472272"></script>
 <script src="assets/home.js?v=5fc36255"></script>
 </body>

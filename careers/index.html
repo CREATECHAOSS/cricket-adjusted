@@ -24,7 +24,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=f6d3ceba"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -47,7 +47,7 @@
     <div>
       <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="../careers/" aria-current="page">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
-      <p class="nav-sub"><a href="../careers/" aria-current="page">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <p class="nav-sub"><a href="../careers/" aria-current="page">Career Forecasts</a> <a href="../race/">The Race</a> <a href="../scout/">Newcomers</a></p>
       <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
       <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
       <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
@@ -83,8 +83,8 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
-      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../grid/">New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/">The Grid</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
@@ -94,7 +94,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="Careers"><a href="../careers/" aria-current="page">Career Forecasts</a><a href="../scout/">Newcomers</a></nav>
+<nav class="sisters" aria-label="Careers"><a href="../careers/" aria-current="page">Career Forecasts</a><a href="../race/">The Race</a><a href="../scout/">Newcomers</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
@@ -265,7 +265,7 @@
     <p class="tc-p"><b>What failed.</b> Wickets, in all three. In Tests the model wasn’t clearly better than the simple guesses. In ODIs it was, but its ranges were too wide for the rule. In T20Is its typical miss was larger than a simple guess’s. So there are no bowlers’ forecasts and no wicket records here.</p>
     <p class="tc-p"><b>Hundreds.</b> Left out too. Over the three looks the model expected 1,765 Test hundreds, and 1,269 were made. Nothing in the years before 2010 showed that fault, so we could only have mended it on the years we were testing on.</p>
     <p class="tc-p"><b>Corrected on 28 December 2026.</b> Four men had been on file as two each: Gulbadin Naib (whose ODI runs went from 67 to 1,298), Wessly Madhevere, Barry McCarthy and Craig Young. Their forecasts were made again from their whole records. Everybody else’s stand as first published. On 29 December 2026 we found innings missing from the scorecards, of men who came in for somebody hurt. Seven bowlers here have totals 3 to 17 runs short because of it, such as Josh Hazlewood (583 Test runs, not 586). Those forecasts stay as they were made.</p>
-    <p class="tc-p"><b>What it can’t know.</b> Nobody has told it who has retired, who is injured or who has fallen out with the selectors. It sees only that he has stopped playing. So if a man has announced he’s finished in a format, believe him. Every forecast starts at the end of 2026, from matches to 21 December 2026, and each man’s page gives the date of his last one. Birth dates are missing for 99 of the 283 Test players, mostly newcomers. For them the model draws an age from what is usual at a debut. T20Is are those between full members and at World Cups, so totals there run a little under the official ones.</p>
+    <p class="tc-p"><b>What it can’t know.</b> Nobody has told it who has retired, who is injured or who has fallen out with the selectors. It sees only that he has stopped playing. So if a man has announced he’s finished in a format, believe him. Every forecast starts at the end of 2026, from matches to 21 December 2026, and each man’s page gives the date of his last one. Birth dates are missing for 99 of the 283 Test players, mostly newcomers. For them the model draws an age from what is usual at a debut. T20Is are those between full members and at World Cups, so totals there run a little under the official ones. Most of Afghanistan’s are missing, because our source leaves them out.</p>
     </details>
   </section>
 </div>
@@ -278,6 +278,6 @@
   Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
-<script src="../assets/more-on-him.js?v=6e5fe637" data-page="careers" data-links="../data/page/links-careers.json?v=e58a89e5"></script>
+<script src="../assets/more-on-him.js?v=6e5fe637" data-page="careers" data-links="../data/page/links-careers.json?v=9dd46fb1"></script>
 </body>
 </html>

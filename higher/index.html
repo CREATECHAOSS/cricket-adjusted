@@ -19,12 +19,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Two cricket facts: which is higher? Ten new questions a day, the same for everyone, and one miss ends the run.">
 <link rel="stylesheet" href="../assets/site.css?v=8df997a0">
-<script>window.HIGHER = {"days": "../data/higher/days.json?v=357b0409", "pool": ["../data/higher/pool-0.json?v=470da749", "../data/higher/pool-1.json?v=06e4f80d", "../data/higher/pool-2.json?v=ab6f7b7b", "../data/higher/pool-3.json?v=89d32f72", "../data/higher/pool-4.json?v=c6fcb121"]};</script>
+<script>window.HIGHER = {"days": "../data/higher/days.json?v=d29b6715", "pool": ["../data/higher/pool-0.json?v=d2967268", "../data/higher/pool-1.json?v=fc9be2a3", "../data/higher/pool-2.json?v=3e883d55", "../data/higher/pool-3.json?v=8741b3d2", "../data/higher/pool-4.json?v=6aaf4092"]};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=17e82753"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=f6d3ceba"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -47,7 +47,7 @@
     <div>
       <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
-      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../race/">The Race</a> <a href="../scout/">Newcomers</a></p>
       <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
       <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
       <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
@@ -83,8 +83,8 @@
   <details class="nav-more" name="menu" data-on>
     <summary>Games</summary>
     <div>
-      <a href="../mystery/" data-in>New every day <small>Three quick puzzles, new at midnight</small></a>
-      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/" aria-current="page">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../grid/" data-in>New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/">The Grid</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/" aria-current="page">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
@@ -94,7 +94,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="New every day"><a href="../mystery/">Mystery Cricketer</a><a href="../higher/" aria-current="page">Higher or Lower</a><a href="../degrees/">Six Degrees</a></nav>
+<nav class="sisters" aria-label="New every day"><a href="../grid/">The Grid</a><a href="../mystery/">Mystery Cricketer</a><a href="../higher/" aria-current="page">Higher or Lower</a><a href="../degrees/">Six Degrees</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
@@ -155,7 +155,7 @@
   <div id="hl-stage"><p class="tc-note">Loading the questions…</p></div>
   <details class="tc-card">
     <summary class="tc-h3">How the questions are chosen</summary>
-    <p class="tc-p">Every figure comes from another page of this site, and each answer links to it. Today’s ten are the same for everyone and change at midnight. Endless play has 2,528 more.</p>
+    <p class="tc-p">Every figure comes from another page of this site, and each answer links to it. Today’s ten are the same for everyone and change at midnight. Endless play has 2,529 more.</p>
     <p class="tc-p"><b>No coin tosses.</b> Runs, wickets and averages must be at least 6% apart. Where a figure is our estimate, such as wins added or how a ground plays, it has a range, and the two ranges mustn’t overlap.</p>
     <p class="tc-p"><b>Real surprises.</b> For every pair we worked out how often the obvious clues, such as runs, averages and how long a man played, point to the wrong answer. About four in ten of the daily questions are ones where they usually do. That is our reckoning; we haven’t tested it on readers.</p>
     <p class="tc-p"><b>What the counts cover.</b> Test and ODI figures are whole careers. T20 internationals are those between the leading sides, and Afghanistan’s are missing. Match questions count the 50 past matches most like the one described. “Who got him out” is asked only of batters whose every Test run we have ball by ball.</p>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Grid: a daily cricket puzzle</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Nine squares, nine guesses. Who fits?">
+<meta property="og:description" content="Name a man for every row and column. The same grid for everyone, new each day.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/grid/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/grid.png?v=eb624267">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nine squares, nine guesses. Who fits: Name a man for every row and column. The same grid for everyone, new each day.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Nine squares, nine guesses. Name a cricketer who fits each row and column. The same grid for everyone, new every day, and as many more as you like.">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
+<script>window.GRID = ["../data/grid/men.json?v=67956308", "../data/grid/days.json?v=1013a20d"];</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=f6d3ceba"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../race/">The Race</a> <a href="../scout/">Newcomers</a></p>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Games</summary>
+    <div>
+      <a href="../grid/" aria-current="page">New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/" aria-current="page">The Grid</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="New every day"><a href="../grid/" aria-current="page">The Grid</a><a href="../mystery/">Mystery Cricketer</a><a href="../higher/">Higher or Lower</a><a href="../degrees/">Six Degrees</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- The Grid: nine squares, nine guesses. The page is assets/grid.js, the rules assets/grid-core.js, the facts data/grid/men.json (scripts/grid.py, counted again by grid_check.py), the days data/grid/days.json (scripts/grid_days.js). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.gr{--yes:#2B7349;--no:#A3382C;display:flex;flex-direction:column;gap:26px}
+.gr [hidden]{display:none!important}
+.gr-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.gr-tabs button{min-height:44px;padding:6px 18px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:600 15px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.gr-tabs button[aria-pressed=true]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+#gr-stage{display:flex;flex-direction:column;gap:16px;max-width:700px;width:100%;min-height:620px}
+.gr-board{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:5px}
+.gr-board th{padding:4px 2px;font:600 14px/1.25 var(--font-anthropic-sans);text-align:center;vertical-align:middle;color:var(--color-fg);overflow-wrap:break-word;hyphens:auto}
+.gr-board thead td{border:0}
+.gr-board tbody td{height:104px;padding:0;border:1px solid var(--color-border-line);border-radius:10px;text-align:center;vertical-align:middle;background:var(--color-panel);overflow:hidden;overflow-wrap:break-word}
+.gr-board td button{display:block;width:100%;height:104px;border:0;border-radius:9px;background:transparent;color:var(--color-fg-muted);font:400 26px/1 var(--font-anthropic-sans);cursor:pointer}
+.gr-board td button:hover{background:var(--color-bg)}
+.gr-board td button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent);color:var(--color-fg)}
+.gr-board td button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+.gr-board tbody td.is-got{padding:4px;background:var(--yes);border-color:var(--yes);color:#fff}
+.gr-board .is-got b{display:block;font:600 15px/1.2 var(--font-anthropic-serif)}
+.gr-board .is-got small{display:block;margin-top:4px;font-size:12px;color:#fff}
+.gr-board tbody td.is-empty{background:var(--color-bg)}
+.gr-pick{position:relative;display:grid;gap:7px;font:600 17px/1.35 var(--font-anthropic-sans);color:var(--color-fg);scroll-margin-top:90px}
+.gr-pick input{width:100%;box-sizing:border-box;min-height:50px;padding:8px 14px;border:2px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:600 18px/1.2 var(--font-anthropic-sans)}
+.gr-pick input:focus{border-color:var(--accent);outline:0}
+.gr-list{position:absolute;top:100%;left:0;right:0;z-index:5;margin:4px 0 0;padding:4px;list-style:none;border:1px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.gr-list li{padding:9px 10px;min-height:26px;border-radius:7px;cursor:pointer;color:var(--color-fg);font-weight:400;font-size:15.5px;line-height:1.3}
+.gr-list li small{display:block;color:var(--color-fg-muted);font-size:13px}
+.gr-list li[aria-selected=true],.gr-list li:hover{background:var(--color-bg)}
+.gr-bad,.gr-good{margin:0;font-size:16px;line-height:1.45}.gr-bad{color:var(--no)}.gr-good{color:var(--yes)}
+.gr-end{display:grid;gap:12px;padding:24px;border-radius:14px;background:#0d1a2b;color:#fff;outline:0}
+.gr-end p{margin:0;color:#c9d4e3;line-height:1.5}.gr-end h2{margin:0;font:600 clamp(36px,8vw,54px)/1.05 var(--font-anthropic-serif);letter-spacing:-.02em}
+.gr-end textarea{width:100%;box-sizing:border-box;font:inherit}
+.gr section .tc-h2{margin:0 0 8px}.gr section .tc-h2+*+.tc-h2,.gr section ul+.tc-h2{margin-top:26px}
+.gr-list9{margin:0;padding:0;list-style:none;display:grid;gap:18px}
+.gr-list9 h3{margin:0 0 4px;font:600 16px/1.3 var(--font-anthropic-sans)}.gr-list9 p{margin:0 0 4px;line-height:1.5}
+.gr-list9 li{padding-bottom:16px;border-bottom:1px solid var(--color-border-line)}
+@media (max-width:560px){.gr-board{border-spacing:3px;margin:0 -4px;width:calc(100% + 8px)}.gr-board th{font-size:12px}.gr-board tbody td,.gr-board td button{height:84px}.gr-board .is-got b{font-size:13px}.gr-board .is-got small{font-size:11.5px}}
+</style>
+
+<div class="tc gr" data-theme="editorial" id="gr">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Grid · Data through 21 December 2026</p>
+    <h1 class="tc-title">Nine squares, nine guesses. Who fits?</h1>
+    <p class="tc-lede">Each square needs a man who fits its row and its column. No man twice. Everyone gets the same grid, and a new one comes at midnight.</p>
+  </header>
+  <div class="gr-row gr-tabs" role="group" aria-label="Which grid"><button type="button" id="gr-today" aria-pressed="true">Today’s grid</button><button type="button" id="gr-endless" aria-pressed="false">Endless play</button></div>
+  <p class="tc-vh" id="gr-live" role="status" aria-live="polite"></p>
+  <div id="gr-stage"><p class="tc-note">Setting out the grid…</p></div>
+  <noscript><p class="tc-p">The Grid needs JavaScript.</p></noscript>
+  <section>
+    <h2 class="tc-h2">How rarity is counted</h2>
+    <p class="tc-p">We line up everyone who fits the square by how many matches he played: Tests, ODIs, T20 internationals and the IPL together. The man with most scores 0, the man with fewest 100. It is a count of matches, not of what other players chose: we don’t collect that.</p>
+    <h2 class="tc-h2">What counts</h2>
+    <ul class="tc-p">
+      <li>Men’s cricket only: 4,583 men. A country is a side he played for in a Test, ODI or T20 international, so a man can count for two.</li>
+      <li>A decade means a Test with its first day in those years. A century, a five-for or a run total in Tests or ODIs is his whole career in that format.</li>
+      <li>Clubs that changed their name are one club: Delhi Capitals and Daredevils, Punjab Kings and Kings XI, Royal Challengers Bengaluru and Bangalore. Won an IPL final, or a World Cup final, means he was in the side that day.</li>
+      <li>Every square has at least 8 answers, 3 of them men with long careers, and nine different men can always fill the grid.</li>
+      <li>Every fact is counted twice, by two programs written apart, one from our tables and one from the scorecards and balls themselves. They agree on all 15,512 of them.</li>
+      <li>Our files lack 7 Tests, 21 ODIs and 557 T20 internationals. Something a man did only in one of those is missing here.</li>
+    </ul>
+  </section>
+</div>
+<script src="../assets/grid-core.js?v=7c9777e9" defer></script>
+<script src="../assets/grid.js?v=8dbd4c1a" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../mystery/"><b>Who is today’s cricketer?</b> <small>Mystery Cricketer</small></a><a href="../degrees/"><b>Who played with who played with Bradman?</b> <small>Six Degrees of Bradman</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

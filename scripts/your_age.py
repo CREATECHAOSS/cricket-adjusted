@@ -13,7 +13,7 @@ Great things    the youngest and oldest to do each, and every age it was done at
 Greats     the 50 men worth most wins, match by match, so the page can say what each had done by any day.
 NOT NAMED  among those who had finished: men who died while still playing (QUIET). A child may be reading. They count in the totals.
 DOUBTED    birth dates that have been publicly questioned are marked on the page, not changed.
-THIN       our T20I files have none of Afghanistan's matches, and lack most of its Tests and some ODIs since 2024 (Cricsheet withholds them). Its men are marked, never named as finished, and
+THIN       our T20I files have only 23 of Afghanistan's 117 or so matches, and lack most of its Tests and some ODIs since 2024 (Cricsheet withholds them). Its men are marked, never named as finished, and
            no T20I feat is listed as anybody's youngest or oldest. (Added after the first pictures: the page had named the wrong man as youngest to make a T20I hundred.)
 The reader's birthday is worked with on the page alone: it isn't saved, sent or put in the address. Nor is it in the text to share, which gives only a rounded share, because an exact count
 would give the birthday away. your_age_check.py counts it all again and tries the page's sums on made-up readers.
