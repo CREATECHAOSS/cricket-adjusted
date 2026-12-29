@@ -47,8 +47,26 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements-refresh.txt
 
+      - name: Cricsheet's files from last time      # so that only those that have changed are asked for
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .refresh/raw/*.zip
+            .refresh/raw/leagues/*.zip
+          key: cricsheet-${{ github.run_id }}
+          restore-keys: cricsheet-
+
       - name: Refresh
         run: python scripts/refresh_all.py --jobs 2 $FORCE $FEWER
+
+      - name: Keep Cricsheet's files for next time
+        if: always() && hashFiles('.refresh/raw/*.zip') != ''
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .refresh/raw/*.zip
+            .refresh/raw/leagues/*.zip
+          key: cricsheet-${{ github.run_id }}
 
       - name: Did any data file change?
         id: changed

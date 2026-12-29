@@ -20,17 +20,17 @@ not rebuilt at all: their verdicts belong to the matches they were tested on, an
 import argparse
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 import datetime
-from email.utils import parsedate_to_datetime
+from email.utils import formatdate, parsedate_to_datetime
 import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 from zipfile import ZIP_DEFLATED, ZipFile, is_zipfile
 
@@ -157,56 +157,57 @@ def read_disk(path):
 
 # ---- download ---------------------------------------------------------------------------------------------------------
 
-def request(url, method='GET'):
-    return urllib.request.Request(url, method=method, headers={'User-Agent': 'cricket-data-refresh/1.0'})
+PAUSE = 5                          # seconds between two requests: Cricsheet is a free service
+AWAY = ('Stopped, nothing changed: Cricsheet {}. It may be checking for automated visitors, so nothing more was asked of it. The site stays as it was. '
+        'Wait for the next Monday, or fetch the files in a browser and run this by hand (README, "If Cricsheet says no").')
 
 
-def retry(work, what, tries=6):          # seven minutes in all: Cricsheet now and then answers with a page instead of a file
-    for k in range(tries):
-        try:
-            return work()
-        except Exception as e:
-            if k == tries - 1:
-                raise RuntimeError(f'{what}: {e}') from e
-            time.sleep(min(5 * 3 ** k, 240))
+def refused(status, kind):
+    """What to say when the answer is a refusal, not a file. A refusal is never asked again, or got round."""
+    if status in (401, 403, 429, 503):
+        return f'refused (HTTP {status})'
+    return 'answered with a web page instead of a file' if 'html' in str(kind) else None
 
 
-def size_and_date(headers):
-    """What the server says about a file. Either can be missing: Cricsheet leaves them out of some replies."""
-    size = headers['Content-Length']
-    return dict(modified=headers['Last-Modified'], size=int(size) if size else None)
-
-
-def head(name):
-    def go():
-        with urllib.request.urlopen(request(URL + Path(ARCHIVES[name]).name, 'HEAD'), timeout=60) as r:
-            return size_and_date(r.headers)
-    return retry(go, f'checking {name}')
-
-
-def download(name, info, raw):
-    """Fetch one archive unless the copy in `raw` has the server's size and date. True when it was fetched."""
+def fetch(name, raw):
+    """One request for one archive, which is sent only if it's newer than the copy in `raw`. True when a new one came."""
     dest = raw / ARCHIVES[name]
-    stamp = parsedate_to_datetime(info['modified']).timestamp() if info['modified'] else None
-    if stamp and info['size'] and dest.exists() and dest.stat().st_size == info['size'] and abs(dest.stat().st_mtime - stamp) < 2:
-        return False
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    have = dest.stat() if dest.exists() else None
+    ask = urllib.request.Request(URL + dest.name, headers={'User-Agent': 'cricket-data-refresh/1.0', **({'If-Modified-Since': formatdate(have.st_mtime, usegmt=True)} if have else {})})
     part = dest.with_suffix('.part')
-
-    def go():
-        with urllib.request.urlopen(request(URL + dest.name), timeout=120) as r, open(part, 'wb') as f:
-            shutil.copyfileobj(r, f, 1 << 20)
-            want, kind = size_and_date(r.headers)['size'], r.headers['Content-Type']
-        if want and part.stat().st_size != want:
-            raise IOError(f'got {part.stat().st_size:,} of {want:,} bytes')
-        if not is_zipfile(part):       # a cut-off file fails here too: a ZIP's index is at its end
-            page = re.search(rb'<title>(.*?)</title>', part.read_bytes()[:20000], re.S) if 'html' in str(kind) else None
-            raise IOError(f'not a complete ZIP ({part.stat().st_size:,} bytes, {kind})' + (f': {page[1].decode(errors="replace").strip()[:100]}' if page else ''))
-        with ZipFile(part) as z:
-            bad = z.testzip()          # reads every entry against its CRC
-        if bad:
-            raise IOError(f'{bad} is corrupt')
-    retry(go, f'downloading {dest.name}')
+    for last in (False, True):                       # a second try for a line that dropped, never for a refusal
+        try:
+            with urllib.request.urlopen(ask, timeout=120) as r:
+                kind, size, stamp = r.headers['Content-Type'], r.headers['Content-Length'], r.headers['Last-Modified']      # Cricsheet leaves the last two out of some replies
+                if no := refused(None, kind):
+                    sys.exit(AWAY.format(no))
+                stamp = parsedate_to_datetime(stamp).timestamp() if stamp else None
+                if have and stamp and size and int(size) == have.st_size and abs(stamp - have.st_mtime) < 2:
+                    return False
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with open(part, 'wb') as f:
+                    shutil.copyfileobj(r, f, 1 << 20)
+            got = part.stat().st_size
+            if size and got != int(size):
+                raise IOError(f'got {got:,} of {int(size):,} bytes')
+            if not is_zipfile(part):                 # a cut-off file fails here too: a ZIP's index is at its end
+                raise IOError(f'not a complete ZIP ({got:,} bytes, {kind})')
+            with ZipFile(part) as z:
+                bad = z.testzip()                    # reads every entry against its CRC
+            if bad:
+                raise IOError(f'{bad} is corrupt')
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 304:
+                return False
+            if no := refused(e.code, (e.headers or {}).get('Content-Type')):
+                sys.exit(AWAY.format(no))
+            wrong = e
+        except OSError as e:
+            wrong = e
+        if last:
+            raise RuntimeError(f'downloading {dest.name}: {wrong}') from wrong
+        time.sleep(60)
     os.replace(part, dest)
     if stamp:
         os.utime(dest, (stamp, stamp))
@@ -601,13 +602,14 @@ def main(argv=None):
 
     if a.local:
         print(f'Using the ZIPs in {a.local}')
-        remote = {}
         for file in ARCHIVES.values():
             shutil.copy2(a.local / file, raw / file)
     else:
-        with ThreadPoolExecutor(3) as pool:
-            remote = dict(zip(ARCHIVES, pool.map(head, ARCHIVES)))
-            fetched = list(pool.map(lambda n: download(n, remote[n], raw), ARCHIVES))
+        fetched = []
+        for name in ARCHIVES:
+            if fetched:
+                time.sleep(PAUSE)
+            fetched.append(fetch(name, raw))
         print(f'Downloaded {sum(fetched)} of {len(ARCHIVES)} archives ({len(fetched) - sum(fetched)} already here) '
               f'in {time.perf_counter() - t0:.0f}s')
 
