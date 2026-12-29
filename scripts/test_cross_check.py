@@ -447,7 +447,9 @@ class Ledger(unittest.TestCase):
         said = {(f, r['key'], by): n['p'] for f, d in read('records/records.json')['formats'].items() for r in d['records'] for by, n in zip((2030, 2035, 2040), r.get('next', []))}
         z = read('ledger/frozen/records-2026.json')
         if read('records/records.json')['last'] == z['upto']:
-            self.assertEqual({tuple(r[:2]) + (r[4],): r[5] for r in z['rows']}, {k: said[k] for k in ((r[0], r[1], r[4]) for r in z['rows'])})
+            from records import UNSURE                                                   # taken off the page on 29 December 2026; what was frozen stays frozen
+            rows = {tuple(r[:2]) + (r[4],): r[5] for r in z['rows'] if r[1] not in UNSURE.get(r[0], ())}
+            self.assertEqual(rows, {k: said[k] for k in rows})
 
     def test_careers(self):
         z = read('ledger/frozen/careers-2026.json')

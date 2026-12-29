@@ -2060,6 +2060,7 @@ Cricsheet withholds every Afghanistan international. `scripts/load_supplemental.
 
 - **In already:** the White Ball page, The Record Book, Career Forecasts, Greatest Sides (so The Ledger, Beat the Model and World Cup 2027), Ask Cricket, Six Degrees, The Belt, Turning Points.
 - **In since 29 December 2026**, because they count innings and results: Match Winners, and Your Way, The Unluckiest Cricketers and At Your Age, which are made from it, through `every_ball.load(..., ours=True)`; and On This Day.
+- **Where the gap could mislead**, since 29 December 2026: Ask Cricket says so over any answer about Afghanistan or its men, and under every other T20I answer. The Player File says so under its men's names, and Career Forecasts beside their forecasts. The Record Book leaves out the five T20I records we could give to the wrong man (`UNSURE` in `scripts/records.py`). Higher or Lower asks about its men in the IPL only. The Grid charges no guess when one of its men might fit through a match we lack.
 - **Left out, with a line on the page:** everything fitted on `raw/every_ball` (One Cricket, The Selectors, The Greatest Matches, Echoes, The Ground Report, The Rain Rule, Getting In, The Arms Race and the rest). Those need the balls themselves to be right.
 
 ### Bowling styles

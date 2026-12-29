@@ -85,7 +85,7 @@
     if (C.over(G)) { ending(true, said === 'yes' ? `${n} is right.` : `${n} doesn’t fit there.`); return; }
     if (said === 'yes') { play(`Yes: ${n}. ${many(C.fits(w, w.at[a], w.at[b]).length, 'man fits', 'men fit')} that square.`); const next = G.got.findIndex((x, k) => x == null && k > i), to = $(`gr-cell-${next < 0 ? G.got.findIndex((x) => x == null) : next}`); if (to) to.focus({preventScroll: true}); return; }
     const not = [a, b].filter((k) => !C.has(w, w.at[k], p)).map((k) => fact(k)[2]);
-    play(said === 'used' ? `${n} is in your grid already. That cost you nothing.` : `${n} is not a man for “${not.join('” or “')}”.`, true);
+    play(said === 'unsure' ? `We can’t be sure about ${n}: our files lack some of Afghanistan’s matches since 2024. That cost you nothing.` : said === 'used' ? `${n} is in your grid already. That cost you nothing.` : `${n} is not a man for “${not.join('” or “')}”.`, true);
     focus();
   }
 

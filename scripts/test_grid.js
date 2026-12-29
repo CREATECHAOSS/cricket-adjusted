@@ -51,6 +51,10 @@ A.equal(C.guess(w, G, 1, bad), 'no'); A.equal(G.left, 7);
 for (let i = 1; i < 8; i++) A.equal(C.guess(w, G, i, nine[i]), 'yes');
 A.ok(C.over(G)); A.equal(C.guess(w, G, 8, nine[8]), 'shut'); A.equal(C.total(w, G).right, 8);
 A.ok(wrong >= 0);
+// Afghanistan's men since 2024: what they may have done in a match we lack costs nothing, and anything else does
+const rk = w.names.indexOf('Rashid Khan'), odd = {grid: ['o200w', 'India', 't5w', 'at Gujarat Titans', 'i100w', 't10000'], got: Array(9).fill(null), left: 9};
+A.equal(C.guess(w, odd, 0, rk), 'unsure'); A.equal(odd.left, 9); A.equal(odd.got[0], null);
+A.equal(C.guess(w, odd, 6, rk), 'yes'); A.equal(C.guess(w, {...odd, got: Array(9).fill(null)}, 3, rk), 'no');
 A.equal(C.share(w, G, 1, 'u').split('\n').slice(1).join(''), '🟩🟩🟩🟩🟩🟩🟩🟩⬜u');
 const all = C.fits(w, ...cell[0]);
 A.equal(C.rare(w, ...cell[0], all[0]).score, 0);

@@ -89,6 +89,8 @@ def men():
             for fmt, f in p[3].items():
                 q = fmt[0].lower() if fmt != 'T20I' else 'i'
                 x.update({q + 'win': f[c('bat')] + f[c('bowl')], q + 'half': f[c('half')], q + 'won': f[c('won')] / f[c('n')], q + 'wn': f[c('n')]})
+    for x in out.values():                                 # below, his internationals leave the questions and the clues
+        x['lack'] = 'Afghanistan' in x['sides']
     top = {m[0]: q[0][2] for m, q in zip(read('greatest/men')['men'], read('greatest/page')['men']) if q}
     known = []
     for k, x in out.items():
@@ -99,6 +101,10 @@ def men():
         x['fame'] = 1.6 * x.get('tn', 0) + max(x.get('on', 0), x.get('own', 0)) + x.get('in', 0) + .7 * x.get('ln', 0) + 150 * min(1, 8 * top.get(k, 0)) - 4 * max(0, 1990 - x['last'])
         if x['last'] >= 1970 and len(x['sides']) or top.get(k, 0) > .005:
             known.append(x)
+    for x in known:                                        # our files lack 15 of Afghanistan's ODIs and seven of its Tests since 2024, and most of its T20Is: its men are asked about in the IPL only
+        if x['lack']:
+            for c in [c for c in x if c[0] in 'toi' and c[1:] in ABROAD]:
+                del x[c]
     for x in known:                                        # an average, a speed or a haul from a handful of matches is no clue to anybody
         for c, (n, least) in LEAST.items():
             if x.get(n, 0) < least:
@@ -109,6 +115,7 @@ def men():
     return {x['id']: x for x in known[:320]}
 
 
+ABROAD = {'n', 'r', 'r_', 'av', 'sr', 'w', 'bav', 'ec', 'b', 'bb', '6', '5', '100', 'hs', 'win', 'half', 'won', 'wn'}
 LEAST = {'tav': ('tr', 1000), 'tbav': ('tw', 40), 'oav': ('or_', 1000), 'osr': ('or_', 1000), 'obav': ('ow', 40), 'oec': ('ow', 40), 'isr': ('ibb', 400), 'iec': ('ib', 400), 'lsr': ('lbb', 400), 'lec': ('lb', 400)}
 # what a reader may know of a man: how it is said, how it is written, and -1 where less is better
 CUES = {'tr': ('made more Test runs', num, 1), 'tav': ('averaged more with the bat in Tests', two, 1), 't100': ('made more Test hundreds', num, 1), 'tw': ('took more Test wickets', num, 1),
@@ -166,7 +173,7 @@ def about_men(people):
                 shape = '{} extra wins, give or take ' + one(h)
             job = 'bowl' if f in ('iw', 'iec', 'lw', 'lec') else 'bat'
             fmt = {'i': 'T20I', 'l': 'IPL'}.get(f[0])
-            facts.append(dict(k=x['id'], n=x['name'], s=f"{x['sides'][0] if len(x['sides']) == 1 else ' and '.join(s for s in x['sides'][:2])}, {x['first']}–{x['last'] if x['last'] < 2026 else ''}", v=sign * v, half=h, size=v,
+            facts.append(dict(gap=1.1 if fmt == 'T20I' or f[0] == 'o' and x['last'] >= 2024 else 1.06, k=x['id'], n=x['name'], s=f"{x['sides'][0] if len(x['sides']) == 1 else ' and '.join(s for s in x['sides'][:2])}, {x['first']}–{x['last'] if x['last'] < 2026 else ''}", v=sign * v, half=h, size=v,
                               show=shape.format(show) if shape else show, level=x['level'], rank=x['rank'], years=(x['first'], x['last']), man=x,
                               cue=[CUES[c][2] * x[c] if x.get(c) else None for c in cues],
                               to=[page, x['slug']] if page != LAB else [page, f"?player={x['short'][fmt].replace(' ', '%20')}&role={job}&format={fmt}#player"]))
@@ -388,7 +395,7 @@ def fair(w, l):
     if 'lo' in w or w['half']:
         return ends(w)[0] > ends(l)[1]
     a, b = sorted((abs(w['size']), abs(l['size'])))
-    return b >= 1.06 * a and b - a >= (.03 if b < 1 else 0)
+    return b >= max(w.get('gap', 1.06), l.get('gap', 1.06)) * a and b - a >= (.03 if b < 1 else 0)
 
 
 def wrong(w, l, spread):
