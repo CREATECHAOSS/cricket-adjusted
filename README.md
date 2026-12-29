@@ -17,6 +17,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -213,6 +214,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
@@ -1946,6 +1948,36 @@ On its own years it had passed all five. Sides of 2021 to 2026 were bowled out m
 python scripts/heavy.py --need 1.5 scripts/eternal.py          # the sides and the 20,000 cups; after sides_data.py
 python scripts/heavy.py --need 1.5 scripts/eternal_fit.py      # the engine's tables; then eternal_check.py --tune
 python -m unittest discover -s scripts -p "test_eternal.py"
+```
+
+## The Belt
+
+`belt/`: whoever won the first match took the belt, and it changes hands when the holder loses. The rule was committed (`883a474e`) before the count and is at the top of `scripts/belt.py`: a draw, a tie or no result keeps the belt, even if a Super Over followed; a match counts on the day it ends; World XIs are out. It's counting, so there is no model and no forecast.
+
+**On 29 December 2026** England hold it in Tests (since 20 December) and ODIs (since 15 November), and Ireland in T20Is (since 26 June, when they beat India for the first time).
+
+- **Longest:** South Africa held the Test belt from January 1967 to April 1992, 9,220 days. They were banned from 1970, so nobody could play them for it. No ODI reign has passed 834 days, or T20I reign 480.
+- **Surprises** are counts, not ratings: the winner that had met the holder most often without a win. India in 1952 (14 Tests against England), Zimbabwe in 1999 (7 ODIs against South Africa) and Zimbabwe in 2021 (14 T20Is against Pakistan).
+- **World champions:** Australia, T20 champions in 2021, are the only ones who never held the belt while champions.
+
+**Missing matches.** One missing defeat would change everything after it, but every official match has a number, so gaps can be seen. The frozen scorecards have every Test to No. 2537 and ODI to No. 4745. After that, and for all T20Is, Cricsheet lacks some, mostly Afghanistan's, which it withholds. On 29 December 2026 we read Wikipedia's season lists, which number each match, and looked for every missing number. Those found are in `data/belt/added.json` with their results.
+
+- Tests and ODIs: every number is accounted for.
+- T20Is: 387 numbers still have no result here, nearly all between smaller nations. The holder played in only two of the matches we lacked, against Afghanistan in 2012 and 2013, and won both. A third, Ireland v Germany on 27 July 2023, was washed out without a ball. The season lists leave out some small tournaments, so for Scotland's reign from July 2023 to March 2024 we rely on finding no sign of a match.
+- **So no reign is known to hang on a gap.** If a later number is missing during the present holder's reign, the page says so by itself. Then look the match up and add it to `added.json`.
+
+**Super Overs.** If they moved the belt, the T20I path would differ from 28 February 2010 but come back, and Ireland would hold it today all the same. Nothing changes in ODIs.
+
+**Two programs.** `belt.py` walks through the matches. `belt_check.py` shares no code with it and jumps from each holder to its next defeat. They agree on all 648 reigns, and the weekly refresh stops if they don't.
+
+**A belt for batters was tried and dropped.** The rule: outscore the holder from the other side in the same Test and it's yours. It had 542 holders, 470 of them lost it the next time they played, and nine last played while holding it, which needs a second rule. Who held it said little about who was best.
+
+**What it isn't:** the World Test Championship, a World Cup or the ICC rankings. The next defence is shown for Tests only, from the Championship fixtures in `data/wtc/cycles.json`.
+
+```sh
+python scripts/belt.py             # data/belt/page.json and the home picture; seconds
+python scripts/belt_check.py       # the second count
+python scripts/test_belt.py
 ```
 
 ## The Stat Machine

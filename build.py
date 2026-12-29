@@ -40,6 +40,7 @@ def facts():
     out['eternal'] = dict(last=json.load(open('data/eternal/cup.json', encoding='utf-8'))['through'])                         # a fixed edition: scripts/eternal.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
+    out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -872,6 +873,31 @@ def unfinished_words(p, c):
             f"In {sum(r[6] < 2 for r in R)} of these Tests hardly half the match was played. There the chances lean on who was stronger.",
             f"Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them {100 - durban[10]:.0f}% to have won.")),
     }
+
+
+def belt_page(body, repo):
+    """The Belt: assets/belt.js draws data/belt/page.json (scripts/belt.py)."""
+    for asset in ('assets/theme.css', 'assets/belt.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Belt: who holds cricket’s title, passed on by every defeat?</title>
+<meta name="description" content="Beat the holder and the belt is yours. Follow it through every men’s Test, ODI and T20I since 1877, and see who has it now.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.BELT = '../data/belt/page.json?v={ver("data/belt/page.json")}';</script>
+</head>
+<body>
+{nav_html('belt')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['belt'])}
+</main>
+</body>
+</html>
+"""
 
 
 def unfinished_page(body, repo):
@@ -1791,6 +1817,9 @@ if __name__ == '__main__':
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('belt', exist_ok=True)
+    y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
+    open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

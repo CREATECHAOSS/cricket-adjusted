@@ -71,6 +71,8 @@ PAGES = {
                    'data/home/unfinished.svg', 'All the drawn Tests, a dot each by decade: a third were as good as won', 'unfinished'),
     'turning': ('Matches', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
                 'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
+    'belt': ('History', 'The Belt', 'Who holds cricket’s belt?', 'Like boxing: beat the holder and it’s yours. Follow it through every Test, ODI and T20I since 1877.',
+             'data/home/belt.svg', 'A strip of time for each format, cut at every change of hands, with the longest reign lit: South Africa’s 25 years', 'belt'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
     'records': ('History', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
@@ -113,7 +115,7 @@ DOORS = [
     ('Matches', 'The captain’s call', 'Declare or bat on? What if it rains?', (('captains-call', 'Declarations'), ('unfinished', 'Drawn Tests'), ('rain', 'Rain targets'))),
     ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
     ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
-    ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'),)),
+    ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'), ('belt', 'The Belt'))),
     ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'),)),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
@@ -125,6 +127,7 @@ DOORS = [
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
+    'belt': 'belt, title, champions, holders, unofficial champions, boxing, reigns, crown, number one side',
     'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game',
     'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
     'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent',
@@ -195,7 +198,7 @@ MENU_JS = ("<script>(function () { var tab = document.querySelector('.sisters [a
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
-    'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
+    'belt': ('sides', 'wtc'), 'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
     'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),

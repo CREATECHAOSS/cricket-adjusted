@@ -1,0 +1,91 @@
+<!-- The Belt: who holds the crown of cricket. Drawn by assets/belt.js from data/belt/page.json (scripts/belt.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.bt{display:flex;flex-direction:column;gap:44px}
+.bt [hidden]{display:none!important}
+.bt-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.bt-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.bt button{font:inherit;color:inherit;cursor:pointer}
+.bt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bt-chips button,.bt-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.bt-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.bt-more{align-self:flex-start}
+.bt-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.bt-panel p{margin:0;line-height:1.55;max-width:70ch}
+.bt-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.bt-scroll{overflow-x:auto}
+.bt-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.bt-scroll th,.bt-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.bt-scroll thead th,.bt-scroll tbody th{font-weight:600}
+.bt-scroll .is-n{text-align:right}
+.bt-holder{margin:0!important;font:600 clamp(34px,7vw,54px)/1.08 var(--font-anthropic-serif)}
+.bt-when{font-size:14px;color:var(--color-fg-muted)}
+.bt-strip{display:block;width:100%;height:46px;border-radius:6px;background:var(--cds-chart-muted)}
+.bt-line{position:relative}
+.bt-line i{position:absolute;top:-4px;height:54px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--color-fg);pointer-events:none}
+.bt-line input{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+.bt-axis{display:flex;justify-content:space-between;font-size:13px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.bt-pick{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px}
+.bt-pick select{height:44px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.bt-scroll td button{padding:4px 0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.bt-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+.bt-stories{display:grid;gap:14px;margin:0;padding:0;list-style:none;max-width:70ch;line-height:1.55}
+.bt-stories b{display:block;font:600 19px/1.3 var(--font-anthropic-serif)}
+@media (max-width:480px){.bt-panel{padding:18px 16px 20px}.bt-scroll th,.bt-scroll td{padding-right:9px;font-size:13.5px}}
+</style>
+<div class="bt tc" data-theme="editorial">
+  <section class="bt-sec">
+    <p class="tc-eyebrow">The Belt</p>
+    <h1 class="tc-title">Who holds the belt?</h1>
+    <p>Treat cricket like boxing. Whoever won the first match took the belt, and it changes hands when the holder loses. A draw or a tie keeps it. That’s the whole rule.</p>
+    <div class="bt-chips" id="bt-formats" role="group" aria-label="Format"></div>
+    <div class="bt-panel">
+      <div aria-live="polite">
+        <p class="bt-when" id="bt-when"></p>
+        <h2 class="bt-holder" id="bt-holder"></h2>
+        <p id="bt-how"></p>
+      </div>
+      <div class="bt-line"><canvas class="bt-strip" id="bt-strip" role="img"></canvas><i id="bt-mark"></i><input type="range" id="bt-slide" min="0" step="1" aria-label="Move through time"></div>
+      <div class="bt-axis" id="bt-axis" aria-hidden="true"></div>
+      <div class="bt-chips"><button type="button" id="bt-back">← Change before</button><button type="button" id="bt-on">Next change →</button><button type="button" id="bt-now">Today</button></div>
+    </div>
+    <p class="tc-note" id="bt-next"></p>
+  </section>
+
+  <section class="bt-sec">
+    <h2 class="tc-h2">One country’s reigns</h2>
+    <label class="bt-pick">Pick a country<select id="bt-side"></select></label>
+    <p id="bt-side-say" aria-live="polite"></p>
+    <div class="bt-scroll"><table><thead><tr><th scope="col">Took it</th><th scope="col">From</th><th scope="col">Won by</th><th scope="col" class="is-n">Days</th><th scope="col" class="is-n">Kept in</th></tr></thead><tbody id="bt-side-rows"></tbody></table></div>
+    <button type="button" class="bt-more" id="bt-side-more" hidden>Show them all</button>
+    <p class="tc-note">Its reigns are the coloured parts of the strip above. “Kept in” counts the matches it played as holder without losing. Tap a date to go there.</p>
+  </section>
+
+  <section class="bt-sec">
+    <h2 class="tc-h2">The longest reigns</h2>
+    <p id="bt-long-say"></p>
+    <div class="bt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col">From</th><th scope="col">Until</th><th scope="col" class="is-n">Days</th><th scope="col" class="is-n">Kept in</th></tr></thead><tbody id="bt-long"></tbody></table></div>
+  </section>
+
+  <section class="bt-sec">
+    <h2 class="tc-h2">Most days with the belt</h2>
+    <div class="bt-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n">Days</th><th scope="col" class="is-n">Share</th><th scope="col" class="is-n">Reigns</th><th scope="col" class="is-n">Kept in</th></tr></thead><tbody id="bt-days"></tbody></table></div>
+  </section>
+
+  <section class="bt-sec">
+    <h2 class="tc-h2">The great upsets</h2>
+    <ul class="bt-stories" id="bt-tales"></ul>
+  </section>
+
+  <section class="bt-sec">
+    <h2 class="tc-h2">World champions and the belt</h2>
+    <p id="bt-champ-say"></p>
+    <div class="bt-scroll"><table><thead><tr><th scope="col">Final</th><th scope="col">Champions</th><th scope="col">Belt after the final</th></tr></thead><tbody id="bt-champ"></tbody></table></div>
+    <p class="tc-note">The belt isn’t the World Test Championship, a World Cup or the ICC rankings. Those weigh years of results. This asks only who beat whoever had it.</p>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>It’s counting, not a forecast. Two separate programs follow the belt and agree on every reign.</p></summary>
+    <ul class="bt-facts" id="bt-facts"></ul>
+  </details>
+</div>
+<script src="../assets/belt.js" defer></script>
