@@ -52,9 +52,11 @@ def facts():
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['pairs'] = dict(last=json.load(open('data/stands/page.json', encoding='utf-8'))['last'])
     out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
     out['your_age'] = dict(last=json.load(open('data/your-age/men.json', encoding='utf-8'))['through'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['name_match'] = dict(last=json.load(open('data/name-match/matches.json', encoding='utf-8'))['through'])        # by hand: scripts/name_match.py
     out['grid'] = dict(last=json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
@@ -760,6 +762,41 @@ def degrees_page(body, repo):
 """
 
 
+def lines_version():
+    """One version for all the files of chances: Name That Match asks for the same addresses as The Greatest Matches, so a reader loads them once."""
+    return hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
+
+
+def name_match_page(body, repo):
+    """Name That Match: assets/name-match.js plays it, from data/name-match/matches.json (scripts/name_match.py, by hand) and The Greatest Matches' lines."""
+    for asset in ('assets/theme.css', 'assets/name-match-core.js', 'assets/name-match.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    men = json.load(open('data/name-match/matches.json', encoding='utf-8'))['matches'].values()
+    n, years = (lambda *rules: sum(m['rule'] in rules for m in men)), sorted(m['date'][:4] for m in men)
+    say = dict(COUNT=len(men), FROM=years[0], TO=years[-1], BIG=n('final', 'knockout'), CUP=n('cup'), TEST=n('test'), CLOSE=n('close'), ESCAPE=n('escape'))
+    body = re.sub(r'\{\{NM_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    data = ['../data/name-match/matches.json?v=' + ver('data/name-match/matches.json'), '?v=' + lines_version()]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Match: a daily cricket puzzle</title>
+<meta name="description" content="One famous match, shown only as each side’s chance of winning. Name the sides and the year. Each wrong guess brings a clue, and there is a new match every day.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.NAME_MATCH = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('name-match')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['name-match'])}
+</main>
+</body>
+</html>
+"""
+
+
 def grid_page(body, repo):
     """The Grid: assets/grid.js plays it, from data/grid/ (scripts/grid.py, grid_days.js)."""
     for asset in ('assets/theme.css', 'assets/grid-core.js', 'assets/grid.js'):
@@ -1095,6 +1132,76 @@ def belt_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['belt'])}
+</main>
+</body>
+</html>
+"""
+
+
+def pairs_words(p, old):
+    """The Pairs' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    T, O, W = p['formats']
+    names = {n[1]: int(i) for i, n in p['names'].items()}
+    two = sorted((names['jack-hobbs'], names['herbert-sutcliffe']))
+    n, outs, runs = next(r[2:5] for r in T['best']['0']['avg'] if r[:2] == two)
+    others = []
+    for slug in ('jack-hobbs', 'herbert-sutcliffe'):
+        h = 0
+        for c in slug:
+            h = (h * 33 + ord(c)) % 65521
+        rows = json.load(open(f'data/stands/{h % 256:02x}.json', encoding='utf-8'))[slug][0][0]
+        others.append((sum(r[3] for r in rows) - runs) / (sum(r[2] for r in rows) - outs))
+    assert min(p['beat'][0][0] / p['beat'][0][1], p['beat'][1][0] / p['beat'][1][1]) > .5 and T['first'][:4] == '1877' and O['first'][:4] == '1971' and W['first'][:4] == '2005'
+    r = T['rescues']['runs'][0]
+    man = lambda i: p['names'][str(i)][0]
+    good = sum(old[f]['falls that fit'] for f in old if f != 'apart')
+    assert good == sum(old[f]['falls'] for f in old if f != 'apart')
+    share = sum(old[f]['same'] for f in ('TEST', 'ODI')) / sum(old[f]['stands'] for f in ('TEST', 'ODI'))
+    li = lambda *x: ''.join(f'<li>{t}</li>' for t in x)
+    return {
+        'PR_LEDE': f'Jack Hobbs and Herbert Sutcliffe averaged {runs / outs:.0f} together in Tests. With everyone else, Hobbs’ stands averaged {others[0]:.0f} and Sutcliffe’s {others[1]:.0f}. Pick any two men to see every stand they shared, or one man to see all his partners.',
+        'PR_RESCUE': f'{man(r[0])} and {man(r[1])} came together at {r[5]} for {r[4] - 1} and added {r[2]}{"" if r[3] else "*"}. These are the biggest stands by pairs who came in with their side in real trouble.',
+        'PR_CLICK': f'We can’t say so, and this page doesn’t. It only counts. Of the {p["beat"][0][1]} Test pairs with 20 stands or more, {p["beat"][0][0]} averaged more together than either man did with everyone else. But good batters bat with good batters, and “everyone else” includes the tail. When Myth Lab allowed for who the two men were, it found <a href="../myths/#say-chemistry">no sign that some pairs just click</a>.',
+        'PR_BACK': li(
+            f'<b>Tests: from the first, in March 1877.</b> {T["matches"]:,} matches, to {front.day(T["last"])}. By the official count {T["missing"]} are missing. We have none of Afghanistan’s since {front.day(T["afghan"][1])}.',
+            f'<b>One-day internationals: from the first, in January 1971.</b> {O["matches"]:,} matches, to {front.day(O["last"])}. By the official count {O["missing"]} are missing. {O["afghan"][0]} are Afghanistan’s, the last on {front.day(O["afghan"][1])}. {O["empty"]} matches on file have no stand listed.',
+            f'<b>T20 internationals: from the first, in February 2005.</b> {W["matches"]:,} matches, to {front.day(W["last"])}: only those counted on our T20I ratings, mostly between the leading sides. Just {W["afghan"][0]} are Afghanistan’s, because our main source leaves that side out.',
+            f'<b>Left out:</b> {p["nameless"]} stands where the file doesn’t name one of the men, Super Overs, and league and other domestic cricket. Men’s cricket only.'),
+        'PR_STANDS': f'{p["stands"]:,}',
+        'PR_SHARE': f'{100 * share:.1f}%',
+        'PR_FACTS': li(
+            'Where we have every ball, a stand is all the runs while those two were in. Older matches come from the scorecards, with runs taken from the fall of wickets.',
+            f'For the older scorecards the second program built the stands from the batting order and the fall of wickets, without looking at the partnership list. The {100 - 100 * share:.1f}% that didn’t match are nearly all innings where a man went off hurt, or where the card lists the openers out of order. All {good:,} falls of wicket fit the stands we show.',
+            'If a man goes off hurt, that stand is over but not out, and his partner starts a new one. If the two bat together again later, that’s another stand.',
+            'Some old cards don’t say what the score was when a man went off hurt. There we use the card’s own runs for the stand, which can be a run or two out.',
+            f'Men who share a name are kept apart, by number and not by name. There are {p["men"]:,} men here and {p["pairs"]:,} pairs.',
+            'The lists by average need 20 stands for any wicket, 10 for each of the first six and 5 after that. In T20Is it’s 10, 5 and 3. We set that before seeing any list.'),
+    }
+
+
+def pairs_page(body, repo):
+    """The Pairs: assets/pairs.js draws data/stands/ (scripts/stands.py)."""
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/pairs.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    for k, v in pairs_words(*(json.load(open(f'data/stands/{k}.json', encoding='utf-8')) for k in ('page', 'old'))).items():
+        body = body.replace('{{' + k + '}}', v)
+    files = {k: f'../data/stands/{k}.json?v={ver(f"data/stands/{k}.json")}' for k in ('page', 'men')}
+    files.update(shelves='../data/stands/', v=hashlib.sha256(b''.join(open(f'data/stands/{i:02x}.json', 'rb').read().replace(b'\r\n', b'\n') for i in range(256))).hexdigest()[:8])
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Pairs: every batting partnership</title>
+<meta name="description" content="Pick any two men and see every stand they shared in Tests, ODIs and T20Is, the best pairs for each wicket, and the great rescues.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.PAIRS = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('pairs')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['pairs'])}
 </main>
 </body>
 </html>
@@ -1609,7 +1716,7 @@ def greatest_matches_page(body, repo):
            'TEST': f"On {test['matches']} chases from {first['TEST']['years'][0]} on that got within 100, that was closer to what happened, and it passed at the first look.",
            'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
     body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
-    v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
+    v = lines_version()
     files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../{p}?v={ver(p)}' for k, p in dict(index='data/greatest-matches/index.json', nerve='data/greatest-matches/nerve.json').items()})
     return f"""<!doctype html>
 <html lang="en">
@@ -2265,6 +2372,9 @@ if __name__ == '__main__':
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('pairs', exist_ok=True)
+    y = pairs_page(open('src/pairs_page.html', encoding='utf-8').read(), repo)
+    open('pairs/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unlucky', exist_ok=True)
     y = unlucky_page(open('src/unlucky_page.html', encoding='utf-8').read(), repo)
     open('unlucky/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
@@ -2274,6 +2384,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('name-match', exist_ok=True)
+    y = name_match_page(open('src/name_match_page.html', encoding='utf-8').read(), repo)
+    open('name-match/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('grid', exist_ok=True)
     y = grid_page(open('src/grid_page.html', encoding='utf-8').read(), repo)
     open('grid/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

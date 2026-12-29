@@ -286,6 +286,24 @@ def agree(d=None):
     return d
 
 
+# Our files hold 23 of Afghanistan's 117 or so T20Is against full members, and in these the missing ones settle who is first, or may: Rashid Khan had 197 wickets by
+# October 2026, Virat Kohli's one T20I hundred came against Afghanistan, the top two averages are a tenth of a run apart, two men are within three matches of the top, and Arshdeep Singh passed our best year in 2026.
+UNSURE = {'t20i': ('wickets', 'nohundred', 'average', 'caps', 'ywickets')}
+
+
+def settled(d=None):
+    """Takes the records our files can't settle off the page. Safe to run again:  python scripts/records.py settled"""
+    given = d is None
+    d = json.loads((DEST / 'records.json').read_text(encoding='utf-8')) if given else d
+    for fmt, gone in UNSURE.items():
+        f = d['formats'][fmt]
+        keep = [i for i, k in enumerate(f['booked']) if k not in gone]
+        f.update(records=[r for r in f['records'] if r['key'] not in gone], books=[[b[i] for i in keep] for b in f['books']], booked=[f['booked'][i] for i in keep])
+    if given:
+        (DEST / 'records.json').write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    return d
+
+
 def page():
     """data/records/records.json, all the page needs. Career run odds man by man are Career Forecasts' own."""
     check = json.loads((DEST / 'check.json').read_text(encoding='utf-8'))
@@ -315,9 +333,10 @@ def page():
     m = json.loads((DEST.parent / 'tests' / 'hist_tests_box.json').read_text(encoding='utf-8'))
     out['last'] = max(str(r[0])[:10] for r in m['matches'])
     agree(out)
+    settled(out)
     (DEST / 'records.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     print({f: (len(v['records']), len(v['booked'])) for f, v in out['formats'].items()}, out['last'], theirs)
 
 
 if __name__ == '__main__':
-    dict(dev=dev, block=block, final=final, history=history, now=now, page=page, agree=agree)[sys.argv[1]](*sys.argv[2:])
+    dict(dev=dev, block=block, final=final, history=history, now=now, page=page, agree=agree, settled=settled)[sys.argv[1]](*sys.argv[2:])

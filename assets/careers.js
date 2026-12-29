@@ -63,6 +63,7 @@
     $('cf-about').textContent = `${p.side} · ${p.age === null ? 'age not on file' : `${Math.floor(p.age)} years old`} · ${num(p.now)} runs in ${fmt === 'test' ? '' : 'the '}${num(p.matches)} ${p.matches === 1 ? what : FORMATS[fmt]}${fmt === 'test' ? '' : ' he batted or bowled in'} · last one: ${day(p.last)}`;
     $('cf-headline').textContent = headline(p);
     $('cf-quiet').textContent = p.quiet ? `He hasn’t played ${/^O/.test(what) ? 'an' : 'a'} ${what} since ${day(p.last)}. The model counts that against him, but it isn’t told of injuries or retirements.` : '';
+    if (p.side === 'Afghanistan') $('cf-quiet').textContent = `${$('cf-quiet').textContent} Our files lack ${fmt === 't20i' ? 'most of Afghanistan’s T20Is' : fmt === 'odi' ? '15 of Afghanistan’s ODIs since September 2024' : 'Afghanistan’s seven Tests since March 2024'}, so his runs, and the forecast with them, may be too low.`.trim();
     chart();
     $('cf-read').textContent = 'Point at a year to read it.';
     $('cf-table').replaceChildren(make('table', null, make('thead', null, make('tr', null, ['End of', 'Low', 'Middle', 'High'].map((t) => make('th', {scope: 'col'}, t)))),

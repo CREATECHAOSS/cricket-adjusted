@@ -105,6 +105,12 @@
     const got = ORDER.map((k) => (f.c && f.c[k]) || (f.w && f.w[k])).filter(Boolean), from = Math.min(...got.map((r) => r[1])), last = Math.max(...got.map((r) => r[2]));
     return [list(f.t) || 'T20 leagues', got.length ? years(from, last) : ''].filter(Boolean).join(', ');
   }
+  /** What our files lack of him: they hold a fifth of Afghanistan's T20Is and few of its latest Tests and ODIs. */
+  const lacks = (f) => {
+    if (!(f.t || []).includes('Afghanistan')) return '';
+    const last = Math.max(0, ...['c', 'w'].flatMap((k) => Object.entries(f[k] || {}).filter(([x]) => x !== 'IPL').map(([, x]) => x[2])));
+    return `We have only about a fifth of Afghanistan’s T20Is${last >= 2024 ? ', and few of its latest Tests and ODIs' : ''}. So ${whose(f.n)} T20I figures here are far from his whole career${last >= 2024 ? ', and the others may be short' : ''}.`;
+  };
   /** His plain record, for the table at the top: [format, matches, runs, average, wickets, average]. */
   const record = (f) => ORDER.filter((k) => f.c && f.c[k]).map((k) => { const c = f.c[k]; return [LABEL[k], c[0], c[3], c[4], c[5], c[6]]; });
 
@@ -129,9 +135,10 @@
     only(ha, hb, f.n); only(hb, ha, g.n);
     const span = (x) => { const t = ORDER.map((k) => x.c && x.c[k]).filter(Boolean); return t.length ? [Math.min(...t.map((r) => r[1])), Math.max(...t.map((r) => r[2]))] : null; }, s = span(f), t = span(g);
     if (s && t && (s[0] > t[1] || t[0] > s[1])) notes.unshift('They never played at the same time. Each is measured against his own era, so this says who stood further above it, not who would win if they met.');
+    for (const x of [f, g]) if (lacks(x)) notes.push(lacks(x));
     if (!parts.length) notes.push('There’s no format where both have figures we can set side by side.');
     return {parts, notes};
   }
-  root.PlayerCore = {LABEL, shelf, search, small, parse, facts, main, trade, good, line, record, compare, more, wins, about, num, dec, plus, to, whose, plain, years};
+  root.PlayerCore = {LABEL, shelf, search, small, parse, facts, main, trade, good, line, lacks, record, compare, more, wins, about, num, dec, plus, to, whose, plain, years};
   if (typeof module !== 'undefined') module.exports = root.PlayerCore;
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -1,0 +1,21 @@
+{
+ "matches": 205,
+ "wrong": 0,
+ "early": 0,
+ "by_runs_differs": [],
+ "fits": {
+  "median": [
+   475,
+   9,
+   2
+  ],
+  "one_after_ground": [
+   "ODI-1213871",
+   "T20I-1185313",
+   "T20I-902653",
+   "TEST-1389399",
+   "TEST-1479571",
+   "TEST-64102"
+  ]
+ }
+}

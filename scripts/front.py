@@ -45,6 +45,8 @@ PAGES = {
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
     'collapse': ('Matches', 'The Collapse', 'Does one wicket bring another?', 'Real collapses ball by ball, beside a hundred copies made by luck alone.',
                  'data/home/collapse.svg', 'The number of Test collapses luck gives, as a hump of bars, with the real count in the middle', 'collapse'),
+    'pairs': ('Players', 'The Pairs', 'Who batted best together?', 'Pick any two men and see every stand they shared, the best pair for each wicket, and the great rescues.',
+              'data/home/pairs.svg', 'The biggest Test stand for each wicket as bars, from the first wicket to the tenth', 'pairs'),
     'unlucky': ('Players', 'The Unluckiest Cricketers', 'Who was the right man in the wrong team?', 'Men who gave most and won least, the luckiest, and the best who were never world champions.',
                 'data/home/unlucky.svg', 'Every Test regular as a dot, by what he gave and how often he won, with the three unluckiest named', 'unlucky'),
     'your-age': ('Players', 'At Your Age', 'What had they done at your age?', 'Type your birthday and see who had finished, who hadn’t started, and how much time you still have.',
@@ -110,6 +112,7 @@ PAGES = {
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
     'higher': ('Games', 'Higher or Lower', 'Which is higher?', '', None, '', 'higher'),
     'grid': ('Games', 'The Grid', 'Nine squares, nine guesses. Who fits?', '', None, '', 'grid'),
+    'name-match': ('Games', 'Name That Match', 'Can you name the match from its line?', '', None, '', 'name_match'),
     'degrees': ('Games', 'Six Degrees of Bradman', 'Who played with who played with Bradman?', '', None, '', 'degrees'),
     'eternal': ('Games', 'The Eternal Cup', 'Who wins a World Cup of every era?', 'The 32 greatest one-day sides in one knockout. Follow a side or predict every match, then play it.',
                 'data/home/eternal.svg', 'A knockout of 32 sides narrowing to one winner', 'eternal'),
@@ -124,7 +127,7 @@ DOORS = [
     ('Players', 'Player ratings', 'Who is the best, era for era?', (('tests', 'Tests'), ('white-ball', 'IPL, T20Is and ODIs'), ('leagues', 'T20 leagues'))),
     ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'), ('greatest', 'Your way'), ('unlucky', 'The unluckiest'))),
     ('Players', 'How he plays', 'Who does he play like, and what would he do elsewhere?', (('twins', 'Cricket Twins'), ('one-cricket', 'In other formats'), ('getting-in', 'Getting in'), ('away', 'Away from home'))),
-    ('Players', 'The Rivalry Engine', 'Could Bradman have handled Warne?', (('rivalry', 'The Rivalry Engine'),)),
+    ('Players', 'Rivals and pairs', 'Could Bradman have handled Warne? Who batted best together?', (('rivalry', 'The Rivalry Engine'), ('pairs', 'The Pairs'))),
     ('Players', 'Picking the side', 'Did they pick the right men? Would you?', (('selectors', 'The Selectors'), ('selection', 'Pick a side'))),
     ('Next', 'The Monday Paper', 'What happened in cricket this week?', (('paper', 'The Monday Paper'),)),
     ('Next', 'Careers', 'Will Root pass Tendulkar? Who will last?', (('careers', 'Career Forecasts'), ('reach', 'Within Reach'), ('race', 'The Race'), ('scout', 'Newcomers'))),
@@ -139,7 +142,7 @@ DOORS = [
     ('History', 'Records and dates', 'Which records are freaks? What happened on your birthday?', (('records', 'The Record Book'), ('today', 'On This Day'), ('150', '150 years of Tests'), ('against-all-odds', 'Against All Odds'))),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
-    ('Games', 'New every day', 'Four quick puzzles, new at midnight', (('grid', 'The Grid'), ('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
+    ('Games', 'New every day', 'Five quick puzzles, new at midnight', (('grid', 'The Grid'), ('name-match', 'Name That Match'), ('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
     ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
     ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
     ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'), ('eternal', 'The Eternal Cup'))),
@@ -147,12 +150,14 @@ DOORS = [
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
+    'name-match': 'name that match, guess the match, famous matches, daily puzzle, quiz, clues, win chance line, worm',
     'grid': 'the grid, cricket grid, immaculate grid, nine squares, daily puzzle, trivia, quiz, played for both, rows and columns',
     'away': 'away from home, tour, tours, touring, overseas, abroad, away average, in australia, in england, in india, home and away',
     'reach': 'within reach, milestones, milestone, closing in, next record, upcoming records, nearly there, 100th test, career landmarks',
     'race': 'race, compare careers, most runs, most wickets, most hundreds, leading run scorer, leading wicket taker, world record holder, who led, overtook',
     'belt': 'belt, title, champions, holders, unofficial champions, boxing, reigns, crown, number one side',
     'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game, games',
+    'pairs': 'pairs, pair, partnership, partnerships, stand, stands, opening pair, partners, batted together, biggest partnership, rescue, rescues, tenth wicket, last wicket',
     'unlucky': 'unlucky, unluckiest, luckiest, luck, right man wrong team, best never to win a world cup, best performances in defeat, losing side',
     'your-age': 'age, birthday, date of birth, how old, youngest, oldest, my age, born',
     'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
@@ -229,12 +234,12 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'away': ('grounds', 'one-cricket'), 'belt': ('sides', 'wtc'), 'race': ('records', 'careers'), 'reach': ('careers', 'race'), 'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'watch': ('echoes', 'long-game'), 'echoes': ('watch', 'greatest-matches'),
-    '150': ('timeless', 'unfinished'), 'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'), 'your-age': ('today', 'careers'), 'unlucky': ('wins', 'lost-years'),
+    '150': ('timeless', 'unfinished'), 'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'), 'your-age': ('today', 'careers'), 'unlucky': ('wins', 'lost-years'), 'pairs': ('collapse', 'myths'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'against-all-odds': ('records', 'greatest'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('eternal', 'timeless'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'grid'), 'grid': ('mystery', 'degrees'), 'degrees': ('grid', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'grid'), 'grid': ('mystery', 'name-match'), 'name-match': ('greatest-matches', 'grid'), 'degrees': ('grid', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 

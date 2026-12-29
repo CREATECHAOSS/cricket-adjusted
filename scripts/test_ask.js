@@ -39,4 +39,10 @@ assert.strictEqual(read('Starc yorkers').cant, 'man'); assert.deepStrictEqual(re
 assert(read('kohly average in tests').said.some((s) => s.includes('was read as Virat Kohli')));
 assert.strictEqual(who[read('Shaheen Afridi in T20Is').q.ids[0]][0], 'Shaheen Shah Afridi');
 assert.strictEqual(read('who has got Kohli out most often').q.what, 'outs');
+// Afghanistan: most of its T20Is aren't on file, so an answer about it says so on top, and any other T20I answer says so underneath
+const text = (q) => get(q).groups.map((g) => S.card(q, g, who, words)).join(''), rashid = who.findIndex((r) => r[2] === 'rashid-khan'), top29 = 'ask-late">We have only 29', under29 = /ask-foot">[^<]*We have only 29/;
+for (const q of [{ids: [rashid], what: 'wkts'}, {what: 'wins', team: 'Afghanistan'}, {what: 'runs', against: 'Afghanistan'}, {ids: [who.findIndex((r) => r[2] === 'virat-kohli')], vsId: rashid, vs: 1}]) assert(text({...q, fmt: 'T20I'}).includes(top29), JSON.stringify(q));
+for (const q of [{what: 'wkts'}, {what: 'hs'}, {what: 'winpct'}, {ids: [who.findIndex((r) => r[2] === 'virat-kohli')]}]) assert(under29.test(text({...q, fmt: 'T20I'})) && !text({...q, fmt: 'T20I'}).includes(top29), JSON.stringify(q));
+for (const q of [{what: 'runs', fmt: 'T20I', to: '2009'}, {what: 'wkts', fmt: 'ODI'}, {what: 'runs', fmt: 'TEST'}, {what: 'runs', fmt: 'T20I', team: 'India', against: 'England'}]) assert(!text(q).includes('Afghanistan’s'), JSON.stringify(q));
+assert(text({ids: [rashid], what: 'wkts', fmt: 'ODI'}).includes('We lack 15')); assert(text({ids: [rashid], what: 'bdot', fmt: 'ODI'}).includes('only 18')); assert(text({ids: [rashid], what: 'bdot', fmt: 'TEST'}).includes('for none of'));
 console.log(`${questions.length} questions, ${jobs.length} answers written`);

@@ -1,0 +1,52 @@
+<!-- Name That Match: a famous match by its line alone. The page is assets/name-match.js, the rules assets/name-match-core.js, the clues data/name-match/matches.json (scripts/name_match.py, looked up again by name_match_check.py), the lines The Greatest Matches' own. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.nm{--no:#A3382C;display:flex;flex-direction:column;gap:26px}
+.nm [hidden]{display:none!important}
+.nm-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.nm-tabs button{min-height:44px;padding:6px 18px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:600 15px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.nm-tabs button[aria-pressed=true]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+#nm-stage{display:flex;flex-direction:column;gap:18px;min-height:620px}
+.nm-fig{margin:0;display:grid;gap:10px}.nm-fig svg{display:block;width:100%;height:auto}.nm-fig text{font:13px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.nm-fig figcaption{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;line-height:1.4;color:var(--color-fg)}
+.nm-key{display:inline-flex;gap:7px;align-items:center}.nm-key i{width:14px;height:14px;flex:none;border-radius:3px;background:var(--accent)}.nm-key.is-b i{background:var(--series-2)}
+.nm-fig summary{min-height:32px;cursor:pointer;font-size:14.5px;color:var(--color-fg)}.nm-fig details p{margin:4px 0 0;max-width:70ch;line-height:1.55}
+.nm-clues{margin:8px 0 0;padding:0 0 0 24px;font-size:17px;line-height:1.5}.nm-clues li{padding:4px 0}
+.nm-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:760px}
+.nm-form label{display:grid;gap:5px;font-size:14px;color:var(--color-fg-muted)}
+.nm-form select{width:100%;box-sizing:border-box;min-height:48px;padding:8px 10px;border:2px solid var(--color-border-line);border-radius:10px;background:var(--color-panel);color:var(--color-fg);font:600 16px/1.2 var(--font-anthropic-sans)}
+.nm-form select:focus{border-color:var(--accent);outline:0}
+.nm-form .tc-btn{justify-self:start;min-height:46px}
+.nm-bad{margin:0;color:var(--no);font-size:16px;line-height:1.45}.nm-form .nm-bad{grid-column:1/-1}.nm-form .nm-bad:empty{display:none}
+.nm-end{display:grid;gap:12px;padding:24px;border-radius:14px;background:#0d1a2b;color:#fff;outline:0}
+.nm-end p{margin:0;max-width:70ch;color:#c9d4e3;line-height:1.5}.nm-end p b{color:#fff}#nm-stage .nm-end a{color:#ffd27a}.nm-end h2{margin:0;font:600 clamp(28px,6vw,46px)/1.08 var(--font-anthropic-serif);letter-spacing:-.02em;text-wrap:balance}
+#nm-stage+noscript+section .tc-h2{margin:0 0 8px}#nm-stage+noscript+section ul{margin-top:8px;margin-bottom:8px}
+.nm-end textarea{width:100%;box-sizing:border-box;font:inherit}
+@media (max-width:560px){.nm-form{grid-template-columns:minmax(0,1fr)}.nm-form .tc-btn{justify-self:stretch}}
+</style>
+
+<div class="tc nm" data-theme="editorial" id="nm">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Name That Match · {{NM_COUNT}} matches, {{NM_FROM}} to {{NM_TO}}</p>
+    <h1 class="tc-title">Can you name the match from its line?</h1>
+    <p class="tc-lede">This is how each side’s chance of winning rose and fell in one famous match. Name the sides and the year. Each wrong guess brings a clue, and everyone gets the same match each day.</p>
+  </header>
+  <div class="nm-row nm-tabs" role="group" aria-label="Which match"><button type="button" id="nm-today" aria-pressed="true">Today’s match</button><button type="button" id="nm-endless" aria-pressed="false">Endless play</button></div>
+  <p class="tc-vh" id="nm-live" role="status" aria-live="polite"></p>
+  <div id="nm-stage"><p class="tc-note">Drawing the line…</p></div>
+  <noscript><p class="tc-p">Name That Match needs JavaScript.</p></noscript>
+  <section>
+    <h2 class="tc-h2">How the matches are chosen</h2>
+    <p class="tc-p">By a rule, not by us. It takes every match on <a href="../greatest-matches/">The Greatest Matches</a> page that is one of these:</p>
+    <ul class="tc-p">
+      <li>a men’s World Cup, T20 World Cup, Champions Trophy, Asia Cup, World Test Championship or IPL final, or an earlier knockout in the first three: {{NM_BIG}}</li>
+      <li>another World Cup or T20 World Cup match where the losers had a 30% chance before the last ball, or the winners had been down to 2%: {{NM_CUP}}</li>
+      <li>a Test between two of the eight oldest sides won by 30 runs or fewer, by one or two wickets, by three after a lot of swing, or from a 3% chance: {{NM_TEST}}</li>
+      <li>a one-day or T20 international between two of the eight that was tied or won by one run or one wicket, after a lot of swing: {{NM_CLOSE}}</li>
+      <li>an IPL match won from a 1% chance, with the losers still in it at the last ball: {{NM_ESCAPE}}</li>
+    </ul>
+    <p class="tc-p">If the two sides met more than once that year, naming them is enough. The chances are our own forecast after every ball, or every over in a Test. Every clue was looked up again by a second program, from a different file.</p>
+  </section>
+</div>
+<script src="../assets/name-match-core.js" defer></script>
+<script src="../assets/name-match.js" defer></script>

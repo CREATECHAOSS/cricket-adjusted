@@ -85,10 +85,27 @@
     return bits.join(', ');
   }
 
+  /** Our source leaves Afghanistan out, and other files fill only part of the gap (README, "Supplemental matches"). [a line over an answer about them, a note under any other]. */
+  function lacking(q, g, who) {
+    const AF = 'Afghanistan', to = +q.to || 9999, about = [...(q.ids || []), ...(q.vsId != null ? [q.vsId] : [])].some((i) => who[i][3] === AF) || q.team === AF || q.against === AF, c = g.set[0], out = [];
+    const cups = q.event === 'T20_World_Cup' && +q.from >= 2016 && to <= 2024;             // those four are all on file
+    if (g.set.includes('T20I') && to >= 2010 && !cups) {
+      if (!about) return ['', q.team && q.against ? '' : `We have only 29 of Afghanistan’s T20Is. So ${g.shape === 'line' ? 'a man who played against them can be a little short here' : 'its men are missing or far too low here, and others who played them can be a little short'}.`];
+      out.push('We have only 29 of Afghanistan’s T20Is, about a fifth, and 26 of those are from World Cups or 2024. So these aren’t full totals.');
+    } else if (about && c === 'ODI') {
+      if (C.source(q, c) === 'balls') out.push('This needs every ball, and we have that for only 18 of Afghanistan’s ODIs, all since October 2023.');
+      else if (to >= 2024) out.push('We lack 15 of Afghanistan’s ODIs since September 2024, so recent figures are short.');
+    } else if (about && c === 'TEST') {
+      if (C.source(q, c) === 'balls') out.push('This needs every ball, and we have that for none of Afghanistan’s Tests.');
+      else if (to >= 2024) out.push('We lack Afghanistan’s Tests since March 2024: seven of them.');
+    }
+    return [out.join(' '), ''];
+  }
+
   /** One group of an answer (one format, or all the T20s) as a card. */
   function card(q, g, who, words, most = 10) {
-    const w = C.WHAT[q.what], old = g.set.find((c) => (c === 'TEST' || c === 'ODI') && C.source(q, c) === 'balls'), start = old && words.span.balls[old][0], late = old && !(+q.from > +start.slice(0, 4)) && (q.to && +q.to < +start.slice(0, 4) ? 'none' : 'some');
-    const head = `<h2 class="tc-h2">${esc(title(q, g.set, who, words))}</h2>${late ? `<p class="ask-late">This needs every ball, and ours start on ${day(start)}. ${late === 'none' ? 'So there’s nothing to count.' : 'Nothing earlier is counted.'}</p>` : ''}`, none = (why) => `<section class="tc-card ask-card">${head}<p class="ask-none">${why}</p></section>`;
+    const [gone, few] = lacking(q, g, who), w = C.WHAT[q.what], old = g.set.find((c) => (c === 'TEST' || c === 'ODI') && C.source(q, c) === 'balls'), start = old && words.span.balls[old][0], late = old && !(+q.from > +start.slice(0, 4)) && (q.to && +q.to < +start.slice(0, 4) ? 'none' : 'some');
+    const head = `<h2 class="tc-h2">${esc(title(q, g.set, who, words))}</h2>${late ? `<p class="ask-late">This needs every ball, and ours start on ${day(start)}. ${late === 'none' ? 'So there’s nothing to count.' : 'Nothing earlier is counted.'}</p>` : ''}${gone ? `<p class="ask-late">${gone}</p>` : ''}`, none = (why) => `<section class="tc-card ask-card">${head}<p class="ask-none">${why}</p></section>`;
     const table = (cols, rows) => `<div class="ask-wide"><table class="ask-t"><thead><tr>${cols.map((c, i) => `<th scope="col"${i > 1 || cols[0] !== '#' && i ? ' class="n"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
     const more = (n) => (n > most ? `<button type="button" class="tc-btn ask-more">Show more</button>` : '');
     if (g.shape === 'line') {
@@ -108,7 +125,7 @@
           : table([first, 'Wickets', 'Average', 'Economy', 'Balls a wicket', 'Inns', 'Balls', 'Runs', ...(vs ? [] : ['Best'])], cut.map((t) => `<tr><th scope="row">${name(t)}</th><td>${n0(t.o)}</td><td>${v(t, 'bavg')}</td><td>${v(t, 'econ')}</td><td>${v(t, 'bsr')}</td><td>${n0(t.inns)}</td><td>${n0(t.b)}</td><td>${n0(t.r)}</td>${vs ? '' : `<td>${t.fig ? t.fig.join(' for ') : '–'}</td>`}</tr>`))));
         void top;
       }
-      return out.length ? `<section class="tc-card ask-card">${head}${out.join('')}<p class="ask-foot">Small figures are ranges: how far the luck of a few innings could move it, nine times in ten. There’s none under five innings or five wickets.${[...g.bat || [], ...g.bowl || []].some((t) => t.blind) ? ` ${BLIND}` : ''}</p></section>` : none('He has nothing here. Loosen a choice above.');
+      return out.length ? `<section class="tc-card ask-card">${head}${out.join('')}<p class="ask-foot">Small figures are ranges: how far the luck of a few innings could move it, nine times in ten. There’s none under five innings or five wickets.${[...g.bat || [], ...g.bowl || []].some((t) => t.blind) ? ` ${BLIND}` : ''}${few ? ` ${few}` : ''}</p></section>` : none('He has nothing here. Loosen a choice above.');
     }
     const rows = g.rows, top = rows[0];
     if (!top) return none(g.asked ? `Nobody has ${least(g.min)} here. Ask for fewer.` : 'Nothing fits all of that. Loosen a choice above.');
@@ -135,7 +152,7 @@
       body = table(['#', over('Man'), WHAT[q.what][0], ...cols], list.map((r) => `<tr><td>${sorted ? rank(r) : ''}${mark(r)}</td><th scope="row">${label(r)}</th><td class="v">${figure(r, q.what)}</td>${w.ratio ? `<td>${span(r, q.what) || '–'}</td>` : ''}${all.map((c) => `<td>${n0(r[c[1]])}</td>`).join('')}</tr>`));
       foot = `${g.min ? `At least ${least(g.min)}${g.asked ? '' : ', our choice. Change it above'}. ` : ''}${w.ratio ? 'The range is how far the luck of single innings could move it, nine times in ten.' : 'This is a count, so it has no range.'}${list.some((r) => r.blind) ? ` ${BLIND}` : ''}`;
     }
-    return `<section class="tc-card ask-card">${head}${lead}${body}${more(rows.length)}<p class="ask-foot">${foot}</p></section>`;
+    return `<section class="tc-card ask-card">${head}${lead}${body}${more(rows.length)}<p class="ask-foot">${foot}${few ? ` ${few}` : ''}</p></section>`;
   }
   /** Where the figures start and end. */
   const since = (spans) => (spans.length > 3 ? [`T20Is and ${spans.length - 1} leagues, ball by ball: T20Is from ${day(spans[0].first)}, each league from its first season on file, up to ${day(spans.map((s) => s.last).sort().pop())}.`] : spans.map((s) => `${cap(LONG[s.comp])}: ${s.source === 'cards' ? 'scorecards' : 'ball by ball'}, ${day(s.first)} to ${day(s.last)}.`));
