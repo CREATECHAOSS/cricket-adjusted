@@ -29,6 +29,7 @@
     <summary>Players</summary>
     <div>
       <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
       <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
       <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
       <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
@@ -73,7 +74,7 @@
       <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
       <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
       <a href="../records/" data-in>Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
-      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/" aria-current="page">On This Day</a> <a href="../your-age/">At your age</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/" aria-current="page">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
       <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
       <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
@@ -93,7 +94,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="Records and dates"><a href="../records/">The Record Book</a><a href="../today/" aria-current="page">On This Day</a><a href="../your-age/">At your age</a><a href="../150/">150 years of Tests</a><a href="../against-all-odds/">Against All Odds</a></nav>
+<nav class="sisters" aria-label="Records and dates"><a href="../records/">The Record Book</a><a href="../today/" aria-current="page">On This Day</a><a href="../150/">150 years of Tests</a><a href="../against-all-odds/">Against All Odds</a></nav>
 <script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">

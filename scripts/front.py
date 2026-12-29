@@ -45,7 +45,7 @@ PAGES = {
                'data/home/ledger.svg', 'Dots along a diagonal: how often things happened against the chance given, in practice', 'ledger'),
     'collapse': ('Matches', 'The Collapse', 'Does one wicket bring another?', 'Real collapses ball by ball, beside a hundred copies made by luck alone.',
                  'data/home/collapse.svg', 'The number of Test collapses luck gives, as a hump of bars, with the real count in the middle', 'collapse'),
-    'your-age': ('History', 'At Your Age', 'What had they done at your age?', 'Type your birthday and see who had finished, who hadn’t started, and how much time you still have.',
+    'your-age': ('Players', 'At Your Age', 'What had they done at your age?', 'Type your birthday and see who had finished, who hadn’t started, and how much time you still have.',
                  'data/home/your-age.svg', 'How many cricketers had started and how many had finished at each age, from 14 to 53', 'your_age'),
     'long-game': ('Matches', 'The Long Game', 'When did that Test turn?', 'The odds after every over of a Test, the greatest escapes, and odds for any position.',
                   'data/home/long-game.svg', 'The odds through Headingley 2019: Australia nearly certain to win, until the last hour', 'long_game'),
@@ -108,7 +108,7 @@ PAGES = {
 # The menu's doors: (group, name, the question under it, its pages in order). A page is behind one door; pages that share one are joined by a row of tabs at the
 # top of each (their second word here). A new page goes behind a door that is there already if it answers the same kind of question: docs/front-door.md has the rule.
 DOORS = [
-    ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'),)),
+    ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'), ('your-age', 'At your age'))),
     ('Players', 'Ask Cricket', 'Got a question about cricket?', (('ask', 'Ask Cricket'),)),
     ('Players', 'Player ratings', 'Who is the best, era for era?', (('tests', 'Tests'), ('white-ball', 'IPL, T20Is and ODIs'), ('leagues', 'T20 leagues'))),
     ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'), ('greatest', 'Your way'))),
@@ -125,7 +125,7 @@ DOORS = [
     ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
     ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
     ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'), ('belt', 'The Belt'))),
-    ('History', 'Records and dates', 'Which records are freaks? What happened on your birthday?', (('records', 'The Record Book'), ('today', 'On This Day'), ('your-age', 'At your age'), ('150', '150 years of Tests'), ('against-all-odds', 'Against All Odds'))),
+    ('History', 'Records and dates', 'Which records are freaks? What happened on your birthday?', (('records', 'The Record Book'), ('today', 'On This Day'), ('150', '150 years of Tests'), ('against-all-odds', 'Against All Odds'))),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
     ('Games', 'New every day', 'Three quick puzzles, new at midnight', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
