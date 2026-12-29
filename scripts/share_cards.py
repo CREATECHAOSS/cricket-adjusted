@@ -27,6 +27,7 @@ CARDS = {
     'greatest': ('greatest/', 'Who is the greatest, by what you value?', 'Move the sliders, and see who comes first in 12,150 other mixes.', '1 • 4 • 6 W'),
     'today': ('today/', 'What happened on your birthday?', 'The best that cricket has from every date of the year, back to 1877.', '1 4 W • 6 1'),
     '150': ('150/', '150 years of Test cricket', 'What changed most, decade by decade, with one match, one man and one number from each.', '1 8 7 7 • W'),
+    'race': ('race/', 'Who got there first?', 'Watch careers climb side by side, and see who led the world on any day since 1877.', '1 4 • 6 4 1'),
     'belt': ('belt/', 'Who holds cricket’s belt?', 'Like boxing: beat the holder and it’s yours. Every reign since 1877.', 'W 4 • 6 W 1'),
     'unfinished': ('unfinished/', 'Who would have won the drawn Tests?', 'Every drawn Test since 1877, played on until somebody wins.', '• • • W • •'),
     'away': ('away/', 'How will he do on his next tour?', 'Pick a player and a country. And where is it hardest to go?', 'W • 4 1 • W'),

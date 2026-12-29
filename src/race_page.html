@@ -1,0 +1,98 @@
+<!-- The Race: careers run against each other. Drawn by assets/race.js from data/race/*.json (scripts/race.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.rc{--rc1:#B5432A;--rc2:#1F78C8;--rc3:#B8860B;--rc4:#7A3E9D;--rc5:#128A5E;--rc6:#CF5C9B;display:flex;flex-direction:column;gap:44px}
+@media (prefers-color-scheme:dark){.rc{--rc1:#D9583A;--rc2:#3F95E8;--rc3:#A8841C;--rc4:#A366D9;--rc5:#1F8F66;--rc6:#D978A8}}
+.rc [hidden]{display:none!important}
+.rc-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rc-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.rc button{font:inherit;color:inherit;cursor:pointer}
+.rc button:disabled{opacity:.45;cursor:default}
+.rc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rc-chips button,.rc-pick button{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px;text-align:left}
+.rc-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rc-chips #rc-play{min-width:104px;border-color:var(--accent);background:var(--accent);color:#fff;font-weight:600;text-align:center}
+.rc-dot{display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%}
+.rc-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0;scroll-margin-top:80px}
+.rc-panel>*{min-width:0}
+.rc-panel p{margin:0;line-height:1.55;max-width:70ch}
+.rc-panel h2{margin:0;font:600 clamp(22px,3vw,28px)/1.2 var(--font-anthropic-serif);scroll-margin-top:90px}
+.rc-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rc-pick input[list]{flex:1 1 180px;max-width:300px;min-width:0;height:44px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.rc-world-pick{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px}
+.rc-world-pick input{width:20px;height:20px;accent-color:var(--accent)}
+.rc-chart svg{display:block;touch-action:pan-y;cursor:col-resize}
+.rc-grid,.rc-base,.rc-line,.rc-world,.rc-hair{fill:none}
+.rc-grid{stroke:var(--cds-chart-grid)}.rc-base{stroke:var(--cds-chart-axis)}
+.rc-line{stroke-width:2;stroke-linejoin:round}
+.rc-world{stroke:var(--cds-chart-reference);stroke-width:1.5;stroke-dasharray:5 4}
+.rc-hair{stroke:var(--cds-chart-axis)}
+.rc-mark{stroke:var(--color-panel);stroke-width:2}
+.rc-tick{fill:var(--color-fg-muted);font-size:12.5px}
+.rc-name{fill:var(--color-fg);font-size:13px;font-weight:600}
+.rc-panel input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+.rc-when{font-size:14px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+#rc-box{display:grid;gap:4px;min-height:7.6em;align-content:start}
+#rc-say{font:600 clamp(19px,2.6vw,23px)/1.3 var(--font-anthropic-serif)}
+.rc-scroll{overflow-x:auto}
+.rc-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.rc-scroll th,.rc-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.rc-scroll thead th,.rc-scroll tbody th{font-weight:600}
+.rc-scroll .is-n{text-align:right}
+.rc-scroll th button{font-weight:inherit;margin:-8px 0;padding:8px 0;border:0;background:none;text-align:left;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.rc-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.rc-panel{padding:18px 14px 20px}.rc-scroll th,.rc-scroll td{padding-right:9px;font-size:13.5px}#rc-box{min-height:10.5em}}
+</style>
+<div class="rc tc" data-theme="editorial">
+  <section class="rc-sec">
+    <p class="tc-eyebrow">The Race</p>
+    <h1 class="tc-title">Who got there first?</h1>
+    <p>Pick up to six men and watch their careers climb side by side. It opens on the closest race we could find: no two of cricket’s leading men passed each other more often.</p>
+    <div class="rc-chips" id="rc-lists" role="group" aria-label="What to count"></div>
+    <div class="rc-panel">
+      <h2 id="rc-title">Loading…</h2>
+      <div class="rc-pick"><div class="rc-chips" id="rc-men" role="group" aria-label="Men in the race"></div><input id="rc-add" list="rc-names" aria-label="Add a player" autocomplete="off"><datalist id="rc-names"></datalist><button type="button" id="rc-add-go">Add</button></div>
+      <p class="tc-note" id="rc-left" role="status"></p>
+      <div class="rc-chips" id="rc-by" role="group" aria-label="Line them up"></div>
+      <div id="rc-box" aria-live="polite"><p class="rc-when" id="rc-when"></p><p id="rc-say"></p><p id="rc-last"></p><p class="rc-when" id="rc-led"></p></div>
+      <div class="rc-chart" id="rc-chart"></div>
+      <input type="range" id="rc-slide" step="1" aria-label="Move through the race">
+      <div class="rc-chips"><button type="button" id="rc-play">▶ Play</button><button type="button" id="rc-back">← Change before</button><button type="button" id="rc-on">Next change →</button></div>
+      <label class="rc-world-pick" id="rc-world-pick"><input type="checkbox" id="rc-world" checked>Show the world’s leader (dashed line)</label>
+      <div class="rc-scroll"><table><thead><tr><th scope="col">Player</th><th scope="col" class="is-n">Total</th><th scope="col" class="is-n">Gap</th></tr></thead><tbody id="rc-table"></tbody></table></div>
+      <p id="rc-count"></p>
+      <details id="rc-passes-box"><summary>Every change of lead</summary><div class="rc-scroll"><table><thead><tr><th scope="col">When</th><th scope="col">In front</th><th scope="col">Passed</th><th scope="col" class="is-n">With</th></tr></thead><tbody id="rc-passes"></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="rc-sec">
+    <h2 class="tc-h2">Races worth watching</h2>
+    <p>The closest on each list. The number is how often the lead changed hands.</p>
+    <div class="rc-chips" id="rc-races"></div>
+    <h2 class="tc-h2">Fights for the world lead</h2>
+    <p>These men took the top of the whole list straight from each other. The number is how many times.</p>
+    <div class="rc-chips" id="rc-fights"></div>
+  </section>
+
+  <section class="rc-sec">
+    <h2 class="tc-h2" id="rc-top-title">Who has led the world?</h2>
+    <p id="rc-top-say"></p>
+    <div class="rc-scroll" id="rc-top-box"><table><thead><tr><th scope="col">Took it</th><th scope="col">Who</th><th scope="col" class="is-n">With</th><th scope="col" class="is-n">Held it for</th></tr></thead><tbody id="rc-top"></tbody></table></div>
+    <p class="tc-note">Tap a date to watch him go past the man before.</p>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>It’s counting, not a forecast. Two separate programs count every total and every change of lead, and agree.</p></summary>
+    <ul class="rc-facts">
+      <li>Every official men’s Test and ODI we hold, whoever played. A match counts from the day it began, so a man may have gone ahead a day or two later than the date shown.</li>
+      <li>Drawing level isn’t enough. The leader stays in front until somebody has more.</li>
+      <li>Changes of lead between two men are counted once both were a third of the way to the lower of their two totals. Before that the lead moves with every innings.</li>
+      <li>By innings, a batter’s count is the times he batted and a bowler’s the innings he bowled in.</li>
+      <li>Cricsheet doesn’t publish Afghanistan’s matches, and we have only some of their T20Is. So T20I races leave out every match against Afghanistan and all its players. Totals here are a little lower than official ones. We name no world leader in T20Is.</li>
+      <li>T20I races are between men of the other full members. A few of their matches against smaller sides may be missing too.</li>
+      <li>You can pick anyone with {{RC_ENOUGH}}, and anyone who ever led.</li>
+      <li>Ages need a full date of birth. A few men have none on file, and can’t be raced by age.</li>
+      <li>More runs or wickets doesn’t mean a better player. Some eras had far more matches. <a href="../tests/">Player ratings</a> compare men across eras.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/race.js" defer></script>

@@ -45,6 +45,7 @@ def facts():
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
+    out['race'] = dict(last=str(datetime.date.fromordinal(json.load(open('data/race/TEST-bat.json', encoding='utf-8'))['last'] + datetime.date(1820, 1, 1).toordinal())))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -980,6 +981,36 @@ def unfinished_words(p, c):
             f"In {sum(r[6] < 2 for r in R)} of these Tests hardly half the match was played. There the chances lean on who was stronger.",
             f"Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them {100 - durban[10]:.0f}% to have won.")),
     }
+
+
+def race_page(body, repo):
+    """The Race: assets/race.js draws data/race/*.json (scripts/race.py)."""
+    for asset in ('assets/theme.css', 'assets/race.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    from race import ENOUGH
+    said = [f'{ENOUGH[f, "bat"]:,} runs or {ENOUGH[f, "bowl"]} wickets in {n}' for f, n in (('TEST', 'Tests'), ('T20I', 'T20Is'))]
+    assert ENOUGH['TEST', 'bat'] == ENOUGH['ODI', 'bat'] and ENOUGH['TEST', 'bowl'] == ENOUGH['ODI', 'bowl']
+    body = body.replace('{{RC_ENOUGH}}', f'{said[0]} or ODIs, or {said[1]}')
+    files = {k: f'../data/race/{k}.json?v={ver(f"data/race/{k}.json")}' for k in ('page', *(f'{f}-{k}' for f in ('TEST', 'ODI', 'T20I') for k in ('bat', 'bowl')))}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Race: cricket careers run against each other, and who led the world</title>
+<meta name="description" content="Pick up to six men and watch their runs, hundreds or wickets climb. And see who led the world at any moment since 1877.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.RACE = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('race')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['race'])}
+</main>
+</body>
+</html>
+"""
 
 
 def belt_page(body, repo):
@@ -2133,6 +2164,9 @@ if __name__ == '__main__':
     os.makedirs('150', exist_ok=True)
     y = one_fifty_page(open('src/one_fifty_page.html', encoding='utf-8').read(), repo)
     open('150/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('race', exist_ok=True)
+    y = race_page(open('src/race_page.html', encoding='utf-8').read(), repo)
+    open('race/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('belt', exist_ok=True)
     y = belt_page(open('src/belt_page.html', encoding='utf-8').read(), repo)
     open('belt/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
