@@ -170,9 +170,9 @@ Everything comes from `scripts/front.py`: the menu, the tabs, the search box's p
 - **Results (8).** Our Afghanistan source drops a run here and there, and our loader took the winner from the totals. It had Afghanistan beating Zimbabwe by a run on 11 December 2024; Zimbabwe won by four wickets off the last ball. Three days later it had no result; Afghanistan won by three wickets. Six margins are corrected as well, two of them Cricsheet's.
 - **One match had every ball twice**: Afghanistan against South Africa, the World Cup semi-final of 26 June 2024.
 - **Missing innings (97: 32 in Tests, 65 in ODIs).** The scorecards list eleven men a side, so a man who came in for somebody hurt, or an ODI supersub of 2005 and 2006, was left out with his runs. 80 are taken from the ball-by-ball. The other 17 are worked out: he bowled, ten others batted, and his runs are what the total has left over. For those we don't know his fours and sixes, and his balls are rough.
-- **Men listed under two names.** Mohammad Yousuf had a second Player File as Yousuf Youhana, and 54 others were on the list twice because the ball-by-ball has initials where the scorecard has a full name (`names` and `also` in `who_is_who.json`).
+- **Men listed under two names.** Mohammad Yousuf had a second Player File as Yousuf Youhana, and 55 others were on the list twice because the ball-by-ball has initials where the scorecard has a full name (`names` and `also` in `who_is_who.json`).
 - **The rest is listed**, with why it was left: `data/matches/faults.json`. A few overs and one last over nobody can untangle, sides of ten men, series that really did stop and start, and official match numbers used twice.
-- Forecasts already frozen stay as they were written, though some were made from files with these faults.
+- Forecasts already frozen stay as they were written, though some were made from files with these faults. Career Forecasts starts seven bowlers a few runs short, and says so. Pages made once and not in the weekly refresh, such as Against All Odds and Unfinished Business, keep the figures they were made with; The Lost Years was made again.
 
 ## What a page weighs
 
@@ -1535,6 +1535,7 @@ python scripts/one_cricket_backtest.py bowl final save        # bat or bowl; add
 - **At 25.** Of 838 men who were 25 at a year-end since 1960 and have finished, 85% ended their Test careers inside the range. The settings came from the same years, so that is an illustration, not a test.
 - **The years 2011–2026 are now used up.** The forecasts in `data/careers/` stand as they were made from the end of 2026 and can be scored later. A changed model needs that new evidence.
 - **Corrected once, on 28 December 2026.** Four men had been on file as two each (Gulbadin Naib, Wessly Madhevere, Barry McCarthy, Craig Young), and a stand-in for a missing name had a forecast of his own. Those rows alone were made again or taken out, and `meta.fixed` names them. Tests played now include those in which a man neither batted nor bowled. Every other forecast, and every record's odds, is as first published.
+- **Seven bowlers start 3 to 17 runs short.** The missing innings put back on 29 December 2026 (What the match files got wrong) came after these forecasts were made, so they stay as they were. The page says so, and `test_cross_check.py` allows for just those innings.
 
 The page is not part of the weekly refresh. To rebuild it:
 

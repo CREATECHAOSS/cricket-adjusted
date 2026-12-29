@@ -40,7 +40,7 @@ function solvent(c) {                                // every purse can still fi
 
 const tests = {
   'keeping: a fee each, five at most, and enough left to fill the squad'() {
-    const {c, rng} = between(1), s = c.season, by = s.squads[0].slice().sort((a, b) => C.fee(s, b) - C.fee(s, a));
+    const {c, rng} = between(1), s = c.season, by = s.squads[0].filter((id) => !L.retired(s, id)).sort((a, b) => C.fee(s, b) - C.fee(s, a));
     same([s.stage, s.no, s.squads.flat().length], ['keep', 2, PICKS]);
     assert(C.keepFault(s, 0, by.slice(0, KEEP + 1)) && C.keepFault(s, 0, [by[0], by[0]]) && C.keepFault(s, 0, [s.squads[1][0]]));
     assert(!C.keep(c, by.slice(0, KEEP + 1), rng) && s.stage === 'keep');

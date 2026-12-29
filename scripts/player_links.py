@@ -70,6 +70,8 @@ def people():
 
     for name, i in who_is_who.load()['also'].items():   # the name the ball-by-ball has for him, where his scorecards have another
         if i in men and name not in by_short:
+            men[i].setdefault('full', men[i].get('short', name))
+            men[i]['short'] = name
             by_short[name].append(men[i])
 
     def find(name, sides, first=0):
