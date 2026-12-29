@@ -29,7 +29,7 @@ class Menu(unittest.TestCase):
         self.assertTrue(20 <= len(front.DOORS) <= 25, 'the menu is for a newcomer: put a new page behind a door that is there already')
         for group, name, question, pages in front.DOORS:
             self.assertIn(group, front.GROUPS)
-            self.assertLessEqual(len(pages), 4, name)
+            self.assertLessEqual(len(pages), 5 if name == 'New every day' else 4, name)          # five daily puzzles are of a kind
 
     def test_every_page_has_the_whole_menu_and_marks_itself(self):
         doors = {d[3][0][0] for d in front.DOORS} | {'nerds'}
