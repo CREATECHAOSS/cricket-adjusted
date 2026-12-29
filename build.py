@@ -45,7 +45,7 @@ def facts():
     out['odds'] = dict(last=json.load(open('data/odds/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/odds_page.py
     out['away'] = dict(last=json.load(open('data/away/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/away_page.py
     out['belt'] = dict(last=max(f['last'] for f in json.load(open('data/belt/page.json', encoding='utf-8'))['formats'].values()))
-    out['race'] = dict(last=str(datetime.date.fromordinal(json.load(open('data/race/TEST-bat.json', encoding='utf-8'))['last'] + datetime.date(1820, 1, 1).toordinal())))
+    out['race'] = dict(last=str(datetime.date.fromordinal(max(json.load(open(f'data/race/{f}-bat.json', encoding='utf-8'))['last'] for f in ('TEST', 'ODI', 'T20I')) + datetime.date(1820, 1, 1).toordinal())))
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])

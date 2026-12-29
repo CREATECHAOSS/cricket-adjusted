@@ -45,7 +45,7 @@ for (const [l] of A.LISTS) {
   assert.strictEqual(new Set(D.all.map((m) => m.key)).size, D.all.length, l);
   assert.strictEqual(new Set(D.all.map((m) => m.name)).size, D.all.length, l);
 }
-for (const [l, keys, n] of [...P.races, ...P.fights]) for (const k of keys) assert(F[l].all.find((m) => m.key === k), k);
+for (const [l, keys, n, names] of [...P.races, ...P.fights]) assert.deepStrictEqual(keys.map((k) => F[l].all.find((m) => m.key === k).name), names);
 for (const [l, keys, n] of P.races) assert.strictEqual(A.passes(keys.map((k) => A.line(F[l].all.find((m) => m.key === k), l, 'date'))).length, n);
 console.log('ok');"""], capture_output=True, text=True, encoding='utf-8', cwd=ROOT)
         self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[-900:])

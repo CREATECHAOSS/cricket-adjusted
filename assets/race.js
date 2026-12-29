@@ -129,7 +129,7 @@
   }
 
   function chart() {
-    const box = $('chart'), W = Math.max(300, box.clientWidth), small = W < 560, H = small ? 330 : 430, R = small ? 92 : 170, Lf = 46, T = 14, B = 30;
+    const box = $('chart'), W = Math.max(300, box.clientWidth), small = W < 560, H = small ? 330 : 430, R = small ? 92 : 170, Lf = 56, T = 14, B = 30;
     const inside = world.filter((p) => p[0] >= lo && p[0] <= hi), before = total(world, lo);
     if (world.length && before !== null) inside.unshift([lo, before]);
     const max = Math.max(5, ...lines.filter((q) => q.length).map((q) => q[q.length - 1][1]), ...inside.map((p) => p[1])) * 1.03;
@@ -204,7 +204,7 @@
     const R = reigns(D, k), sum = new Map(), long = [...R].sort((a, b) => b.days - a.days)[0], now = R[R.length - 1], names = (r) => and(r.men.map((i) => D.all[i].name));
     R.forEach((r) => r.men.forEach((i) => sum.set(i, (sum.get(i) || 0) + r.days)));
     const [most, d] = [...sum].sort((a, b) => b[1] - a[1])[0];
-    $('top-say').textContent = `The lead has changed hands ${R.length - 1} times. ${names(now)} ${now.men.length > 1 ? 'have' : 'has'} had it since ${date(now.from)}. ${D.all[most].name} held it longest in all, ${span(d)}${long.men[0] === most && long.days === d ? '' : `; the longest single spell was ${names(long)}’s, ${span(long.days)}`}.`;
+    $('top-say').textContent = `The lead has changed hands ${R.length - 1} times. ${names(now)} ${now.men.length > 1 ? 'have' : 'has'} had it since ${date(now.from)}. ${now.men.length === 1 && now.men[0] === most ? `Nobody has had it longer in all: ${span(d)}` : `${D.all[most].name} held it longest in all, ${span(d)}`}${long.men[0] === most && long.days === d ? '' : `; the longest single spell was ${names(long)}’s, ${span(long.days)}`}.`;
     $('top').replaceChildren(...R.map((r, i) => {
       const t = el('tr'), h = el('th'); h.scope = 'row';
       const pair = i ? [...new Set([...r.men, ...R[i - 1].men])] : r.men;
@@ -213,7 +213,7 @@
       return t;
     }).reverse());
   }
-  const ready = (r) => button(`${and(r[1].map((k) => k.split('-').slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')))}, ${title(r[0])} (${r[2]})`, () => { men = []; slot = []; load(r[0], r[1], 'date'); $('title').scrollIntoView({block: 'start'}); });
+  const ready = (r) => button(`${and(r[3])}, ${title(r[0])} (${r[2]})`, () => { men = []; slot = []; load(r[0], r[1], 'date'); $('title').scrollIntoView({block: 'start'}); });
 
   function start(p) {
     P = p;
