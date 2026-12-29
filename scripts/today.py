@@ -109,11 +109,13 @@ class Files:
         self.last = max(self.great['last'], max(m[0] for m in self.test['matches']))
         slugs = defaultdict(list)
         for r in json.loads((D / 'player/index.json').read_text(encoding='utf-8')):
-            slugs[r[0]].append(r[1])
+            slugs[r[0]].append(r)
         self.slug = {k: v[0] for k, v in slugs.items() if len(v) == 1}
 
-    def man(self, name, other):
-        return (f'player/#{self.slug[name]}', f'{name}’s Player File') if name in self.slug else other
+    def man(self, name, year, other):
+        """His Player File, if only one man has the name and was playing that year."""
+        r = self.slug.get(name)
+        return (f'player/#{r[1]}', f'{name}’s Player File') if r and r[3] <= int(year) <= r[4] else other
 
 
 def on(fmt, date, a, b, F):
@@ -217,7 +219,7 @@ def innings(F):
                 say = f'{who} {did} {r["say"].replace(" & ", " and ")} for {t} against {o} at {ground} in {on(fmt, m["date"], a, b, F)}'
                 end = full_stop(tidy(m['result']) if fmt == 'TEST' else F.odi_end.get((m['date'], *sorted((a, b)))))
                 worth = f', about {round(r["imp"]):,} runs better than par for that match.' if round(r['imp']) > 1 else '.'
-                key, link = (m['date'], *sorted((a, b))), F.man(who, ('tests/', 'Test cricket') if fmt == 'TEST' else ('white-ball/', 'ODIs'))
+                key, link = (m['date'], *sorted((a, b))), F.man(who, m['date'][:4], ('tests/', 'Test cricket') if fmt == 'TEST' else ('white-ball/', 'ODIs'))
                 show = r['say'] if fmt == 'TEST' or kind == 'bowl' else f'{r["say"]} in an ODI'
                 head = f'{who} {"makes" if kind == "bat" else "takes"} {show.replace(" & ", " and ")}'
                 yield score, key, m['date'], kind, head, say + worth + end, *link
@@ -251,11 +253,10 @@ def careers(F):
             if p not in spans or p not in names:
                 continue
             all_, who = sorted(spans[p]), names[p]
-            link = F.man(who, ('wins/', 'Match Winners'))
             for what, (d, t, o, ground), ok in (('first', all_[0], True), ('last', all_[-1], max(all_[-1][0], later[p]) == all_[-1][0] and int(all_[-1][0][:4]) < int(F.last[:4]) - 3)):
                 if not ok:
                     continue
-                when = on(fmt, d, t, o, F)
+                when, link = on(fmt, d, t, o, F), F.man(who, d[:4], ('wins/', 'Match Winners'))
                 began = 'began on this day' if 'began' in when else 'was on this day'
                 yield n * times, (d, *sorted((t, o))), d, what, f'{who}’s {what} {ONE[fmt]}', \
                     f'{who}’s {what} {ONE[fmt]} {began}, for {t} against {o} at {ground}. He is No. {n} in Match Winners for {ONE[fmt]}s.', *link

@@ -221,6 +221,7 @@ class Today(unittest.TestCase):
             self.assertIn((date, m['w']), WORLD_CUPS)                             # the full scorecard table calls each of these the final
             self.assertTrue(k)
             cup = m['cup']
+        cup = re.sub(r'\d{4}–\d\d', date[:4], cup)                               # the IPL of 2009–10 was in 2010
         self.assertEqual(sorted(cup.split()), sorted(m['cup'].split()))
         self.assertTrue(head.startswith(f'{m["w"]} win the ') and re.sub(r'^\d{4} ', '', m['cup']) in f'{head} ', head)
 
@@ -284,6 +285,13 @@ class Today(unittest.TestCase):
         self.assertEqual([date[:4], m[1], m[2], m[3], m[5]], min([str(x[0]), *map(straight, x[1:])] for x in self.all[date[5:]] if x[1] == m[1]))
         self.assertEqual(date[:4], min(str(x[0]) for v in self.all.values() for x in v if x[1] == m[1]))
         self.assertEqual(date, {'T20I': '2005-02-17', 'IPL': '2008-04-18'}[m[1]])
+
+    def test_the_page(self):
+        done = subprocess.run(['node', str(ROOT / 'scripts/test_today.js')], capture_output=True, text=True, encoding='utf-8')
+        self.assertEqual(done.returncode, 0, done.stderr[-1500:])
+        t = (ROOT / 'today/index.html').read_text(encoding='utf-8')
+        self.assertIn('Jim Laker took 19 wickets, still the most anyone has', t)
+        self.assertEqual(max(sum(int(x.split('/')[0]) for _, x in v) for (k, _, did), v in self.C.did.items() if k[0] == 'Test' and did == 'took'), 19)
 
     def test_days(self):
         self.assertIn('02-29', self.n)
