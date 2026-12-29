@@ -790,7 +790,7 @@ def unfinished_words(p, c):
         'WTC_ROWS': ''.join(f'<tr><th scope="row">{a}</th><td class="is-n">{b:.1f}%</td><td class="is-n">{x:.1f}%</td><td class="is-n">{pc(100 * q) if q >= .005 else "–"}</td></tr>' for a, b, x, q in w[:4]),
         'TEST': f"Nobody can know how a drawn Test would have ended. So we took Tests that did finish, stopped them where draws usually end, and called the winner. The odds were built on odd years only and marked once on even ones. They beat every simple rule by a long way, and sides given 70% won about 70% of the time.",
         'ROWS': ''.join(f'<tr><th scope="row">{name}</th><td class="is-n">{c[g]["tests"]}</td><td class="is-n">{c[g]["loss"]:.2f}</td><td class="is-n">{c[g]["rivals"]["leader"]:.2f}</td><td class="is-n">{c[g]["rivals"][c[g]["strength"]]:.2f}</td><td class="is-n">0.69</td></tr>'
-                        for g, name in (('A', 'Known from scorecards, 1880 to the early 2000s'), ('B', 'With ball-by-ball data, 2002 on'))),
+                        for g, name in (('A', 'Scorecards only, 1880 on'), ('B', 'Ball by ball, 2002 on'))),
         'FACTS': ''.join(f'<li>{x}</li>' for x in (
             f"<b>One more day failed.</b> We also tried giving each Test just 90 more overs. Those odds beat the simple rules too, but were too timid about who would win, so they broke our rule and aren’t here.",
             'The odds know the score, the wickets left, how the match has gone for both sides, the scoring of the time, and how strong the sides were. They don’t know who was batting, who was hurt or how the pitch was wearing. At Sydney in 2021 two of India’s men were injured.',
