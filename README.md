@@ -19,6 +19,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
+- **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -216,6 +217,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `unlucky.py`, `unlucky_check.py` (+ `test_unlucky.py`, `test_unlucky.js`) | `data/unlucky/`: `page.json` (the lists) and `men.json` (every man with 20 matches in a format, for the search). Weekly, after Match Winners; the second program counts it again |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
@@ -2003,6 +2005,32 @@ On the practice years, 2019 to 2021, both failed: slopes 0.42 and −0.06.
 python scripts/heavy.py --need 1.8 scripts/order_fit.py 2016 2026      # every fall of a wicket, in .refresh/order
 python scripts/heavy.py scripts/order_check.py                         # the practice years; --final wrote data/order/check.json, --after wrote after.json
 python -m unittest discover -s scripts -p "test_order.py"
+```
+
+## The Unluckiest Cricketers
+
+`unlucky/`: who gave the most to his side and won least for it? The ranking rule was committed (`4f0e6cc5`) before any name was looked at, and is at the top of `scripts/unlucky.py`. What a man gave is Match Winners' figure, per match. A line through all the regulars (40 Tests, 80 ODIs or 40 T20Is) says how often men who gave as much win, with draws and ties as half. His gap from the line has a 90% range, from dealing his own matches again 2,000 times.
+
+**On 29 December 2026.**
+
+| | Unluckiest | Won | Men who gave as much | Luckiest | Won | Men who gave as much |
+|---|---|---|---|---|---|---|
+| Tests | Andy Flower | 29% | 60% | Ray Illingworth | 68% | 48% |
+| ODIs | Rashid Khan | 48% | 72% | Larry Gomes | 77% | 42% |
+| T20Is | Blessing Muzarabani | 26% | 59% | Hasan Ali | 74% | 46% |
+
+- **Is it luck?** Less than it looks. In the quarter of men who gave most, 17 in Tests, 14 in ODIs and 9 in T20Is won at least 10 points less often than the line. If each result were a weighted coin toss, about 2, 1 and 3 would. The rest is more likely the sides they were in.
+- **Never a world champion:** Shaun Pollock gave most (24.6 wins), then AB de Villiers and Brian Lara. Counted are World Cups, T20 World Cups and the Test Championship, won or held while he played in that format.
+- **What it can't say.** Nobody's record in another side: Without Him failed, so the page never says what would have happened. A good man may also stand out more in a poor side. Captaincy, keeping and catching aren't in Match Winners, which undersells some of the "luckiest". The range covers a man's matches, not doubts about Match Winners' figures.
+
+**The second program**, `unlucky_check.py`, uses Match Winners' figure for each match and nothing of `unlucky.py`. It works out every count, line, list and range by another road, and chance's share exactly where the first simulates. The weekly refresh stops if they differ. `test_unlucky.js` makes every man's sentences and checks they hold together.
+
+Champions are listed by hand (`TITLES`, and `FINALS` in the second program): add each new one after its final. On a computer whose `raw/` lacks the stored Afghanistan matches, ODI counts come out seven matches short of Match Winners'; copy `data/baselines/supplemental` beside the ZIPs first.
+
+```sh
+python scripts/heavy.py --need 1 scripts/unlucky.py          # after wins_data.py; data/unlucky and the home picture
+python scripts/heavy.py --need 1 scripts/unlucky_check.py    # the second count
+python scripts/test_unlucky.py
 ```
 
 ## The Stat Machine
