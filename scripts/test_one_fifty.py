@@ -94,8 +94,9 @@ class OneFifty(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.page = json.loads((D / 'one-fifty/page.json').read_text(encoding='utf-8'))
-        if not (raw() / 'tests_json.zip').exists():
-            raise unittest.SkipTest("needs Cricsheet's Tests: run here and in the weekly refresh, not on a pull request")
+        cls.counted = (raw() / 'tests_json.zip').exists()
+        if not cls.counted:
+            return
         cls.M, cls.S, cls.bat, cls.bowl, cls.faced = cards()
         for x in (cls.bat, cls.bowl):
             x['who'] = x.who.map(nice)
@@ -114,6 +115,10 @@ class OneFifty(unittest.TestCase):
         cls.fig = pd.DataFrame(dict(price=g.runs.sum() / g.wk.sum(), speed=6 * g.runs.sum() / g.balls.sum(), draw=100 * g.result.apply(lambda r: r.str.contains('drawn').mean()), length=g.balls.mean() / 6,
                                     bowled=100 * g.bowled.sum() / g.wk.sum(), nations=T.groupby('d').t.nunique(), rule=cls.top.iloc[:, -1], peak=ok.a / cls.usual))
         cls.caught = 100 * g.caught.sum() / g.wk.sum()
+
+    def setUp(self):
+        if not self.counted and self._testMethodName != 'test_the_links':      # the links need only the site's own files
+            self.skipTest("needs Cricsheet's Tests: run here and in the weekly refresh, not on a pull request")
 
     def near(self, said, true, places, why=''):
         self.assertAlmostEqual(f(said) if isinstance(said, str) else said, true, delta=.5 * 10 ** -places + 1e-6, msg=why)
