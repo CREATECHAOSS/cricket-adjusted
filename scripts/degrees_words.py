@@ -59,7 +59,7 @@ def findings(p, k):
     out = [
         card('The real centre of cricket',
              text(f'<b>{escape(top["n"])}</b> is the man closest to everybody else: {top["v"]:.2f} steps, on average, from the other {a["men"] - 1:,} men that chains of teammates reach. {escape(second["n"])} is next, at {second["v"]:.2f}. The usual man is {a["mean"]:.1f} steps from the usual man.'),
-             text(f'<b>It hangs on a few exhibition games.</b> The World, Asia and Africa XIs put men of many countries in one side. Leave those matches out and the web loses {a["men"] - bare["men"]:,} men, and its centre moves to {escape(bare["top"][0]["n"])} of {the(bare["top"][0]["s"].split(" and ")[0])}: what joins countries then is men who changed country.'),
+             text(f'<b>It hangs on a few special matches.</b> The World, Asia and Africa XIs put men of many countries in one side. Leave those matches out and the web loses {a["men"] - bare["men"]:,} men, and its centre moves to {escape(bare["top"][0]["n"])} of {the(bare["top"][0]["s"].split(" and ")[0])}: what joins countries then is men who changed country.'),
              text(f'<b>Count opponents too and nearly everybody is close.</b> We have {p["men"]:,} men, and {all_in}: no two of them are more than {b["top"] and len(b["longest"]["links"])} steps apart. The centre is then {escape(foe["n"])} of {the(foe["s"])}.'),
              '<div class="dg-half">' + table('Closest by teammates', ['', 'Average steps'], [[who(m), f'{m["v"]:.2f}'] for m in a['top']]) + table('Closest, opponents too', ['', 'Average steps'], [[who(m), f'{m["v"]:.2f}'] for m in b['top']]) + '</div>',
              f'<h3 class="tc-h3">How far everybody is from {escape(top["n"])}</h3><dl class="dg-bars">'
