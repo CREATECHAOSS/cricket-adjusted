@@ -258,7 +258,7 @@ def today_page(body, repo):
     y = json.load(open('data/today/through.json', encoding='utf-8'))
     year, _, _, tale, *_ = next(s for s in json.load(open('data/today/07.json', encoding='utf-8'))['days']['26'] if s[2].startswith('Jim Laker'))
     took = sum(int(w) for w in re.findall(r'(\d+)/', tale.split(' for ')[0]))
-    say = dict(LEDE=f'In a Test that began on 26 July {year}, Jim Laker took {took} wickets, still the most anyone has. Every date has its own story. Pick one, or type your birthday.',
+    say = dict(LEDE=f'In a Test that began on 26 July {year}, Jim Laker took {took} wickets, still the most anyone has. Nearly every date has a story. Pick one, or type your birthday.',
                COUNT=f'{y["stories"]:,} stories, on {y["days"]} of the 366 dates.')
     body = re.sub(r'\{\{TD_(\w+)\}\}', lambda x: say[x[1]], body)
     return f"""<!doctype html>
