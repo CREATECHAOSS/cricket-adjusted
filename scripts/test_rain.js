@@ -60,6 +60,8 @@ setTimeout(() => {
   assert(/was heading for/.test(out()));
   el('rr-more').on.click();
   assert(/Before the chase, 7 overs lost/.test(el('rr-breaks').innerHTML) && el('rr-err').hidden && /to win in 12 overs/.test(out()), out());
+  assert(/Against ours/.test(out()) && /easier|harder|the same/.test(out()));
+  for (const id of ['rr-result', 'rr-new', 'rr-stopped']) assert(!/\d%/.test(el(id).innerHTML), `${id}: no side's chance is shown`);
   clean();
   el('rr-undo').on.click();
   el('rr-runs').value = 'abc';

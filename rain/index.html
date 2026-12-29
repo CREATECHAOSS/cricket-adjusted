@@ -24,11 +24,12 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=7f4e13c4"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=de166315" data-pages="../data/page/search.json?v=71a01029"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
       <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/">At your age</a></p>
       <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
       <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
       <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
@@ -164,7 +165,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Rain Rule · Men’s T20s to 21 December 2026</p>
     <h1 class="tc-title">Rain shouldn’t change who’s winning</h1>
-    <p class="tc-lede">In 2011 a new target took Royal Challengers Bangalore’s chance of winning <b>from 61% to 77%</b> while nobody was playing. Our rule keeps the chase exactly as likely as it was. Try any T20, and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
+    <p class="tc-lede">In 2011 a new target moved Royal Challengers Bangalore’s chance of winning <b>up by 17 points in 100</b> while nobody was playing. Our rule keeps the chase exactly as likely as it was. Try any T20, and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
   </header>
 
   <section class="rr-calc" aria-label="Rain calculator">
@@ -265,6 +266,7 @@
       <li><b>Today’s DLS numbers aren’t public.</b> Ours is a rebuild from <span id="rr-targets"></span> real targets since 2015. For chases that never restarted, <span id="rr-close"></span> of its scores are within two runs of the official one. Some miss by more.</li>
       <li><b>One-day matches are missing.</b> Our rule was clearly better than plain run rate there, but on 342 chases it wasn’t clearly better than D/L. So we don’t offer it.</li>
       <li><b>Our target depends on the chase so far.</b> A side well ahead gets a gentler one than a side behind. DLS ignores that.</li>
+      <li><b>Why we don’t give a side’s chance.</b> Checked ball by ball on 2022 to 2026, sides chasing won 2 to 5 points in 100 more often than our chances said, except near the very end. Chasing keeps getting easier, and past seasons lag behind. So we show targets, who is ahead and how far a target moved things: those are what we tested.</li>
       <li><b>Both sides are taken as average.</b> The rule doesn’t know who’s batting next or how the pitch has changed.</li>
       <li><b>A first innings that stopped and restarted isn’t covered</b>, because we haven’t tested it.</li>
       <li>Fitted on 6,657 full T20s: internationals between full members and 11 leagues, 2005 to 2011.</li>
@@ -273,7 +275,7 @@
   </details>
 </div>
 <script src="../assets/rain-engine.js?v=8baeed37"></script>
-<script src="../assets/rain.js?v=ed67ec71"></script>
+<script src="../assets/rain.js?v=807a1979"></script>
 
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a><a href="../last-over/"><b>Six balls left. Can you finish it?</b> <small>The Last Over</small></a></nav>
 <footer class="site-foot">
