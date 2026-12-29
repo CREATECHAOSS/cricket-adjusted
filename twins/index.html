@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Who does he play like: Every Test and ODI cricketer beside his nearest twins in any era.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every Test and ODI cricketer's way of playing measured against his own time, and his nearest twins in any era.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.TWINS_DATA = {"test-bat": "../data/twins/test-bat.json?v=6343f26f", "test-bowl": "../data/twins/test-bowl.json?v=6b49a222", "odi-bat": "../data/twins/odi-bat.json?v=2e56f482", "odi-bowl": "../data/twins/odi-bowl.json?v=0c3f1552", "page": "../data/twins/page.json?v=f2b2e266"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="How he plays"><a href="../twins/" aria-current="page">Cricket Twins</a><a href="../one-cricket/">In other formats</a><a href="../getting-in/">Getting in</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Cricket Twins: who each player plays like, in any era. assets/twins.js runs the page from data/twins
@@ -176,10 +176,8 @@
   </section>
 
   <section class="tc-card" id="proof">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Does it hold up?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>The likeness holds up. A twin’s career doesn’t tell you what happens next.</p></summary>
       <p class="tc-note">The likeness does. The fortune-telling doesn’t. Both rules were written down before the held-back men and years were looked at, once.</p>
-    </div></div>
     <h3 class="tc-h3">Is a twin really alike?</h3>
     <p class="tc-p">We found each man’s twin using only every other match he played, then compared the two in the matches we’d left out. Two men picked at random are 2 apart on this scale. The plain twin is the man nearest on the two most obvious figures alone.</p>
     <div class="tc-wrap"><table class="tc-table" id="tw-like"></table></div>
@@ -187,6 +185,7 @@
     <h3 class="tc-h3">Does his twin’s story tell you what happens next?</h3>
     <p class="tc-p">No. We stood at the end of 2010, 2014 and 2018 and forecast each man’s next eight years. Nudging <a href="../careers/">Career Forecasts</a> by how his 40 nearest twins had fared didn’t clearly improve it in any group.</p>
     <div class="tc-wrap"><table class="tc-table" id="tw-next"></table></div>
+    </details>
   </section>
 
   <details class="tc-card">
@@ -204,8 +203,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../galaxy/"><b>Where does he stand among them all?</b> <small>The Galaxy</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 27 November 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 27 November 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="twins" data-links="../data/page/links-twins.json?v=d9dfb400"></script>

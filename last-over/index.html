@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Six balls left. Can you finish it: Bat through the last over of a real IPL chase, in 3D.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Bat or bowl the last over of a real IPL chase in a 3D stadium: the real target, the real players, your timing.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.LAST_OVER_DATA = {"chases": "../data/last-over/chases.json?v=49d30ff6", "days": "../data/last-over/days.json?v=dc2d4aaa"}; window.STADIUM = {"module": "../assets/stadium.mjs?v=2c67852d", "trophy": "../assets/trophy.mjs?v=b9230cc9", "three": "../assets/vendor/three.min.js?v=ac5c7564", "spinners": "../data/draft/spinners.json?v=01c7d048", "famous": "../data/replay/famous.json?v=1f612f32"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu" data-on>
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/" aria-current="page">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="IPL matches, replayed"><a href="../last-over/" aria-current="page">The Last Over</a><a href="../replay/">Change One Ball</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Last Over: bat or bowl the last over of a real IPL chase. Drawn by assets/last-over.js and assets/stadium.mjs, ruled by
@@ -213,8 +213,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../replay/"><b>What if that ball had gone for six?</b> <small>Change One Ball</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 31 May 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 31 May 2026.
 </footer>
 </main>
 </body>

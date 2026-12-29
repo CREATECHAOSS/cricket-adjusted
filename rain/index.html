@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Rain shouldn’t change who’s winning: A fairer T20 target when overs are lost, compared with DLS.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="A T20 rain calculator that keeps a chase as likely as it was, compared with Duckworth-Lewis-Stern, and the real matches where the target was most unfair.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.RAIN_DATA = "../data/rain/rain.json?v=4c8e2f12";</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -76,8 +76,8 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/">Declarations</a><a href="../rain/" aria-current="page">Rain targets</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<nav class="sisters" aria-label="The captain’s call"><a href="../captains-call/">Declarations</a><a href="../unfinished/">Drawn Tests</a><a href="../rain/" aria-current="page">Rain targets</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Rain Rule: a T20 rain calculator. Drawn by assets/rain.js, arithmetic in assets/rain-engine.js, numbers from data/rain/rain.json
@@ -147,7 +147,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Rain Rule · Men’s T20s to 21 December 2026</p>
     <h1 class="tc-title">Rain shouldn’t change who’s winning</h1>
-    <p class="tc-lede">When overs are lost, our rule sets the target that leaves the chase <b>exactly as likely as it was</b>. Put in any T20 and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
+    <p class="tc-lede">In 2014 a new target took Sunrisers Hyderabad’s chance of winning <b>from 65% to 80%</b> while nobody was playing. Our rule keeps the chase exactly as likely as it was. Try any T20, and compare it with Duckworth-Lewis-Stern (DLS), the rule cricket uses.</p>
   </header>
 
   <section class="rr-calc" aria-label="Rain calculator">
@@ -191,7 +191,7 @@
   </section>
 
   <section class="rr-sec">
-    <h2 class="tc-h2">Did it pass?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Yes, on full T20 chases we cut short on paper: our rule kept the side in front winning a little more often than DLS did.</p></summary>
     <p class="tc-p">We stopped and shortened 2,737 full T20 chases from 2022 to 2026 on paper. Each season was judged with numbers from earlier seasons only.</p>
     <div class="rr-two">
       <div class="rr-sec">
@@ -216,6 +216,7 @@
         <p class="tc-p">That’s a choice, and you may prefer theirs. In middling chases of 165 to 182, ours picked the leader <b>no better</b> than DLS. Its shortened targets were fairer at every size.</p>
       </div>
     </div>
+    </details>
   </section>
 
   <section class="rr-sec">
@@ -249,7 +250,7 @@
       <li><b>Our target depends on the chase so far.</b> A side well ahead gets a gentler one than a side behind. DLS ignores that.</li>
       <li><b>Both sides are taken as average.</b> The rule doesn’t know who’s batting next or how the pitch has changed.</li>
       <li><b>A first innings that stopped and restarted isn’t covered</b>, because we haven’t tested it.</li>
-      <li>Fitted on 6,656 full T20s: internationals between full members and 11 leagues, 2005 to 2026.</li>
+      <li>Fitted on 6,656 full T20s: internationals between full members and 11 leagues, 2005 to 2014.</li>
     </ul>
   </details>
 </div>
@@ -259,8 +260,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../long-game/"><b>When did that Test turn?</b> <small>The Long Game</small></a><a href="../last-over/"><b>Six balls left. Can you finish it?</b> <small>The Last Over</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

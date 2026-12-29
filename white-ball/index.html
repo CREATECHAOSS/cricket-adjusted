@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>White-ball cricket, adjusted</title>
+<title>Who are the best one-day and T20 players? White-ball cricket, adjusted</title>
 <link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cricket, adjusted">
-<meta property="og:title" content="White-ball cricket, adjusted">
-<meta property="og:description" content="What every ball was worth in the IPL, T20Is and ODIs.">
+<meta property="og:title" content="Who are the best one-day and T20 players?">
+<meta property="og:description" content="Every ball of the IPL, T20Is and ODIs, with the situation evened out.">
 <meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/white-ball/">
-<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/white-ball.png?v=1278ce57">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/white-ball.png?v=5553e7fc">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="White-ball cricket, adjusted: What every ball was worth in the IPL, T20Is and ODIs.">
+<meta property="og:image:alt" content="Who are the best one-day and T20 players: Every ball of the IPL, T20Is and ODIs, with the situation evened out.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<meta name="description" content="Every ball of the IPL, T20Is and ODIs, with the situation evened out.">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"exp": "../data/white-ball/wb_exp_table.json?v=33827b2e", "levels": "../data/white-ball/wb_levels.json?v=f9dfdb70", "ml_IPL": "../data/white-ball/wb_ml_IPL.json?v=260c5868", "ml_T20I": {"url": "../data/white-ball/wb_ml_T20I.json?v=587f43e1", "lazy": true}, "ml_ODI": {"url": "../data/white-ball/wb_ml_ODI.json?v=233236e0", "lazy": true}, "style_IPL": {"url": "../data/white-ball/wb_style_IPL.json?v=c4db0237", "lazy": true}, "style_T20I": {"url": "../data/white-ball/wb_style_T20I.json?v=2b1c974e", "lazy": true}, "style_ODI": {"url": "../data/white-ball/wb_style_ODI.json?v=abe8fd71", "lazy": true}, "ridge_IPL": {"url": "../data/white-ball/wb_ridge_IPL.json?v=457ef8bd", "lazy": true}, "ridge_T20I": {"url": "../data/white-ball/wb_ridge_T20I.json?v=36e018d9", "lazy": true}, "ridge_ODI": {"url": "../data/white-ball/wb_ridge_ODI.json?v=d4d9539f", "lazy": true}, "ipl_stints": {"url": "../data/white-ball/wb_ipl_stints.json?v=adb5910e", "lazy": true}, "hist_careers": {"url": "../data/white-ball/hist_odi_careers.json?v=5bf99e9f", "lazy": true}, "hist_box": {"url": "../data/white-ball/hist_odi_box.json?v=56280203", "lazy": true}, "ipl_value": {"url": "../data/white-ball/wb_ipl_value.json?v=c921a95d", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/unpack.js?v=1080fd27"></script>
@@ -26,7 +27,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -70,7 +71,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -79,7 +80,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Player ratings"><a href="../tests/">Tests</a><a href="../white-ball/" aria-current="page">IPL, T20Is and ODIs</a><a href="../leagues/">T20 leagues</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <div class="dashboard-notice" id="dashboard-notice" role="status" hidden>
@@ -429,9 +430,9 @@
 <div class="tc wb" data-theme="editorial">
   <header id="top" class="tc-masthead">
     <p class="tc-eyebrow">White-ball cricket · IPL, T20Is and ODIs · Data through 19 December 2026</p>
-    <h1 class="tc-title">White-ball cricket, adjusted</h1>
+    <h1 class="tc-title">Who are the best one-day and T20 players?</h1>
     <p class="tc-lede" data-read lang="en">
-      In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has added the most runs over an average batter in the same situations (<b data-draw="l_batv" class="dash-skeleton">—</b>), and <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler (<b data-draw="l_bowlv" class="dash-skeleton">—</b>). The best rate among regulars belongs to <b data-draw="l_rate" class="dash-skeleton">—</b>, at <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
+      In <b data-draw="l_fmt">—</b>, <b data-draw="l_bat" class="dash-skeleton">—</b> has made the most runs beyond what an average batter would have made facing the same balls: <b data-draw="l_batv" class="dash-skeleton">—</b>. <b data-draw="l_bowl" class="dash-skeleton">—</b> has saved the most as a bowler: <b data-draw="l_bowlv" class="dash-skeleton">—</b>. Ball for ball the best regular is <b data-draw="l_rate" class="dash-skeleton">—</b>, with <b data-draw="l_ratev" class="dash-skeleton">—</b> runs per 100 balls.
     </p>
   </header>
 
@@ -500,8 +501,8 @@
     data-filter-scope="&lt;b&gt;Match filters change the batting and bowling tables on this tab.&lt;/b&gt; True Talent is fitted once per format on every ball, so the filters don't apply to it. In ODIs, the All-Time box-score view has its own filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
-      <h2 class="tc-h2">Who adds the most once the context is stripped out</h2>
-      <p class="tc-note">True Talent ratings from every ball, with the flattest and toughest grounds, then the full batting and bowling tables. Select any player to carry them to Player Lab.</p>
+      <h2 class="tc-h2">Who adds the most, once the situation is evened out?</h2>
+      <p class="tc-note">Ratings from every ball first, then the full batting and bowling tables. Tap a man to see more of him in Player Lab.</p>
       <details class="tc-explain" id="idea">
         <summary>What Runs Added and match factor mean</summary>
         <p class="tc-p">In white-ball cricket an out isn't the end of the world. It costs whatever runs your side would have added with that wicket still in hand, and that cost shrinks as the overs run out. So each ball starts from <b>run expectancy</b>: the runs a side expects to add from here, given balls left and wickets in hand, scaled to that match's pitch. A batter's credit on each ball is the runs scored plus the change in expectancy. A dot ball costs a little, and a wicket costs a lot in the 10th over of an ODI and almost nothing in the 19th over of a T20. Bowlers get the mirror image. <b>Runs Added</b> is the career total, and <b>per 100 balls</b> is the rate. 0 is an average player in the same phase of the innings.</p>
@@ -1035,7 +1036,7 @@
       <li><b>True Talent.</b> A separate model, fitted once per format on every ball (the filters above don't apply to it). Each ball's Runs Added, without the match factor, is explained jointly by the batter, the bowler, the match, the venue, a season-by-season trend, home advantage, setting or chasing by phase and wickets down, spin against pace by innings and phase, and pace or spin in that match. It is a weighted sparse ridge regression on exact per-ball totals. Shrinkage strengths come from empirical Bayes on 85% of matches, separately for top-seven batters, lower-order batters, frontline bowlers and part-timers, and are then checked on the untouched 15%, which chose a little more shrinkage for the ground and season terms. Pace or spin at a venue added nothing on held-out matches and is left out; pace or spin in a match helps and stays in. Run outs are charged to the batter who is out and wides and no-balls to the bowler, each as a separately shrunk rate. The 90% ranges are the exact posterior of this Gaussian model (a Laplace approximation that is exact here), with each match's own effects integrated out. Proven floor is the lower end. Raw is the same per-ball value centred by phase with no adjustment, so it can differ from the match-factor Runs Added in the tables. Made by <code>scripts/wb_ridge_model.py</code>.</li>
       <li><b>Ground Stories.</b> Built in the page from the same match rows, the bowling-type rows and the model's venue ratings. The format average beside a ground is every match in the same years, weighted as the ground's balls are. The sharpest shift is the largest gap between the three years before a season and the three from it on (five where a ground hosts rarely); it is only marked on the chart when it stands out from match-to-match scatter.</li>
       <li><b>Single-Match Impact.</b> A match counts if the player batted or bowled; in the Batting or Bowling view, only if they did that. Neither measure gives credit for catches or captaincy. <b>Runs Added</b> is Runs Added with the bat plus runs saved with the ball in one match, each already scaled to that match's pitch; it measures runs, not whether the side won. <b>Clutch (WPA)</b> is win probability added, from one model per format. A chasing side's chance depends on the runs needed, balls left and wickets in hand, with runs needed adjusted for what the ground and season usually score; it can only fall as the runs needed rise and rise with balls and wickets. A side batting first gets the same chase model averaged over the totals it can still reach, so the two innings agree at the break. Each ball's change goes to the batter on strike and, in reverse, to the bowler; a run out of the non-striker is charged to the non-striker and not credited to the bowler. On matches the model had not seen, its chasing estimates were mostly within 3 points of what happened; the last over or two are rougher, sometimes by 10 points. It doesn't know about bonus points or a tournament's stakes, rain-affected matches are approximate, and matches without a result are left out. Made by <code>scripts/wb_wpa.py</code>.</li>
-      <li>The model script and its inputs are in the GitHub repo (scripts/ and data/).</li>
+      <li>The model script is our own.</li>
     </ul>
   </details>
 </div>
@@ -2039,8 +2040,7 @@ dash.draw('level_chart', (el) => {
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a><a href="../leagues/"><b>How strong is each T20 league?</b> <small>T20 Leagues</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="white-ball" data-links="../data/players/links.json?v=b0087517"></script>

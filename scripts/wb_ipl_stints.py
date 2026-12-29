@@ -94,7 +94,7 @@ def build(ml: dict) -> dict:
             out.append(row)
         return out
 
-    meta = [dict(label='Model', value='scripts/wb_ipl_stints.py in the GitHub repo: per-franchise sums of wb_ml_IPL.json, renamed franchises merged as in wb_ridge_model.TEAM_ALIASES'),
+    meta = [dict(label='Model', value='scripts/wb_ipl_stints.py: per-franchise sums of wb_ml_IPL.json, renamed franchises merged as in wb_ridge_model.TEAM_ALIASES'),
             dict(label='Input', value=f"wb_ml_IPL.json: {len(ml['matches'])} IPL matches, {len(ml['players'])} players")]
     return dict(meta=meta, teams=teams, players=ml['players'], player_teams=player_teams,
                 bat_cols=BAT_COLS, bat=table(bat, BAT_COLS), bowl_cols=BOWL_COLS, bowl=table(bowl, BOWL_COLS))

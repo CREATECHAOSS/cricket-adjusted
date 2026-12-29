@@ -231,9 +231,25 @@ def records():
                + [text(x(t) - 12, y(v) - 14, names[v], 26, '#ffffff', 'end') for t, v, _ in steps if v in names])
 
 
+def unfinished():
+    """Every drawn Test as a dot, by decade: as good as won at the foot, level at the top."""
+    rows, parts = read('data/unfinished/page.json')['rows'], []
+    by = {}
+    for r in rows:
+        by.setdefault(int(r[0][:3]) * 10, []).append(max(r[10], 100 - r[10]))
+    for i, (d, v) in enumerate(sorted(by.items())):
+        x = 62 + i * 58
+        for lo, hi, fill, o in ((90, 101, PEACH, 1), (60, 90, SOFT, .8), (0, 60, SOFT, .35)):
+            at = ''.join(f'M{x + (k % 4) * 12} {470 - (k // 4) * 13}h0' for k, t in enumerate(sorted(v, reverse=True)) if lo <= t < hi)
+            parts.append(f'<path d="{at}" stroke="{fill}" stroke-width="9.6" stroke-linecap="round" opacity="{o}"/>')
+        if d % 40 == 0:
+            parts.append(text(x + 18, 512, f'{d}s', 24, anchor='middle'))
+    return svg(parts)
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

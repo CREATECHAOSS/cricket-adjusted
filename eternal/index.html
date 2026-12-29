@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eternal Cup: a World Cup of the greatest one-day sides</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Who wins a World Cup of every era?">
+<meta property="og:description" content="The 32 greatest one-day sides in one knockout. Play it.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/eternal/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/eternal.png?v=50375b35">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Who wins a World Cup of every era: The 32 greatest one-day sides in one knockout. Play it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="The 32 greatest men's one-day sides of every era in one knockout. Follow a side or predict every match, play it, and see who really should win.">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
+<script>window.ETERNAL_DATA = "../data/eternal/cup.json?v=1808513a";</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which ball decided it?</small></a>
+      <a href="../captains-call/">The captain’s call <small>Declare or bat on? What if it rains?</small></a>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/" data-in>The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="The Timeless Test"><a href="../timeless/">The Timeless Test</a><a href="../eternal/" aria-current="page">The Eternal Cup</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- The Eternal Cup: a knockout of the 32 greatest one-day sides. Drawn by assets/eternal.js, played by assets/eternal-core.js, from data/eternal/cup.json
+     (scripts/eternal.py, by hand). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ec{--a:var(--accent);display:flex;flex-direction:column;gap:22px}
+.ec-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
+.ec-row label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.ec-row select,.ec-row input{min-height:42px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:16px;font-weight:400;max-width:100%}
+.ec-row input{width:8.5em;text-transform:uppercase;letter-spacing:.08em}
+.ec .tc-btn{height:42px}
+.ec-board{display:grid;gap:12px;padding:20px;border-radius:12px;background:#0d1a2b;color:#fff}
+.ec-board h2{margin:0;font:600 clamp(24px,4vw,36px)/1.15 var(--font-anthropic-serif)}
+.ec-board h2:focus{outline:none}
+.ec-board p{margin:0;font-size:15px;line-height:1.5;color:#c9d4e3;max-width:62ch}
+.ec-board p b{color:#fff;font-weight:600}
+.ec-board .tc-btn-ghost{color:#ffb27a}.ec-board .tc-btn-ghost:hover{background:rgba(255,178,122,.14)}
+.ec-ties{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.ec-tie{border:1px solid var(--color-border-line);border-radius:10px;overflow:hidden;background:var(--color-panel)}
+.ec-tie.is-mine{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+.ec-side{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;background:none;color:var(--color-fg);font:inherit;font-size:15px;text-align:left}
+.ec-side+.ec-side{border-top:1px solid var(--color-border-line)}
+.ec-side span:last-child{color:var(--color-fg-muted);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+button.ec-side{cursor:pointer}
+button.ec-side:hover{background:var(--color-bg)}
+button.ec-side:focus-visible{outline:2px solid var(--a);outline-offset:-3px}
+.ec-side.is-won,button.ec-side[aria-pressed=true]{font-weight:600}
+button.ec-side[aria-pressed=true]{background:var(--accent-soft)}
+.ec-side.is-lost{color:var(--color-fg-muted)}
+.ec-tie p{margin:0;padding:7px 12px;border-top:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg-muted);font-size:12.5px;line-height:1.4}
+.ec-tie p b{color:var(--a);font-weight:600}
+.ec-round{display:flex;flex-direction:column;gap:12px}
+.ec-round h3{margin:0}
+.ec-list{border-top:1px solid var(--color-border-line)}
+.ec-list details{border-bottom:1px solid var(--color-border-line)}
+.ec-list summary{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.6em;gap:12px;align-items:center;min-height:44px;cursor:pointer;list-style:none;font-size:15px}
+.ec-list summary::-webkit-details-marker{display:none}
+.ec-list summary:hover b{color:var(--a)}
+.ec-list summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.ec-list summary b{font-weight:600}
+.ec-list summary>span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.ec-bar{position:relative;height:22px}
+.ec-bar::before{content:"";position:absolute;inset:10px 0;background:var(--color-border-line)}
+.ec-bar i{position:absolute;top:7px;height:8px;border-radius:4px;background:var(--a);opacity:.35}
+.ec-bar u{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--a);border:2px solid var(--color-panel);box-sizing:border-box}
+.ec-more{padding:2px 0 16px;display:grid;gap:8px;font-size:14.5px;line-height:1.55;max-width:70ch}
+.ec-more p{margin:0}
+.ec .tc-seg{max-width:100%;height:42px}
+@media (max-width:640px){.ec-list summary{grid-template-columns:minmax(0,1fr) 3.6em;gap:0 10px;padding:8px 0}.ec-bar{grid-column:1/-1;grid-row:2}.ec .tc-card{padding:16px}.ec .tc-seg button{padding:0 10px;white-space:normal;line-height:1.15}}
+</style>
+
+<div class="tc ec" data-theme="editorial" id="ec">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">The Eternal Cup · Matches to 21 December 2026</p>
+    <h1 class="tc-title">Who wins a World Cup of every era?</h1>
+    <p class="tc-lede">The 32 greatest men’s one-day sides, at most four from any country, in one knockout. Follow a side, or predict every match. Then play it.</p>
+  </header>
+  <p class="tc-vh" id="ec-live" role="status" aria-live="polite"></p>
+  <div id="ec-game"><p class="tc-note">Making the draw…</p></div>
+  <section class="tc-card" aria-labelledby="ec-chances">
+    <h2 class="tc-h2" id="ec-chances">Who should win it?</h2>
+    <p class="tc-p">We played the cup 20,000 times, with a new draw each time. <b>West Indies 1986 won 19% of them</b>, and West Indies’ four sides won 34% between them. The favourite won 61% of matches, and about 2 in each cup of 31 were upsets: wins by a side with less than one chance in three.</p>
+    <p class="tc-p">The dot is a side’s chance of winning the cup. The bar is how far that could move if we knew exactly how good all 32 were (eight times in ten). Press a side to see who played for it.</p>
+    <p class="tc-p" id="ec-rise-ask"><b>Has the game got better?</b></p>
+    <div class="ec-row"><div class="tc-seg" role="group" aria-labelledby="ec-rise-ask" id="ec-rise"></div></div>
+    <p class="tc-note" id="ec-rise-note"></p>
+    <div class="ec-list" id="ec-list"></div>
+  </section>
+  <details class="tc-details">
+    <summary>How it works</summary>
+    <ul>
+      <li><b>Each side is measured against its own time.</b> <a href="../sides/">Greatest Sides</a> rates every one-day side after every match by how far it stood above the eight strongest of its day. Nobody can measure 1986 against 2025, because no scorecard says how much the game has changed. So a side that ruled its time as firmly counts as just as good. The buttons above show what changes if later sides are better.</li>
+      <li><b>How they were picked.</b> By that rating alone: the strongest first, at most four a country, at least five years apart, and never sharing more than five of their usual eleven. The year is when the side was at its best, so some World Cup winners are named by another year or aren’t here.</li>
+      <li><b>The rules.</b> One-day matches on neutral grounds. No quarter of the draw has two sides from one country, so they can’t meet before the semi-finals. The odds come from results, so there are no overs, fielding limits or par scores to choose. A side is as good as it was in its own one-day cricket: up to 60 overs in some matches of the 1980s, 50 now.</li>
+      <li><b>Why there are no scorecards.</b> We built an engine to play these matches ball by ball, and set its pass mark before testing it on 377 real ODIs of 2021 to 2026. It named winners about as well as Greatest Sides does (0.624 against 0.624; lower is better, and guessing scores 0.693), and its totals were right. But it bowled sides out 36% of the time when the truth was 44%, and its wins by runs were too small. So its scorecards would have been made up, and we left them out. The winners come from Greatest Sides’ odds, which passed <a href="../nerds/">their own test</a>.</li>
+      <li><b>How unsure we are.</b> In each cup every side is a little better or worse than its rating, by as much as the rating is unsure. The elevens are the men who played most for the side that year; they don’t change the odds.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/eternal-core.js?v=96cb42c7"></script>
+<script src="../assets/eternal.js?v=5ea4f374"></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../sides/"><b>Which side was the greatest?</b> <small>Greatest Sides</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

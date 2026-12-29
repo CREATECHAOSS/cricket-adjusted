@@ -11,8 +11,7 @@ def ver(path):
 
 FOOT = """<footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/{repo}">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through {{{{{page}.through}}}}.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through {{{{{page}.through}}}}.
 </footer>"""
 
 def facts():
@@ -24,6 +23,8 @@ def facts():
     out['stat_machine'] = dict(last=json.load(open('data/stat-machine/page.json', encoding='utf-8'))['total']['through'])
     w = packed.load('data/wins/players.json')          # pages with a date of their own: they can be behind the rest (EXTRAS in refresh_all.py)
     out['wins'] = dict(men=len(w['players']), last=max(f['last'] for f in w['meta']['formats'].values()))
+    star = max((x for x in w['players'] if 'TEST' in x[3]), key=lambda x: x[3]['TEST'][5] + x[3]['TEST'][6])                               # most Tests won for his side
+    out['wins'].update(star=star[1], star_side=w['teams'][star[2][0]], star_wins=str(round(star[3]['TEST'][5] + star[3]['TEST'][6])))
     o, l, c = (json.load(open(f'data/sides/{k}.json', encoding='utf-8')) for k in ('odi', 'leagues', 'check'))
     out['sides'] = dict(odis=o['n'], t20s=l['n'], last=max(o['last'], l['last']), odi_tested=c['ODI']['together']['matches'], test_last=c['TEST']['last']['matches'],
                         league_right=round(100 * c['LEAGUES']['last_close']['right']))
@@ -36,13 +37,16 @@ def facts():
     t = json.load(open('data/twins/page.json', encoding='utf-8'))['groups']                                                # rebuilt by hand
     out['twins'] = dict(last=min(g['through'] for g in t.values()))
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
+    out['eternal'] = dict(last=json.load(open('data/eternal/cup.json', encoding='utf-8'))['through'])                         # a fixed edition: scripts/eternal.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
+    out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
@@ -52,9 +56,13 @@ def facts():
     out['selection'] = dict(last=json.load(open('data/selection/men.json', encoding='utf-8'))['last'])
     out['rivalry'] = dict(last=json.load(open('data/rivalry/made.json', encoding='utf-8'))['last'])                           # rebuilt by hand
     out['arms'] = dict(last=json.load(open('data/arms-race/seasons.json', encoding='utf-8'))['last'])
-    out['records'] = dict(last=json.load(open('data/records/records.json', encoding='utf-8'))['last'])                     # rebuilt by hand
+    b = json.load(open('data/records/records.json', encoding='utf-8'))
+    k = next(x for x in b['formats']['test']['records'] if x['key'] == 'mwickets')
+    assert (k['value'], k['who']) == (19, 'Jim Laker') and k['freak'] < .05, 'the opening of The Record Book is no longer true'
+    out['records'] = dict(last=b['last'], freak=str(round(100 * k['freak'])))                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
-    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'])
+    x = max((m for m in r['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], before=f"{100 * x['before']:.0f}", after=f"{100 * x['chance']:.0f}")
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
     a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
     end = max(s[1] for s in a['span']['balls'].values())
@@ -86,9 +94,9 @@ def page(title, body, sources, which, repo):
         if f'../{asset}"' in body:
             body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
     body = body.replace('Both scripts and their inputs are in Sources beside the page.',
-                        'Both scripts and their inputs are in the GitHub repo (scripts/ and data/).')
+                        'Both scripts are our own.')
     body = body.replace('The model script and its inputs are in Sources beside the page.',
-                        'The model script and its inputs are in the GitHub repo (scripts/ and data/).')
+                        'The model script is our own.')
     nav = nav_html(which)
     return f"""<!doctype html>
 <html lang="en">
@@ -96,6 +104,7 @@ def page(title, body, sources, which, repo):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<meta name="description" content="{CARDS[which][2]}">
 <link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
 <script src="../assets/d3.min.js?v={ver("assets/d3.min.js")}"></script>
 <script>window.DASH_SOURCES = {json.dumps(sources)}; window.DATA_YEARS = {{tests: {{{{tests.year}}}}, odi: {{{{ODI.year}}}}}};</script>
@@ -127,7 +136,7 @@ def home_page(text):
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
-    body = body.replace('{{TRIED}}', front.tried(repo))
+    body = body.replace('{{TRIED}}', front.tried())
     body = re.sub(r'<meta name="dash-[^"]+"(?: content="[^"]*")?>\n', '', body)
     return f"""<!doctype html>
 <html lang="en">
@@ -274,6 +283,41 @@ def timeless_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['timeless'])}
+</main>
+</body>
+</html>
+"""
+
+def eternal_page(body, repo):
+    """The Eternal Cup: assets/eternal.js plays it in the browser from data/eternal/cup.json (scripts/eternal.py, by hand); the engine's failed test is quoted."""
+    for asset in ('assets/theme.css', 'assets/eternal-core.js', 'assets/eternal.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    d, c = (json.load(open(f'data/eternal/{k}.json', encoding='utf-8')) for k in ('cup', 'check'))
+    q, p = d['chances']['0'], c['passed']
+    assert p['A'] and p['B'] and not p['C'] and not p['D'] and not p['E'] and d['times'] == 20000                      # the words on the page say so
+    top = max(range(len(d['sides'])), key=lambda i: q['win'][i])
+    words = dict(THROUGH=front.day(d['through']), TOP=f"{d['sides'][top]['team']} {d['sides'][top]['year']}", TOPWIN=f"{100 * q['win'][top]:.0f}",
+                 WI=f"{100 * sum(w for w, s in zip(q['win'], d['sides']) if s['team'] == 'West Indies'):.0f}", FAV=f"{100 * q['favourites']:.0f}", UPSETS=f"{q['upsets']:.0f}",
+                 GAMES=c['matches'], ENGINE=f"{c['loss']['engine']:.3f}", SIDES=f"{c['loss']['sides']:.3f}", EQUAL=f"{c['loss']['equal']:.3f}",
+                 OUTE=f"{100 * c['engine']['all_out']:.0f}", OUTR=f"{100 * c['real']['all_out']:.0f}")
+    for k, v in words.items():
+        assert '{{%s}}' % k in body, k
+        body = body.replace('{{%s}}' % k, str(v))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Eternal Cup: a World Cup of the greatest one-day sides</title>
+<meta name="description" content="The 32 greatest men's one-day sides of every era in one knockout. Follow a side or predict every match, play it, and see who really should win.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ETERNAL_DATA = "../data/eternal/cup.json?v={ver("data/eternal/cup.json")}";</script>
+</head>
+<body>
+{nav_html('eternal')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['eternal'])}
 </main>
 </body>
 </html>
@@ -646,6 +690,36 @@ def lost_years_page(body, repo):
 </html>
 """
 
+def higher_page(body, repo):
+    """Higher or Lower: assets/higher.js unpacks the questions scripts/higher.py drew."""
+    for asset in ('assets/theme.css', 'assets/higher-core.js', 'assets/higher.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    pools = sorted(glob.glob('data/higher/pool-*.json'))
+    at = lambda p: f"../{p.replace(os.sep, '/')}?v={ver(p)}"
+    d = datetime.date.fromisoformat(json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
+    say = dict(THROUGH=f'{d.day} {d:%B %Y}', POOL=f"{json.load(open(pools[0], encoding='utf-8'))['n']:,}")
+    body = re.sub(r'\{\{HL_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher or Lower: a daily cricket game</title>
+<meta name="description" content="Two cricket facts: which is higher? Ten new questions a day, the same for everyone, and one miss ends the run.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.HIGHER = {json.dumps(dict(days=at('data/higher/days.json'), pool=[at(p) for p in pools]))};</script>
+</head>
+<body>
+{nav_html('higher')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['higher'])}
+</main>
+</body>
+</html>
+"""
+
+
 def greatest_words(p, m, c):
     """The Greatest, Your Way: the sentences that carry figures. The checks stop the build if the words would no longer be true."""
     H, men = c['halves'], sorted((x + [m['men'][i][1]] for i, x in enumerate(p['men']) if x), key=lambda x: -x[0][2])
@@ -750,6 +824,77 @@ def turning_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['turning'])}
+</main>
+</body>
+</html>
+"""
+
+
+def unfinished_words(p, c):
+    """Unfinished Business' sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    R, T, n = p['rows'], p['teams'], len(p['rows'])
+    top = [max(r[10], 100 - r[10]) for r in R]
+    sure, level = sum(t >= 90 for t in top), sum(t <= 60 for t in top)
+    last = [r for r, t in zip(R, top) if r[6] == 3 and r[9] == 9 and t >= 90 and (r[10] >= 50) == (r[7] == 1)]
+    sides = sorted((s for s in p['sides'] if s[1] >= 20), key=lambda s: -s[2] / s[1])
+    nz, eng = (next(s for s in p['sides'] if T[s[0]] == x) for x in ('New Zealand', 'England'))
+    assert nz[2] / nz[1] > .4 and nz[4] == min(s[4] for s in sides) and eng[4] == max(s[4] for s in sides)
+    famous = {k: R[i] for k, i in p['famous']}
+    ot, cardiff, durban, sydney = (famous[k] for k in ('Old Trafford 2005', 'Cardiff 2009', 'Durban 1939', 'Sydney 2021'))
+    assert ot[10] > 95 and cardiff[10] < 1 and 5 < durban[10] < 15 and 40 < sydney[10] < 60
+    won = [s for s in p['series'] if s[4] != s[5]]
+    flips = [s for s in won if (s[7] if s[4] > s[5] else s[9]) < 50]
+    ashes = next(s for s in p['series'] if s[0] == '2009' and {T[s[1]], T[s[2]]} == {'England', 'Australia'})
+    assert ashes[4] != ashes[5] and max(ashes[7:]) == ashes[9] and T[ashes[1]] == 'England'
+    w = p['wtc'][0]['rows']
+    kiwi = next(r for r in w if r[0] == 'New Zealand')
+    eng_ = next(r for r in w if r[0] == 'England')
+    assert eng_[2] - eng_[1] > 5 and eng_[3] > .5 and kiwi[1] == kiwi[2] and kiwi[3] < .25 and {r[0] for r in w[:2]} == {'India', 'New Zealand'} and all(r[3] > .95 for x in p['wtc'][1:] for r in x['rows'][:2])
+    eras = [100 * e[2] / e[1] for e in p['eras'] if e[1] >= 50]
+    assert all(all(c[g]['rules'].values()) for g in 'AB') and not all(c['day']['rules'].values()) and max(eras) - min(eras) < 10
+    pc = lambda v: f'{v:.0f}%'
+    return {
+        'LEDE': f"Old Trafford, 2005: Australia’s last pair held on, 52 runs short. With no clock England win that {ot[10]:.0f} times in 100. We played all {n} drawn men’s Tests since 1877 on from where they stopped, until somebody won.",
+        'STOLEN': f"In {sure} of the {n}, one side had at least a nine in ten chance of winning when time or rain ended it. In {len(last)} of those the last pair was batting to save it. We can’t rank the most certain ones: beyond 99% the sums have no more to say, so those are newest first.",
+        'LEVEL': f"Only {level}, about one in {n / level:.0f}: neither side had more than a 60% chance. Sydney 2021 was one. Nearly a third were as good as won, and that has hardly moved in any decade since the 1950s.",
+        'SAVED': f"New Zealand. In {nz[2]} of their {nz[1]} draws the other side was well on top, and playing them all out would have cost them about {-nz[4]:.0f} more defeats than wins. England were denied most: about {eng[4]:.0f} more wins than defeats.",
+        'SIDES': ''.join(f'<tr><th scope="row">{T[s[0]]}</th><td class="is-n">{s[1]}</td><td class="is-n">{s[2]}</td><td class="is-n">{s[3]}</td><td class="is-n">{"+" if s[4] > 0 else "−"}{abs(s[4]):.0f}</td></tr>' for s in sides),
+        'SERIES': f"Of {len(won)} series that somebody won with a draw along the way, {len(flips)} would more likely than not have ended differently. The Ashes of 2009 is one: England won it 2–1, but with Cardiff and Edgbaston played out Australia win the series {ashes[9]:.0f} times in 100.",
+        'WTC': f"New Zealand won the first World Test Championship in 2021, and had no draws of their own on the way to the final. But {p['wtc'][0]['drawn']} other Tests were drawn. With those played out New Zealand reach the final only about {100 * kiwi[3]:.0f} times in 100, because England usually gain a lot and climb past them. The finalists of 2023 and 2025 stay the same.",
+        'WTC_ROWS': ''.join(f'<tr><th scope="row">{a}</th><td class="is-n">{b:.1f}%</td><td class="is-n">{x:.1f}%</td><td class="is-n">{pc(100 * q) if q >= .005 else "–"}</td></tr>' for a, b, x, q in w[:4]),
+        'TEST': f"Nobody can know how a drawn Test would have ended. So we took Tests that did finish, stopped them where draws usually end, and called the winner. The odds were built on odd years only and marked once on even ones. They beat every simple rule by a long way, and sides given 70% won about 70% of the time.",
+        'ROWS': ''.join(f'<tr><th scope="row">{name}</th><td class="is-n">{c[g]["tests"]}</td><td class="is-n">{c[g]["loss"]:.2f}</td><td class="is-n">{c[g]["rivals"]["leader"]:.2f}</td><td class="is-n">{c[g]["rivals"][c[g]["strength"]]:.2f}</td><td class="is-n">0.69</td></tr>'
+                        for g, name in (('A', 'Scorecards only, 1880 on'), ('B', 'Ball by ball, 2002 on'))),
+        'FACTS': ''.join(f'<li>{x}</li>' for x in (
+            f"<b>One more day failed.</b> We also tried giving each Test just 90 more overs. Those odds beat the simple rules too, but were too timid about who would win, so they broke our rule and aren’t here.",
+            'The odds know the score, the wickets left, how the match has gone for both sides, the scoring of the time, and how strong the sides were. They don’t know who was batting, who was hurt or how the pitch was wearing. At Sydney in 2021 two of India’s men were injured.',
+            'A side playing for a draw bats differently from one that can win. With no clock both would have played on differently from the first day. We only play on from the end.',
+            f"In {sum(r[6] < 2 for r in R)} of these Tests hardly half the match was played. There the chances lean on who was stronger.",
+            f"Even Durban in 1939, meant to be played to a finish, wasn’t: after ten days England had a boat to catch, 42 runs short with five wickets left. We make them {100 - durban[10]:.0f}% to have won.")),
+    }
+
+
+def unfinished_page(body, repo):
+    """Unfinished Business: assets/unfinished.js draws data/unfinished/page.json (scripts/unfinished.py, by hand)."""
+    for asset in ('assets/theme.css', 'assets/unfinished.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = unfinished_words(*(json.load(open(f'data/unfinished/{k}.json', encoding='utf-8')) for k in ('page', 'check')))
+    body = re.sub(r'\{\{UB_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unfinished Business: who would have won the drawn Tests?</title>
+<meta name="description" content="Every drawn men’s Test since 1877, played on until somebody wins. Find any draw and see who was going to win it.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.UNFINISHED = '../data/unfinished/page.json?v={ver("data/unfinished/page.json")}';</script>
+</head>
+<body>
+{nav_html('unfinished')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['unfinished'])}
 </main>
 </body>
 </html>
@@ -1534,7 +1679,7 @@ if __name__ == '__main__':
     # group is near, the match-by-match file only when an era or team filter needs it.
     for k, f in (('hist_careers', 'hist_tests_careers'), ('hist_box', 'hist_tests_box')):
         T_SRC[k] = {'url': f'../data/tests/{f}.json?v=' + ver(f'data/tests/{f}.json'), 'lazy': True}
-    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
+    open('tests/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Who are the best Test players ever? Test cricket, adjusted', t, T_SRC, 'tests', repo), known))
     lazy = lambda f: {'url': f'../data/white-ball/{f}.json?v=' + ver(f'data/white-ball/{f}.json'), 'lazy': True}
     # IPL match rows load with the page; the other formats, every bowling-type file and the True Talent ratings
     # wait until asked for.
@@ -1548,14 +1693,14 @@ if __name__ == '__main__':
                  hist_careers=lazy('hist_odi_careers'), hist_box=lazy('hist_odi_box'),
                  # IPL Auction Value (scripts/ipl_value.py --json): fetched only in IPL mode, by assets/wb-auction.js.
                  ipl_value=lazy('wb_ipl_value'))
-    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('White-ball cricket, adjusted', w, W_SRC, 'white-ball', repo), known))
+    open('white-ball/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(page('Who are the best one-day and T20 players? White-ball cricket, adjusted', w, W_SRC, 'white-ball', repo), known))
     # T20 Leagues (scripts/t20_global_ridge.py --export): the ladder and global ratings load with the page, each
     # league's file only when its pill is clicked.
     L = ('BBL', 'PSL', 'CPL', 'SA20', 'ILT20', 'MLC', 'BLAST', 'BPL', 'LPL', 'SMAT')
     lg_url = lambda f: f'../data/leagues/{f}.json?v=' + ver(f'data/leagues/{f}.json')
     L_SRC = {'global': lg_url('t20_global'), **{f'lg_{c}': {'url': lg_url(f'lg_{c}'), 'lazy': True} for c in L}}
     os.makedirs('leagues', exist_ok=True)
-    lg = page('T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'leagues', repo)
+    lg = page('How strong is each T20 league? T20 leagues, adjusted', open('src/leagues_page.html', encoding='utf-8').read(), L_SRC, 'leagues', repo)
     open('leagues/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(lg, known))
     os.makedirs('draft', exist_ok=True)
     d = draft_page(open('src/draft_page.html', encoding='utf-8').read(), repo)
@@ -1566,6 +1711,9 @@ if __name__ == '__main__':
     os.makedirs('timeless', exist_ok=True)
     m = timeless_page(open('src/timeless_page.html', encoding='utf-8').read(), repo)
     open('timeless/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(m, known))
+    os.makedirs('eternal', exist_ok=True)
+    y = eternal_page(open('src/eternal_page.html', encoding='utf-8').read(), repo)
+    open('eternal/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('mystery', exist_ok=True)
     y = mystery_page(open('src/mystery_page.html', encoding='utf-8').read(), repo)
     open('mystery/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
@@ -1634,12 +1782,18 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('higher', exist_ok=True)
+    y = higher_page(open('src/higher_page.html', encoding='utf-8').read(), repo)
+    open('higher/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('greatest', exist_ok=True)
     y = greatest_page(open('src/greatest_page.html', encoding='utf-8').read(), repo)
     open('greatest/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('unfinished', exist_ok=True)
+    y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
+    open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('collapse', exist_ok=True)
     y = collapse_page(open('src/collapse_page.html', encoding='utf-8').read(), repo)
     open('collapse/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

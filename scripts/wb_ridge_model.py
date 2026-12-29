@@ -1040,7 +1040,7 @@ def export(path, fmt, tables):
             row.update(ex['labels'][code])
             rows.append(row)
     meta = [
-        dict(label='Model', value='scripts/wb_ridge_model.py in the GitHub repo: one joint ridge regression per format '
+        dict(label='Model', value='scripts/wb_ridge_model.py: one joint ridge regression per format '
                                   'on Runs Added per ball, with 90% Laplace posterior intervals'),
         dict(label='Input', value=f"Cricsheet ball-by-ball, {ex['matches']} {fmt} matches, {ex['first_date']} to "
                                   f"{ex['last_date']}" + ('' if fmt == 'IPL' else "; men's matches between ICC full members, and every men's World Cup match")),

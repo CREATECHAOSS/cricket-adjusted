@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="How would he go where he’s never bowled: One model of every ball, from Tests to eleven T20 leagues.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How expensive would he be in a format he has never bowled in? One model of every ball in Tests, ODIs, T20Is and 11 T20 leagues.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.ONE_CRICKET_DATA = "../data/one-cricket/bowlers.json?v=e71f862d";</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="How he plays"><a href="../twins/">Cricket Twins</a><a href="../one-cricket/" aria-current="page">In other formats</a><a href="../getting-in/">Getting in</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- One Cricket: how any bowler is, or would be, scored off in every competition. Drawn by assets/one-cricket.js from
@@ -161,7 +161,7 @@ b.oc-num{color:var(--accent);font-weight:650}
   <header class="tc-masthead">
     <p class="tc-eyebrow">One Cricket · Data through 21 December 2026</p>
     <h1 class="tc-title">How would he go where he’s never bowled?</h1>
-    <p class="tc-lede">One model of every ball in men’s Tests, ODIs, T20Is and 11 T20 leagues. It gives each bowler a few hidden skills that go with him everywhere, then says <b>how expensive he would be</b> in any of them. It can’t say how many wickets he would take: we tried, and it failed.</p>
+    <p class="tc-lede">Some of what a bowler does goes with him anywhere. Pick a man and see <b>how expensive he’d be</b> in any format, even one he has never played. We can’t say how many wickets he’d take: we tried, and it failed.</p>
   </header>
   <p class="tc-vh" id="oc-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="oc-wait">Loading 1,348 bowlers…</p>
@@ -193,7 +193,7 @@ b.oc-num{color:var(--accent);font-weight:650}
     </section>
   </div>
   <section class="tc-card">
-    <h2 class="tc-h3">Can you trust it?</h2>
+    <details class="know"><summary><h2 class="tc-h3">How we know</h2><p>Partly. How a bowler is scored off goes with him. How many wickets he’d take doesn’t, and we couldn’t do batters.</p></summary>
     <p class="tc-p">Partly, and here is which part. Every 1 January from 2021 to 2026 the model saw only earlier matches, then forecast the first 30 innings of every man who played somewhere new that year, if he had 200 balls on file elsewhere. It was up against two simpler guesses: the average newcomer to that competition, and one rating carried over from the rest of his cricket.</p>
     <div class="oc-scores" tabindex="0" role="region" aria-label="Test results"><table>
       <thead><tr><th scope="col">Size of the error, lower is better</th><th scope="col">Average newcomer</th><th scope="col">One rating</th><th scope="col">This model</th><th scope="col"></th></tr></thead>
@@ -207,6 +207,7 @@ b.oc-num{color:var(--accent);font-weight:650}
     <p class="tc-p"><b>What failed.</b> Wickets: on 2021–2026 nothing we tried said how often a man would take them somewhere new any better than “like the average newcomer”. Batting: the model beat the average newcomer, but not the single rating, so there are no batters here.</p>
     <p class="tc-p"><b>A rule we bent.</b> We wrote down beforehand that bowling would be judged on runs and wickets together. On that rule it failed. We split them after seeing the result, and publish the runs because they passed on both sets of years, 2012–2020 and 2021–2026.</p>
     <p class="tc-p"><b>What it can’t know.</b> Players are picked for reasons that aren’t in these numbers: first-class form, fitness, pace, a new trick. Tests here start in December 2001, and 4.3 million balls by these bowlers are counted. ODIs and T20Is are those between full members, and Afghanistan’s matches are missing. A long Test career strays further from the forecast than a first 30 innings does, so Test ranges have been widened to fit.</p>
+    </details>
   </section>
 </div>
 <script src="../assets/one-cricket-core.js?v=060c5eca"></script>
@@ -215,8 +216,7 @@ b.oc-num{color:var(--accent);font-weight:650}
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../leagues/"><b>How strong is each T20 league?</b> <small>T20 Leagues</small></a><a href="../getting-in/"><b>Which T20 batters are hard to shift?</b> <small>Getting In</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="one-cricket" data-links="../data/page/links-one-cricket.json?v=4b58b458"></script>

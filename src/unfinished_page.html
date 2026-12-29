@@ -1,0 +1,115 @@
+<!-- Unfinished Business: every drawn Test since 1877, played to a finish. Drawn by assets/unfinished.js from data/unfinished/page.json (scripts/unfinished.py). -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.ub{display:flex;flex-direction:column;gap:44px}
+.ub [hidden]{display:none!important}
+.ub-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ub-sec>p:not([class]){margin:0;max-width:68ch;line-height:1.6}
+.ub button{font:inherit;color:inherit;cursor:pointer}
+.ub-find{display:grid;gap:5px;max-width:560px;font-size:13.5px;color:var(--color-fg-muted)}
+.ub .ub-find input{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 16px var(--font-anthropic-sans)}
+.ub-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ub-chips button,.ub-more{min-height:44px;padding:8px 14px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.ub-chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.ub-more{align-self:flex-start}
+.ub-panel{display:grid;gap:14px;padding:22px 24px 24px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.ub-panel p{margin:0;line-height:1.55;max-width:70ch}
+.ub-panel h3{margin:0;font:600 23px/1.25 var(--font-anthropic-serif)}
+.ub-where{font-size:14px;color:var(--color-fg-muted)}
+.ub-ends{display:flex;justify-content:space-between;gap:14px;font-size:15px}
+.ub-ends span:last-child{text-align:right}
+.ub-ends b{display:block;font:600 30px/1.15 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.ub-bar{position:relative;height:22px;border-radius:6px;background:var(--cds-chart-muted)}
+.ub-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px 0 0 6px;background:var(--accent)}
+.ub-bar u{position:absolute;top:-5px;bottom:-5px;border:2px solid var(--color-fg);border-radius:4px;box-sizing:border-box;min-width:4px}
+.ub-list{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border-line)}
+.ub-list button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;width:100%;min-height:44px;padding:12px 4px;border:0;border-bottom:1px solid var(--color-border-line);background:none;text-align:left;align-items:baseline}
+.ub-list button:hover{background:var(--accent-soft)}
+.ub-list b{font-weight:600;font-size:16px}
+.ub-list small{color:var(--color-fg-muted);font-size:13.5px;line-height:1.45;grid-column:1}
+.ub-list em{font:600 17px var(--font-anthropic-serif);font-variant-numeric:tabular-nums;color:var(--accent)}
+.ub-eras{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.ub-eras li{display:grid;grid-template-columns:52px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.ub-eras span:last-child{color:var(--color-fg-muted);text-align:right}
+.ub-eras div{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.ub-eras i,.ub-key i{background:var(--accent)}
+.ub-eras i:nth-child(2),.ub-key span:nth-child(2) i{opacity:.66}
+.ub-eras i:nth-child(3),.ub-key span:nth-child(3) i{opacity:.36}
+.ub-eras i:nth-child(4),.ub-key span:nth-child(4) i{background:var(--cds-chart-muted)}
+.ub-key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--color-fg-muted)}
+.ub-key i{display:inline-block;width:18px;height:10px;margin-right:6px;border-radius:3px}
+.ub-scroll{overflow-x:auto}
+.ub-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ub-scroll th,.ub-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.ub-scroll thead th,.ub-scroll tbody th{font-weight:600}
+.ub-scroll .is-n{text-align:right}
+.ub-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+@media (max-width:480px){.ub-panel{padding:18px 16px 20px}.ub-ends b{font-size:26px}.ub-scroll th,.ub-scroll td{padding-right:9px;font-size:13.5px}}
+</style>
+<div class="ub tc" data-theme="editorial">
+  <section class="ub-sec">
+    <p class="tc-eyebrow">Unfinished Business</p>
+    <h1 class="tc-title">Who would have won the drawn Tests?</h1>
+    <p>{{UB_LEDE}}</p>
+    <label class="ub-find">Find a drawn Test: sides, ground or year<input type="search" id="ub-q" autocomplete="off" placeholder="England Australia 2005"></label>
+    <div class="ub-chips" id="ub-famous" role="group" aria-label="Famous draws"></div>
+    <ul class="ub-list" id="ub-hits" hidden></ul>
+    <p class="tc-note" id="ub-count" aria-live="polite" hidden></p>
+    <div class="ub-panel" id="ub-panel" aria-live="polite">
+      <p class="ub-where" id="ub-where"></p>
+      <h3 id="ub-what"></h3>
+      <p id="ub-score"></p>
+      <div class="ub-ends" id="ub-ends"></div>
+      <div class="ub-bar" id="ub-bar" role="img"></div>
+      <p id="ub-say"></p>
+      <p class="tc-note" id="ub-series"></p>
+    </div>
+    <p class="tc-note">These are the chances with no clock at all, from the last ball bowled: not what would have happened. The box on the bar is the range: how far out chances like this could be, nine times in ten.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">The wins that got away</h2>
+    <p>{{UB_STOLEN}}</p>
+    <div class="ub-chips" id="ub-kinds" role="group" aria-label="Kind of escape"></div>
+    <ul class="ub-list" id="ub-stolen"></ul>
+    <button type="button" class="ub-more" id="ub-more">Show them all</button>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">How many draws were really level?</h2>
+    <p>{{UB_LEVEL}}</p>
+    <ul class="ub-eras" id="ub-eras"></ul>
+    <p class="ub-key"><span><i></i>As good as won (90% or more)</span><span><i></i>Well on top (75–90%)</span><span><i></i>Ahead (60–75%)</span><span><i></i>Level</span></p>
+    <p class="tc-note">Drawn Tests by decade, with how many there were.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">Who was saved most often?</h2>
+    <p>{{UB_SAVED}}</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">Side</th><th scope="col" class="is-n">Draws</th><th scope="col" class="is-n">Saved</th><th scope="col" class="is-n">Denied</th><th scope="col" class="is-n">Wins less defeats</th></tr></thead><tbody>{{UB_SIDES}}</tbody></table></div>
+    <p class="tc-note">Saved: the other side would have won at least three times in four. Denied: this side would have. The last column is what playing every draw out would probably have added. Sides with 20 draws or more.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">Series that would have changed</h2>
+    <p>{{UB_SERIES}}</p>
+    <ul class="ub-list" id="ub-flips"></ul>
+    <button type="button" class="ub-more" id="ub-flips-more">Show them all</button>
+    <p class="tc-note">The other Tests of a series are left as they were. In truth a different result in one might have changed how the next was played.</p>
+  </section>
+
+  <section class="ub-sec">
+    <h2 class="tc-h2">The first world Test champions</h2>
+    <p>{{UB_WTC}}</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">2019–21</th><th scope="col" class="is-n">Real points</th><th scope="col" class="is-n">Draws played out</th><th scope="col" class="is-n">In the final</th></tr></thead><tbody>{{UB_WTC_ROWS}}</tbody></table></div>
+    <p class="tc-note">Points are the share won of those played for, which is how that table was ranked. Points docked for slow overs are taken off as they were.</p>
+  </section>
+
+  <details class="know"><summary><h2>How we know</h2><p>On Tests we held back, sides given 70% won about 70% of the time. But the odds don’t know who was hurt, or how the pitch was wearing.</p></summary>
+    <p>{{UB_TEST}}</p>
+    <div class="ub-scroll"><table><thead><tr><th scope="col">Tests we kept back</th><th scope="col" class="is-n">Tests</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Whoever led</th><th scope="col" class="is-n">The stronger side</th><th scope="col" class="is-n">50–50</th></tr></thead><tbody>{{UB_ROWS}}</tbody></table></div>
+    <p class="tc-note">The miss is log loss on the winner: lower is better, and 0 would be knowing him.</p>
+    <ul class="ub-facts">{{UB_FACTS}}</ul>
+  </details>
+</div>
+<script src="../assets/unfinished.js" defer></script>

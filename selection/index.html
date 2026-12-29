@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Who would you pick: Name the side, and see how little most choices move it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Pick an IPL or Syed Mushtaq Ali side and see how much each man moves its chance of winning. Most choices are toss-ups.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.SELECTION = {"file": "../data/selection/men.json?v=10f9ed03", "warn": {"IPL": "Don’t lean on it: IPL clubs are so level that these odds have done no better than 50–50 since 2021, and they’re probably too bold.", "SMA": "In this trophy the odds have clearly beaten past results. Whether changes help is only shown over all 11 leagues."}};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Picking the side"><a href="../selectors/">The Selectors</a><a href="../selection/" aria-current="page">Pick a side</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Selection Room: pick a T20 side and see what each name does to its chance. Drawn by assets/selection.js, sums in assets/selection-core.js,
@@ -154,7 +154,7 @@
   </section>
 
   <section class="sr-sec" id="trust" aria-labelledby="sr-h-trust">
-    <h2 id="sr-h-trust">Can you trust it?</h2>
+    <details class="know"><summary><h2 id="sr-h-trust">How we know</h2><p>Our odds beat simpler ones. Changing the men does change the result, but only just.</p></summary>
     <div class="sr-two">
       <div><h3>The odds beat simpler ones</h3><p>On 2,964 matches from 2021 to 2026 in 11 leagues, using only what was known before, our odds were closer than those of a rating from past results alone. On the 2,552 where <a href="../ledger/">The Ledger</a> had odds, they were closer than those too: The Ledger doesn’t know who’s playing. The winner was the side we favoured 59% of the time.</p></div>
       <div><h3>Changing the men changes the result, just</h3><p>In 1,738 of those matches a side changed two men or more. When the new men raised our chance, results got better, by 0.86 for every 1 we said. The range is 0.02 to 1.70, so it’s only just clear of 0, which would mean no effect.</p></div>
@@ -173,7 +173,8 @@
         <li><b>The squads.</b> IPL squads are for 2027, after the auction. Syed Mushtaq Ali squads are the men named in the 2026 tournament.</li>
         <li><b>Clubs’ own strength</b> was last worked out on matches to 21 December 2026. The men’s figures move every week.</li>
       </ul>
-      <p class="sr-note">The rule and the tests are in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_test.py">sel_test.py</a>, the sums in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/scripts/sel_model.py">sel_model.py</a>, the result in <a href="https://github.com/CREATECHAOSS/cricket-adjusted/blob/main/data/selection/check.json">check.json</a>.</p>
+      <p class="sr-note">The rule was written before the results. Every figure is in <a href="../data/selection/check.json">the results file</a>.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="sr-live" role="status"></p>
@@ -184,8 +185,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../selectors/"><b>Did they pick the right men?</b> <small>The Selectors</small></a><a href="../draft/"><b>Can you build a better side?</b> <small>The Draft</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 </body>

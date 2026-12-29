@@ -152,7 +152,7 @@
   </section>
 
   <section class="lg-sec" id="trust">
-    <h2>Can you trust it?</h2>
+    <details class="know"><summary><h2>How we know</h2><p>The odds passed every rule we set beforehand, and a few parts were improved after that. Comebacks happen slightly more often than they say.</p></summary>
     <p>We wrote down what it had to do before building it, then ran it once on the {{LG_FINAL}} Tests from 2017 to 2026. Each year was read by a model that had seen only earlier years. It passed every rule, draws included. The end of a chase, the start and declarations were changed afterwards, as told below. The figures here are for the odds as they are now.</p>
     <div class="lg-two">
       <div class="lg-honest"><h3>When it gives a chance, does it happen that often?</h3><p class="lg-note">On the line is right. The bars are 95% ranges.</p><div id="lg-honest"></div></div>
@@ -174,7 +174,8 @@
         <li><b>It has been wrong before.</b> On the Tests used to build it, {{LG_BUILT}}, it failed one of its own rules. Sides batting first won {{LG_WAS}}% of the later positions and it had said {{LG_SAID}}%. A shift like that could come again.</li>
         <li><b>One rule was changed</b> before any model was built. The first version of the calibration rule was one that even a perfect model would often fail.</li>
       </ul>
-      <p class="lg-note">The rules and the model are in <a href="https://github.com/{{LG_REPO}}/blob/main/scripts/long_game.py">long_game.py</a> and <a href="https://github.com/{{LG_REPO}}/blob/main/scripts/long_model.py">long_model.py</a>. Every range is in <a href="https://github.com/{{LG_REPO}}/blob/main/data/long-game/check.json">check.json</a>. This explains matches; it isn’t betting advice.</p>
+      <p class="lg-note">Every figure and range is in <a href="../data/long-game/check.json">the results file</a>. This explains matches; it isn’t betting advice.</p>
+    </details>
     </details>
   </section>
   <p class="tc-vh" id="lg-live" aria-live="polite"></p>

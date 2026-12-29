@@ -79,7 +79,7 @@ b.oc-num{color:var(--accent);font-weight:650}
   <header class="tc-masthead">
     <p class="tc-eyebrow">One Cricket · Data through {{one_cricket.through}}</p>
     <h1 class="tc-title">How would he go where he’s never bowled?</h1>
-    <p class="tc-lede">One model of every ball in men’s Tests, ODIs, T20Is and 11 T20 leagues. It gives each bowler a few hidden skills that go with him everywhere, then says <b>how expensive he would be</b> in any of them. It can’t say how many wickets he would take: we tried, and it failed.</p>
+    <p class="tc-lede">Some of what a bowler does goes with him anywhere. Pick a man and see <b>how expensive he’d be</b> in any format, even one he has never played. We can’t say how many wickets he’d take: we tried, and it failed.</p>
   </header>
   <p class="tc-vh" id="oc-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="oc-wait">Loading {{OC_BOWLERS}} bowlers…</p>
@@ -111,7 +111,7 @@ b.oc-num{color:var(--accent);font-weight:650}
     </section>
   </div>
   <section class="tc-card">
-    <h2 class="tc-h3">Can you trust it?</h2>
+    <details class="know"><summary><h2 class="tc-h3">How we know</h2><p>Partly. How a bowler is scored off goes with him. How many wickets he’d take doesn’t, and we couldn’t do batters.</p></summary>
     <p class="tc-p">Partly, and here is which part. Every 1 January from 2021 to 2026 the model saw only earlier matches, then forecast the first 30 innings of every man who played somewhere new that year, if he had 200 balls on file elsewhere. It was up against two simpler guesses: the average newcomer to that competition, and one rating carried over from the rest of his cricket.</p>
     <div class="oc-scores" tabindex="0" role="region" aria-label="Test results"><table>
       <thead><tr><th scope="col">Size of the error, lower is better</th><th scope="col">Average newcomer</th><th scope="col">One rating</th><th scope="col">This model</th><th scope="col"></th></tr></thead>
@@ -121,6 +121,7 @@ b.oc-num{color:var(--accent);font-weight:650}
     <p class="tc-p"><b>What failed.</b> Wickets: on 2021–2026 nothing we tried said how often a man would take them somewhere new any better than “like the average newcomer”. Batting: the model beat the average newcomer, but not the single rating, so there are no batters here.</p>
     <p class="tc-p"><b>A rule we bent.</b> We wrote down beforehand that bowling would be judged on runs and wickets together. On that rule it failed. We split them after seeing the result, and publish the runs because they passed on both sets of years, 2012–2020 and 2021–2026.</p>
     <p class="tc-p"><b>What it can’t know.</b> Players are picked for reasons that aren’t in these numbers: first-class form, fitness, pace, a new trick. Tests here start in December 2001, and {{OC_BALLS}} million balls by these bowlers are counted. ODIs and T20Is are those between full members, and Afghanistan’s matches are missing. A long Test career strays further from the forecast than a first 30 innings does, so Test ranges have been widened to fit.</p>
+    </details>
   </section>
 </div>
 <script src="../assets/one-cricket-core.js"></script>

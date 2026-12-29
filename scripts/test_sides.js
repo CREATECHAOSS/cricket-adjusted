@@ -67,5 +67,6 @@ const tests = {
     for (const t of C.sides(C.league(leagues, 'SMA')).slice(0, 5)) p.press('pick', {off: t});
     p.press('view', {v: 'ODI'}); p.clean(); assert(p.only.every((o) => !o.hidden)); assert.deepStrictEqual(p.errors, []);
   },
+  'the page opens with the side it says was greatest': () => { const p = C.peaks(odi)[0]; assert.deepStrictEqual([p.t, String(p.when).slice(0, 4)], ['West Indies', '1986'], 'change the first words of src/sides_page.html'); },
 };
 (async () => { let n = 0; for (const [k, f] of Object.entries(tests)) { await f(); n++; if (process.argv.includes('-v')) console.log('ok', k); } console.log(`${n} tests passed`); })().catch((e) => { console.error(e); process.exit(1); });

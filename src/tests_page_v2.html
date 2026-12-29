@@ -48,10 +48,10 @@
 <div class="tc" data-theme="editorial">
   <header id="top" class="tc-masthead">
     <p class="tc-eyebrow">Test cricket · 1877–{{tests.year}} · Data through {{tests.through}}</p>
-    <h1 class="tc-title">Test cricket, adjusted</h1>
+    <h1 class="tc-title">Who are the best Test players ever?</h1>
     <div class="viz-intro" data-draw="intro_state" role="status" aria-label="Loading Test cricket summary"><span class="dash-skeleton"></span><span class="dash-skeleton"></span><span class="dash-skeleton"></span></div>
     <p class="tc-lede" data-read lang="en" hidden>
-      Adjusted for the era he played in, Bradman's average is still worth <b data-draw="l_brad"></b>. Among batters with 50+ innings, the next best is <b data-draw="l_2name"></b> at <b data-draw="l_2val"></b>, and of batters active in 2025–26, <b data-draw="l_aname"></b> rates highest at <b data-draw="l_aval"></b>. Among players with 50+ Tests in the ball-by-ball data since 2001, <b data-draw="l_bname"></b> has the best Bat+ (<b data-draw="l_bval"></b>) and <b data-draw="l_wname"></b> the best Bowl+ (<b data-draw="l_wval"></b>). Among 200-wicket bowlers, <b data-draw="l_abname"></b> has the best era-adjusted average, <b data-draw="l_abval"></b>.
+      Nobody is close to Bradman. Measured against the cricket of his time, his average is worth <b data-draw="l_brad"></b>, and the next best is <b data-draw="l_2name"></b> on <b data-draw="l_2val"></b>. Of today’s batters <b data-draw="l_aname"></b> leads with <b data-draw="l_aval"></b>. The best average among bowlers with 200 wickets is <b data-draw="l_abname"></b>’s, <b data-draw="l_abval"></b>.
     </p>
   </header>
 
@@ -132,8 +132,8 @@
     data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–{{tests.year}} sections have their own team, era and minimum filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
-      <h2 class="tc-h2">Who rates highest once the context is stripped out</h2>
-      <p class="tc-note">True Talent ratings from every ball bowled since 2001, era-adjusted careers back to 1877, the full ball-by-ball tables, and the All-Time Tests box-score layer built from every scorecard since 1877. Select any player in the ball-by-ball views to carry them to Player Lab.</p>
+      <h2 class="tc-h2">Who is best once pitches, bowlers and eras are evened out?</h2>
+      <p class="tc-note">First the men since 2001, from every ball. Then everyone since 1877, from the scorecards. Tap a man to see more of him in Player Lab.</p>
     </header>
 
     <div class="tc-group" id="grp-true-talent">
@@ -1036,17 +1036,11 @@ window.TC = {
   const brad = (rows) => rows.find((r) => r.player === 'DG Bradman');
   const second = (rows) => rows.filter((r) => r.inns >= 50 && r.player !== 'DG Bradman' && r.adj_avg != null).sort((a, b) => b.adj_avg - a.adj_avg)[0];
   const active = (rows) => rows.filter((r) => r.inns >= 50 && r.last >= 2025 && r.adj_avg != null).sort((a, b) => b.adj_avg - a.adj_avg)[0];
-  const topBat = (rows) => rows.filter((r) => r.tests >= 50).sort((a, b) => b.bat_plus - a.bat_plus)[0];
-  const topBowl = (rows) => rows.filter((r) => r.tests >= 50).sort((a, b) => b.bowl_plus - a.bowl_plus)[0];
   lede('l_brad', 'alltime', brad, 'adj_avg');
   lede('l_2name', 'alltime', second, 'player');
   lede('l_2val', 'alltime', second, 'adj_avg');
   lede('l_aname', 'alltime', active, 'player');
   lede('l_aval', 'alltime', active, 'adj_avg');
-  lede('l_bname', 'xbat', topBat, 'player');
-  lede('l_bval', 'xbat', topBat, 'bat_plus');
-  lede('l_wname', 'xbowl', topBowl, 'player');
-  lede('l_wval', 'xbowl', topBowl, 'bowl_plus');
   const topAB = (rows) => rows.filter((r) => r.wkts >= 200).sort((a, b) => a.adj_avg - b.adj_avg)[0];
   lede('l_abname', 'alltimebowl', topAB, 'player');
   lede('l_abval', 'alltimebowl', topAB, 'adj_avg');

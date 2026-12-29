@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Who is the greatest, by what you value: Move the sliders, and see who comes first in 12,150 other mixes.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Peak or long career, Tests or white ball, batting or bowling? Say what you value and see who comes first, then how often each man does in 12,150 other mixes.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.GREATEST = {"men": "../data/greatest/men.json?v=05fb145d", "page": "../data/greatest/page.json?v=5e0344dc", "year": 2026};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Match Winners"><a href="../wins/">Match Winners</a><a href="../greatest/" aria-current="page">Your way</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Greatest, Your Way: Match Winners' figures, weighed as the reader likes. Drawn by assets/greatest.js from data/greatest/ (scripts/greatest_data.py, greatest_mixes.js). -->
@@ -175,7 +175,7 @@
   </section>
 
   <section class="gy-sec">
-    <h2 class="tc-h2">What the sliders weigh</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>The scores come from matches won for his side. A man’s best years are mostly luck, and fielding, keeping and captaincy aren’t counted.</p></summary>
     <p>This is a choice, not a forecast, so there is nothing for it to get right or wrong. What it weighs is another matter, and we checked that.</p>
     <ul class="gy-facts"><li>Every slider weighs one figure, from <a href="../wins/">Match Winners</a>: how many more matches his side won because it had him and not a stand-in. It is set against his own time, and counts men’s Tests, ODIs and T20Is between the full members.</li><li><b>Best years</b> are the five in a row that lift him most. They are mostly luck. In Tests, men’s best five years stood 0.022 wins a match above their usual in half of the matches, and only 0.002 in the other half. Some rises are real, so we count them, but pulled well back towards his usual.</li><li><b>Away</b> and <b>strong opponents</b> count what he did there. They don’t say he rose to it: being better there than elsewhere hardly shows up again in his other matches.</li><li><b>Big matches</b> are World Cups, Champions Trophies, T20 World Cups, Test Championship finals and the last Test of a series that could still be won: 331 of 2,643 Tests, 489 of 4,064 ODIs and 218 of 1,113 T20Is. They are few, so the ranges are wide.</li><li><b>Eras with few sides</b> marks a year down by how few sides were playing, against today. Whether old cricket was weaker is your call; our figures can’t tell.</li></ul>
     <h3 class="tc-h3">Sliders you won’t find</h3>
@@ -183,7 +183,7 @@
     <h3 class="tc-h3">Does the scale matter?</h3>
     <p>A win in a Test, a win in a T20I and a good five years aren’t the same thing, so something has to put them on one scale. Ours sets the ten best men at each to 100. We ran every mix again on three other scales.</p>
     <div class="gy-scroll"><table><thead><tr><th scope="col">Another scale</th><th scope="col" class="is-n">Same man first</th><th scope="col" class="is-n">Same men in the top ten</th></tr></thead><tbody><tr><th scope="row">By how far men differ</th><td class="is-n">96%</td><td class="is-n">9.7 of 10</td></tr><tr><th scope="row">A win is a win, in any format</th><td class="is-n">80%</td><td class="is-n">8.9 of 10</td></tr><tr><th scope="row">Points for places, 1st to 100th</th><td class="is-n">75%</td><td class="is-n">8.8 of 10</td></tr></tbody></table></div>
-    <p class="tc-note"><a href="https://github.com/CREATECHAOSS/cricket-adjusted#the-greatest-your-way">How it is worked out</a>.</p>
+    </details>
   </section>
 </div>
 <script src="../assets/greatest-core.js?v=c1585be7" defer></script>
@@ -192,8 +192,7 @@
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 19 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
 </footer>
 </main>
 </body>

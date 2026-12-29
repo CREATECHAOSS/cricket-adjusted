@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test cricket, adjusted</title>
+<title>Who are the best Test players ever? Test cricket, adjusted</title>
 <link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
 <link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Cricket, adjusted">
-<meta property="og:title" content="Test cricket, adjusted">
+<meta property="og:title" content="Who are the best Test players ever?">
 <meta property="og:description" content="Every Test batter and bowler since 1877, measured against their own time.">
 <meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/tests/">
-<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/tests.png?v=6118de0a">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/tests.png?v=c5308b80">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Test cricket, adjusted: Every Test batter and bowler since 1877, measured against their own time.">
+<meta property="og:image:alt" content="Who are the best Test players ever: Every Test batter and bowler since 1877, measured against their own time.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<meta name="description" content="Every Test batter and bowler since 1877, measured against their own time.">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=d333e45c", "ridge": "../data/tests/tests_ridge.json?v=964eb945", "meta": {"url": "../data/tests/tests_meta.json?v=69c70924", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=c9b58e2c", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=e8f5729a", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/unpack.js?v=1080fd27"></script>
@@ -26,7 +27,7 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
@@ -70,7 +71,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -79,7 +80,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Player ratings"><a href="../tests/" aria-current="page">Tests</a><a href="../white-ball/">IPL, T20Is and ODIs</a><a href="../leagues/">T20 leagues</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <div class="dashboard-notice" id="dashboard-notice" role="status" hidden>
@@ -135,10 +136,10 @@
 <div class="tc" data-theme="editorial">
   <header id="top" class="tc-masthead">
     <p class="tc-eyebrow">Test cricket · 1877–2026 · Data through 21 December 2026</p>
-    <h1 class="tc-title">Test cricket, adjusted</h1>
+    <h1 class="tc-title">Who are the best Test players ever?</h1>
     <div class="viz-intro" data-draw="intro_state" role="status" aria-label="Loading Test cricket summary"><span class="dash-skeleton"></span><span class="dash-skeleton"></span><span class="dash-skeleton"></span></div>
     <p class="tc-lede" data-read lang="en" hidden>
-      Adjusted for the era he played in, Bradman's average is still worth <b data-draw="l_brad"></b>. Among batters with 50+ innings, the next best is <b data-draw="l_2name"></b> at <b data-draw="l_2val"></b>, and of batters active in 2025–26, <b data-draw="l_aname"></b> rates highest at <b data-draw="l_aval"></b>. Among players with 50+ Tests in the ball-by-ball data since 2001, <b data-draw="l_bname"></b> has the best Bat+ (<b data-draw="l_bval"></b>) and <b data-draw="l_wname"></b> the best Bowl+ (<b data-draw="l_wval"></b>). Among 200-wicket bowlers, <b data-draw="l_abname"></b> has the best era-adjusted average, <b data-draw="l_abval"></b>.
+      Nobody is close to Bradman. Measured against the cricket of his time, his average is worth <b data-draw="l_brad"></b>, and the next best is <b data-draw="l_2name"></b> on <b data-draw="l_2val"></b>. Of today’s batters <b data-draw="l_aname"></b> leads with <b data-draw="l_aval"></b>. The best average among bowlers with 200 wickets is <b data-draw="l_abname"></b>’s, <b data-draw="l_abval"></b>.
     </p>
   </header>
 
@@ -219,8 +220,8 @@
     data-filter-scope="&lt;b&gt;Match filters change the ball-by-ball tables at the foot of this tab only.&lt;/b&gt; True Talent rates every Test since 2001 (it does honour &lt;i&gt;Full 2001+ careers only&lt;/i&gt;), and the 1877–2026 sections have their own team, era and minimum filters.">
     <header class="tc-panel-head">
       <p class="tc-eyebrow">Rankings</p>
-      <h2 class="tc-h2">Who rates highest once the context is stripped out</h2>
-      <p class="tc-note">True Talent ratings from every ball bowled since 2001, era-adjusted careers back to 1877, the full ball-by-ball tables, and the All-Time Tests box-score layer built from every scorecard since 1877. Select any player in the ball-by-ball views to carry them to Player Lab.</p>
+      <h2 class="tc-h2">Who is best once pitches, bowlers and eras are evened out?</h2>
+      <p class="tc-note">First the men since 2001, from every ball. Then everyone since 1877, from the scorecards. Tap a man to see more of him in Player Lab.</p>
     </header>
 
     <div class="tc-group" id="grp-true-talent">
@@ -751,7 +752,7 @@
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
       <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
       <li><b>Team, Role and Style; Career and Ground Stories.</b> No model is refitted for these. <code>scripts/tests_meta.py</code> reads the Cricsheet Tests archive again for each player's batting position and 3rd/4th-innings figures and each Test's ground, adds teams, batting role and bowling style (from <code>data/bowler_styles.csv</code>) to the True Talent file, and writes <code>data/tests/tests_meta.json</code>. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
-      <li>Both scripts and their inputs are in the GitHub repo (scripts/ and data/).</li>
+      <li>Both scripts are our own.</li>
     </ul>
   </details>
 </div>
@@ -1123,17 +1124,11 @@ window.TC = {
   const brad = (rows) => rows.find((r) => r.player === 'DG Bradman');
   const second = (rows) => rows.filter((r) => r.inns >= 50 && r.player !== 'DG Bradman' && r.adj_avg != null).sort((a, b) => b.adj_avg - a.adj_avg)[0];
   const active = (rows) => rows.filter((r) => r.inns >= 50 && r.last >= 2025 && r.adj_avg != null).sort((a, b) => b.adj_avg - a.adj_avg)[0];
-  const topBat = (rows) => rows.filter((r) => r.tests >= 50).sort((a, b) => b.bat_plus - a.bat_plus)[0];
-  const topBowl = (rows) => rows.filter((r) => r.tests >= 50).sort((a, b) => b.bowl_plus - a.bowl_plus)[0];
   lede('l_brad', 'alltime', brad, 'adj_avg');
   lede('l_2name', 'alltime', second, 'player');
   lede('l_2val', 'alltime', second, 'adj_avg');
   lede('l_aname', 'alltime', active, 'player');
   lede('l_aval', 'alltime', active, 'adj_avg');
-  lede('l_bname', 'xbat', topBat, 'player');
-  lede('l_bval', 'xbat', topBat, 'bat_plus');
-  lede('l_wname', 'xbowl', topBowl, 'player');
-  lede('l_wval', 'xbowl', topBowl, 'bowl_plus');
   const topAB = (rows) => rows.filter((r) => r.wkts >= 200).sort((a, b) => a.adj_avg - b.adj_avg)[0];
   lede('l_abname', 'alltimebowl', topAB, 'player');
   lede('l_abval', 'alltimebowl', topAB, 'adj_avg');
@@ -1965,8 +1960,7 @@ dash.draw('phase_chart', (el) => {
 <nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../wins/"><b>Who won the most matches for his side?</b> <small>Match Winners</small></a><a href="../timeless/"><b>Could the Invincibles beat Viv’s West Indies?</b> <small>The Timeless Test</small></a></nav>
 <footer class="site-foot">
   Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
-  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
-  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
 <script src="../assets/more-on-him.js?v=6e5fe637" data-page="tests" data-links="../data/players/links.json?v=b0087517"></script>

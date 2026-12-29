@@ -1,0 +1,52 @@
+{
+ "matches": 377,
+ "full": 328,
+ "times": 1000,
+ "loss": {
+  "sides": 0.6235,
+  "engine": 0.6242,
+  "equal": 0.6931
+ },
+ "stretch": 0.918,
+ "inside": 0.7409,
+ "sd": {
+  "real": 73.1766,
+  "engine": 64.9013
+ },
+ "ratio": 0.9704,
+ "crps": {
+  "engine": 39.7265,
+  "build": 41.33
+ },
+ "real": {
+  "total": 266.3079,
+  "wickets": 8.3628,
+  "all_out": 0.436,
+  "by_runs": 86.6424,
+  "by_wickets": 5.6158,
+  "balls_left": 62.0339,
+  "second": 0.5396,
+  "top": 83.2973,
+  "hundred": 0.3232,
+  "best": 3.0046
+ },
+ "engine": {
+  "total": 265.7576,
+  "wickets": 7.7744,
+  "all_out": 0.3558,
+  "by_runs": 72.2052,
+  "by_wickets": 5.9776,
+  "balls_left": 56.3288,
+  "second": 0.5416,
+  "top": 87.9447,
+  "hundred": 0.3303,
+  "best": 2.6624
+ },
+ "passed": {
+  "A": true,
+  "B": true,
+  "C": false,
+  "D": false,
+  "E": false
+ }
+}
