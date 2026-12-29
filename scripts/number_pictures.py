@@ -259,9 +259,22 @@ def today():
     return svg(parts)
 
 
+def watch():
+    """South Africa's chase in the 2024 World Cup final: runs ahead of an even match, ball by ball, as The Second Screen draws it."""
+    from watch_replay import ahead, rule
+    m, p = read('data/watch/replays.json')[0], rule()
+    pts = [(n, ahead(p, 120 - n, w, t - r, t)) for _, inn, _, r, w, n, t in m['steps'] if inn and 30 <= n < 120 and w < 10]
+    x, y = lambda n: 60 + 850 * (n - 30) / 90, lambda v: 300 - 8.5 * v
+    top = max(pts, key=lambda q: q[1])
+    return svg([f'<path d="M60 {y(0):.0f}H910" stroke="{SOFT}" stroke-width="3" stroke-dasharray="10 10"/>',
+                f'<path d="M{" L".join(f"{x(a):.0f} {y(b):.0f}" for a, b in pts)}" fill="none" stroke="{PEACH}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>',
+                f'<circle cx="{x(pts[-1][0]):.0f}" cy="{y(pts[-1][1]):.0f}" r="12" fill="{PEACH}"/>',
+                text(x(top[0]), y(top[1]) - 24, f'{top[1]:.0f} runs ahead', 27, '#ffffff', 'middle'), text(60, y(0) + 36, 'Even', 24, SOFT), text(60, 520, 'Over 5', 22), text(910, 520, 'Over 20', 22, anchor='end')])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('today', today)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('watch', watch), ('unfinished', unfinished), ('today', today)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 

@@ -15,6 +15,12 @@ A stretch is shown if all of these hold on T20s of 2022-26:
   3. big and small chances mean what they say: the 99% range of the slope holds 1
 Where it fails the page shows no chance, only the score, what is needed and the look-alikes.
 A first innings: the chance the side batting second gets the total this one is heading for (the calculator's own sum).
+
+AFTER THE LOOK, 29 December 2026. Only the last 12 balls of a chase passed. Everywhere the chances beat the past, but the chasers won 1.7 to 4.7
+points more often than said, and a first innings was too sure of itself as well. Then a closer look at those 12 balls, by balls left, found the last
+three wrong: a bell curve gives a side that wants one run from the last ball 76%, and such sides won 93% (a tie counts half). So the page also stops for
+the last QUIET balls. That was decided after seeing the answers, and it only takes chances away.
+
 The range on a total: the middle 80% of how far these held-out totals were missed, by overs gone. Nothing is given before the 5th over.
 """
 import json
@@ -29,6 +35,7 @@ from rain_rule import chance
 from rain_test import first_yearly, total_from, yearly
 
 FIRST, LAST = 2022, 2026
+QUIET = 3
 PARTS = {'first': None, '61-120': (61, 120), '31-60': (31, 60), '13-30': (13, 30), '1-12': (1, 12)}
 
 
@@ -65,6 +72,9 @@ def main():
         ok = bool(lead[1] > 0 and miss[1] <= 0 <= miss[2] and abs(miss[0]) < 5 and s[1] <= 1 <= s[2])
         out[name] = dict(matches=int(x.m.nunique()), lead=lead, miss=miss, slope=[float(v) for v in s], shown=ok)
         print(name, {k: np.round(v, 3).tolist() if isinstance(v, list) else v for k, v in out[name].items()})
+    x = d[(d.inn == 1) & (d.left <= 12) & d.p.between(.02, .98)]
+    ends = [[int(b), round(float(100 * (v.won2 - v.p).mean()), 1), len(v)] for b, v in x.groupby('left')]
+    print(ends)
     x, bands = d[d.inn == 0], []
     for o in range(5, 20):
         e = (x.s - x.total)[(x.left == 120 - 6 * o)].to_numpy()
@@ -72,7 +82,7 @@ def main():
         print(bands[-1])
     path = Path(__file__).parent.parent / 'data/watch/check.json'
     path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(dict(years=[FIRST, LAST], parts=out, bands=bands), separators=(',', ':')), encoding='utf8', newline='\n')
+    path.write_text(json.dumps(dict(years=[FIRST, LAST], parts=out, quiet=QUIET, ends=ends, bands=bands), separators=(',', ':')), encoding='utf8', newline='\n')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,146 @@
+<!-- The Second Screen: a match kept by the reader, ball by ball. assets/watch.js draws, assets/watch-core.js keeps the score and asks The Rain Rule, The Long Game and Echoes.
+     Which chances may be shown: scripts/watch_check.py. -->
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+.wa{display:flex;flex-direction:column;gap:28px}
+.wa [hidden]{display:none!important}
+.wa p{margin:0;line-height:1.55;max-width:66ch}
+.wa h2{margin:0;font:600 21px/1.25 var(--font-anthropic-serif)}
+.wa button{font-family:var(--font-anthropic-sans);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wa button:focus-visible,.wa a:focus-visible,.wa input:focus-visible,.wa select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wa-form{display:grid;gap:18px;padding:22px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);max-width:660px;box-sizing:border-box;width:100%}
+.wa-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px 14px;align-items:end}
+.wa-row label,.wa-form legend{display:block;margin-bottom:6px;font-size:14px;font-weight:600;line-height:1.3}
+.wa-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.wa .wa-form input[type=text],.wa .wa-form input[type=number],.wa .wa-form select{width:100%;height:50px;box-sizing:border-box;padding:0 12px;border:1px solid var(--color-border-line);border-radius:9px;background:var(--color-bg);color:var(--color-fg);font:500 18px var(--font-anthropic-sans)}
+.wa .wa-form select{font-size:16px}
+.wa .wa-form [aria-invalid="true"]{border-color:var(--color-bad);border-width:2px}
+.wa-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.wa-seg button{min-height:48px;padding:0 8px;border:1px solid var(--color-border-line);border-radius:9px;background:none;color:var(--color-fg);font-size:15.5px;font-weight:500;overflow-wrap:anywhere}
+.wa-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);font-weight:650}
+.wa-err{color:var(--color-bad);font-weight:600}
+.wa-acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.wa-main{min-height:52px;padding:0 24px;border:0;border-radius:10px;background:var(--accent);color:var(--color-bg);font-size:17px;font-weight:600}
+.wa-link{min-height:44px;padding:0;border:0;background:none;color:var(--color-fg);font-size:15px;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.wa-live{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;align-items:start}
+.wa-live>div{display:grid;gap:26px;min-width:0}
+.wa-board{display:grid;gap:4px}
+.wa-board .wa-who{font-size:16px;font-weight:600}
+.wa-board b{font:600 clamp(52px,9vw,76px)/1 var(--font-anthropic-serif);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wa-board .wa-where{font-size:18px}
+.wa-over{color:var(--color-fg-muted);font-size:15px;font-variant-numeric:tabular-nums}
+.wa-say{display:grid;gap:10px;padding:18px 20px;border:1px solid var(--accent);border-radius:14px;background:var(--color-panel)}
+.wa-say .wa-big{font:600 clamp(25px,4.6vw,33px)/1.18 var(--font-anthropic-serif)}
+.wa-say p:not(.wa-big){font-size:16px}
+.wa-odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:12px;margin:0}
+.wa-odds div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+.wa-odds dt{font-size:14px;line-height:1.3;color:var(--color-fg-muted);overflow-wrap:anywhere}
+.wa-odds dd{margin:0;font:600 clamp(26px,5.6vw,38px)/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+.wa-bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.wa-bar i{min-width:0;background:var(--c)}
+.wa-note{font-size:14px!important;color:var(--color-fg-muted)}
+.wa-sec{display:grid;gap:10px}
+.wa-sec svg{display:block;width:100%;height:auto;overflow:visible}
+.wa-sec svg text{font:500 12.5px var(--font-anthropic-sans);fill:var(--color-fg-muted)}
+.wa-sec .grid{stroke:var(--cds-chart-grid)}.wa-sec .zero{stroke:var(--color-fg-muted);stroke-dasharray:4 4}
+.wa-sec .band{fill:var(--accent-soft)}
+.wa-sec .ln{fill:none;stroke-width:2.75;stroke-linejoin:round;stroke-linecap:round}
+.wa-swing{list-style:none;margin:0;padding:0}
+.wa-swing li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:11px 0;border-top:1px solid var(--color-border-line);font-size:16px;line-height:1.35}
+.wa-swing b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.wa-pad{position:sticky;bottom:0;z-index:5;margin:0 -20px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--color-border-line);background:var(--color-bg);display:grid;gap:8px}
+.wa-keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;max-width:560px;margin:0 auto}
+.wa-keys button,.wa-turn button{min-height:58px;padding:0 4px;border:1px solid var(--color-border-line);border-radius:12px;background:var(--color-panel);color:var(--color-fg);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+.wa-keys .is-word{font-size:14.5px;line-height:1.15}
+.wa-keys .is-wicket{border-color:var(--accent);background:var(--accent);color:var(--color-bg);font-size:16px}
+.wa-keys .is-wide{grid-column:span 2}
+.wa-keys button:active{transform:scale(.96)}
+.wa-keys button:disabled{opacity:.4;cursor:default}
+.wa-turn{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:560px;margin:0 auto}
+.wa-turn button{flex:1 1 150px;font-size:16.5px;padding:0 12px}
+.wa-turn .wa-main{color:var(--color-bg);background:var(--accent);border-color:var(--accent)}
+.wa-how{display:grid;gap:8px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+.wa-wide{overflow-x:auto;margin-top:16px}
+.wa-wide table{border-collapse:collapse;font-size:14.5px;min-width:560px}
+.wa-wide th,.wa-wide td{padding:9px 14px 9px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top}
+@media (max-width:860px){
+.wa{gap:22px}
+.wa-live{grid-template-columns:minmax(0,1fr);gap:22px}
+.wa-form{padding:18px 16px}
+.wa.is-on .wa-top .tc-title,.wa.is-on .wa-top .tc-lede{display:none}
+}
+@media (prefers-reduced-motion:reduce){.wa-keys button:active{transform:none}}
+</style>
+<div class="wa tc" data-theme="editorial" id="wa">
+  <header class="tc-masthead wa-top">
+    <p class="tc-eyebrow">The Second Screen</p>
+    <h1 class="tc-title">Watching a match? Keep this open</h1>
+    <p class="tc-lede">Type in the score you see, then tap each ball. We’ll tell you who is ahead, what could swing it next, and which old match it looks like.</p>
+  </header>
+  <noscript><p>This page needs JavaScript to keep your score.</p></noscript>
+
+  <form class="wa-form" id="wa-form" novalidate hidden>
+    <fieldset><legend>What are you watching?</legend><div class="wa-seg" id="wa-f"><button type="button" data-v="T20">T20</button><button type="button" data-v="ODI">ODI</button><button type="button" data-v="TEST">Test</button></div></fieldset>
+    <div class="wa-row" id="wa-comp"><div><label for="wa-c">Which T20?</label><select id="wa-c"></select></div></div>
+    <div class="wa-row"><div><label for="wa-a">One side</label><input id="wa-a" type="text" maxlength="24" autocomplete="off" placeholder="India"></div><div><label for="wa-b">The other side</label><input id="wa-b" type="text" maxlength="24" autocomplete="off" placeholder="Australia"></div></div>
+    <fieldset><legend>Who is batting?</legend><div class="wa-seg" id="wa-bat"><button type="button" data-v="0"></button><button type="button" data-v="1"></button></div></fieldset>
+    <fieldset><legend>Which innings of the match?</legend><div class="wa-seg" id="wa-inn"></div></fieldset>
+    <div class="wa-row">
+      <div><label for="wa-r">Runs</label><input id="wa-r" type="number" inputmode="numeric" min="0" autocomplete="off"></div>
+      <div><label for="wa-w">Wickets down</label><input id="wa-w" type="number" inputmode="numeric" min="0" max="10" autocomplete="off"></div>
+      <div id="wa-overs-box"><label for="wa-overs">Overs gone</label><input id="wa-overs" type="number" inputmode="decimal" step="0.1" min="0" autocomplete="off"></div>
+      <div id="wa-t-box"><label for="wa-t">Runs to win (the target)</label><input id="wa-t" type="number" inputmode="numeric" min="1" autocomplete="off"></div>
+    </div>
+    <div class="wa-row" id="wa-lead-box">
+      <div id="wa-way-box"><label for="wa-way">In the match they are</label><select id="wa-way"><option value="behind">Behind by</option><option value="ahead">Ahead by</option></select></div>
+      <div><label for="wa-lead" id="wa-lead-name">Runs</label><input id="wa-lead" type="number" inputmode="numeric" min="0" autocomplete="off"></div>
+    </div>
+    <div class="wa-row" id="wa-time">
+      <div><label for="wa-day">Day</label><select id="wa-day"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label for="wa-session">Session</label><select id="wa-session"><option value="1">Morning</option><option value="2">Afternoon</option><option value="3">Evening</option></select></div>
+      <div><label for="wa-gone">Overs this session</label><input id="wa-gone" type="number" inputmode="numeric" min="0" max="40" autocomplete="off" placeholder="0"></div>
+    </div>
+    <p class="wa-err" id="wa-err" role="alert" hidden></p>
+    <div class="wa-acts"><button class="wa-main" type="submit" id="wa-go">Start</button><button class="wa-link" type="button" id="wa-back" hidden>Keep the score as it was</button><button class="wa-link" type="button" id="wa-eg">Show me with a real match</button></div>
+    <p class="wa-note" id="wa-fix">Lost count, or missed an over? Type the score again here any time.</p>
+  </form>
+
+  <section class="wa-live" id="wa-live" hidden aria-label="The match">
+    <div>
+      <div class="wa-board"><span class="wa-who" id="wa-who"></span><b id="wa-score"></b><span class="wa-where" id="wa-where"></span><span class="wa-over" id="wa-last"></span></div>
+      <div class="wa-say" id="wa-say" role="status"></div>
+      <div class="wa-acts"><button class="wa-link" type="button" id="wa-edit">Correct the score</button><button class="wa-link" type="button" id="wa-share">Share this match</button><button class="wa-link" type="button" id="wa-new">New match</button></div>
+      <p class="wa-note" id="wa-told" role="status" hidden></p>
+    </div>
+    <div>
+      <section class="wa-sec" id="wa-line" hidden><h2 id="wa-line-name"></h2><div id="wa-svg"></div><p class="wa-note" id="wa-line-note"></p></section>
+      <section class="wa-sec" id="wa-swing" hidden><h2>What would swing it most?</h2><p class="wa-note" id="wa-swing-note"></p><ul class="wa-swing" id="wa-swings"></ul></section>
+      <section class="wa-sec" id="wa-echo" hidden><h2>The past match most like it</h2><p id="wa-echo-one"></p><p id="wa-echo-all"></p><p class="wa-note">Look-alikes show what has happened from here. They aren’t a forecast. <a id="wa-echo-link" href="../echoes/">See all 50</a></p></section>
+    </div>
+  </section>
+
+  <div class="wa-pad" id="wa-pad" hidden>
+    <div class="wa-keys" id="wa-keys" role="group" aria-label="Add a ball"></div>
+    <div class="wa-turn" id="wa-turn" hidden></div>
+  </div>
+
+  <details class="know"><summary><h2>How we know</h2><p>Only sums that passed a test on matches they had never seen. The page doesn’t know who is playing, the pitch or the weather.</p></summary>
+    <ul class="wa-how">
+      <li><b>Nothing here is live.</b> We have no feed of scores. You are the scorer, and your match stays on your phone unless you share it.</li>
+      <li><b>Tests.</b> The chances are <a href="../long-game/#try">The Long Game’s</a>, for two level sides on an ordinary pitch. Time is counted as 90 overs a day, less what weather usually takes. If rain has cost overs, correct the score and give the real day and session.</li>
+      <li><b>T20 first innings.</b> The likely total is <a href="../rain/">The Rain Rule’s</a>. The range held eight times in ten over {{WA_MATCHES}} matches from {{WA_YEARS}}. We start after five overs, where its test started.</li>
+      <li><b>T20 chases.</b> “Runs ahead” is measured from the point where the chase is an even match. In its test that called {{WA_LEADER}} of 100 winners rightly, against {{WA_RATE}} for run rate.</li>
+      <li><b>Why a T20 chase has chances only in the last two overs.</b> We checked them ball by ball. Earlier in a chase the side batting second won {{WA_LOW}} to {{WA_HIGH}} points more often than our chances said, so we don’t show them. For the last three balls they were wrong again (they gave a side wanting one run from one ball only 76%), so they stop there.</li>
+      <li><b>ODIs.</b> No live chance or total of ours has passed its test, so you get the look-alikes only.</li>
+      <li><b>Look-alikes</b> are <a href="../echoes/">Echoes’</a>: the same over, with the closest runs and wickets. Too few old Tests look alike, so there are none for Tests. There’s no likely total for a Test innings either: we have none that was tested.</li>
+      <li><b>Cut short by rain?</b> This page counts full matches only. <a href="../rain/">The Rain Rule</a> can work out a new T20 target.</li>
+    </ul>
+    <div class="wa-wide"><table><thead><tr><th scope="col">T20 chance, checked on {{WA_YEARS}}</th><th scope="col">Chasers won more often than said by</th><th scope="col">Shown?</th></tr></thead><tbody>{{WA_CHECK}}</tbody></table></div>
+    <p class="wa-note" style="margin-top:10px">In points out of 100, with 99% ranges. The rule was written down before we looked.</p>
+  </details>
+</div>
+<script src="../assets/rain-engine.js"></script>
+<script src="../assets/long-game-core.js"></script>
+<script src="../assets/echoes-core.js"></script>
+<script src="../assets/watch-core.js"></script>
+<script src="../assets/watch.js"></script>
