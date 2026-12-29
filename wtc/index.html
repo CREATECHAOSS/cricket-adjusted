@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Who will play for the Test Championship: Every side’s chance of the 2027 final. Set the results and see it change.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every side’s chance of reaching the 2027 World Test Championship final, how much each Test left matters, and a what-if: set the results and see the table and the chances change.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.WTC_DATA = '../data/wtc/live.json?v=090907bc';</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Who will win?"><a href="../world-cup/">World Cup 2027</a><a href="../wtc/" aria-current="page">Test Championship</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Road to the Final: the World Test Championship played out, drawn by assets/wtc.js from data/wtc/ (scripts/wtc.py). The rule is in scripts/wtc_model.py. -->
@@ -187,11 +187,12 @@
   </section>
 
   <section class="wt-sec" id="wt-good">
-    <h2 class="tc-h2">Is it any good?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>It was closer than two simple guesses in all three past championships. It doesn’t know who is injured or picked.</p></summary>
     <p>We stopped each of the last three championships when a quarter, half, three quarters and nine tenths of its Tests had been played, and used only what was known then. The rule was written before we looked. Our chances of reaching the final were closer to what happened than two simple guesses, in all three.</p>
     <div class="wt-scroll"><table style="max-width:640px"><thead><tr><th scope="col">Championship</th><th scope="col" class="is-n">Ours</th><th scope="col" class="is-n">All sides equal</th><th scope="col" class="is-n">The table as it stood</th></tr></thead><tbody><tr><th scope="row">2019–21</th><td class="is-n">0.069</td><td class="is-n">0.085</td><td class="is-n">0.095</td></tr><tr><th scope="row">2021–23</th><td class="is-n">0.039</td><td class="is-n">0.085</td><td class="is-n">0.127</td></tr><tr><th scope="row">2023–25</th><td class="is-n">0.053</td><td class="is-n">0.099</td><td class="is-n">0.127</td></tr><tr><th scope="row">All three</th><td class="is-n">0.054</td><td class="is-n">0.089</td><td class="is-n">0.116</td></tr></tbody></table></div>
     <p class="tc-note">The mean squared miss: 0 is perfect, and lower is better.</p>
     <p><b>Three championships are few.</b> The better evidence is the odds for single Tests, which come from <a href="../ledger/">The Ledger</a> and were tested on 237 Tests. The chance of winning the final can’t be tested beyond that.</p>
+    </details>
   </section>
 
   <section class="wt-sec">

@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="What did the war cost Bradman: The Test runs wars, shut-outs and bans took, with a range.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The Test runs Bradman, Hutton, Pollock and hundreds more would probably have made in the years they missed, always with a range, and tested on years we hid.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.LOST_DATA = {"lost": "../data/lost-years/lost.json?v=bda5e475", "top": "../data/lost-years/top.json?v=47f31138"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -76,7 +76,7 @@
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Lost Years: what a man would probably have done in years he missed. Drawn by assets/lost-years.js from data/lost-years/lost.json and
@@ -184,7 +184,7 @@
   </section>
 
   <section class="ly-sec" id="ly-trust" hidden>
-    <h2 class="tc-h2">Does it work?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>We hid years from real careers and filled them in. The ranges held up, but nobody can know what the years did to him.</p></summary>
     <p class="tc-p">We hid 3 to 8 years from real careers, filled them in the same way, and looked at what truly happened. Every choice was made on half of all Test men. The test, once, was on the other <b id="ly-men"></b>.</p>
     <div class="ly-scroll"><table><thead><tr><th scope="col">Hidden years of</th><th scope="col">Closer than his average × matches missed</th><th scope="col">Closer than his years either side</th><th scope="col">80% ranges held</th></tr></thead><tbody id="ly-test"></tbody></table></div>
     <ul class="ly-notes">
@@ -195,6 +195,7 @@
       <li><b>Matches nobody played are guessed</b> from how often his side played before and after. Schedules have grown, so today’s men had more to miss.</li>
       <li><b>Reasons come from public sources, linked on each man.</b> Where none is given, we only say he was missing. Gaps under three years, such as World Series Cricket, are too short for this test and aren’t here.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/lost-years.js?v=8ab6c4b0" defer></script>

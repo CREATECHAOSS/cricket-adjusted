@@ -69,7 +69,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">Ask Cricket · Matches to {{ask.through}}</p>
     <h1 class="tc-title">Ask a cricket question</h1>
-    <p class="tc-lede">Type it in plain English. It’s counted here, in your browser, from {{ask.balls}} million balls and every Test and ODI scorecard. You’ll see how it was read, and can put it right.</p>
+    <p class="tc-lede">Type it in plain English and get a count, from {{ask.balls}} million balls and every Test and ODI scorecard. Under the answer you’ll see how the question was read, and can put it right.</p>
   </header>
   <p class="tc-vh" id="ask-live" role="status" aria-live="polite"></p>
 
@@ -88,6 +88,7 @@
     </div>
   </section>
 
+  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
   <section class="tc-card" id="ask-read" hidden>
     <h2 class="tc-h2">How I read it</h2>
     <div id="ask-picks"></div>
@@ -97,10 +98,9 @@
       <div id="ask-act" hidden><button type="button" class="tc-btn" id="ask-copy">Copy link</button></div>
     </div>
   </section>
-  <div class="ask-out" id="ask-out"><section class="tc-card"><p class="ask-none">Loading…</p></section></div>
 
   <section class="tc-card">
-    <h2 class="tc-h2">How it works</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Your words are read by fixed rules, and the page does the counting. The rules can misread you, so it always shows how it read the question.</p></summary>
     <ul class="tc-notes">
       <li>There’s no AI in it and nothing you type leaves your device. A list of rules turns the words into the choices you see, and the page counts.</li>
       <li>We wrote {{ask.asked}} questions before the rules, and kept half unseen until the rules were finished. It read {{ask.right}} of the {{ask.unseen}} unseen ones rightly, and it showed how it read the rest. We wrote the questions too, so yours may trip it more often.</li>
@@ -110,6 +110,7 @@
       <li>It doesn’t know about catches, captains, tosses, ages, which hand a man bats with, how fast a ball was, or day-night matches. The kind of bowling isn’t on file for some lesser-known men.</li>
       <li>A better figure doesn’t prove a better player. Nothing here allows for the opposition or the times. <a href="../wins/">Match Winners</a> and <a href="../tests/">Test cricket</a> do.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/find-man.js"></script>

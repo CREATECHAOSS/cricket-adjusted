@@ -67,6 +67,8 @@ PAGES = {
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
     'rivalry': ('Players', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
                 'data/home/rivalry.svg', 'Two men’s names facing each other over a bar with a range, and two bars: before, 2.6 times as often as expected, and after, just as expected', 'rivalry'),
+    'unfinished': ('Matches', 'Unfinished Business', 'Who would have won the drawn Tests?', 'Every drawn Test since 1877, played on until somebody wins.',
+                   'data/home/unfinished.svg', 'All the drawn Tests, a dot each by decade: a third were as good as won', 'unfinished'),
     'turning': ('Matches', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
                 'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
@@ -86,6 +88,9 @@ PAGES = {
     'selection': ('Players', 'The Selection Room', 'Who would you pick?', 'Name an IPL or Syed Mushtaq Ali side, and see how much each man really moves its chance.',
                   'data/home/selection.svg', 'What each man in ten IPL sides adds over the next man: most dots sit close to nothing', 'selection'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
+    'higher': ('Games', 'Higher or Lower', 'Which is higher?', '', None, '', 'higher'),
+    'eternal': ('Games', 'The Eternal Cup', 'Who wins a World Cup of every era?', 'The 32 greatest one-day sides in one knockout. Follow a side or predict every match, then play it.',
+                'data/home/eternal.svg', 'A knockout of 32 sides narrowing to one winner', 'eternal'),
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
@@ -105,21 +110,22 @@ DOORS = [
     ('Next', 'The Arms Race', 'How fast is T20 changing?', (('arms-race', 'The Arms Race'),)),
     ('Next', 'Our forecasts, marked', 'Are they any good? Can you beat them?', (('ledger', 'The Ledger'), ('beat', 'Beat the Model'))),
     ('Matches', 'Great matches', 'Which ball decided it?', (('greatest-matches', 'Greatest Matches'), ('long-game', 'Tests, over by over'), ('turning', 'Turning points'), ('echoes', 'Echoes'))),
-    ('Matches', 'The captain’s call', 'Declare or bat on? What if it rains?', (('captains-call', 'Declarations'), ('rain', 'Rain targets'))),
+    ('Matches', 'The captain’s call', 'Declare or bat on? What if it rains?', (('captains-call', 'Declarations'), ('unfinished', 'Drawn Tests'), ('rain', 'Rain targets'))),
     ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
     ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
     ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'),)),
     ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'),)),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
-    ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', (('mystery', 'Mystery Cricketer'),)),
+    ('Games', 'New every day', 'Who is today’s cricketer? Which is higher?', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'))),
     ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
     ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
-    ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'),)),
+    ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'), ('eternal', 'The Eternal Cup'))),
 ]
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
+    'eternal': 'eternal cup, world cup of all time, knockout, bracket, all-time world cup, great sides, game',
     'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
     'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent',
     'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders', 'twins': 'twins, similar players, plays like, style',
@@ -127,10 +133,10 @@ TOPICS = {
     'selectors': 'selectors, selection, dropped, left out, squads', 'selection': 'selection room, pick a side, best eleven, best xi, playing xi, impact player', 'paper': 'monday paper, news, this week, latest', 'careers': 'career forecasts, retirement, how many more runs, root, tendulkar record',
     'scout': 'scout, newcomers, young players, debut, prospects', 'world-cup': 'world cup, world cup 2027, 2027', 'wtc': 'test championship, wtc, wtc final, world test championship', 'arms-race': 'arms race, sixes, scoring rate, 300, run rates, impact player rule',
     'ledger': 'ledger, forecasts, predictions, accuracy', 'beat': 'beat the model, prediction game, guess the winner', 'greatest-matches': 'greatest matches, best matches, closest matches, comebacks, super overs, 2019 final',
-    'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
+    'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'unfinished': 'unfinished business, draws, drawn tests, draw, escapes, last pair, old trafford 2005, cardiff 2009, timeless', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
     'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
     'myths': 'myths, myth lab, sayings, commentators, clichés, toss, momentum', 'collapse': 'collapses, momentum, luck, panic', 'stat-machine': 'stat machine, luck, new stats', 'sides': 'greatest sides, best teams, best sides, great teams, invincibles, west indies 1980s',
-    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game',
+    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
     'last-over': 'last over, over of the day, batting game, game, 3d', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game', 'timeless': 'timeless test, simulate, play a test, game', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed',
 }
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
@@ -177,7 +183,8 @@ def menu(which, root='../'):
 
 
 # One menu open at a time; Escape or a click elsewhere shuts it; the up and down keys walk through it.
-MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); };"
+MENU_JS = ("<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60;"
+           " var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); };"
            " all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); });"
            " m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement);"
            " if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); }"
@@ -188,13 +195,13 @@ MENU_JS = ("<script>(function () { var all = document.querySelectorAll('.nav-mor
 NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
-    'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
-    'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
+    'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
+    'unfinished': ('long-game', 'timeless'), 'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
-    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('timeless', 'selectors'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('galaxy', 'twins'), 'timeless': ('sides', 'long-game'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
+    'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('eternal', 'timeless'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
@@ -270,7 +277,7 @@ def captain_words(d, c):
     rows = [dict(zip(d['keys'], r)) for r in d['rows']]
     cost = [r['early'] + r['late'] for r in rows if r['like'] >= d['least']]
     return dict(
-        close=f"On the odds, {100 * sum(x < 2 for x in cost) / len(cost):.0f}% gave up less than 2 points, where a win is worth 100.",
+        close=f"By our odds, {100 * sum(x < 2 for x in cost) / len(cost):.0f}% of captains’ declarations cost next to nothing: less than 2 points, where a win is worth 100.",
         n=len(d['rows']), ahead=d['ahead'], phantom=c['first_run']['phantoms'],
         caution=f"On the {caution['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
                 f"That’s {signed(net)} towards too cautious, with a range of {signed(lo)} to {signed(hi)}. But the odds we first tested gave {signed(was['net'][0])}, and a small mistake about the time left would tip it too. So we don’t call it.",

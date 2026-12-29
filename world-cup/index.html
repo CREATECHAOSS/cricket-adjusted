@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Who will win the 2027 World Cup: Every side’s chances, and how unsure they are.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every side’s chance of winning the 2027 men’s ODI World Cup, with ranges. Play the tournament yourself, swap players in and out, and see how past World Cups looked the day before they began.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.WORLD_CUP_DATA = {"cup": "../data/world-cup/cup.json?v=2230810b", "past": "../data/world-cup/past.json?v=969d9e62", "check": "../data/world-cup/check.json?v=40172dcc"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Who will win?"><a href="../world-cup/" aria-current="page">World Cup 2027</a><a href="../wtc/">Test Championship</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- World Cup 2027: each side's chances, a tournament at a press, men swapped in and out, and past World Cups the day before they began. assets/worldcup.js runs
@@ -150,7 +150,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">World Cup 2027 · Forecast made 28 December 2026</p>
     <h1 class="tc-title">Who will win the World Cup?</h1>
-    <p class="tc-lede">Nobody knows, and this page shows how much nobody knows. It rates every side and its likely players on men’s one-day internationals up to 7 December 2026, then plays the 2027 tournament 100,000 times. <b id="wc-lead"></b></p>
+    <p class="tc-lede"><b id="wc-lead"></b> We rated every side and its likely players, then played the 2027 tournament 100,000 times. Nobody knows who will win, and this page shows how much nobody knows.</p>
   </header>
   <p class="tc-vh" id="wc-live" role="status" aria-live="polite"></p>
 
@@ -199,13 +199,12 @@
   </section>
 
   <section class="tc-card" id="proof">
-    <div class="tc-card-head"><div>
-      <h2 class="tc-h2">Does it hold up?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>The odds of single matches were tested. The title chances can’t be proved: there have only been a handful of World Cups.</p></summary>
       <p class="tc-note">Everything was chosen on matches up to 2006. The rule for passing was written down before any later forecast was scored, and then there was one look.</p>
-    </div></div>
     <p class="tc-p" id="wc-proof"></p>
     <div class="tc-wrap"><table class="tc-table"><thead><tr><th scope="col">When it said the favourites would win</th><th scope="col" class="tc-num">Matches</th><th scope="col" class="tc-num">It said</th><th scope="col" class="tc-num">They won</th></tr></thead><tbody id="wc-honest"></tbody></table></div>
     <p class="tc-p">That is a test of matches. <b>It can’t prove the title chances</b>: there have only been a handful of World Cups, and one winner each time says very little.</p>
+    </details>
   </section>
 
   <details class="tc-card">

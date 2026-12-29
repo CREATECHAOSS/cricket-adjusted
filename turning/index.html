@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="Which ball changed cricket most: The balls that moved a title most, and what if they’d gone another way.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="The single balls that moved a World Cup, Champions Trophy, IPL or T20 league title most. Give any of them another ending and see how every side’s chance changes.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.TURNING = {"page": "../data/turning/page.json?v=2289c004", "balls": "../data/turning/balls.json?v=58957dec"};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Great matches"><a href="../greatest-matches/">Greatest Matches</a><a href="../long-game/">Tests, over by over</a><a href="../turning/" aria-current="page">Turning points</a><a href="../echoes/">Echoes</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- The Turning Points: the balls that moved a title most. Drawn by assets/turning.js from data/turning/ (scripts/turning_data.py, turning_model.py, turning_balls.py, turning_page.py). -->
@@ -198,7 +198,7 @@
   </section>
 
   <section class="tp-sec">
-    <h2 class="tc-h2">Can these chances be trusted?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>World Cups, Champions Trophies and T20 World Cups passed. T20 leagues didn’t, so no IPL ball is on the list.</p></summary>
     <p>We went back to the morning of every match and asked who would win the title. World Cups, Champions Trophies and T20 World Cups passed. The T20 leagues beat equal chances, but their odds weren’t bold enough to pass our rule, and the Blast’s lead could be luck. So no IPL or other league balls are listed.</p>
     <div class="tp-scroll"><table><thead><tr><th scope="col">Rewound to</th><th scope="col" class="is-n">Tournaments</th><th scope="col" class="is-n">Our miss</th><th scope="col" class="is-n">Equal chances</th><th scope="col">Verdict</th></tr></thead><tbody><tr><th scope="row">Groups, first half</th><td class="is-n">83</td><td class="is-n">1.88</td><td class="is-n">2.05</td><td>Passed</td></tr><tr><th scope="row">Groups, second half</th><td class="is-n">83</td><td class="is-n">1.57</td><td class="is-n">1.89</td><td>Passed</td></tr><tr><th scope="row">Knock-outs</th><td class="is-n">83</td><td class="is-n">1.04</td><td class="is-n">1.15</td><td>Passed</td></tr><tr><th scope="row">One-day cups</th><td class="is-n">12</td><td class="is-n">1.47</td><td class="is-n">2.01</td><td>Passed</td></tr><tr><th scope="row">T20 World Cups</th><td class="is-n">10</td><td class="is-n">1.86</td><td class="is-n">2.21</td><td>Passed</td></tr><tr><th scope="row">T20 leagues</th><td class="is-n">67</td><td class="is-n">1.54</td><td class="is-n">1.77</td><td>Failed, left out</td></tr><tr><th scope="row">T20 Blast</th><td class="is-n">8</td><td class="is-n">2.64</td><td class="is-n">2.71</td><td>Failed, left out</td></tr></tbody></table></div>
     <p class="tc-note">The miss is log loss on the side that won: lower is better, and 0 would be knowing the winner.</p>
@@ -206,6 +206,7 @@
       <li>Our odds know the score, the wickets and the balls left, and how strong the sides are. They don’t know who is batting, on strike or bowling.</li><li>They are weakest in tight one-day finishes, and we say so beside those balls.</li><li>634 of the 754 matches are read. Rain or missing ball-by-ball files rule out the rest, and in some rain-cut matches only the end of the chase counts.</li><li>Our ball-by-ball files of World Cups start in 2003, so 1983, 1996 and 1999 aren’t here.</li><li>The Test Championship isn’t listed: three finished seasons are too few to test its table. No ball in its three finals moved the title by more than about 16 points; the biggest was Boult getting Pant out in 2021.</li>
       <li>The rule was fixed before any title odds were marked.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/turning-core.js?v=c8d19e86" defer></script>

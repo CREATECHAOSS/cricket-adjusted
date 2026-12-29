@@ -71,7 +71,7 @@
   <header class="tc-masthead">
     <p class="tc-eyebrow">The Greatest Matches · Men’s Tests, ODIs and T20s</p>
     <h1 class="tc-title">Which match swung the most, and which ball decided it?</h1>
-    <p class="tc-lede">Both sides’ chances after every ball of {{GM_COUNT}} matches since 2001. Pick any one and drag through it. We also looked for the men who <b>stand up when it matters most</b>. {{GM_NERVE}} Watching one now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
+    <p class="tc-lede">Both sides’ chances after every ball of {{GM_COUNT}} matches since 2001. Pick one and drag through it. Watching a match now? <a href="../echoes/">Type its score</a> and see the matches that looked like it.</p>
   </header>
   <p class="tc-vh" id="gm-live" role="status" aria-live="polite"></p>
   <p class="tc-note" id="gm-wait">Loading the matches…</p>
@@ -136,7 +136,7 @@
   </section>
 
   <section class="gm-sec" id="gm-trust">
-    <h2 class="tc-h2">Can you trust the chances?</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>When we give a side about a 25% chance, it wins about 25% of the time. Tight ODI finishes are the weak spot.</p></summary>
     <p>Each T20 and ODI was read by a model that never saw it, only others from the years around it. Here is how often the chasing side won when we said it would win this often.</p>
     <div class="gm-scroll"><table><thead><tr><th scope="col"></th>{{GM_HEAD}}</tr></thead><tbody>{{GM_ROWS}}</tbody></table></div>
     <ul class="gm-facts">
@@ -155,6 +155,7 @@
         <li><b>A ball’s credit</b> goes to the batter and the bowler, even when a catch or a misfield did it.</li>
       </ul>
       <p class="tc-note">The rules were written before the matches were scored. Every figure is in <a href="../data/greatest-matches/test.json">the results file</a>. This explains matches already played; it isn’t betting advice.</p>
+    </details>
     </details>
   </section>
 </div>

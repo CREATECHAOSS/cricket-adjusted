@@ -18,13 +18,13 @@
 <meta property="og:image:alt" content="This has happened before: Type any score and see the 50 real matches that looked most like it.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Type any T20 or ODI score and see the 50 real matches that looked most like it, and how each one ended.">
-<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
 <script>window.ECHOES = {"files": {"T20": "../data/echoes/T20.json?v=343551cc", "ODI": "../data/echoes/ODI.json?v=1c1c5fb3"}, "wicket": {"T20": 0.7, "ODI": 1.0}};</script>
 </head>
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=d31c3c9a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=6828a972"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu">
     <summary>Players</summary>
     <div>
@@ -68,7 +68,7 @@
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">Mystery Cricketer <small>Who is today’s cricketer?</small></a>
+      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
@@ -77,7 +77,7 @@
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
 </nav>
 <nav class="sisters" aria-label="Great matches"><a href="../greatest-matches/">Greatest Matches</a><a href="../long-game/">Tests, over by over</a><a href="../turning/">Turning points</a><a href="../echoes/" aria-current="page">Echoes</a></nav>
-<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
 <script src="../assets/site-search.js?v=299f63fd" defer></script>
 <main class="site-wrap">
 <!-- Echoes: the matches that looked most like a typed score. Drawn by assets/echoes.js, reading and measuring in assets/echoes-core.js, matches from data/echoes/ (scripts/echoes_build.py).
@@ -180,7 +180,7 @@
   </section>
 
   <section class="ec-sec">
-    <h2 class="tc-h2">How a match is picked</h2>
+    <details class="know"><summary><h2 class="tc-h2">How we know</h2><p>Matches are picked on the over, the wickets and the runs. The page doesn’t know who is playing, the pitch or the ground.</p></summary>
     <ul class="ec-facts">
       <li><b>The same over</b> of the same innings, then the closest on wickets and on runs. In a chase it’s the runs still needed.</li>
       <li><b>Runs count by the scoring of the time.</b> 150 in 2008 was worth more than 150 now, so each score is set against the three years before it in that competition. “Worth” gives it in today’s runs.</li>
@@ -188,6 +188,7 @@
       <li><b>In the file:</b> 6,745 T20s (internationals and 11 leagues) and 1,739 ODIs between full members. Matches cut short by rain, ties and no results are left out. So are Afghanistan’s matches, which our ball-by-ball source holds back: Glenn Maxwell’s 201 from 91/7 isn’t here.</li>
       <li><b>Why there are no Tests.</b> We tried 241 Tests since 2021 against all those before them, back to 2001. In only half of all positions were even ten earlier Tests close on both runs and wickets, so what we’d show you wouldn’t look alike. <a href="../long-game/">The Long Game</a> has the odds for any Test position.</li>
     </ul>
+    </details>
   </section>
 </div>
 <script src="../assets/echoes-core.js?v=a002a790"></script>
