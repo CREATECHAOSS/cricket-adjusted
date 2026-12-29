@@ -1,6 +1,6 @@
 // Plays real matches many times with the Eternal Cup's engine, for scripts/eternal_check.py.
 //   node scripts/eternal_play.js games.json engine.json times  < options (JSON: day)  -> one line a match
-const fs = require('fs'), C = require('../assets/eternal-core.js');
+const fs = require('fs'), C = require('./eternal_engine.js');
 const [, , games, tables, times] = process.argv, T = JSON.parse(fs.readFileSync(tables)), G = JSON.parse(fs.readFileSync(games)), N = +times;
 const opt = JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); Object.assign(T.day, opt.day || {});
 const E = C.Engine(T), out = [];

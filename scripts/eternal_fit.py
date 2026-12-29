@@ -4,7 +4,7 @@
 
 A ball ends in 0, 1, 2, 3, 4, 6 or a wicket. The log of each one's chance adds up from the over, wickets down (by stage of the innings), where the
 batter bats, how long he has been in, what a chase still needs, and how far his side leads the other on Greatest Sides' rating. Wides, no-balls,
-byes and run-outs come at their usual rates. assets/eternal-core.js plays it.
+byes and run-outs come at their usual rates. scripts/eternal_engine.js plays it.
 """
 import json
 from pathlib import Path
