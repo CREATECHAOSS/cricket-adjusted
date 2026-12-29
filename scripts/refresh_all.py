@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 from bowler_styles import load_styles  # noqa: E402
 from cricsheet_io import eligible, matches  # noqa: E402
+import faults  # noqa: E402
 import packed  # noqa: E402
 from venues import CITY_COUNTRY  # noqa: E402
 
@@ -47,8 +48,8 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'unfinished/index.html', '150/index.html', 'today/index.html', 'belt/index.html', 'against-all-odds/index.html', 'greatest/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'eternal/index.html', 'mystery/index.html', 'higher/index.html', 'degrees/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
-SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv', 'scripts/who_is_who.py', 'data/players/who_is_who.json']
+PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'unfinished/index.html', '150/index.html', 'today/index.html', 'belt/index.html', 'away/index.html', 'against-all-odds/index.html', 'greatest/index.html', 'unlucky/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'eternal/index.html', 'mystery/index.html', 'higher/index.html', 'degrees/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'watch/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv', 'scripts/who_is_who.py', 'data/players/who_is_who.json', 'scripts/put_right.py', 'data/matches/put_right.json']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
         'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta', 'galaxy_data', 'globe', 'timeless', 'museum')] + ['data/globe/grounds.csv'] + [
@@ -74,6 +75,8 @@ EXTRAS = {
                   needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
     'your-way': dict(steps=['scripts/greatest_data.py'], tests='scripts/test_greatest.py', scratch='.refresh/greatest', needs='wins',                    # weighs its figures, so they must be the same week's
                      writes=['data/greatest/*.json', 'data/home/greatest.svg'], files=['scripts/greatest_mixes.js', 'assets/greatest-core.js'], page=True),
+    'unlucky': dict(steps=['scripts/unlucky.py', 'scripts/unlucky_check.py'], tests='scripts/test_unlucky.py', scratch='.refresh/unlucky', needs='wins',      # reads its tables, and checks itself against its totals. A new World Cup: TITLES, by hand
+                    writes=['data/unlucky/*.json', 'data/home/unlucky.svg'], files=['assets/unlucky.js'], page=True),
     'grounds': dict(steps=['scripts/grounds_data.py', 'scripts/grounds.py read', 'scripts/grounds_build.py'], tests='scripts/test_grounds.py', scratch='.refresh/grounds',
                     writes=['data/grounds/grounds.json', 'data/grounds/men.json'], files=['scripts/wins_data.py', 'data/grounds/settings.json', 'data/grounds/check.json'],
                     needs='wins'),                                       # takes the players' names from wins_data.py's scratch
@@ -262,13 +265,15 @@ def prune_supplemental(raw, keys):
     return dropped
 
 
-def take_stock(raw):
-    """Read every archive once: match counts, last day of play, content hashes and bowlers without a style."""
+def take_stock(raw, sweep=None):
+    """Read every archive once: match counts, last day of play, content hashes and bowlers without a style. sweep: faults.Sweep, which looks at each match on the way."""
     styles, stock, unlisted, keys = load_styles(), {}, {}, {}
     today = datetime.date.today().isoformat()
 
     def add(name, entry, match, crc):
         info = match['info']
+        if sweep:
+            sweep.add(name, crc.split(':')[0], match)
         used, counted = wanted(name, info)
         if not used:
             return
@@ -621,7 +626,9 @@ def main(argv=None):
               f'in {time.perf_counter() - t0:.0f}s')
 
     t = time.perf_counter()
-    stock, unlisted, dropped = take_stock(raw)
+    sweep = faults.Sweep()
+    stock, unlisted, dropped = take_stock(raw, sweep)
+    sound = faults.words(sweep.new())                # it only says so: somebody else's slip mustn't stop the refresh
     print(f'Read {sum(s["n"] for s in stock.values()):,} matches in {time.perf_counter() - t:.0f}s')
     short = [f'{k}: {s["n"]:,} matches, {before[k][0]:,} published' for k, s in stock.items() if k in before and s['n'] < before[k][0]]
     if short and not a.allow_fewer:
@@ -637,7 +644,7 @@ def main(argv=None):
     known = set(old.get('unlisted_bowlers', []))
     print('Rebuild: ' + (', '.join(todo + due) or 'nothing, everything is up to date'))
     if a.dry_run or not todo + due:
-        added, body = summary(stock, before, unlisted, known, dropped, [])
+        added, body = summary(stock, before, unlisted, known, dropped, [sound])
         publish_summary(work, f'Dry run: {added} new matches' if a.dry_run else 'No new matches', body)
         return
 
@@ -670,7 +677,7 @@ def main(argv=None):
             MANIFEST.unlink(missing_ok=True)
         print('Failed: data files and pages put back as they were.', file=sys.stderr)
         raise
-    added, body = summary(stock, before, unlisted, known, dropped, run.notes() + failed)
+    added, body = summary(stock, before, unlisted, known, dropped, [sound] + run.notes() + failed)
     through = manifest['facts']['all']['last']
     publish_summary(work, f'Data refresh: {added} new matches, through {through}' if added else f'Data refresh: rebuilt, through {through}', body)
     print(f'Total {(time.perf_counter() - t0) / 60:.1f} min. Next: python scripts/verify_refresh.py')

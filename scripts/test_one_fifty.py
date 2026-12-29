@@ -16,6 +16,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'scripts'))
 import packed  # noqa: E402
+import put_right  # noqa: E402
 
 D = ROOT / 'data'
 N = r'([\d,]+(?:\.\d+)?)'
@@ -81,7 +82,9 @@ def cards():
         x['id'], x['who'], x['side'] = x.m.map(ours), x.p.map(dict(enumerate(box['players']))), x.t.map(dict(enumerate(box['teams'])))
         men.append(x.assign(y=x.id.map(info.y), d=x.id.map(info.d), date=x.id.map(info.date)))
     # the box itself against the tables
+    extra = pd.DataFrame([dict(id=int(r['match']), runs=r['runs']) for r in put_right.cards('TEST')]).groupby('id').runs.sum()      # men who came in for others, whom the cards leave out
     k = B.assign(r=pd.to_numeric(B.runs)).groupby('Match ID').r.sum()
+    k = k.add(extra, fill_value=0).loc[k.index]
     mine = men[0].groupby('id').runs.sum()
     assert (k - mine.reindex(k.index)).abs().max() < 1, (k - mine.reindex(k.index)).abs().sort_values().tail(3)
     k = W.groupby('Match ID')[['balls', 'conceded', 'wickets']].sum()

@@ -1,0 +1,80 @@
+{
+ "TEST_bat": {
+  "a": [
+   40,
+   80
+  ],
+  "b": [
+   40,
+   40
+  ],
+  "how": 0.05,
+  "years": 5,
+  "own": 320,
+  "left": [
+   "own"
+  ],
+  "country": 0.12,
+  "origin": 0.06,
+  "tours": 0.015
+ },
+ "TEST_bowl": {
+  "a": [
+   80,
+   80
+  ],
+  "b": [
+   40,
+   40
+  ],
+  "how": 0,
+  "years": 7,
+  "own": 320,
+  "left": [
+   "own",
+   "tours"
+  ],
+  "country": 0.12,
+  "origin": 0.06,
+  "tours": 0.015
+ },
+ "ODI_bat": {
+  "a": [
+   40,
+   40
+  ],
+  "b": [
+   40,
+   20
+  ],
+  "how": 0.3,
+  "years": 10,
+  "own": 320,
+  "left": [
+   "own",
+   "tours"
+  ],
+  "country": 0.12,
+  "origin": 0.06,
+  "tours": 0.015
+ },
+ "ODI_bowl": {
+  "a": [
+   40,
+   40
+  ],
+  "b": [
+   80,
+   40
+  ],
+  "how": 0,
+  "years": 7,
+  "own": 320,
+  "left": [
+   "own"
+  ],
+  "country": 0.25,
+  "origin": 0.015,
+  "tours": 0.015
+ }
+}

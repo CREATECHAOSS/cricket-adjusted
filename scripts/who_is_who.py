@@ -5,6 +5,8 @@
     unsettled    IDs that may be two men, where what we hold can't say. They are left as one
     one_man      IDs that look like two men and are one
     scorecards   {Cricsheet ID: scorecard ID} for men whose figures alone don't join them
+    names        {ID: one name} for men the source calls two things, such as Yousuf Youhana, who became Mohammad Yousuf
+    also         {name in the ball-by-ball: the site's ID} for men whose scorecards have another name (MG Bevan, Michael Bevan)
 
 right_ids(match) puts a match from Cricsheet, or from the frozen Afghanistan files, right as it is read. cricsheet_io.matches() and every_ball.build() call it, so
 whatever is made from them has it already. A script that opens the archives itself must call it too, unless it only reads names.
@@ -36,8 +38,16 @@ def moves():
 
 def right_ids(d):
     """The match with each man under his own ID. Two men of one name and ID in one match: the one who moves is given his side after his name."""
-    i, M = d['info'], moves()
+    i, M, ONE = d['info'], moves(), load()['names']
     people = i.get('registry', {}).get('people', {})
+    for old, his in list(people.items()):
+        new = ONE.get(his)
+        if new and old != new and new not in people:        # unless his namesake is in the match under it
+            people[new] = people.pop(old)
+            for side, men in i.get('players', {}).items():
+                if old in men:
+                    men[men.index(old)] = new
+                    _rename(d, side, old, new)
     if M.keys().isdisjoint(people.values()):
         return d
     day, squads, was = str(i['dates'][0]), i.get('players', {}), dict(people)
