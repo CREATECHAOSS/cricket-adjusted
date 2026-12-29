@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="../assets/theme.css">
 <style>
 .ec{--a:var(--accent);display:flex;flex-direction:column;gap:22px}
-.ec-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center}
+.ec-row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end}
 .ec-row label{display:grid;gap:4px;font-size:13px;font-weight:600}
 .ec-row select,.ec-row input{min-height:42px;padding:0 10px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-panel);color:var(--color-fg);font:inherit;font-size:16px;font-weight:400;max-width:100%}
 .ec-row input{width:8.5em;text-transform:uppercase;letter-spacing:.08em}
@@ -60,7 +60,8 @@ button.ec-side[aria-pressed=true]{background:var(--accent-soft)}
     <h2 class="tc-h2" id="ec-chances">Who should win it?</h2>
     <p class="tc-p">We played the cup 20,000 times, with a new draw each time. <b>{{TOP}} won {{TOPWIN}}% of them</b>, and West Indies’ four sides won {{WI}}% between them. The favourite won {{FAV}}% of matches, and about {{UPSETS}} in each cup of 31 were upsets: wins by a side with less than one chance in three.</p>
     <p class="tc-p">The dot is a side’s chance of winning the cup. The bar is how far that could move if we knew exactly how good all 32 were (eight times in ten). Press a side to see who played for it.</p>
-    <div class="ec-row"><div class="tc-seg" role="group" aria-label="Has the game got better?" id="ec-rise"></div></div>
+    <p class="tc-p" id="ec-rise-ask"><b>Has the game got better?</b></p>
+    <div class="ec-row"><div class="tc-seg" role="group" aria-labelledby="ec-rise-ask" id="ec-rise"></div></div>
     <p class="tc-note" id="ec-rise-note"></p>
     <div class="ec-list" id="ec-list"></div>
   </section>
