@@ -59,6 +59,13 @@ class Fortress(unittest.TestCase):
         for k, x in read('twice').items():
             self.assertEqual((x['wrong'], x['runs'], x['records']), (0, len(read(k)['runs']), len(read(k)['record'])))
 
+    def test_grounds_have_sources(self):
+        """A ground we placed by hand has a page behind it, and one only."""
+        P = read('places')
+        for k in ('TEST', 'ODI', 'T20I'):
+            said = [str(n) for u, ns in P['sources'][k].items() if u.startswith('https://') for n in ns]
+            self.assertEqual(sorted(said), sorted(P[k]), k)
+
     def test_page(self):
         r = subprocess.run(['node', str(ROOT / 'scripts/test_fortress.js')], capture_output=True, text=True, encoding='utf-8')
         self.assertEqual((r.returncode, r.stdout.strip()), (0, 'ok'), r.stderr[-900:])
