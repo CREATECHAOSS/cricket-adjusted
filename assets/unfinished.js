@@ -124,7 +124,7 @@
 
     const F = flips(D), one = new Map();
     all.forEach((t) => one.set(t.series, t.i));
-    const turn = (n) => { $('ub-flips').innerHTML = F.slice(0, n).map((x) => { const f = flip(D, x); return `<li><button type="button" data-i="${one.get(x.i)}"><b>${esc(f.what)}</b><em>${esc(f.then)}</em><small>${esc(f.where)}</small></button></li>`; }).join(''); $('ub-flips-more').hidden = n >= F.length; };
+    const turn = (n) => { $('ub-flips').innerHTML = F.slice(0, n).map((x) => { const f = flip(D, x); return `<li><button type="button" data-i="${one.get(x.i)}"><b>${esc(f.what).replace(/\S+$/, '<span style="white-space:nowrap">$&</span>')}</b><em>${esc(f.then)}</em><small>${esc(f.where)}</small></button></li>`; }).join(''); $('ub-flips-more').hidden = n >= F.length; };
     $('ub-flips-more').addEventListener('click', () => turn(F.length));
     turn(8);
 
