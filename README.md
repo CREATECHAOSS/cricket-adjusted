@@ -18,6 +18,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
+- **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -214,6 +215,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
+| `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
@@ -1900,6 +1902,24 @@ The home page shows a great performance from a Test that began on today's date. 
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 
 `scripts/icons.py` draws the site's icon, and `src/404_page.html` is what Cloudflare shows at any missing address, so it uses no other file. Cloudflare (a Worker with static assets) publishes each push to `main` from `/`, with no build command: `wrangler.jsonc` says how, `.assetsignore` lists what stays unpublished, and `SITE` in `build.py` is the address used in the share tags.
+
+## One Hundred and Fifty
+
+`150/` tells 150 years of men's Tests in fifteen decades (Test cricket turns 150 on 15 March 2027). It counts, so there's no model and nothing to test against a baseline. `scripts/one_fifty.py` writes the words as well as the figures. Its rules, at the top of the file, choose everything:
+
+- **What a decade is about:** of eight measures, the one that moved most from the decade before, against how much it usually moves. Never the same one twice running.
+- **The match:** the closest finish. A wicket in hand counts as five runs, which is our choice.
+- **The man:** the most matches won above a stand-in in those years (Match Winners). Nobody twice. Those figures have wide ranges, and there are none for a single decade, so the page says close calls are close.
+- **The number:** the record set then that still stands and is furthest ahead of second place. The kinds of record were chosen by hand after seeing which there were. Losing runs and hundreds in a series were left out: the first because it only marks a weak side, the second because one more than four counts as a big lead.
+- **Best batter:** 30 innings in the decade, or 20 before 1950, when there were few Tests.
+
+**Thin scorecards.** The balls a batter faced are missing for most innings before 1950, and there are no minutes at all, so nothing uses either. Balls bowled are there for every Test. The page says what changed and never why.
+
+**The look ahead** is one forecast of The Record Book's, which passed its test. If the record falls, or no forecast that passed fits, the section goes away by itself.
+
+`scripts/test_one_fifty.py` shares no code with it. It reads back every sentence, counts it again from the scorecards, looks for each record afresh and checks that the rules chose what they say they choose. A sentence it can't read is a failure.
+
+A reader's birth year stays in the box: it isn't saved and isn't put in the address.
 
 ## Posters
 
