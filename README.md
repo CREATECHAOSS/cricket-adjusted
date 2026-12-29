@@ -26,6 +26,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **The Unluckiest Cricketers** (`unlucky/`): right man, wrong team. Who gave most and won least, who won most for the least, the best performances in defeat, and the best men who were never world champions.
 - **At Your Age** (`your-age/`): type your birthday and see who had finished, who hadn't started and what the greats had done at exactly your age. The birthday stays on your device.
+- **The Grid** (`grid/`): nine squares, nine guesses. Name a man who fits each row and column, such as "played for India" and "Test five-for". The same grid for everyone each day, endless play too, and how rare each answer was by matches played.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
@@ -235,6 +236,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `grid.py`, `grid_check.py`, `grid_days.js` (+ `test_grid.py`, `test_grid.js`) | `data/grid/`: `men.json` (who has done what, 240 KB), `twice.json` (the same counted again), `days.json` (a grid a day, 400 days ahead) and `finals.json` (World Cup winners, by hand) |
 | `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `faults.py` (+ `test_faults.py`) | Nothing: it looks for things that can't be true in the match files. Its list of those already looked at, `data/matches/faults.json`, is kept by hand |
 | `put_right.py` | Nothing: it reads `data/matches/put_right.json`, the corrections, kept by hand |
@@ -764,6 +766,23 @@ python scripts/test_paper.py
 - **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,122 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
 - **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
 - **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,122 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
+
+### The Grid
+
+`grid/` is a daily puzzle: three rows, three columns, nine guesses, no man twice. It is counting, not a forecast.
+
+- **The facts.** 61 of them for 4,583 men: 12 countries, the ten IPL clubs of today, 32 deeds and 7 periods of Test cricket. All are things a man can't lose ("a Test hundred", "100 Tests"), so a square's answers only grow. T20 internationals count for having played for a side and for World Cup finals only, because 557 are missing from our files.
+- **The check.** `grid_check.py` starts again from the scorecard CSVs and every ball, sharing only who is who and the match list. All 15,512 marks agree; one that didn't would stop the refresh, and new days are drawn only after it.
+- **A fair grid.** Each square has at least 8 answers, 3 of them men with 150 matches or 50 Tests; nine different such men can fill it; and no fact may nearly contain another.
+- **The days** are written 400 ahead and never change once begun. A later day is drawn again only if a correction leaves it short.
+- **Rarity** is where a man stands among all who fit the square, by matches played: most is 0, fewest is 100. We don't collect what others chose, so it is never said.
+- **Names.** Misspellings, initials, short forms and old names are found; men who share a name show their side and years. The answers shown afterwards leave out Mystery Cricketer's man of the day.
+- **By hand:** a new 50-over World Cup final goes into `CUPS` (`grid.py`), `finals.json` and `grid_check.py`; a T20 one into the two programs. The refresh stops this page until it is done.
+
+```
+python scripts/heavy.py scripts/degrees_data.py; python scripts/heavy.py scripts/grid.py; python scripts/heavy.py scripts/grid_check.py
+python scripts/test_grid.py
+```
 
 ### Higher or Lower
 

@@ -107,6 +107,7 @@ PAGES = {
                   'data/home/selection.svg', 'What each man in ten IPL sides adds over the next man: most dots sit close to nothing', 'selection'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
     'higher': ('Games', 'Higher or Lower', 'Which is higher?', '', None, '', 'higher'),
+    'grid': ('Games', 'The Grid', 'Nine squares, nine guesses. Who fits?', '', None, '', 'grid'),
     'degrees': ('Games', 'Six Degrees of Bradman', 'Who played with who played with Bradman?', '', None, '', 'degrees'),
     'eternal': ('Games', 'The Eternal Cup', 'Who wins a World Cup of every era?', 'The 32 greatest one-day sides in one knockout. Follow a side or predict every match, then play it.',
                 'data/home/eternal.svg', 'A knockout of 32 sides narrowing to one winner', 'eternal'),
@@ -136,7 +137,7 @@ DOORS = [
     ('History', 'Records and dates', 'Which records are freaks? What happened on your birthday?', (('records', 'The Record Book'), ('today', 'On This Day'), ('150', '150 years of Tests'), ('against-all-odds', 'Against All Odds'))),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
-    ('Games', 'New every day', 'Three quick puzzles, new at midnight', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
+    ('Games', 'New every day', 'Four quick puzzles, new at midnight', (('grid', 'The Grid'), ('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
     ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
     ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
     ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'), ('eternal', 'The Eternal Cup'))),
@@ -144,6 +145,7 @@ DOORS = [
 DOOR = {k: d for d in DOORS for k, _ in d[3]}
 # what a reader might type for a page in the search box, beside its name and its question
 TOPICS = {
+    'grid': 'the grid, cricket grid, immaculate grid, nine squares, daily puzzle, trivia, quiz, played for both, rows and columns',
     'away': 'away from home, tour, tours, touring, overseas, abroad, away average, in australia, in england, in india, home and away',
     'race': 'race, compare careers, most runs, most wickets, most hundreds, leading run scorer, leading wicket taker, world record holder, who led, overtook',
     'belt': 'belt, title, champions, holders, unofficial champions, boxing, reigns, crown, number one side',
@@ -229,7 +231,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('eternal', 'timeless'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'degrees'), 'degrees': ('mystery', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'grid'), 'grid': ('mystery', 'degrees'), 'degrees': ('grid', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 
