@@ -2,7 +2,7 @@
 
     python scripts/heavy.py scripts/without.py practice      # odd years, where it was built
     python scripts/heavy.py scripts/without.py final         # even years, once
-    python scripts/heavy.py scripts/without.py write         # data/without/, by hand
+    python scripts/heavy.py scripts/without.py write         # data/without/check.json, by hand
 
 No new rating of players: a man's worth in a match is Match Winners' (wins.py), and the ordinary man is its stand-in, held at the level of his own side's
 stand-ins of the time (wins.own_next).
@@ -28,6 +28,8 @@ THE DESIGN, chosen on odd years and committed before the even years were opened.
   a man's record is pulled in twice as hard as Match Winners' own sum of chance says (TRUST), and his side's own stand-ins count sooner (OWN 20 matches, not 60).
   Tried: stand-ins from everywhere (worse in all three: a gain of -2.3, -1.1 and -2.1), half and half (worse), a lighter pull (worse).
   No format reached the bar on odd years even so. The even years are the verdict all the same, and the bar isn't moved.
+
+THE VERDICT, 29 December 2026: no format passed on the even years, so there is no page and no man's absence is quoted anywhere. See README, Without Him.
 """
 import json
 import sys
@@ -36,7 +38,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
-from scipy.special import expit, logit
+from scipy.special import expit
 
 import wins as W
 from wins_check import elo, fit, home, steady
@@ -127,15 +129,29 @@ def mark(T, lost, n, on, reps=4000, seed=1):
     return out
 
 
+def ready(fmt, even):
+    T, V, x = table(fmt)
+    x = x[x.comp == SHOW[fmt]].reset_index(drop=True)
+    k = TRUST * steady(x[x.year % 2 == 1])
+    y = T.m.year.to_numpy()
+    return T, k, *absent(T, x, k), (T.m.comp == SHOW[fmt]).to_numpy() & (y >= FROM[fmt]) & (y % 2 == (0 if even else 1))
+
+
+def hope(T, lost, on):
+    """Worked out after the verdict, from no result: if every worth were exactly right, the gain over "no change" to expect, and luck's usual size in it."""
+    base, _, draw = odds(T)
+    d = lost[:, 0] - lost[:, 1]
+    on = on & (abs(d) > 1e-9)
+    s = (-4 * d / (1 - draw))[on]
+    q, dec = expit(base[on] + s), 1 - draw[on]
+    v = dec * q * (1 - q) * s ** 2
+    return dict(gain=round(float(500 * v.mean()), 1), luck=round(float(1000 * np.sqrt(v.mean() / on.sum())), 1), biggest=round(float(100 * abs(d[on]).max()), 1))
+
+
 def look(even):
     out = {}
     for fmt in W.FMTS:
-        T, V, x = table(fmt)
-        x = x[x.comp == SHOW[fmt]].reset_index(drop=True)
-        k = TRUST * steady(x[x.year % 2 == 1])
-        lost, n = absent(T, x, k)
-        y = T.m.year.to_numpy()
-        on = (T.m.comp == SHOW[fmt]).to_numpy() & (y >= FROM[fmt]) & (y % 2 == (0 if even else 1))
+        T, k, lost, n, on = ready(fmt, even)
         out[SHOW[fmt]] = dict(steady=round(float(k), 1), **mark(T, lost, n, on))
         print(SHOW[fmt], json.dumps(out[SHOW[fmt]]), flush=True)
     return out
@@ -149,3 +165,10 @@ if __name__ == '__main__':
         if (OUT / 'final.json').exists():
             sys.exit('The even years have been opened: ' + str(OUT / 'final.json'))
         (OUT / 'final.json').write_text(json.dumps(look(True)), encoding='utf-8')
+    elif sys.argv[1] == 'write':
+        a, b = (json.loads((OUT / f'{f}.json').read_text(encoding='utf-8')) for f in ('practice', 'final'))
+        for fmt in W.FMTS:
+            T, k, lost, n, on = ready(fmt, True)
+            b[SHOW[fmt]]['hope'] = hope(T, lost, on)
+        DEST.mkdir(exist_ok=True)
+        (DEST / 'check.json').write_text(json.dumps(dict(script='scripts/without.py', opened='2026-12-29', practice=a, final=b), indent=1) + '\n', encoding='utf-8', newline='\n')
