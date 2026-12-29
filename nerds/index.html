@@ -419,7 +419,7 @@
         <tr><th scope="row">Tests · both</th><td>Log-loss and Brier against a constant-rate baseline; sensitivity to ×0.5 and ×2 on player and condition penalties, and to dropping pace/spin</td><td class="num">printed</td><td>Console · <code>ridge_model.py</code></td></tr>
         <tr><th scope="row">White-ball ridge</th><td>15% of matches held out; MSE vs a constant, a 3 × 4 grid of penalty multipliers, ablations (no venue, no season trend, no pace/spin × venue) and held-out deliveries inside known matches</td><td class="num">printed</td><td>Console · <code>wb_ridge_model.py</code></td></tr>
         <tr><th scope="row">Win probability</th><td>Held-out chasing deciles against outcomes</td><td class="num">mostly within <b>3 pts</b>; last over or two about <b>10 pts</b></td><td>Documented · <code>README.md</code></td></tr>
-        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 69 files</td><td class="num"><b>547</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
+        <tr><th scope="row">Test suite</th><td>Models on simulated matches, the games’ rules, and every published file against its source, in 70 files</td><td class="num"><b>551</b> pass</td><td>Run on every change and every weekly refresh · <code>scripts/test_*.py</code></td></tr>
       </tbody>
     </table>
   </div>
@@ -496,6 +496,7 @@
       <tr><th scope="row">The Next Ten Years</th><td>Who will rule cricket in 2030 and 2035?</td><td>We can’t say clearly better than “same as today”. Great sides tend to come back to the pack, but with a dozen sides that could still be luck. Knowing the ages of their men didn’t help.</td></tr>
       <tr><th scope="row">Era Ladder</th><td>How much better has Test batting got since 1877?</td><td>Scorecards can’t say. The answer changes from “worse” to “better” with the age you think batters peak at, and both fit equally well.</td></tr>
       <tr><th scope="row">How much is luck?</th><td>Is the IPL the most level T20 league in the world? Which league leaves most to luck?</td><td>We can’t say. The order of 11 leagues from odd years didn’t match the one from even years surely enough. Only the Syed Mushtaq Ali Trophy stands apart, as the least level. In the IPL we think the better side wins about 56% of matches.</td></tr>
+      <tr><th scope="row">The batting order</th><td>Is your best batter in the right place in a T20?</td><td>We can’t say. Who comes in next is worth under a run a time, and sending in someone other than the usual man didn’t surely pay the way our model said. So we name nobody.</td></tr>
     </tbody>
   </table></div>
   <h3 class="n-tried">Parts left off a page</h3>

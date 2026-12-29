@@ -2,11 +2,12 @@
 
     python scripts/order_check.py            # the practice years, 2019 to 2021
     python scripts/order_check.py --final    # the one look, 2022 to 2026; writes data/order/check.json
+    python scripts/order_check.py --after    # sizes for the write-up, worked out after the look; writes data/order/after.json
 
 THE TRAP. Men who bat at three are better than men at seven, and face different balls, so averages by position prove nothing. The question is put
 at one moment instead: a wicket has just fallen in a first innings, the same men are waiting, and one of them is sent in.
 
-THE MODEL (order_fit.py, order-core.js) has the form of the Draft's engine: a ball ends in 0, 1, 2, 3, 4, 6 or a wicket by the over, wickets down, how long the
+THE MODEL (order_fit.py, order_core.js) has the form of the Draft's engine: a ball ends in 0, 1, 2, 3, 4, 6 or a wicket by the over, wickets down, how long the
 batter has been in, the league, the ground, the bowling side and the batter, whose record counts by phase and is pulled to what is usual for men who
 bat where he does. Every year is read by a model of earlier years only. From it the runs still to come are worked out exactly for any order.
 
@@ -95,7 +96,24 @@ def mark(T, years):
     return r
 
 
+def after():
+    """Not part of the test. Runs beyond the usual forecast when somebody else was sent in, and what the model thinks the choices were worth."""
+    a, b = TEST
+    T = table(range(a - LEVEL_YEARS, b + 1))
+    u, on = level(T, 'usual', list(range(a, b + 1))), T['year'] >= a
+    e, d = T['y'] - u, T['told'] - T['usual']
+    mean = lambda k: {**sizes(e[k], np.ones(k.sum()), np.unique(T['g'][k], return_inverse=True)[1], (.025, .975)), 'falls': int(k.sum()), 'told': round(float(d[k].mean()), 3)}
+    ch = on & (T['came'] != 0)
+    q = lambda v, p: round(float(np.quantile(v, p)), 2)
+    out = dict(usual_sent=mean(on & (T['came'] == 0)), other_sent=mean(ch), early=mean(ch & (T['balls'] < 90)), late=mean(ch & (T['balls'] >= 90)), better=mean(ch & (d > .5)), worse=mean(ch & (d < -.5)),
+               best_minus_sent={k: q((T['best'] - T['told'])[on], p) for k, p in (('half', .5), ('nine_in_ten', .9), ('ninety_nine', .99))}, best_minus_usual=round(float((T['best'] - T['usual'])[on].mean()), 3))
+    (OUT / 'after.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print(json.dumps(out, indent=1))
+
+
 def main():
+    if '--after' in sys.argv:
+        return after()
     final = '--final' in sys.argv
     f = OUT / 'check.json'
     if final and f.exists():

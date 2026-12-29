@@ -1848,6 +1848,37 @@ python scripts/timeless_check.py --jobs 4 --write                  # about a min
 python -m unittest discover -s scripts -p "test_timeless.py"
 ```
 
+## The batting order: it matters a little, and changing it didn't surely pay
+
+When a wicket falls in a T20, does it matter who comes in? Tried on 29 December 2026. **Part of the test failed, so there is no page and no man is named.**
+
+**The trap.** Men who bat at three are better than men at seven and face different balls, so averages by position prove nothing. We asked at one moment instead: a wicket has just fallen in a first innings, the same men are waiting, and one of them goes in.
+
+**The sum.** `scripts/order_fit.py` refits a ball model of the Draft engine's form for each year, from earlier years only. `scripts/order_core.js` then works out the runs still to come for any order, exactly, ball by ball from the last one back. How far to pull a man's record toward the usual was set on balls of 2018 to 2021: at first the ratings were too bold.
+
+**The test** (`scripts/order_check.py`; the rule was committed before there was a model, and 2022 to 2026 were looked at once). All 17,306 falls of a wicket with at least two men waiting, in 2,845 full first innings of T20Is and 11 leagues:
+
+| | Result | Needed | |
+|---|---|---|---|
+| A. Knowing who came next beats not knowing (typical miss 21.30 runs against 21.32) | the difference is the right size: slope 0.91 (0.37 to 1.44) | .5 to 1.5, and a sure gain | **passed** |
+| B. When it wasn't the usual man (7,138 falls), runs rise or fall as the model says | slope 0.44 (90% range −0.28 to 1.20) | .5 to 1.5, and surely above 0 | **failed** |
+
+On the practice years, 2019 to 2021, both failed: slopes 0.42 and −0.06.
+
+**What we can say:**
+- **Order matters, but not much.** By the model, the man sent in was typically worth 0.8 runs more or less than the average waiting man. An innings misses its forecast by about 21.
+- **Real orders cost little, by the model.** The best man waiting was worth 0.34 runs more than the man sent in, on average. Half the time the gap was under 0.05. In 1 case in 10 it was over a run, in 1 in 100 about three.
+- **Changing the order didn't pay on average.** Sides that sent in someone else made 0.58 runs more than forecast (−0.20 to 1.40), and sides that kept to the usual made 0.79 more (0.09 to 1.50). That comparison came after the look, and captains may change the order for reasons we can't see.
+- **A left and right pair:** Myth Lab had already looked. In T20s it was worth 0.9 runs per 100 balls, and the range includes nothing (−0.4 to 2.2).
+
+**What we can't say:** which men bat in the wrong place, or that a given promotion would pay. Effects under a run are too small to pin down with 7,000 changes. The model also leaves out who is still to bowl, and spin against pace. Chases and ODIs weren't tried. Next try: matches from 2027 on, with the bowlers left to come in the model.
+
+```sh
+python scripts/heavy.py --need 1.8 scripts/order_fit.py 2016 2026      # every fall of a wicket, in .refresh/order
+python scripts/heavy.py scripts/order_check.py                         # the practice years; --final wrote data/order/check.json, --after wrote after.json
+python -m unittest discover -s scripts -p "test_order.py"
+```
+
 ## The Stat Machine
 
 A program writes statistics by the thousand and keeps those that measure something about a player that average, strike rate and the ones already kept don't. A candidate is who (batter or bowler) × what is counted × when (one situation or two) × how (the rate, the rate against the rest of his own balls, a slope, streaks, the spread between his matches). 49,949 were tried on 4.5 million balls.
