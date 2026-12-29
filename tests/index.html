@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Who are the best Test players ever: Every Test batter and bowler since 1877, measured against their own time.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Every Test batter and bowler since 1877, measured against their own time.">
-<link rel="stylesheet" href="../assets/site.css?v=fc5682cc">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
 <script src="../assets/d3.min.js?v=7d28c4f5"></script>
 <script>window.DASH_SOURCES = {"alltime": "../data/tests/alltime_batting.json?v=0ce2c363", "era": "../data/tests/era_par.json?v=11f43dc4", "xphases": "../data/tests/x_phases.json?v=31730155", "alltimebowl": "../data/tests/alltime_bowling.json?v=52b1149e", "ml": "../data/tests/tests_matchlevel.json?v=d333e45c", "ridge": "../data/tests/tests_ridge.json?v=964eb945", "meta": {"url": "../data/tests/tests_meta.json?v=69c70924", "lazy": true}, "hist_careers": {"url": "../data/tests/hist_tests_careers.json?v=c9b58e2c", "lazy": true}, "hist_box": {"url": "../data/tests/hist_tests_box.json?v=e8f5729a", "lazy": true}}; window.DATA_YEARS = {tests: 2026, odi: 2026};</script>
 <script src="../assets/unpack.js?v=1080fd27"></script>
@@ -27,17 +27,21 @@
 <body>
 <nav class="site-nav" aria-label="Main">
   <a class="brand" href="../">Cricket, adjusted</a>
-  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=4e48f182"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=e266d53c" data-pages="../data/page/search.json?v=ef466a15"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
   <details class="nav-more" name="menu" data-on>
     <summary>Players</summary>
     <div>
       <a href="../player/">The Player File <small>What do we know about any man?</small></a>
       <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
       <a href="../tests/" aria-current="page">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/" aria-current="page">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
       <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a></p>
       <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a></p>
       <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
       <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
     </div>
   </details>
   <details class="nav-more" name="menu">
@@ -45,36 +49,49 @@
     <div>
       <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
       <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
       <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
       <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
       <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>Matches</summary>
     <div>
-      <a href="../greatest-matches/">Great matches <small>Which ball decided it?</small></a>
-      <a href="../captains-call/">The captain’s call <small>Declare or bat on? What if it rains?</small></a>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../watch/">Watching a match now?</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../captains-call/">The captain’s call <small>Declare or bat on? Who’d have won the draws?</small></a>
+      <p class="nav-sub"><a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
       <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
       <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>History</summary>
     <div>
       <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
-      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
       <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
       <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
     </div>
   </details>
   <details class="nav-more" name="menu">
     <summary>Games</summary>
     <div>
-      <a href="../mystery/">New every day <small>Who is today’s cricketer? Which is higher?</small></a>
+      <a href="../mystery/">New every day <small>Three quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
       <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
       <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
       <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
     </div>
   </details>
   <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
@@ -521,7 +538,7 @@
           <label>Players <select class="dash-select" id="geo-player-view"><option value="spotlight">Spotlight player</option><option value="comparison">Career comparison</option></select></label>
           <label>Scoring conditions <select class="dash-select" id="geo-difficulty"><option value="">All Tests</option><option value="hard">Hardest third</option><option value="easy">Easiest third</option></select></label>
         </div>
-        <p class="tc-note">Host rows use cricket territories. The UAE is in Asia, and all 31 of Pakistan’s UAE Tests in the export are coded Neutral.</p>
+        <p class="tc-note">Hosts are cricket’s own territories, so the West Indies count as one. The UAE is in Asia, and all 31 of Pakistan’s Tests there count as neutral.</p>
         <p class="tc-note" data-draw="geo_travel_note"></p>
         <div class="tc-controls geo-player-key" id="geo-player-key" aria-label="Players in chart"></div>
         <div class="tc-chart dash-skeleton" id="geo-travel-chart" data-draw="geo_travel"></div>
@@ -737,7 +754,7 @@
       <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">Phase difficulty</h3><span class="tc-badge">Every covered Test</span></header>
       <div class="tc-card" id="phase-card">
         <h3 class="tc-h3">The baseline: how hard each phase is for a top-7 batter</h3>
-        <p class="tc-note">Runs per dismissal for top-seven batters across all covered Tests. The model wraps innings overs at 80. The export has no separate bucket for delayed new balls.</p>
+        <p class="tc-note">Runs per dismissal for top-seven batters across all covered Tests. A new ball is assumed every 80 overs, because the files don’t say when a side took it late.</p>
         <div class="tc-chart tc-short dash-skeleton" id="phase-chart" data-draw="phase_chart" data-source="xphases"></div>
       </div>
     </div>
@@ -750,8 +767,8 @@
       <li><b>Expected model.</b> 909 men's Tests with ball-by-ball records from Cricsheet, up to 21 December 2026 (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–2026.</li>
-      <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
-      <li><b>Team, Role and Style; Career and Ground Stories.</b> No model is refitted for these. <code>scripts/tests_meta.py</code> reads the Cricsheet Tests archive again for each player's batting position and 3rd/4th-innings figures and each Test's ground, adds teams, batting role and bowling style (from <code>data/bowler_styles.csv</code>) to the True Talent file, and writes <code>data/tests/tests_meta.json</code>. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
+      <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail.</li>
+      <li><b>Team, Role and Style; Career and Ground Stories.</b> These add no new model. Each player's batting position, his 3rd and 4th-innings figures and each Test's ground come from the same ball-by-ball files, and his bowling style from ESPNcricinfo. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
       <li>Both scripts are our own.</li>
     </ul>
   </details>
@@ -1963,6 +1980,6 @@ dash.draw('phase_chart', (el) => {
   Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 21 December 2026.
 </footer>
 </main>
-<script src="../assets/more-on-him.js?v=6e5fe637" data-page="tests" data-links="../data/players/links.json?v=b0087517"></script>
+<script src="../assets/more-on-him.js?v=6e5fe637" data-page="tests" data-links="../data/players/links.json?v=81ce4baa"></script>
 </body>
 </html>

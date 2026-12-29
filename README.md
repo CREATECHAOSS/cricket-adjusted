@@ -20,7 +20,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
+- **Against All Odds** (`against-all-odds/`): how likely each innings, spell and match with bat and ball was for the man who had it. The least likely ever by format and era, and any player's own.
+- **The Belt** (`belt/`): cricket's title as in boxing. Beat the holder and it's yours. Every reign in men's Tests, ODIs and T20Is, a slider through time, and any country's reigns.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
+- **One Hundred and Fifty** (`150/`): Test cricket decade by decade since 1877, with one chart that follows the reader, and one match, one man and one number from each.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -148,6 +151,8 @@ Everything comes from `scripts/front.py`: the menu, the tabs, the search box's p
 
 - A man's Test and ODI totals on Career Forecasts and The Lost Years equal his scorecards. Where a page leaves matches out (Match Winners and Cricket Twins count only the twelve full members), it says so beside the number.
 - Nobody has a better chance of a career runs record in The Record Book than in Career Forecasts.
+- **Who is who** is one list, `data/players/who_is_who.json`, read through `scripts/who_is_who.py`. It has the 55 men the scorecards left unnamed; the IDs that held two men, and whose each match really is, with the evidence; those we can't settle, left as one; and the men tied to their scorecards by hand. `cricsheet_io.matches()` and `every_ball.build()` put each match right as it is read. In December 2026 it had 13 IDs with two men's matches: 8 of Cricsheet's in internationals (Asif Ali of Pakistan and of Bahrain), 3 in the leagues, and 2 of our own Afghanistan file's. That file had also made up IDs for 14 Afghans whom the leagues have under their own. Two men stay unsettled: C Smith and Muhammad Farooq.
+- **A new one is caught.** `degrees_data.py` looks through every international and league match each week for an ID that goes back to an earlier country, turns up for a smaller side within two and a half years, or is in two places on one day. `test_who_is_who.py` fails until a person has looked at him and put him in the list.
 - No man is on file twice, and no two are mixed. `link_by_name()` in `cricsheet_io.py` joins the few men exact scorecard lines can't: nine were split in two, such as Gulbadin Naib. `namesakes()` keeps two men apart in tables kept by name: Shahadat Hossain, who bowled for Bangladesh from 2005, and Shahadat Hossain, who bats for them now.
 
 - The Road to the Final is held to the scorecards: every result in its table, and the points. A Test has nearly the same odds there as in The Ledger (within 3.5 points; it lets a side grow stronger as it wins).
@@ -215,9 +220,13 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
 | `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
+| `who_is_who.py` (+ `test_who_is_who.py`) | Nothing: it reads `data/players/who_is_who.json`, the list of who is who, kept by hand |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
+| `odds_data.py`, `odds_model.py`, `odds_page.py` (+ `test_odds.py`, `test_odds.js`) | `data/odds/`: the lists (`page.json`), the test (`check.json`, looked at once), everyone's name (`men.json`) and each man's own least likely days (`men/`, 64 small files). By hand (below) |
+| `belt.py`, `belt_check.py` (+ `test_belt.py`, `test_belt.js`) | `data/belt/page.json`: every reign with the belt, weekly; `belt_check.py` counts it again another way. `added.json`: matches our scorecards lack, by hand |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
+| `one_fifty.py` (+ `test_one_fifty.py`, `test_one_fifty.js`) | `data/one-fifty/page.json`: every word and figure of `150/`. Weekly, about five seconds |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
@@ -728,10 +737,10 @@ python scripts/test_paper.py
 `degrees/` joins any two men by the shortest chain of men who shared a side in a Test, ODI or T20 international. It is counting, not a forecast.
 
 - **The teams.** Scorecards to March 2024 for Tests and ODIs, Cricsheet since, and Cricsheet for T20 internationals, with the Afghanistan matches it withholds. By the official match numbers 7 Tests, 21 ODIs and 557 T20 internationals are missing, mostly between smaller sides. A team is the eleven named, and a substitute who batted or bowled.
-- **One ID per man.** Scorecard and Cricsheet IDs are joined by figures, then by name; seven men are joined by hand. A wrong join is a false bridge between countries, so a man of two countries is split if he goes back to the first, or turns up for a smaller side within two and a half years. Twelve IDs were. Three men who really went back are kept whole.
-- **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,125 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
+- **One ID per man.** Scorecard and Cricsheet IDs are joined by figures, then by name; a few men are joined by hand. A wrong join is a false bridge between countries, so IDs that hold two men are put right from the site's one list (`who_is_who.json`), and any new one is caught.
+- **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,122 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
 - **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
-- **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,125 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
+- **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,122 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
 
 ### Higher or Lower
 
@@ -819,6 +828,43 @@ python scripts/heavy.py --need 1.5 scripts/unfinished.py grid      # the long-ga
 python scripts/heavy.py scripts/unfinished.py practice   # odd years. `final` has been run: don't tune on it
 python scripts/heavy.py scripts/unfinished.py write      # data/unfinished/, by hand. New draws: run stops, then write
 python scripts/test_unfinished.py
+```
+
+### Against All Odds
+
+`against-all-odds/`: how likely each innings, spell and match with bat and ball was for the man who had it, and so the least likely ever. The rule was committed (`4eb2c32c`) before any result, the options settled on even years next (`33a13636`), and the one look at the odd years came after that. The whole rule is at the top of `scripts/odds_model.py`.
+
+**The odds.** An expected score from his record so far (all of it and lately, against what men in his place made at the time), his usual place and that day's, how new he is, the other side's record and the innings of the match. Then the chance of stopping at each score, given that he got there. Then one turn for the far tail, learnt from how earlier years' rare days came out. Every year is read by a model of the years before it. His place that day is the one thing taken from the match itself.
+
+| Odd years, marked once | Days | Ahead of his own average (log score) | Ahead of our spread round that average | 1 in 10: came / due | 1 in 100 | 1 in 1,000 | Checked to | |
+|---|---|---|---|---|---|---|---|---|
+| TEST bat | 45,208 | 0.112 (0.106 to 0.117) | 0.039 (0.036 to 0.042) | 4446 / 4421 | 452 / 442 | 51 / 44 | 1 in 5,000 | **passed** |
+| TEST bowl | 24,330 | 0.105 (0.098 to 0.113) | 0.033 (0.029 to 0.037) | 2397 / 2433 | 210 / 243 | 16 / 24 | 1 in 2,000 | **passed** |
+| TEST both | 14,012 | – | – | 358 / 399 | 132 / 142 | 10 / 15 | 1 in 2,000 | **passed** |
+| ODI bat | 44,320 | 0.088 (0.084 to 0.092) | 0.045 (0.042 to 0.048) | 4423 / 4296 | 518 / 426 | 62 / 42 | 1 in 1,000 | **passed** |
+| ODI bowl | 29,381 | 0.024 (0.022 to 0.027) | 0.012 (0.010 to 0.014) | 2854 / 2938 | 297 / 294 | 32 / 29 | 1 in 5,000 | **passed** |
+| ODI both | 20,458 | – | – | 423 / 478 | 182 / 195 | 28 / 21 | 1 in 5,000 | **passed** |
+| T20I bat | 6,839 | 0.077 (0.067 to 0.087) | 0.040 (0.032 to 0.047) | 617 / 658 | 61 / 65 | 9 / 6 | 1 in 1,000 | **passed** |
+| LEAGUE bat | 47,563 | 0.090 (0.086 to 0.094) | 0.053 (0.050 to 0.056) | 4539 / 4578 | 449 / 454 | 46 / 45 | 1 in 5,000 | **passed** |
+| T20I bowl | 4,918 | 0.009 (0.005 to 0.013) | 0.008 (0.004 to 0.011) | 510 / 492 | 51 / 49 | 5 / 5 | 1 in 500 | **passed** |
+| LEAGUE bowl | 35,898 | 0.010 (0.009 to 0.012) | 0.006 (0.005 to 0.007) | 3609 / 3590 | 361 / 359 | 35 / 36 | 1 in 5,000 | **passed** |
+| T20I both | 2,776 | – | – | 40 / 55 | 22 / 26 | 1 / 2 | – | **failed** |
+| LEAGUE both | 19,560 | – | – | 322 / 403 | 136 / 193 | 14 / 19 | – | **failed** |
+
+All eight batting and bowling parts also held by place in the order and by era, as the rule asked. **Bat and ball in the same match failed in both kinds of T20**: such days came less often than we said (0.70 to 0.86 of what was due at 1 in 10 and 1 in 100), so the page has none.
+
+- **The cap.** The furthest step (100, 200, 500, 1,000, 2,000, 5,000) at which five days were due on the odd years and between half and twice as many came. Nothing rarer is printed. Beyond it the lists run in the model's own order, which nobody has checked, and the page says so.
+- **Where it is weakest.** ODI batting: days called 1 in 100 came 1.22 times as often as they should, just inside the rule, and 1 in 1,000 days 1.46 times. In Test bowling 1 in 1,000 days came 0.66 times as often. So the long odds are right to within a factor of two, no better.
+- **What it doesn't know.** Pitch, toss, weather, the size of the ground, how fast he scored, or who won. Bowling is ranked as figures always are: wickets, then runs.
+- **Who is who.** Made again on 29 December 2026 with `data/players/who_is_who.json`, after the odd years were marked: three men’s split careers joined, two men given back their own few innings. Every verdict, cap and list stayed the same; T20 figures in the table move by one innings at most.
+- **Bat and ball.** Runs and wickets in the match, over the innings he had. Both must be 1 in 5 days or rarer; the two are taken as unrelated.
+- **Coverage.** Odds start once 2,000 innings are behind a format: Tests in 1898, ODIs in 1982, T20s in 2010. T20 internationals are those between full members. The leagues are the IPL and ten others, and share a man's T20 record.
+
+```sh
+python scripts/heavy.py --need 2 scripts/odds_data.py           # raw/ -> .refresh/odds
+python scripts/heavy.py --need 2 scripts/odds_model.py TEST judge      # and ODI, T20. The odd years have been looked at: don't tune on them
+python scripts/heavy.py scripts/odds_page.py                    # data/odds/, by hand; then build.py
+python scripts/test_odds.py
 ```
 
 ### The Turning Points
@@ -1866,7 +1912,7 @@ It is rebuilt by hand, so the page shows its own last day of play.
 
 ### Frozen T20 forecasts
 
-`data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. `meta` has the rule for judging it, the archives' hashes and the code version.
+`data/forecasts/t20_2027.json` holds predictions for the 2027 matches of the 11 leagues, written in December 2026 from the matches played before them: Model B's and the forecasting model's (`t20_global_ridge.py --era-models forecast`). It is never rewritten, and no page reads it. Three men's figures in it hold a few balls by a namesake, found later (`who_is_who.json`): KV Sharma 53 balls batting of 677, RV Uthappa 13 of 4,555, DJ Mitchell 2 batting and 19 bowling. `meta` has the rule for judging it, the archives' hashes and the code version.
 
 ```sh
 python scripts/t20_forecast_freeze.py score --season 2027      # once 2027 matches are in raw/: no refitting, only the frozen file
@@ -1902,7 +1948,7 @@ The Test counterpart of the ODI layer: every men's Test from No. 1 (Melbourne, M
 - **Impact** (runs): batting `runs − outs·A`, bowling `wickets·A − conceded`. **Pitch-Normalized Impact (PNI)** = Impact × 31 / max(A, 16): on a neutral 31-par pitch each out costs 31, each wicket earns 31, and a run is worth 31 / A. The floor holds freak low-scoring Tests to ×1.94. Unlike the Tests page's ball-by-ball single-Test impact (clamped 16–55) there is no ceiling: above 55 a wicket would earn more than 31 (50 for Kumble at Sydney 2004) and road Tests crowded the top of the bowling list.
 - **On the page.** Rankings ends with a fourth group, **All-Time Tests** (`assets/tests-alltime.js`), badged `Box-score · 1877–2026` with a "?" explainer, while True Talent and the full tables are badged `Ball-by-ball · 2001–2026`. A Batting, Bowling or All-Round (total PNI) leaderboard sorts by career PNI, PNI per Test, Match Factor (Avg) or raw average (every column also sorts from its header; click again to reverse), with its own era, team, minimum (Tests or innings) and search filters; a player with ball-by-ball data (2001 on; `hist_tests.py` exports their Cricsheet name as `cs`) can be selected for Player Lab from their row; below it, the Top 25 single-Test performances (combined, batting or bowling). Both default to **Classic Top-8 Test nations** (Tests between Australia, England, India, South Africa, New Zealand, Pakistan, Sri Lanka and West Indies: 2,359 Tests), so mismatches such as Mulder's 367* v Zimbabwe (2025) don't crowd the default lists; unticking it shows every Test. `hist_tests_careers.json` (1.2 MB: careers for both scopes as column tables, and each scope's Top 25 single Tests) is fetched once the group is near and paints the default view on its own; `hist_tests_box.json` (6 MB, one row per player per Test) is fetched only when an era or team filter needs it. The page's match filters don't apply to it. Its "?" explainer shares the page's one popover and opens below, above or beside the button, never over it.
 - **What a scorecard can't see.** PNI measures dominance over the Test's own par, not the match situation: Laxman's 281 at Kolkata (2001) ranks #120 and Lara's 153* at Barbados (1999) #1,607 among Top-8 player-Tests, because the follow-on and the fourth-innings chase are invisible in a box score. Laker's 19/90 (1956) is #1.
-- **Known gaps.** The Kaggle set has no name for 41 Test players (most of them early) and 15 one-day players, 55 men in all. Each was found by his figures: `scripts/unnamed.py` reads the public scorecard of every match we hold for him, and a name counts only if that man alone, on his side, has exactly those runs, wickets and not-outs in all of them (for four who never batted, the bowling line). His career line on Wikipedia then has to agree. All 55 were found; `data/players/named.json` keeps each name with the pages it came from, and nobody still shows as "Unnamed". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
+- **Known gaps.** The Kaggle set has no name for 41 Test players (most of them early) and 15 one-day players, 55 men in all. Each was found by his figures: `scripts/unnamed.py` reads the public scorecard of every match we hold for him, and a name counts only if that man alone, on his side, has exactly those runs, wickets and not-outs in all of them (for four who never batted, the bowling line). His career line on Wikipedia then has to agree. All 55 were found; `data/players/who_is_who.json` keeps each name with the pages it came from, and nobody still shows as "Unnamed". Players who first appear after March 2024 keep a Cricsheet id and Cricsheet's short name.
 
 ```sh
 python scripts/hist_tests.py               # reads data/baselines and raw/tests_json.zip; writes data/tests/hist_tests_*.json and prints the verification report
@@ -1965,6 +2011,24 @@ node scripts/test_today.js
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 
 `scripts/icons.py` draws the site's icon, and `src/404_page.html` is what Cloudflare shows at any missing address, so it uses no other file. Cloudflare (a Worker with static assets) publishes each push to `main` from `/`, with no build command: `wrangler.jsonc` says how, `.assetsignore` lists what stays unpublished, and `SITE` in `build.py` is the address used in the share tags.
+
+## One Hundred and Fifty
+
+`150/` tells 150 years of men's Tests in fifteen decades (Test cricket turns 150 on 15 March 2027). It counts, so there's no model and nothing to test against a baseline. `scripts/one_fifty.py` writes the words as well as the figures. Its rules, at the top of the file, choose everything:
+
+- **What a decade is about:** of eight measures, the one that moved most from the decade before, against how much it usually moves. Never the same one twice running.
+- **The match:** the closest finish. A wicket in hand counts as five runs, which is our choice.
+- **The man:** the most matches won above a stand-in in those years (Match Winners). Nobody twice. Those figures have wide ranges, and there are none for a single decade, so the page says close calls are close.
+- **The number:** the record set then that still stands and is furthest ahead of second place. The kinds of record were chosen by hand after seeing which there were. Losing runs and hundreds in a series were left out: the first because it only marks a weak side, the second because one more than four counts as a big lead.
+- **Best batter:** 30 innings in the decade, or 20 before 1950, when there were few Tests.
+
+**Thin scorecards.** The balls a batter faced are missing for most innings before 1950, and there are no minutes at all, so nothing uses either. Balls bowled are there for every Test. The page says what changed and never why.
+
+**The look ahead** is one forecast of The Record Book's, which passed its test. If the record falls, or no forecast that passed fits, the section goes away by itself.
+
+`scripts/test_one_fifty.py` shares no code with it. It reads back every sentence, counts it again from the scorecards, looks for each record afresh and checks that the rules chose what they say they choose. A sentence it can't read is a failure.
+
+A reader's birth year stays in the box: it isn't saved and isn't put in the address.
 
 ## Posters
 
@@ -2042,6 +2106,36 @@ On the practice years, 2019 to 2021, both failed: slopes 0.42 and −0.06.
 python scripts/heavy.py --need 1.8 scripts/order_fit.py 2016 2026      # every fall of a wicket, in .refresh/order
 python scripts/heavy.py scripts/order_check.py                         # the practice years; --final wrote data/order/check.json, --after wrote after.json
 python -m unittest discover -s scripts -p "test_order.py"
+```
+
+## The Belt
+
+`belt/`: whoever won the first match took the belt, and it changes hands when the holder loses. The rule was committed (`883a474e`) before the count and is at the top of `scripts/belt.py`: a draw, a tie or no result keeps the belt, even if a Super Over followed; a match counts on the day it ends; World XIs are out. It's counting, so there is no model and no forecast.
+
+**On 29 December 2026** England hold it in Tests (since 20 December) and ODIs (since 15 November), and Ireland in T20Is (since 26 June, when they beat India for the first time).
+
+- **Longest:** South Africa held the Test belt from January 1967 to April 1992, 9,220 days. They were banned from 1970, so nobody could play them for it. No ODI reign has passed 834 days, or T20I reign 480.
+- **Surprises** are counts, not ratings: the winner that had met the holder most often without a win. India in 1952 (14 Tests against England), Zimbabwe in 1999 (7 ODIs against South Africa) and Zimbabwe in 2021 (14 T20Is against Pakistan).
+- **World champions:** Australia, T20 champions in 2021, are the only ones who never held the belt while champions.
+
+**Missing matches.** One missing defeat would change everything after it, but every official match has a number, so gaps can be seen. The frozen scorecards have every Test to No. 2537 and ODI to No. 4745. After that, and for all T20Is, Cricsheet lacks some, mostly Afghanistan's, which it withholds. On 29 December 2026 we read Wikipedia's season lists, which number each match, and looked for every missing number. Those found are in `data/belt/added.json` with their results.
+
+- Tests and ODIs: every number is accounted for.
+- T20Is: 387 numbers still have no result here, nearly all between smaller nations. The holder played in only two of the matches we lacked, against Afghanistan in 2012 and 2013, and won both. A third, Ireland v Germany on 27 July 2023, was washed out without a ball. The season lists leave out some small tournaments, so for Scotland's reign from July 2023 to March 2024 we rely on finding no sign of a match.
+- **So no reign is known to hang on a gap.** If a later number is missing during the present holder's reign, the page says so by itself. Then look the match up and add it to `added.json`.
+
+**Super Overs.** If they moved the belt, the T20I path would differ from 28 February 2010 but come back, and Ireland would hold it today all the same. Nothing changes in ODIs.
+
+**Two programs.** `belt.py` walks through the matches. `belt_check.py` shares no code with it and jumps from each holder to its next defeat. They agree on all 648 reigns, and the weekly refresh stops if they don't.
+
+**A belt for batters was tried and dropped.** The rule: outscore the holder from the other side in the same Test and it's yours. It had 542 holders, 470 of them lost it the next time they played, and nine last played while holding it, which needs a second rule. Who held it said little about who was best.
+
+**What it isn't:** the World Test Championship, a World Cup or the ICC rankings. The next defence is shown for Tests only, from the Championship fixtures in `data/wtc/cycles.json`.
+
+```sh
+python scripts/belt.py             # data/belt/page.json and the home picture; seconds
+python scripts/belt_check.py       # the second count
+python scripts/test_belt.py
 ```
 
 ## The Stat Machine

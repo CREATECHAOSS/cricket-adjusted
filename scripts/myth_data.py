@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from cricsheet_io import FULL_MEMBERS
+from who_is_who import right_ids
 from every_ball import COLS, FILES, GROUPS, LEAGUES, expected, load, root
 from venues import CITY_COUNTRY
 
@@ -59,7 +60,7 @@ def cricsheet():
         fmt = FMT[comp]
         with zipfile.ZipFile(path) as z:
             for name in sorted(n for n in z.namelist() if n.endswith('.json')):
-                d = json.loads(z.read(name))
+                d = right_ids(json.loads(z.read(name)))
                 i, mid = d['info'], name[:-5]
                 t = i['teams']
                 if i.get('gender') != 'male' or len(t) != 2 or (comp == 'TEST' and i.get('match_type') != 'Test'):

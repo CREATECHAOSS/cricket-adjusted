@@ -88,7 +88,7 @@ const out = {
   kohli: [line(C.chain(w, kohli, don, false)), line(C.chain(w, kohli, don, true))], mates: centre(T, false), opp: centre(O, true),
   bare: {men: X.big, top: X.rank.slice(0, 5).map(row(X))}, don: [toDon(false), toDon(true)],
   oldest: oldest.slice(0, 8).map(([p, q]) => ({...man(p), q: man(q), ...match(C.met(w, p, q)[0].match)})), back: [back(false), back(true)], hinges: hinges(),
-  split: report.SPLIT, two: report.TWO_COUNTRIES.length,
+  split: report.SPLIT, new: report.NEW, two: report.TWO_COUNTRIES.length,
 };
 fs.writeFileSync(at('data/degrees/page.json'), JSON.stringify(out).replace(/,"(?=[a-z]+":[[{])/g, ',\n"') + '\n');
 fs.writeFileSync(at('.refresh/degrees/far.json'), JSON.stringify({mates: [[...T.sum], [...T.most], [...T.n]], opp: [[...O.sum], [...O.most], [...O.n]], bare: [[...X.sum], [...X.most], [...X.n]],

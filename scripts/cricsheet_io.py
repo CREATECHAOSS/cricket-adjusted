@@ -1,16 +1,19 @@
 """Read Cricsheet match JSON from an extracted folder or straight from the downloaded ZIP archive.
 
-Two things every white-ball script shares live here so they cannot drift apart:
+Three things every white-ball script shares live here so they cannot drift apart:
 
 * `eligible(info, fmt)`: which men's matches the white-ball models use. IPL: all. T20Is and ODIs: both sides ICC full members,
   or any match of an ICC (men's) World Cup, whoever played.
 * `matches(src)`: for a ZIP it also reads the ZIP's twin in a `supplemental` folder beside it (written by
   `load_supplemental.py`: the Afghanistan internationals Cricsheet withholds), so every script sees the same matches.
+* `matches()` also gives each man his own ID where Cricsheet, or our Afghanistan file, has mixed two men (who_is_who.py).
 """
 import glob
 import json
 from pathlib import Path
 from zipfile import ZipFile
+
+from who_is_who import load as who_is_who, right_ids
 
 FULL_MEMBERS = {'Afghanistan', 'Australia', 'Bangladesh', 'England', 'India', 'Ireland', 'New Zealand', 'Pakistan',
                 'South Africa', 'Sri Lanka', 'West Indies', 'Zimbabwe'}
@@ -36,7 +39,7 @@ def eligible(info, fmt):
 def _zip_matches(path):
     with ZipFile(path) as archive:
         for name in sorted(n for n in archive.namelist() if n.endswith('.json')):
-            yield Path(name).stem, json.loads(archive.read(name))
+            yield Path(name).stem, right_ids(json.loads(archive.read(name)))
 
 
 def matches(src, supplemental=True):
@@ -51,13 +54,12 @@ def matches(src, supplemental=True):
         return
     for path in sorted(glob.glob(src + '/*.json')):
         with open(path, encoding='utf-8') as source:
-            yield Path(path).stem, json.load(source)
+            yield Path(path).stem, right_ids(json.load(source))
 
 
 def named():
     """{scorecard id: name} for the men Kaggle's list of players leaves out (scripts/unnamed.py found them by their figures)."""
-    f = Path(__file__).resolve().parent.parent / 'data' / 'players' / 'named.json'
-    return {f'k:{i}': m['name'] for i, m in json.loads(f.read_text(encoding='utf-8')).items()}
+    return {f'k:{i}': m['name'] for i, m in who_is_who()['named'].items()}
 
 
 def link_by_name(link, K, C, knames, cnames, pairs, days, gap=8):

@@ -15,6 +15,8 @@ assert(!hits('kohli v tendulkar').some((h) => h.u === 'player/#virat-kohli+virat
 // a page or a topic
 for (const [t, u] of [['draws', 'long-game/'], ['World Cup', 'world-cup/'], ['rain', 'rain/'], ['bunnies', 'rivalry/'], ['the draft', 'draft/'], ['echoes', 'echoes/'], ['dls', 'rain/'], ['myths', 'myths/'], ['museum', 'museum/'], ['how it works', 'nerds/'], ['wtc final', 'wtc/'], ['auction', 'draft/']]) assert.equal(first(t), u, `${t}: ${first(t)}`);
 has('draws', 'captains-call/'); has('ground', 'grounds/'); has('world cup 2027', 'world-cup/');
+// the tabs' short names, and words a newcomer would try
+for (const [t, u] of [['tests, over by over', 'long-game/'], ['drawn tests', 'unfinished/'], ['newcomers', 'scout/'], ['rain targets', 'rain/'], ['your way', 'greatest/'], ['in other formats', 'one-cricket/'], ['pick a side', 'selection/'], ['declarations', 'captains-call/'], ['games', 'draft/'], ['rankings', 'tests/'], ['best batsman', 'tests/'], ['birthday', 'today/'], ['6 degrees', 'degrees/'], ['win probability', 'long-game/'], ['simulator', 'timeless/'], ['allrounder', 'wins/'], ['umpires', 'nerds/']]) has(t, u);
 // a question goes to Ask Cricket, word for word
 for (const t of ['most runs in world cups', 'who has the best average in Australia?', 'Kohli against left-arm spin in ODI chases', 'highest strike rate in the IPL since 2020']) assert.equal(first(t), `ask/#q=${encodeURIComponent(t)}`, `${t}: ${first(t)}`);
 // and asking is always on offer, once; nothing breaks on odd input

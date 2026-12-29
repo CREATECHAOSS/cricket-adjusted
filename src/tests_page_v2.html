@@ -433,7 +433,7 @@
           <label>Players <select class="dash-select" id="geo-player-view"><option value="spotlight">Spotlight player</option><option value="comparison">Career comparison</option></select></label>
           <label>Scoring conditions <select class="dash-select" id="geo-difficulty"><option value="">All Tests</option><option value="hard">Hardest third</option><option value="easy">Easiest third</option></select></label>
         </div>
-        <p class="tc-note">Host rows use cricket territories. The UAE is in Asia, and all 31 of Pakistan’s UAE Tests in the export are coded Neutral.</p>
+        <p class="tc-note">Hosts are cricket’s own territories, so the West Indies count as one. The UAE is in Asia, and all 31 of Pakistan’s Tests there count as neutral.</p>
         <p class="tc-note" data-draw="geo_travel_note"></p>
         <div class="tc-controls geo-player-key" id="geo-player-key" aria-label="Players in chart"></div>
         <div class="tc-chart dash-skeleton" id="geo-travel-chart" data-draw="geo_travel"></div>
@@ -649,7 +649,7 @@
       <header class="tc-group-head"><span class="tc-group-num">04</span><h3 class="tc-group-title">Phase difficulty</h3><span class="tc-badge">Every covered Test</span></header>
       <div class="tc-card" id="phase-card">
         <h3 class="tc-h3">The baseline: how hard each phase is for a top-7 batter</h3>
-        <p class="tc-note">Runs per dismissal for top-seven batters across all covered Tests. The model wraps innings overs at 80. The export has no separate bucket for delayed new balls.</p>
+        <p class="tc-note">Runs per dismissal for top-seven batters across all covered Tests. A new ball is assumed every 80 overs, because the files don’t say when a side took it late.</p>
         <div class="tc-chart tc-short dash-skeleton" id="phase-chart" data-draw="phase_chart" data-source="xphases"></div>
       </div>
     </div>
@@ -662,8 +662,8 @@
       <li><b>Expected model.</b> {{tests.n}} men's Tests with ball-by-ball records from Cricsheet, up to {{tests.through}} (well covered from 2006, patchy for 2001–05, so earlier careers are only partly in it). Every ball gets an expected dismissal chance and expected runs: a phase rate (innings × modelled ball age × top-7 or tail) times a match effect times an opponent factor (the bowler, or for bowlers the batter), fitted together and shrunk toward average so small samples stay modest.</li>
       <li><b>What it can't see.</b> No line, length, swing or seam data is public, so this is "average player on the same balls in the same match", not true ball-tracking xR/xW like CricViz's. Dropped catches and DRS luck are not removed.</li>
       <li><b>Match factor.</b> Batters: own average ÷ the average of every other top-7 batter in the same Tests. Bowlers: everyone else's bowling average in the same Tests ÷ their own. Built from the ball-by-ball Tests, so it covers the available Tests from 2001–{{tests.year}}.</li>
-      <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail. Made by <code>scripts/ridge_model.py</code>.</li>
-      <li><b>Team, Role and Style; Career and Ground Stories.</b> No model is refitted for these. <code>scripts/tests_meta.py</code> reads the Cricsheet Tests archive again for each player's batting position and 3rd/4th-innings figures and each Test's ground, adds teams, batting role and bowling style (from <code>data/bowler_styles.csv</code>) to the True Talent file, and writes <code>data/tests/tests_meta.json</code>. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
+      <li><b>True Talent.</b> Every legal ball since 2001 is rated twice, once for runs off the bat and once for the chance of a wicket, allowing for the batter, the bowler, the match, the host country, home advantage, the era, the innings, the age of the ball, and whether pace or spin suits that country. Short careers are pulled toward the average for their role, so a hot streak can't top the list on its own. The realistic ranges widen when we've seen fewer balls. The Metric guide's "Under the hood" note has the statistical detail.</li>
+      <li><b>Team, Role and Style; Career and Ground Stories.</b> These add no new model. Each player's batting position, his 3rd and 4th-innings figures and each Test's ground come from the same ball-by-ball files, and his bowling style from ESPNcricinfo. Career stories and Ground Stories add up the same per-player, per-Test rows as the tables. A career story's peak, slump and comeback are the strongest stretches by Bat+ or Bowl+ set against the player's own career level, with the luck check reshuffling the same Tests 200 times; its 3rd–4th innings averages are raw.</li>
       <li>Both scripts and their inputs are in Sources beside the page.</li>
     </ul>
   </details>
