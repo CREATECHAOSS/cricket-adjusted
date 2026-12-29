@@ -129,7 +129,7 @@
   }
 
   function chart() {
-    const box = $('chart'), W = Math.max(300, box.clientWidth), small = W < 560, H = small ? 330 : 430, R = small ? 92 : 170, Lf = 56, T = 14, B = 30;
+    const box = $('chart'), W = Math.max(300, box.clientWidth), small = W < 560, H = small ? 330 : 430, R = small ? 108 : 170, Lf = 56, T = 14, B = 30;
     const inside = world.filter((p) => p[0] >= lo && p[0] <= hi), before = total(world, lo);
     if (world.length && before !== null) inside.unshift([lo, before]);
     const max = Math.max(5, ...lines.filter((q) => q.length).map((q) => q[q.length - 1][1]), ...inside.map((p) => p[1])) * 1.03;
