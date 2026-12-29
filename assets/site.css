@@ -110,6 +110,7 @@ b.dash-skeleton { display: inline-block; min-width: 3.5em; }
 .hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; z-index: -2; }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 62% 74% at 20% 26%, rgb(7 12 34 / .8), rgb(7 12 34 / .66) 55%, rgb(7 12 34 / 0)), linear-gradient(180deg, rgb(7 12 34 / .5), rgb(7 12 34 / .2) 48%, rgb(7 12 34 / 0) 72%); }
 @media (max-width: 700px) { .hero::after { background: linear-gradient(180deg, rgb(7 12 34 / .74), rgb(7 12 34 / .7) 36%, rgb(7 12 34 / .25) 56%, rgb(7 12 34 / 0) 74%); } }
+@media (max-width: 700px) { .hero { height: clamp(460px, 61vh, 640px); } }      /* so the first finding and its number show without scrolling */
 .hero-text { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 6vh, 64px) 20px 0; }
 .hero h1 { margin: 0 0 12px; font: 400 clamp(40px, 7vw, 82px)/1 var(--font-anthropic-serif); letter-spacing: -.02em; }
 .hero p { margin: 0; max-width: 33em; font-size: clamp(16px, 1.6vw, 19px); line-height: 1.5; text-wrap: pretty; text-shadow: 0 1px 3px rgb(7 12 34 / .8), 0 0 14px rgb(7 12 34 / .8); }
