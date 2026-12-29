@@ -54,7 +54,7 @@
   let D, F, R;
   const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
   const cell = (main, small) => { const e = document.createDocumentFragment(); e.append(main); if (small) e.append(el('small', small)); return e; };
-  const row = (cells) => { const tr = document.createElement('tr'); cells.forEach((c, i) => { const td = el(i ? 'td' : 'th', c instanceof Node ? '' : c, typeof c === 'number' || /^\d/.test(c) || c === '–' ? 'is-n' : ''); if (!i) td.scope = 'row'; if (c instanceof Node) td.append(c); tr.append(td); }); return tr; };
+  const row = (cells) => { const tr = document.createElement('tr'); cells.forEach((c, i) => { const td = el(i ? 'td' : 'th', c instanceof Node ? '' : c, typeof c === 'number' || (/^\d/.test(c) && !/[A-Z][a-z]+ \d{4}$/.test(c)) || c === '–' ? 'is-n' : ''); if (!i) td.scope = 'row'; if (c instanceof Node) td.append(c); tr.append(td); }); return tr; };
   const head = (id, names) => { const tr = document.createElement('tr'); names.forEach(([n, num]) => { const th = el('th', n, num ? 'is-n' : ''); th.scope = 'col'; tr.append(th); }); $(id).replaceChildren(tr); };
   const nil = (n, text) => { const tr = document.createElement('tr'), td = el('td', text); td.colSpan = n; tr.append(td); return tr; };
   const chips = (id, list, now, set) => $(id).replaceChildren(...list.map(([k, n]) => { const b = el('button', n); b.type = 'button'; b.setAttribute('aria-pressed', String(k === now)); b.onclick = () => { set(k); const x = [...$(id).children][list.findIndex((y) => y[0] === k)]; if (x) x.focus(); }; return b; }));
