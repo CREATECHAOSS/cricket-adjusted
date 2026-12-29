@@ -1724,7 +1724,7 @@ When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the c
 | Beat the Model (T20s part-way), The Turning Points, The Monday Paper's match of the week | The Greatest Matches | No, for the same reason. The Turning Points and the paper only rank moments and matches |
 | Change One Ball | The Draft's ball-by-ball engine | Not this fault, but it leans 2 points towards the side batting first, and its page says so |
 | The Draft, The Last Over, Defend It | the same engine, playing its own made-up balls | No. The game it gives odds on is its own |
-| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side's chance. Its lean in recent chases hasn't been checked |
+| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side’s chance. Checked: no lean found (see White-ball) |
 | Perfect Innings | never published | Nothing to change |
 
 ```sh
