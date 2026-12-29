@@ -1680,6 +1680,20 @@ When a T20 loses overs, `scripts/rain_rule.py` sets the target that leaves the c
 - **DLS is a rebuild.** Its current numbers aren't public. `rain_dl.py` works them back from 74 real T20 targets (and the ODI ones) since 2015; 37 of 47 stopped chases land within two runs.
 - **Where the gain comes from** (`rain_why.py`, looked at afterwards): D/L starts every chase level, ours starts a chase of 220 behind. In chases of 165 to 182 ours names the leader no better than DLS. Its shortened targets were fairer at every size.
 - **Wickets** look slightly cheaper than before 2015, but the ranges overlap.
+- **A side's chance is no longer shown** (29 December 2026). Checked ball by ball for The Second Screen, chasers won 1.7 to 4.7 points in 100 more often than this rule said, except with 12 to 4 balls left. The page and its card on the home page now give targets, runs, who is ahead and how far a target moved the chance.
+
+**Who else shows T20 chances, and are they affected?** Only what is worked out by `rain_rule.py` from earlier seasons reads low.
+
+| Page | Where its T20 chances come from | Affected? |
+|---|---|---|
+| The Rain Rule | this rule | **Yes: the chances are taken off.** Its own claims stand: who leads, how far a target moves things and first-innings totals were each tested directly. A fair target compares the rule with itself, so most of a steady lean cancels, but it hasn't been shown that all of it does |
+| The Second Screen | this rule | Already hidden where they failed |
+| The Greatest Matches | the same formula, refitted on other matches of the years around each one | No. On 2022–26 chasers won 0.2 points less often than said over every ball (−2.1 to 1.7) and 1.3 more in the last five overs (−0.2 to 2.7). It tells what happened and forecasts nothing |
+| Beat the Model (T20s part-way), The Turning Points, The Monday Paper's match of the week | The Greatest Matches | No, for the same reason. The Turning Points and the paper only rank moments and matches |
+| Change One Ball | The Draft's ball-by-ball engine | Not this fault, but it leans 2 points towards the side batting first, and its page says so |
+| The Draft, The Last Over, Defend It | the same engine, playing its own made-up balls | No. The game it gives odds on is its own |
+| White-ball's Wins Added | a separate model (`wb_wpa.py`) | Not this rule. It shares out credit and shows no side's chance. Its lean in recent chases hasn't been checked |
+| Perfect Innings | never published | Nothing to change |
 
 ```sh
 python scripts/heavy.py scripts/rain_data.py WORK

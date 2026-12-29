@@ -357,7 +357,7 @@ def results():
     out.append(dict(page='careers', say=f'{name} {verb} pass {world[2]}.', big=pc(odds), what=f'is his chance of going past {world[3]:,} Test runs. He has {runs:,}.', sure=f'Four times in five he finishes on {near(end[0])} to {near(end[4])}.'))
     # The Rain Rule
     r = max((m for m in read('rain/rain')['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
-    out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{pc(r["before"])} to {pc(r["chance"])}', what=f'was how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
+    out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{100 * abs(r["chance"] - r["before"]):.0f} points', what=f'in 100 is how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
     first = ['careers', 'turning', 'rain', 'rivalry', 'selection', 'collapse']      # a name everybody knows goes first: on a phone it's the one that shows without scrolling
     return sorted(out, key=lambda r: first.index(r['page']))
 

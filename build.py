@@ -71,7 +71,7 @@ def facts():
     out['records'] = dict(last=b['last'], freak=str(round(100 * k['freak'])))                     # rebuilt by hand
     r = json.load(open('data/rain/rain.json', encoding='utf-8'))
     x = max((m for m in r['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
-    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], before=f"{100 * x['before']:.0f}", after=f"{100 * x['chance']:.0f}")
+    out['rain'] = dict(last=r['last'], chases=r['seen']['chases'], side=x['second'], when=x["date"][:4], way='up' if x['chance'] > x['before'] else 'down', points=f"{100 * abs(x['chance'] - x['before']):.0f}")
     out['player'] = dict(last=max(out[k]['last'] for k in ('tests', 'white_ball')), men=sum(1 for _ in open('data/player/index.json', encoding='utf-8')))
     a, t = (json.load(open(f'data/ask/{k}.json', encoding='utf-8')) for k in ('words', 'test'))
     end = max(s[1] for s in a['span']['balls'].values())
