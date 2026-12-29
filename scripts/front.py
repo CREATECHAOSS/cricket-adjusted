@@ -89,6 +89,7 @@ PAGES = {
                   'data/home/selection.svg', 'What each man in ten IPL sides adds over the next man: most dots sit close to nothing', 'selection'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
     'higher': ('Games', 'Higher or Lower', 'Which is higher?', '', None, '', 'higher'),
+    'degrees': ('Games', 'Six Degrees of Bradman', 'Who played with who played with Bradman?', '', None, '', 'degrees'),
     'eternal': ('Games', 'The Eternal Cup', 'Who wins a World Cup of every era?', 'The 32 greatest one-day sides in one knockout. Follow a side or predict every match, then play it.',
                 'data/home/eternal.svg', 'A knockout of 32 sides narrowing to one winner', 'eternal'),
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
@@ -117,7 +118,7 @@ DOORS = [
     ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'),)),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
-    ('Games', 'New every day', 'Who is today’s cricketer? Which is higher?', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'))),
+    ('Games', 'New every day', 'Who is today’s cricketer? Which is higher?', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
     ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
     ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
     ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'), ('eternal', 'The Eternal Cup'))),
@@ -136,7 +137,7 @@ TOPICS = {
     'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'unfinished': 'unfinished business, draws, drawn tests, draw, escapes, last pair, old trafford 2005, cardiff 2009, timeless', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
     'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
     'myths': 'myths, myth lab, sayings, commentators, clichés, toss, momentum', 'collapse': 'collapses, momentum, luck, panic', 'stat-machine': 'stat machine, luck, new stats', 'sides': 'greatest sides, best teams, best sides, great teams, invincibles, west indies 1980s',
-    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
+    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'degrees': 'six degrees, bradman number, teammates, played with, connection, chain, daily game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
     'last-over': 'last over, over of the day, batting game, game, 3d', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game', 'timeless': 'timeless test, simulate, play a test, game', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed',
 }
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
@@ -201,7 +202,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
     'stat-machine': ('myths', 'wins'), 'leagues': ('one-cricket', 'draft'), 'lost-years': ('careers', 'sides'), 'sides': ('eternal', 'timeless'), 'museum': ('lost-years', 'galaxy'), 'galaxy': ('twins', 'wins'), 'globe': ('grounds', 'tests'), 'grounds': ('globe', 'leagues'), 'world-cup': ('wtc', 'careers'),
-    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
+    'twins': ('wins', 'galaxy'), 'skyline': ('replay', 'last-over'), 'last-over': ('replay', 'getting-in'), 'draft': ('leagues', 'selection'), 'selection': ('selectors', 'draft'), 'mystery': ('higher', 'degrees'), 'degrees': ('mystery', 'galaxy'), 'higher': ('mystery', 'myths'), 'timeless': ('eternal', 'sides'), 'replay': ('skyline', 'long-game'), 'player': ('wins', 'twins')}
 MEN = 'wins careers tests white-ball one-cricket getting-in selectors twins lost-years scout'.split()          # pages about one player: assets/more-on-him.js links them
 
 

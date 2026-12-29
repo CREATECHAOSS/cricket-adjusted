@@ -41,6 +41,7 @@ CARDS = {
     'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
     'beat': ('beat/', 'Can you beat our forecasts?', 'Call real matches and find out how good your hunches are.', '1 • W 6 • 4'),
     'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.', '• W • 4 • 6'),
+    'degrees': ('degrees/', 'Who played with who played with Bradman?', 'Any two international cricketers, joined by the men they shared a side with.', '1 2 3 4 5 6'),
     'higher': ('higher/', 'Which is higher?', 'Two cricket facts, ten questions a day. One miss ends the run.', '• 4 6 1 6 W'),
     'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py
