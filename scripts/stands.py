@@ -227,7 +227,7 @@ def everything():
 
 def who(d, names):
     """The men in the order they first batted with somebody: [name, address, side, first year, last year, short name, on The Player File, stands], and {ID: place}"""
-    known, _ = player_links.people()
+    known = player_links.by_id()
     long = pd.concat([d[[x, 'team', 'date']].set_axis(['id', 'team', 'date'], axis=1) for x in 'ab']).sort_index(kind='stable')
     first = {p: i for i, p in enumerate(dict.fromkeys(x for ab in zip(d.a, d.b) for x in ab))}
     g = long.groupby('id')

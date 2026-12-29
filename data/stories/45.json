@@ -8,5 +8,5 @@
 "ian-ward":{"m":["TEST","bat"],"t":{"bat":{"TEST":[5,129,8,28.2,-19.7]}},"d":{"bat":["TEST","2001-05-17","Pakistan","Lord's","39","won"]},"y":[[2001,5,-19.7]]},
 "jonathan-millmow":{"m":["ODI","bowl"],"t":{"bowl":{"ODI":[5,232,4,null,-10.9]}},"d":{"bowl":["ODI","1990-04-28","Bangladesh","Sharjah Cricket Association Stadium","2/41",null]},"y":[[1990,5,-10.9]]},
 "louis-tancred":{"m":["TEST","bat"],"t":{"bat":{"TEST":[14,530,25,21.6,-5.1]}},"r":["1902-10-11","1913-12-26",33,49,["Jack Hobbs","Warren Bardsley"]],"d":{"bat":["TEST","1906-03-06","England","Old Wanderers","28 & 18*","won"]},"g":["1907-07-29","1912-07-08",13],"y":[[1902,3,0.9],[1906,5,2.7],[1907,1,-45.9],[1912,4,-5.2],[1913,1,-21.0]],"w":{"p":1,"c":3}},
-"theo-van-woerkom":{"m":["ODI","bowl"],"t":{"bowl":{"ODI":[4,176,5,null,-4.3]}},"d":{"bowl":["ODI","2024-03-07","Afghanistan","Sharjah Cricket Stadium","3/55",null]},"y":[[2023,2,-11.8],[2024,2,3.1]]},
+"theo-van-woerkom":{"m":["ODI","bowl"],"t":{"bowl":{"ODI":[4,176,5,null,-4.3]}},"d":{"bowl":["ODI","2024-03-07","Afghanistan","Sharjah Cricket Stadium","3/55",null]},"y":[[2023,2,-11.8],[2024,2,3.1]],"w":{"b":"Spin"}},
 "vivek-razdan":{"m":["TEST","bowl"],"t":{"bowl":{"TEST":[2,141,5,33.2,17.5]}},"d":{"bowl":["TEST","1989-12-09","Pakistan","Jinnah Stadium","5/79","drew"]},"y":[[1989,2,17.5]]}}

@@ -5,6 +5,7 @@
     unsettled    IDs that may be two men, where what we hold can't say. They are left as one
     one_man      IDs that look like two men and are one
     scorecards   {Cricsheet ID: scorecard ID} for men whose figures alone don't join them
+    alone        made-up IDs of our Afghanistan files (x and seven letters) that somebody has looked at and that need no entry above
     names        {ID: one name} for men the source calls two things, such as Yousuf Youhana, who became Mohammad Yousuf
     also         {name in the ball-by-ball: the site's ID} for men whose scorecards have another name (MG Bevan, Michael Bevan)
 

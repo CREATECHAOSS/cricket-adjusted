@@ -182,7 +182,8 @@ def totals(men):
     for m in read('white-ball/hist_odi_careers')['rows']:
         out[m['id']]['ODI'] = [m['matches'], m['first'], m['last'], m.get('runs') or 0, m.get('avg'), m.get('wkts') or 0, m.get('bowl_avg')]
     tidy = lambda v: round(v, 2) if isinstance(v, float) else v
-    return {k: {f: [tidy(v) for v in r] for f, r in x.items()} for k, x in out.items() if k in men}
+    tied = player_links.ties(men)                          # his scorecards may have him under another ID
+    return {tied.get(k, k): {f: [tidy(v) for v in r] for f, r in x.items()} for k, x in out.items() if tied.get(k, k) in men}
 
 
 def build():
