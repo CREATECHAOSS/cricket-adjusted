@@ -2378,6 +2378,36 @@ python scripts/heavy.py scripts/wins_data.py                # every man's match,
 python scripts/heavy.py --need 1 scripts/how_soon.py dev    # rehearsals on building careers; then ends, final, facts
 ```
 
+## Without Him: which results would change with one man taken out? We can't say surely enough
+
+Take one player out of history, put an ordinary man of his time, country and role in his place, and see which matches and trophies change. `scripts/without.py` tried it on 29 December 2026, with the rule committed before any forecast. It failed in Tests, ODIs and T20Is, so there is no page, and we quote no "without him" results for anybody.
+
+**The idea.** No new rating. A man's worth is Match Winners' figure from the matches he had already played, against his own side's earlier stand-ins. Before trusting that for matches he did play, we asked if it works where a regular really was missing.
+
+**The test.** A regular had played at least 7 of his side's last 10 and came back within its next 10. The odds, moved by the worth of the men missing on both sides, had to beat the same odds left alone ("no change") and a plain Elo. The gain over "no change" had to be clear, and results had to drop by about what was promised. Choices were made on odd years; even years were opened once.
+
+| Even years | Matches | Moved by the missing men | No change | Plain Elo | Gain over no change (90% range) | Real drop for each 1 promised (90% range) | |
+|---|---|---|---|---|---|---|---|
+| Tests, 1900–2026 | 1,164 | 997.5 | 998.7 | 1,004.4 | +1.2 (−1.4 to +3.7) | 0.93 (0.09 to 1.80) | failed: gain not clear |
+| ODIs, 1976–2026 | 1,810 | 610.8 | 609.6 | 614.9 | −1.2 (−3.4 to +1.1) | 0.08 (−0.69 to 0.83) | failed |
+| T20Is, 2008–2026 | 546 | 637.6 | 639.3 | 637.2 | +1.7 (−1.0 to +4.4) | 1.41 (0.02 to 2.97) | failed: gain not clear, and behind Elo |
+
+Log loss and gains are in thousandths; lower log loss is better. Test figures include the chance of a draw.
+
+- **Tests came closest.** Sides dropped by about what we promised. But the gain in the forecast could be luck, and the rule asked for more.
+- **ODIs were a surprise.** On odd years the drop was 1.14 (0.41 to 1.86); on even years there was nothing to see. Match Winners' own check, which compares sides with themselves over all years, found 0.71 (0.36 to 1.06). It asks a different question and still stands, but the two don't sit easily together.
+- **It was a hard test to pass.** Worked out afterwards: the missing men moved a side's chance by about 2 points in 100 on average, and never by more than 13. Had every figure been exactly right, the gain to expect was 1.3 in Tests, 1.5 in ODIs and 0.9 in T20Is, with luck of 1.5, 1.3 and 1.9 on top. So this is "not shown", not "shown to be wrong". It also means more matches of the same kind won't settle it soon.
+- **What it says about the big idea.** If one man moves a match by a few points in 100, hardly any single result can be called his. Match Winners' totals over a career are the fairer way to say it.
+- **What was tried on odd years.** Stand-ins from all sides did worse in all three formats, and so did half and half. Trusting short records less did better, and was used.
+- **The method can find a drop.** On made-up matches where missing men cost exactly what is promised, it passes; where they cost nothing, it doesn't (`test_without.py`).
+
+```sh
+python scripts/heavy.py scripts/wins_data.py          # if .refresh/wins is empty
+python scripts/heavy.py scripts/without.py practice   # odd years, half a minute
+python scripts/heavy.py scripts/without.py final      # even years; it refuses a second look on the same computer
+python scripts/heavy.py scripts/without.py write      # data/without/check.json
+```
+
 ## Deserved: cricket's run margin already does the job of expected goals
 
 In football, expected goals say more about a side's next match than its real goals do. `scripts/deserved.py` tried the same for cricket on 28 December 2026, with the rules committed before any deserved measure existed. It failed in every format, so there is no page and no replayed World Cups.
