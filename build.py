@@ -1,5 +1,5 @@
 """Wrap the dashboard pages and the For Nerds page into standalone HTML pages, served from the root of a site."""
-import collections, datetime, glob, html, json, os, re, sys, hashlib
+import collections, datetime, glob, html, json, os, re, sys, hashlib, urllib.parse
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scripts'))
 from share_cards import CARDS
@@ -54,6 +54,7 @@ def facts():
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
+    out['watch'] = dict(last=max(out['echoes']['last'], json.load(open('data/rain/rain.json', encoding='utf-8'))['last']))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
     out['careers'] = dict(last=json.load(open('data/careers/odi.json', encoding='utf-8'))['meta']['through'])
@@ -1270,6 +1271,51 @@ def paper_page(body, repo):
 </html>
 """
 
+def watch_page(body, repo):
+    """The Second Screen: assets/watch.js keeps the score and draws; the sums are The Rain Rule's, The Long Game's and Echoes'. The words on what passed come from data/watch/check.json."""
+    for asset in ('assets/theme.css', 'assets/rain-engine.js', 'assets/long-game-core.js', 'assets/echoes-core.js', 'assets/watch-core.js', 'assets/watch.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    read = lambda f: json.load(open(f, encoding='utf-8'))
+    k, rain, w, eg = read('data/watch/check.json'), read('data/rain/rain.json')['result'], read('data/echoes/weights.json'), read('data/watch/replays.json')[0]
+    P = k['parts']
+    assert [n for n, v in P.items() if v['shown']] == ['1-12'] and k['quiet'] == 3 and eg['date'] == '2024-06-29'          # the words on the page say so
+    early = [v['miss'][0] for n, v in P.items() if n not in ('first', '1-12')]
+    cell = lambda v: f"{v['miss'][0]:.1f} ({v['miss'][1]:.1f} to {v['miss'][2]:.1f})".replace('-', '−')
+    names = {'first': 'First innings, from the 5th over', '61-120': 'Chase, 61 to 120 balls left', '31-60': 'Chase, 31 to 60 left', '13-30': 'Chase, 13 to 30 left', '1-12': 'Chase, 1 to 12 left'}
+    words = dict(MATCHES=f"{P['first']['matches']:,}", YEARS=f"{k['years'][0]} to {k['years'][1]}", LEADER=f"{rain['leader']['Ours']:.0f}", RATE=f"{rain['leader']['Run rate']:.0f}", LOW=f'{min(early):.0f}', HIGH=f'{max(early):.0f}',
+                 CHECK=''.join(f"<tr><th scope=\"row\">{names[n]}</th><td>{cell(v)}</td><td>{'Yes, but not the last three balls' if v['shown'] else 'No'}</td></tr>" for n, v in P.items()))
+    body = re.sub(r'\{\{WA_(\w+)\}\}', lambda x: words[x[1]], body)
+    letters = re.findall(r'\[[^\]]*\]|.', eg['log'])
+    chase, balls, cut = letters.index('N') + 1, 0, 0
+    for cut in range(chase, len(letters)):                                      # 15 overs into the chase
+        balls = int(letters[cut].split('.')[4]) if letters[cut][0] == '[' else balls + (letters[cut] != 'x')
+        if balls == 90:
+            break
+    start = '~'.join(['1', 'T20', eg['c'], urllib.parse.quote(eg['names'][0]), urllib.parse.quote(eg['names'][1]), eg['start'], ''.join(letters[:cut + 1])])
+    file = lambda f: f'../{f}?v={ver(f)}'
+    data = json.dumps(dict(files=dict(T20=file('data/echoes/T20.json'), ODI=file('data/echoes/ODI.json'), rain=file('data/rain/rain.json'), table=file('data/long-game/table.json'), check=file('data/watch/check.json')),
+                           wicket={f: w[f]['w'] for f in ('T20', 'ODI')}, example=start, id=eg['id']))
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Second Screen: who is ahead in the match you’re watching?</title>
+<meta name="description" content="Type in the score you see, tap each ball, and see who is ahead, what could swing the match next, and the old match it looks most like. Tests, ODIs and T20s.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.WATCH = {data};</script>
+</head>
+<body>
+{nav_html('watch')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['watch'])}
+</main>
+</body>
+</html>
+"""
+
+
 def echoes_page(body, repo):
     """Echoes: assets/echoes.js reads the typed score and fetches that format's matches (scripts/echoes_build.py); the test's figures are in the page."""
     for asset in ('assets/theme.css', 'assets/echoes-core.js', 'assets/echoes.js'):
@@ -2033,6 +2079,9 @@ if __name__ == '__main__':
     os.makedirs('paper', exist_ok=True)
     y = paper_page(open('src/paper_page.html', encoding='utf-8').read(), repo)
     open('paper/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('watch', exist_ok=True)
+    y = watch_page(open('src/watch_page.html', encoding='utf-8').read(), repo)
+    open('watch/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('echoes', exist_ok=True)
     y = echoes_page(open('src/echoes_page.html', encoding='utf-8').read(), repo)
     open('echoes/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

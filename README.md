@@ -10,6 +10,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
+- **The Second Screen** (`watch/`): the page to have open during a match. The reader keeps the score with big buttons and sees who is ahead, what could swing it next and the old match it looks like.
 - **Echoes** (`echoes/`): type any T20 or ODI score and see the 50 real matches that looked most like it, and how each ended. It makes no forecast: the look-alikes failed that test (below).
 - **The Lost Years** (`lost-years/`): what wars, shut-outs, bans and long absences took from Test careers. 299 gaps filled in with a range, the record list with the war years given back, and a test on years we hid (below)
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
@@ -251,6 +252,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
+| `watch_check.py`, `watch_replay.py` (+ `test_watch.py`, `test_watch.js`) | `data/watch/check.json`: which T20 chances may be shown live, looked at once. `data/watch/replays.json`: a few whole matches for the tests. By hand (below) |
 | `echoes_test.py`, `echoes_build.py` (+ `test_echoes.py`) | `data/echoes/`: every full T20 and ODI over by over, rebuilt weekly; `weights.json` and `result.json` (the rule's weights and its test) by hand; `data/home/echoes.svg` (below) |
 | `lost_model.py`, `lost_test.py`, `lost_build.py` (+ `test_lost.py`, `test_lost.js`) | `data/lost-years/` and `data/home/lost-years.svg`: every gap filled in, the test's result, and the real record lists (below) |
 | `globe.py`, `globe_land.py` (+ `test_globe.py`, `data/globe/grounds.csv`) | `data/globe/globe.json` and `land.json`: every men's Test by ground, and the land for the globe (below) |
@@ -654,6 +656,43 @@ Do you know cricket better than our forecasts? `/beat/` deals a real match, asks
 ```bash
 python scripts/heavy.py --need 1.5 scripts/beat_data.py   # needs .refresh/sides, from sides_data.py. Not to be run again: old picks point at rows
 python scripts/test_beat.py
+```
+
+### The Second Screen
+
+`watch/` is for a match that is on now. There is no feed of scores, so the reader types in what they see and then taps each ball. It has no model of its own: it shows only what other pages worked out and tested, with the same numbers.
+
+| | Shown | From | Left out, and why |
+|---|---|---|---|
+| Tests | each side's chance and the draw, the lead that would make it even, what would swing it | The Long Game's "Try any position" | a likely total: none was tested. Look-alikes: too few old Tests are alike |
+| T20, first innings | the likely total with its range, after five overs | The Rain Rule | a chance: too sure of itself |
+| T20, chase | runs ahead of or behind an even match, after five overs; each side's chance from 12 balls left to 4 | The Rain Rule | a chance before that and for the last three balls (below) |
+| ODIs | the closest match, and how the 50 most like it ended | Echoes | a chance or a total: neither passed its test |
+
+**Which T20 chances may be shown.** The Rain Rule passed on who leads, on new targets and on totals, never on whether its chances come true ball by ball. `watch_check.py` asks that. Its rule is The Greatest Matches', committed before the look: better than what sides in the same spot did before, right on average, and right for big and small chances.
+
+| T20s of 2022–26, rules from earlier years | Chasers won more often than said by (99% range) | Slope (1 is right) | |
+|---|---|---|---|
+| First innings, from the 5th over | 3.0 points (0.8 to 5.0) | 0.85 (0.76 to 0.96) | not shown |
+| Chase, 61 to 120 balls left | 4.7 (2.8 to 6.5) | 0.96 (0.88 to 1.06) | not shown |
+| 31 to 60 | 2.4 (0.8 to 3.8) | 1.00 (0.91 to 1.13) | not shown |
+| 13 to 30 | 1.7 (0.2 to 3.2) | 1.04 (0.93 to 1.17) | not shown |
+| 1 to 12 | 1.4 (−0.3 to 2.8) | 1.08 (0.95 to 1.22) | shown |
+
+- **Chasing keeps getting easier**, and a rule from earlier years is always a step behind. The Greatest Matches found the same.
+- **The last three balls are left out too.** That was decided after the look: one run wanted from one ball was given 76% and came off 93% of the time. It only takes chances away.
+- **"Runs ahead"** did pass: in its test the side ahead won 85 chases in 100, against 79 by run rate.
+- **The range on a total** is the middle 80% of how far those held-out totals were missed, over by over.
+
+**Played through.** `watch_replay.py` worked out from the ball files and the source formulas, sharing no code with the page, what every step of 1,553 past matches should say (1,201 T20s, 200 ODIs, 152 Tests; 683,516 steps, 498,390 with figures). `test_watch.js` played them all through the page's own code and every step agreed. The weekly tests play nine of them.
+
+The match is kept in the browser. A shared link holds it after the `#`, which browsers don't send to a server.
+
+```bash
+python scripts/heavy.py --need 1.5 scripts/watch_check.py     # needs .refresh/great. The look has been taken: don't tune on it
+python scripts/heavy.py --need 1 scripts/watch_replay.py      # needs .refresh/great and .refresh/long
+node scripts/test_watch.js .refresh/watch/replays.json
+python scripts/test_watch.py
 ```
 
 ### Echoes: has this happened before?
