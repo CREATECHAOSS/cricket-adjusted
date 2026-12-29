@@ -13,7 +13,7 @@ About 45 pages were too many doors for a newcomer. Nothing was deleted and every
 On every page, once. It offers, in this order: a man whose name was typed in full; a page whose topic was typed exactly; then longer lists of both. Two names joined by "v", "and" or a comma offer The Rivalry Engine (each way it can be rated) and the two side by side. Anything can go to Ask Cricket, and a question goes there first. `assets/site-search.js`; the lists are loaded when the box is first used (about 75 KB sent).
 
 ## The home page
-1. The search box, on the picture. 2. **What we found**: six plain sentences, each with its number, how sure we are, and its page (`front.results()`). 3. This week, from The Monday Paper. 4. The two daily games and the last balls in 3D. 5. Everything here: every page as a list, by door.
+1. The search box, on the picture. 2. **What we found**: six plain sentences, each with its number, how sure we are, and its page (`front.results()`). 3. This week, from The Monday Paper. 4. The daily games (Mystery Cricketer, Over of the day, Higher or Lower) and the last balls in 3D. 5. Everything here: every page as a list, by door.
 
 A finding goes on the home page only if it surprises somebody who likes cricket, can be said in one sentence, and passed its test. `front.results()` reads the number from the page's own file and stops the build if the sentence is no longer true; `test_front.py` checks it against the page's words. Six at most: a new one takes an old one's place.
 

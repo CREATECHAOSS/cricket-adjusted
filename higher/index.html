@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher or Lower: a daily cricket game</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="Which is higher?">
+<meta property="og:description" content="Two cricket facts, ten questions a day. One miss ends the run.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/higher/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/higher.png?v=ebcfe994">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Which is higher: Two cricket facts, ten questions a day. One miss ends the run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Two cricket facts: which is higher? Ten new questions a day, the same for everyone, and one miss ends the run.">
+<link rel="stylesheet" href="../assets/site.css?v=1ea89327">
+<script>window.HIGHER = {"days": "../data/higher/days.json?v=b7a68e30", "pool": ["../data/higher/pool-0.json?v=69794317", "../data/higher/pool-1.json?v=ca0cab1d", "../data/higher/pool-2.json?v=4e9b53e9", "../data/higher/pool-3.json?v=6e6dbab2", "../data/higher/pool-4.json?v=dbf4e13e"]};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=32dd305d" data-pages="../data/page/search.json?v=78718d6a"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu">
+    <summary>Players</summary>
+    <div>
+      <a href="../player/">The Player File <small>What do we know about any man?</small></a>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which ball decided it?</small></a>
+      <a href="../captains-call/">The captain’s call <small>Declare or bat on? What if it rains?</small></a>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <a href="../records/">The Record Book <small>Which records are freaks, and which fall next?</small></a>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+    </div>
+  </details>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Games</summary>
+    <div>
+      <a href="../mystery/" data-in>New every day <small>Who is today’s cricketer? Which is higher?</small></a>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="New every day"><a href="../mystery/">Mystery Cricketer</a><a href="../higher/" aria-current="page">Higher or Lower</a></nav>
+<script>(function () { var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- Higher or Lower: two facts, which is higher? Drawn by assets/higher.js, rules in assets/higher-core.js, questions packed in data/higher/ (scripts/higher.py). -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.hl{--yes:#2B7349;--no:#A3382C;display:flex;flex-direction:column;gap:22px}
+.hl [hidden]{display:none!important}
+#hl-stage{display:flex;flex-direction:column;gap:18px;max-width:760px;width:100%;min-height:430px}
+.hl-tabs,.hl-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.hl-tabs button{min-height:44px;padding:6px 18px;border:1px solid var(--color-border-line);border-radius:999px;background:transparent;color:var(--color-fg);font:600 15px/1.2 var(--font-anthropic-sans);cursor:pointer}
+.hl-tabs button[aria-pressed=true]{background:var(--color-fg);border-color:var(--color-fg);color:var(--color-panel)}
+.hl-score{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0;font-size:14px;color:var(--color-fg-muted);font-variant-numeric:tabular-nums}
+.hl-score b{font:600 26px/1 var(--font-anthropic-serif);color:var(--color-fg)}
+.hl-dots{display:flex;gap:5px}
+.hl-dots i{width:16px;height:16px;border-radius:4px;border:1px solid var(--color-border-line);box-sizing:border-box}
+.hl-dots .is-yes{background:var(--yes);border-color:var(--yes)}.hl-dots .is-no{background:var(--no);border-color:var(--no)}.hl-dots .is-now{border:2px solid var(--color-fg)}
+.hl-ask{margin:0;font:600 clamp(24px,4.6vw,34px)/1.18 var(--font-anthropic-serif);letter-spacing:-.012em;text-wrap:balance;outline:0}
+.hl-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.hl-or{align-self:center;font-size:14px;color:var(--color-fg-muted)}
+.hl-card{position:relative;display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;min-height:190px;padding:20px 14px;border:2px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);color:var(--color-fg);font:inherit;text-align:center;cursor:pointer;min-width:0}
+.hl-card:hover:not(:disabled),.hl-card:focus-visible{border-color:var(--accent)}
+.hl-card:active:not(:disabled){transform:scale(.985)}
+.hl-card b{font:600 clamp(18px,3.4vw,24px)/1.18 var(--font-anthropic-serif);overflow-wrap:anywhere}
+.hl-card small{font-size:13.5px;line-height:1.35;color:var(--color-fg-muted)}
+.hl-fig{margin-top:6px;font-size:clamp(16px,2.8vw,20px);line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+.hl-card:disabled{cursor:default;opacity:1;color:var(--color-fg)}
+.hl-card.is-right{border-color:var(--yes)}.hl-card.is-right .hl-fig{color:var(--yes)}
+.hl-card.is-miss{border-color:var(--no)}
+.hl-card.is-other .hl-fig{color:var(--color-fg-muted)}
+.hl-card:disabled .hl-fig{animation:hl-in .3s both}
+.hl-mark{position:absolute;top:10px;right:12px;font-size:13px;font-weight:600}
+.is-hit .hl-mark{color:var(--yes)}.is-miss .hl-mark{color:var(--no)}
+@keyframes hl-in{from{opacity:0;transform:translateY(6px)}}
+.hl-after{display:grid;gap:14px;min-height:120px;align-content:start}
+.hl-verdict{margin:0;font-size:17px;line-height:1.5}
+.hl-row a{display:inline-flex;align-items:center;min-height:44px}
+.hl-end{display:grid;gap:14px;padding:24px;border-radius:14px;background:#0d1a2b;color:#fff;outline:0}
+.hl-end p{margin:0;color:#c9d4e3;line-height:1.5}
+.hl-end h2{margin:0;font:600 clamp(36px,8vw,56px)/1.05 var(--font-anthropic-serif);letter-spacing:-.02em}
+.hl-end .hl-squares{font-size:22px;letter-spacing:2px}
+.hl-end textarea{width:100%;box-sizing:border-box;font:inherit}
+.hl-nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0}
+.hl-nums div{display:flex;flex-direction:column-reverse}
+.hl-nums dt{font-size:12.5px;color:#c9d4e3}.hl-nums dd{margin:0;font:600 26px/1.1 var(--font-anthropic-serif);font-variant-numeric:tabular-nums}
+@media (max-width:560px){.hl-pair{grid-template-columns:minmax(0,1fr);gap:8px}.hl-or{justify-self:center}.hl-card{min-height:122px;padding:14px 12px}#hl-stage{gap:14px}}
+@media (prefers-reduced-motion:reduce){.hl-card:disabled .hl-fig{animation:none}}
+</style>
+
+<div class="tc hl" data-theme="editorial" id="hl">
+  <header class="tc-masthead">
+    <p class="tc-eyebrow">Higher or Lower · Data through 21 December 2026</p>
+    <h1 class="tc-title">Which is higher?</h1>
+    <p class="tc-lede">Two men, two grounds or two matches, and one question. Tap your answer. <b>One miss ends the run.</b></p>
+  </header>
+  <div class="hl-tabs" role="group" aria-label="Which game"><button type="button" id="hl-today" aria-pressed="true">Today’s ten</button><button type="button" id="hl-endless" aria-pressed="false">Endless</button></div>
+  <p class="tc-vh" id="hl-live" role="status" aria-live="polite"></p>
+  <div id="hl-stage"><p class="tc-note">Loading the questions…</p></div>
+  <details class="tc-card">
+    <summary class="tc-h3">How the questions are chosen</summary>
+    <p class="tc-p">Every figure comes from another page of this site, and each answer links to it. Today’s ten are the same for everyone and change at midnight. Endless play has 2,530 more.</p>
+    <p class="tc-p"><b>No coin tosses.</b> Runs, wickets and averages must be at least 6% apart. Where a figure is our estimate, such as wins added or how a ground plays, it has a range, and the two ranges mustn’t overlap.</p>
+    <p class="tc-p"><b>Real surprises.</b> For every pair we worked out how often the obvious clues, such as runs, averages and how long a man played, point to the wrong answer. About four in ten of the daily questions are ones where they usually do. That is our reckoning; we haven’t tested it on readers.</p>
+    <p class="tc-p"><b>What the counts cover.</b> Test and ODI figures are whole careers. T20 internationals are those between the leading sides, and Afghanistan’s are missing. Match questions count the 50 past matches most like the one described. “Who got him out” is asked only of batters whose every Test run we have ball by ball.</p>
+    <p class="tc-p">Your record is kept only in this browser. <a href="https://github.com/CREATECHAOSS/cricket-adjusted#higher-or-lower">How it is worked out</a>.</p>
+  </details>
+</div>
+<script src="../assets/higher-core.js?v=0535d476" defer></script>
+<script src="../assets/higher.js?v=97ded649" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../mystery/"><b>Who is today’s cricketer?</b> <small>Mystery Cricketer</small></a><a href="../myths/"><b>Is what the commentators say true?</b> <small>Myth Lab</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. Models, data files and the scripts that made them are in
+  <a href="https://github.com/CREATECHAOSS/cricket-adjusted">the GitHub repo</a> (<code>data/</code> and <code>scripts/</code>). Data through 21 December 2026.
+</footer>
+</main>
+</body>
+</html>

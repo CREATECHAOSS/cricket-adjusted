@@ -43,6 +43,7 @@ def facts():
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
@@ -645,6 +646,36 @@ def lost_years_page(body, repo):
 </body>
 </html>
 """
+
+def higher_page(body, repo):
+    """Higher or Lower: assets/higher.js unpacks the questions scripts/higher.py drew."""
+    for asset in ('assets/theme.css', 'assets/higher-core.js', 'assets/higher.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    pools = sorted(glob.glob('data/higher/pool-*.json'))
+    at = lambda p: f"../{p.replace(os.sep, '/')}?v={ver(p)}"
+    d = datetime.date.fromisoformat(json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
+    say = dict(REPO=repo, THROUGH=f'{d.day} {d:%B %Y}', POOL=f"{json.load(open(pools[0], encoding='utf-8'))['n']:,}")
+    body = re.sub(r'\{\{HL_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Higher or Lower: a daily cricket game</title>
+<meta name="description" content="Two cricket facts: which is higher? Ten new questions a day, the same for everyone, and one miss ends the run.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.HIGHER = {json.dumps(dict(days=at('data/higher/days.json'), pool=[at(p) for p in pools]))};</script>
+</head>
+<body>
+{nav_html('higher')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['higher'])}
+</main>
+</body>
+</html>
+"""
+
 
 def greatest_words(p, m, c):
     """The Greatest, Your Way: the sentences that carry figures. The checks stop the build if the words would no longer be true."""
@@ -1634,6 +1665,9 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('higher', exist_ok=True)
+    y = higher_page(open('src/higher_page.html', encoding='utf-8').read(), repo)
+    open('higher/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('greatest', exist_ok=True)
     y = greatest_page(open('src/greatest_page.html', encoding='utf-8').read(), repo)
     open('greatest/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

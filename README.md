@@ -15,6 +15,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -193,6 +194,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
@@ -660,7 +662,29 @@ python scripts/heavy.py scripts/paper_check.py all     # every issue: true on th
 python scripts/test_paper.py
 ```
 
-### The Greatest, Your Way
+### Higher or Lower
+
+`higher/` puts two facts side by side and asks which is higher. The figures come only from files the other pages already publish, through one generator, `scripts/higher.py`. It finds about 80,000 fair questions; 2,500 of them, spread over the kinds, go into endless play, and each day has ten of its own.
+
+**What makes a question fair**
+- One measure, counted one way, for both sides. A counted figure must differ by 6% or more. A measured one (wins added, a ground's speed, how often a score wins, how often a side collapsed) carries a 90% range, and the two ranges mustn't touch.
+- Men are known by how much they played, and have to be among the 320 best known. Those who finished before 1970 must be in the ten best under some mix of The Greatest, Your Way. Easier men come first in a run.
+- We left out T20 international totals, because our files hold only matches between the leading sides and a reader's own count would differ. Scoring speeds there say so in the question. "Who got him out more often" is asked only of batters whose every Test run is in our balls, because many Tests of the early 2000s are missing from them.
+- The records that may fall leave out any whose holder can still add to it.
+
+**How often a sensible guess is wrong.** For each pair we take the clues people go by (runs, averages, wickets, how much a man played, the scoring rate, the wickets left) and see how strongly each points to the wrong side. The average, from 0 to 1, sorts the questions. It is our own reckoning; nobody was asked. Anything below 0.125 is dull and goes, as do pairs where one figure is more than two and a half times the other, men who never shared fifteen years unless both are famous, and pairs of little-known men. We read about 300 questions and changed the rules, never single questions. About four in ten daily questions have a guess that is usually wrong (0.55 or more), and the first two of a day don't.
+
+**The days.** They are drawn 35 ahead. The weekly refresh redraws them from the new figures, except the days that have begun somewhere: today and tomorrow keep what they had, figures and all. No two subjects meet again within 60 days. If no refresh comes for five weeks, the page draws the day from the endless questions by its date. The files are packed, so the answers don't show at a glance; anyone who tries can still unpack them.
+
+```
+python scripts/higher.py                 # after everything it quotes; ten seconds
+python scripts/higher.py --read 200      # some to read; writes nothing
+python scripts/test_higher.py
+```
+
+If a page's figures are rebuilt by hand, run it again: the test compares every figure with its source.
+
+## The Greatest, Your Way
 
 A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's, tested man by man. (The first build was made by hand from a copy of the balls that lacks seven of the site's 4,071 ODIs, mostly Afghanistan's, so 52 men are one to seven matches short, and no more than half a win out, until the next weekly refresh.) The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
 
