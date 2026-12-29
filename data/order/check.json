@@ -1,0 +1,39 @@
+{
+ "falls": 17306,
+ "innings": 2845,
+ "changed": 7138,
+ "years": [
+  2022,
+  2026
+ ],
+ "rmse": {
+  "told": 21.305,
+  "blind": 21.3248,
+  "usual": 21.3062
+ },
+ "gain": {
+  "est": 0.8459,
+  "lo": 0.2095,
+  "hi": 1.4672
+ },
+ "size": {
+  "est": 0.908,
+  "lo": 0.3742,
+  "hi": 1.4428
+ },
+ "change": {
+  "est": 0.4392,
+  "lo": -0.2785,
+  "hi": 1.1959
+ },
+ "spread": {
+  "blind": 0.8,
+  "usual": 0.722,
+  "changed_mean": -0.075,
+  "lost": 0.339
+ },
+ "passed": {
+  "A": true,
+  "B": false
+ }
+}

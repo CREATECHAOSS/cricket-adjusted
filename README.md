@@ -15,8 +15,10 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **Six Degrees of Bradman** (`degrees/`): any two men who played international cricket, joined by the shortest chain of teammates, with the match for every link; opponents too at a switch. The real centre of cricket, the longest chain, and a new pair to join every day.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -211,6 +213,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `degrees_data.py`, `degrees.py`, `degrees_find.js`, `degrees_check.py`, `degrees_chains.js`, `degrees_words.py` (+ `test_degrees.py`, `test_degrees.js`) | `data/degrees/`: `web.bin` (every team in every men's international, 153 KB), `days.json` (the puzzles, 400 days ahead), `page.json` (the findings) and `check.json` (the second program). Weekly |
 | `higher.py`, `higher_echoes.js` (+ `test_higher.py`, `test_higher.js`) | `data/higher/`: `days.json` (each day's ten, 35 days ahead), `pool-*.json` (endless play) and `log.json` (what has been asked, so nothing repeats within 60 days; the page doesn't load it). Weekly, last of all |
 | `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `unfinished.py` (+ `test_unfinished.py`, `test_unfinished.js`) | `data/unfinished/`: the chance each drawn Test would have been won with no clock (`page.json`), the model (`model.json`) and its test (`check.json`, looked at once). By hand (below) |
@@ -680,6 +683,16 @@ python scripts/heavy.py scripts/paper.py weekly        # one new issue, if there
 python scripts/heavy.py scripts/paper_check.py all     # every issue: true on the day they were made, before the pages moved on
 python scripts/test_paper.py
 ```
+
+### Six Degrees of Bradman
+
+`degrees/` joins any two men by the shortest chain of men who shared a side in a Test, ODI or T20 international. It is counting, not a forecast.
+
+- **The teams.** Scorecards to March 2024 for Tests and ODIs, Cricsheet since, and Cricsheet for T20 internationals, with the Afghanistan matches it withholds. By the official match numbers 7 Tests, 21 ODIs and 557 T20 internationals are missing, mostly between smaller sides. A team is the eleven named, and a substitute who batted or bowled.
+- **One ID per man.** Scorecard and Cricsheet IDs are joined by figures, then by name; seven men are joined by hand. A wrong join is a false bridge between countries, so a man of two countries is split if he goes back to the first, or turns up for a smaller side within two and a half years. Twelve IDs were. Three men who really went back are kept whole.
+- **The file.** Each team is sent as places in its country's list of men, latest used first: 11,444 matches and 8,125 men in 153 KB. The browser unpacks it and searches it in a few milliseconds.
+- **The check.** `degrees_check.py` works out all distances with matrices, sharing no code with the page, and looks the links up again in the source files by date, side and surname.
+- **What it found** (December 2026). Brian Lara is the centre by teammates, with Daniel Vettori just behind; it rests on the World, Asia and Africa XIs, and without them the centre is an American side's. With opponents counted, all 8,125 men are in one web, never more than 12 steps apart. Kohli to Bradman takes 8 steps, or 5 with opponents.
 
 ### Higher or Lower
 
@@ -1895,7 +1908,20 @@ A new Test player to guess every day. `assets/mystery-core.js` holds the rules a
 
 ## On this day
 
-The home page shows a great performance from a Test that began on today's date. `scripts/on_this_day.py` takes every batter's and bowler's Test from `data/tests/hist_tests_box.json`, ranks them on a normal pitch, and keeps up to three a day, from different Tests, in `data/onthisday/01.json` to `12.json`. Scorecards don't say on which day of the match a man did what, so days are when the Test began: 361 of the 366 have one, and the page uses the day before for the rest. "Runs better than par" is `hist_tests.py`'s Impact.
+`today/` opens on the reader's date with one lead story and up to four more. Step to any date, or type a birthday to see what began on the day itself. The home page's card shows the same lead story, so there is one "on this day", not two. `scripts/today.py` writes `data/today/01.json` to `12.json`, and `all-01.json` to `all-12.json` with every match by date, loaded only when asked for.
+
+- **It counts, it doesn't forecast.** Every story comes from a file another page is drawn from: The Greatest Matches, Match Winners, the scorecards, the Collapse Files and the Turning Points. The rules for which story leads are at the top of the script. A date with little says less: 9 dates have matches but no story (5 May is one), and the page says so.
+- **What we may say.** Files give the day a match began. A Test, or a one-day match not shown to have been over in a day, only "began on this day". "On this day" is kept for matches whose Cricsheet file lists that one date.
+- **The second program.** `scripts/test_today.py` shares no code with the first. It reads each sentence back, looks up the names, scores, grounds, results, dates and rankings in the scorecards, and fails on a sentence it can't read. On its first run it stopped five sentences in 1,174: three gave IPL finals a two-year season, and two were gaps in the checker itself (two men called Imran Khan, and a match with no date).
+- **One rule was changed after a first look.** Tests and ODIs that swung hardly more than usual were getting in, so swing now counts for less.
+- **Birthdays** aren't saved, sent or put in the address. The page asks the site for that month's file, nothing more.
+- **What's missing.** Ball data starts about 2001, so older classics come in only through a tie, a one-run or one-wicket finish, a great innings or spell, a record or a World Cup final.
+
+```sh
+python scripts/heavy.py --need 1 scripts/today.py        # about 5 seconds; refresh_all.py runs it each week
+python scripts/heavy.py --need 1.2 scripts/test_today.py # about 10 seconds
+node scripts/test_today.js
+```
 
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 
@@ -1946,6 +1972,37 @@ On its own years it had passed all five. Sides of 2021 to 2026 were bowled out m
 python scripts/heavy.py --need 1.5 scripts/eternal.py          # the sides and the 20,000 cups; after sides_data.py
 python scripts/heavy.py --need 1.5 scripts/eternal_fit.py      # the engine's tables; then eternal_check.py --tune
 python -m unittest discover -s scripts -p "test_eternal.py"
+```
+
+## The batting order: it matters a little, and changing it didn't surely pay
+
+When a wicket falls in a T20, does it matter who comes in? Tried on 29 December 2026. **Part of the test failed, so there is no page and no man is named.**
+
+**The trap.** Men who bat at three are better than men at seven and face different balls, so averages by position prove nothing. We asked at one moment instead: a wicket has just fallen in a first innings, the same men are waiting, and one of them goes in.
+
+**The sum.** `scripts/order_fit.py` refits a ball model of the Draft engine's form for each year, from earlier years only. `scripts/order_core.js` then works out the runs still to come for any order, exactly, ball by ball from the last one back. How far to pull a man's record toward the usual was set on balls of 2018 to 2021: at first the ratings were too bold.
+
+**The test** (`scripts/order_check.py`; the rule was committed before there was a model, and 2022 to 2026 were looked at once). All 17,306 falls of a wicket with at least two men waiting, in 2,845 full first innings of T20Is and 11 leagues:
+
+| | Result | Needed | |
+|---|---|---|---|
+| A. Knowing who came next beats not knowing (typical miss 21.30 runs against 21.32) | the difference is the right size: slope 0.91 (0.37 to 1.44) | .5 to 1.5, and a sure gain | **passed** |
+| B. When it wasn't the usual man (7,138 falls), runs rise or fall as the model says | slope 0.44 (90% range −0.28 to 1.20) | .5 to 1.5, and surely above 0 | **failed** |
+
+On the practice years, 2019 to 2021, both failed: slopes 0.42 and −0.06.
+
+**What we can say:**
+- **Order matters, but not much.** By the model, the man sent in was typically worth 0.8 runs more or less than the average waiting man. An innings misses its forecast by about 21.
+- **Real orders cost little, by the model.** The best man waiting was worth 0.34 runs more than the man sent in, on average. Half the time the gap was under 0.05. In 1 case in 10 it was over a run, in 1 in 100 about three.
+- **Changing the order didn't pay on average.** Sides that sent in someone else made 0.58 runs more than forecast (−0.20 to 1.40), and sides that kept to the usual made 0.79 more (0.09 to 1.50). That comparison came after the look, and captains may change the order for reasons we can't see.
+- **A left and right pair:** Myth Lab had already looked. In T20s it was worth 0.9 runs per 100 balls, and the range includes nothing (−0.4 to 2.2).
+
+**What we can't say:** which men bat in the wrong place, or that a given promotion would pay. Effects under a run are too small to pin down with 7,000 changes. The model also leaves out who is still to bowl, and spin against pace. Chases and ODIs weren't tried. Next try: matches from 2027 on, with the bowlers left to come in the model.
+
+```sh
+python scripts/heavy.py --need 1.8 scripts/order_fit.py 2016 2026      # every fall of a wicket, in .refresh/order
+python scripts/heavy.py scripts/order_check.py                         # the practice years; --final wrote data/order/check.json, --after wrote after.json
+python -m unittest discover -s scripts -p "test_order.py"
 ```
 
 ## The Stat Machine
@@ -2376,6 +2433,36 @@ The later careers are now used up for this question, so a better version has to 
 ```sh
 python scripts/heavy.py scripts/wins_data.py                # every man's match, about a minute
 python scripts/heavy.py --need 1 scripts/how_soon.py dev    # rehearsals on building careers; then ends, final, facts
+```
+
+## Without Him: which results would change with one man taken out? We can't say surely enough
+
+Take one player out of history, put an ordinary man of his time, country and role in his place, and see which matches and trophies change. `scripts/without.py` tried it on 29 December 2026, with the rule committed before any forecast. It failed in Tests, ODIs and T20Is, so there is no page, and we quote no "without him" results for anybody.
+
+**The idea.** No new rating. A man's worth is Match Winners' figure from the matches he had already played, against his own side's earlier stand-ins. Before trusting that for matches he did play, we asked if it works where a regular really was missing.
+
+**The test.** A regular had played at least 7 of his side's last 10 and came back within its next 10. The odds, moved by the worth of the men missing on both sides, had to beat the same odds left alone ("no change") and a plain Elo. The gain over "no change" had to be clear, and results had to drop by about what was promised. Choices were made on odd years; even years were opened once.
+
+| Even years | Matches | Moved by the missing men | No change | Plain Elo | Gain over no change (90% range) | Real drop for each 1 promised (90% range) | |
+|---|---|---|---|---|---|---|---|
+| Tests, 1900–2026 | 1,164 | 997.5 | 998.7 | 1,004.4 | +1.2 (−1.4 to +3.7) | 0.93 (0.09 to 1.80) | failed: gain not clear |
+| ODIs, 1976–2026 | 1,810 | 610.8 | 609.6 | 614.9 | −1.2 (−3.4 to +1.1) | 0.08 (−0.69 to 0.83) | failed |
+| T20Is, 2008–2026 | 546 | 637.6 | 639.3 | 637.2 | +1.7 (−1.0 to +4.4) | 1.41 (0.02 to 2.97) | failed: gain not clear, and behind Elo |
+
+Log loss and gains are in thousandths; lower log loss is better. Test figures include the chance of a draw.
+
+- **Tests came closest.** Sides dropped by about what we promised. But the gain in the forecast could be luck, and the rule asked for more.
+- **ODIs were a surprise.** On odd years the drop was 1.14 (0.41 to 1.86); on even years there was nothing to see. Match Winners' own check, which compares sides with themselves over all years, found 0.71 (0.36 to 1.06). It asks a different question and still stands, but the two don't sit easily together.
+- **It was a hard test to pass.** Worked out afterwards: the missing men moved a side's chance by about 2 points in 100 on average, and never by more than 13. Had every figure been exactly right, the gain to expect was 1.3 in Tests, 1.5 in ODIs and 0.9 in T20Is, with luck of 1.5, 1.3 and 1.9 on top. So this is "not shown", not "shown to be wrong". It also means more matches of the same kind won't settle it soon.
+- **What it says about the big idea.** If one man moves a match by a few points in 100, hardly any single result can be called his. Match Winners' totals over a career are the fairer way to say it.
+- **What was tried on odd years.** Stand-ins from all sides did worse in all three formats, and so did half and half. Trusting short records less did better, and was used.
+- **The method can find a drop.** On made-up matches where missing men cost exactly what is promised, it passes; where they cost nothing, it doesn't (`test_without.py`).
+
+```sh
+python scripts/heavy.py scripts/wins_data.py          # if .refresh/wins is empty
+python scripts/heavy.py scripts/without.py practice   # odd years, half a minute
+python scripts/heavy.py scripts/without.py final      # even years; it refuses a second look on the same computer
+python scripts/heavy.py scripts/without.py write      # data/without/check.json
 ```
 
 ## Deserved: cricket's run margin already does the job of expected goals
