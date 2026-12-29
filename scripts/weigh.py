@@ -14,9 +14,9 @@ TEXT = {'.html', '.js', '.mjs', '.css', '.json', '.svg'}
 THREE = 'assets/vendor/three.min.js'
 FIRST = {                                               # page: what its scripts fetch as it opens, as a name or a pattern
     'ask': ['data/ask/who.json', 'data/ask/words.json', 'data/ask/balls-IPL.json'], 'beat': ['data/beat/mid-t20s.json', 'data/ledger/ledger.json', 'data/ledger/frozen/2027Q1-matches.json'],
-    'collapse': ['data/collapse/page.json', 'data/collapse/innings.json'], 'paper': [], 'selection': ['data/selection/men.json'],
+    'today': ['data/today/03.json'], 'collapse': ['data/collapse/page.json', 'data/collapse/innings.json'], 'paper': [], 'selection': ['data/selection/men.json'],
     'eternal': ['data/eternal/cup.json'],
-    'index': ['data/onthisday/12.json'], 'arms-race': ['data/arms-race/seasons.json', 'data/arms-race/race.json', 'data/arms-race/check.json', 'data/ledger/frozen/t20-pace-2026.json'],
+    'index': ['data/today/12.json'], 'arms-race': ['data/arms-race/seasons.json', 'data/arms-race/race.json', 'data/arms-race/check.json', 'data/ledger/frozen/t20-pace-2026.json'],
     'captains-call': ['data/captains-call/calls.json'], 'careers': ['data/careers/test.json', 'data/careers/records.json', 'data/careers/past.json'],
     'draft': ['data/draft/profiles.json', 'data/draft/ipl.json'], 'galaxy': ['data/galaxy/players.json', THREE, 'assets/galaxy-scene.js'], 'getting-in': ['data/settle/settle.json'],
     'globe': ['data/globe/globe.json', 'data/globe/land.json', THREE, 'assets/globe-scene.js'],
@@ -25,7 +25,7 @@ FIRST = {                                               # page: what its scripts
     'leagues': ['data/leagues/t20_global.json'], 'ledger': ['data/ledger/ledger.json', 'data/ledger/frozen/2027Q1-matches.json', 'data/ledger/frozen/2027Q1-men.json'],
     'long-game': ['data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/2019.json'], 'lost-years': ['data/lost-years/lost.json', 'data/lost-years/top.json'],
     '150': ['data/one-fifty/page.json'], 'museum': ['data/museum/museum.json', 'data/museum/walls.json', THREE, 'assets/museum-build.js', 'assets/museum-scene.js'],
-    'higher': ['data/higher/days.json'], 'mystery': ['data/page/mystery.json', 'data/mystery/answers.json'], 'myths': ['data/myths/results.json'], 'one-cricket': ['data/one-cricket/bowlers.json'],
+    'degrees': ['data/degrees/web.bin'], 'higher': ['data/higher/days.json'], 'mystery': ['data/page/mystery.json', 'data/mystery/answers.json'], 'myths': ['data/myths/results.json'], 'one-cricket': ['data/one-cricket/bowlers.json'],
     'echoes': ['data/echoes/T20.json'], 'rivalry': ['data/rivalry/TEST.json', 'data/rivalry/met-TEST.json'], 'greatest': ['data/greatest/men.json', 'data/greatest/page.json'], 'unfinished': ['data/unfinished/page.json'], 'turning': ['data/turning/page.json', 'data/turning/balls.json'],
     'rain': ['data/rain/rain.json'], 'records': ['data/records/records.json'], 'replay': ['data/replay/matches.json'], 'scout': ['data/scout/scout.json'],
     'selectors': ['data/selectors/page.json', 'data/selectors/players.json', 'data/selectors/ODI-India.json'], 'sides': ['data/sides/odi.json', 'data/sides/leagues.json', 'data/sides/check.json'],

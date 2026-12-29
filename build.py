@@ -39,6 +39,7 @@ def facts():
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['eternal'] = dict(last=json.load(open('data/eternal/cup.json', encoding='utf-8'))['through'])                         # a fixed edition: scripts/eternal.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
+    out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
@@ -47,6 +48,7 @@ def facts():
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
@@ -246,10 +248,40 @@ def poster_script():
     """Where assets/poster.js finds its backdrop."""
     return f"window.POSTER_DATA = {json.dumps(dict(back='../assets/pics/ground-tall.webp?v=' + ver('assets/pics/ground-tall.webp')))};"
 
-def on_this_day_script():
-    """Where assets/home.js finds a month of data/onthisday (scripts/on_this_day.py)."""
-    months = ''.join(ver(f'data/onthisday/{i:02d}.json') for i in range(1, 13))
-    return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
+def on_this_day_script(up='', files='{month}'):
+    """Where assets/home.js, and assets/today.js, find a month of data/today (scripts/today.py)."""
+    v = hashlib.md5(''.join(ver(f'data/today/{k}{i:02d}.json') for k in ('', 'all-') for i in range(1, 13)).encode()).hexdigest()[:8]
+    return f"window.{'TODAY' if up else 'ON_THIS_DAY'} = {json.dumps(f'{up}data/today/{files}.json?v={v}')};"
+
+def today_page(body, repo):
+    """On This Day: assets/today.js draws data/today/ (scripts/today.py)."""
+    for asset in ('assets/theme.css', 'assets/today.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    y = json.load(open('data/today/through.json', encoding='utf-8'))
+    year, _, _, tale, *_ = next(s for s in json.load(open('data/today/07.json', encoding='utf-8'))['days']['26'] if s[2].startswith('Jim Laker'))
+    took = sum(int(w) for w in re.findall(r'(\d+)/', tale.split(' for ')[0]))
+    say = dict(LEDE=f'In a Test that began on 26 July {year}, Jim Laker took {took} wickets, still the most anyone has. Nearly every date has a story. Pick one, or type your birthday.',
+               COUNT=f'{y["stories"]:,} stories, on {y["days"]} of the 366 dates.')
+    body = re.sub(r'\{\{TD_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On This Day: what happened in cricket on any date</title>
+<meta name="description" content="The best that men’s cricket has from every date of the year, and from the day you were born.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>{on_this_day_script('../', '{file}')}</script>
+</head>
+<body>
+{nav_html('today')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['today'])}
+</main>
+</body>
+</html>
+"""
 
 def quote_check(body):
     """Fills in what scripts/timeless_check.py --write and scripts/last_over_check.js and last_over_bowl_check.js --write found, and how many tests there are."""
@@ -690,6 +722,34 @@ def lost_years_page(body, repo):
 </body>
 </html>
 """
+
+def degrees_page(body, repo):
+    """Six Degrees of Bradman: scripts/degrees_words.py writes the findings; assets/degrees.js searches the web of teams."""
+    import degrees_words
+    for asset in ('assets/theme.css', 'assets/degrees-core.js', 'assets/degrees.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    say = degrees_words.words()
+    body = re.sub(r'\{\{DG_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Six Degrees of Bradman: who played with whom</title>
+<meta name="description" content="Any two men who played international cricket, joined by the shortest chain of teammates, with the match for every link. And a new pair to join every day.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.DEGREES = {json.dumps(f"../data/degrees/web.bin?v={ver('data/degrees/web.bin')}")};</script>
+</head>
+<body>
+{nav_html('degrees')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['degrees'])}
+</main>
+</body>
+</html>
+"""
+
 
 def higher_page(body, repo):
     """Higher or Lower: assets/higher.js unpacks the questions scripts/higher.py drew."""
@@ -1825,6 +1885,9 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('degrees', exist_ok=True)
+    y = degrees_page(open('src/degrees_page.html', encoding='utf-8').read(), repo)
+    open('degrees/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('higher', exist_ok=True)
     y = higher_page(open('src/higher_page.html', encoding='utf-8').read(), repo)
     open('higher/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
@@ -1834,6 +1897,9 @@ if __name__ == '__main__':
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('today', exist_ok=True)
+    y = today_page(open('src/today_page.html', encoding='utf-8').read(), repo)
+    open('today/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('150', exist_ok=True)
     y = one_fifty_page(open('src/one_fifty_page.html', encoding='utf-8').read(), repo)
     open('150/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

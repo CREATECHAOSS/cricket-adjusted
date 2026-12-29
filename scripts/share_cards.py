@@ -24,6 +24,7 @@ CARDS = {
     'world-cup': ('world-cup/', 'Who will win the 2027 World Cup?', 'Every side’s chances, and how unsure they are.', '4 1 W • 6 2'),
     'collapse': ('collapse/', 'Does one wicket bring another?', 'Every Test collapse since 1877, against what luck alone would make.', 'W • W W • W'),
     'greatest': ('greatest/', 'Who is the greatest, by what you value?', 'Move the sliders, and see who comes first in 12,150 other mixes.', '1 • 4 • 6 W'),
+    'today': ('today/', 'What happened on your birthday?', 'The best that cricket has from every date of the year, back to 1877.', '1 4 W • 6 1'),
     '150': ('150/', '150 years of Test cricket', 'What changed most, decade by decade, with one match, one man and one number from each.', '1 8 7 7 • W'),
     'unfinished': ('unfinished/', 'Who would have won the drawn Tests?', 'Every drawn Test since 1877, played on until somebody wins.', '• • • W • •'),
     'turning': ('turning/', 'Which ball changed cricket most?', 'The balls that moved a title most, and what if they’d gone another way.', 'W 6 • 6 W W'),
@@ -42,6 +43,7 @@ CARDS = {
     'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
     'beat': ('beat/', 'Can you beat our forecasts?', 'Call real matches and find out how good your hunches are.', '1 • W 6 • 4'),
     'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.', '• W • 4 • 6'),
+    'degrees': ('degrees/', 'Who played with who played with Bradman?', 'Any two international cricketers, joined by the men they shared a side with.', '1 2 3 4 5 6'),
     'higher': ('higher/', 'Which is higher?', 'Two cricket facts, ten questions a day. One miss ends the run.', '• 4 6 1 6 W'),
     'skyline': ('skyline/', 'Every ball is a building', 'Pick any full IPL match and watch it rise as a 3D city at night.', '1 4 6 W 6 2'),
     'galaxy': ('galaxy/', 'Every star is a Test cricketer', 'Fly through 150 years of batting and bowling in 3D.', ''),      # drawn by galaxy_card.py

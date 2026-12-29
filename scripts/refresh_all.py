@@ -47,11 +47,11 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'unfinished/index.html', '150/index.html', 'greatest/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'eternal/index.html', 'mystery/index.html', 'higher/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'unfinished/index.html', '150/index.html', 'today/index.html', 'greatest/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'eternal/index.html', 'mystery/index.html', 'higher/index.html', 'degrees/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
-        'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta', 'galaxy_data', 'globe', 'timeless', 'on_this_day', 'museum')] + ['data/globe/grounds.csv'] + [
+        'parse', 'innings', 'alltime', 'alltime_bowl2', 'hist_tests', 'xmodel', 'ridge_model', 'tests_meta', 'galaxy_data', 'globe', 'timeless', 'museum')] + ['data/globe/grounds.csv'] + [
         f'data/baselines/{f}' for f in ('kaggle_tests.zip', 'test_batting_2019.csv', 'test_bowling_50w.csv', 'test_people.csv', 'test_idle.csv')]),
     'white-ball': dict(archives=['IPL', 'T20Is', 'ODIs'], files=SHARED + [f'scripts/{s}.py' for s in (
         'parse_wb', 'wb_model', 'wb_wpa', 'wb_ridge_model', 'wb_ipl_stints', 'ipl_value', 'hist_odi')] + [
@@ -118,10 +118,14 @@ EXTRAS = {
                     files=['scripts/story_form.py', 'scripts/story_rule.py', 'scripts/player_file.py', 'scripts/player_links.py', 'data/stories/form.json', 'data/bowler_styles.csv', 'assets/story-core.js']),
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
-    '150': dict(steps=['scripts/one_fifty.py'], tests='scripts/test_one_fifty.py', scratch='.refresh/one-fifty', writes=['data/one-fifty/page.json'],      # after Match Winners and The Greatest Matches: it quotes them
+    'today': dict(steps=['scripts/today.py'], tests='scripts/test_today.py', scratch='.refresh/today', last=True, writes=['data/today/*.json'],      # after The Greatest Matches and Match Winners: it quotes them. The home page's card too
+                  files=['assets/today.js', 'data/collapse/page.json', 'data/collapse/innings.json', 'data/turning/page.json', 'data/turning/balls.json', 'data/baselines/wins_field.zip', 'data/baselines/kaggle_tests.zip', 'data/baselines/kaggle_odis.zip']),
+    '150': dict(steps=['scripts/one_fifty.py'], tests='scripts/test_one_fifty.py', scratch='.refresh/one-fifty', last=True, writes=['data/one-fifty/page.json'],      # it quotes Match Winners, The Greatest Matches and The Long Room
                 files=['assets/one-fifty.js', 'data/records/records.json', 'data/records/check.json', 'data/baselines/kaggle_tests.zip']),
     'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper', last=True,      # it quotes the pages above, old figures or new
                   writes=['data/paper/*.json'], files=['scripts/player_links.py', 'scripts/records_gen.py', 'data/scout/scout.json', 'data/stat-machine/page.json', 'data/records/records.json'], page=True),
+    'degrees': dict(steps=['scripts/degrees_data.py', 'scripts/degrees.py', 'scripts/degrees_check.py'], tests='scripts/test_degrees.py', scratch='.refresh/degrees',
+                    writes=['data/degrees/web.bin', 'data/degrees/*.json'], files=['scripts/degrees_words.py', 'scripts/degrees_find.js', 'scripts/degrees_chains.js', 'assets/degrees-core.js', 'scripts/player_links.py', 'data/baselines/wins_field.zip', 'data/players/named.json'], page=True),
     'higher': dict(steps=['scripts/higher.py'], tests='scripts/test_higher.py', scratch='.refresh/higher', last=True, writes=['data/higher/*.json'],      # after everything: its questions are the pages' own figures. Days that have begun stay as they were
                    files=['scripts/higher_echoes.js', 'assets/echoes-core.js', 'assets/higher-core.js', 'scripts/player_links.py', 'data/myths/results.json', 'data/collapse/page.json', 'data/greatest/page.json'], page=True),
 }
@@ -489,7 +493,6 @@ def rebuild(todo, raw, scratch, run, jobs, extras=()):
         run('scripts/galaxy_data.py')                                                  # hist_tests' careers, for the galaxy page
         run('scripts/globe.py')                                                        # hist_tests' matches, by ground
         run('scripts/timeless.py')                                                     # hist_tests' scorecards, and ridge_model's roles
-        run('scripts/on_this_day.py')                                                  # hist_tests' scorecards, for the home page
         run('scripts/museum.py')                                                       # hist_tests, with globe's grounds and galaxy_data's stars
 
     def do_white_ball():

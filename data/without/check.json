@@ -1,0 +1,203 @@
+{
+ "script": "scripts/without.py",
+ "opened": "2026-12-29",
+ "practice": {
+  "TEST": {
+   "steady": 36.3,
+   "matches": 1127,
+   "decided": 742,
+   "absences": 2749,
+   "moved": 1.7,
+   "loss": {
+    "ours": 979.7,
+    "same": 980.8,
+    "elo": 989.7
+   },
+   "ahead": {
+    "same": [
+     1.16,
+     -1.7,
+     4.35
+    ],
+    "elo": [
+     9.99,
+     3.98,
+     15.87
+    ]
+   },
+   "drop": [
+    0.96,
+    -0.23,
+    2.03
+   ],
+   "passed": false
+  },
+  "ODI": {
+   "steady": 33.0,
+   "matches": 1939,
+   "decided": 1920,
+   "absences": 5449,
+   "moved": 2.1,
+   "loss": {
+    "ours": 614.2,
+    "same": 616.1,
+    "elo": 618.4
+   },
+   "ahead": {
+    "same": [
+     1.83,
+     -0.18,
+     3.93
+    ],
+    "elo": [
+     4.22,
+     1.43,
+     7.24
+    ]
+   },
+   "drop": [
+    1.14,
+    0.41,
+    1.86
+   ],
+   "passed": false
+  },
+  "T20I": {
+   "steady": 41.5,
+   "matches": 424,
+   "decided": 420,
+   "absences": 1446,
+   "moved": 1.9,
+   "loss": {
+    "ours": 660.5,
+    "same": 660.5,
+    "elo": 666.4
+   },
+   "ahead": {
+    "same": [
+     -0.08,
+     -4.14,
+     3.75
+    ],
+    "elo": [
+     5.84,
+     -2.4,
+     14.13
+    ]
+   },
+   "drop": [
+    0.48,
+    -1.13,
+    1.96
+   ],
+   "passed": false
+  }
+ },
+ "final": {
+  "TEST": {
+   "steady": 36.3,
+   "matches": 1164,
+   "decided": 857,
+   "absences": 2910,
+   "moved": 1.7,
+   "loss": {
+    "ours": 997.5,
+    "same": 998.7,
+    "elo": 1004.4
+   },
+   "ahead": {
+    "same": [
+     1.24,
+     -1.4,
+     3.72
+    ],
+    "elo": [
+     6.92,
+     -0.14,
+     13.65
+    ]
+   },
+   "drop": [
+    0.93,
+    0.09,
+    1.8
+   ],
+   "passed": false,
+   "hope": {
+    "gain": 1.3,
+    "luck": 1.5,
+    "biggest": 11.2
+   }
+  },
+  "ODI": {
+   "steady": 33.0,
+   "matches": 1810,
+   "decided": 1796,
+   "absences": 5136,
+   "moved": 2.2,
+   "loss": {
+    "ours": 610.8,
+    "same": 609.6,
+    "elo": 614.9
+   },
+   "ahead": {
+    "same": [
+     -1.18,
+     -3.41,
+     1.06
+    ],
+    "elo": [
+     4.11,
+     0.84,
+     7.41
+    ]
+   },
+   "drop": [
+    0.08,
+    -0.69,
+    0.83
+   ],
+   "passed": false,
+   "hope": {
+    "gain": 1.5,
+    "luck": 1.3,
+    "biggest": 12.9
+   }
+  },
+  "T20I": {
+   "steady": 41.5,
+   "matches": 546,
+   "decided": 536,
+   "absences": 1559,
+   "moved": 1.7,
+   "loss": {
+    "ours": 637.6,
+    "same": 639.3,
+    "elo": 637.2
+   },
+   "ahead": {
+    "same": [
+     1.69,
+     -0.98,
+     4.37
+    ],
+    "elo": [
+     -0.4,
+     -7.22,
+     6.53
+    ]
+   },
+   "drop": [
+    1.41,
+    0.02,
+    2.97
+   ],
+   "passed": false,
+   "hope": {
+    "gain": 0.9,
+    "luck": 1.9,
+    "biggest": 9.4
+   }
+  }
+ }
+}
