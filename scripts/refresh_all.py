@@ -449,15 +449,15 @@ class Runner:
                 self('build.py', *self.repo)
             except RuntimeError as e:
                 site = e
-        for name in names:
-            if name in why:
-                continue
-            try:
-                if lost(name) or site and EXTRAS[name].get('page'):
-                    raise RuntimeError(lost(name) or site)
-                self(EXTRAS[name]['tests'])
-            except RuntimeError as e:
-                back(name, e)
+        with ThreadPoolExecutor(self.jobs) as pool:
+            tests = {n: pool.submit(self, EXTRAS[n]['tests']) for n in names if n not in why and not (site and EXTRAS[n].get('page'))}
+        for name in names:                                                 # a page before those that need it
+            if name not in why:
+                wrong = lost(name) or (tests[name].exception() if name in tests else site)
+                if wrong and not isinstance(wrong, (str, RuntimeError)):
+                    raise wrong
+                if wrong:
+                    back(name, wrong)
 
     def notes(self):
         return [line.strip() for name, _ in self.times for line in
@@ -488,16 +488,18 @@ def rebuild(todo, raw, scratch, run, jobs, extras=()):
     def do_white_ball():
         run('scripts/parse_wb.py', raw / 'ipl_json.zip', raw / 't20s_json.zip', raw / 'odis_json.zip', scratch)
         run('scripts/wb_model.py', scratch, wb)
-        run('scripts/wb_wpa.py', '--raw', raw, '--no-check', '--export', wb)           # adds WPA to wb_model's files
+        run('scripts/wb_wpa.py', '--raw', raw, '--no-check', '--export', wb, '--keep', scratch / 'ipl_wpa.pickle')           # adds WPA to wb_model's files
         run('scripts/wb_ridge_model.py', '--raw-dir', raw)
         run('scripts/wb_ipl_stints.py')
         run('scripts/ipl_value.py', '--raw', raw, '--json')
         run('scripts/hist_odi.py', '--raw', raw)                                       # calibrated on wb_ml_ODI.json
 
     def do_leagues():
-        run('scripts/t20_global_ridge.py', '--raw-dir', raw, '--workers', 2, '--export')   # checked against wb_ml_IPL.json
-        run('scripts/draft_profiles.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle')      # checked against t20_global.json
-        run('scripts/ball_matches.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle')
+        shutil.rmtree(scratch / 'leagues', ignore_errors=True)
+        cache = '--cache-dir', scratch / 'leagues'                                     # all three read every league's archive
+        run('scripts/t20_global_ridge.py', '--raw-dir', raw, '--workers', 2, '--export', *cache)   # checked against wb_ml_IPL.json
+        run('scripts/draft_profiles.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle', *cache)      # checked against t20_global.json
+        run('scripts/ball_matches.py', '--raw-dir', raw, '--model', scratch / 'draft.pickle', *cache, *(('--wpa', scratch / 'ipl_wpa.pickle') if 'white-ball' in todo else ()))
         run('scripts/last_over.py')                                                    # ball_matches' matches
 
     def white_then_leagues():

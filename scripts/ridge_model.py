@@ -224,7 +224,7 @@ class Design:
     bat_tail: np.ndarray    # per batter level
     bowl_part: np.ndarray   # per bowler level
     bowl_style: np.ndarray  # per bowler level
-    parts: dict = field(default_factory=dict, repr=False)      # block -> its columns of X, filled by contributions()
+    parts: dict = field(default_factory=dict, repr=False)      # block -> its columns of X, style -> its rows: filled when first asked for
 
 
 def batting_roles(data, batters):
@@ -528,7 +528,7 @@ def fmt_metrics(m):
 
 def contributions(fit, design):
     coef = fit.coef(design.era)
-    if not design.parts:                      # cut once: the posterior draws ask 800 times
+    if 'match' not in design.parts:                      # cut once: the posterior draws ask 800 times
         design.parts.update({b: design.X[:, sl] for b, sl in design.blocks.items()})
     return {b: design.parts[b] @ coef[sl] for b, sl in design.blocks.items()}, coef
 
@@ -537,8 +537,10 @@ def style_means(contrib, design, n):
     total = contrib['style_host'] + contrib['style_inn']
     out = {}
     for style in ('Pace', 'Spin'):
-        sel = design.row_style == style
-        out[style] = float(n[sel] @ total[sel] / n[sel].sum()) if sel.any() else 0.
+        if style not in design.parts:
+            design.parts[style] = np.flatnonzero(design.row_style == style)
+        sel = design.parts[style]
+        out[style] = float(n[sel] @ total[sel] / n[sel].sum()) if len(sel) else 0.
     out['Unknown'] = 0.
     return out
 
