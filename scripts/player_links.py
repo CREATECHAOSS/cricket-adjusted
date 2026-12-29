@@ -68,6 +68,12 @@ def people():
         if 'full' in m:
             for s in m['sides']: by_full[m['full'], s].append(m)
 
+    for name, i in who_is_who.load()['also'].items():   # the name the ball-by-ball has for him, where his scorecards have another
+        if i in men and name not in by_short:
+            men[i].setdefault('full', men[i].get('short', name))
+            men[i]['short'] = name
+            by_short[name].append(men[i])
+
     def find(name, sides, first=0):
         """The man with this short name, a new entry if none of ours has it, or None if we can't be sure."""
         if name in shared or '(' in name:

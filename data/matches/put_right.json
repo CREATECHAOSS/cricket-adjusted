@@ -1,0 +1,1245 @@
+{
+ "about": "Corrections applied as the files are read (scripts/put_right.py). The files are left as they came.",
+ "results": {
+  "sup_T20I_2024-12-11_AFG_ZIM": {
+   "outcome": {
+    "winner": "Zimbabwe",
+    "by": {
+     "wickets": 4
+    }
+   },
+   "was": "Afghanistan by 1 run",
+   "why": "The source lost runs from both innings (it has 143 and 142), and our loader took the winner from the totals. Zimbabwe reached 145 off the last ball: the season list and ESPNcricinfo."
+  },
+  "sup_T20I_2024-12-14_AFG_ZIM": {
+   "outcome": {
+    "winner": "Afghanistan",
+    "by": {
+     "wickets": 3
+    }
+   },
+   "was": "no result",
+   "why": "The source lost a run, so the scores looked level at 127 with Afghanistan’s innings ending three balls early and three wickets in hand. It ended because they had won: ESPNcricinfo."
+  },
+  "sup_T20I_2024-06-26_AFG_RSA": {
+   "outcome": {
+    "winner": "South Africa",
+    "by": {
+     "wickets": 9
+    }
+   },
+   "was": "South Africa by 8 wickets",
+   "why": "One wicket was counted twice, with every ball of the match. The season list in data/belt/added.json has 9."
+  },
+  "sup_T20I_2024-06-20_AFG_IND": {
+   "outcome": {
+    "winner": "India",
+    "by": {
+     "runs": 47
+    }
+   },
+   "was": "India by 48 runs",
+   "why": "data/belt/added.json. The source lost a run."
+  },
+  "sup_T20I_2024-06-24_AFG_BAN": {
+   "outcome": {
+    "winner": "Afghanistan",
+    "by": {
+     "runs": 8
+    },
+    "method": "D/L"
+   },
+   "was": "Afghanistan by 10 runs",
+   "why": "data/belt/added.json. Rain had cut the target, which the source doesn’t say."
+  },
+  "sup_ODI_2024-12-19_AFG_ZIM": {
+   "outcome": {
+    "winner": "Afghanistan",
+    "by": {
+     "runs": 232
+    }
+   },
+   "was": "Afghanistan by 230 runs",
+   "why": "data/belt/added.json. The source lost two runs."
+  },
+  "1491604": {
+   "outcome": {
+    "winner": "Gibraltar",
+    "by": {
+     "wickets": 6
+    }
+   },
+   "was": "Gibraltar by 8 wickets",
+   "why": "The file’s own balls: four men were out."
+  },
+  "1495657": {
+   "outcome": {
+    "winner": "Romania",
+    "by": {
+     "runs": 45
+    }
+   },
+   "was": "Romania by 46 runs",
+   "why": "The file’s own balls: 178 against 133, with no rain."
+  }
+ },
+ "doubled": [
+  "sup_T20I_2024-06-26_AFG_RSA"
+ ],
+ "cards": {
+  "TEST": [
+   {
+    "match": "1152847",
+    "day": "2019-08-14",
+    "team": "Australia",
+    "inn": 2,
+    "id": "k:51367",
+    "name": "Josh Hazlewood",
+    "runs": 3,
+    "balls": 4,
+    "out": 0
+   },
+   {
+    "match": "1187009",
+    "day": "2019-10-19",
+    "team": "South Africa",
+    "inn": 2,
+    "id": "k:66941",
+    "name": "Lungi Ngidi",
+    "runs": 0,
+    "balls": 5,
+    "out": 0
+   },
+   {
+    "match": "1187009",
+    "day": "2019-10-19",
+    "team": "South Africa",
+    "inn": 3,
+    "id": "k:66941",
+    "name": "Lungi Ngidi",
+    "runs": 0,
+    "balls": 1,
+    "out": 1
+   },
+   {
+    "match": "1187017",
+    "day": "2019-11-22",
+    "team": "Bangladesh",
+    "inn": 1,
+    "id": "k:65060",
+    "name": "Al-Amin Hossain",
+    "runs": 1,
+    "balls": 4,
+    "out": 0
+   },
+   {
+    "match": "1187017",
+    "day": "2019-11-22",
+    "team": "Bangladesh",
+    "inn": 1,
+    "id": "k:60029",
+    "name": "Abu Jayed",
+    "runs": 0,
+    "balls": 3,
+    "out": 1
+   },
+   {
+    "match": "1187017",
+    "day": "2019-11-22",
+    "team": "Bangladesh",
+    "inn": 3,
+    "id": "k:65060",
+    "name": "Al-Amin Hossain",
+    "runs": 21,
+    "balls": 20,
+    "out": 1
+   },
+   {
+    "match": "1187017",
+    "day": "2019-11-22",
+    "team": "Bangladesh",
+    "inn": 3,
+    "id": "k:60029",
+    "name": "Abu Jayed",
+    "runs": 2,
+    "balls": 2,
+    "out": 0
+   },
+   {
+    "match": "1188629",
+    "day": "2019-08-30",
+    "team": "West Indies",
+    "inn": 2,
+    "id": "k:61982",
+    "name": "Shannon Gabriel",
+    "runs": 0,
+    "balls": 3,
+    "out": 0
+   },
+   {
+    "match": "1188629",
+    "day": "2019-08-30",
+    "team": "West Indies",
+    "inn": 4,
+    "id": "k:61982",
+    "name": "Shannon Gabriel",
+    "runs": 0,
+    "balls": 1,
+    "out": 0
+   },
+   {
+    "match": "1212541",
+    "day": "2020-01-19",
+    "team": "Zimbabwe",
+    "inn": 1,
+    "id": "k:62301",
+    "name": "Victor Nyauchi",
+    "runs": 11,
+    "balls": 29,
+    "out": 1
+   },
+   {
+    "match": "1212541",
+    "day": "2020-01-19",
+    "team": "Zimbabwe",
+    "inn": 3,
+    "id": "k:62301",
+    "name": "Victor Nyauchi",
+    "runs": 0,
+    "balls": 3,
+    "out": 0
+   },
+   {
+    "match": "1212542",
+    "day": "2020-01-27",
+    "team": "Zimbabwe",
+    "inn": 1,
+    "id": "k:62301",
+    "name": "Victor Nyauchi",
+    "runs": 6,
+    "balls": 10,
+    "out": 1
+   },
+   {
+    "match": "1263149",
+    "day": "2021-06-10",
+    "team": "West Indies",
+    "inn": 1,
+    "id": "k:106326",
+    "name": "Jayden Seales",
+    "runs": 0,
+    "balls": 11,
+    "out": 0
+   },
+   {
+    "match": "1263149",
+    "day": "2021-06-10",
+    "team": "West Indies",
+    "inn": 3,
+    "id": "k:106326",
+    "name": "Jayden Seales",
+    "runs": 3,
+    "balls": 9,
+    "out": 1
+   },
+   {
+    "match": "1276901",
+    "day": "2022-06-02",
+    "team": "England",
+    "inn": 2,
+    "id": "k:71869",
+    "name": "Matt Parkinson",
+    "runs": 8,
+    "balls": 8,
+    "out": 1
+   },
+   {
+    "match": "1276903",
+    "day": "2022-06-23",
+    "team": "England",
+    "inn": 2,
+    "id": "k:62431",
+    "name": "Jack Leach",
+    "runs": 8,
+    "balls": 7,
+    "out": 1
+   },
+   {
+    "match": "1277101",
+    "day": "2022-04-08",
+    "team": "South Africa",
+    "inn": 1,
+    "id": "k:58488",
+    "name": "Lizaad Williams",
+    "runs": 13,
+    "balls": 39,
+    "out": 1
+   },
+   {
+    "match": "1277101",
+    "day": "2022-04-08",
+    "team": "South Africa",
+    "inn": 1,
+    "id": "k:63992",
+    "name": "Duanne Olivier",
+    "runs": 0,
+    "balls": 4,
+    "out": 0
+   },
+   {
+    "match": "1277977",
+    "day": "2021-11-26",
+    "team": "Bangladesh",
+    "inn": 1,
+    "id": "k:86321",
+    "name": "Ebadot Hossain",
+    "runs": 0,
+    "balls": 1,
+    "out": 1
+   },
+   {
+    "match": "1277977",
+    "day": "2021-11-26",
+    "team": "Bangladesh",
+    "inn": 3,
+    "id": "k:86321",
+    "name": "Ebadot Hossain",
+    "runs": 0,
+    "balls": 1,
+    "out": 0
+   },
+   {
+    "match": "1288345",
+    "day": "2021-11-21",
+    "team": "West Indies",
+    "inn": 2,
+    "id": "k:61982",
+    "name": "Shannon Gabriel",
+    "runs": 2,
+    "balls": 11,
+    "out": 1
+   },
+   {
+    "match": "1288345",
+    "day": "2021-11-21",
+    "team": "West Indies",
+    "inn": 4,
+    "id": "k:61982",
+    "name": "Shannon Gabriel",
+    "runs": 0,
+    "balls": 6,
+    "out": 1
+   },
+   {
+    "match": "1307301",
+    "day": "2022-06-29",
+    "team": "Sri Lanka",
+    "inn": 1,
+    "id": "k:78275",
+    "name": "Asitha Fernando",
+    "runs": 2,
+    "balls": 1,
+    "out": 0
+   },
+   {
+    "match": "1307301",
+    "day": "2022-06-29",
+    "team": "Sri Lanka",
+    "inn": 3,
+    "id": "k:78275",
+    "name": "Asitha Fernando",
+    "runs": 5,
+    "balls": 2,
+    "out": 0
+   },
+   {
+    "match": "1307302",
+    "day": "2022-07-08",
+    "team": "Sri Lanka",
+    "inn": 2,
+    "id": "k:64698",
+    "name": "Kasun Rajitha",
+    "runs": 0,
+    "balls": 9,
+    "out": 1
+   },
+   {
+    "match": "1308488",
+    "day": "2022-05-15",
+    "team": "Sri Lanka",
+    "inn": 1,
+    "id": "k:78275",
+    "name": "Asitha Fernando",
+    "runs": 1,
+    "balls": 27,
+    "out": 1
+   },
+   {
+    "match": "1317484",
+    "day": "2022-11-30",
+    "team": "West Indies",
+    "inn": 2,
+    "id": "k:106326",
+    "name": "Jayden Seales",
+    "runs": 0,
+    "balls": 2,
+    "out": 0
+   },
+   {
+    "match": "1317484",
+    "day": "2022-11-30",
+    "team": "West Indies",
+    "inn": 4,
+    "id": "k:49034",
+    "name": "Kemar Roach",
+    "runs": 0,
+    "balls": 1,
+    "out": 1
+   },
+   {
+    "match": "1348653",
+    "day": "2023-02-17",
+    "team": "Australia",
+    "inn": 1,
+    "id": "k:77665",
+    "name": "Matthew Kuhnemann",
+    "runs": 6,
+    "balls": 12,
+    "out": 1
+   },
+   {
+    "match": "1348653",
+    "day": "2023-02-17",
+    "team": "Australia",
+    "inn": 3,
+    "id": "k:77665",
+    "name": "Matthew Kuhnemann",
+    "runs": 0,
+    "balls": 2,
+    "out": 1
+   },
+   {
+    "match": "1377011",
+    "day": "2023-06-14",
+    "team": "Afghanistan",
+    "inn": 2,
+    "id": "k:74917",
+    "name": "Zahir Khan",
+    "runs": 0,
+    "balls": 0,
+    "out": 0,
+    "worked_out": true
+   },
+   {
+    "match": "1377011",
+    "day": "2023-06-14",
+    "team": "Afghanistan",
+    "inn": 4,
+    "id": "k:74917",
+    "name": "Zahir Khan",
+    "runs": 4,
+    "balls": 0,
+    "out": 0,
+    "worked_out": true
+   }
+  ],
+  "ODI": [
+   {
+    "match": "1262346",
+    "day": "2021-05-25",
+    "team": "Bangladesh",
+    "id": "k:54674",
+    "name": "Mustafizur Rahman",
+    "runs": 0,
+    "balls": 2,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "1277085",
+    "day": "2022-01-08",
+    "team": "Ireland",
+    "id": "k:85975",
+    "name": "Josh Little",
+    "runs": 0,
+    "balls": 1,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "1317491",
+    "day": "2022-11-22",
+    "team": "England",
+    "id": "k:62459",
+    "name": "Olly Stone",
+    "runs": 4,
+    "balls": 4,
+    "out": 1,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "1339613",
+    "day": "2023-01-13",
+    "team": "Pakistan",
+    "id": "k:103402",
+    "name": "Mohammad Hasnain",
+    "runs": 4,
+    "balls": 2,
+    "out": 0,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "1384417",
+    "day": "2023-10-27",
+    "team": "Pakistan",
+    "id": "k:103878",
+    "name": "Haris Rauf",
+    "runs": 0,
+    "balls": 1,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "1408107",
+    "day": "2023-12-15",
+    "team": "Zimbabwe",
+    "id": "k:95058",
+    "name": "Tanaka Chivanga",
+    "runs": 8,
+    "balls": 13,
+    "out": 0,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "216271",
+    "day": "2005-08-17",
+    "team": "Africa XI",
+    "id": "k:47154",
+    "name": "Dale Steyn",
+    "runs": 3,
+    "balls": 10,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "216271",
+    "day": "2005-08-17",
+    "team": "Asia XI",
+    "id": "k:7804",
+    "name": "Ashish Nehra",
+    "runs": 1,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "216669",
+    "day": "2005-08-21",
+    "team": "Africa XI",
+    "id": "k:15625",
+    "name": "Monde Zondeki",
+    "runs": 0,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "217481",
+    "day": "2005-08-29",
+    "team": "Zimbabwe",
+    "id": "k:45326",
+    "name": "Prosper Utseya",
+    "runs": 11,
+    "balls": 18,
+    "out": 1,
+    "f4": 2,
+    "f6": 0
+   },
+   {
+    "match": "217647",
+    "day": "2005-08-31",
+    "team": "Bangladesh",
+    "id": "k:35577",
+    "name": "Tapash Baisya",
+    "runs": 22,
+    "balls": 50,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "217648",
+    "day": "2005-08-31",
+    "team": "New Zealand",
+    "id": "k:10280",
+    "name": "Shane Bond",
+    "runs": 5,
+    "balls": 6,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "217648",
+    "day": "2005-08-31",
+    "team": "Zimbabwe",
+    "id": "k:45326",
+    "name": "Prosper Utseya",
+    "runs": 0,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "217979",
+    "day": "2005-09-04",
+    "team": "Zimbabwe",
+    "id": "k:46653",
+    "name": "Anthony Ireland",
+    "runs": 1,
+    "balls": 1,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "218250",
+    "day": "2005-09-06",
+    "team": "India",
+    "id": "k:7804",
+    "name": "Ashish Nehra",
+    "runs": 0,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "221083",
+    "day": "2005-10-07",
+    "team": "ICC World XI",
+    "id": "k:5649",
+    "name": "Shoaib Akhtar",
+    "runs": 2,
+    "balls": 3,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "221337",
+    "day": "2005-10-09",
+    "team": "ICC World XI",
+    "id": "k:4073",
+    "name": "Makhaya Ntini",
+    "runs": 0,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "223018",
+    "day": "2005-10-25",
+    "team": "Sri Lanka",
+    "id": "k:2041",
+    "name": "Muthiah Muralidaran",
+    "runs": 6,
+    "balls": 7,
+    "out": 1,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "223334",
+    "day": "2005-10-28",
+    "team": "Sri Lanka",
+    "id": "k:2041",
+    "name": "Muthiah Muralidaran",
+    "runs": 15,
+    "balls": 14,
+    "out": 1,
+    "f4": 3,
+    "f6": 0
+   },
+   {
+    "match": "223335",
+    "day": "2005-10-28",
+    "team": "New Zealand",
+    "id": "k:10303",
+    "name": "Kyle Mills",
+    "runs": 2,
+    "balls": 9,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "223335",
+    "day": "2005-10-28",
+    "team": "South Africa",
+    "id": "k:6343",
+    "name": "Andre Nel",
+    "runs": 4,
+    "balls": 1,
+    "out": 0,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "224227",
+    "day": "2005-11-06",
+    "team": "New Zealand",
+    "id": "k:10280",
+    "name": "Shane Bond",
+    "runs": 9,
+    "balls": 17,
+    "out": 0,
+    "f4": 0,
+    "f6": 1
+   },
+   {
+    "match": "224556",
+    "day": "2005-11-09",
+    "team": "Sri Lanka",
+    "id": "k:11271",
+    "name": "Dilhara Fernando",
+    "runs": 4,
+    "balls": 9,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "225959",
+    "day": "2005-11-16",
+    "team": "India",
+    "id": "k:47123",
+    "name": "RP Singh",
+    "runs": 1,
+    "balls": 2,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226354",
+    "day": "2005-12-15",
+    "team": "England",
+    "id": "k:7041",
+    "name": "Steve Harmison",
+    "runs": 1,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226356",
+    "day": "2005-12-21",
+    "team": "England",
+    "id": "k:7041",
+    "name": "Steve Harmison",
+    "runs": 0,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226356",
+    "day": "2005-12-21",
+    "team": "Pakistan",
+    "id": "k:10398",
+    "name": "Danish Kaneria",
+    "runs": 2,
+    "balls": 3,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226364",
+    "day": "2005-12-03",
+    "team": "New Zealand",
+    "id": "k:9639",
+    "name": "James Franklin",
+    "runs": 0,
+    "balls": 3,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226375",
+    "day": "2006-01-15",
+    "team": "Australia",
+    "id": "k:2101",
+    "name": "Glenn McGrath",
+    "runs": 0,
+    "balls": 1,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226376",
+    "day": "2006-01-20",
+    "team": "Australia",
+    "id": "k:2101",
+    "name": "Glenn McGrath",
+    "runs": 2,
+    "balls": 6,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226376",
+    "day": "2006-01-20",
+    "team": "South Africa",
+    "id": "k:9429",
+    "name": "Garnett Kruger",
+    "runs": 0,
+    "balls": 7,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226377",
+    "day": "2006-02-03",
+    "team": "South Africa",
+    "id": "k:4130",
+    "name": "Johan van der Wath",
+    "runs": 8,
+    "balls": 14,
+    "out": 0,
+    "f4": 0,
+    "f6": 1
+   },
+   {
+    "match": "226380",
+    "day": "2006-01-22",
+    "team": "Australia",
+    "id": "k:7445",
+    "name": "Nathan Bracken",
+    "runs": 0,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226383",
+    "day": "2006-01-17",
+    "team": "South Africa",
+    "id": "k:9429",
+    "name": "Garnett Kruger",
+    "runs": 0,
+    "balls": 3,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226385",
+    "day": "2006-01-31",
+    "team": "Sri Lanka",
+    "id": "k:2041",
+    "name": "Muthiah Muralidaran",
+    "runs": 1,
+    "balls": 6,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226386",
+    "day": "2006-02-07",
+    "team": "South Africa",
+    "id": "k:7540",
+    "name": "Charl Langeveldt",
+    "runs": 1,
+    "balls": 5,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226386",
+    "day": "2006-02-07",
+    "team": "Sri Lanka",
+    "id": "k:7989",
+    "name": "Ruchira Perera",
+    "runs": 1,
+    "balls": 1,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226390",
+    "day": "2005-12-31",
+    "team": "Sri Lanka",
+    "id": "k:2041",
+    "name": "Muthiah Muralidaran",
+    "runs": 0,
+    "balls": 3,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "226392",
+    "day": "2006-01-06",
+    "team": "New Zealand",
+    "id": "k:10280",
+    "name": "Shane Bond",
+    "runs": 9,
+    "balls": 19,
+    "out": 0,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "226392",
+    "day": "2006-01-06",
+    "team": "Sri Lanka",
+    "id": "k:11271",
+    "name": "Dilhara Fernando",
+    "runs": 4,
+    "balls": 8,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "235831",
+    "day": "2006-02-06",
+    "team": "India",
+    "id": "k:12020",
+    "name": "Sreesanth",
+    "runs": 0,
+    "balls": 1,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "236358",
+    "day": "2006-02-10",
+    "team": "Australia",
+    "id": "k:7445",
+    "name": "Nathan Bracken",
+    "runs": 13,
+    "balls": 16,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "236520",
+    "day": "2006-02-11",
+    "team": "Pakistan",
+    "id": "k:19627",
+    "name": "Mohammad Asif",
+    "runs": 2,
+    "balls": 3,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "236595",
+    "day": "2006-02-12",
+    "team": "Sri Lanka",
+    "id": "k:7989",
+    "name": "Ruchira Perera",
+    "runs": 0,
+    "balls": 2,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "237222",
+    "day": "2006-02-16",
+    "team": "Pakistan",
+    "id": "k:19627",
+    "name": "Mohammad Asif",
+    "runs": 6,
+    "balls": 8,
+    "out": 1,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "237568",
+    "day": "2006-02-18",
+    "team": "West Indies",
+    "id": "k:45774",
+    "name": "Fidel Edwards",
+    "runs": 3,
+    "balls": 18,
+    "out": 1,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "237574",
+    "day": "2006-02-20",
+    "team": "Bangladesh",
+    "id": "k:45573",
+    "name": "Syed Rasel",
+    "runs": 7,
+    "balls": 6,
+    "out": 1,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "238170",
+    "day": "2006-02-25",
+    "team": "Bangladesh",
+    "id": "k:45573",
+    "name": "Syed Rasel",
+    "runs": 2,
+    "balls": 4,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "238177",
+    "day": "2006-02-25",
+    "team": "West Indies",
+    "id": "k:21239",
+    "name": "Deighton Butler",
+    "runs": 3,
+    "balls": 3,
+    "out": 0,
+    "f4": 0,
+    "f6": 0
+   },
+   {
+    "match": "238179",
+    "day": "2006-03-04",
+    "team": "New Zealand",
+    "id": "k:10280",
+    "name": "Shane Bond",
+    "runs": 5,
+    "balls": 4,
+    "out": 1,
+    "f4": 1,
+    "f6": 0
+   },
+   {
+    "match": "216591",
+    "day": "2005-08-20",
+    "team": "Africa XI",
+    "id": "k:2268",
+    "name": "Thomas Odoyo",
+    "runs": 3,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "216929",
+    "day": "2005-08-24",
+    "team": "Zimbabwe",
+    "id": "k:45326",
+    "name": "Prosper Utseya",
+    "runs": 1,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "217116",
+    "day": "2005-08-26",
+    "team": "India",
+    "id": "k:7139",
+    "name": "Harbhajan Singh",
+    "runs": 0,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "217116",
+    "day": "2005-08-26",
+    "team": "New Zealand",
+    "id": "k:10316",
+    "name": "Andre Adams",
+    "runs": 3,
+    "balls": 7,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "217811",
+    "day": "2005-09-02",
+    "team": "New Zealand",
+    "id": "k:10303",
+    "name": "Kyle Mills",
+    "runs": 2,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "217978",
+    "day": "2005-09-04",
+    "team": "Bangladesh",
+    "id": "k:35577",
+    "name": "Tapash Baisya",
+    "runs": 11,
+    "balls": 30,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "220935",
+    "day": "2005-10-05",
+    "team": "ICC World XI",
+    "id": "k:5649",
+    "name": "Shoaib Akhtar",
+    "runs": 10,
+    "balls": 4,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "226355",
+    "day": "2005-12-19",
+    "team": "England",
+    "id": "k:10829",
+    "name": "James Anderson",
+    "runs": 11,
+    "balls": 35,
+    "out": 1,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "226358",
+    "day": "2005-11-25",
+    "team": "India",
+    "id": "k:47123",
+    "name": "RP Singh",
+    "runs": 1,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "238209",
+    "day": "2006-02-26",
+    "team": "Zimbabwe",
+    "id": "k:46653",
+    "name": "Anthony Ireland",
+    "runs": 8,
+    "balls": 15,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "238210",
+    "day": "2006-03-01",
+    "team": "Kenya",
+    "id": "k:35641",
+    "name": "Alfred Luseno",
+    "runs": 1,
+    "balls": 1,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "238211",
+    "day": "2006-03-03",
+    "team": "Kenya",
+    "id": "k:35641",
+    "name": "Alfred Luseno",
+    "runs": 8,
+    "balls": 4,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "238211",
+    "day": "2006-03-03",
+    "team": "Zimbabwe",
+    "id": "k:46653",
+    "name": "Anthony Ireland",
+    "runs": 1,
+    "balls": 0,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "239902",
+    "day": "2006-03-17",
+    "team": "Kenya",
+    "id": "k:35641",
+    "name": "Alfred Luseno",
+    "runs": 8,
+    "balls": 3,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   },
+   {
+    "match": "239903",
+    "day": "2006-03-20",
+    "team": "Kenya",
+    "id": "k:9228",
+    "name": "Peter Ongondo",
+    "runs": 3,
+    "balls": 4,
+    "out": 0,
+    "f4": 0,
+    "f6": 0,
+    "worked_out": true
+   }
+  ]
+ },
+ "cards_note": "worked_out: we hold no ball-by-ball of the match. He is the one man who bowled for the side and is missing from its batting, ten others batted, and his runs are what the total has left over. His balls are what the bowlers’ figures have left over, so roughly right; his fours and sixes aren’t known and are put as none."
+}

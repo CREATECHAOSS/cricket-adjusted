@@ -1,7 +1,7 @@
 """The Greatest Matches' files for the page, from the chances after every ball. After great_model.py states and around, and great_tests.py:
 
     python scripts/heavy.py --need 2 scripts/great_build.py       # data/greatest-matches/*.json and data/home/greatest-matches.svg
-    python scripts/heavy.py --need 2 scripts/great_build.py new   # what the refresh runs: only matches that aren't on the page yet. The rest keep
+    python scripts/heavy.py --need 2 scripts/great_build.py new   # what the refresh runs: only matches that aren't on the page yet, and the year's Tests. The rest keep
                                                                   # the chances they were published with, which would all move a hair every week
     python scripts/heavy.py --need 2 scripts/great_build.py tests # by hand, if The Long Game's odds change (last: 29 December 2026): Tests anew, the rest untouched
 
@@ -179,6 +179,9 @@ def main(only=''):
     was, kept, had = published() if only else ({}, {}, {})
     if only == 'tests':
         kept = {k: r for k, r in kept.items() if r[0] != 'TEST'}
+    elif only:                                    # The Long Game makes the year's Tests again when a new one is in, so take its odds for them
+        redone = set('TEST-' + pd.read_parquet(OUT / 'TEST_p.parquet', columns=['mid']).mid.astype(str))
+        kept = {k: r for k, r in kept.items() if k not in redone}
     seen = set(kept) if only == 'tests' else set()
     for f in DEST.glob('*.json'):
         f.stem in ('nerve', 'test') or f.unlink()

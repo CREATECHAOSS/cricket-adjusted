@@ -51,6 +51,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cricsheet_io import link_by_name, matches as cricsheet_matches, named  # noqa: E402
+from put_right import cards  # noqa: E402
 import packed  # noqa: E402
 
 LAYER = 'Box-score · 1971–{}'                # the year of the latest ODI goes in when the files are written
@@ -95,6 +96,8 @@ def load_kaggle(path):
     bat = pd.DataFrame(dict(mk=B.mk, pid=B.pid, team=B.team.replace(TEAM_ALIAS), runs=B.runs.astype(int),
                             balls=B.balls.fillna(0).astype(int), outs=out.astype(int), f4=B.fours.fillna(0).astype(int),
                             f6=B.sixes.fillna(0).astype(int)))
+    more = pd.DataFrame([dict(mk='k:' + r['match'], pid=r['id'], team=r['team'], runs=r['runs'], balls=r['balls'], outs=r['out'], f4=r['f4'], f6=r['f6']) for r in cards('ODI')])
+    bat = pd.concat([bat, more], ignore_index=True)                      # the supersubs of 2005 and 2006, and the men who came in for somebody hurt
     W = W.dropna(subset=['bowler id', 'balls']).drop_duplicates()
     W = W.assign(mk='k:' + W['Match ID'].astype(int).astype(str), pid='k:' + W['bowler id'].astype(int).astype(str))
     dup_w = int(W.duplicated(['mk', 'pid']).sum())

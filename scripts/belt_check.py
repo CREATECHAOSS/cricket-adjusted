@@ -13,6 +13,8 @@ import subprocess
 import sys
 import zipfile
 
+from put_right import put_right                      # data, not method: the results our sources got wrong
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
 LONG = [('U.A.E.', 'United Arab Emirates'), ('P.N.G.', 'Papua New Guinea'), ('U.S.A.', 'United States of America')]
@@ -46,7 +48,7 @@ def files(path):
     with zipfile.ZipFile(path) as z:
         for n in z.namelist():
             if n[-5:] == '.json':
-                i = json.loads(z.read(n))['info']
+                i = put_right(n, json.loads(z.read(n)))['info']
                 if i['gender'] == 'male' and i['match_type'] != 'IT20':
                     yield n[:-5], max(i['dates']), i.get('match_type_number') or 0, i['outcome'].get('winner'), i['teams']
 

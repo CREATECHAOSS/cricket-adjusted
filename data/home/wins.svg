@@ -5,13 +5,13 @@
 <path d="M734 62H890" stroke="#ffb27a" stroke-width="7" stroke-linecap="round" opacity=".45"/>
 <circle cx="812.2" cy="62.0" r="11" fill="#ffb27a"/>
 <text x="308" y="123" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Muralidaran</text>
-<path d="M338 114H788" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
-<path d="M715 114H861" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="787.9" cy="114.0" r="11" fill="#8fa6d8"/>
+<path d="M338 114H787" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
+<path d="M714 114H860" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
+<circle cx="787.2" cy="114.0" r="11" fill="#8fa6d8"/>
 <text x="308" y="175" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Tendulkar</text>
 <path d="M338 166H786" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M700 166H873" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="786.3" cy="166.0" r="11" fill="#8fa6d8"/>
+<circle cx="786.5" cy="166.0" r="11" fill="#8fa6d8"/>
 <text x="308" y="227" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Pollock</text>
 <path d="M338 218H761" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M696 218H826" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
@@ -23,15 +23,15 @@
 <text x="308" y="331" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Ponting</text>
 <path d="M338 322H675" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M610 322H741" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="675.4" cy="322.0" r="11" fill="#8fa6d8"/>
+<circle cx="675.3" cy="322.0" r="11" fill="#8fa6d8"/>
 <text x="308" y="383" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">McGrath</text>
 <path d="M338 374H670" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M611 374H729" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="669.9" cy="374.0" r="11" fill="#8fa6d8"/>
+<circle cx="669.7" cy="374.0" r="11" fill="#8fa6d8"/>
 <text x="308" y="435" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">Sharma</text>
 <path d="M338 426H662" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M589 426H736" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
-<circle cx="662.1" cy="426.0" r="11" fill="#8fa6d8"/>
+<circle cx="662.4" cy="426.0" r="11" fill="#8fa6d8"/>
 <text x="308" y="487" font-size="28" font-weight="600" fill="#ffffff" text-anchor="end">de Villiers</text>
 <path d="M338 478H661" stroke="#33446e" stroke-width="2" stroke-dasharray="2 7"/>
 <path d="M602 478H720" stroke="#8fa6d8" stroke-width="7" stroke-linecap="round" opacity=".45"/>
