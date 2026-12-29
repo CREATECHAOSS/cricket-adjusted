@@ -804,7 +804,7 @@ python scripts/test_unfinished.py
 | ODI bowl | 29,381 | 0.024 (0.022 to 0.027) | 0.012 (0.010 to 0.014) | 2854 / 2938 | 297 / 294 | 32 / 29 | 1 in 5,000 | **passed** |
 | ODI both | 20,458 | – | – | 423 / 478 | 182 / 195 | 28 / 21 | 1 in 5,000 | **passed** |
 | T20I bat | 6,839 | 0.077 (0.067 to 0.087) | 0.040 (0.032 to 0.047) | 617 / 658 | 61 / 65 | 9 / 6 | 1 in 1,000 | **passed** |
-| LEAGUE bat | 47,563 | 0.090 (0.086 to 0.094) | 0.053 (0.050 to 0.056) | 4538 / 4578 | 449 / 454 | 46 / 45 | 1 in 5,000 | **passed** |
+| LEAGUE bat | 47,563 | 0.090 (0.086 to 0.094) | 0.053 (0.050 to 0.056) | 4539 / 4578 | 449 / 454 | 46 / 45 | 1 in 5,000 | **passed** |
 | T20I bowl | 4,918 | 0.009 (0.005 to 0.013) | 0.008 (0.004 to 0.011) | 510 / 492 | 51 / 49 | 5 / 5 | 1 in 500 | **passed** |
 | LEAGUE bowl | 35,898 | 0.010 (0.009 to 0.012) | 0.006 (0.005 to 0.007) | 3609 / 3590 | 361 / 359 | 35 / 36 | 1 in 5,000 | **passed** |
 | T20I both | 2,776 | – | – | 40 / 55 | 22 / 26 | 1 / 2 | – | **failed** |
@@ -815,6 +815,7 @@ All eight batting and bowling parts also held by place in the order and by era, 
 - **The cap.** The furthest step (100, 200, 500, 1,000, 2,000, 5,000) at which five days were due on the odd years and between half and twice as many came. Nothing rarer is printed. Beyond it the lists run in the model's own order, which nobody has checked, and the page says so.
 - **Where it is weakest.** ODI batting: days called 1 in 100 came 1.22 times as often as they should, just inside the rule, and 1 in 1,000 days 1.46 times. In Test bowling 1 in 1,000 days came 0.66 times as often. So the long odds are right to within a factor of two, no better.
 - **What it doesn't know.** Pitch, toss, weather, the size of the ground, how fast he scored, or who won. Bowling is ranked as figures always are: wickets, then runs.
+- **Who is who.** Made again on 29 December 2026 with `data/players/who_is_who.json`, after the odd years were marked: three men’s split careers joined, two men given back their own few innings. Every verdict, cap and list stayed the same; T20 figures in the table move by one innings at most.
 - **Bat and ball.** Runs and wickets in the match, over the innings he had. Both must be 1 in 5 days or rarer; the two are taken as unrelated.
 - **Coverage.** Odds start once 2,000 innings are behind a format: Tests in 1898, ODIs in 1982, T20s in 2010. T20 internationals are those between full members. The leagues are the IPL and ten others, and share a man's T20 record.
 

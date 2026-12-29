@@ -59,6 +59,16 @@ def scorecards(fmt, raw):
     return *tidy(b, w, m, fmt), link, names
 
 
+def right(pid, side, date):
+    """Each man under his own number, where one number held two men (who_is_who.py). raw/every_ball may be older than that list."""
+    from who_is_who import moves
+    M, out = moves(), []
+    for p, t, d in zip(pid, side, date):
+        m = next((m for m in M.get(p, ()) if m['side'] == t and m.get('from', '') <= d <= m.get('to', '9999')), None)
+        out.append('c:' + (m['is'] if m else p))
+    return out
+
+
 def t20():
     from every_ball import BOWLERS, GROUPS, root
     B, W, names = [], [], {}
@@ -79,11 +89,15 @@ def t20():
         b['runs'] = b.runs.fillna(0).astype(int)
         b['outs'] = [int((m, n, names['c:' + p]) in gone) for m, n, p in zip(b.mid, b.inn, b.p)]
         b['place'] = b.groupby(k, sort=False).cumcount() + 1
-        B.append(pd.DataFrame(dict(mk=comp + b.mid.astype(str), date=b.date, comp=comp, pid='c:' + b.p, team=b.bat, opp=b.bowl, inn=b.inn + 1, place=b.place, runs=b.runs, outs=b.outs)))
+        b['pid'] = right(b.p, b.bat, b.date)
+        names |= {q: names['c:' + p] for q, p in zip(b.pid, b.p) if q not in names}
+        B.append(pd.DataFrame(dict(mk=comp + b.mid.astype(str), date=b.date, comp=comp, pid=b.pid, team=b.bat, opp=b.bowl, inn=b.inn + 1, place=b.place, runs=b.runs, outs=b.outs)))
         d['wk'], d['c'], d['ok'] = d.kind.isin(BOWLERS).astype(int), d.runs + d.extras - d.byes, (~(d.wide | d.nb)).astype(int)
         w = d.groupby(k + ['bowler_id'], sort=False).agg(wkts=('wk', 'sum'), conc=('c', 'sum'), balls=('ok', 'sum')).reset_index().join(side, on=k)
         w['place'] = w.groupby(k, sort=False).cumcount() + 1
-        W.append(pd.DataFrame(dict(mk=comp + w.mid.astype(str), date=w.date, comp=comp, pid='c:' + w.bowler_id, team=w.bowl, opp=w.bat, inn=w.inn + 1, place=w.place, wkts=w.wkts, conc=w.conc, balls=w.balls)))
+        w['pid'] = right(w.bowler_id, w.bowl, w.date)
+        names |= {q: names['c:' + p] for q, p in zip(w.pid, w.bowler_id) if q not in names}
+        W.append(pd.DataFrame(dict(mk=comp + w.mid.astype(str), date=w.date, comp=comp, pid=w.pid, team=w.bowl, opp=w.bat, inn=w.inn + 1, place=w.place, wkts=w.wkts, conc=w.conc, balls=w.balls)))
     return pd.concat(B, ignore_index=True), pd.concat(W, ignore_index=True), names
 
 
@@ -95,6 +109,9 @@ def main():
         b, w, l, n = scorecards(fmt, root())
         got[fmt], names = (b, w), {**names, **n}
         link.update(l)
+    from who_is_who import load
+    for c, k in load()['scorecards'].items():                             # men joined by hand
+        link.setdefault(f'c:{c}', f'k:{k}' if not k.startswith('k:') else k)
     b, w, n = t20()
     names, got['T20'] = {**n, **names}, (b, w)
     for fmt, two in got.items():
