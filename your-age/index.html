@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At Your Age: what had cricketers done when they were as old as you?</title>
+<link rel="icon" href="../assets/icons/ball.svg?v=c84f49d2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icons/ball-180.png?v=5c97c7d1">
+<link rel="manifest" href="../assets/icons/site.webmanifest?v=ca95f012">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cricket, adjusted">
+<meta property="og:title" content="What had they done at your age?">
+<meta property="og:description" content="Type your birthday. See who had finished, and who hadn’t started.">
+<meta property="og:url" content="https://cricket-adjusted.cricketadjusted.workers.dev/your-age/">
+<meta property="og:image" content="https://cricket-adjusted.cricketadjusted.workers.dev/assets/cards/your-age.png?v=fb30c424">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What had they done at your age: Type your birthday. See who had finished, and who hadn’t started.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Type your birthday and see who had finished, who hadn’t started and what the greats had done at exactly your age. Your birthday stays on your device.">
+<link rel="stylesheet" href="../assets/site.css?v=8df997a0">
+<script>window.YOURAGE = {"men": "../data/your-age/men.json?v=e74f3f99", "greats": "../data/your-age/greats.json?v=ba022611"};</script>
+</head>
+<body>
+<nav class="site-nav" aria-label="Main">
+  <a class="brand" href="../">Cricket, adjusted</a>
+  <form class="site-find find-man" action="../ask/" role="search" data-root="../" data-finder="../assets/find-man.js?v=5572cda7" data-men="../data/player/index.json?v=0ef1e047" data-pages="../data/page/search.json?v=44e5f1e7"><label for="site-q">Search the site</label><input id="site-q" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="Search" autocomplete="off" spellcheck="false"><ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>
+  <details class="nav-more" name="menu" data-on>
+    <summary>Players</summary>
+    <div>
+      <a href="../player/" data-in>The Player File <small>What do we know about any man?</small></a>
+      <p class="nav-sub"><a href="../player/">Player File</a> <a href="../your-age/" aria-current="page">At your age</a></p>
+      <a href="../ask/">Ask Cricket <small>Got a question about cricket?</small></a>
+      <a href="../tests/">Player ratings <small>Who is the best, era for era?</small></a>
+      <p class="nav-sub"><a href="../tests/">Tests</a> <a href="../white-ball/">IPL, T20Is and ODIs</a> <a href="../leagues/">T20 leagues</a></p>
+      <a href="../wins/">Match Winners <small>Who won the most matches for his side?</small></a>
+      <p class="nav-sub"><a href="../wins/">Match Winners</a> <a href="../greatest/">Your way</a> <a href="../unlucky/">The unluckiest</a></p>
+      <a href="../twins/">How he plays <small>Who does he play like, and what would he do elsewhere?</small></a>
+      <p class="nav-sub"><a href="../twins/">Cricket Twins</a> <a href="../one-cricket/">In other formats</a> <a href="../getting-in/">Getting in</a> <a href="../away/">Away from home</a></p>
+      <a href="../rivalry/">The Rivalry Engine <small>Could Bradman have handled Warne?</small></a>
+      <a href="../selectors/">Picking the side <small>Did they pick the right men? Would you?</small></a>
+      <p class="nav-sub"><a href="../selectors/">The Selectors</a> <a href="../selection/">Pick a side</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Next</summary>
+    <div>
+      <a href="../paper/">The Monday Paper <small>What happened in cricket this week?</small></a>
+      <a href="../careers/">Careers <small>Will Root pass Tendulkar? Who will last?</small></a>
+      <p class="nav-sub"><a href="../careers/">Career Forecasts</a> <a href="../scout/">Newcomers</a></p>
+      <a href="../world-cup/">Who will win? <small>The 2027 World Cup and the Test Championship</small></a>
+      <p class="nav-sub"><a href="../world-cup/">World Cup 2027</a> <a href="../wtc/">Test Championship</a></p>
+      <a href="../arms-race/">The Arms Race <small>How fast is T20 changing?</small></a>
+      <a href="../ledger/">Our forecasts, marked <small>Are they any good? Can you beat them?</small></a>
+      <p class="nav-sub"><a href="../ledger/">The Ledger</a> <a href="../beat/">Beat the Model</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Matches</summary>
+    <div>
+      <a href="../greatest-matches/">Great matches <small>Which had the most drama, and what turned them?</small></a>
+      <p class="nav-sub"><a href="../greatest-matches/">Greatest Matches</a> <a href="../long-game/">Tests, over by over</a> <a href="../turning/">Turning points</a> <a href="../echoes/">Echoes</a></p>
+      <a href="../watch/">While you watch <small>Who’s ahead? Should they declare? What if it rains?</small></a>
+      <p class="nav-sub"><a href="../watch/">The Second Screen</a> <a href="../captains-call/">Declarations</a> <a href="../unfinished/">Drawn Tests</a> <a href="../rain/">Rain targets</a></p>
+      <a href="../grounds/">Grounds <small>How does this ground really play?</small></a>
+      <p class="nav-sub"><a href="../grounds/">The Ground Report</a> <a href="../globe/">Test grounds, in 3D</a></p>
+      <a href="../myths/">Myths and luck <small>Is what the commentators say true?</small></a>
+      <p class="nav-sub"><a href="../myths/">Myth Lab</a> <a href="../collapse/">Collapses</a> <a href="../stat-machine/">The Stat Machine</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>History</summary>
+    <div>
+      <a href="../sides/">Greatest Sides <small>Which side was the greatest?</small></a>
+      <p class="nav-sub"><a href="../sides/">Greatest Sides</a> <a href="../belt/">The Belt</a></p>
+      <a href="../records/">Records and dates <small>Which records are freaks? What happened on your birthday?</small></a>
+      <p class="nav-sub"><a href="../records/">The Record Book</a> <a href="../today/">On This Day</a> <a href="../150/">150 years of Tests</a> <a href="../against-all-odds/">Against All Odds</a></p>
+      <a href="../lost-years/">The Lost Years <small>What did the war cost Bradman?</small></a>
+      <a href="../museum/">Walk through it in 3D <small>A museum, a sky of players and a city of runs</small></a>
+      <p class="nav-sub"><a href="../museum/">The Long Room</a> <a href="../galaxy/">The Galaxy</a> <a href="../skyline/">Skyline</a></p>
+    </div>
+  </details>
+  <details class="nav-more" name="menu">
+    <summary>Games</summary>
+    <div>
+      <a href="../grid/">New every day <small>Four quick puzzles, new at midnight</small></a>
+      <p class="nav-sub"><a href="../grid/">The Grid</a> <a href="../mystery/">Mystery Cricketer</a> <a href="../higher/">Higher or Lower</a> <a href="../degrees/">Six Degrees</a></p>
+      <a href="../last-over/">IPL matches, replayed <small>Six balls left. Can you finish it?</small></a>
+      <p class="nav-sub"><a href="../last-over/">The Last Over</a> <a href="../replay/">Change One Ball</a></p>
+      <a href="../draft/">The Draft <small>Can you build a better side?</small></a>
+      <a href="../timeless/">The Timeless Test <small>Could the Invincibles beat Viv’s West Indies?</small></a>
+      <p class="nav-sub"><a href="../timeless/">The Timeless Test</a> <a href="../eternal/">The Eternal Cup</a></p>
+    </div>
+  </details>
+  <a class="nav nav-nerds" href="../nerds/">For Nerds</a>
+</nav>
+<nav class="sisters" aria-label="The Player File"><a href="../player/">Player File</a><a href="../your-age/" aria-current="page">At your age</a></nav>
+<script>(function () { var tab = document.querySelector('.sisters [aria-current]'); if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - 60; var all = document.querySelectorAll('.nav-more'), shut = function (but) { all.forEach(function (m) { if (m !== but) m.open = false; }); }; all.forEach(function (m) { m.addEventListener('toggle', function () { if (m.open) shut(m); }); m.addEventListener('keydown', function (e) { var k = [].slice.call(m.querySelectorAll('summary, a')), i = k.indexOf(document.activeElement); if (e.key === 'Escape' && m.open) { m.open = false; k[0].focus(); } if (m.open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); k[(i + (e.key === 'ArrowDown' ? 1 : k.length - 1)) % k.length].focus(); } }); }); document.addEventListener('click', function (e) { if (!e.target.closest('.nav-more')) shut(); }); }());</script>
+<script src="../assets/site-search.js?v=299f63fd" defer></script>
+<main class="site-wrap">
+<!-- At Your Age: what cricketers had done when they were as old as the reader. Drawn by assets/your-age.js from data/your-age/ (scripts/your_age.py). The birthday never leaves the page. -->
+<link rel="stylesheet" href="../assets/theme.css?v=6f87008f">
+<style>
+.ya{display:flex;flex-direction:column;gap:44px}
+.ya [hidden]{display:none!important}
+.ya-sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.ya-sec>p:not([class]){margin:0;max-width:66ch;line-height:1.6}
+.ya button{font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:8px 16px;border:1px solid var(--color-border-line);border-radius:22px;background:var(--color-panel);font-size:14.5px}
+.ya-form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.ya-form label{display:grid;gap:6px;font-weight:600}
+.ya-form input{height:48px;box-sizing:border-box;min-width:190px;padding:0 13px;border:1px solid var(--color-border-line);border-radius:8px;background:var(--color-bg);color:var(--color-fg);font:400 17px var(--font-anthropic-sans)}
+.ya .ya-go{border-color:var(--accent);min-height:48px;font-weight:600}
+.ya-try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14.5px;color:var(--color-fg-muted)}
+.ya-try button{color:var(--color-fg)}
+#ya-out{display:flex;flex-direction:column;gap:52px}
+.ya-panel{display:grid;gap:16px;padding:24px 26px;border:1px solid var(--color-border-line);border-radius:14px;background:var(--color-panel);min-width:0}
+.ya-panel p{margin:0;line-height:1.6;max-width:66ch}
+.ya-old{margin:0;font:600 clamp(30px,6vw,50px)/1.12 var(--font-anthropic-serif)}
+.ya-bar{display:flex;gap:2px;height:28px;border-radius:6px;overflow:hidden}
+.ya-bar i{flex:0 1 0;min-width:3px}
+.ya i.is-before{background:var(--accent)}.ya i.is-playing{background:var(--series-2)}.ya i.is-finished{background:var(--cds-chart-muted)}.ya i.is-younger{background:var(--color-border-line)}
+.ya-key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14.5px}
+.ya-key i{display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:3px}
+.ya-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:0 36px;margin:0;padding:0;list-style:none}
+.ya-list li{display:grid;gap:3px;align-content:start;padding:13px 0;border-top:1px solid var(--color-border-line);line-height:1.5}
+.ya-list b{font:600 18px/1.3 var(--font-anthropic-serif)}
+.ya small{display:block;font-size:13.5px;color:var(--color-fg-muted)}
+.ya-scroll{overflow-x:auto}
+.ya-scroll table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ya-scroll th,.ya-scroll td{padding:10px 14px 10px 0;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:top;font-variant-numeric:tabular-nums}
+.ya-scroll .is-n{text-align:right}
+.ya-facts{display:grid;gap:9px;margin:0;padding-left:18px;line-height:1.55;max-width:70ch}
+#ya-more,#ya-share{justify-self:start;align-self:flex-start}
+@media (max-width:480px){.ya-panel{padding:20px 16px}.ya-scroll th,.ya-scroll td{padding-right:10px;font-size:13.5px}}
+</style>
+<div class="ya tc" data-theme="editorial">
+  <section class="ya-sec">
+    <p class="tc-eyebrow">At Your Age</p>
+    <h1 class="tc-title">What had they done at your age?</h1>
+    <p>Type your birthday and see where cricketers were when they were exactly as old as you are today, to the day.</p>
+    <form class="ya-form" id="ya-form" autocomplete="off"><label for="ya-dob">Your date of birth<input type="date" id="ya-dob" min="1900-01-01" autocomplete="off"></label><button class="ya-go">Show me</button></form>
+    <div class="ya-try" id="ya-try">Or try an age: <button type="button" data-y="14">14 today</button><button type="button" data-y="35">35 today</button><button type="button" data-y="70">70 today</button></div>
+    <p class="tc-note">Your birthday stays on this device. We don’t save it, send it or put it in the address.</p>
+    <p id="ya-wrong" role="alert"></p>
+  </section>
+
+  <div id="ya-out" hidden>
+    <section class="ya-panel" aria-live="polite">
+      <p class="tc-eyebrow">You are</p>
+      <h2 class="ya-old" id="ya-old"></h2>
+      <p id="ya-lead"></p>
+      <div class="ya-bar" id="ya-bar" aria-hidden="true"></div>
+      <div class="ya-key" id="ya-key"></div>
+      <ul class="ya-list" id="ya-say"></ul>
+      <button type="button" id="ya-share">Share this</button>
+      <p class="tc-note" id="ya-shared" role="status"></p>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">You still have time</h2>
+      <p id="ya-time"></p>
+      <ul class="ya-list" id="ya-late"></ul>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">The greats at your age</h2>
+      <ul class="ya-list" id="ya-greats"></ul>
+      <button type="button" id="ya-more">Show all 50</button>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">This week of their lives</h2>
+      <p id="ya-week-say"></p>
+      <ul class="ya-list" id="ya-week"></ul>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">Closest to your age on his greatest day</h2>
+      <ul class="ya-list" id="ya-days"></ul>
+      <p class="tc-note">The match in which he did most to win it, by <a href="../wins/">Match Winners</a>, for the 300 men worth most wins to their sides.</p>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">The youngest and the oldest</h2>
+      <div class="ya-scroll"><table><thead><tr><th scope="col">Who</th><th scope="col">Youngest</th><th scope="col">Oldest</th><th scope="col" class="is-n">By older men than you</th></tr></thead><tbody id="ya-things"></tbody></table></div>
+    </section>
+
+    <section class="ya-sec">
+      <h2 class="tc-h2">Cricket in your lifetime</h2>
+      <p id="ya-since"></p>
+      <ul class="ya-list" id="ya-twins"></ul>
+      <div class="ya-sec" id="ya-life-h">
+        <p>How old you were on great days, the best from each ten years of your life:</p>
+        <ul class="ya-list" id="ya-life"></ul>
+      </div>
+    </section>
+    <p class="tc-note">* His birth date has been publicly questioned. We use the official one.<br>† We have none of Afghanistan’s T20Is and few of its latest matches, so his ages here may be off.<br>Matches to <span id="ya-through"></span>.</p>
+  </div>
+
+  <details class="know"><summary><h2>How we know</h2><p>It’s counting, from the birth dates of 3,757 men. 331 more are left out because we have no full date for them.</p></summary>
+    <ul class="ya-facts">
+      <li><b>Matches</b> are men’s Tests, ODIs and T20Is between the twelve full members, so “first match” means his first of those.</li>
+      <li><b>Afghanistan</b>’s T20Is, and most of its Tests and some of its ODIs since 2024, aren’t in our files. So we list no youngest or oldest for T20Is.</li>
+      <li><b>Ages</b> are counted in days, to the day a match began. Your age is the number of days since you were born.</li>
+      <li><b>Finished</b> means he hasn’t played for three years. Men still playing who are younger than you are counted apart.</li>
+      <li><b>Missing men</b> are mostly recent: 214 of the 331 first played in 2020 or later. One of them could be younger than a man listed here.</li>
+      <li><b>Career best</b> is a man’s highest score, from 50 up, or best figures, from four wickets up, in any of the three formats.</li>
+      <li><b>Sharing</b> gives only a rounded share, because an exact count could give your birthday away.</li>
+      <li>A second program counted everything again and agreed.</li>
+    </ul>
+  </details>
+</div>
+<script src="../assets/your-age.js?v=b6691d03" defer></script>
+
+<nav class="next-q" aria-label="The next question"><span>Next question</span><a href="../today/"><b>What happened in cricket on your birthday?</b> <small>On This Day</small></a><a href="../careers/"><b>Will Root pass Tendulkar?</b> <small>Career Forecasts</small></a></nav>
+<footer class="site-foot">
+  Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence).
+  Career figures from ESPNcricinfo Statsguru. The models are our own. Data through 19 December 2026.
+</footer>
+</main>
+</body>
+</html>
