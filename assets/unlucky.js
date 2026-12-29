@@ -33,7 +33,7 @@
   let D, F, key = 'TEST', who = '', all = null;
   const people = {};
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
-  const row = (cells) => { const tr = el('tr'); cells.forEach((c, i) => { const td = el(i ? 'td' : 'th', c instanceof Node ? undefined : String(c), i && /^[−\d][\d.,%–]*$/.test(c) ? 'is-n' : ''); if (!i) td.scope = 'row'; if (c instanceof Node) td.append(c); tr.append(td); }); return tr; };
+  const row = (cells) => { const tr = el('tr'); cells.forEach((c, i) => { const td = el(i ? 'td' : 'th', c instanceof Node ? undefined : String(c), i && /^[−\d][\d.,%]*$/.test(c) ? 'is-n' : ''); if (!i) td.scope = 'row'; if (c instanceof Node) td.append(c); tr.append(td); }); return tr; };
   const go = (p, f, text) => { const b = el('button', text || people[p][0]); b.type = 'button'; b.onclick = () => { if (f !== key) format(f); pick(p); $('man').scrollIntoView({block: 'nearest'}); }; return b; };
   const side = (r) => D.teams[r.team];
   const pc = (x) => `${Math.round(x)}%`;
@@ -45,7 +45,7 @@
     d.append(el('span', label), track, el('b', text)); return d;
   }
   function dots(r) {
-    const w = 640, h = 330, L = 44, B = 36, xs = F.dots.map((d) => d[0]).concat(r ? 1000 * r.gave / r.n : []), a = Math.min(...xs) - 4, b = Math.max(...xs) + 4;
+    const w = 640, h = 330, L = 58, B = 36, xs = F.dots.map((d) => d[0]).concat(r ? 1000 * r.gave / r.n : []), a = Math.min(...xs) - 4, b = Math.max(...xs) + 4;
     const X = (v) => L + (v - a) / (b - a) * (w - L - 10), Y = (s) => 10 + (1000 - s) / 1000 * (h - B - 10), NS = 'http://www.w3.org/2000/svg', svg = $('dots');
     const put = (tag, at, text) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; svg.append(e); };
     svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -78,7 +78,7 @@
     document.querySelectorAll('#ul-formats button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.k === k));
     $('top').replaceChildren(...F.unlucky.map((p) => { const b = el('button', people[p][0]); b.type = 'button'; b.dataset.p = p; b.onclick = () => pick(p); return b; }));
     const line = (p) => { const r = man(people[p][1][k], F); return row([go(p, k), side(r), r.n, r.gave.toFixed(1).replace('-', '−'), pc(r.share), pc(r.usual)]); };
-    table('unlucky', F.unlucky, line); table('lucky', F.lucky, line); table('weak', F.weak, (p) => { const r = man(people[p][1][k], F); return row([go(p, k), side(r), r.n, r.gave.toFixed(1), pc(r.share)]); });
+    table('unlucky', F.unlucky, line); table('lucky', F.lucky, line); table('weak', F.weak, (p) => { const r = man(people[p][1][k], F); return row([go(p, k), side(r), r.n, r.gave.toFixed(1), `${r.share.toFixed(1)}%`]); });
     $('unlucky-say').textContent = chance(F, 'unlucky', `${one} regulars`);
     $('lucky-say').textContent = chance(F, 'lucky', `${one} regulars`);
     table('defeat', F.defeat, ([, n, t, foe, d, w, ...x]) => row([n, `${D.teams[t]} v ${D.teams[foe]}, ${when(d)}`, figures(...x), (w / 100).toFixed(2)]));
