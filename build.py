@@ -41,6 +41,7 @@ def facts():
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
     out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
+    out['one_fifty'] = dict(last=json.load(open('data/one-fifty/page.json', encoding='utf-8'))['last'])
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
@@ -889,6 +890,48 @@ def turning_page(body, repo):
 </html>
 """
 
+
+def one_fifty_page(body, repo):
+    """One Hundred and Fifty: every word from data/one-fifty/page.json (scripts/one_fifty.py); assets/one-fifty.js draws its chart."""
+    for asset in ('assets/theme.css', 'assets/one-fifty.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    p, e = json.load(open('data/one-fifty/page.json', encoding='utf-8')), html.escape
+    card = lambda what, c, n='': f'<div><dt>{what}</dt><dd><h3{n}>{e(c["head"])}</h3><p>{e(c["say"])}</p><a href="../{e(c["link"][0])}">{e(c["link"][1])}</a></dd></div>'
+    chapters = '\n'.join(
+        f'<article class="of-ch" id="d{c["d"]}"><p class="of-when">{e(c["name"])}</p><h2>{e(c["head"])}</h2><p>{e(c["say"])}</p>'
+        f'<p class="of-small">{c["tests"]} Tests between {c["sides"]} sides. {e(c["ruled"])}</p>'
+        f'<dl class="of-three">{card("The match", c["match"])}{card("The man", c["man"])}{card("The number", c["number"], chr(32) + "class=" + chr(34) + "of-n" + chr(34))}</dl></article>' for c in p['chapters'])
+    n, M = p['next'], p['measures']
+    ahead = '' if not n else (
+        f'  <section class="of-next" aria-labelledby="of-next"><h2 class="tc-h2" id="of-next">What might fall next?</h2><p>{e(n["who"])}’s {n["value"]:,} is the most Test runs anyone has made. {e(n["man"])} has {n["now"]:,}. '
+        f'Our forecast gives the record a {n["p"]}% chance of falling by the end of {n["by"]}, most likely to {e(n["man"])}.</p><p>That kind of forecast passed its test: of {n["asked"]} old records, it said {n["said"]} would fall and {n["fell"]} did. '
+        f'It can still be wrong. In the last ten years of the test it expected {n["late"][0]} Test records to fall, and {n["late"][1] or "none"} did.</p><p><a href="../records/">The Record Book</a></p></section>')
+    cell = lambda m, v: f'{v:.{m["dp"]}f}' + ('%' if m['unit'] == '%' else '')
+    table = ('<table><thead><tr><th scope="col">Decade</th><th scope="col">Tests</th>' + ''.join(f'<th scope="col">{e(m["name"])}{"" if m["unit"] in ("%", "runs", "sides") else f" ({m["unit"]})"}</th>' for m in M.values()) + '</tr></thead><tbody>'
+             + ''.join(f'<tr><th scope="row">{e(c["name"])}</th><td>{c["tests"]}</td>' + ''.join(f'<td>{cell(m, m["decades"][i])}</td>' for m in M.values()) + '</tr>' for i, c in enumerate(p['chapters'])) + '</tbody></table>')
+    say = dict(LEDE=f'The first Test began on 15 March 1877. There have been {p["tests"]:,} men’s Tests in all. Scroll through them decade by decade, and see what changed most in each.',
+               CHAPTERS=chapters, NEXT=ahead, TABLE=table,
+               THIN=f'Old scorecards say less. They give the balls a batter faced for {p["faced"][0]}% of innings before 1950, against {p["faced"][1]}% since 2000, and our files have no minutes at all. So nothing here rests on either. The balls bowled are there for every Test.')
+    body = re.sub(r'\{\{OF_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>150 years of Test cricket: what changed, decade by decade</title>
+<meta name="description" content="Test cricket turns 150 on 15 March 2027. One scroll through every decade: what changed most, and one match, one man and one number from each.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.ONE_FIFTY = '../data/one-fifty/page.json?v={ver("data/one-fifty/page.json")}';</script>
+</head>
+<body>
+{nav_html('150')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['150'])}
+</main>
+</body>
+</html>
+"""
 
 def unfinished_words(p, c):
     """Unfinished Business' sentences that carry figures. The checks stop the build if the words would no longer be true."""
@@ -1857,6 +1900,9 @@ if __name__ == '__main__':
     os.makedirs('today', exist_ok=True)
     y = today_page(open('src/today_page.html', encoding='utf-8').read(), repo)
     open('today/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('150', exist_ok=True)
+    y = one_fifty_page(open('src/one_fifty_page.html', encoding='utf-8').read(), repo)
+    open('150/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

@@ -259,9 +259,22 @@ def today():
     return svg(parts)
 
 
+def one_fifty():
+    """Of every 100 wickets, how many were bowled: a year a speck, a decade a point."""
+    p = read('data/one-fifty/page.json')
+    m = p['measures']['bowled']
+    x, y = lambda t: 50 + 850 * (t - 1877) / 149, lambda v: 480 - 8.6 * v
+    n = dict(p['years'])
+    parts = [f'<circle cx="{x(t):.0f}" cy="{y(v):.0f}" r="{2 + n[t] ** .5 / 1.6:.1f}" fill="{SOFT}" opacity=".4"/>' for t, v in m['years'] if v < 54]
+    at = [(x(c['d'] + (3 if c['d'] == 1880 else 4.5 if c['d'] < 2020 else 3)), y(v)) for c, v in zip(p['chapters'], m['decades'])]
+    parts.append(f'<path d="M{" L".join(f"{a:.0f} {b:.0f}" for a, b in at)}" fill="none" stroke="{PEACH}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>')
+    parts += [text(at[0][0] + 20, at[0][1] - 26, f'{m["decades"][0]:.0f} in 100 bowled', 27, '#ffffff'), text(at[-1][0], at[-1][1] - 34, f'{m["decades"][-1]:.0f}', 27, '#ffffff', 'middle')]
+    return svg(parts + [text(x(t), 520, t, 22, anchor='middle') for t in (1900, 1950, 2000)])
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('today', today)):
+    for name, draw in (('tests', tests), ('white-ball', white_ball), ('leagues', leagues), ('wins', wins), ('grounds', grounds), ('world-cup', world_cup), ('twins', twins), ('scout', scout), ('sides', sides), ('long-game', long_game), ('records', records), ('unfinished', unfinished), ('150', one_fifty), ('today', today)):
         (OUT / f'{name}.svg').write_text(draw(), encoding='utf-8', newline='\n')
         print(name, f'{(OUT / f"{name}.svg").stat().st_size / 1024:.0f} KB')
 
