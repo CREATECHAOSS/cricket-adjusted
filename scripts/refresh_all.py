@@ -45,7 +45,7 @@ LEAGUES = {'BBL': 'bbl', 'PSL': 'psl', 'CPL': 'cpl', 'SA20': 'sat', 'ILT20': 'il
            'LPL': 'lpl', 'SMAT': 'sma'}
 ARCHIVES = {**MAIN, **{k: f'leagues/{v}_male_json.zip' for k, v in LEAGUES.items()}}
 MANIFEST = ROOT / 'data' / 'refresh.json'
-PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
+PAGES = ('index.html', 'rivalry/index.html', 'ask/index.html', 'turning/index.html', 'greatest/index.html', 'tests/index.html', 'white-ball/index.html', 'leagues/index.html', 'draft/index.html', 'replay/index.html', 'timeless/index.html', 'mystery/index.html', 'last-over/index.html', 'skyline/index.html', 'galaxy/index.html', 'globe/index.html', 'museum/index.html', 'long-game/index.html', 'collapse/index.html', 'arms-race/index.html', 'selection/index.html', 'captains-call/index.html', 'ledger/index.html', 'beat/index.html', 'wtc/index.html', 'paper/index.html', 'records/index.html', 'myths/index.html', 'wins/index.html', 'sides/index.html', 'twins/index.html', 'scout/index.html', 'player/index.html', 'lost-years/index.html', 'greatest-matches/index.html', 'echoes/index.html', 'grounds/index.html', 'world-cup/index.html', 'getting-in/index.html', 'one-cricket/index.html', 'careers/index.html', 'rain/index.html', 'stat-machine/index.html', 'selectors/index.html', 'nerds/index.html')
 SHARED = ['scripts/cricsheet_io.py', 'scripts/bowler_styles.py', 'scripts/venues.py', 'scripts/match_info.py', 'data/bowler_styles.csv']
 GROUPS = {   # what each group is made from; any change here rebuilds it
     'tests': dict(archives=['Tests'], files=SHARED + [f'scripts/{s}.py' for s in (
@@ -68,6 +68,8 @@ EXTRAS = {
     'sides': dict(steps=['scripts/sides_data.py odi', 'scripts/sides_data.py t20', 'scripts/sides.py'], tests='scripts/test_sides.py', scratch='.refresh/sides',
                   writes=['data/sides/odi.json', 'data/sides/leagues.json'], files=['scripts/wins.py', 'scripts/wins_data.py', 'data/baselines/wins_field.zip', 'data/sides/check.json'],
                   needs='wins'),                                         # reads the Test tables wins_data.py leaves in its scratch
+    'your-way': dict(steps=['scripts/greatest_data.py'], tests='scripts/test_greatest.py', scratch='.refresh/greatest', needs='wins',                    # weighs its figures, so they must be the same week's
+                     writes=['data/greatest/*.json', 'data/home/greatest.svg'], files=['scripts/greatest_mixes.js', 'assets/greatest-core.js'], page=True),
     'grounds': dict(steps=['scripts/grounds_data.py', 'scripts/grounds.py read', 'scripts/grounds_build.py'], tests='scripts/test_grounds.py', scratch='.refresh/grounds',
                     writes=['data/grounds/grounds.json', 'data/grounds/men.json'], files=['scripts/wins_data.py', 'data/grounds/settings.json', 'data/grounds/check.json'],
                     needs='wins'),                                       # takes the players' names from wins_data.py's scratch
@@ -87,12 +89,12 @@ EXTRAS = {
     'rain': dict(steps=['scripts/rain_data.py .refresh/rain', 'scripts/rain_real.py .refresh/rain .refresh/rain/real.json', 'scripts/rain_build.py .refresh/rain'],
                  tests='scripts/test_rain.py', scratch='.refresh/rain', writes=['data/rain/rain.json', 'data/home/rain.svg'],
                  files=['scripts/rain_rule.py', 'scripts/rain_dl.py', 'scripts/rain_test.py']),
-    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
-                      tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json'],
-                      files=['scripts/long_model.py', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
+    'long-game': dict(steps=['scripts/long_game.py states', 'scripts/one_clock.py start', 'scripts/long_page.py people', [f'scripts/long_page.py balls {i} 4' for i in range(4)], 'scripts/long_page.py write'],
+                      tests='scripts/test_long_game.py', scratch='.refresh/long', writes=['data/long-game/20*.json', 'data/long-game/index.json', 'data/long-game/table.json', 'data/long-game/start.json'], needs='sides',      # starts from The Ledger's odds
+                      files=['scripts/long_model.py', 'scripts/one_clock.py', 'scripts/captain_model.py', 'scripts/ledger_model.py', 'data/long-game/clock.json', 'scripts/great_tests.py', 'scripts/great_model.py', 'scripts/rain_rule.py', 'data/long-game/frozen.json', 'data/long-game/check.json'], page=True),
     'captains-call': dict(steps=['scripts/captain_page.py new'], tests='scripts/test_captains.py', scratch='.refresh/captain', needs='long-game',      # only the years since the last Test it has: the rest keep
                           writes=['data/captains-call/calls.json', 'data/home/captains-call.svg'],
-                          files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
+                          files=['scripts/captain_model.py', 'scripts/captain_judge.py', 'scripts/one_clock.py', 'data/long-game/clock.json', 'scripts/long_model.py', 'data/captains-call/frozen.json', 'data/captains-call/names.json', 'data/captains-call/check.json'], page=True),
     'greatest': dict(steps=['scripts/great_model.py states', ['scripts/great_model.py T20 around', 'scripts/great_model.py ODI around'], 'scripts/great_tests.py', 'scripts/great_build.py new'],
                      tests='scripts/test_great.py', scratch='.refresh/great', needs='long-game',                    # only new matches: every other chance would move a hair each week, 12 MB of them
                      writes=['data/greatest-matches/*-*.json', 'data/greatest-matches/index.json', 'data/home/greatest-matches.svg'],
@@ -108,6 +110,8 @@ EXTRAS = {
                       files=['scripts/sel_model.py', 'scripts/one_cricket_backtest.py', 'scripts/selection_best.js', 'assets/selection-core.js', 'data/selection/rating.json', 'data/draft/ipl_2027_squads.csv']),
     'ledger': dict(steps=['scripts/ledger.py weekly'], tests='scripts/test_ledger.py', scratch='.refresh/ledger', needs='sides',      # freezes the next quarter when it's time, and marks what has settled
                    writes=['data/ledger/**/*.json'], files=['data/arms-race/seasons.json', 'scripts/ledger_model.py', 'scripts/sides.py']),
+    'stories': dict(steps=['scripts/stories.py'], tests='scripts/test_stories.py', scratch='.refresh/stories', needs='wins', writes=['data/stories/??.json', 'data/stories/through.json'],      # the rule and its test: story_form.py, by hand
+                    files=['scripts/story_form.py', 'scripts/story_rule.py', 'scripts/player_file.py', 'scripts/player_links.py', 'data/stories/form.json', 'data/bowler_styles.csv', 'assets/story-core.js']),
     'wtc': dict(steps=['scripts/wtc.py weekly'], tests='scripts/test_wtc.py', scratch='.refresh/wtc', needs='sides', writes=['data/wtc/live.json'],      # fixtures and points docked: cycles.json, by hand
                 files=['scripts/wtc_model.py', 'scripts/wtc_play.js', 'assets/wtc-core.js', 'scripts/ledger_model.py', 'scripts/sides.py', 'data/wtc/cycles.json']),
     'paper': dict(steps=['scripts/paper.py weekly', 'scripts/paper_check.py'], tests='scripts/test_paper.py', scratch='.refresh/paper',      # last: it quotes the pages above, old figures or new

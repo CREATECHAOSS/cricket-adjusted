@@ -1,3 +1,26 @@
+# The front door: how it works now (29 December 2026)
+
+About 45 pages were too many doors for a newcomer. Nothing was deleted and every old address works, but the menu shows 24 doors.
+
+## Where a new page goes
+1. **Does it answer the same kind of question as a page that is there?** Put it behind that door: one entry in the door's tuple in `DOORS` (`scripts/front.py`). It gets a tab beside its sisters at the top of each.
+2. **A door holds four pages at most.** If it's full, first ask whether two of its pages should be one.
+3. **A new door only for a new kind of question**, and only while there are 25 or fewer. The test stops the build at 26, so then two doors must be joined.
+4. **The first page of a door is the one the menu opens.** Make it the best start for a newcomer, not the newest.
+5. Also needed: a row in `PAGES` (its question, line and picture), one in `NEXT`, and in `TOPICS` the words a reader would type to find it. `test_front.py` says which is missing.
+
+## The search box
+On every page, once. It offers, in this order: a man whose name was typed in full; a page whose topic was typed exactly; then longer lists of both. Two names joined by "v", "and" or a comma offer The Rivalry Engine (each way it can be rated) and the two side by side. Anything can go to Ask Cricket, and a question goes there first. `assets/site-search.js`; the lists are loaded when the box is first used (about 75 KB sent).
+
+## The home page
+1. The search box, on the picture. 2. **What we found**: six plain sentences, each with its number, how sure we are, and its page (`front.results()`). 3. This week, from The Monday Paper. 4. The two daily games and the last balls in 3D. 5. Everything here: every page as a list, by door.
+
+A finding goes on the home page only if it surprises somebody who likes cricket, can be said in one sentence, and passed its test. `front.results()` reads the number from the page's own file and stops the build if the sentence is no longer true; `test_front.py` checks it against the page's words. Six at most: a new one takes an old one's place.
+
+---
+
+The rest of this file is the plan the front door was first built from, kept for the record. Its menu and its list of results are out of date.
+
 # One front door: the plan (28 December 2026)
 
 For a newcomer who likes cricket but not statistics: find the best thing first. Branch `claude/front-door`. Goes in after PRs 100, 102, 103 and the weekly refresh, because it touches the shared pages most.

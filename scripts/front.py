@@ -1,6 +1,6 @@
-"""The front door: every page in one list, with the one question it answers. build.py makes the menu and the home page from it, so a new
-page is one row here, and the results at the top of the home page are read from the data files each time the site is built."""
-import datetime, html, json, math, re
+"""The front door: every page in one list, with the one question it answers, and the doors of the menu they are behind. build.py makes the menu, the tabs, the
+search box and the home page from it, so a new page is a row in PAGES, a place in DOORS and its words in TOPICS, and the results at the top of the home page are read from the data files each time the site is built."""
+import datetime, hashlib, html, json, math, re
 from pathlib import Path
 import packed
 
@@ -23,6 +23,8 @@ PAGES = {
                 'data/home/careers.svg', 'Joe Root’s Test runs so far, and a fan of where they may end, against Tendulkar’s record', 'careers'),
     'tests': ('Players', 'Test cricket', 'Who was the best in Tests, era for era?', 'Averages adjusted for the time a man played in, for everybody since 1877. Look anyone up.',
               'data/home/tests.svg', 'Dots for every Test batter by adjusted average, with Bradman far ahead', 'tests'),
+    'greatest': ('Players', 'The Greatest, Your Way', 'Who is the greatest, by what you value?', 'Move the sliders and the list reorders. Then see who comes first in 12,150 other mixes, and what you’d have to believe.',
+                 'data/home/greatest.svg', 'The eight men who are in the ten best under the most mixes of values, and how often each comes first', 'greatest_way'),
     'white-ball': ('Players', 'IPL, T20Is and ODIs', 'Who is worth the most in white-ball cricket?', 'What every ball was worth in runs, added up for each batter and bowler. Look anyone up.',
                    'data/home/white-ball.svg', 'Dots for every IPL batter by balls faced and Runs Added', 'white_ball'),
     'twins': ('Players', 'Cricket Twins', 'Who does he play like?', 'Every man’s way of playing against his own time, and his nearest twins in any era.',
@@ -49,9 +51,9 @@ PAGES = {
                   'data/home/arms-race.svg', 'Sixes in the middle overs climbing season by season in every T20 competition, the IPL’s highest', 'arms'),
     'captains-call': ('Matches', 'The Captain’s Call', 'Declare now, or bat on?', 'Every third-innings declaration since 2001 and what it was worth. Make the call yourself first.',
                       'data/home/captains-call.svg', 'Dots for every declaration by overs left and lead, climbing together; a few were costly', 'captains'),
-    'greatest-matches': ('History', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
+    'greatest-matches': ('Matches', 'The Greatest Matches', 'Which match had the most drama?', 'Both sides’ chances after every ball of 9,000 matches, and the ball that decided each.',
                          'data/home/greatest-matches.svg', 'The chances through the 2019 World Cup final, swinging to the last ball and ending level', 'greatest_matches'),
-    'echoes': ('History', 'Echoes', 'When has this happened before?', 'Type any T20 or ODI score, and see the 50 real matches that looked most like it and how they ended.',
+    'echoes': ('Matches', 'Echoes', 'When has this happened before?', 'Type any T20 or ODI score, and see the 50 real matches that looked most like it and how they ended.',
                'data/home/echoes.svg', 'Fifty chases from the same score, over by over: the few that were won stand out among the many that weren’t', 'echoes'),
     'rain': ('Matches', 'The Rain Rule', 'What is a fair target when it rains?', 'A calculator that keeps the chase as likely as it was, and the real targets that were most unfair.',
              'data/home/rain.svg', 'Curves for the share of a T20 innings left, by overs left and wickets down', 'all'),
@@ -61,50 +63,117 @@ PAGES = {
               'data/home/myths.svg', 'A wall of tiles, one for each trial, coloured by its verdict', 'myths'),
     'stat-machine': ('Matches', 'The Stat Machine', 'Which cricket stats mean anything?', 'A program made up 50,000 and tried them all. Most were luck.',
                      'data/home/stat-machine.svg', 'Twenty thousand specks, one for each batting stat tried; a few hundred are lit, and none in the bands about getting out', 'stat_machine'),
-    'leagues': ('Matches', 'T20 Leagues', 'How strong is each T20 league?', 'The IPL and ten others on one scale, with the best players in each.',
+    'leagues': ('Players', 'T20 Leagues', 'How strong is each T20 league?', 'The IPL and ten others on one scale, with the best players in each.',
                 'data/home/leagues.svg', 'Eleven T20 leagues ranked by strength, with the IPL first', 'leagues'),
-    'rivalry': ('Games', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
+    'rivalry': ('Players', 'The Rivalry Engine', 'Could Bradman have handled Warne?', 'Any batter against any bowler, from any era, with a range. And are bunnies real?',
                 'data/home/rivalry.svg', 'Two men’s names facing each other over a bar with a range, and two bars: before, 2.6 times as often as expected, and after, just as expected', 'rivalry'),
-    'turning': ('History', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
+    'turning': ('Matches', 'The Turning Points', 'Which ball changed cricket most?', 'The balls that moved a title most. Give any of them another ending and see who wins instead.',
                 'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
-    'records': ('Next', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
+    'records': ('History', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
                 'data/home/records.svg', 'The highest Test score since 1877, a staircase from 165 up to 400', 'records'),
     'lost-years': ('History', 'The Lost Years', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs, bans and long absences took, filled in with a range.',
                    'data/home/lost-years.svg', 'Bradman’s Test runs as they were, and a fan of where they might have gone without the war', 'lost_years'),
     'museum': ('History', 'The Long Room', 'What do 150 years of Tests look like?', 'Walk through a 3D museum with a room for each era.', 'assets/pics/museum.webp', '', 'tests'),
     'galaxy': ('History', 'The Galaxy', 'Where does he stand among them all?', 'Every Test player is a star, placed by batting, bowling and time.', 'assets/pics/galaxy.webp', '', 'tests'),
-    'globe': ('History', 'Test Grounds', 'Where are Test runs hard to get?', 'Every men’s Test ground since 1877, on a globe.', 'assets/pics/globe.webp', '', 'tests'),
+    'globe': ('Matches', 'Test Grounds', 'Where are Test runs hard to get?', 'Every men’s Test ground since 1877, on a globe.', 'assets/pics/globe.webp', '', 'tests'),
     'skyline': ('History', 'Skyline', 'What did that IPL match look like?', 'Any full match since 2008 as a city at night, one building for every ball.', 'assets/pics/skyline.webp', '', 'IPL'),
-    'beat': ('Games', 'Beat the Model', 'Can you beat our forecasts?', 'Call real matches, past and coming, and find out how good your hunches are.',
+    'beat': ('Next', 'Beat the Model', 'Can you beat our forecasts?', 'Call real matches, past and coming, and find out how good your hunches are.',
              'data/home/beat.svg', 'A slider set at 70%, between a side’s name and a question mark', 'beat'),
     'last-over': ('Games', 'The Last Over', 'Six balls left. Can you finish it?', 'Bat or bowl the end of a real IPL chase.', 'assets/pics/last-over.webp', '', 'IPL'),
     'draft': ('Games', 'The Draft', 'Can you build a better side?', 'Pick from the world’s T20 players, then play the match, a season or a whole career.', 'assets/pics/draft.webp', '', 'leagues'),
-    'selection': ('Games', 'The Selection Room', 'Who would you pick?', 'Name an IPL or Syed Mushtaq Ali side, and see how much each man really moves its chance.',
+    'selection': ('Players', 'The Selection Room', 'Who would you pick?', 'Name an IPL or Syed Mushtaq Ali side, and see how much each man really moves its chance.',
                   'data/home/selection.svg', 'What each man in ten IPL sides adds over the next man: most dots sit close to nothing', 'selection'),
     'mystery': ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', '', None, '', 'tests'),
     'timeless': ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test elevens since 1877, played until somebody wins.', 'assets/pics/timeless.webp', '', 'tests'),
     'replay': ('Games', 'Change One Ball', 'What if that ball had gone for six?', 'Open any IPL match, change one ball, and see how the rest might have gone.', 'assets/pics/replay.webp', '', 'IPL'),
 }
-UNDER = {'echoes': 'greatest-matches'}          # on the home page but not in the menu, which is full at eight a group: the page it hangs from links to it
-FILE = ('player', 'Player File')          # the page the menu starts with, before the groups
+# The menu's doors: (group, name, the question under it, its pages in order). A page is behind one door; pages that share one are joined by a row of tabs at the
+# top of each (their second word here). A new page goes behind a door that is there already if it answers the same kind of question: docs/front-door.md has the rule.
+DOORS = [
+    ('Players', 'The Player File', 'What do we know about any man?', (('player', 'Player File'),)),
+    ('Players', 'Ask Cricket', 'Got a question about cricket?', (('ask', 'Ask Cricket'),)),
+    ('Players', 'Player ratings', 'Who is the best, era for era?', (('tests', 'Tests'), ('white-ball', 'IPL, T20Is and ODIs'), ('leagues', 'T20 leagues'))),
+    ('Players', 'Match Winners', 'Who won the most matches for his side?', (('wins', 'Match Winners'), ('greatest', 'Your way'))),
+    ('Players', 'How he plays', 'Who does he play like, and what would he do elsewhere?', (('twins', 'Cricket Twins'), ('one-cricket', 'In other formats'), ('getting-in', 'Getting in'))),
+    ('Players', 'The Rivalry Engine', 'Could Bradman have handled Warne?', (('rivalry', 'The Rivalry Engine'),)),
+    ('Players', 'Picking the side', 'Did they pick the right men? Would you?', (('selectors', 'The Selectors'), ('selection', 'Pick a side'))),
+    ('Next', 'The Monday Paper', 'What happened in cricket this week?', (('paper', 'The Monday Paper'),)),
+    ('Next', 'Careers', 'Will Root pass Tendulkar? Who will last?', (('careers', 'Career Forecasts'), ('scout', 'Newcomers'))),
+    ('Next', 'Who will win?', 'The 2027 World Cup and the Test Championship', (('world-cup', 'World Cup 2027'), ('wtc', 'Test Championship'))),
+    ('Next', 'The Arms Race', 'How fast is T20 changing?', (('arms-race', 'The Arms Race'),)),
+    ('Next', 'Our forecasts, marked', 'Are they any good? Can you beat them?', (('ledger', 'The Ledger'), ('beat', 'Beat the Model'))),
+    ('Matches', 'Great matches', 'Which ball decided it?', (('greatest-matches', 'Greatest Matches'), ('long-game', 'Tests, over by over'), ('turning', 'Turning points'), ('echoes', 'Echoes'))),
+    ('Matches', 'The captain’s call', 'Declare or bat on? What if it rains?', (('captains-call', 'Declarations'), ('rain', 'Rain targets'))),
+    ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
+    ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
+    ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'),)),
+    ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'),)),
+    ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
+    ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
+    ('Games', 'Mystery Cricketer', 'Who is today’s cricketer?', (('mystery', 'Mystery Cricketer'),)),
+    ('Games', 'IPL matches, replayed', 'Six balls left. Can you finish it?', (('last-over', 'The Last Over'), ('replay', 'Change One Ball'))),
+    ('Games', 'The Draft', 'Can you build a better side?', (('draft', 'The Draft'),)),
+    ('Games', 'The Timeless Test', 'Could the Invincibles beat Viv’s West Indies?', (('timeless', 'The Timeless Test'),)),
+]
+DOOR = {k: d for d in DOORS for k, _ in d[3]}
+# what a reader might type for a page in the search box, beside its name and its question
+TOPICS = {
+    'greatest': 'greatest ever, goat, best cricketer, best ever, sliders, peak or career',
+    'player': 'player file, compare players, profile', 'ask': 'ask, question, stats, statistics', 'tests': 'test ratings, test averages, best test batters, best test bowlers, era, true talent', 'white-ball': 'ipl ratings, ipl, t20 internationals, odis, white ball, runs added, true talent',
+    'leagues': 'leagues, bbl, big bash, psl, cpl, sa20, blast, league strength', 'wins': 'match winners, wins, most valuable, all-rounders', 'twins': 'twins, similar players, plays like, style',
+    'one-cricket': 'one cricket, translate, other formats', 'getting-in': 'getting in, set batters, new batters, start of an innings', 'rivalry': 'rivalry, bunnies, bunny, head to head, match-ups, batter against bowler',
+    'selectors': 'selectors, selection, dropped, left out, squads', 'selection': 'selection room, pick a side, best eleven, best xi, playing xi, impact player', 'paper': 'monday paper, news, this week, latest', 'careers': 'career forecasts, retirement, how many more runs, root, tendulkar record',
+    'scout': 'scout, newcomers, young players, debut, prospects', 'world-cup': 'world cup, world cup 2027, 2027', 'wtc': 'test championship, wtc, wtc final, world test championship', 'arms-race': 'arms race, sixes, scoring rate, 300, run rates, impact player rule',
+    'ledger': 'ledger, forecasts, predictions, accuracy', 'beat': 'beat the model, prediction game, guess the winner', 'greatest-matches': 'greatest matches, best matches, closest matches, comebacks, super overs, 2019 final',
+    'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
+    'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
+    'myths': 'myths, myth lab, sayings, commentators, clichés, toss, momentum', 'collapse': 'collapses, momentum, luck, panic', 'stat-machine': 'stat machine, luck, new stats', 'sides': 'greatest sides, best teams, best sides, great teams, invincibles, west indies 1980s',
+    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game',
+    'last-over': 'last over, over of the day, batting game, game, 3d', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game', 'timeless': 'timeless test, simulate, play a test, game', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed',
+}
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
 esc = html.escape
 read = lambda f: packed.loads((ROOT / f'data/{f}.json').read_text(encoding='utf-8'))
+_ver = lambda path: hashlib.md5((ROOT / path).read_bytes().replace(b'\r\n', b'\n')).hexdigest()[:8]
+now = lambda on: ' aria-current="page"' if on else ''
+
+
+def search_index():
+    """data/page/search.json: every page with what to find it by, and for the men of data/player/index.json, in its order, whether The Rivalry Engine rates him (1 as a batter, 2 as a bowler)."""
+    names = {'player': ('The Player File', 'Everything about any man since 1877'), 'nerds': ('For Nerds', 'How it all works, and what we tried that failed'), **{k: p[1:3] for k, p in PAGES.items()}}
+    assert set(TOPICS) == set(names)
+    rated = {}
+    for f in ('TEST', 'ODI', 'T20'):
+        for m in read(f'rivalry/{f}')['men']:
+            rated[m[1]] = rated.get(m[1], 0) | (1 if m[7] else 0) | (2 if m[8] else 0)
+    out = dict(pages=[[k, *names[k], TOPICS[k]] for k in names], rated=''.join(str(rated.get(r[1], 0)) for r in read('player/index')))
+    (ROOT / 'data/page/search.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+
+
+def search_box(root, big=False):
+    """The one search box: in the bar at the top of a page, or large on the home page. assets/site-search.js; nothing is loaded until it is used."""
+    i = 'site-q'
+    files = ' '.join(f'data-{k}="{root}{f}?v={_ver(f)}"' for k, f in (('finder', 'assets/find-man.js'), ('men', 'data/player/index.json'), ('pages', 'data/page/search.json')))
+    label = '<label for="site-q">Look anything up</label>' if big else '<label for="site-q">Search the site</label>'
+    return (f'<form class="{"home-find" if big else "site-find"} find-man" action="{root}ask/" role="search" data-root="{root}" {files}>{label}'
+            f'<input id="{i}" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="site-hits" aria-autocomplete="list" placeholder="{"A player, a topic or a question" if big else "Search"}" autocomplete="off" spellcheck="false">'
+            f'<ul id="site-hits" role="listbox" aria-label="What we found" hidden></ul></form>')
 
 
 def menu(which, root='../'):
-    """The Player File, five short menus and For Nerds. `which` is the page's folder, or '' for the home page."""
+    """The search box, five short menus of doors and For Nerds, and under them the tabs of the door this page is behind. `which` is the page's folder, or '' for the home page, which has its own larger box."""
     assert which in FACTS or not which, which
-    here = PAGES[which][0] if which in PAGES else None
-    out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>',
-           f'  <a class="nav nav-file" href="{root}{FILE[0]}/"{" aria-current=" + chr(34) + "page" + chr(34) if which == FILE[0] else ""}>{FILE[1]}</a>']
+    here = DOOR.get(which)
+    out = [f'<nav class="site-nav" aria-label="Main">\n  <a class="brand" href="{root}">Cricket, adjusted</a>'] + ([f'  {search_box(root)}'] if which else [])
     for g in GROUPS:
-        links = ''.join(f'      <a href="{root}{k}/"{" aria-current=" + chr(34) + "page" + chr(34) if k == which else ""}>{esc(p[1])} <small>{esc(p[2])}</small></a>\n' for k, p in PAGES.items() if p[0] == g and k not in UNDER)
-        out.append(f'  <details class="nav-more" name="menu"{" data-on" if g == here else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
-    out.append(f'  <a class="nav nav-nerds" href="{root}nerds/"{" aria-current=" + chr(34) + "page" + chr(34) if which == "nerds" else ""}>For Nerds</a>\n</nav>')
-    return '\n'.join(out) + '\n' + MENU_JS
+        links = ''.join(f'      <a href="{root}{d[3][0][0]}/"{now(d[3][0][0] == which) or (" data-in" if d is here else "")}>{esc(d[1])} <small>{esc(d[2])}</small></a>\n' for d in DOORS if d[0] == g)
+        out.append(f'  <details class="nav-more" name="menu"{" data-on" if here and here[0] == g else ""}>\n    <summary>{g}</summary>\n    <div>\n{links}    </div>\n  </details>')
+    out.append(f'  <a class="nav nav-nerds" href="{root}nerds/"{now(which == "nerds")}>For Nerds</a>\n</nav>')
+    if here and len(here[3]) > 1:
+        out.append(f'<nav class="sisters" aria-label="{esc(here[1])}">' + ''.join(f'<a href="{root}{k}/"{now(k == which)}>{esc(name)}</a>' for k, name in here[3]) + '</nav>')
+    return '\n'.join(out) + '\n' + MENU_JS + f'\n<script src="{root}assets/site-search.js?v={_ver("assets/site-search.js")}" defer></script>'
 
 
 # One menu open at a time; Escape or a click elsewhere shuts it; the up and down keys walk through it.
@@ -120,7 +189,7 @@ NEXT = {   # the two pages that answer what a reader is likely to ask next
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),
-    'turning': ('greatest-matches', 'last-over'),
+    'turning': ('greatest-matches', 'last-over'), 'greatest': ('wins', 'timeless'),
     'ask': ('wins', 'myths'), 'collapse': ('myths', 'getting-in'), 'arms-race': ('ledger', 'getting-in'), 'wtc': ('ledger', 'long-game'), 'ledger': ('world-cup', 'arms-race'), 'records': ('careers', 'sides'), 'scout': ('careers', 'selectors'),
     'wins': ('careers', 'selectors'), 'careers': ('scout', 'wins'), 'tests': ('wins', 'timeless'), 'white-ball': ('getting-in', 'leagues'), 'one-cricket': ('leagues', 'getting-in'),
     'getting-in': ('one-cricket', 'last-over'), 'selectors': ('scout', 'sides'), 'long-game': ('captains-call', 'greatest-matches'), 'greatest-matches': ('last-over', 'myths'), 'rain': ('long-game', 'last-over'), 'captains-call': ('long-game', 'selectors'), 'myths': ('stat-machine', 'long-game'),
@@ -194,17 +263,17 @@ def selection_words(c, r, m, e, y):
 def captain_words(d, c):
     """What The Captain's Call says in words, from its own files (calls.json, check.json)."""
     n = lambda x: f'{abs(x):.1f}'.replace('.0', '') if abs(x) >= 10 else f'{abs(x):.1f}'
-    third, caution, y = c['right']['third'], c['caution']['third'], c['years']
+    third, caution, was, y = c['now']['right'], c['now']['caution'], c['caution']['third'], c['years']      # now: the odds as they are since One Clock
     late, early, (net, lo, hi) = caution['late'][0], caution['early'][0], caution['net']
-    f, k, t = c['follow'], c['captains'], c['toss']
+    f, k, t = c['follow'], c['now']['captains'], c['toss']
     signed = lambda x: ('−' if x < 0 else '') + n(x)
     rows = [dict(zip(d['keys'], r)) for r in d['rows']]
     cost = [r['early'] + r['late'] for r in rows if r['like'] >= d['least']]
     return dict(
         close=f"On the odds, {100 * sum(x < 2 for x in cost) / len(cost):.0f}% gave up less than 2 points, where a win is worth 100.",
         n=len(d['rows']), ahead=d['ahead'], phantom=c['first_run']['phantoms'],
-        caution=f"On the {third['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
-                f"The difference is too small to call: {signed(net)}, with a range of {signed(lo)} to {signed(hi)}. A small mistake about the time left would tip it either way.",
+        caution=f"On the {caution['n']} declarations from {y[0]} to {y[1]} that we could price, waiting too long cost {n(late)} points on average and closing too soon {n(early)}. "
+                f"That’s {signed(net)} towards too cautious, with a range of {signed(lo)} to {signed(hi)}. But the odds we first tested gave {signed(was['net'][0])}, and a small mistake about the time left would tip it too. So we don’t call it.",
         differ=f"We compared the odd and even declarations of the {k['captains']} captains with at least six each. How much a man gave up in one half said next to nothing about the other. So there’s no table of captains here.",
         follow=f"The leading side could have asked for it {f['n']} times from {y[0]} to {y[1]} with a lead of 200 or more, and did {f['asked']} times. Batting again looked worth {n(f['gap'][0])} points more. But that gap could be anything from "
                f"{n(f['gap'][1])} points in favour of batting again to {n(f['gap'][2])} in favour of the follow-on.",
@@ -229,41 +298,34 @@ def wilson(k, n, z=1.645):
 
 
 def results():
-    """The strongest results, each with its number, its range and the page it comes from."""
+    """The home page's findings: a plain sentence with its number, how sure we are, and the page it comes from. The sentences that say yes or no stop the build if the figures no longer do."""
     pc = lambda v: f'{100 * v:.0f}%'
+    out = []
+    c = read('collapse/page')
+    lo, hi = c['range']
+    assert lo <= c['real'] <= hi
+    out.append(dict(page='collapse', say='One wicket doesn’t bring two.', big=f'{c["real"]:,}', what=f'collapses in Tests from {c["first"]} to {c["last"][:4]}. Luck alone would make about {round(c["luck"], -1):,.0f}.', sure=f'Luck gives anything from {lo:,} to {hi:,}. A very small effect can’t be ruled out.'))
+    t, b = read('turning/page'), read('turning/balls')
+    f = t['famous'][2]
+    top = b['rows'][f['i']]
+    assert f['rank'] == 1 and 'Misbah' in f['t']
+    out.append(dict(page='turning', say='Misbah’s scoop moved a World Cup more than any other ball.', big=f'{top[14]:.0f} points', what='of title chance went with one shot, in the last over of the 2007 T20 final.', sure=f'Of the World Cup and Champions Trophy matches since 2003 we could read ball by ball. It’s our model’s reckoning, so read it as “about”.'))
+    g = read('selection/men')['comps']['IPL']['gaps']
+    assert g['toss'] > g['men'] / 2
+    out.append(dict(page='selection', say='Most places in an IPL side are a toss-up.', big=f'{g["toss"]} of {g["men"]}', what='men in our best sides can’t be told apart from the next man in the squad.', sure=f'The middle gap is worth {g["middle"]:.1f} points of the chance of winning, and the biggest {g["most"]:.1f}.'))
+    r, k = read('rivalry/found')['TEST']['next']['wickets'], read('rivalry/check')
+    assert r['low'] <= 1 <= r['high'] and not any(x['passed']['pair'] for x in k.values())
+    out.append(dict(page='rivalry', say='We found no sign that bunnies are real.', big=f'{r["before"]:.1f} times to {r["after"]:.1f}', what='as often as expected: Test bowlers against their favourite victims, before and in the year after.', sure=f'For the year after, 19 times in 20 it’s {r["low"]:.2f} to {r["high"]:.2f} times.'))
     # Root and Tendulkar
-    world = next(r for r in read('careers/records')['records'] if r[:2] == ['test', 'World'])
-    name, odds, now = world[6][0]
+    world = next(x for x in read('careers/records')['records'] if x[:2] == ['test', 'World'])
+    name, odds, runs = world[6][0]
     end = next(m for m in read('careers/test')['men'] if m[0] == name)[6][-1]
     near = lambda v: f'{round(v, -2):,}'
-    bold = next(r[4] for r in read('careers/tests/records')['test']['records']['rows'] if r[:2] == [2010, 'all'])
-    out = [dict(page='careers', q=f'Will {name.split()[-1]} pass {world[2].split()[-1]}?', big=pc(odds), what=f'chance that {name} passes {world[3]:,} Test runs',
-                range=f'Likely finish {near(end[2])}. Four times in five it’s {near(end[0])} to {near(end[4])}.', line=f'He has {now:,}. Be wary: in 2010 the same model gave somebody {pc(bold)}, and nobody has done it.')]
-    # Match Winners
-    w = read('wins/players'); c = {k: i for i, k in enumerate(w['cols'])}
-    men = sorted(((sum(f[c['bat']] + f[c['bowl']] for f in p[3].values()), sum(f[c['half']] ** 2 for f in p[3].values()) ** .5, p[1]) for p in w['players']), reverse=True)
-    (a, h, who), (a2, h2, next_man) = men[:2]
-    out.append(dict(page='wins', q='Who won the most matches for his side?', big=f'{a:.0f} wins', what=f'that {who}’s sides owe to having him and not a stand-in',
-                    range=f'Nine times in ten it’s {a - h:.0f} to {a + h:.0f}.', line=f'Tests, ODIs and T20Is together. {next_man} is next with {a2:.0f}' + (', too close to be sure of the order.' if a - a2 < math.hypot(h, h2) else '.')))
-    # Greatest Sides
-    s = read('sides/odi'); t, top = max(s['peak'].items(), key=lambda x: x[1]['v'])
-    chance = lambda v: 1 / (1 + math.exp(-s['c'] * v))
-    out.append(dict(page='sides', q='Which ODI side was the greatest?', big=t, what=f'in {day(top["d"], False)}: it would beat an average top-eight side of its day {pc(chance(top["v"]))} of the time',
-                    range=f'Nine times in ten it’s {pc(chance(top["v"] - 1.645 * top["e"]))} to {pc(chance(top["v"] + 1.645 * top["e"]))}.', line='Each side is measured against its own time, so eras can’t be played against each other.'))
+    verb = 'probably won’t' if odds < .4 else 'may well' if odds > .6 else 'might just'
+    out.append(dict(page='careers', say=f'{name} {verb} pass {world[2]}.', big=pc(odds), what=f'is his chance of going past {world[3]:,} Test runs. He has {runs:,}.', sure=f'Four times in five he finishes on {near(end[0])} to {near(end[4])}.'))
     # The Rain Rule
     r = max((m for m in read('rain/rain')['matches'] if m['kind'] != 'stopped'), key=lambda m: abs(m['chance'] - m['before']))
-    out.append(dict(page='rain', q='How unfair can a rain target be?', big=f'{r["target"]}, not {r["ours"]}', what=f'was the target set for {r["second"]} against {r["first"]} on {day(r["date"])}',
-                    range=f'Their chance went from {pc(r["before"])} to {pc(r["chance"])} while nobody was playing.', line='A target that kept the chase as likely as it was is the second number. It’s one model’s reckoning, so read it as “about”.'))
-    # The Long Game
-    g = read('long-game/index'); check = read('long-game/check')['final']; fell, rose = g['fell']
-    lo, hi = wilson(rose, fell)
-    m = next(x for x in g['tests'] if x[0] == g['back'][0][0])
-    out.append(dict(page='long-game', q='How often is a lost Test won?', big=f'1 in {round(fell / rose)}', what=f'sides whose chance fell to 5% or lower came back to win: {rose} of {fell} since {check["years"][0] if "years" in check else 2017}',
-                    range=f'That’s {pc(rose / fell)}. Luck alone could make it anything from {pc(lo)} to {pc(hi)}.', line=f'The least likely of all: {m[5].split(" won")[0]} at {m[4]} in {m[1][:4]}.'))
-    # The Stat Machine
-    k = read('stat-machine/page')['total']
-    out.append(dict(page='stat-machine', q='How many cricket stats mean something?', big=f'{k["confirmed"]} of {k["tried"]:,}', what='made-up stats were left once each had to repeat itself and tell us more than the ones before it',
-                    range=f'It’s a count, so it has no range. Of {k["coins"]["n"]:,} fakes made by tossing coins, {k["coins"]["t3"] or "none"} got as far.', line='Most of the others didn’t repeat, and many that did were strike rate or average again.'))
+    out.append(dict(page='rain', say='A rain target can shift a match while nobody is playing.', big=f'{pc(r["before"])} to {pc(r["chance"])}', what=f'was how far {r["second"]}’s chance {"fell" if r["chance"] < r["before"] else "rose"} against {r["first"]} on {day(r["date"])}, when the target was reset.', sure=f'They were set {r["target"]}. By our model, about {r["ours"]} would have been fair.'))
     return out
 
 
@@ -276,7 +338,7 @@ def home_week():
 
 
 def home_results():
-    return '\n'.join(f'    <a class="card result" href="{r["page"]}/">\n      <h2>{esc(r["q"])}</h2>\n      <p class="result-big"><b>{esc(r["big"])}</b> {esc(r["what"])}</p>\n      <p class="result-range">{esc(r["range"])}</p>\n      <p>{esc(r["line"])}</p>\n'
+    return '\n'.join(f'    <a class="card result" href="{r["page"]}/">\n      <h3>{esc(r["say"])}</h3>\n      <p class="result-big"><b>{esc(r["big"])}</b> {esc(r["what"])}</p>\n      <p class="result-range">{esc(r["sure"])}</p>\n'
                      f'      <span class="result-go">{esc(PAGES[r["page"]][1])}</span>\n    </a>' for r in results())
 
 
@@ -290,13 +352,10 @@ def tried(repo):
     return '\n'.join(out)
 
 
-def home_groups(games):
-    """The groups of cards. `games` is the block for the daily games and the famous last balls, which goes inside Games."""
+def home_doors():
+    """Every page in one short list, by group and door, as the menu has them."""
     out = []
     for g, (title, about) in GROUPS.items():
-        cards = [(f'{k}/', *p[1:6]) for k, p in PAGES.items() if p[0] == g and p[4]]
-        if g == 'Games':
-            cards.insert(2, ('draft/#auction', 'The Auction Room', 'Could you win the auction?', 'Raise your paddle against seven rivals, then play the season with whoever you bought.', 'assets/pics/auction.webp', ''))
-        out.append(f'  <section class="group" id="{g.lower()}" aria-labelledby="h-{g.lower()}">\n  <h2 class="home-h" id="h-{g.lower()}">{esc(title)}</h2>\n  <p class="home-about">{esc(about)}</p>\n' + (games if g == 'Games' else '') + '  <div class="cards group-cards">\n' + ''.join(
-            f'    <a class="card card-row" href="{href}">\n      <img src="{pic}" width="960" height="540" alt="{esc(alt)}" loading="lazy">\n      <span class="card-text"><small>{esc(name)}</small> <b>{esc(q)}</b> <span>{esc(line)}</span></span>\n    </a>\n' for href, name, q, line, pic, alt in cards) + '  </div>\n  </section>\n')
+        rows = ''.join(f'<li><a href="{d[3][0][0]}/"><b>{esc(d[1])}</b></a> <span>{esc(d[2])}</span>' + (f'<small>{" ".join(f"""<a href="{k}/">{esc(n)}</a>""" for k, n in d[3])}</small>' if len(d[3]) > 1 else '') + '</li>' for d in DOORS if d[0] == g)
+        out.append(f'  <section id="{g.lower()}" aria-labelledby="h-{g.lower()}">\n    <h3 id="h-{g.lower()}">{esc(title)}</h3>\n    <ul>{rows}</ul>\n  </section>')
     return '\n'.join(out)

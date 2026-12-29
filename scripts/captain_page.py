@@ -3,7 +3,9 @@
     python scripts/heavy.py --need 1.5 scripts/captain_page.py freeze         # frozen.json: the correction to chases for each year; names.json: who was captain
     python scripts/heavy.py --need 1.5 scripts/captain_page.py write all      # calls.json, from every year
 
-and every Monday, after long_game.py states:
+    python scripts/heavy.py --need 2 scripts/captain_page.py again            # check.json: the same rule on the odds as they are since One Clock (one_clock.py)
+
+and every Monday, after long_game.py states and long_page.py balls:
 
     python scripts/heavy.py scripts/captain_page.py new                       # works out the years that may have new Tests, about two minutes each, and adds them
 """
@@ -43,6 +45,21 @@ def freeze():
     save('names.json', {x: who[x, s] for x, s in zip(k.mid, np.where(k.side == 0, k['first'], k.other)) if who.get((x, s))})
 
 
+def meet(p):
+    """How far each Test's odds must move for closing when he did to be worth what The Long Game says once it's done: one answer on both pages (one_clock.py).
+    The whole curve moves with it. A Test with no ball after the declaration stays as it is."""
+    import one_clock as K
+    from great_tests import finish, read as every_ball
+    b = every_ball()
+    a = b[(b.inn == 3) & (b.over == b.groupby(['mid', 'inn']).over.transform('min')) & (b.n == 0) & b.mid.isin(p.mid)]
+    a = finish(a, balls=b).set_index('mid')
+    c = p[p.end_row & p.mid.isin(a.index)].set_index('mid')
+    a = a.loc[c.index]
+    want = np.where((a.side == 0).to_numpy()[:, None], a[['b', 'd', 'a']], a[['a', 'd', 'b']])                # as the side that declared sees it
+    have = np.stack([c.dw, c.dd, 1 - c.dw - c.dd], 1)
+    return dict(zip(c.index, K.pull(want) - K.pull(have)))
+
+
 def rows(years):
     """Every third-innings declaration of these years, as KEYS; and moments before or at them for the game: match, overs before he closed, lead,
     wickets down, overs left, and the odds of closing now and of each of ASK."""
@@ -50,7 +67,8 @@ def rows(years):
     i = (k.inn == 2).to_numpy()
     k, g = k[i].reset_index(drop=True), {a: b[i] for a, b in g.items()}
     fz, names = read('frozen.json'), read('names.json')
-    p, curve = J.price(k.assign(like=99), g, None, tags=SIX, bends=fz)
+    p, _ = J.price(k.assign(like=99), g, None, tags=('',), bends=fz)
+    p, curve = J.price(k.assign(like=99), g, None, tags=SIX, bends=fz, meet=meet(p))
     m, o = pd.read_parquet(L.OUT / 'matches.parquet').set_index('mid'), pd.read_parquet(L.OUT / 'states.parquet', columns=['mid', 'inn', 'r', 'k'])
     total = o[o.inn == 2].groupby('mid').agg(r=('r', 'sum'), k=('k', 'sum'))
     six = {t: J.calls(p, ((t, t),)) for t in SIX}
@@ -75,6 +93,28 @@ def rows(years):
     return out, game
 
 
+def again():
+    """Rule 2 of captain_test.py, and what declarations say of the odds, on the odds the page has had since 29 December 2026. Not a fresh look: `now` in check.json,
+    beside what was found first. The page claims only what both say."""
+    import captain_test as T
+    from one_clock import known
+    k, g, f, _ = J.years(2001, max(L.FINAL))
+    i = (k.inn == 2).to_numpy()
+    k, g = J.like(k[i].reset_index(drop=True)), {a: b[i] for a, b in g.items()}
+    move, plain = meet(J.price(k, g, f, tags=('',))[0]), J.price
+    J.price = lambda *a, **q: plain(*a, **q, meet=move)
+    try:
+        caution = T.caution(k, g, f, L.FINAL, 2)
+        c = J.calls(J.price(k, g, f)[0])
+    finally:
+        J.price = plain
+    c['captain'] = T.named(c)
+    out = read('check.json')
+    out['now'] = dict(right=known()['final']['declared']['right'], caution=caution, captains=T.differ(c[c['like'] >= J.NEAR['least']]))
+    (DEST / 'check.json').write_text(json.dumps(out, indent=1) + '\n', encoding='utf-8', newline='\n')
+    print(out['now'])
+
+
 def write(years, keep=(), quiz=()):
     new, game = rows(years)
     all_ = sorted([*keep, *new], key=lambda r: (r[1], r[0]))
@@ -93,6 +133,8 @@ if __name__ == '__main__':
     DEST.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == 'freeze':
         freeze()
+    elif sys.argv[1] == 'again':
+        again()
     elif sys.argv[1] == 'write':
         write(range(2001, 2100))
     else:

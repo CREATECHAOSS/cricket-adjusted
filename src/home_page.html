@@ -15,23 +15,18 @@
   <div class="hero-text">
     <h1>Cricket, adjusted</h1>
     <p>Who was really the best, who’s next, and what should they have done? Straight answers from every ball on record, and games to play with them.</p>
+    {{SEARCH}}
     <p class="hero-do"><button type="button" id="hero-go">Watch a last ball in 3D</button> <a href="draft/">Play The Draft</a></p>
   </div>
 </section>
 <main class="site-wrap home" data-theme="editorial">
-  <form class="home-find find-man" action="player/" role="search">
-    <label class="home-h" for="find">Look anyone up</label>
-    <input id="find" name="q" type="search" role="combobox" aria-expanded="false" aria-controls="find-hits" aria-autocomplete="list" placeholder="Type a player’s name" autocomplete="off" spellcheck="false">
-    <ul id="find-hits" role="listbox" aria-label="Players" hidden></ul>
-    <p class="home-small">Everything here about any of {{player.men}} men, on one page. Or <a href="ask/">ask a question</a> in plain English.</p>
-  </form>
-{{WEEK}}
-  <h2 class="home-h">What the numbers say</h2>
+  <h2 class="home-h">What we found</h2>
   <div class="cards results">
 {{RESULTS}}
   </div>
+{{WEEK}}
 
-{{GROUPS}}<!-- games -->
+  <h2 class="home-h">Play today</h2>
   <div class="daily">
   <a class="card today" href="mystery/">
     <span class="today-tiles" aria-hidden="true"><i class="hit">✓</i><i class="near">↑</i><i>↓</i><i class="hit">✓</i><i class="near">↓</i><i>?</i></span>
@@ -57,8 +52,10 @@
   </div>
   <p class="hero-note" id="hero-note" role="status"></p>
   <p class="home-small">How each ball ended is real. The shots and the fielding are made up to fit.</p>
-  <h3 class="home-h3">More to play</h3>
-<!-- /games -->
+  <h2 class="home-h">Everything here</h2>
+  <div class="doors">
+{{DOORS}}
+  </div>
   <p class="home-small">Built from free ball-by-ball data and official career figures. Every model here had to beat a simple guess on matches it had never seen. <a href="nerds/#tried">What we tried that didn’t work</a>. <span id="data-through">Data through {{all.through}}.</span></p>
   <footer class="site-foot">
     Ball-by-ball data from <a href="https://cricsheet.org">Cricsheet</a> (Open Data Commons Attribution licence). Career figures from ESPNcricinfo Statsguru.
@@ -67,7 +64,5 @@
 <script>{{SCRIPT}}</script>
 <script src="assets/stadium-panel.js"></script>
 <script src="assets/home.js"></script>
-<script src="assets/find-man.js"></script>
-<script>FindMan.finder(document.getElementById('find'), document.getElementById('find-hits'), () => fetch('data/player/index.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status))), (r) => { location.href = `player/#${r[1]}`; });</script>
 </body>
 </html>

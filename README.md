@@ -6,7 +6,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **IPL, T20Is and ODIs** (`white-ball/`): Runs Added, valuing every ball by run expectancy (balls left × wickets in hand, scaled to each match), with phase splits, match factors, season trends, batting against pace and spin (and five bowling types), setting vs chasing, and dot-ball and boundary rates. Men's cricket; T20Is and ODIs between ICC full members, plus every men's World Cup match.
 - **T20 Leagues** (`leagues/`): the IPL and ten other men's leagues (BBL, PSL, CPL, SA20, ILT20, MLC, T20 Blast, BPL, LPL, Syed Mushtaq Ali Trophy) on one scale: a league strength ladder, True Talent across all 11, and Runs Added leaderboards for each league.
 - **Match Winners** (`wins/`): how many more matches did his side win because it had him and not a stand-in? One table for batters, bowlers and all-rounders in Tests, ODIs and T20Is since 1877, with career curves, best years, wins in defeats and a range on every number.
-- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. It works out nothing of its own.
+- **The Player File** (`player/`): type a name and get everything the other pages know about him, each fact with its range and a link to where it came from; or set two men side by side. At the top is his career told as a story, written by rules from the figures.
 - **The Scout** (`scout/`): every man newly capped in Tests or ODIs and his chance of 30 more internationals in five years, with a range, and the same forecast each January since 1995 beside what happened. It couldn't pick out young stars or uncapped league players, and says so.
 - **Cricket Twins** (`twins/`): who each Test and ODI player plays like, in any era: his nearest twins with the evidence side by side, the most unusual cricketers, and today's young beside the men most like them at the same age. The likeness passed its test; using it to foretell a career didn't, so there is no forecast.
 - **The Greatest Matches** (`greatest-matches/`): both sides' chances after every ball of over 9,300 Tests, ODIs and T20s, ranked by swing, escape and late drama, with the balls that decided them. Nobody could be shown to be better when it matters most (below)
@@ -15,6 +15,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **The Ground Report** (`grounds/`): how every ground plays with the players taken out, for Tests, ODIs and T20s: fast and slow grounds, how they have changed, T20 par scores, the averages grounds have bent, and which ideas about grounds last (fortresses and bat-first grounds don't).
 - **World Cup 2027** (`world-cup/`): every side's chance of winning the 2027 men's ODI World Cup, with ranges. Play the tournament, swap players, and see how the last eleven looked the day before. The forecast is frozen, to be marked in November 2027.
 - **The Monday Paper** (`paper/`): a front page the site writes for itself each week, by rules and fixed sentences: the match of the week, the biggest upset, our forecasts marked, records closing in and a newcomer to watch. Every line links to its page, and back issues stay.
+- **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
 - **The Road to the Final** (`wtc/`): every side's chance of the World Test Championship final of 2027 and of winning it, the Tests that decide it, and a what-if: set the results and see the table and the chances change.
@@ -80,7 +81,7 @@ python scripts/verify_refresh.py
   | Match Winners, Greatest Sides, The Ground Report, One Cricket, The Selectors, Getting In | every Monday | cheap, and the answers move |
   | Ask Cricket | every Monday | a minute, and a question about this month should have this month's matches |
   | The Rain Rule | every Monday | under two minutes: new rain-hit matches, and a rule fitted on all of them. The test's result stays |
-  | The Long Game | every Monday there are new matches | adds the new Tests. What the model learnt and what the test found are read from `frozen.json` |
+  | The Long Game | every Monday there are new matches | adds the new Tests, each starting from The Ledger's odds. What the model learnt and what the tests found are read from `clock.json` and `frozen.json` |
   | The Captain's Call | every Monday there are new matches | under two minutes: only this year's declarations are worked out, with `frozen.json` from the test |
   | The Arms Race | every Monday there are new matches | under a minute: finished seasons, the batters and the habits. The forecast is frozen in The Ledger, and the breakdown and tests stay |
   | The Greatest Matches | every Monday there are new matches | adds the new matches only. The rest keep the chances they were published with, which would all move a hair each time: 12 MB of them. Build it whole by hand (`great_build.py`) when the model changes |
@@ -112,9 +113,11 @@ Three things still need a person:
 
 ## The front door
 
-The menu, the home page's cards, the question each page answers and the "next question" at the foot of each page all come from one list in `scripts/front.py`. **A new page is one row there** (and one in `NEXT`), plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py` and `refresh_all.py`. The menu starts with The Player File, then five groups: Players, Next (the forecasts), Matches, History and Games. A group holds eight pages at most, which a test checks; The Player File has no row in the list, because it stands before the groups (`FILE` in `front.py`).
+Everything comes from `scripts/front.py`: the menu, the tabs, the search box's pages, the home page and the "next question" at the foot of each page. **A new page is a row in `PAGES`, a place behind a door in `DOORS`, its search words in `TOPICS` and two pages in `NEXT`**, plus its entry in `share_cards.py`, `look.py`, `verify_refresh.py`, `refresh_all.py` and `weigh.py`. [docs/front-door.md](docs/front-door.md) says which door.
 
-- **What the numbers say.** The six results at the top of the home page are read from the data files each time `build.py` runs, with a range or a plain note that there isn't one. `scripts/test_front.py` works them out again from the same files. `src/home_page.html` holds the rest of the page; `index.html` is written from it, so don't edit that by hand.
+- **Doors.** The menu shows 24 doors in five groups, not all 45 pages. Pages that answer the same kind of question share one door and are joined by tabs at the top of each. A test keeps it to 25 doors and four pages behind each. No address changed.
+- **One search box**, at the top of every page and larger on the home page (`assets/site-search.js`). It takes a man, two men, a page or topic, or a question, which goes to Ask Cricket. Its lists (`data/player/index.json` and `data/page/search.json`, written by `build.py`) load when it is first used. `scripts/test_search.js` holds what it must offer.
+- **What we found.** Six plain sentences on the home page, each read from its page's data every time `build.py` runs, with how sure we are. The build stops if a sentence is no longer true, and `scripts/test_front.py` checks each number against its page. `src/home_page.html` holds the rest; `index.html` is written from it, so don't edit that by hand.
 - **More on him.** Under a player's name on ten pages, `assets/more-on-him.js` links to the same man on the others. Who is who is in `data/players/links.json`, made by `scripts/player_links.py` at every build. Match Winners and The Selectors are joined by ID; the pages that carry only a short name ("V Kohli") are joined only if nobody else in Cricsheet's records shares it (`data/players/shared_names.json`, by `scripts/shared_names.py`) and he played for the same country there. Anyone else gets no link: a wrong one is worse than none.
 - **What we tried that didn't work.** `data/tried.json`, shown on For Nerds. A test fails if a row in ROADMAP.md says something failed and it isn't on the list, so a new failure needs a line in both.
 
@@ -127,11 +130,11 @@ The menu, the home page's cards, the question each page answers and the "next qu
 - No man is on file twice, and no two are mixed. `link_by_name()` in `cricsheet_io.py` joins the few men exact scorecard lines can't: nine were split in two, such as Gulbadin Naib. `namesakes()` keeps two men apart in tables kept by name: Shahadat Hossain, who bowled for Bangladesh from 2005, and Shahadat Hossain, who bats for them now.
 
 - The Road to the Final is held to the scorecards: every result in its table, and the points. A Test has nearly the same odds there as in The Ledger (within 3.5 points; it lets a side grow stronger as it wins).
-- A declaration has the same score, lead and result in The Captain's Call, The Long Game and on the scorecard. The odds differ on purpose, by up to 73 points in a Test that lost a lot of time, because The Captain's Call works out the time left and The Long Game doesn't. Its page says so.
+- A declaration has the same score, lead and result in The Captain's Call, The Long Game and on the scorecard. Since 29 December 2026 the odds are the same too (One Clock, below). Before a declaration they can still differ: The Captain's Call prices that moment knowing when he did close.
 - What The Ledger froze equals what each page said, for as long as that page still shows the same forecast.
 - The Arms Race's runs an over sit a little above batting rates elsewhere, since they count extras.
 - Ask Cricket counts the same runs and wickets as the scorecards in every Test and ODI, and in every man's career. This found five Afghans, such as Rahmat Shah, split in two there; `ask_data.py` now joins them as the scorecards do.
-- Beat the Model gives the real result of every Test it asks about. Its odds before a Test and The Long Game's opening odds come from separate models, about 7 points apart on average, and the page says so.
+- Beat the Model gives the real result of every Test it asks about. A Test starts with the same odds there, in The Long Game and in The Ledger, and part-way Tests have The Long Game's odds at that over. The Greatest Matches has the same odds after every over of all 904 Tests.
 - The collapses on The Collapse are of matches on the scorecards, The Selection Room picks only from the auction's squads, and The Monday Paper's newest issue has The Road to the Final's odds of the same day.
 
 ## What a page weighs
@@ -175,7 +178,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `wb_ridge_model.py` (+ `test_wb_ridge_model.py`) | `data/white-ball/wb_ridge_<fmt>.json`: white-ball joint ridge True Talent ratings with 90% intervals, plus venue scoring effects |
 | `wb_ipl_stints.py` | `data/white-ball/wb_ipl_stints.json`: every IPL player's batting and bowling split by franchise (renamed franchises merged), summed from `wb_ml_IPL.json`, for Player Lab's Franchise Stints card; `--audit` prints the sum-check |
 | `ipl_value.py` (+ `data/ipl_salary_overrides.csv`) | `data/white-ball/wb_ipl_value.json` with `--json`: every IPL player-season's contract as % of that season's purse, its Price Par and Surplus Value on live Runs Added, for the IPL-only Auction Value section; prints a coverage and steals/busts report |
-| `front.py`, `player_links.py`, `shared_names.py` (+ `test_front.py`, `test_front.js`) | the menu, the home page and `data/players/`: links to one man on every page that knows him (above) |
+| `front.py`, `player_links.py`, `shared_names.py` (+ `test_front.py`, `test_front.js`, `test_search.js`) | the menu, the search box, the home page and `data/players/`: links to one man on every page that knows him (above) |
 | `share_cards.py` | the preview pictures for shared links, `assets/cards/`; run by hand (needs Pillow, Georgia and Segoe UI). `build.py` adds the matching tags to every page |
 | `galaxy_data.py` (+ `test_galaxy.py`), `galaxy_card.py` | `data/galaxy/players.json`, from `hist_tests_careers.json`; the galaxy's preview picture |
 | `wb_wpa.py` (+ `test_wb_wpa.py`) | the `wpa` and `v_gt` columns in `data/white-ball/wb_ml_<fmt>.json`: win probability added per player per match, and the Runs Added Balanced takes off for garbage time |
@@ -185,16 +188,18 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `hist_odi.py` (+ `test_hist_odi.py`) | `data/white-ball/hist_odi_box.json` and `hist_odi_careers.json`: the separate **Box-score · 1971–2026** ODI layer (below) |
 | `wins_data.py`, `wins.py`, `wins_check.py` (+ `test_wins.py`, `test_wins.js`) | `data/wins/`: how many matches each man won, by career and by year, and the record of the checks (below). Rebuilt weekly, except `check.json` |
 | `player_file.py` (+ `test_player.py`, `test_player.js`) | `data/player/`: one small record per man for The Player File (below). At every build, about three seconds |
+| `stories.py`, `story_form.py`, `story_rule.py`, `story_test.py` (+ `test_stories.py`, `test_stories.js`) | `data/stories/`: what a man's story needs that his file doesn't have, rebuilt weekly; `form.json` (the rule's settings and its test) and `check.json` (the two rules that failed) by hand (below) |
 | `scout_data.py`, `scout.py`, `scout_ages.py`, `scout_page.py` (+ `test_scout.py`, `test_scout.js`) | `data/scout/`: chances for every newcomer since 1995, the record of the test, and today's list frozen (below). By hand, not in the weekly refresh |
 | `twins_data.py`, `twins.py`, `twins_test.py`, `twins_page.py` (+ `test_twins.py`, `test_twins.js`) | `data/twins/`: fingerprints and twins for four groups, and the record of both tests (below). By hand, not in the weekly refresh: it needs `raw/historical/`, which isn't published |
 | `grounds_data.py`, `grounds.py`, `grounds_build.py` (+ `test_grounds.py`, `test_grounds.js`) | `data/grounds/`: every ground's character and drift, players' figures on ordinary grounds, and the record of the checks (below). Rebuilt weekly, after Match Winners, except `settings.json` and `check.json` |
 | `rivalry_model.py`, `rivalry_page.py` (+ `test_rivalry.py`, `test_rivalry.js`) | `data/rivalry/`: `settings.json` and `check.json` (the test, looked at once), each man's ratings and the real head-to-heads by format, and `found.json` (what became of the bunnies). By hand |
+| `greatest_data.py`, `greatest_mixes.js` (+ `test_greatest.py`, `test_greatest.js`) | `data/greatest/`: `men.json` (Match Winners' figures by year, place, opponent and occasion), `page.json` (every mix counted, four scales) and `check.json` (what repeats in the other half of a man's matches). Weekly, after Match Winners |
 | `turning_data.py`, `turning_model.py`, `turning_balls.py`, `turning_page.py` (+ `test_turning.py`, `test_turning.js`) | `data/turning/`: past tournaments rewound to every match (`check.json`, looked at once), and the balls that moved a title most with their other endings. By hand |
 | `collapse_data.py`, `collapse.py`, `collapse_cards.py`, `collapse_page.py` (+ `test_collapse.py`, `test_collapse.js`) | `data/collapse/`: whether one wicket brings another (`check.json`, looked at once), the page's counts and sides, and the unlikeliest collapses ball by ball. By hand |
 | `wtc_data.py`, `wtc_model.py`, `wtc.py`, `wtc_play.js` (+ `test_wtc.py`, `test_wtc.js`) | `data/wtc/`: `cycles.json` (fixtures and points docked, by hand), `live.json` (weekly), `check.json` (the test, never rewritten), `practice.json` (below) |
 | `paper.py`, `paper_check.py` (+ `test_paper.py`, `test_paper.js`) | `data/paper/`: one file an issue (never rewritten), `index.json`, and `after.json` (odds for the weeks before The Ledger began) |
 | `ledger_model.py`, `ledger.py` (+ `test_ledger.py`, `test_ledger.js`) | `data/ledger/`: `frozen/` (one file a forecast, written once), `locks.json` (their fingerprints), `marked/` and `ledger.json` (the marks, worked out afresh weekly), `check.json` (the test of the method, never rewritten) |
-| `beat_data.py` (+ `test_beat.py`, `test_beat.js`) | `data/beat/`: the past matches a reader calls, the answers in files of their own, and `check.json`, how our odds did on them: Beat the Model (below). By hand, once |
+| `beat_data.py`, `beat_tests.py` (+ `test_beat.py`, `test_beat.js`) | `data/beat/`: the past matches a reader calls, the answers in files of their own, and `check.json`, how our odds did on them: Beat the Model (below). By hand, once |
 | `worldcup_data.py`, `worldcup.py`, `worldcup_build.py`, `worldcup_play.js` (+ `test_worldcup.py`, `test_worldcup.js`) | `data/world-cup/` and `data/forecasts/world_cup_2027.json`, frozen: World Cup 2027 (below). By hand |
 | `sides_data.py`, `sides.py`, `sides_check.py` (+ `test_sides.py`, `test_sides.js`) | `data/sides/`: how strong each ODI and league side was, match by match, and the record of the test (below). Rebuilt weekly, after Match Winners, except `check.json` |
 | `great_model.py`, `great_tests.py`, `great_test.py`, `great_nerve.py`, `great_build.py` (+ `test_great.py`, `test_great.js`) | `data/greatest-matches/` and `data/home/greatest-matches.svg`: the chances after every ball, both tests, and a file for each year or season (below) |
@@ -211,6 +216,7 @@ Career Forecasts, Getting In, Cricket Twins and The Lost Years each lost 50 KB o
 | `time_machine.py` (+ `test_time_machine.py`) | `data/time-machine/check.json`: the standard of Test cricket through time, tried and failed. Run by hand |
 | `records.py`, `records_gen.py` (+ `test_records.py`, `test_records.js`) | `data/records/`: replays of all history and the chance each record falls. Run by hand |
 | `long_game.py`, `long_model.py`, `long_chase.py`, `long_page.py` (+ `test_long_game.py`, `test_long_game.js`) | `data/long-game/`: odds through every Test, one file a year, the lists, a table for any position and the test's result. Rebuilt weekly from `frozen.json`, which `long_page.py freeze` wrote once after the test, as it did `check.json` |
+| `one_clock.py` | `data/long-game/clock.json` and `start.json`: one set of Test odds for every page (One Clock, below). `start` runs weekly; the rest once, by hand |
 | `captain_model.py`, `captain_judge.py`, `captain_test.py`, `captain_page.py` (+ `test_captains.py`, `test_captains.js`) | `data/captains-call/`: every third-innings declaration and its cost, the captains' names, and the test's result. `captain_page.py new` runs weekly; the rest once, by hand |
 | `sel_model.py`, `sel_data.py`, `sel_test.py`, `sel_page.py`, `selection_best.js` (+ `test_selection.py`, `test_selection.js`) | `data/selection/`: the test's result, what runs are worth and each club's strength (`rating`, by hand), and every man's figures (`weekly`) |
 | `arms_data.py`, `arms_model.py`, `arms_why.py`, `arms_test.py`, `arms_page.py` (+ `test_arms.py`, `test_arms.js`) | `data/arms-race/`: every T20 season's measures, the breakdown, the batters ahead of their time, and the test's result. `arms_page.py new` runs weekly; `freeze` wrote `data/ledger/frozen/t20-pace-2026.json` once |
@@ -582,11 +588,12 @@ Do you know cricket better than our forecasts? `/beat/` deals a real match, asks
 | T20 internationals before the start, 2023–26, full members | 338 | the same | 0.056 (0.022 to 0.088) | 77.8 | offered |
 | **T20 leagues before the start, 2021–26** | 600 | the same | 0.007 (−0.004 to 0.018) | 75.4 | **left out: not clearly better than a coin toss** |
 | ODIs before the start | – | – | – | – | **left out: failed in The Ledger** |
-| Tests part-way, from 2009 | 300 | The Long Game, from earlier years | 0.360 (0.295 to 0.421) | 77.9 | offered |
+| Tests part-way, from 2009 | 300 | The Long Game, from earlier years | 0.372 (0.308 to 0.435) | 78.1 | offered |
 | ODIs part-way, from 2009 | 300 | The Greatest Matches, from other matches | 0.161 (0.117 to 0.205) | 82.1 | offered |
 | T20s part-way, from 2009 | 400 | the same | 0.128 (0.090 to 0.165) | 80.9 | offered |
 
 - **Redrawn twice for a mistake.** The first two draws compared match numbers that two of our files write differently, so a match could be in two kinds and one answer could give away another. The rules didn't change, the matches before the start stayed the same, and the part-way ones were drawn again. All three draws passed.
+- **The part-way Tests' odds were changed on 29 December 2026** to One Clock's (`beat_tests.py`). The rows, moments and results are as drawn, so saved picks still point at the right Test, and a pick already made keeps the odds it was marked against. A few moments drawn at 95% or less are now surer, up to 98%.
 - **What the reader sees** is sides, ground and form up to the first day of the quarter, or the score at the start of an over. Form stops there because our odds did. The date comes afterwards. A reader who remembers the match says so, and it isn't counted.
 - **Answers are in files of their own**, asked for once a pick is locked in. A determined reader can still open them.
 - **The last five overs of an ODI chase aren't used.** In tight ones chasers have won more often than those odds say (The Greatest Matches).
@@ -653,6 +660,42 @@ python scripts/heavy.py scripts/paper_check.py all     # every issue: true on th
 python scripts/test_paper.py
 ```
 
+### The Greatest, Your Way
+
+A choice, not a forecast: there's no true list for it to get right. What can be wrong is what it weighs, so that is what was checked. **No new rating**: every slider weighs Match Winners' wins, and the page's totals are that page's, tested man by man. (The first build was made by hand from a copy of the balls that lacks seven of the site's 4,071 ODIs, mostly Afghanistan's, so 52 men are one to seven matches short, and no more than half a win out, until the next weekly refresh.) The sums live once, in `assets/greatest-core.js`; the page, the count and the tests all run it.
+
+**The sliders.** `greatest_data.py` sorts each match by home or away, weaker or stronger opponent (Greatest Sides' Elo that morning, against the average side then playing), and ordinary or big (World Cups, Champions Trophies, T20 World Cups, Test Championship finals, and the last Test of a series of three or more still to be won). The dates of the cups are a list in that file: **add each new one by hand**. A slider sets how much such a match counts. "Eras with few sides" marks each year down by how many sides cricket had then, against today.
+
+**One scale.** There are four figures: Tests and white ball, each for a whole career and for his best five years. Each is divided by the average of the ten best at it under the same settings, so 100 is level with them. A man whose years were mostly before 1975 is judged on Tests, unless the box is unticked.
+
+**What repeats** (odd matches against even ones, men with 40 or more; `check.json`):
+
+| | Tests | ODIs | T20Is |
+|---|---|---|---|
+| All his matches, r | .54 | .70 | .57 |
+| Away, r | .39 | .70 | .50 |
+| Strong opponents, r | .44 | .62 | .46 |
+| Big matches, r | .26 | .22 | .20 |
+| Better away than at home, r (± by luck) | .08 (.14) | .10 (.08) | .17 (.17) |
+| Better against strong sides, r | −.12 (.11) | .13 (.08) | .08 (.16) |
+| Better in big matches, r | .15 (.14) | −.12 (.09) | −.03 (.15) |
+| Best five years above his usual, wins a match: in the half that chose them / in the other | .022 / .002 | .016 / .003 | .017 / .003 |
+
+So those sliders say what a man did there, never that he rose to it. Best years are pulled hard towards his usual: 220 matches of it are added in Tests and 143 in white-ball cricket. That is set by how far real rises repeat across the two halves (r .11 in Tests, .26 in ODIs, .12 in T20Is; each beyond luck).
+
+**Doubt.** A score's range comes from how much a man's own matches vary, each weighed as the sliders weigh it, widened by 1.1 to agree with Match Winners' refitted ranges. It takes his best years as known, so it's a little narrow when they count most. Two men are level unless the odds are 9 in 10 that the one ahead really is.
+
+**Every mix.** 12,150: whole career and Tests each at 0, 25, 50, 75 and 100%; batting and bowling both in full, or one for half; home, weaker opponents and ordinary matches each in full, for half or for a fifth; eras marked down not at all, half or in full; the box ticked or not. The shares depend on that list, which is itself a choice. "What you'd have to believe" looks over the whole of every slider: 40,000 mixes by lot, then a climb for each man who came close, then back towards the middle while he stays first. "No mix we found" isn't proof that none exists.
+
+**Other scales.** Every mix was run again with men scored by how far they differ, by raw wins (a win is a win in any format), and by points for places. The table is on the page: the first man changes in up to a quarter of the mixes, the ten best by about one name.
+
+**No slider for** nerve (six trials, none passed: The Greatest Matches), fielding, keeping and captaincy (not measured), T20 leagues (failed in Match Winners), or whether one era's cricket was better than another's (The Time Machine and The Era Ladder couldn't tell).
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/greatest_data.py       # after wins_data.py and wins.py; runs greatest_mixes.js too, about two minutes
+python scripts/test_greatest.py
+```
+
 ### The Turning Points
 
 `turning/`: how far each ball moved the chance of winning a tournament, and what another ending would have done. The rule for the title odds was committed (`e371b25`) before any were scored, the last choice next (`4f1bfe7`), and the one look after that (`3097a1b`). It is at the top of `scripts/turning_model.py`.
@@ -676,7 +719,7 @@ python scripts/test_paper.py
 - **Leagues are out, and so is the IPL.** They beat equal chances but should have been bolder (1.30 against a limit of 1.25), and they were no better than a tournament of coin tosses that knows only the table. In practice, on tournaments to 2016, they had looked too bold, which is why their luck was set wide. Setting it again now would be choosing on the answers.
 - **Not fresh in one way.** Who won all of these was known when the rule was written.
 - **World Cups are few**: 12 one-day cups and 10 T20 World Cups, so their ranges are wide.
-- **The Test Championship is not listed.** Three finished seasons are too few to test its league table. In its three finals, by The Long Game's odds, no ball moved the title by more than 16.5 points (Boult to Pant, 2021).
+- **The Test Championship is not listed.** Three finished seasons are too few to test its league table. In its three finals, by The Long Game's odds, no ball moved the title by more than 16.6 points (Boult to Pant, 2021).
 
 **Which balls.** 234,098 balls of 634 matches in 22 tournaments, 2003 to 2026. A chase cut by rain is read only over its last 18 balls (30 in an ODI), and only if it was played to its end; one that rain stopped is left out, because nobody knew it would end there (South Africa's tie with Sri Lanka in 2003 is the famous case).
 
@@ -823,6 +866,31 @@ Nearly 3,900 men, each on one page at `player/#virat-kohli`, and any two at `pla
 - **Two men** are compared only in formats both played, and never added up across them. One is called ahead only if the gap is bigger than the doubt about both. Figures with no range get no call, and men who never overlapped get a warning first.
 - **Small files.** 256 files of about 13 KB hold the men, so a phone loads one for a man and two for a pair. The list of names (213 KB) comes only when a search box is used.
 - **Checks.** `test_player.py` writes every man's page and looks for holes. `test_cross_check.py` looks each figure up again where it came from.
+
+### Career Stories: most peaks and slumps can't be told from luck
+
+The story at the top of each Player File (3,207 men) is written in the browser by `assets/story-core.js`, from his file and a small extra one in `data/stories/` (6 KB for the shelf a man is in). No sentence is picked at random: each is chosen by what is true of him, which makes about 2,900 differently shaped stories. Only cricket is told.
+
+**When may a story say "peak" or "slump"?** One Test swings by 57 runs a man either way, while the gap between a good batter and an average one is about 15. So a fine two years is often just luck. Three rules were tried, each written down and committed before its results:
+
+| Rule | Made-up men with no change who were given a chapter | What went wrong |
+|---|---|---|
+| 1. A sudden change, format by format | 4.7% | Found only 6 in 100 changes of 30 runs a match in 90 Tests. **Failed** its bar of 2 in 3 |
+| 2. The same, all formats together | 4.7% | Passed its bar, but named so few real men (123 of 1,342) that luck alone would explain about half of them, at any cut-off. **Not used** |
+| 3. How sure can we be he was better then than in the rest of his career? | **1.8%** (1.3 to 2.4) | **Passed, used.** 98 in 100 of the peaks and lows it named in made-up careers were real (95 to 99) |
+
+- **The third rule** (`story_form.py`) learns from half of all men how far form truly drifts, and how fast. The answer is "a little": about 15% of one match's spread. On the other half it forecast hidden tours better than a flat career average: a small gain, 0.3% for batting (0.03 to 0.6) and 0.5% for bowling (0.1 to 0.9), but more than luck.
+- **What it names.** A stretch of 12 matches or more, up to 60% of a career, only when we're 95% sure. That's 88 men, among them Imran Khan 1981–85, Waqar Younis 1990–91, Botham's slump from 1983, Warne's from 1997 and Kohli 2016–19. In made-up careers that drift as real ones do it named about as many, 7 in 100.
+- **What it misses.** Most real changes. So no story calls a man steady: the others get their best stretch as figures, with the warning that luck can do the same.
+- **His start is told as figures only.** 94 men's first ten matches were further from a newcomer's usual than chance allows for 1 in 20, but chance alone would give 75.
+- **His place in his time** is by runs better than the average man in the same match, among men with at least half as many matches in those years. His best match is by the same sum.
+
+```sh
+python scripts/heavy.py scripts/stories.py       # data/stories/, under a minute; weekly
+python scripts/heavy.py scripts/story_form.py    # the test, five minutes, by hand
+```
+
+`test_cross_check.py` counts every figure again from the scorecards, and `test_stories.js` tells all the stories and stops if one claims a peak the rule isn't sure of.
 
 ### The Rivalry Engine
 
@@ -1848,22 +1916,23 @@ python scripts/heavy.py --need 1 scripts/records.py page
 
 | Log-loss, every Test counting once (lower is better) | Whole match | First 180 overs | Later | Draw or not | Lead over it (95% range) |
 |---|---|---|---|---|---|
-| **The Long Game, as published now** | 0.655 | 0.764 | 0.490 | 0.316 |  |
+| **The Long Game, as published now (One Clock)** | 0.641 | 0.754 | 0.470 | 0.304 |  |
+| With the end of a chase as a race | 0.655 | 0.764 | 0.490 | 0.316 |  |
 | The Long Game as first tested | 0.657 | 0.764 | 0.496 | 0.316 |  |
-| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.073 (0.039 to 0.104) |
-| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.245 (0.205 to 0.285) |
-| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.274 (0.228 to 0.316) |
+| Same innings, day, lead and wickets in the past | 0.728 | 0.840 | 0.536 | 0.343 | 0.087 (0.055 to 0.118) |
+| Elo before the match | 0.900 | 0.900 | 0.912 | 0.389 | 0.260 (0.220 to 0.300) |
+| Innings and day alone | 0.929 | 0.948 | 0.911 | 0.355 | 0.289 (0.243 to 0.331) |
 
-On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival had its bands, smoothing and memory picked on 2009–2016.
+On draws alone the lead over the lookup is 0.038 (0.028 to 0.047). Each rival had its bands, smoothing and memory picked on 2009–2016.
 
 | Calibration, 2017–2026 | Said | Happened | Miss, 99% range (points) | Slope, 99% range (1 is right) |
 |---|---|---|---|---|
-| Side batting first wins, first two days | 48.1% | 47.8% | -5.8 to +5.1 | 0.89 (0.66 to 1.19) |
-| Draw, first two days | 15.0% | 12.9% | -6.2 to +1.8 | 1.06 (0.64 to 1.64) |
-| Side batting second wins, first two days | 36.9% | 39.3% | -2.3 to +8.2 | 0.91 (0.72 to 1.18) |
-| Side batting first wins, later | 52.7% | 52.0% | -6.4 to +4.5 | 0.98 (0.76 to 1.36) |
-| Draw, later | 17.8% | 19.2% | -3.9 to +6.7 | 1.06 (0.76 to 1.49) |
-| Side batting second wins, later | 29.5% | 28.9% | -5.0 to +4.2 | 1.10 (0.85 to 1.48) |
+| Side batting first wins, first two days | 47.6% | 47.8% | -5.2 to +5.4 | 0.88 (0.67 to 1.16) |
+| Draw, first two days | 14.4% | 12.9% | -5.7 to +2.4 | 1.09 (0.66 to 1.66) |
+| Side batting second wins, first two days | 38.1% | 39.3% | -3.4 to +6.8 | 0.94 (0.75 to 1.19) |
+| Side batting first wins, later | 53.5% | 52.0% | -7.1 to +3.6 | 0.93 (0.71 to 1.32) |
+| Draw, later | 17.5% | 19.2% | -3.2 to +7.1 | 1.04 (0.75 to 1.47) |
+| Side batting second wins, later | 29.0% | 28.9% | -4.4 to +4.9 | 1.06 (0.83 to 1.44) |
 
 **The end of a chase was changed on 28 December 2026.** The first version was too kind to sides with few to get and few wickets left. The Greatest Matches had built something better: with 50 or fewer wanted the odds are a race between runs and wickets, over 100 they are as before, and between they are a mix (`great_tests.finish`). The rule for switching was committed (`f6e60e6`) before the new odds were scored as the old ones had been: `long_chase.py`. All three parts passed.
 
@@ -1873,11 +1942,44 @@ On draws alone the lead over the lookup is 0.027 (0.017 to 0.036). Each rival ha
 | 100 or fewer wanted, every over counting once | 147 | 0.381 | 0.327 | 0.054 (0.011 to 0.112) |
 | 50 or fewer wanted | 126 | 0.257 | 0.204 | 0.053 (0.003 to 0.124) |
 
-**This was not a fresh look.** The same Tests had been opened for the first version and again, ball by ball, for The Greatest Matches, where the race had already come out ahead. On the practice years, 2009–2016, it was ahead by only 0.004 (−0.016 to 0.022). Only Tests from 2027 on can be new. The tables above and below are for the odds as they are now.
+**This was not a fresh look.** The same Tests had been opened for the first version and again, ball by ball, for The Greatest Matches, where the race had already come out ahead. On the practice years, 2009–2016, it was ahead by only 0.004 (−0.016 to 0.022). Only Tests from 2027 on can be new. The table above it is for the odds as they are now, One Clock's; this one compares the two versions of that day.
+
+### One Clock: one set of Test odds
+
+On 28 December 2026 the site gave two answers for one moment: up to 73 points apart at a declaration (The Captain's Call learns the time left from the declaration, The Long Game didn't) and 7 points apart on average at the start (The Ledger against The Long Game). `scripts/one_clock.py` makes it one. A Test starts with The Ledger's odds, whose extra word fades as overs are bowled. Once a third innings is declared, the overs left are read as The Captain's Call reads them, and big chases are put right as it does. The rest is The Long Game's.
+
+The rule was committed (`48792f3`) before anything was scored, the design (`5e72108`) before 2017–2026 was opened, once. **No Test here is unseen.** 2009–2016 built both old models. 2017–2026 had been opened for The Long Game, The Captain's Call and (from 2021) The Ledger. New was only the parts put together. Tests from 2027 will be the first fresh check.
+
+| 2017–2026, log-loss (lower is better) | Tests | The Long Game | The Captain's Call | One Clock | Better by (95% range) |
+|---|---|---|---|---|---|
+| Whole match, every Test counting once | 390 | 0.655 | – | 0.641 | 0.015 (0.007 to 0.023) |
+| Third-innings declarations | 97 | 0.750 | 0.560 | 0.554 | 0.196 (0.046 to 0.362) and 0.006 (−0.013 to 0.022) |
+
+It passed all five parts: no worse than either at its own job, clearly better than the worse one at declarations, calibrated on draws on each day and in each innings, and the same as The Ledger at the first ball.
+
+| Draws, 2017–2026 | Tests | Said | Happened | Miss, 99% range (points) |
+|---|---|---|---|---|
+| Day 1, 2, 3 | 390, 388, 324 | 15%, 13%, 14% | 13%, 13%, 15% | −6.6 to 2.2, −4.3 to 3.9, −3.4 to 5.5 |
+| Day 4 | 173 | 20% | 21% | −5.2 to 8.6 |
+| Day 5 | 40 | 40% | 48% | −8.9 to 22.9 |
+| Innings 1, 2, 3, 4 | 390, 390, 388, 291 | 17%, 15%, 11%, 8% | 13%, 13%, 12%, 10% | −8.1 to 0.5, −5.6 to 2.4, −1.7 to 5.4, −2.2 to 5.0 |
+
+- **Weak spots.** Only 40 Tests reached the middle of day 5, so a big miss could hide there. At declarations it isn't shown to be better than The Captain's Call, only no worse.
+- **On the building years** it failed two parts on calibration, where The Long Game had failed too: those years had fewer draws and more wins batting first than earlier Tests gave reason to expect.
+- **Six Tests** began with a side The Ledger didn't know yet. They start with The Long Game's own odds.
+- **What uses it:** The Long Game, The Greatest Matches' Tests, Beat the Model's Tests and The Captain's Call. The Road to the Final still lets a side grow stronger as it wins, so it can be a few points off. Nothing frozen changed.
+- **Not run again:** The Greatest Matches' trial of nerve. It was on the old odds.
+
+```sh
+python scripts/heavy.py --need 1.5 scripts/one_clock.py raw 2005 2026    # then practice, final, start, freeze: once. After it: long_page.py balls and write,
+python scripts/heavy.py --need 2 scripts/great_build.py tests            # great_tests.py, this, beat_tests.py, captain_page.py write and again
+```
+
+### What to know about The Long Game
 
 - **What a pass doesn't show.** With 50 draws the ranges on them are wide: a miss of 6 or 7 points could hide.
 - **On the building years it failed the calibration rule.** Sides batting first won 45.6% of late positions in 2009–2016 against 39.4% forecast. They had won 48% of decided Tests from December 2001 to 2008, then won 59% in 2009–2016, and nothing before said that was coming. The same could happen again.
-- **Comebacks come slightly more often than it says.** 406 sides fell to 5% or lower in 2017–2026 and 28 won (7%). So the order of the greatest turnarounds, all under 1%, is rough.
+- **Comebacks come slightly more often than it says.** 411 sides fell to 5% or lower in 2017–2026 and 25 won (6%). So the order of the greatest turnarounds, all under 1%, is rough.
 - **One rule was changed, before any model was built.** The calibration rule first asked for twelve 95% ranges at once, which even a perfect model would often fail. It became 99% ranges with a miss of no more than 5 points. The change is logged in `long_game.py`.
 - **Dropped:** the elevens' batting and bowling averages (nothing beyond the ratings) and a longer memory.
 - **This isn't the Test engine's question.** That engine failed to say before a match which Tests would be drawn, and this doesn't change it.
@@ -2048,8 +2150,8 @@ python scripts/heavy.py --need 1.8 scripts/arms_page.py new         # weekly
 
 `/captains-call/` asks The Long Game's model about the road not taken: what if he had declared sooner, or later? `scripts/captain_test.py` holds the rule, committed before any decision of 2017-2026 was read. Points: a win 100, a draw 50, a defeat 0.
 
-- **The odds hold where captains did declare.** On 95 third-innings declarations of 2017-2026, read from earlier years only, they said 79% wins, 19% draws, 3% defeats; it was 73%, 25%, 2%. That passes, with a miss of -2.77 points (-7.37 to 1.47), so a miss of several points can't be ruled out.
-- **Captains aren't shown to be too cautious.** Waiting too long cost 0.28 points a declaration and closing too soon 0.42: net -0.14 (-0.53 to 0.16). With 15 overs less left it would be 0.47, with 15 more -0.67.
+- **The odds hold where captains did declare.** On 95 third-innings declarations of 2017-2026, read from earlier years only, they said 79% wins, 19% draws, 3% defeats; it was 73%, 25%, 2%. That passes, with a miss of -2.77 points (-7.37 to 1.47), so a miss of several points can't be ruled out. The odds the page has had since 29 December 2026 (One Clock) said 78%, 21%, 2% and pass the same rule: -3.04 (-7.75 to 1.23).
+- **Captains aren't shown to be too cautious.** Waiting too long cost 0.28 points a declaration and closing too soon 0.42: net -0.14 (-0.53 to 0.16). With 15 overs less left it would be 0.47, with 15 more -0.67. **With One Clock's odds the same rule says "too cautious":** 0.33 against 0.06, net 0.27 (0.05 to 0.61), and 0.03 with 15 overs more. We don't claim it. Both sets of odds pass, the answer depends on which you use, and these Tests had been seen (`now` in `check.json`).
 - **No captain is shown to be better at it.** Odd against even declarations of 14 captains: r = 0.04, where chance reaches 0.54 one time in twenty.
 - **The follow-on: can't tell.** Batting again was worth 1.91 points more, but the range takes in none (-1.91, -5.31 to 0.65).
 - **The toss: nothing.** Going with what had worked in that country gained 0.1 points (-5.63 to 5.97).

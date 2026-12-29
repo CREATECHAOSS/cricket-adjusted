@@ -42,11 +42,10 @@ def press(page, name, wait=0):
 
 def home(page, shot):
     shot('top')
-    page.locator('#find').fill('kohli')
-    page.locator('#find-hits [data-i]').first.wait_for()
-    page.wait_for_timeout(300)
+    page.locator('#site-q').fill('kohli v anderson')
+    page.get_by_text('Virat Kohli facing James Anderson').wait_for()
     shot('find')
-    page.locator('#find').fill('')
+    page.locator('#site-q').fill('')
     menus = page.locator('.nav-more')
     for i in range(menus.count()):
         menus.nth(i).locator('summary').click()         # opening one shuts the last
@@ -64,6 +63,20 @@ def home(page, shot):
     for i in range(4):
         page.wait_for_timeout(3000)
         shot(f'ball{i}')
+    page.reload()                                            # the box makes way for a ball in 3D
+    page.locator('#site-q').fill('rain')                     # from page to page by the box alone
+    page.keyboard.press('Enter')
+    page.wait_for_url('**/rain/')
+    page.locator('#site-q').fill('draws')
+    page.locator('#site-hits li').first.wait_for()
+    shot('bar')
+    page.keyboard.press('Enter')
+    page.wait_for_url('**/long-game/')
+    page.locator('.sisters a', has_text='Echoes').click()
+    page.wait_for_url('**/echoes/')
+    page.locator('#site-q').fill('most ducks in tests?')
+    page.locator('#site-hits li').first.click()
+    page.wait_for_url('**/ask/#*')
 
 
 def poster(page, shot, what, name='Make a poster'):
@@ -463,6 +476,7 @@ def world_cup(page, shot):
 
 def player(page, shot):
     page.locator('.pf-fact').first.wait_for()
+    page.locator('#pf-story svg').wait_for()
     page.wait_for_timeout(400)
     shot('kohli', full_page=True)
     page.locator('#pf-q').fill('bradman')
@@ -785,6 +799,26 @@ def turning(page, shot):
     shot('one-cup')
 
 
+def greatest(page, shot):
+    page.locator('#gy-list li').first.wait_for()
+    page.locator('#gy-many tr').first.wait_for()
+    shot('top')
+    shot('all', full_page=True)
+    page.locator('#gy-chips button').nth(3).click()
+    page.locator('#gy-side').scroll_into_view_if_needed()
+    page.locator('#gy-era').scroll_into_view_if_needed()
+    shot('batting')
+    page.locator('#gy-names button').nth(2).click()
+    page.locator('#gy-need').scroll_into_view_if_needed()
+    shot('kallis')
+    page.locator('#gy-names button').nth(1).click()
+    page.locator('#gy-need [data-way]').click()
+    page.wait_for_timeout(900)
+    page.locator('#gy-list').scroll_into_view_if_needed()
+    shot('sobers-first')
+    assert page.locator('#gy-list li b').first.inner_text().startswith('Garry Sobers')
+
+
 def wtc(page, shot):
     page.locator('#wt-now tr').first.wait_for()
     page.locator('#wt-chart svg').wait_for()
@@ -934,7 +968,7 @@ def ask(page, shot):
 
 
 PAGES = {'home': ('', home), 'rivalry': ('rivalry/', rivalry), 'ask': ('ask/', ask), 'last-over': ('last-over/', last_over), 'bowl': ('last-over/?bowl', last_over_bowl), 'draft': ('draft/', draft), 'replay': ('replay/', replay), 'timeless': ('timeless/', timeless), 'mystery': ('mystery/', mystery), 'skyline': ('skyline/', skyline), 'galaxy': ('galaxy/', galaxy),
-         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'turning': ('turning/', turning), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
+         'globe': ('globe/', globe), 'museum': ('museum/', museum), 'myths': ('myths/', myths), 'turning': ('turning/', turning), 'greatest': ('greatest/', greatest), 'wins': ('wins/', wins), 'arms-race': ('arms-race/', arms_race), 'selection': ('selection/', selection), 'captains-call': ('captains-call/', captains_call), 'grounds': ('grounds/', grounds), 'world-cup': ('world-cup/', world_cup), 'twins': ('twins/', twins), 'scout': ('scout/', scout), 'player': ('player/', player), 'sides': ('sides/', sides), 'collapse': ('collapse/', collapse), 'echoes': ('echoes/', echoes), 'ledger': ('ledger/', ledger), 'beat': ('beat/', beat), 'wtc': ('wtc/', wtc), 'paper': ('paper/', paper), 'lost-years': ('lost-years/', lost_years), 'greatest-matches': ('greatest-matches/', greatest_matches), 'getting-in': ('getting-in/', getting_in), 'one-cricket': ('one-cricket/', one_cricket), 'careers': ('careers/', careers), 'long-game': ('long-game/', long_game), 'records': ('records/', records), 'rain': ('rain/', rain), 'stat-machine': ('stat-machine/', stat_machine), 'selectors': ('selectors/', selectors), 'tests': ('tests/', plain), 'white-ball': ('white-ball/', plain), 'leagues': ('leagues/', plain), 'nerds': ('nerds/', plain), 'missing': ('404.html', plain)}
 
 
 def main():
@@ -976,6 +1010,8 @@ def main():
                                 errors.append(f'{what}: a table hides the column it is sorted by: {", ".join(cut)}')
                             if device == 'phone' and (thin := page.evaluate(NARROW)):
                                 errors.append(f'{what}: a search box too narrow to read: {", ".join(thin)}')
+                            if device == 'phone' and page.evaluate("(() => { const a = document.querySelector('.site-nav .brand'), b = document.querySelector('.nav-nerds'); return !!a && !!b && b.offsetHeight > 0 && b.offsetTop > a.offsetTop + a.offsetHeight; })()"):
+                                errors.append(f'{what}: For Nerds has dropped to a line of its own')
                             if clipped := page.evaluate(CLIPPED):
                                 errors.append(f'{what}: a table is wider than its card: {", ".join(clipped)}')
                             if (over := page.evaluate(WIDE)) > 1:

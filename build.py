@@ -42,6 +42,7 @@ def facts():
     out['wtc'] = dict(last=json.load(open('data/wtc/live.json', encoding='utf-8'))['last'])
     out['greatest_matches'] = dict(last=json.load(open('data/greatest-matches/index.json', encoding='utf-8'))['last'])
     out['paper'] = dict(last=json.load(open('data/paper/index.json', encoding='utf-8'))['issues'][0]['id'])
+    out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
     out['echoes'] = dict(last=max(json.load(open(f'data/echoes/{f}.json', encoding='utf-8'))['last'] for f in ('T20', 'ODI')))
     out['lost_years'] = dict(last=lost_build.top()['through'])          # the real record lists, redone here so they follow every refresh
     out['scout'] = dict(last=json.load(open('data/scout/scout.json', encoding='utf-8'))['through'])                          # by hand too
@@ -118,13 +119,11 @@ def page(title, body, sources, which, repo):
 """
 
 def home_page(text):
-    """The front page: src/home_page.html with the menu, the results read from the data files, and the four groups of pages (scripts/front.py)."""
-    games = text[text.index('<!-- games -->\n') + 15:text.index('<!-- /games -->\n')]
-    text = text.replace(f'<!-- games -->\n{games}<!-- /games -->\n', '')
-    for token, made in (('{{MENU}}', nav_html('', './')), ('{{WEEK}}', front.home_week()), ('{{RESULTS}}', front.home_results()), ('{{GROUPS}}', front.home_groups(games)), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
+    """The front page: src/home_page.html with the menu, the search box, the findings read from the data files, this week's paper and the list of doors (scripts/front.py)."""
+    for token, made in (('{{MENU}}', nav_html('', './')), ('{{SEARCH}}', front.search_box('./', big=True)), ('{{WEEK}}', front.home_week()), ('{{RESULTS}}', front.home_results()), ('{{DOORS}}', front.home_doors()), ('{{SCRIPT}}', f"{stadium_script('')} {on_this_day_script()}")):
         assert text.count(token) == 1, f'src/home_page.html should have {token} once'
         text = text.replace(token, made)
-    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|find-man\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
+    return re.sub(r'(?<=")((?:data/home/[\w-]+\.svg|assets/(?:pics/[\w-]+\.webp|home\.js|site\.css|theme\.css|stadium-panel\.js)))"', lambda m: f'{m[1]}?v={ver(m[1])}"', text)
 
 def nerds_page(body, repo):
     """The For Nerds page is plain HTML, CSS and a little inline script: no d3, no data downloads."""
@@ -434,7 +433,8 @@ def long_game_page(body, repo):
     marks = lambda k: (c['loss'][k], *c['parts'][k], c['draw_loss'][k])
     rows = ''.join(f'<tr{" class=is-ours" if k == "model" else ""}><th scope="row">{n}</th>' + ''.join(f'<td>{x:.3f}</td>' for x in marks(k)) + '</tr>'
                    for k, n in (('model', 'The Long Game'), ('lookup', 'Same score, wickets and day in the past'), ('ratings', 'The sides’ past results alone'), ('frequency', 'Innings and day alone')))
-    words = dict(tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'],
+    clock = json.load(open('data/long-game/clock.json', encoding='utf-8'))['final']['long']
+    words = dict(clock='29 December 2026', clock_new=f"{clock['new']:.3f}", clock_old=f"{clock['old']:.3f}", tests=len(d['tests']), final=c['matches'], fell=fell, rose=rose, rate=f'{100 * rose / fell:.0f}%', rows=rows, old=d['old'], repo=repo, built='{} to {}'.format(*b['years']), was=miss['was'], said=miss['said'],
                  changed='28 December 2026', chase_old=f"{chase['old']:.2f}", chase_new=f"{chase['new']:.2f}")
     for k, v in words.items():
         body = body.replace('{{LG_%s}}' % k.upper(), str(v))
@@ -645,6 +645,65 @@ def lost_years_page(body, repo):
 </body>
 </html>
 """
+
+def greatest_words(p, m, c):
+    """The Greatest, Your Way: the sentences that carry figures. The checks stop the build if the words would no longer be true."""
+    H, men = c['halves'], sorted((x + [m['men'][i][1]] for i, x in enumerate(p['men']) if x), key=lambda x: -x[0][2])
+    first, often = max(men, key=lambda x: x[0][0]), men[0]
+    ways, ever = sum(1 for x in men if x[3]), sum(1 for x in men if x[0][0])
+    pc = lambda v: f'{100 * v:.0f}%'
+    assert first[0][0] < .5 and often[0][2] > .5 and all(H[f]['peak']['held'] < .35 * H[f]['peak']['stood_out'] for f in H) and all(H[f][k][2] < .3 for f in H for k in ('away', 'strong', 'big'))
+    assert all(H[f]['big'][1] < .35 for f in H) and all(H[f]['peak']['repeats'] > H[f]['peak']['by_luck'] for f in H)
+    li = lambda *v: ''.join(f'<li>{x}</li>' for x in v)
+    big = ' '.join(f"{c['info'][f]['big']} of {c['info'][f]['matches']:,} {n}" + (',' if f == 'TEST' else ' and' if f == 'ODI' else '') for f, n in (('TEST', 'Tests'), ('ODI', 'ODIs'), ('T20I', 'T20Is')))
+    return {
+        'LEDE': f"It depends what you value. So move the sliders and see who comes first. We also tried {p['mixes']:,} mixes of values, to find who is great however you look at it and who needs one view.",
+        'MIXES': f"{p['mixes']:,}",
+        'MANY': f"We tried {p['mixes']:,} reasonable mixes. {first[-1]} comes first most often, in {pc(first[0][0])} of them. {often[-1]} is in the top ten most often, in {pc(often[0][2])}. {ever} men come first in at least one, and nobody in half. Every mix here counts both batting and bowling, one of them perhaps for half, which helps the men who did both.",
+        'BELIEVE': f"For each man we looked for the mix nearest the middle that puts him first, over the whole of every slider. {ways} of the {p['all']:,} men have one. For the rest we found none in {p['draws']:,} tries, though a rare one could have slipped past.",
+        'PARTS': li(
+            'Every slider weighs one figure, from <a href="../wins/">Match Winners</a>: how many more matches his side won because it had him and not a stand-in. It is set against his own time, and counts men’s Tests, ODIs and T20Is between the full members.',
+            f"<b>Best years</b> are the five in a row that lift him most. They are mostly luck. In Tests, men’s best five years stood {H['TEST']['peak']['stood_out']:.3f} wins a match above their usual in half of the matches, and only {H['TEST']['peak']['held']:.3f} in the other half. Some rises are real, so we count them, but pulled well back towards his usual.",
+            '<b>Away</b> and <b>strong opponents</b> count what he did there. They don’t say he rose to it: being better there than elsewhere hardly shows up again in his other matches.',
+            f"<b>Big matches</b> are World Cups, Champions Trophies, T20 World Cups, Test Championship finals and the last Test of a series that could still be won: {big}. They are few, so the ranges are wide.",
+            '<b>Eras with few sides</b> marks a year down by how few sides were playing, against today. Whether old cricket was weaker is your call; our figures can’t tell.'),
+        'MISSING': li(
+            '<b>Nerve.</b> We tried six ways to find men who are better when it matters most, and none passed. So “big matches” means results in them, never nerve.',
+            '<b>Fielding, keeping and captaincy.</b> The records don’t say enough about them to put them in wins. That is hard on Gilchrist, Sobers and Brearley.',
+            '<b>The IPL and other T20 leagues.</b> Match Winners’ figures failed their test there.',
+            '<b>How good the cricket was.</b> We couldn’t show that men of one era would beat men of another, so there is no slider that pretends to.'),
+        'SCALE': 'A win in a Test, a win in a T20I and a good five years aren’t the same thing, so something has to put them on one scale. Ours sets the ten best men at each to 100. We ran every mix again on three other scales.',
+        'SCALES': ''.join(f"<tr><th scope=\"row\">{n}</th><td class=\"is-n\">{pc(p['same'][k]['first'])}</td><td class=\"is-n\">{p['same'][k]['ten']:.1f} of 10</td></tr>" for k, n in (('spread', 'By how far men differ'), ('win', 'A win is a win, in any format'), ('place', 'Points for places, 1st to 100th')))}
+
+
+def greatest_page(body, repo):
+    """The Greatest, Your Way: assets/greatest.js weighs data/greatest/men.json as the reader likes (scripts/greatest_data.py, which runs greatest_mixes.js)."""
+    for asset in ('assets/theme.css', 'assets/greatest-core.js', 'assets/greatest.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    p, m, c = (json.load(open(f'data/greatest/{k}.json', encoding='utf-8')) for k in ('page', 'men', 'check'))
+    say = {'REPO': repo, **greatest_words(p, m, c)}
+    body = re.sub(r'\{\{GY_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    files = {**{k: f'../data/greatest/{k}.json?v={ver(f"data/greatest/{k}.json")}' for k in ('men', 'page')}, 'year': int(p['last'][:4])}
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Greatest, Your Way: who is the greatest cricketer?</title>
+<meta name="description" content="Peak or long career, Tests or white ball, batting or bowling? Say what you value and see who comes first, then how often each man does in {p['mixes']:,} other mixes.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.GREATEST = {json.dumps(files)};</script>
+</head>
+<body>
+{nav_html('greatest')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['greatest'])}
+</main>
+</body>
+</html>
+"""
+
 
 def turning_words(p, c, ten, low, n):
     """The Turning Points' sentences that carry figures. The checks stop the build if the words would no longer be true."""
@@ -903,7 +962,7 @@ def ledger_page(body, repo):
         if e['kind'] == 'men':
             for rows in json.load(open(f"data/ledger/frozen/{e['id']}.json", encoding='utf-8'))['men'].values():
                 full.update({r[0]: known[r[1]] for r in rows if r[1] in known})
-    files = dict(repo=repo, ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', practice=ledger.practice(),
+    files = dict(repo=repo, ledger=f'../data/ledger/ledger.json?v={ver("data/ledger/ledger.json")}', frozen='../data/ledger/frozen/', prints={k['id']: k['sha256'] for k in json.load(open('data/ledger/locks.json', encoding='utf-8'))}, practice=ledger.practice(),
                  practiced=sum(m[g]['matches'] for g in ledger.GROUPS), names=full)
     return f"""<!doctype html>
 <html lang="en">
@@ -1027,9 +1086,9 @@ def world_cup_page(body, repo):
 
 def player_page(body, repo):
     """The Player File: assets/player.js, with the words in player-core.js, from one small file in data/player/ for the man asked for."""
-    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/player-core.js', 'assets/player.js'):
+    for asset in ('assets/theme.css', 'assets/find-man.js', 'assets/player-core.js', 'assets/story-core.js', 'assets/player.js'):
         body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
-    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/player/*.json'))).encode()).hexdigest()[:8]
+    of = hashlib.sha1(''.join(ver(p.replace(os.sep, '/')) for p in sorted(glob.glob('data/player/*.json') + glob.glob('data/stories/??.json'))).encode()).hexdigest()[:8]
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -1460,7 +1519,7 @@ def skyline_page(body, repo):
 if __name__ == '__main__':
     import sys
     repo = sys.argv[1]
-    player_links.write(); player_file.write()          # who is who, and what every page says of him: they follow every refresh
+    player_links.write(); player_file.write(); front.search_index()          # who is who, and what every page says of him: they follow every refresh
     packed.write_parts()                               # and the pages that need only part of a file
     known = facts()
     t = open('src/tests_page_v2.html', encoding='utf-8').read()
@@ -1575,6 +1634,9 @@ if __name__ == '__main__':
     os.makedirs('beat', exist_ok=True)
     y = beat_page(open('src/beat_page.html', encoding='utf-8').read(), repo)
     open('beat/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('greatest', exist_ok=True)
+    y = greatest_page(open('src/greatest_page.html', encoding='utf-8').read(), repo)
+    open('greatest/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
