@@ -39,6 +39,7 @@ def facts():
     out['collapse'] = dict(last=json.load(open('data/collapse/page.json', encoding='utf-8'))['through'])                    # by hand: scripts/collapse_page.py
     out['eternal'] = dict(last=json.load(open('data/eternal/cup.json', encoding='utf-8'))['through'])                         # a fixed edition: scripts/eternal.py
     out['turning'] = dict(last=json.load(open('data/turning/page.json', encoding='utf-8'))['last'])                         # by hand: scripts/turning_page.py
+    out['today'] = dict(last=json.load(open('data/today/through.json', encoding='utf-8'))['last'])
     out['unfinished'] = dict(last=json.load(open('data/unfinished/page.json', encoding='utf-8'))['last'])                   # by hand: scripts/unfinished.py write
     out['ledger'] = dict(last=json.load(open('data/ledger/ledger.json', encoding='utf-8'))['last'])
     out['beat'] = dict(last=out['ledger']['last'])                       # its past matches are a finished set; the coming ones move with The Ledger
@@ -246,10 +247,40 @@ def poster_script():
     """Where assets/poster.js finds its backdrop."""
     return f"window.POSTER_DATA = {json.dumps(dict(back='../assets/pics/ground-tall.webp?v=' + ver('assets/pics/ground-tall.webp')))};"
 
-def on_this_day_script():
-    """Where assets/home.js finds a month of data/onthisday (scripts/on_this_day.py)."""
-    months = ''.join(ver(f'data/onthisday/{i:02d}.json') for i in range(1, 13))
-    return f"window.ON_THIS_DAY = {json.dumps('data/onthisday/{month}.json?v=' + hashlib.md5(months.encode()).hexdigest()[:8])};"
+def on_this_day_script(up='', files='{month}'):
+    """Where assets/home.js, and assets/today.js, find a month of data/today (scripts/today.py)."""
+    v = hashlib.md5(''.join(ver(f'data/today/{k}{i:02d}.json') for k in ('', 'all-') for i in range(1, 13)).encode()).hexdigest()[:8]
+    return f"window.{'TODAY' if up else 'ON_THIS_DAY'} = {json.dumps(f'{up}data/today/{files}.json?v={v}')};"
+
+def today_page(body, repo):
+    """On This Day: assets/today.js draws data/today/ (scripts/today.py)."""
+    for asset in ('assets/theme.css', 'assets/today.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    y = json.load(open('data/today/through.json', encoding='utf-8'))
+    year, _, _, tale, *_ = next(s for s in json.load(open('data/today/07.json', encoding='utf-8'))['days']['26'] if s[2].startswith('Jim Laker'))
+    took = sum(int(w) for w in re.findall(r'(\d+)/', tale.split(' for ')[0]))
+    say = dict(LEDE=f'In a Test that began on 26 July {year}, Jim Laker took {took} wickets, still the most anyone has. Nearly every date has a story. Pick one, or type your birthday.',
+               COUNT=f'{y["stories"]:,} stories, on {y["days"]} of the 366 dates.')
+    body = re.sub(r'\{\{TD_(\w+)\}\}', lambda x: say[x[1]], body)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On This Day: what happened in cricket on any date</title>
+<meta name="description" content="The best that men’s cricket has from every date of the year, and from the day you were born.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>{on_this_day_script('../', '{file}')}</script>
+</head>
+<body>
+{nav_html('today')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['today'])}
+</main>
+</body>
+</html>
+"""
 
 def quote_check(body):
     """Fills in what scripts/timeless_check.py --write and scripts/last_over_check.js and last_over_bowl_check.js --write found, and how many tests there are."""
@@ -1823,6 +1854,9 @@ if __name__ == '__main__':
     os.makedirs('turning', exist_ok=True)
     y = turning_page(open('src/turning_page.html', encoding='utf-8').read(), repo)
     open('turning/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('today', exist_ok=True)
+    y = today_page(open('src/today_page.html', encoding='utf-8').read(), repo)
+    open('today/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

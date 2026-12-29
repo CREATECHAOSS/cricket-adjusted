@@ -14,9 +14,9 @@ TEXT = {'.html', '.js', '.mjs', '.css', '.json', '.svg'}
 THREE = 'assets/vendor/three.min.js'
 FIRST = {                                               # page: what its scripts fetch as it opens, as a name or a pattern
     'ask': ['data/ask/who.json', 'data/ask/words.json', 'data/ask/balls-IPL.json'], 'beat': ['data/beat/mid-t20s.json', 'data/ledger/ledger.json', 'data/ledger/frozen/2027Q1-matches.json'],
-    'collapse': ['data/collapse/page.json', 'data/collapse/innings.json'], 'paper': [], 'selection': ['data/selection/men.json'],
+    'today': ['data/today/03.json'], 'collapse': ['data/collapse/page.json', 'data/collapse/innings.json'], 'paper': [], 'selection': ['data/selection/men.json'],
     'eternal': ['data/eternal/cup.json'],
-    'index': ['data/onthisday/12.json'], 'arms-race': ['data/arms-race/seasons.json', 'data/arms-race/race.json', 'data/arms-race/check.json', 'data/ledger/frozen/t20-pace-2026.json'],
+    'index': ['data/today/12.json'], 'arms-race': ['data/arms-race/seasons.json', 'data/arms-race/race.json', 'data/arms-race/check.json', 'data/ledger/frozen/t20-pace-2026.json'],
     'captains-call': ['data/captains-call/calls.json'], 'careers': ['data/careers/test.json', 'data/careers/records.json', 'data/careers/past.json'],
     'draft': ['data/draft/profiles.json', 'data/draft/ipl.json'], 'galaxy': ['data/galaxy/players.json', THREE, 'assets/galaxy-scene.js'], 'getting-in': ['data/settle/settle.json'],
     'globe': ['data/globe/globe.json', 'data/globe/land.json', THREE, 'assets/globe-scene.js'],

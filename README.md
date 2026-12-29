@@ -18,6 +18,7 @@ Nerdy cricket numbers that try to compare players fairly across eras, pitches an
 - **Six Degrees of Bradman** (`degrees/`): any two men who played international cricket, joined by the shortest chain of teammates, with the match for every link; opponents too at a switch. The real centre of cricket, the longest chain, and a new pair to join every day.
 - **Higher or Lower** (`higher/`): two facts from the site, which is higher? Ten a day, the same for everyone, and one miss ends the run; plus endless play.
 - **The Greatest, Your Way** (`greatest/`): say what you value with sliders and the list of the greatest reorders at once. Then who comes first in 12,150 other mixes, and what you'd have to believe for any man to be first.
+- **On This Day** (`today/`): the best that cricket has from every date of the year, and the matches that began on the day you were born.
 - **Unfinished Business** (`unfinished/`): every drawn men's Test since 1877, played on from where it stopped until somebody wins. Find any draw, the wins that got away, and the series and Test Championship places that would have changed.
 - **The Turning Points** (`turning/`): the single balls that moved a World Cup, Champions Trophy or T20 World Cup most. Give any of them another ending and see every side's title chance change.
 - **The Collapse** (`collapse/`): does one wicket bring another? Real collapses ball by ball beside a hundred copies made by luck alone, every side's collapses since 1877 against what its batters should have, and the unlikeliest ones with their odds.
@@ -1907,7 +1908,20 @@ A new Test player to guess every day. `assets/mystery-core.js` holds the rules a
 
 ## On this day
 
-The home page shows a great performance from a Test that began on today's date. `scripts/on_this_day.py` takes every batter's and bowler's Test from `data/tests/hist_tests_box.json`, ranks them on a normal pitch, and keeps up to three a day, from different Tests, in `data/onthisday/01.json` to `12.json`. Scorecards don't say on which day of the match a man did what, so days are when the Test began: 361 of the 366 have one, and the page uses the day before for the rest. "Runs better than par" is `hist_tests.py`'s Impact.
+`today/` opens on the reader's date with one lead story and up to four more. Step to any date, or type a birthday to see what began on the day itself. The home page's card shows the same lead story, so there is one "on this day", not two. `scripts/today.py` writes `data/today/01.json` to `12.json`, and `all-01.json` to `all-12.json` with every match by date, loaded only when asked for.
+
+- **It counts, it doesn't forecast.** Every story comes from a file another page is drawn from: The Greatest Matches, Match Winners, the scorecards, the Collapse Files and the Turning Points. The rules for which story leads are at the top of the script. A date with little says less: 9 dates have matches but no story (5 May is one), and the page says so.
+- **What we may say.** Files give the day a match began. A Test, or a one-day match not shown to have been over in a day, only "began on this day". "On this day" is kept for matches whose Cricsheet file lists that one date.
+- **The second program.** `scripts/test_today.py` shares no code with the first. It reads each sentence back, looks up the names, scores, grounds, results, dates and rankings in the scorecards, and fails on a sentence it can't read. On its first run it stopped five sentences in 1,174: three gave IPL finals a two-year season, and two were gaps in the checker itself (two men called Imran Khan, and a match with no date).
+- **One rule was changed after a first look.** Tests and ODIs that swung hardly more than usual were getting in, so swing now counts for less.
+- **Birthdays** aren't saved, sent or put in the address. The page asks the site for that month's file, nothing more.
+- **What's missing.** Ball data starts about 2001, so older classics come in only through a tie, a one-run or one-wicket finish, a great innings or spell, a record or a World Cup final.
+
+```sh
+python scripts/heavy.py --need 1 scripts/today.py        # about 5 seconds; refresh_all.py runs it each week
+python scripts/heavy.py --need 1.2 scripts/test_today.py # about 10 seconds
+node scripts/test_today.js
+```
 
 The pictures on the home page's three numbers cards are charts of the real figures, `data/home/*.svg`, redrawn by `scripts/number_pictures.py` at every refresh.
 

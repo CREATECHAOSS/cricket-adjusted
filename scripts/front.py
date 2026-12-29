@@ -73,6 +73,8 @@ PAGES = {
                 'data/home/turning.svg', 'England’s chance of the 2019 World Cup, ball by ball through the last over of the final', 'turning'),
     'sides': ('History', 'Greatest Sides', 'Which side was the greatest?', 'Every ODI and T20 league side, rated against its own time. Set any two against each other.',
               'data/home/sides.svg', 'Three lines from 1975 to now: West Indies far above their rivals in the 1980s, then Australia, then India', 'sides'),
+    'today': ('History', 'On This Day', 'What happened in cricket on your birthday?', 'The best that cricket has from every date of the year, back to 1877.',
+              'data/home/today.svg', 'A year as a wall of small squares, one for each date, brighter where there is more to tell', 'today'),
     'records': ('History', 'The Record Book', 'Which records are freaks, and which fall next?', 'Cricket’s history replayed 2,000 times, and the chance each great record falls.',
                 'data/home/records.svg', 'The highest Test score since 1877, a staircase from 165 up to 400', 'records'),
     'lost-years': ('History', 'The Lost Years', 'What did the war cost Bradman?', 'The Test runs wars, shut-outs, bans and long absences took, filled in with a range.',
@@ -115,7 +117,7 @@ DOORS = [
     ('Matches', 'Grounds', 'How does this ground really play?', (('grounds', 'The Ground Report'), ('globe', 'Test grounds, in 3D'))),
     ('Matches', 'Myths and luck', 'Is what the commentators say true?', (('myths', 'Myth Lab'), ('collapse', 'Collapses'), ('stat-machine', 'The Stat Machine'))),
     ('History', 'Greatest Sides', 'Which side was the greatest?', (('sides', 'Greatest Sides'),)),
-    ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'),)),
+    ('History', 'The Record Book', 'Which records are freaks, and which fall next?', (('records', 'The Record Book'), ('today', 'On This Day'))),
     ('History', 'The Lost Years', 'What did the war cost Bradman?', (('lost-years', 'The Lost Years'),)),
     ('History', 'Walk through it in 3D', 'A museum, a sky of players and a city of runs', (('museum', 'The Long Room'), ('galaxy', 'The Galaxy'), ('skyline', 'Skyline'))),
     ('Games', 'New every day', 'Who is today’s cricketer? Which is higher?', (('mystery', 'Mystery Cricketer'), ('higher', 'Higher or Lower'), ('degrees', 'Six Degrees'))),
@@ -137,7 +139,7 @@ TOPICS = {
     'long-game': 'long game, test odds, draws, declarations, escapes, fourth innings', 'unfinished': 'unfinished business, draws, drawn tests, draw, escapes, last pair, old trafford 2005, cardiff 2009, timeless', 'turning': 'turning points, big moments, finals, misbah, stokes, world cup finals', 'echoes': 'echoes, similar matches, chases, what usually happens, required rate',
     'captains-call': 'captain’s call, declarations, declare, follow-on, toss, captains, draws', 'rain': 'rain, rain rule, duckworth lewis, dls, revised target, weather', 'grounds': 'grounds, pitches, stadiums, home advantage, venues', 'globe': 'globe, test grounds, map',
     'myths': 'myths, myth lab, sayings, commentators, clichés, toss, momentum', 'collapse': 'collapses, momentum, luck, panic', 'stat-machine': 'stat machine, luck, new stats', 'sides': 'greatest sides, best teams, best sides, great teams, invincibles, west indies 1980s',
-    'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'degrees': 'six degrees, bradman number, teammates, played with, connection, chain, daily game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
+    'today': 'on this day, today in cricket, birthday, anniversary, this day, the day i was born', 'records': 'records, record book, highest score, most hundreds, 400', 'lost-years': 'lost years, war, bans, isolation, bradman war', 'museum': 'museum, long room, 3d', 'galaxy': 'galaxy, stars, 3d', 'skyline': 'skyline, city, 3d', 'mystery': 'mystery, quiz, daily game, guess the player, game', 'degrees': 'six degrees, bradman number, teammates, played with, connection, chain, daily game', 'higher': 'higher or lower, quiz, daily game, trivia, which is higher, game',
     'last-over': 'last over, over of the day, batting game, game, 3d', 'replay': 'replay, change one ball, what if, game', 'draft': 'draft, auction, auction room, manager, career mode, game', 'timeless': 'timeless test, simulate, play a test, game', 'nerds': 'nerds, method, methods, how it works, code, data, tried, failed',
 }
 FACTS = {'nerds': 'all', 'player': 'player', **{k: p[6] for k, p in PAGES.items()}}
@@ -194,6 +196,7 @@ MENU_JS = ("<script>(function () { var tab = document.querySelector('.sisters [a
 
 
 NEXT = {   # the two pages that answer what a reader is likely to ask next
+    'today': ('greatest-matches', 'records'),
     'rivalry': ('ask', 'myths'),
     'beat': ('ledger', 'greatest-matches'),
     'eternal': ('sides', 'timeless'), 'paper': ('ledger', 'greatest-matches'), 'echoes': ('greatest-matches', 'getting-in'),

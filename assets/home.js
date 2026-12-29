@@ -32,25 +32,16 @@
   document.getElementById('hero-go').addEventListener('click', () => show(0));
 })();
 
-// On this day: a great performance in a Test that began on today's date, or on the nearest day before it that has one.
+// On This Day: the page's lead story for today's date (data/today, scripts/today.py). It says so when the date has none.
 (async function () {
   'use strict';
-  const card = document.getElementById('past'), day = document.getElementById('past-day'), text = document.getElementById('past-text'), more = document.getElementById('past-more');
-  const two = (n) => String(n).padStart(2, '0'), got = {};
-  const month = (m) => got[m] || (got[m] = fetch(window.ON_THIS_DAY.replace('{month}', m)).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }));
+  const two = (n) => String(n).padStart(2, '0'), now = new Date(), said = now.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'});
   try {
-    const now = new Date(), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
-    let rows = null;
-    for (let i = 0; i < 10 && !rows; i++) { if (i) at.setDate(at.getDate() - 1); rows = (await month(two(at.getMonth() + 1)))[two(at.getDate())]; }
-    if (!rows) return;
-    let k = 0;
-    const tell = () => {
-      const [year, ground, team, against, who, score, worth, bowling, result] = rows[k];
-      day.textContent = `${at.toLocaleDateString('en-GB', {day: 'numeric', month: 'long'})} ${year}`;
-      text.textContent = `A Test began at ${ground}. ${who} ${bowling ? 'took' : 'made'} ${score} for ${team} against ${against}, about ${worth} runs better than par for that match.${result ? ` ${result}.` : ''}`;
-    };
-    more.hidden = rows.length < 2;
-    more.addEventListener('click', () => { k = (k + 1) % rows.length; tell(); });
-    tell(); card.hidden = false;
+    const r = await fetch(window.ON_THIS_DAY.replace('{month}', two(now.getMonth() + 1)));
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const s = ((await r.json()).days[two(now.getDate())] || [])[0];
+    document.getElementById('past-day').textContent = s ? `${said} ${s[0]}: ${s[2]}` : said;
+    document.getElementById('past-text').textContent = s ? s[3] : 'No match that began on this date is among the best we have. Try your birthday.';
+    document.getElementById('past').hidden = false;
   } catch (err) { console.error(err); }       // the card stays hidden
 })();
