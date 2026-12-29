@@ -642,7 +642,7 @@ python scripts/test_beat.py
 | Tests | each side's chance and the draw, the lead that would make it even, what would swing it | The Long Game's "Try any position" | a likely total: none was tested. Look-alikes: too few old Tests are alike |
 | T20, first innings | the likely total with its range, after five overs | The Rain Rule | a chance: too sure of itself |
 | T20, chase | runs ahead of or behind an even match, after five overs; each side's chance from 12 balls left to 4 | The Rain Rule | a chance before that and for the last three balls (below) |
-| ODIs | the closest match, and how the 50 most like it ended | Echoes | a chance or a total: both failed when they were tried live |
+| ODIs | the closest match, and how the 50 most like it ended | Echoes | a chance or a total: neither passed its test |
 
 **Which T20 chances may be shown.** The Rain Rule passed on who leads, on new targets and on totals, never on whether its chances come true ball by ball. `watch_check.py` asks that. Its rule is The Greatest Matches', committed before the look: better than what sides in the same spot did before, right on average, and right for big and small chances.
 

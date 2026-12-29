@@ -1091,7 +1091,7 @@ def watch_page(body, repo):
     letters = re.findall(r'\[[^\]]*\]|.', eg['log'])
     chase, balls, cut = letters.index('N') + 1, 0, 0
     for cut in range(chase, len(letters)):                                      # 15 overs into the chase
-        balls += letters[cut] != 'x'
+        balls = int(letters[cut].split('.')[4]) if letters[cut][0] == '[' else balls + (letters[cut] != 'x')
         if balls == 90:
             break
     start = '~'.join(['1', 'T20', eg['c'], urllib.parse.quote(eg['names'][0]), urllib.parse.quote(eg['names'][1]), eg['start'], ''.join(letters[:cut + 1])])

@@ -160,7 +160,7 @@
     if (!list.length) return null;
     const b = list[0], g = b.g, side = g.sides[b.side], other = g.sides[1 - b.side], card = (r, w) => (w === 10 ? `${r} all out` : `${r}/${w}`), whole = q.over === C.FULL[s.f] / 6;
     const tail = `${E.ended(b).won ? 'They won' : 'They lost'} by ${E.ended(b).by}.`;
-    $('wa-echo-one').innerHTML = `<b>${esc(side)} v ${esc(other)}, ${day(g.date)}.</b> ${esc(side)} ${whole ? `made ${card(b.runs, b.down)}` : `were ${card(b.runs, b.down)} after ${C.many(q.over, 'over')}`}${q.inn ? `, chasing ${g.inns[0].r[g.inns[0].n] + 1}` : ''}. ${whole ? '' : `They ended on ${card(b.inn.r[b.inn.n], b.inn.w[b.inn.n])}. `}${tail}${g.linked ? ` <a href="../greatest-matches/?m=${encodeURIComponent(`${g.comp}-${g.id}`)}">Follow that match</a>` : ''}`;
+    $('wa-echo-one').innerHTML = `<b>${esc(side)} v ${esc(other)}, ${day(g.date)}.</b> ${esc(side)} ${whole ? `made ${card(b.runs, b.down)}` : `were ${card(b.runs, b.down)} after ${C.many(q.over, 'over')}`}${q.inn ? `, chasing ${g.inns[0].r[g.inns[0].n] + 1}` : Math.abs(b.today - b.runs) >= 5 ? ` (${Math.round(b.today)} in today’s runs)` : ''}. ${whole ? '' : `They ended on ${card(b.inn.r[b.inn.n], b.inn.w[b.inn.n])}. `}${tail}${g.linked ? ` <a href="../greatest-matches/?m=${encodeURIComponent(`${g.comp}-${g.id}`)}">Follow that match</a>` : ''}`;
     const [lo, hi] = q.inn || whole ? [] : C.finish(list);
     $('wa-echo-all').innerHTML = `Of the ${list.length} matches most like this one, the side batting won <b>${E.count(list)}</b>.${lo ? ` Half of them finished between ${lo} and ${hi}, in today’s runs.` : ''}${b.d > 1.5 ? ' Few matches have looked like this one, so these are only roughly like it.' : ''}`;
     $('wa-echo-link').href = `../echoes/?q=${encodeURIComponent(C.ask(q))}`;
