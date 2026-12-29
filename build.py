@@ -53,6 +53,7 @@ def facts():
     out['unlucky'] = dict(last=json.load(open('data/unlucky/page.json', encoding='utf-8'))['last'])
     out['your_age'] = dict(last=json.load(open('data/your-age/men.json', encoding='utf-8'))['through'])
     out['greatest_way'] = dict(last=json.load(open('data/greatest/page.json', encoding='utf-8'))['last'])
+    out['name_match'] = dict(last=json.load(open('data/name-match/matches.json', encoding='utf-8'))['through'])        # by hand: scripts/name_match.py
     out['grid'] = dict(last=json.load(open('data/grid/men.json', encoding='utf-8'))['through'])
     out['degrees'] = dict(last=json.load(open('data/degrees/page.json', encoding='utf-8'))['to'])
     out['higher'] = dict(last=json.load(open('data/higher/days.json', encoding='utf-8'))['through'])
@@ -752,6 +753,41 @@ def degrees_page(body, repo):
 <main class="site-wrap">
 {body}
 {FOOT.format(repo=repo, page=PAGE_FACTS['degrees'])}
+</main>
+</body>
+</html>
+"""
+
+
+def lines_version():
+    """One version for all the files of chances: Name That Match asks for the same addresses as The Greatest Matches, so a reader loads them once."""
+    return hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
+
+
+def name_match_page(body, repo):
+    """Name That Match: assets/name-match.js plays it, from data/name-match/matches.json (scripts/name_match.py, by hand) and The Greatest Matches' lines."""
+    for asset in ('assets/theme.css', 'assets/name-match-core.js', 'assets/name-match.js'):
+        body = body.replace(f'../{asset}"', f'../{asset}?v={ver(asset)}"')
+    men = json.load(open('data/name-match/matches.json', encoding='utf-8'))['matches'].values()
+    n, years = (lambda *rules: sum(m['rule'] in rules for m in men)), sorted(m['date'][:4] for m in men)
+    say = dict(COUNT=len(men), FROM=years[0], TO=years[-1], BIG=n('final', 'knockout'), CUP=n('cup'), TEST=n('test'), CLOSE=n('close'), ESCAPE=n('escape'))
+    body = re.sub(r'\{\{NM_(\w+)\}\}', lambda x: str(say[x[1]]), body)
+    data = ['../data/name-match/matches.json?v=' + ver('data/name-match/matches.json'), '?v=' + lines_version()]
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Match: a daily cricket puzzle</title>
+<meta name="description" content="One famous match, shown only as each side’s chance of winning. Name the sides and the year. Each wrong guess brings a clue, and there is a new match every day.">
+<link rel="stylesheet" href="../assets/site.css?v={ver("assets/site.css")}">
+<script>window.NAME_MATCH = {json.dumps(data)};</script>
+</head>
+<body>
+{nav_html('name-match')}
+<main class="site-wrap">
+{body}
+{FOOT.format(repo=repo, page=PAGE_FACTS['name-match'])}
 </main>
 </body>
 </html>
@@ -1548,7 +1584,7 @@ def greatest_matches_page(body, repo):
            'TEST': f"On {test['matches']} chases from {first['TEST']['years'][0]} on that got within 100, that was closer to what happened, and it passed at the first look.",
            'LEFT': f"{sum(d['rain'].values()) - count['ODI'] - count['T20']:,}"}
     body = re.sub(r'\{\{GM_(\w+)\}\}', lambda m: say[m[1]], body)
-    v = hashlib.md5(b''.join(open(f, 'rb').read().replace(b'\r\n', b'\n') for f in sorted(glob.glob('data/greatest-matches/*-*.json')))).hexdigest()[:8]
+    v = lines_version()
     files = dict(sets='../data/greatest-matches/', v=v, **{k: f'../{p}?v={ver(p)}' for k, p in dict(index='data/greatest-matches/index.json', nerve='data/greatest-matches/nerve.json').items()})
     return f"""<!doctype html>
 <html lang="en">
@@ -2207,6 +2243,9 @@ if __name__ == '__main__':
     os.makedirs('unfinished', exist_ok=True)
     y = unfinished_page(open('src/unfinished_page.html', encoding='utf-8').read(), repo)
     open('unfinished/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
+    os.makedirs('name-match', exist_ok=True)
+    y = name_match_page(open('src/name_match_page.html', encoding='utf-8').read(), repo)
+    open('name-match/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))
     os.makedirs('grid', exist_ok=True)
     y = grid_page(open('src/grid_page.html', encoding='utf-8').read(), repo)
     open('grid/index.html', 'w', encoding='utf-8', newline='\n').write(stamp(y, known))

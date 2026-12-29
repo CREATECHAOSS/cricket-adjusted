@@ -49,6 +49,7 @@ CARDS = {
     'timeless': ('timeless/', 'Could the Invincibles beat Viv’s West Indies?', 'Any two Test sides since 1877, played to a finish.', '• 4 • W 1 •'),
     'beat': ('beat/', 'Can you beat our forecasts?', 'Call real matches and find out how good your hunches are.', '1 • W 6 • 4'),
     'mystery': ('mystery/', 'Who is today’s Test cricketer?', 'Eight guesses, six clues, someone new every day.', '• W • 4 • 6'),
+    'name-match': ('name-match/', 'Can you name the match from its line?', 'How the chances rose and fell in one famous match. A new one each day.', '1 • W 4 • 6'),
     'grid': ('grid/', 'Nine squares, nine guesses. Who fits?', 'Name a man for every row and column. The same grid for everyone, new each day.', '6 4 • W 6 1'),
     'degrees': ('degrees/', 'Who played with who played with Bradman?', 'Any two international cricketers, joined by the men they shared a side with.', '1 2 3 4 5 6'),
     'higher': ('higher/', 'Which is higher?', 'Two cricket facts, ten questions a day. One miss ends the run.', '• 4 6 1 6 W'),
